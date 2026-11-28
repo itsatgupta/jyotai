@@ -658,7 +658,10 @@ the held statement (`wording_held`, translation not sent); any other provisional
 item or section stays. Admitted text is never reworded: a reviewed statement is held, not
 changed (none of the 26 reviewed statements is held today).
 
-**पुत्र and सुत.** Where the text says पुत्र or सुत, the term is shown as written with the gloss
+**पुत्र and सुत.** (Format since NEXT-EDUCATION-01: "children (पुत्र; the text says 'son')" /
+"children (सुत; the text says 'son')", convention `CHILD_GLOSS_CONVENTION`; see "Education domain,
+provisional" below. This paragraph records the NEXT-CHILDREN-GUARD-01 versions.) Where the text
+says पुत्र or सुत, the term was shown as written with the gloss
 "children (the text says 'son')"; it is a quoted term, never a prediction about the user. The
 gloss is the only allowed "son", and it applies to सुत also where it names the fifth house
 (सुतभाव, सुतेशे, सुते). A displayed field with पुत्र or सुत must carry the gloss, and every
@@ -721,7 +724,7 @@ that passes the guards. All 12 placements:
 
 | 5th lord in | Verse | Status | Why |
 | --- | --- | --- | --- |
-| 9th, 10th | v.41 | shown, medium | पुत्रो भूपसमो: "the text compares children (the text says 'son') to a king", plus "It does not say whether, when or how many children there will be."; the source verse is held (कुलदीपक) |
+| 9th, 10th | v.41 | shown, medium | पुत्रो भूपसमो: "the text compares children (पुत्र; the text says 'son') to a king", plus "It does not say whether, when or how many children there will be."; the source verse is held (कुलदीपक) |
 | 2nd, 8th | v.36 | held | बहुपुत्री: a number of children, in a word naming a child's sex |
 | 5th | v.38 | held | the son does not live |
 | 6th, 12th | v.39 | held | hostility of the son, death of children, adoption |
@@ -741,6 +744,78 @@ translation stays in the review pack.
 points to the calculated periods that answer lists (with the domain's timing status), or says
 none falls in the range, or (an outlook answer) that no periods were listed and how to ask;
 never "No approved timing evidence" (open item 19 closed). Held notices drop the rule name.
+
+### Education domain, provisional (NEXT-EDUCATION-01)
+
+An Education question is answered by the domain template (`application/education.py`,
+`EDUCATION_DOMAIN`). The factors come from the text itself (read from the local PDF page images):
+
+* **House:** the D1 **5th** house and its lord. The 5th is the only house whose verse in the
+  bhāva chapter names learning: द्वादशभावविचाराध्यायः v.5, PDF p. 147 (यन्त्रमन्त्रौ तथा विद्या
+  बुद्धेश्चैव प्रबन्धकम्: विद्या learning, बुद्धि intellect). The **4th is not assumed**: its verse
+  (v.4, PDF p. 147) names vehicles, relatives, the mother's happiness, treasure, fields and the
+  house, and no learning. The 1st (v.1, PDF p. 146: ज्ञान, knowledge) and the 3rd (v.3, PDF p. 147:
+  उपदेश, instruction) are located but not used (review-pack question).
+* **Kāraka:** **Mercury**, the only kāraka the text names for learning: अथ सूर्यादिग्रहाणां
+  कारकत्वमाह v.4, PDF p. 109 (ज्योतिर्विद्या … गणित … शिल्पविद्यादिकारको बुधः: astrology,
+  mathematics, the crafts "and the like"). Jupiter's own kāraka verse (v.5) names no learning; it
+  is the 5th house's bhāva-kāraka (v.37, PDF p. 108), which is not a learning clause, so it is not
+  used. Venus's v.6 names particular arts (गीतशास्त्र, काव्य); not used.
+* **Reviewed natal rules:** the three Education rules, all confirmed by the reviewer in Sitting 1
+  and shown as reviewed, verbatim: 4th lord in the 1st/7th (`bphs.d1.house_lord.4.in_1_or_7.education.v1`,
+  item 12, secondary, "Supporting"), 5th lord in the 11th (`…5.in_11.education.v1`, item 13,
+  primary) and 11th lord in the 11th (`…11.in_11.education.v1`, item 14, primary, in the
+  reviewer's wording "scholarship and broader learning or intellectual accomplishment"). Review
+  records "Pandit ji (full name pending)",
+  `docs/admissions/jyotish.admit02.sitting-1-2.admission.v1.md`.
+* **Timing:** periods of the 5th lord and Mercury only (10-year window for an open "when"
+  question), "No reviewed timing rule exists for education", no date, no ranking; Period themes =
+  periods + "Reviewed education meanings for these periods are pending expert review."
+* **D24** (Chaturviṁśāṁśa) is not calculated, so no divisional fact is shown (open item).
+* **Out of scope** (one line each, no evidence, no provisional item; `questions/education_scope.py`):
+  an exam result (pass/fail), marks or grades, a rank, admission to a college, course or country,
+  choosing a subject, course or stream, comparing or ranking anyone's ability, and doshas or fate.
+  A matched question is routed to Education only; a follow-up is a new turn with the line. The
+  children hard guards still come first ("Will I have a son who studies well?" gets the children
+  line).
+* **Guard:** `composition/education_guard.py` (no outcome or promise, no marks, percentage or
+  rank, no subject advice, no ability comparison, no insulting wording such as dull-witted /
+  मन्दबुद्धि, no fear-based wording) after the children wording guard; also applied to every
+  provisional Education item and signification term.
+* **Router:** education, study, studies, academic, exam(s), examination, school, college,
+  degree(s), padhai, shiksha, vidya (and spelling variants). "degree" in a sentence that names a
+  graha or the Lagna is a chart question, not Education. A question about an existing child's
+  studies ("my son's studies", "my kids' school") goes to Education, not to Children.
+
+**Provisional (toggle only).** `jyotish.provisional@v7` adds 5th-lord Education rules from
+अथ सुतेशभावफलम् vv. 35–42 (PDF pp. 187–188), drafted only where the verse has a learning or
+intellect clause; insulting, accusatory or fear-based verses are held. All 12 placements:
+
+| 5th lord in | Verse | Status | Why |
+| --- | --- | --- | --- |
+| 4th | v.37 | shown, medium | सुबुद्धि, सचिव, गुरु (intelligence; an adviser's or teacher's role); the existing rule, record v3 (gloss convention only) |
+| 5th | v.38 | held, low | मतिमान् (intelligent) beside क्रूरभाषी/क्षणिक (harsh of speech, fickle) and an alarming clause about a child; source verse held |
+| 9th, 10th | v.41 | held, low | ग्रन्थकर्ता च विख्यातः (an author, renowned) may describe the child, as the edition's Hindi reads it; source verse held (children wording rule) |
+| 1st, 3rd | v.35 | not drafted | no learning clause (deceitful, slanderer, miserly) |
+| 2nd, 8th | v.36 | not drafted | no learning clause |
+| 6th, 12th | v.39 | not drafted | no learning clause (progeny clauses only) |
+| 7th | v.40 | not drafted | no learning clause (the provisional Spirituality rule) |
+| 11th | v.42 | not drafted | the reviewed Education rule (item 13) is shown |
+
+`jyotish.provisional.signification@v6` adds Mercury: विद्या "learning (kāraka)" (v.4, high), tagged
+Education; with the 5th house's विद्या "learning" and बुद्धि "intellect" (v5, now record v2) an
+Education answer shows three terms with the toggle on.
+
+**Carry-overs.** A1: the पुत्र / सुत gloss is now "children (पुत्र; the text says 'son')" /
+"children (सुत; the text says 'son')" (`children_guard.CHILD_GLOSS_PUTRA` / `CHILD_GLOSS_SUTA`,
+convention `CHILD_GLOSS_CONVENTION`); the guard no longer accepts the earlier format. Every
+provisional record that displayed it has a new record version (16 rules in v7, 10 terms in
+signification v6; `provisional_pack_v7.regloss`): only display fields change, never the original
+text, translation, locator, confidence or status; no reviewed text is reworded. A2: the web
+offers "Which Dasha applies?" after every domain answer that lists periods. A3: each domain has
+its own section headings (`apps/web/src/components/sectionHeadings.ts`; a domain without its own
+gets neutral headings, never another domain's), tested in the web and API suites. Also: an
+out-of-scope reply in any domain carries no reviewed evidence.
 
 ### Task 10 deterministic context composition
 
