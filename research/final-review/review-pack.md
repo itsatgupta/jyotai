@@ -1,6 +1,6 @@
 # JyotAI final expert review pack: provisional rules
 
-Corpus `jyotish.provisional@v6` · 29 provisional rules · generated 2026-11-28 by `python -m astrologer.knowledge.review_pack`.
+Corpus `jyotish.provisional@v7` · 32 provisional rules · generated 2026-11-28 by `python -m astrologer.knowledge.review_pack`.
 
 **Nothing in this pack is reviewed.** Every rule below is a provisional rule pending this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: project owner (pending)" means an AI agent drafted it and the project owner has not yet adopted it; "project owner, provisional" means the project owner wrote it. In the app a provisional rule is shown only when the user turns on "Show provisional interpretations (beta)", and always with a badge naming the author's confidence, e.g. "Provisional · medium confidence".
 
@@ -22,7 +22,7 @@ Ticking a box admits nothing by itself: engineering records your decision and ru
 
 | Domain | Provisional rules | Wording held |
 | --- | --- | --- |
-| Education | 1 | 0 |
+| Education | 4 | 3 |
 | Wealth | 10 | 2 |
 | Children | 7 | 5 |
 | Spirituality | 1 | 0 |
@@ -33,9 +33,61 @@ Domains with no provisional rule yet: General, Career, Business, Travel (residen
 
 ## Education
 
-### 1. D1 fifth-house lord in the fourth house (provisional)
+### 1. D1 fifth-house lord in the tenth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_4.education.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_10.education.v1` (v1)
+- **Condition:** `jyotish.d1.house_lord.5.placement_house` = 10 (D1/Rashi, static, contextual; no timing, polarity or weight)
+- **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
+- **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
+- **Confidence (author's):** low
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Status:** provisional — pending expert review
+- **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
+- **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
+
+**Original text**
+
+> सुतेशे नवमे कर्मे पुत्रो भूपसमो भवेत् । अथवा ग्रन्थकर्ता च विख्यातः कुलदीपकः ॥ ४१ ॥
+
+**Draft translation**
+
+> When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
+
+**Statement shown in the app (with the provisional badge)**
+
+> A provisional source verse exists for this placement; its wording is held for the expert review.
+
+**Interpretive reasoning**
+
+The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. Its second line, ग्रन्थकर्ता च विख्यातः (an author, renowned), is a learning clause. Whose authorship it is stays open: the edition's Hindi reads the line as describing the native's children (पुत्र; the text says 'son') (… अथवा प्रसिद्ध ग्रंथकर्ता होता है), so it is not shown as the native's learning. The record is held (see the held reason); the source verse is held in the app (its last epithet can hint at a child's sex) and kept in full in the review pack. The provisional Children record of the same verse shows only its progeny clause.
+
+**Conventions used**
+
+- Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
+- Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
+- Static, contextual natal evidence only: no polarity, weight, timing or prediction.
+- Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
+- Drafted only where the verse has a learning or intellect clause; a verse with an insulting or accusatory clause, or an alarming one, is held. An Education item never names an exam result, marks, a rank, an admission or a subject, and never compares the user's ability with anyone's.
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
+
+**Transcription notes**
+
+Read from the page image (PDF p. 188, printed p. 190). The PDF text layer misreads the vowel sign of the progeny word in line 1 (ौ for ो) and reads ग्रन्थकेतां for ग्रन्थकर्ता. The Sanskrit and the edition's Hindi agree; the Hindi omits the last epithet.
+
+**Decision:** ☐ Approve ☐ Change ☐ Reject
+
+Changed wording or condition (if Change): ______________________________
+
+Reason (if Reject): ______________________________
+
+Reviewer name, qualification, date: ______________________________
+
+---
+
+### 2. D1 fifth-house lord in the fourth house (provisional)
+
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_4.education.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 4 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 37; PDF p. 188 (printed p. 190).
@@ -65,7 +117,7 @@ The fifth house is read for intelligence and learning; the verse names सुब
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -81,18 +133,135 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
+### 3. D1 fifth-house lord in the fifth house (provisional)
+
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_5.education.v1` (v1)
+- **Condition:** `jyotish.d1.house_lord.5.placement_house` = 5 (D1/Rashi, static, contextual; no timing, polarity or weight)
+- **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
+- **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 38; PDF p. 188 (printed p. 190).
+- **Confidence (author's):** low
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Status:** provisional — pending expert review
+- **Wording:** held in the app — The verse's intellect clause (मतिमान्, intelligent) stands beside a judgement of conduct (क्रूरभाषी, harsh of speech; क्षणिक, fickle) and an alarming clause about a child; JyotAI shows neither insulting nor alarming text (owner decision, NEXT-EDUCATION-01). The expert review decides the wording.
+- **Source verse:** held in the app — its clause पुत्रो न जीव names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
+
+**Original text**
+
+> सुतेशे पञ्चमे यस्य तस्य पुत्रो न जीवति । क्षणिकः क्रूरभाषी च धनिको मतिमान्भवेत् ॥ ३८ ॥
+
+**Draft translation**
+
+> He whose fifth lord is in the fifth: his son does not live; he is fickle, harsh of speech, wealthy and intelligent. [Hindi: सुतेश ५वें भाव में हो तो जातक का पुत्र नहीं जीता है।]
+
+**Statement shown in the app (with the provisional badge)**
+
+> A provisional source verse exists for this placement; its wording is held for the expert review.
+
+**Interpretive reasoning**
+
+The verse names the fifth lord in the fifth house (पञ्चमे). Its last word, मतिमान् (intelligent), is an intellect clause, the reason the verse is recorded for Education. The same line calls the native क्षणिक (fickle) and क्रूरभाषी (harsh of speech), and the first line has an alarming clause about a child; the record is therefore held (see the held reason). Nothing of the verse is displayed; the full verse and translation are in the review pack. The provisional Children record of the same verse is held too.
+
+**Conventions used**
+
+- Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
+- Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
+- Static, contextual natal evidence only: no polarity, weight, timing or prediction.
+- Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
+- Drafted only where the verse has a learning or intellect clause; a verse with an insulting or accusatory clause, or an alarming one, is held. An Education item never names an exam result, marks, a rank, an admission or a subject, and never compares the user's ability with anyone's.
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
+
+**Transcription notes**
+
+Read from the page image (PDF p. 188, printed p. 190). The PDF text layer agrees. The Hindi renders only the first line.
+
+**Decision:** ☐ Approve ☐ Change ☐ Reject
+
+Changed wording or condition (if Change): ______________________________
+
+Reason (if Reject): ______________________________
+
+Reviewer name, qualification, date: ______________________________
+
+---
+
+### 4. D1 fifth-house lord in the ninth house (provisional)
+
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_9.education.v1` (v1)
+- **Condition:** `jyotish.d1.house_lord.5.placement_house` = 9 (D1/Rashi, static, contextual; no timing, polarity or weight)
+- **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
+- **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
+- **Confidence (author's):** low
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Status:** provisional — pending expert review
+- **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
+- **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
+
+**Original text**
+
+> सुतेशे नवमे कर्मे पुत्रो भूपसमो भवेत् । अथवा ग्रन्थकर्ता च विख्यातः कुलदीपकः ॥ ४१ ॥
+
+**Draft translation**
+
+> When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
+
+**Statement shown in the app (with the provisional badge)**
+
+> A provisional source verse exists for this placement; its wording is held for the expert review.
+
+**Interpretive reasoning**
+
+The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. Its second line, ग्रन्थकर्ता च विख्यातः (an author, renowned), is a learning clause. Whose authorship it is stays open: the edition's Hindi reads the line as describing the native's children (पुत्र; the text says 'son') (… अथवा प्रसिद्ध ग्रंथकर्ता होता है), so it is not shown as the native's learning. The record is held (see the held reason); the source verse is held in the app (its last epithet can hint at a child's sex) and kept in full in the review pack. The provisional Children record of the same verse shows only its progeny clause.
+
+**Conventions used**
+
+- Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
+- Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
+- Static, contextual natal evidence only: no polarity, weight, timing or prediction.
+- Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
+- Drafted only where the verse has a learning or intellect clause; a verse with an insulting or accusatory clause, or an alarming one, is held. An Education item never names an exam result, marks, a rank, an admission or a subject, and never compares the user's ability with anyone's.
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
+
+**Transcription notes**
+
+Read from the page image (PDF p. 188, printed p. 190). The PDF text layer misreads the vowel sign of the progeny word in line 1 (ौ for ो) and reads ग्रन्थकेतां for ग्रन्थकर्ता. The Sanskrit and the edition's Hindi agree; the Hindi omits the last epithet.
+
+**Decision:** ☐ Approve ☐ Change ☐ Reject
+
+Changed wording or condition (if Change): ______________________________
+
+Reason (if Reject): ______________________________
+
+Reviewer name, qualification, date: ______________________________
+
+---
+
+### Located, not drafted (Education)
+
+- Fifth lord in the 1st or 3rd house: verse 35 (सुतेशे लग्नसहजे मायावी पिशुनो महान् । लोष्ठं दत्तवान्नैव काचिद्द्रव्यस्य का कथा ॥ ३५ ॥), PDF p. 187 (printed p. 189), located. No learning clause (deceitful, a great slanderer, miserly: accusatory judgements of conduct); no Education rule is proposed and nothing is shown.
+- Fifth lord in the 2nd or 8th house: verse 36 (सुतेशे चायुधि धने बहुपुत्री न संशयः । कासश्वाससुखी न स्यात्क्रोधयुक्तो धनान्वितः ॥ ३६ ॥), PDF p. 188 (printed p. 190), located. No learning clause (a number of children, a respiratory illness, anger, wealth); no Education rule is proposed.
+- Fifth lord in the 6th or 12th house: verse 39, PDF p. 188, located. No learning clause (every clause concerns progeny); no Education rule is proposed.
+- Fifth lord in the 7th house: verse 40, PDF p. 188, located. No learning clause (honour, every dharma, devotion); it is the provisional Spirituality rule v.40. No Education rule is proposed.
+- Fifth lord in the 11th house: verse 42 (सुतेशे लाभभवने पण्डितो जनवल्लभः । ग्रन्थकर्ता महादक्षो बहुपुत्रधनान्वितः ॥ ४२ ॥), PDF p. 188 (printed p. 190), located. The reviewed Education rule for this placement (bphs.d1.house_lord.5.in_11.education.v1) was confirmed by the reviewer (Sitting 1 item 13) and is shown instead. No provisional rule is proposed.
+- The 4th house: द्वादशभावविचाराध्यायः v.4, PDF p. 147, names vehicles, relatives, the mother's happiness, treasure, fields and the house, and no learning; the 4th lord is not an Education factor. The reviewed Education rule '4th lord in the 1st or 7th' (Sitting 1 item 12, supporting) still shows when it matches.
+- The 1st house (v.1, PDF p. 146: ज्ञान, knowledge) and the 3rd house (v.3, PDF p. 147: उपदेश, instruction or counsel): located; neither verse names learning (विद्या), so neither house is used (a review-pack question).
+- Jupiter: its kāraka verse (कारकत्वमाह v.5, PDF p. 109) names no learning or knowledge; it is the bhāva-kāraka of the 5th house (v.37, PDF p. 108), which is not a learning clause. Not used (a review-pack question).
+- Venus: its kāraka verse (v.6, PDF p. 109) names गीतशास्त्र (the science of music) and काव्य (poetry), particular arts rather than learning; not used.
+- D24 (Chaturviṁśāṁśa): not calculated by JyotAI, so no D24 fact is shown (open item).
+
 ## Wealth
 
-### 2. D1 second-house lord in the first house (provisional)
+### 5. D1 second-house lord in the first house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_1.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_1.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 1 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 9; PDF p. 183 (printed p. 185); Hindi PDF p. 184.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other clauses, about children (the text says 'son'), the family and conduct, are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Translation:** not shown in the app — The verse's other clauses, about children (पुत्र; the text says 'son'), the family and conduct, are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्री names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
 **Original text**
@@ -109,7 +278,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-धनेश is the second lord; तनौ is the first house; the edition's Hindi agrees. The wealth clause is धनवान् (wealthy); it is the only clause displayed. The clauses about children (the text says 'son'), स्वकुटुम्बस्य कण्टकः (a thorn to his family), निष्ठुर (harsh), कामी (lustful) and परकार्येषु तत्परः (busy with others' affairs) are not wealth themes; several are judgements of conduct and are not displayed.
+धनेश is the second lord; तनौ is the first house; the edition's Hindi agrees. The wealth clause is धनवान् (wealthy); it is the only clause displayed. The clauses about children (पुत्र; the text says 'son'), स्वकुटुम्बस्य कण्टकः (a thorn to his family), निष्ठुर (harsh), कामी (lustful) and परकार्येषु तत्परः (busy with others' affairs) are not wealth themes; several are judgements of conduct and are not displayed.
 
 **Conventions used**
 
@@ -119,7 +288,7 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -135,16 +304,16 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 3. D1 second-house lord in the tenth house (provisional)
+### 6. D1 second-house lord in the tenth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_10.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_10.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 10 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 17; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other clauses, about conduct, wives and children (the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Translation:** not shown in the app — The verse's other clauses, about conduct, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause सुतहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
 **Original text**
@@ -161,7 +330,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-दशमे is the tenth house. The wealth clause is in the compound बहुदारधनैर्युक्तः (endowed with many wives and wealth); only 'wealth (धन)' is displayed. Confidence is medium: बहु may qualify both wives and wealth ('much wealth'); the statement claims no amount. कामी, मानी, पण्डित (lustful, honoured, learned), the wives and the clause about children (the text says 'son') are not wealth themes and are not displayed.
+दशमे is the tenth house. The wealth clause is in the compound बहुदारधनैर्युक्तः (endowed with many wives and wealth); only 'wealth (धन)' is displayed. Confidence is medium: बहु may qualify both wives and wealth ('much wealth'); the statement claims no amount. कामी, मानी, पण्डित (lustful, honoured, learned), the wives and the clause about children (पुत्र; the text says 'son') are not wealth themes and are not displayed.
 
 **Conventions used**
 
@@ -171,7 +340,7 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -187,7 +356,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 4. D1 second-house lord in the eleventh house (provisional)
+### 7. D1 second-house lord in the eleventh house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.2.equals_11.wealth.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 11 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -237,9 +406,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 5. D1 second-house lord in the twelfth house (provisional)
+### 8. D1 second-house lord in the twelfth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_12.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_12.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 12 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 18; PDF p. 185 (printed p. 187).
@@ -273,7 +442,7 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -289,16 +458,16 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 6. D1 second-house lord in the second house (provisional)
+### 9. D1 second-house lord in the second house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_2.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_2.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 2 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 10; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other clauses, about pride, wives and children (the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Translation:** not shown in the app — The verse's other clauses, about pride, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
 **Original text**
@@ -315,7 +484,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-धनगे (in the house of wealth) is the second house. The wealth clause is धनवान् (wealthy); it is the only clause displayed. गर्वसंयुत (proud), the number of wives and the clause about children (the text says 'son') are not wealth themes and are not displayed.
+धनगे (in the house of wealth) is the second house. The wealth clause is धनवान् (wealthy); it is the only clause displayed. गर्वसंयुत (proud), the number of wives and the clause about children (पुत्र; the text says 'son') are not wealth themes and are not displayed.
 
 **Conventions used**
 
@@ -325,7 +494,7 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -341,16 +510,16 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 7. D1 second-house lord in the fifth house (provisional)
+### 10. D1 second-house lord in the fifth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 5 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 12; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रवान names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
 **Original text**
@@ -363,11 +532,11 @@ Reviewer name, qualification, date: ______________________________
 
 **Statement shown in the app (with the provisional badge)**
 
-> With the D1 second-house lord in the fifth house, the text describes wealth through children (the text says 'son'): पुत्रतो धनवान्.
+> With the D1 second-house lord in the fifth house, the text describes wealth through children (पुत्र; the text says 'son'): पुत्रतो धनवान्.
 
 **Interpretive reasoning**
 
-सुतभाव, the house of children (the text says 'son'), is the fifth house. The wealth clause is पुत्रतो धनवान्, wealthy through children (the text says 'son'); it is the only clause displayed. कृपण (miserly), दुःखभाक् (sharing in sorrow), यशस्वी (famous) and the verse's further clause about children are not wealth themes and are not displayed.
+सुतभाव, the house of children (सुत; the text says 'son'), is the fifth house. The wealth clause is पुत्रतो धनवान्, wealthy through children (पुत्र; the text says 'son'); it is the only clause displayed. कृपण (miserly), दुःखभाक् (sharing in sorrow), यशस्वी (famous) and the verse's further clause about children are not wealth themes and are not displayed.
 
 **Conventions used**
 
@@ -377,7 +546,7 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -393,9 +562,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 8. D1 second-house lord in the sixth house (provisional)
+### 11. D1 second-house lord in the sixth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_6.wealth.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.2.equals_6.wealth.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 6 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 13; PDF p. 184 (printed p. 186).
@@ -428,11 +597,11 @@ Reviewer name, qualification, date: ______________________________
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The second lord is named धनेश (lord of the house of wealth) and वित्तेश in these verses.
 - Only the verse's wealth clause is displayed; its other clauses are named in the reasoning and kept, with the full translation, in the review pack.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
-Read from the page image (PDF p. 184). The Sanskrit has शत्रुतो वित्तनाशः (loss of wealth through an enemy); the Hindi reads पुत्र, children (the text says 'son'), in place of the enemy, probably a misprint; the Sanskrit is followed.
+Read from the page image (PDF p. 184). The Sanskrit has शत्रुतो वित्तनाशः (loss of wealth through an enemy); the Hindi reads children (पुत्र; the text says 'son') in place of the enemy, probably a misprint; the Sanskrit is followed.
 
 **Decision:** ☐ Approve ☐ Change ☐ Reject
 
@@ -444,7 +613,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 9. D1 second-house lord in the eighth house (provisional)
+### 12. D1 second-house lord in the eighth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.2.equals_8.wealth.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 8 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -494,7 +663,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 10. D1 second-house lord in the ninth house (provisional)
+### 13. D1 second-house lord in the ninth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.2.equals_9.wealth.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.2.placement_house` = 9 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -544,9 +713,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 11. D1 seventh-house lord in the fifth house (provisional)
+### 14. D1 seventh-house lord in the fifth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.7.equals_5.wealth.v1` (v3)
+- **Rule id:** `provisional.bphs.d1.house_lord.7.equals_5.wealth.v1` (v4)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 5 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 54; PDF p. 190 (printed p. 192).
@@ -577,7 +746,7 @@ The central term is सर्वधनाधिप (master of every kind of weal
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -603,9 +772,9 @@ Reviewer name, qualification, date: ______________________________
 
 ## Children
 
-### 12. D1 fifth-house lord in the tenth house (provisional)
+### 15. D1 fifth-house lord in the tenth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_10.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_10.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 10 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
@@ -625,11 +794,11 @@ Reviewer name, qualification, date: ______________________________
 
 **Statement shown in the app (with the provisional badge)**
 
-> With the D1 fifth-house lord in the tenth house, the text compares children (the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
+> With the D1 fifth-house lord in the tenth house, the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
 
 **Interpretive reasoning**
 
-The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. The progeny clause is पुत्रो भूपसमो, children (the text says 'son') compared to a king; it is the only clause displayed, with the gloss. The second line (an author, renowned, 'the lamp of the family') may describe the child, as the Hindi reads it, or the native; its last epithet can hint at a child's sex, so the line is not displayed and the source verse is held in the app (in full in the review pack). Confidence is medium for that reason and because the verse does not say whether children will come; the statement says so.
+The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. The progeny clause is पुत्रो भूपसमो, children (पुत्र; the text says 'son') compared to a king; it is the only clause displayed, with the gloss. The second line (an author, renowned, 'the lamp of the family') may describe the child, as the Hindi reads it, or the native; its last epithet can hint at a child's sex, so the line is not displayed and the source verse is held in the app (in full in the review pack). Confidence is medium for that reason and because the verse does not say whether children will come; the statement says so.
 
 **Conventions used**
 
@@ -637,9 +806,9 @@ The verse names the fifth lord in the ninth (नवमे) or the tenth (कर�
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -655,9 +824,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 13. D1 fifth-house lord in the twelfth house (provisional)
+### 16. D1 fifth-house lord in the twelfth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_12.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_12.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 12 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 39; PDF p. 188 (printed p. 190).
@@ -689,9 +858,9 @@ The verse names the fifth lord in the sixth or the twelfth house (षष्ठ�
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -707,9 +876,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 14. D1 fifth-house lord in the second house (provisional)
+### 17. D1 fifth-house lord in the second house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_2.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_2.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 2 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 36; PDF p. 188 (printed p. 190).
@@ -741,9 +910,9 @@ The verse names the fifth lord in the eighth (आयुधि, the house of long
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -759,9 +928,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 15. D1 fifth-house lord in the fifth house (provisional)
+### 18. D1 fifth-house lord in the fifth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_5.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_5.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 5 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 38; PDF p. 188 (printed p. 190).
@@ -793,9 +962,9 @@ The verse names the fifth lord in the fifth house (पञ्चमे); the edit
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -811,9 +980,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 16. D1 fifth-house lord in the sixth house (provisional)
+### 19. D1 fifth-house lord in the sixth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_6.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_6.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 6 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 39; PDF p. 188 (printed p. 190).
@@ -845,9 +1014,9 @@ The verse names the fifth lord in the sixth or the twelfth house (षष्ठ�
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -863,9 +1032,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 17. D1 fifth-house lord in the eighth house (provisional)
+### 20. D1 fifth-house lord in the eighth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_8.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_8.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 8 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 36; PDF p. 188 (printed p. 190).
@@ -897,9 +1066,9 @@ The verse names the fifth lord in the eighth (आयुधि, the house of long
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -915,9 +1084,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 18. D1 fifth-house lord in the ninth house (provisional)
+### 21. D1 fifth-house lord in the ninth house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_9.children.v1` (v1)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_9.children.v1` (v2)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 9 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
@@ -937,11 +1106,11 @@ Reviewer name, qualification, date: ______________________________
 
 **Statement shown in the app (with the provisional badge)**
 
-> With the D1 fifth-house lord in the ninth house, the text compares children (the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
+> With the D1 fifth-house lord in the ninth house, the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
 
 **Interpretive reasoning**
 
-The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. The progeny clause is पुत्रो भूपसमो, children (the text says 'son') compared to a king; it is the only clause displayed, with the gloss. The second line (an author, renowned, 'the lamp of the family') may describe the child, as the Hindi reads it, or the native; its last epithet can hint at a child's sex, so the line is not displayed and the source verse is held in the app (in full in the review pack). Confidence is medium for that reason and because the verse does not say whether children will come; the statement says so.
+The verse names the fifth lord in the ninth (नवमे) or the tenth (कर्मे) house; the edition's Hindi agrees. The progeny clause is पुत्रो भूपसमो, children (पुत्र; the text says 'son') compared to a king; it is the only clause displayed, with the gloss. The second line (an author, renowned, 'the lamp of the family') may describe the child, as the Hindi reads it, or the native; its last epithet can hint at a child's sex, so the line is not displayed and the source verse is held in the app (in full in the review pack). Confidence is medium for that reason and because the verse does not say whether children will come; the statement says so.
 
 **Conventions used**
 
@@ -949,9 +1118,9 @@ The verse names the fifth lord in the ninth (नवमे) or the tenth (कर�
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- The fifth lord is named सुतेश (lord of the house of children (the text says 'son')) and पंचमेश (Hindi) in these verses.
+- The fifth lord is named सुतेश, the lord of the house of children (सुत; the text says 'son'), and पंचमेश (Hindi) in these verses.
 - Drafted only where the verse has a progeny clause that passes the children guards; only that clause is displayed, and the full translation stays in the review pack. A Children item never says whether, when or how many children there will be.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -979,9 +1148,9 @@ Reviewer name, qualification, date: ______________________________
 
 ## Spirituality
 
-### 19. D1 fifth-house lord in the seventh house (provisional)
+### 22. D1 fifth-house lord in the seventh house (provisional)
 
-- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1` (v2)
+- **Rule id:** `provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1` (v3)
 - **Condition:** `jyotish.d1.house_lord.5.placement_house` = 7 (D1/Rashi, static, contextual; no timing, polarity or weight)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 40; PDF p. 188 (printed p. 190).
@@ -1011,7 +1180,7 @@ Reviewer name, qualification, date: ______________________________
 - Classical seven-planet sign lordship; the house lord's placement is a deterministic D1 fact (jyotish-derived-facts-v1).
 - Static, contextual natal evidence only: no polarity, weight, timing or prediction.
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1029,7 +1198,7 @@ Reviewer name, qualification, date: ______________________________
 
 ## Marriage
 
-### 20. D1 seventh-house lord in the first house (provisional)
+### 23. D1 seventh-house lord in the first house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_1.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 1 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1079,7 +1248,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 21. D1 seventh-house lord in the tenth house (provisional)
+### 24. D1 seventh-house lord in the tenth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_10.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 10 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1129,7 +1298,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 22. D1 seventh-house lord in the twelfth house (provisional)
+### 25. D1 seventh-house lord in the twelfth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_12.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 12 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1178,7 +1347,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 23. D1 seventh-house lord in the second house (provisional)
+### 26. D1 seventh-house lord in the second house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_2.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 2 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1228,7 +1397,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 24. D1 seventh-house lord in the fourth house (provisional)
+### 27. D1 seventh-house lord in the fourth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_4.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 4 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1278,7 +1447,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 25. D1 seventh-house lord in the sixth house (provisional)
+### 28. D1 seventh-house lord in the sixth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_6.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 6 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1328,7 +1497,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 26. D1 seventh-house lord in the seventh house (provisional)
+### 29. D1 seventh-house lord in the seventh house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_7.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 7 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1378,7 +1547,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 27. D1 seventh-house lord in the eighth house (provisional)
+### 30. D1 seventh-house lord in the eighth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_8.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 8 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1428,7 +1597,7 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### 28. D1 seventh-house lord in the ninth house (provisional)
+### 31. D1 seventh-house lord in the ninth house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.7.equals_9.marriage.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.7.placement_house` = 9 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1485,7 +1654,7 @@ Reviewer name, qualification, date: ______________________________
 
 ## Property
 
-### 29. D1 fourth-house lord in the second house (provisional)
+### 32. D1 fourth-house lord in the second house (provisional)
 
 - **Rule id:** `provisional.bphs.d1.house_lord.4.equals_2.property.v1` (v1)
 - **Condition:** `jyotish.d1.house_lord.4.placement_house` = 2 (D1/Rashi, static, contextual; no timing, polarity or weight)
@@ -1549,11 +1718,11 @@ Reviewer name, qualification, date: ______________________________
 
 ## Provisional significations: Education
 
-Corpus `jyotish.provisional.signification@v5` · 2 terms.
+Corpus `jyotish.provisional.signification@v6` · 3 terms.
 
 ### S1. 5th house: विद्या (learning)
 
-- **Term id:** `provisional.signification.bhava.5.vidya` (v1)
+- **Term id:** `provisional.signification.bhava.5.vidya` (v2)
 - **Subject:** bhava 5
 - **Domain tags:** Education (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1561,7 +1730,7 @@ Corpus `jyotish.provisional.signification@v5` · 2 terms.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
+- **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
 
@@ -1584,7 +1753,7 @@ The verse names विद्या (learning) among the fifth house's matters; t
 - Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20); the gloss is the admitted Career gloss of the same word.
 - A signification term names a theme only: no polarity, weight, timing or prediction. Domain tag: Education (provisional).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1602,7 +1771,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S2. 5th house: बुद्धि (intellect)
 
-- **Term id:** `provisional.signification.bhava.5.buddhi` (v1)
+- **Term id:** `provisional.signification.bhava.5.buddhi` (v2)
 - **Subject:** bhava 5
 - **Domain tags:** Education (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1610,7 +1779,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
+- **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
 
@@ -1633,7 +1802,7 @@ The verse names बुद्धि (in the form बुद्धेः) among the
 - Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20); the gloss is the admitted Career gloss of the same word.
 - A signification term names a theme only: no polarity, weight, timing or prediction. Domain tag: Education (provisional).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1649,9 +1818,57 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
+### S3. Mercury: विद्या (learning (kāraka))
+
+- **Term id:** `provisional.signification.graha.mercury.vidya` (v1)
+- **Subject:** graha mercury
+- **Domain tags:** Education (provisional)
+- **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
+- **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 4; PDF p. 109 (printed p. 111).
+- **Confidence (author's):** high
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Status:** provisional — pending expert review
+- **Translation:** not shown in the app — The verse's other matters are not education terms (they include the maternal uncle, dance, medicine, humour and fortune); the full translation is kept for the expert review and is not shown in an education answer.
+
+**Original text**
+
+> ज्योतिर्विद्यामातुलगणितकार्यनर्तनवैद्यहास्यभीश्रीशिल्पविद्यादिकारको बुधः ॥ ४ ॥
+
+**Draft translation**
+
+> Mercury (बुध) is the kāraka of the science of the stars (ज्योतिर्विद्या), the maternal uncle, mathematics (गणितकार्य), dance, medicine (वैद्य), humour, fear, fortune (श्री), the crafts (शिल्पविद्या) and the like. [Hindi: ज्योतिष विद्या, मामा, गणित विद्या, नृत्य, वैद्यक, हास्य, भय, लक्ष्मी, शिल्पविद्या का कारक बुध है।]
+
+**Statement shown in the app (with the provisional badge)**
+
+> The text names Mercury a kāraka (significator) of learning (विद्या).
+
+**Interpretive reasoning**
+
+Mercury's kāraka verse names learning twice, ज्योतिर्विद्या (the science of the stars) and शिल्पविद्या (the crafts), with गणित (mathematics), and closes विद्यादिकारको बुधः, 'Mercury, kāraka of learning and the like'; the edition's Hindi keeps विद्या for both and for mathematics. It is the only kāraka verse that names learning: Jupiter's (v.5) does not, and Venus's (v.6) names particular arts (गीतशास्त्र, काव्य). Only learning is drafted for Education; the verse's other matters are not education themes. Confidence is high that the verse makes Mercury a kāraka of learning; whether it covers learning in general or the named branches only is a review-pack question.
+
+**Conventions used**
+
+- Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
+- A signification term names a theme only: no polarity, weight, timing or prediction; it never names an exam result, marks, a rank, an admission or a subject. Domain tag: Education (provisional).
+- Drafted only where the verse names learning (विद्या); the verse's other matters are not drafted for Education.
+
+**Transcription notes**
+
+Read from the page image (PDF p. 109, printed p. 111). The PDF text layer reads ज्योतिविद्या…गणितकायंनतंनवेद्य for ज्योतिर्विद्या…गणितकार्यनर्तनवैद्य and drops the verse number. The Sanskrit and the edition's Hindi agree; the Hindi does not render कार्य.
+
+**Decision:** ☐ Approve ☐ Change ☐ Reject
+
+Changed wording or condition (if Change): ______________________________
+
+Reason (if Reject): ______________________________
+
+Reviewer name, qualification, date: ______________________________
+
+---
+
 ## Provisional significations: Wealth
 
-Corpus `jyotish.provisional.signification@v5` · 4 terms.
+Corpus `jyotish.provisional.signification@v6` · 4 terms.
 
 ### S1. 2nd house: धन (wealth)
 
@@ -1753,7 +1970,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S3. 11th house: लाभ (gain)
 
-- **Term id:** `provisional.signification.bhava.11.labha` (v2)
+- **Term id:** `provisional.signification.bhava.11.labha` (v3)
 - **Subject:** bhava 11
 - **Domain tags:** Wealth (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1761,7 +1978,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include children (the text says 'son'), the wife and livestock); the full translation is kept for the expert review and is not shown in a wealth answer.
+- **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include children (पुत्र; the text says 'son'), the wife and livestock); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
 
@@ -1777,7 +1994,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-The verse names लाभ (gain) among the eleventh house's matters; नानावस्तुभव (the acquisition of various things) points the same way and is left for the expert review. Only लाभ is drafted. वृद्धि is read with पशूनां (the increase of livestock), as the edition's Hindi does, and is not drafted. पुत्र and जाया (children (the text says 'son'); the wife) are Children and Marriage matters, not wealth terms. The Career-tagged terms of the eleventh house (लाभ 'gain', वृद्धि 'increase') stay Career only.
+The verse names लाभ (gain) among the eleventh house's matters; नानावस्तुभव (the acquisition of various things) points the same way and is left for the expert review. Only लाभ is drafted. वृद्धि is read with पशूनां (the increase of livestock), as the edition's Hindi does, and is not drafted. पुत्र and जाया (children (पुत्र; the text says 'son'); the wife) are Children and Marriage matters, not wealth terms. The Career-tagged terms of the eleventh house (लाभ 'gain', वृद्धि 'increase') stay Career only.
 
 **Conventions used**
 
@@ -1785,7 +2002,7 @@ The verse names लाभ (gain) among the eleventh house's matters; नान�
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, amount or prediction. Domain tag: Wealth (provisional).
 - Drafted only where the verse names wealth or gain (धन, लाभ); a Career-tagged term of the same word stays Career only until a reviewer tags it.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1803,7 +2020,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S4. Jupiter: धन (wealth (kāraka))
 
-- **Term id:** `provisional.signification.graha.jupiter.dhana` (v2)
+- **Term id:** `provisional.signification.graha.jupiter.dhana` (v3)
 - **Subject:** graha jupiter
 - **Domain tags:** Wealth (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1811,7 +2028,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include one's own work, children (the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a wealth answer.
+- **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include one's own work, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
 
@@ -1827,7 +2044,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-Jupiter's own kāraka list (v.5) names धन (wealth) and काञ्चन (gold); the bhāva-kāraka list (v.37) makes Jupiter the kāraka of the second and the eleventh houses, the two Wealth houses. Only धन is drafted. स्वकर्म (one's own work) is closer to Career, पुत्र (children (the text says 'son')) to Children; they are not drafted for Wealth. The Career-tagged Career terms of Jupiter (ज्ञानम्, सचिवः) stay Career only.
+Jupiter's own kāraka list (v.5) names धन (wealth) and काञ्चन (gold); the bhāva-kāraka list (v.37) makes Jupiter the kāraka of the second and the eleventh houses, the two Wealth houses. Only धन is drafted. स्वकर्म (one's own work) is closer to Career, children (पुत्र; the text says 'son') to Children; they are not drafted for Wealth. The Career-tagged Career terms of Jupiter (ज्ञानम्, सचिवः) stay Career only.
 
 **Conventions used**
 
@@ -1835,7 +2052,7 @@ Jupiter's own kāraka list (v.5) names धन (wealth) and काञ्चन (g
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, amount or prediction. Domain tag: Wealth (provisional).
 - Drafted only where the verse names wealth or gain (धन, लाभ); a Career-tagged term of the same word stays Career only until a reviewer tags it.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1853,11 +2070,11 @@ Reviewer name, qualification, date: ______________________________
 
 ## Provisional significations: Children
 
-Corpus `jyotish.provisional.signification@v5` · 2 terms.
+Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
-### S1. 5th house: पुत्र (children (the text says 'son'))
+### S1. 5th house: पुत्र (children (पुत्र; the text says 'son'))
 
-- **Term id:** `provisional.signification.bhava.5.progeny` (v1)
+- **Term id:** `provisional.signification.bhava.5.progeny` (v2)
 - **Subject:** bhava 5
 - **Domain tags:** Children (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1877,19 +2094,19 @@ Corpus `jyotish.provisional.signification@v5` · 2 terms.
 
 **Statement shown in the app (with the provisional badge)**
 
-> The text lists children (the text says 'son') (पुत्र) among the matters judged from the 5th house, which it calls पुत्रालय.
+> The text lists children (पुत्र; the text says 'son') among the matters judged from the 5th house, which it calls पुत्रालय.
 
 **Interpretive reasoning**
 
-The verse names पुत्र, children (the text says 'son'), among the fifth house's matters and calls the fifth पुत्रालय; the kāraka chapter v.36 gives the fifth for the same matter (सुत). Only that term is drafted for Children, shown with the gloss. विद्या (learning) and बुद्धि (intelligence) are drafted separately for Education (provisional); यन्त्र, मन्त्र and प्रबन्ध (amulets, mantras, composition) and राज्यापभ्रंश (a fall from royal position) are not children themes and are not drafted. The term names a theme only; it never says whether or when children will come.
+The verse names children (पुत्र; the text says 'son') among the fifth house's matters and calls the fifth पुत्रालय; the kāraka chapter v.36 gives the fifth for the same matter (सुत). Only that term is drafted for Children, shown with the gloss. विद्या (learning) and बुद्धि (intelligence) are drafted separately for Education (provisional); यन्त्र, मन्त्र and प्रबन्ध (amulets, mantras, composition) and राज्यापभ्रंश (a fall from royal position) are not children themes and are not drafted. The term names a theme only; it never says whether or when children will come.
 
 **Conventions used**
 
 - Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, number or prediction; it never says whether or when children will come. Domain tag: Children (provisional).
-- Drafted only where the verse names progeny (पुत्र); the verse's other matters are not drafted for Children. पुत्र is shown as "children (the text says 'son')".
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Drafted only where the verse names progeny (पुत्र); the verse's other matters are not drafted for Children. पुत्र is shown as "children (पुत्र; the text says 'son')".
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1905,9 +2122,9 @@ Reviewer name, qualification, date: ______________________________
 
 ---
 
-### S2. Jupiter: पुत्र (children (the text says 'son'), kāraka)
+### S2. Jupiter: पुत्र (children (पुत्र; the text says 'son'), kāraka)
 
-- **Term id:** `provisional.signification.graha.jupiter.progeny` (v1)
+- **Term id:** `provisional.signification.graha.jupiter.progeny` (v2)
 - **Subject:** graha jupiter
 - **Domain tags:** Children (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -1927,19 +2144,19 @@ Reviewer name, qualification, date: ______________________________
 
 **Statement shown in the app (with the provisional badge)**
 
-> The text names Jupiter a kāraka (significator) of children (the text says 'son') (पुत्र).
+> The text names Jupiter a kāraka (significator) of children (पुत्र; the text says 'son').
 
 **Interpretive reasoning**
 
-Four verses agree that Jupiter signifies पुत्र, children (the text says 'son'): Jupiter's own kāraka list (v.5); the fixed-kāraka verses, which judge it from Jupiter (v.30) and from the fifth from Jupiter (v.33, देवेज्यात्पञ्चमे); and the bhāva-kāraka list (v.37), which makes Jupiter the kāraka of the fifth house. The reviewer's Sitting 1 verdict (item 16) also names Jupiter and the kāraka of children. Only this term is drafted for Children, shown with the gloss; धन and गृह are the separate provisional Wealth and Property records, and the other Jupiter terms are not children themes. Mars's list (v.3) also has the word inside the compound सत्त्वसद्मभूमिपुत्र…, which can also be read भूमिपुत्र, an epithet of Mars ('of the earth'); Mars is not used (a review-pack question).
+Four verses agree that Jupiter signifies children (पुत्र; the text says 'son'): Jupiter's own kāraka list (v.5); the fixed-kāraka verses, which judge it from Jupiter (v.30) and from the fifth from Jupiter (v.33, देवेज्यात्पञ्चमे); and the bhāva-kāraka list (v.37), which makes Jupiter the kāraka of the fifth house. The reviewer's Sitting 1 verdict (item 16) also names Jupiter and the kāraka of children. Only this term is drafted for Children, shown with the gloss; धन and गृह are the separate provisional Wealth and Property records, and the other Jupiter terms are not children themes. Mars's list (v.3) also has the word inside the compound सत्त्वसद्मभूमिपुत्र…, which can also be read भूमिपुत्र, an epithet of Mars ('of the earth'); Mars is not used (a review-pack question).
 
 **Conventions used**
 
 - Houses counted from the D1 Lagna, Whole Sign (reviewer convention, Sitting 2 item 18).
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, number or prediction; it never says whether or when children will come. Domain tag: Children (provisional).
-- Drafted only where the verse names progeny (पुत्र); the verse's other matters are not drafted for Children. पुत्र is shown as "children (the text says 'son')".
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Drafted only where the verse names progeny (पुत्र); the verse's other matters are not drafted for Children. पुत्र is shown as "children (पुत्र; the text says 'son')".
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -1957,7 +2174,7 @@ Reviewer name, qualification, date: ______________________________
 
 ## Provisional significations: Marriage
 
-Corpus `jyotish.provisional.signification@v5` · 2 terms.
+Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
 ### S1. 7th house: जाया (spouse)
 
@@ -2010,7 +2227,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S2. Venus: कलत्र (spouse (kāraka))
 
-- **Term id:** `provisional.signification.graha.venus.kalatra` (v2)
+- **Term id:** `provisional.signification.graha.venus.kalatra` (v3)
 - **Subject:** graha venus
 - **Domain tags:** Marriage (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -2041,7 +2258,7 @@ Three verses agree that Venus signifies the wife: it is named कलत्रक
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - The verses address a male native (जाया, कलत्र, स्त्री: wife); the display says 'spouse'. Whether the term applies unchanged to every chart is for the expert review.
 - A signification term names a theme only: no polarity, weight, timing or prediction. Domain tag: Marriage (provisional).
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -2059,7 +2276,7 @@ Reviewer name, qualification, date: ______________________________
 
 ## Provisional significations: Property
 
-Corpus `jyotish.provisional.signification@v5` · 8 terms.
+Corpus `jyotish.provisional.signification@v6` · 8 terms.
 
 ### S1. 4th house: गृह (house or home)
 
@@ -2210,7 +2427,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S4. Mars: भूमि (land (kāraka))
 
-- **Term id:** `provisional.signification.graha.mars.bhumi` (v2)
+- **Term id:** `provisional.signification.graha.mars.bhumi` (v3)
 - **Subject:** graha mars
 - **Domain tags:** Property (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -2218,7 +2435,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
+- **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
 
@@ -2234,7 +2451,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-Mars's own kāraka list names भूमि (land), and the edition's Hindi keeps भूमि. Only भूमि is drafted in this record; सद्म (dwelling) is a separate record. The other Mars terms (strength, children (the text says 'son'), conduct, theft, disease, brothers, valour, fire, daring, the king's enemies) are not property terms and are not drafted.
+Mars's own kāraka list names भूमि (land), and the edition's Hindi keeps भूमि. Only भूमि is drafted in this record; सद्म (dwelling) is a separate record. The other Mars terms (strength, children (पुत्र; the text says 'son'), conduct, theft, disease, brothers, valour, fire, daring, the king's enemies) are not property terms and are not drafted.
 
 **Conventions used**
 
@@ -2242,7 +2459,7 @@ Mars's own kāraka list names भूमि (land), and the edition's Hindi keeps
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, price or prediction. Domain tag: Property (provisional).
 - Drafted only where the verse names land, a house or vehicles (भूमि, क्षेत्र, गृह, सद्म, वाहन, यान); the verse's other matters are not drafted for Property.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -2260,7 +2477,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S5. Mars: सद्म (dwelling (kāraka))
 
-- **Term id:** `provisional.signification.graha.mars.sadma` (v2)
+- **Term id:** `provisional.signification.graha.mars.sadma` (v3)
 - **Subject:** graha mars
 - **Domain tags:** Property (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -2268,7 +2485,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
+- **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
 
@@ -2292,7 +2509,7 @@ The list opens सत्त्वसद्म…; read as separate members of th
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, price or prediction. Domain tag: Property (provisional).
 - Drafted only where the verse names land, a house or vehicles (भूमि, क्षेत्र, गृह, सद्म, वाहन, यान); the verse's other matters are not drafted for Property.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -2310,7 +2527,7 @@ Reviewer name, qualification, date: ______________________________
 
 ### S6. Jupiter: गृह (house (kāraka))
 
-- **Term id:** `provisional.signification.graha.jupiter.griha` (v2)
+- **Term id:** `provisional.signification.graha.jupiter.griha` (v3)
 - **Subject:** graha jupiter
 - **Domain tags:** Property (provisional)
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
@@ -2318,7 +2535,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review
-- **Translation:** not shown in the app — The verse's other matters are not property terms (they include one's own work, wealth, children (the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a property answer.
+- **Translation:** not shown in the app — The verse's other matters are not property terms (they include one's own work, wealth, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
 
@@ -2334,7 +2551,7 @@ Reviewer name, qualification, date: ______________________________
 
 **Interpretive reasoning**
 
-Jupiter's own kāraka list (v.5) names गृह (house) next to धन (wealth), and the edition's Hindi keeps गृह. Only गृह is drafted for Property; धन is the separate provisional Wealth record. The other Jupiter terms (one's own work, sacrifice, the gods, children (the text says 'son'), friends) are not property terms. v.37 (Jupiter as bhāva-kāraka of the 2nd, 5th, 9th and 11th) does not name the 4th house and is not used here.
+Jupiter's own kāraka list (v.5) names गृह (house) next to धन (wealth), and the edition's Hindi keeps गृह. Only गृह is drafted for Property; धन is the separate provisional Wealth record. The other Jupiter terms (one's own work, sacrifice, the gods, children (पुत्र; the text says 'son'), friends) are not property terms. v.37 (Jupiter as bhāva-kāraka of the 2nd, 5th, 9th and 11th) does not name the 4th house and is not used here.
 
 **Conventions used**
 
@@ -2342,7 +2559,7 @@ Jupiter's own kāraka list (v.5) names गृह (house) next to धन (wealth)
 - Sanskrit term kept, controlled English gloss displayed (reviewer convention, Sitting 2 item 20).
 - A signification term names a theme only: no polarity, weight, timing, price or prediction. Domain tag: Property (provisional).
 - Drafted only where the verse names land, a house or vehicles (भूमि, क्षेत्र, गृह, सद्म, वाहन, यान); the verse's other matters are not drafted for Property.
-- Where the text says पुत्र or सुत, the term is shown as written with the gloss "children (the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01).
+- Where the text says पुत्र or सुत, the term is shown inside the gloss "children (पुत्र; the text says 'son')" or "children (सुत; the text says 'son')"; it is a quoted term, never a prediction about the user. A source verse whose clause names a child's sex or denies children is held in the app and kept in full in the review pack. JyotAI never predicts or hints at the sex of a child (owner decision, NEXT-CHILDREN-GUARD-01; gloss format NEXT-EDUCATION-01).
 
 **Transcription notes**
 
@@ -2494,9 +2711,9 @@ JyotAI calculates D1, D2, D9 and D10 only; no D4 is shown. A reviewer-approved D
 
 Answer: ______________________________
 
-### Q7. Is "children (the text says 'son')" the right display for पुत्र and for सुत?
+### Q7. Is "children (पुत्र; the text says 'son')" (and "children (सुत; the text says 'son')") the right display for पुत्र and सुत?
 
-Owner decision (NEXT-CHILDREN-GUARD-01): JyotAI never predicts or hints at the sex of a child, so where the text says पुत्र or सुत the app shows the term as written with the gloss "children (the text says 'son')" (second-lord verses 9, 10, 12, 13, 17, 18; the kāraka lists of Mars and Jupiter; the 11th-house verse; Venus's v.33; सुत also where it names the fifth house: सुतभाव v.12, सुतेशे vv. 37 and 40, सुते v.54). The app does not display a source verse whose clause names a child's sex or denies children (vv. 9 पुत्री, 10 पुत्रहीनः, 12 पुत्रवान्, 17 सुतहीनो, 18 ज्येष्ठपुत्रसुखं न हि): it shows a held notice, and the verses are in full in this pack. Please confirm the gloss for both terms, or give the wording to use.
+Owner decision (NEXT-CHILDREN-GUARD-01): JyotAI never predicts or hints at the sex of a child, so where the text says पुत्र or सुत the app shows the term as written with the gloss "children (पुत्र; the text says 'son')" (second-lord verses 9, 10, 12, 13, 17, 18; the kāraka lists of Mars and Jupiter; the 11th-house verse; Venus's v.33; सुत also where it names the fifth house: सुतभाव v.12, सुतेशे vv. 37 and 40, सुते v.54). The app does not display a source verse whose clause names a child's sex or denies children (vv. 9 पुत्री, 10 पुत्रहीनः, 12 पुत्रवान्, 17 सुतहीनो, 18 ज्येष्ठपुत्रसुखं न हि): it shows a held notice, and the verses are in full in this pack. Please confirm the gloss for both terms, or give the wording to use.
 
 Answer: ______________________________
 
@@ -2508,7 +2725,7 @@ Answer: ______________________________
 
 ### Q9. Fifth lord in the 9th or 10th (v.41): may the progeny clause be shown, and is the source verse rightly held?
 
-Statement shown (medium confidence): 'the text compares children (the text says 'son') to a king (पुत्रो भूपसमो)', with 'It does not say whether, when or how many children there will be.' The second line (ग्रन्थकर्ता, विख्यात, कुलदीपक) may describe the child or the native; कुलदीपक ('lamp of the family') is customarily said of a son, so the app holds the source verse. Please confirm, change or reject.
+Statement shown (medium confidence): 'the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो)', with 'It does not say whether, when or how many children there will be.' The second line (ग्रन्थकर्ता, विख्यात, कुलदीपक) may describe the child or the native; कुलदीपक ('lamp of the family') is customarily said of a son, so the app holds the source verse. Please confirm, change or reject.
 
 Answer: ______________________________
 
@@ -2527,5 +2744,29 @@ Answer: ______________________________
 ### Q12. Should D7 (Saptāṁśa) be calculated and shown for children, and by which method?
 
 Your Sitting 1 verdict lists 'possibly D7'. JyotAI calculates D1, D2, D9 and D10 only; no D7 is shown. A reviewer-approved D7 method (and whether any D7 reading belongs in a Children answer) is needed first.
+
+Answer: ______________________________
+
+### Q13. Which factors should an Education answer use?
+
+JyotAI's Education answer lists the D1 5th lord (the 5th is the only house whose verse names learning: विद्या, बुद्धि, द्वादशभावविचाराध्यायः v.5, PDF p. 147) and Mercury, the kāraka the text names for learning (कारकत्वमाह v.4, PDF p. 109: ज्योतिर्विद्या, गणित, शिल्पविद्या), as calculated facts with sign dignity, and the three reviewed Education rules you confirmed (Sitting 1 items 12, 13, 14). Should the 1st house (v.1: ज्ञान, knowledge), the 3rd (v.3: उपदेश, instruction), the 4th or Jupiter (the 5th house's bhāva-kāraka, v.37) be added?
+
+Answer: ______________________________
+
+### Q14. Fifth lord in the 5th (v.38), 9th or 10th (v.41): held for Education. What wording, if any, may the app show?
+
+v.38 ends with मतिमान् (intelligent), but the same verse calls the native harsh of speech and fickle and has an alarming clause about a child. v.41's ग्रन्थकर्ता च विख्यातः (an author, renowned) may describe the child, as the edition's Hindi reads it, or the native. Owner decision: no insulting, accusatory or alarming text; the app shows the held statement.
+
+Answer: ______________________________
+
+### Q15. Is Mercury rightly drafted as the kāraka of learning (विद्या)?
+
+कारकत्वमाह v.4 (PDF p. 109) lists ज्योतिर्विद्या (astrology), गणित (mathematics) and शिल्पविद्या (the crafts) 'and the like' among Mercury's matters. JyotAI drafted one provisional Education term, Mercury: learning (विद्या), high confidence, shown only with the provisional toggle. Please confirm, narrow (the named branches only) or reject.
+
+Answer: ______________________________
+
+### Q16. Should D24 (Chaturviṁśāṁśa) be calculated and shown for education, and by which method?
+
+JyotAI calculates D1, D2, D9 and D10 only; no D24 is shown. A reviewer-approved D24 method (and whether any D24 reading belongs in an Education answer) is needed first.
 
 Answer: ______________________________

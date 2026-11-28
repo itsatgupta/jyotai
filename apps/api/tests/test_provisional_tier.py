@@ -42,7 +42,7 @@ from astrologer.knowledge.provisional_pack_v1 import (
     RULE_5_IN_7_SPIRITUALITY,
     RULE_7_IN_5_WEALTH,
 )
-from astrologer.knowledge.provisional_pack_v5 import ACTIVE_PROVISIONAL_CORPUS
+from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.main import create_app
 
 # Synthetic profile P_MATCH of the frozen benchmark: its D1 fifth lord is in the seventh.

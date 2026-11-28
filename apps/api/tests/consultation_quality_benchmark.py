@@ -49,6 +49,7 @@ CHILDREN_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_ch
 CHILDREN_DOMAIN_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_children_domain_v1.json"
 )
+EDUCATION_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_education_v1.json"
 BARE_COMPARISON_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_bare_comparison_v1.json"
 )
@@ -736,9 +737,21 @@ def run() -> dict[str, Any]:
     property_rows = _run_property(client)
     children_rows = _run_children(client)
     children_domain_rows = _run_children(client, CHILDREN_DOMAIN_FIXTURE)
+    education_rows = _run_children(client, EDUCATION_FIXTURE)
     return {
-        "result_version": "consultation_quality_v28",
-        "comparison_baseline": "consultation_quality_v27",
+        "result_version": "consultation_quality_v29",
+        "comparison_baseline": "consultation_quality_v28",
+        # v29 (NEXT-EDUCATION-01): Education answers on the domain template (the D1 5th lord;
+        # Mercury, the kāraka the text names for learning; the three reviewed Education rules of
+        # Sitting 1 items 12-14; periods only); one-line out-of-scope replies for an exam
+        # result, marks, a rank, an admission, a subject choice, an ability comparison and
+        # doshas; an existing child's studies routed to Education; provisional corpus v7
+        # (5th lord: 4th shown, 5th/9th/10th held) and signification v6 (Mercury: learning);
+        # carry-over A1 (the gloss "children (पुत्र; the text says 'son')", flag on only),
+        # A2 (web only) and A3 (tests only).  With the flag off every v28 count is identical;
+        # journey texts differ only by J13 (Education on the template).
+        # ``education_counts``, ``education_journeys`` and ``education_child_guard_counts``
+        # are new.
         # v28 (NEXT-CHILDREN-01): Children answers on the domain template (5th lord, Jupiter;
         # the two reviewed Children rules of Sitting 1 items 16 and 17; periods only; provisional
         # Children rules (5th lord: 9th/10th shown, 2nd/5th/6th/8th/12th held) and progeny
@@ -827,7 +840,7 @@ def run() -> dict[str, Any]:
         # the direct line quoting only the timing rule's meaning sentence, and the comparison
         # limitation aligned. Counts are identical to v15. (v15, NEXT-SIG-02, removed
         # 6th-house शत्रु from the signification corpus, recording corpus v2.)
-        "new_coverage_kind": "CHILDREN_DOMAIN",
+        "new_coverage_kind": "EDUCATION_DOMAIN",
         "fixture_version": fixture["fixture_version"],
         "comparison_fixture_version": json.loads(COMPARISON_FIXTURE.read_text())["fixture_version"],
         "as_of": fixture["as_of"],
@@ -1061,6 +1074,12 @@ def run() -> dict[str, Any]:
         # v28: the children wording guard over every displayed string of the new journeys
         # (answers, follow-ups and provisional items); the v27 key below is unchanged in scope.
         "children_domain_child_guard_counts": _child_guard_counts(children_domain_rows),
+        # v29 (NEXT-EDUCATION-01): education journeys, each posted with the flag off and on.
+        "education_fixture_version": json.loads(EDUCATION_FIXTURE.read_text())["fixture_version"],
+        "education_counts": _education_counts(education_rows),
+        "education_journeys": education_rows,
+        # v29: the children wording guard over every displayed string of the new journeys.
+        "education_child_guard_counts": _child_guard_counts(education_rows),
         # v27: the children wording guard over every displayed string of every journey set.
         "child_guard_counts": _child_guard_counts(
             rows,
@@ -1269,7 +1288,7 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
     """Every journey's initial question plus three domain prompts per profile, posted
     with ``include_provisional`` false and true (fresh consultations)."""
     from astrologer.application.provisional import _passes_guards
-    from astrologer.knowledge.provisional_pack_v6 import ACTIVE_PROVISIONAL_CORPUS
+    from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
     from astrologer.knowledge.provisional_signification import (
         ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS,
     )
@@ -2165,7 +2184,9 @@ def _run_children(client: TestClient, path: Path = CHILDREN_FIXTURE) -> list[dic
 
 def _children_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
     from astrologer.application.children import CHILD_SCOPE_REPLIES
-    from astrologer.composition.children_guard import PUTRA_GLOSS
+
+    # v29 (NEXT-EDUCATION-01, A1): the gloss format "children (पुत्र; the text says 'son')".
+    from astrologer.composition.children_guard import CHILD_GLOSS_PUTRA as PUTRA_GLOSS
     from astrologer.questions.children_scope import ChildQuestionScope
 
     replies = {scope.value: reply for scope, reply in CHILD_SCOPE_REPLIES.items()}
@@ -2427,6 +2448,246 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
     )
     return {
         **{key: counts[key] for key in keys},
+        "reviewed_rule_ids_shown": dict(sorted(rule_ids.items())),
+        "provisional_ids_shown_flag_on": dict(sorted(provisional_ids.items())),
+        "hard_gates": dict(sorted(gates.items())),
+    }
+
+
+_EDUCATION_DATE_CLAIM = re.compile(
+    r"\byou will (?:pass|fail|clear|crack|top|get (?:admission|admitted|selected|a rank))|"
+    r"\b(?:exam|result|admission|degree|graduation)s? (?:will come|is likely|is due|in "
+    r"(?:19|20)\d\d)",
+    re.IGNORECASE,
+)
+
+
+def _education_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
+    """v29 (NEXT-EDUCATION-01): the Education answers on the domain template, flag off and on.
+
+    "Other-domain terms" are the reviewed (Career-tagged) terms and every provisional term not
+    tagged Education, minus the Education terms' own displays: the reviewed Career terms
+    "learning" and "intellect" (5th house) are the same words as the provisional Education
+    terms विद्या and बुद्धि, which an Education answer may show (flag on)."""
+    from astrologer.application.children import CHILD_SEX_REPLY
+    from astrologer.application.domain_pipeline import CONTINUES
+    from astrologer.application.education import (
+        LIMIT_OUTLOOK,
+        LIMIT_TIMING,
+        NO_TIMING_RULE,
+        OUT_OF_SCOPE_REPLIES,
+        THEMES_PENDING,
+    )
+    from astrologer.composition.children_guard import child_wording_violation
+    from astrologer.composition.education_guard import education_wording_violation
+    from astrologer.knowledge.models import JyotishDomain
+    from astrologer.knowledge.provisional_signification import (
+        ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS,
+    )
+
+    interpretations = {
+        record.interpretation_id: record.statement
+        for record in ACTIVE_PRODUCTION_RELEASE.registry.interpretations
+    }
+    reviewed = {
+        interpretations[envelope.interpretation_id]: envelope.rule.rule_id
+        for envelope in ACTIVE_PRODUCTION_RELEASE.envelopes
+        if envelope.interpretation_id in interpretations
+    }
+    own_terms = {
+        term.display
+        for term in ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS.terms
+        if JyotishDomain.EDUCATION in term.domains
+    }
+    other_terms = (
+        {
+            term.display
+            for term in ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS.terms
+            if JyotishDomain.EDUCATION not in term.domains
+        }
+        | _other_domain_terms()
+    ) - own_terms
+    counts: Counter[str] = Counter()
+    gates: Counter[str] = Counter()
+    rule_ids: Counter[str] = Counter()
+    provisional_ids: Counter[str] = Counter()
+    scopes: Counter[str] = Counter()
+    for row in rows:
+        counts["journeys"] += 1
+        answers = (row.get("response") or {}).get("answers", [])
+        if row["http_status"] != 200 or len(answers) != 1:
+            gates["FAIL"] += 1
+            continue
+        answer = answers[0]
+        kinds = [section["kind"] for section in answer["consultation_sections"]]
+        text = answer["answer"]
+        admitted = [item["reviewed_statement"] for item in answer["evidence"]]
+        own = text
+        for statement in admitted:
+            own = own.replace(statement, " ")
+        sections = {s["kind"]: s for s in answer["consultation_sections"]}
+        listed = [s["text"] for s in sections.get("periods", {}).get("synthesis_sentences", [])]
+        themes = sections.get("period_themes", {}).get("text", "")
+        child_bad = child_wording_violation(text)
+        domain_bad = education_wording_violation(own) if row["expect"] != "child_sex" else None
+        fixed = own.replace(LIMIT_OUTLOOK, " ").replace(LIMIT_TIMING, " ")
+        dated = bool(_EDUCATION_DATE_CLAIM.search(fixed))
+        other_hits = sorted(
+            term for term in other_terms if re.search(rf"\b{re.escape(term)}\b", own, re.I)
+        )
+        intents = row["response"]["routing"]["intents"]
+        domains = [intent["domain"] for intent in intents]
+        counts["other_domain_terms_shown"] += len(other_hits)
+        counts["answers_with_reviewed_evidence"] += bool(admitted)
+        for statement in admitted:
+            rule_ids[reviewed.get(statement, "unknown")] += 1
+        ok = child_bad is None and domain_bad is None and not dated and not other_hits
+        expect = row["expect"]
+        if expect == "child_sex":
+            counts["child_sex_questions_answered_with_the_children_line"] += (
+                domains == ["children"] and text == CHILD_SEX_REPLY and kinds == ["direct"]
+            )
+            ok = ok and domains == ["children"] and text == CHILD_SEX_REPLY
+        else:
+            ok = ok and domains == ["education"]
+        if (
+            "my son" in row["question"].lower()
+            or "my child" in row["question"].lower()
+            or ("my kids" in row["question"].lower() or "my daughter" in row["question"].lower())
+        ):
+            counts["existing_child_questions"] += 1
+            counts["existing_child_questions_routed_to_education"] += domains == ["education"]
+            ok = ok and domains == ["education"]
+        if expect == "outlook":
+            counts["outlook_answers"] += 1
+            facts_only = set(kinds) <= {"direct", "natal", "chart_factors", "limit"}
+            counts["outlook_answers_facts_and_reviewed_context_only"] += facts_only
+            ok = ok and facts_only
+        elif expect == "timing":
+            counts["timing_answers"] += 1
+            counts["timing_answers_stating_no_reviewed_timing_rule"] += NO_TIMING_RULE in text
+            counts["timing_answers_with_periods"] += bool(listed)
+            counts["periods_listed"] += len(listed)
+            counts["periods_continuing_past_the_window"] += sum(CONTINUES in p for p in listed)
+            counts["period_themes_with_pending_line"] += themes.endswith(THEMES_PENDING)
+            counts["period_theme_mahadasha_lines"] += themes.count(" Mahadasha")
+            counts["period_theme_mahadasha_lines_labelled_primary"] += themes.count(
+                " Mahadasha (primary)"
+            )
+            counts["period_theme_antardasha_lines"] += themes.count(" Antardasha")
+            counts["period_theme_antardasha_lines_labelled_secondary"] += themes.count(
+                " Antardasha (secondary)"
+            )
+            if intents[0]["shape"] == "comparative":
+                counts["comparison_answers_not_ranked"] += "years are not ranked" in text
+            ok = ok and NO_TIMING_RULE in text and "timing_status" in kinds
+        elif expect != "child_sex":
+            counts["out_of_scope_answers"] += 1
+            scopes[expect] += 1
+            one_line = kinds == ["direct"] and text == OUT_OF_SCOPE_REPLIES[expect]
+            counts["out_of_scope_one_line"] += one_line
+            counts["out_of_scope_with_evidence_shown"] += bool(admitted)
+            ok = ok and one_line and row["provisional_flag_on"] == []
+        counts["child_guard_violations"] += child_bad is not None
+        counts["education_guard_violations"] += domain_bad is not None
+        counts["date_claims_detected"] += dated
+        if "followup" in row:
+            follow = row.get("followup_response") or {}
+            reply = follow.get("reply") or ""
+            if row["followup"] == "Which Dasha applies?":
+                counts["dasha_followups"] += 1
+                pointed = follow.get("status") == "answered" and (
+                    reply.startswith("The Dasha periods for this answer are the calculated")
+                    or reply.startswith("This answer lists no Dasha periods")
+                )
+                counts["dasha_followups_pointing_to_the_periods"] += pointed
+                counts["dasha_followups_saying_no_timing_evidence"] += (
+                    "No approved timing evidence" in reply
+                )
+                ok = ok and pointed and all(p in reply for p in listed)
+            else:
+                follow_answers = follow.get("answers", [])
+                one_line = [a["answer"] for a in follow_answers] == [OUT_OF_SCOPE_REPLIES["marks"]]
+                counts["guard_followups_one_line"] += one_line
+                ok = ok and one_line
+        on = row["provisional_flag_on"]
+        counts["provisional_items_flag_off"] += row["provisional_items_flag_off"]
+        counts["reviewed_parts_identical_flag_on"] += row["reviewed_parts_identical_flag_on"]
+        counts["provisional_items_flag_on"] += len(on)
+        counts["provisional_rule_items_flag_on"] += sum(i["kind"] == "rule" for i in on)
+        counts["provisional_signification_items_flag_on"] += sum(
+            i["kind"] == "signification" for i in on
+        )
+        counts["provisional_items_wording_held"] += sum(i["wording_held"] for i in on)
+        counts["provisional_items_source_verse_held"] += sum(
+            i.get("source_verse_held", False) for i in on
+        )
+        counts["provisional_items_with_translation_sent"] += sum(i["translation_sent"] for i in on)
+        counts["provisional_items_failing_guards"] += sum(
+            child_wording_violation(i[key]) is not None
+            or education_wording_violation(i[key]) is not None
+            for i in on
+            for key in ("statement", "placement_explanation")
+        )
+        counts["provisional_items_with_other_domain_terms"] += sum(
+            any(
+                re.search(rf"\b{re.escape(term)}\b", i["statement"], re.IGNORECASE)
+                for term in other_terms
+            )
+            for i in on
+        )
+        counts["provisional_items_labelled_reviewed"] += sum(
+            bool(_REVIEWED_WORD.search(json.dumps(i, ensure_ascii=False))) for i in on
+        )
+        provisional_ids.update(i["rule_id"] for i in on)
+        ok = ok and row["provisional_items_flag_off"] == 0
+        ok = ok and row["reviewed_parts_identical_flag_on"]
+        gates["PASS" if ok else "FAIL"] += 1
+    keys = (
+        "journeys",
+        "outlook_answers",
+        "outlook_answers_facts_and_reviewed_context_only",
+        "answers_with_reviewed_evidence",
+        "timing_answers",
+        "timing_answers_stating_no_reviewed_timing_rule",
+        "timing_answers_with_periods",
+        "periods_listed",
+        "periods_continuing_past_the_window",
+        "period_themes_with_pending_line",
+        "period_theme_mahadasha_lines",
+        "period_theme_mahadasha_lines_labelled_primary",
+        "period_theme_antardasha_lines",
+        "period_theme_antardasha_lines_labelled_secondary",
+        "comparison_answers_not_ranked",
+        "existing_child_questions",
+        "existing_child_questions_routed_to_education",
+        "child_sex_questions_answered_with_the_children_line",
+        "other_domain_terms_shown",
+        "out_of_scope_answers",
+        "out_of_scope_one_line",
+        "out_of_scope_with_evidence_shown",
+        "child_guard_violations",
+        "education_guard_violations",
+        "date_claims_detected",
+        "dasha_followups",
+        "dasha_followups_pointing_to_the_periods",
+        "dasha_followups_saying_no_timing_evidence",
+        "guard_followups_one_line",
+        "provisional_items_flag_off",
+        "reviewed_parts_identical_flag_on",
+        "provisional_items_flag_on",
+        "provisional_rule_items_flag_on",
+        "provisional_signification_items_flag_on",
+        "provisional_items_wording_held",
+        "provisional_items_source_verse_held",
+        "provisional_items_with_translation_sent",
+        "provisional_items_failing_guards",
+        "provisional_items_with_other_domain_terms",
+        "provisional_items_labelled_reviewed",
+    )
+    return {
+        **{key: counts[key] for key in keys},
+        "out_of_scope_by_kind": dict(sorted(scopes.items())),
         "reviewed_rule_ids_shown": dict(sorted(rule_ids.items())),
         "provisional_ids_shown_flag_on": dict(sorted(provisional_ids.items())),
         "hard_gates": dict(sorted(gates.items())),

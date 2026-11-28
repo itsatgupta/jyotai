@@ -181,7 +181,9 @@ def answer_domain(
         raise ValueError(f"{config.domain.value} is not answered by the generic pipeline")
     reply = config.out_of_scope_reply(question)
     if reply is not None:
-        return _finish(config, answer, (ConsultationSection(kind="direct", text=reply),), ())
+        return _finish(
+            config, _without_evidence(answer), (ConsultationSection(kind="direct", text=reply),), ()
+        )
     lords = _domain_lords(config, facts)
     factors = _chart_factors(config, facts, lords)
     natal, admitted_natal = _natal_section(answer, config.domain.value)
@@ -248,6 +250,20 @@ def _finish(
                 item.domain == config.domain.value for item in answer.evidence
             ),
             "timing_answered": False,
+        }
+    )
+
+
+def _without_evidence(answer: DetailedComposedAnswer) -> DetailedComposedAnswer:
+    """NEXT-EDUCATION-01: an out-of-scope reply is one line; no reviewed evidence travels with
+    it (an exam-result question must not come back with a reviewed learning statement)."""
+    return answer.model_copy(
+        update={
+            "evidence": (),
+            "referenced_evidence_item_ids": (),
+            "why_it_applies": (),
+            "reviewed_interpretations": (),
+            "narrative": None,
         }
     )
 

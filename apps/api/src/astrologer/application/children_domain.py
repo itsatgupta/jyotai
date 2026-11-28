@@ -17,7 +17,8 @@ kāraka the text names for children (BPHS, selected edition):
   पुत्रो: from Jupiter, the 5th for children);
 * अथ भावकारकमाह v.37, PDF p. 108: Jupiter is the bhāva-kāraka of the 5th house.
 
-Where the text says पुत्र, JyotAI shows "children (the text says 'son')" (owner decision).
+Where the text says पुत्र, JyotAI shows "children (पुत्र; the text says 'son')" (owner decision;
+gloss format NEXT-EDUCATION-01).
 The reviewer's Sitting 1 verdict names the same factors: "5th house, 5th lord, Jupiter, putra
 karaka".  Mars's list (v.3) also has पुत्र inside the compound सत्त्वसद्मभूमिपुत्र…, which can
 also be read भूमिपुत्र (an epithet of Mars, "son of the earth"); Mars is not used (a question

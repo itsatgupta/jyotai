@@ -6,7 +6,7 @@ from pathlib import Path
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.provisional import ProvisionalCorpus
 from astrologer.knowledge.provisional_pack_v3 import WEALTH_RULES
-from astrologer.knowledge.provisional_pack_v6 import (
+from astrologer.knowledge.provisional_pack_v7 import (
     ACTIVE_PROVISIONAL_CORPUS,
     NOT_DRAFTED,
     REVIEWER_QUESTIONS,
@@ -41,8 +41,9 @@ def test_every_provisional_rule_appears_once_with_its_justification_and_decision
     pack = _pack()
     # NEXT-WEALTH-01: 12 + 9 Wealth rules; NEXT-PROPERTY-01: + 1 Property rule;
     # NEXT-CHILDREN-01: + 7 Children rules (2 shown, 5 held); 6 + 8 + 4 signification terms.
-    assert len(ACTIVE_PROVISIONAL_CORPUS.rules) == 29
-    assert pack.count(DECISION_LINE) == 29 + len(SIGNIFICATIONS.terms) == 47
+    # NEXT-EDUCATION-01: + 3 Education rules (all held) and the Mercury learning term.
+    assert len(ACTIVE_PROVISIONAL_CORPUS.rules) == 32
+    assert pack.count(DECISION_LINE) == 32 + len(SIGNIFICATIONS.terms) == 51
     assert DECISION_LINE == "☐ Approve ☐ Change ☐ Reject"
     for rule in ACTIVE_PROVISIONAL_CORPUS.rules:
         j = rule.justification
@@ -108,6 +109,13 @@ def test_rules_are_grouped_by_domain_in_domain_order() -> None:
     assert located > pack.index("house_lord.5.equals_9.children")
     for note in NOT_DRAFTED["children"]:
         assert f"- {note}" in pack
+    # NEXT-EDUCATION-01: 4 Education rules (4th shown; 5th, 9th, 10th held); the other eight
+    # placements are located, not drafted.
+    assert "| Education | 4 | 3 |" in pack
+    located = pack.index("### Located, not drafted (Education)")
+    assert located > pack.index("house_lord.5.equals_9.education")
+    for note in NOT_DRAFTED["education"]:
+        assert f"- {note}" in pack
 
 
 def test_pack_is_deterministic_and_the_committed_pack_is_current() -> None:
@@ -126,7 +134,7 @@ def test_html_for_pdf_escapes_and_keeps_the_devanagari() -> None:
     html = markdown_to_html(_pack(), "Pack <x>")
     assert "<title>Pack &lt;x&gt;</title>" in html
     assert "सुतेशे मातृभवने" in html
-    assert html.count("☐ Approve ☐ Change ☐ Reject") == 47
+    assert html.count("☐ Approve ☐ Change ☐ Reject") == 51
     assert "<blockquote>" in html and "<table>" in html
 
 
