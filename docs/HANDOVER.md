@@ -1,6 +1,6 @@
 # JyotAI handover
 
-Last refreshed 2026-11-28 (NEXT-CHILDREN-01, merged and deployed). Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-11-28 (NEXT-EDUCATION-01, merged and deployed). Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -9,7 +9,7 @@ Last refreshed 2026-11-28 (NEXT-CHILDREN-01, merged and deployed). Current statu
 | Item | Value |
 | --- | --- |
 | Repo | `itsatgupta/jyotai`, branch `main` |
-| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this docs-only commit (web and API code `0a2f4ec`, NEXT-CHILDREN-01 merge). **Render** `/health`: `0a2f4ec` (`git log --first-parent -1 --format=%h -- apps/api` = `0a2f4ec`). Verified 2026-11-28: Render `/health` = `0a2f4ecd1d2c1f4861a73fe2448bc66d8b417c1f`; GitHub deployment 8128512516 (Vercel, Production) success at `0a2f4ec`; live API: "When will I have children?" (synthetic 1960-04-01 12:00 UTC) answers on the domain template (5th lord Venus, Jupiter; periods only), flag on adds the v.41 item (source verse held) and the two पुत्र significations, "Which Dasha applies?" points to the listed periods, "Will I have a son?" answers "JyotAI does not predict a child's sex."; `https://jyotai.vercel.app` JS has "Calculated children factors"; `overflow.mjs` against production: 54/54, 0 overflow. Rollback target: Vercel and Render `737b0f7` (NEXT-CHILDREN-GUARD-01 handover; Render code `27a342f`). |
+| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this docs-only commit (web and API code `f588837`, NEXT-EDUCATION-01 merge). **Render** `/health`: `f588837` (`git log --first-parent -1 --format=%h -- apps/api` = `f588837`). Verified 2026-11-28: Render `/health` = `f5888379e2b85878d15c018938c2bb28a8ebed1c`; GitHub deployment 8131218269 (Vercel, Production) success at `f588837`; live API (synthetic 1960-04-01 12:00 UTC): "How will my studies go in 2027?" answers on the domain template (5th lord Venus, Mercury; periods only), flag on adds the held v.41 Education item and the three learning terms (5th-house विद्या, बुद्धि; Mercury विद्या), "Which Dasha applies?" points to the listed periods; "Will I pass my exams?", marks, rank, admission, subject and "Am I smarter than my brother?" each get their one line with no evidence; "How are my son's studies?" is Education; "Will I have a son who studies well?" gets "JyotAI does not predict a child's sex."; `https://jyotai.vercel.app` JS has "Calculated education factors"; `overflow.mjs` against production: 60/60, 0 overflow. Rollback target: Vercel and Render `564ddf6` (NEXT-CHILDREN-01 handover; Render code `0a2f4ec`). |
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
@@ -27,7 +27,7 @@ Last refreshed 2026-11-28 (NEXT-CHILDREN-01, merged and deployed). Current statu
   a which-area clarification): factual side-by-side, never a ranking (`comparison-view-v1`). The no-ranking point is
   made twice: the direct line ("I can't rank …") and one "why" sentence ("The reviewed rules describe context and have
   no approved way to compare periods."), then one limitation. `composition/comparison_guard.py` bans ranking words.
-- **Other domains** (Education, Business, Travel, Friends, Spirituality, General): natal contextual
+- **Other domains** (Business, Travel, Friends, Spirituality, General): natal contextual
   rules only, via `application/detailed_answer.py`. One template non-prediction sentence (the closing limitation); a
   timing question gets the factual line "No reviewed timing rule is available for this area." (NEXT-CLEANUP-01).
 - **Period themes presentation** (NEXT-THEMES-01): a same-lord MD/AD over the same window gives one line
@@ -169,7 +169,8 @@ Last refreshed 2026-11-28 (NEXT-CHILDREN-01, merged and deployed). Current statu
   wording (sections, answer line, reviewed statements, every provisional display field, LLM
   narrative, promotion). Text the guard holds shows a held notice instead of disappearing
   (`CHILD_HELD_NOTICE`; a provisional statement: the held statement). पुत्र and सुत (also
-  where सुत names the fifth house) shown with the gloss "children (the text says 'son')" and the
+  where सुत names the fifth house) shown with the gloss "children (the text says 'son')" (since
+  NEXT-EDUCATION-01: "children (पुत्र; the text says 'son')" / "children (सुत; …)") and the
   choice recorded in each record's conventions. Source verses with a child-sex or
   childlessness clause (Wealth vv. 9 पुत्री, 10 पुत्रहीनः, 12 पुत्रवान्, 17 सुतहीनो, 18
   ज्येष्ठपुत्रसुखं न हि) are held in the evidence disclosure (`SOURCE_HELD_NOTICE`,
@@ -202,6 +203,32 @@ Last refreshed 2026-11-28 (NEXT-CHILDREN-01, merged and deployed). Current statu
   view; `scripts/visual/overflow.mjs`, `src/theme/layout.test.ts`). Method:
   `docs/ASTROLOGY_METHOD.md` "Children domain, provisional". Screenshots:
   `docs/design/screenshots/next-children-01/` (production).
+- **Education domain, provisional** (NEXT-EDUCATION-01): `application/education.py` on the domain
+  template: the D1 5th lord (the 5th is the only house whose bhāva verse names learning,
+  द्वादशभावविचाराध्यायः v.5, PDF p. 147; the 4th is not assumed: v.4 names no learning) and Mercury
+  (the only kāraka the text names for learning, कारकत्वमाह v.4, PDF p. 109; Jupiter's v.5 names
+  none) as calculated facts with dignity; the three reviewed Education rules, all confirmed in
+  Sitting 1 (item 12 4th lord in 1st/7th "Supporting", item 13 5th lord in 11th, item 14 11th
+  lord in 11th, reviewer wording); periods only for timing (10-year window; "No reviewed timing
+  rule exists for education"), Period themes = periods + pending line; no D24 (open item 25).
+  One-line out-of-scope replies, no evidence, routed to Education only, also as follow-ups
+  (`questions/education_scope.py`): exam result, marks/grades, rank, admission to a college,
+  course or country, subject choice, ability comparison, doshas. Guard
+  `composition/education_guard.py` (no outcome/promise, marks/percentage/rank, subject advice,
+  ability comparison, insulting or fear-based wording). Router: + exams, degree (not a planet's
+  degree), padhai, shiksha, vidya; an existing child's studies go to Education (the children
+  hard guards still win). Provisional (toggle): `jyotish.provisional@v7` (5th lord, vv. 35–42:
+  4th shown (v.37, record v3); 5th (v.38, insulting + alarming clause), 9th/10th (v.41,
+  authorship may be the child's) held; 1st/3rd, 2nd/8th, 6th/12th, 7th no learning clause, 11th
+  reviewed item 13: not drafted) and `jyotish.provisional.signification@v6` (+ Mercury विद्या
+  "learning (kāraka)"). Carry-overs: A1 gloss "children (पुत्र; the text says 'son')" / "children
+  (सुत; the text says 'son')" (`CHILD_GLOSS_*`; the guard rejects the earlier format; 16
+  provisional rules and 10 terms re-versioned, display fields only, no reviewed text touched);
+  A2 "Which Dasha applies?" offered after every domain answer that lists periods; A3 per-domain
+  section headings (`apps/web/src/components/sectionHeadings.ts`, neutral default), tested web and
+  API. Out-of-scope replies in every domain carry no evidence. Method: `docs/ASTROLOGY_METHOD.md`
+  "Education domain, provisional". Screenshots: `docs/design/screenshots/next-education-01/`
+  (production).
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -249,9 +276,12 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 | 16 | Wealth: decisions on the 9 provisional second-lord rules (wording for held v.13/v.18), the 4 provisional Wealth significations, and the review-pack questions (v.35/v.36; may the Career-tagged धन/लाभ/वृद्धि be tagged Wealth); any wealth timing rule | Reviewer, Atul |
 | 17 | Property: decisions on the provisional 4th-lord rule (v.27, सम्पद्: property or wealth?) and the 8 Property significations; which kārakas (Mars, Jupiter, Venus used; Sun's क्षेत्र medium; v.37 Moon/Mercury); any property timing rule; whether बन्धु/मातृसौख्य need a domain of their own | Reviewer, Atul |
 | 18 | D4 (Chaturthāṁśa) is not calculated: a reviewer-approved D4 method first, then D4 facts in Property answers | Reviewer (method), engineering |
-| 22 | Children guards: (a) is "children (the text says 'son')" the right display for पुत्र and सुत (now applied to both, also where सुत names the fifth house; review pack Q7); (b) closed: source verses with a child-sex or childlessness clause are held in the app (vv. 9, 10, 12, 17, 18), in full in the review pack; (c) legal review of the PCPNDT position, if wanted | Reviewer (a), Atul (c) |
+| 22 | Children guards: (a) is "children (पुत्र; the text says 'son')" / "children (सुत; the text says 'son')" the right display for पुत्र and सुत (now applied to both, also where सुत names the fifth house; review pack Q7); (b) closed: source verses with a child-sex or childlessness clause are held in the app (vv. 9, 10, 12, 17, 18), in full in the review pack; (c) legal review of the PCPNDT position, if wanted | Reviewer (a), Atul (c) |
 | 23 | D7 (Saptāṁśa) is not calculated (the reviewer's Sitting 1 verdict lists "possibly D7"): a reviewer-approved D7 method first, then D7 facts in Children answers (review pack Q12) | Reviewer (method), engineering |
 | 24 | Children: decisions on the provisional 5th-lord rules (v.41 shown with the source verse held; wording, if any, for held vv. 36, 38, 39), the 2 Children and 2 Education significations, which kārakas (Mars's v.3 भूमिपुत्र reading; 5th-house occupants per v.36), whether the Career terms विद्या/बुद्धि may be tagged Education (review pack Q8–Q11); any children timing rule | Reviewer, Atul |
+| 25 | D24 (Chaturviṁśāṁśa) is not calculated: a reviewer-approved D24 method first, then D24 facts in Education answers (review pack, Education D24 question) | Reviewer (method), engineering |
+| 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
+| 27 | Consultation follow-ups: a question about another domain inside an open consultation ("When will I get married in 2027?" after a Children answer) gets a clarification or "no Career claim ledger" instead of a new answer; the user must start a New Consultation. Pre-existing, seen while testing; not changed | Engineering (decide), Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
 ## Governance (non-negotiable)
@@ -274,7 +304,23 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v28** (NEXT-CHILDREN-01): with the flag off every v27 count is identical; journeys
+   Current **v29** (NEXT-EDUCATION-01): with the flag off every v28 count and gate is identical;
+   journeys changed: J13 (B: "What does my chart say about education?" now on the template;
+   routing, evidence, checks, answerability unchanged) and, flag on only, the A1 gloss items
+   (W01–W04 and K25: the v.12 statement; K22–K24, K27: the two Children significations;
+   D01–D11, D14–D16: the Children significations and v.41) — each changed item is exactly
+   `regloss` of its v28 text. A2 (web) and A3 (tests) change no journey. Flag on:
+   `provisional_counts` corpus ids (v7, signification v6), +7 items (Mercury विद्या on the 6
+   Education prompts, one held Education rule). `child_guard_counts` grows only in
+   `strings_checked`. New `education_counts` over 30 journeys E01–E30 (flag off and on): 30/30
+   PASS, 10 outlook, 5 timing (7 periods, 1 comparison not ranked), 14 one-line out-of-scope
+   (exam 4, admission 3, subject 2, ability 2, marks 1, rank 1, dosha 1) with 0 evidence, 5/5
+   existing-child questions routed to Education, 1 child-sex question answered with the children
+   line, 0 other-domain terms, 0 children- or education-guard violations, 0 date claims, 2/2 Dasha
+   follow-ups pointing to the periods, 1/1 guard follow-up one line, reviewed rules shown only
+   items 12 (×2), 13 (×4), 14 (×1), flag on 53 items (8 rule, 45 signification, 5 held, 5 source
+   verses held); `education_child_guard_counts`: 0 violations over 1,589 strings. Before it,
+   **v28** (NEXT-CHILDREN-01): with the flag off every v27 count is identical; journeys
    changed: J14, J15 (A1: the "Which Dasha applies?" follow-up now points to the listed periods,
    status answered, still structurally successful), K22, K23, K24 and K27's first answer
    (Children on the template; evidence and routing unchanged; flag on they add the two पुत्र
@@ -341,16 +387,16 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never stage `google-adk/`; do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-CHILDREN-01, local)
+## Test baselines (after NEXT-EDUCATION-01, local)
 
-- Backend: **1556 passed** after NEXT-CHILDREN-01 (`uv run pytest`); 1457 after NEXT-CHILDREN-GUARD-01.
-- Frontend: **259 passed** after NEXT-CHILDREN-01 (`npm test`); 256 after NEXT-CHILDREN-GUARD-01.
-- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs`, Chromium 159.0.8154.6): 0/2,494 below AA after NEXT-CHILDREN-01 (layout change A2; 0/2,552 after NEXT-UI-VIOLET-02). Overflow check (`node scripts/visual/overflow.mjs`): 54/54, 0 overflow (local and production).
-- Ruff check and format clean (201 files); mypy clean (126 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
+- Backend: **1702 passed** after NEXT-EDUCATION-01 (`uv run pytest`); 1556 after NEXT-CHILDREN-01.
+- Frontend: **273 passed** after NEXT-EDUCATION-01 (`npm test`); 259 after NEXT-CHILDREN-01.
+- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,472 below AA after NEXT-EDUCATION-01 (0/2,494 after NEXT-CHILDREN-01). Overflow check (`node scripts/visual/overflow.mjs`, now also an Education answer in a new consultation): 60/60, 0 overflow (local and production).
+- Ruff check and format clean (206 files); mypy clean (130 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
 
 ## Known gaps
 
-No ranking method; promotion unsupported; no income, wealth, property or children timing rule; no D4, no D7. Dasha corpus empty. No
+No ranking method; promotion unsupported; no income, wealth, property, children or education timing rule; no D4, no D7, no D24. Dasha corpus empty. No
 reviewed signification term is tagged for any domain but Career. D9 is shown as facts only. No strength model (X2: sign
 dignity is shown as a calculated modifier only). Degrees are displayed but no degree-based
 rule exists (combustion, orbs, avasthas: open item 11).
