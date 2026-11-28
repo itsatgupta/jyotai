@@ -20,10 +20,14 @@ wording, no buy/sell advice).
 NEXT-CHILDREN-01: Children items also pass the children domain guard (no medical, fatalistic or
 promising wording).
 
+NEXT-EDUCATION-01: Education items also pass the education guard (no exam outcome, marks, rank,
+admission, subject advice, ability comparison, insulting or fear-based wording).
+
 NEXT-CHILDREN-GUARD-01: in every domain, every text an item sends (statement, placement,
 reasoning, conventions, notes, held reason and any sent translation) passes the children
 wording guard: no child-sex word outside the पुत्र / सुत gloss, no childlessness or loss
-wording, and पुत्र or सुत only in a record with the gloss convention (``PUTRA_CONVENTION``).
+wording, and पुत्र or सुत only in a record with the gloss convention (NEXT-EDUCATION-01:
+``CHILD_GLOSS_CONVENTION``; a frozen record version with the earlier convention is held).
 The source verse is quoted verbatim, except one with a child-sex or childlessness clause
 (``source_child_clause``) or with पुत्र / सुत but no recorded convention: it is held.  Text the
 guard holds is replaced by a notice and the item stays: a held statement by the held
@@ -40,14 +44,15 @@ from typing import NamedTuple
 
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.composition.children_guard import (
+    CHILD_GLOSS_CONVENTION,
     CHILD_HELD_NOTICE,
-    PUTRA_CONVENTION,
     SOURCE_HELD_NOTICE,
     child_wording_violation,
     has_child_term,
     source_child_clause,
 )
 from astrologer.composition.comparison_guard import ranking_violation
+from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
@@ -71,6 +76,7 @@ _DOMAIN_GUARDS: dict[str, Callable[[str], str | None]] = {
     "wealth": wealth_wording_violation,
     "property": property_wording_violation,
     "children": children_domain_violation,
+    "education": education_wording_violation,
 }
 _LOGGER = logging.getLogger(__name__)
 _PLACEMENT = re.compile(r"^jyotish\.d1\.house_lord\.(?P<lord>[1-9]|1[0-2])\.placement_house$")
@@ -163,7 +169,7 @@ def _children_guarded(
 ) -> _Shown:
     """The item's display fields after the children guard (NEXT-CHILDREN-GUARD-01): every
     field the guard holds shows a notice instead; the item is never dropped for it."""
-    glossed = PUTRA_CONVENTION in justification.conventions
+    glossed = CHILD_GLOSS_CONVENTION in justification.conventions
     held_fields: list[str] = []
 
     def holds(text: str) -> bool:

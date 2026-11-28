@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { describe, expect, it, vi } from "vitest";
 
 import { QuestionAnalysis } from "./QuestionAnalysis";
+import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
 import type { AnalysisResult, ConsultationMessage, ConsultationSection } from "../lib/contracts";
 
 const baseAnswer = {
@@ -867,5 +868,75 @@ describe("QuestionAnalysis children answers (NEXT-CHILDREN-01)", () => {
     expect(within(screen.getByRole("heading", { name: "Calculated children factors" }).parentElement!).getAllByRole("listitem")).toHaveLength(2);
     expect(screen.queryByRole("heading", { name: "Calculated marriage factors" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Periods of your 7th lord and Venus" })).toBeNull();
+  });
+});
+
+// NEXT-EDUCATION-01: a domain answer with the shared section kinds (texts from benchmark v29
+// journey E09, synthetic), for any domain.
+function domainResult(domain: string, withPeriods = true): AnalysisResult {
+  return {
+    context: {} as AnalysisResult["context"],
+    routing: { status: "routable", intents: [{ intent_id: "intent-1", domain, shape: withPeriods ? "timing" : "descriptive", temporal_intent: withPeriods ? "time_bound" : "timeless", requires_timing: withPeriods }], issues: [] },
+    selections: [],
+    answers: [{
+      ...baseAnswer,
+      answer: "No reviewed timing rule exists for education, so JyotAI gives no date for any education event.",
+      corpus_limitation: false,
+      consultation_sections: [
+        marriageSection("direct", ["No reviewed timing rule exists for education, so JyotAI gives no date for any education event."]),
+        ...(withPeriods ? [
+          marriageSection("periods", ["Mercury Mahadasha: 11 Apr 2024 to 11 Apr 2041 (continues past the window).", "Venus (your 5th lord) Antardasha in the Mercury Mahadasha: 5 Sep 2027 to 6 Jul 2030 (continues past the window)."]),
+          marriageSection("period_themes", ["Mercury Mahadasha (primary).", "Venus (your 5th lord) Antardasha (secondary).", "Reviewed education meanings for these periods are pending expert review."]),
+        ] : []),
+        marriageSection("chart_factors", ["Your 5th lord is Venus, placed in the 9th house.", "Mercury is placed in the 9th house."]),
+        ...(withPeriods ? [marriageSection("timing_status", ["Timing rules for education: none reviewed yet."])] : []),
+        marriageSection("limit", ["These are calculated periods and chart facts; they do not predict exam results, marks, ranks or admissions, and they do not choose a subject for you."]),
+      ],
+    }],
+  };
+}
+
+function domainMessages(result: AnalysisResult): ConsultationMessage[] {
+  const intent = result.routing.intents[0];
+  return [{ question: "How will my studies go in 2027?", response: { state: { consultation_id: "one", turn_id: "turn-one", domain: intent.domain, intent, claim_ids: [], evidence_item_ids: [], timing_references: [], manifest_id: "production", manifest_version: "v1", methodology_version: "v1", timing_release_id: "timing", timing_release_version: "v1", limitation: false }, analysis: result, reply: null, status: "answered" as const, source_references: [], resolved_claim_ids: [], resolved_evidence_item_ids: [], resolved_timing_references: [] } }] as ConsultationMessage[];
+}
+
+describe("QuestionAnalysis education answers (NEXT-EDUCATION-01)", () => {
+  it("uses the education headings, one line per calculated fact", () => {
+    render(<QuestionAnalysis result={domainResult("education")} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    expect(within(screen.getByRole("heading", { name: "Periods of your 5th lord and Mercury" }).parentElement!).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(screen.getByRole("heading", { name: "Calculated education factors" }).parentElement!).getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  // A3: every domain answer renders only its own headings (the API half is test_education_01.py).
+  it.each(["marriage", "wealth", "property", "children", "education"])("a %s answer renders only its own headings", (domain) => {
+    const own = DOMAIN_SECTION_HEADINGS[domain]!;
+    render(<QuestionAnalysis result={domainResult(domain)} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: own.chart_factors })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: own.periods })).toBeInTheDocument();
+    for (const [other, headings] of Object.entries(DOMAIN_SECTION_HEADINGS)) {
+      if (other === domain) continue;
+      for (const heading of Object.values(headings ?? {})) expect(screen.queryByRole("heading", { name: heading })).toBeNull();
+    }
+  });
+
+  it("gives a domain without its own headings the neutral ones, never another domain's", () => {
+    render(<QuestionAnalysis result={domainResult("travel")} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: "Calculated chart factors" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Calculated Dasha periods" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Calculated marriage factors" })).toBeNull();
+  });
+
+  // A2: "Which Dasha applies?" after every domain answer that lists periods.
+  it.each(["marriage", "wealth", "property", "children", "education"])("offers Which Dasha applies? after a %s answer that lists periods", (domain) => {
+    const answer = domainResult(domain);
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(screen.getByRole("button", { name: "Which Dasha applies?" })).toBeInTheDocument();
+  });
+
+  it("does not offer it after an answer that lists no periods", () => {
+    const answer = domainResult("education", false);
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(screen.queryByRole("button", { name: "Which Dasha applies?" })).toBeNull();
   });
 });

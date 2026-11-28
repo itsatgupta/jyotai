@@ -173,13 +173,14 @@ def test_domain_registry() -> None:
         QuestionDomain.WEALTH,
         QuestionDomain.PROPERTY,  # NEXT-PROPERTY-01
         QuestionDomain.CHILDREN,  # NEXT-CHILDREN-01
+        QuestionDomain.EDUCATION,  # NEXT-EDUCATION-01
     }
     assert CAREER_DOMAIN.composer == "career" and CAREER_DOMAIN.houses == (10,)
     assert MARRIAGE_DOMAIN.houses == (7,) and MARRIAGE_DOMAIN.karakas == ("venus",)
     assert WEALTH_DOMAIN.houses == (2, 11) and WEALTH_DOMAIN.karakas == ("jupiter",)
     assert WEALTH_DOMAIN.tag_domain is JyotishDomain.WEALTH
     assert WEALTH_DOMAIN.divisional is None and MARRIAGE_DOMAIN.divisional is not None
-    assert domain_config(QuestionDomain.EDUCATION) is None
+    assert domain_config(QuestionDomain.TRAVEL) is None  # NEXT-EDUCATION-01: Education is on
 
 
 # --- C: Wealth answers -----------------------------------------------------------------------

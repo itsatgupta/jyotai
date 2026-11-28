@@ -1,8 +1,8 @@
 // NEXT-CHILDREN-01 (open item 21). Usage:
 //   node scripts/visual/overflow.mjs [baseUrl]
 // Checks that no page is wider than the viewport at 360, 390 and 430 px, light and dark: the
-// landing page, every chart-room tab, and the consultation view with a Children answer
-// (provisional toggle on). For each view it compares the document's scrollWidth with the
+// landing page, every chart-room tab, and the consultation view with a Children answer and
+// (NEXT-EDUCATION-01) an Education answer (provisional toggle on). For each view it compares the document's scrollWidth with the
 // viewport and lists any element that sticks out past the right edge without a clipping or
 // scrolling ancestor. Also checks that the active nav item is scrolled into view on phones.
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
@@ -86,6 +86,12 @@ for (const width of widths) {
     await page.locator("#question").press("Enter");
     await page.locator(".provisional-interpretations").waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Children answer, toggle on)")) });
+    // NEXT-EDUCATION-01: an Education timing answer in a new consultation (toggle on).
+    await page.getByRole("button", { name: "New Consultation" }).click();
+    await page.locator("#question").fill("How will my studies go in 2027?");
+    await page.locator("#question").press("Enter");
+    await page.getByRole("heading", { name: "Calculated education factors" }).waitFor({ timeout: 30000 });
+    results.push({ tag, ...(await measure(page, "consultation (Education answer, toggle on)")) });
     const nav = await page.evaluate(() => {
       const active = document.querySelector("[aria-current=page]");
       if (!active) return null;

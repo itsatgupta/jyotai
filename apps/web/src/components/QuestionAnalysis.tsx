@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
+import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
 import { PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
@@ -115,7 +116,9 @@ function followUps(message: ConsultationMessage): string[] {
   const claims = answer.claim_ledger?.claims ?? [];
   const suggestions: string[] = [];
   if (claims.filter((claim) => claim.kind === "APPROVED_INTERPRETATION").length === 1) suggestions.push("Which planetary placement supports this?");
-  if (analysis.routing.intents[0]?.domain === "career" && analysis.routing.intents[0]?.time_range) suggestions.push("Which Dasha applies?");
+  // NEXT-EDUCATION-01 (A2): after every domain answer that lists periods, as after a Career year answer.
+  const listsPeriods = answer.consultation_sections?.some((section) => section.kind === "periods") ?? false;
+  if ((analysis.routing.intents[0]?.domain === "career" && analysis.routing.intents[0]?.time_range) || listsPeriods) suggestions.push("Which Dasha applies?");
   const approved = claims.filter((claim) => claim.kind === "APPROVED_INTERPRETATION" || claim.kind === "APPROVED_TIMING_INTERPRETATION");
   if (approved.length === 1) suggestions.push("Why did you say that?");
   if (approved.length === 1 && answer.timing && (answer.timing.status === "NO_MATCH" || answer.timing.status === "UNKNOWN")) suggestions.push("Why no reviewed Career timing rule matched?");
@@ -244,45 +247,8 @@ function RuleDiagnostics({ selection }: { selection: Selection }) {
   return <details className="rule-diagnostics"><summary>View rule evaluation details</summary>{groups.map((group) => group.items.length > 0 && <section key={group.label}><h5>{group.label}</h5>{group.items.map((item) => <dl key={`${item.rule_id}-${item.rule_version}`}><dt>Rule</dt><dd>{item.rule_id} · {item.rule_version}</dd><dt>Status</dt><dd>{item.evaluation_status}</dd><dt>Resolved facts</dt><dd>{item.resolved_facts.map((fact) => fact.fact_id).join(", ") || "—"}</dd></dl>)}</section>)}{selection.excluded.length > 0 && <section><h5>Excluded rules</h5>{selection.excluded.map((item) => <p key={`${item.rule_id}-${item.rule_version}`}>{item.rule_id} · {item.rule_version}: {item.exclusion_reason}</p>)}</section>}</details>;
 }
 
-const DASHA_CONTEXT_HEADING = "Calculated Dasha lord relationships";
-const WHY_HEADING = "Why: shared references with the Dasha periods";
-const NATAL_HEADING = "Reviewed natal context";
 const CHART_DETAILS_HEADING = "Chart details";
 const CHART_DETAIL_KINDS = new Set<ConsultationSection["kind"]>(["dasha", "dasha_context"]);
-const SECTION_HEADINGS: Record<ConsultationSection["kind"], string> = {
-  direct: "Overview",
-  glance: "At a glance",
-  why: WHY_HEADING,
-  period_themes: "Period themes",
-  natal: NATAL_HEADING,
-  dasha: "Calculated Dasha chronology",
-  dasha_context: DASHA_CONTEXT_HEADING,
-  timing: "Reviewed Career timing",
-  limit: "What can be concluded",
-  // NEXT-MARRIAGE-01 (marriage answers)
-  chart_factors: "Calculated marriage factors",
-  periods: "Periods of your 7th lord and Venus",
-  timing_status: "Timing status",
-  // NEXT-MARRIAGE-02: calculated D9 positions only (no interpretation)
-  d9_factors: "Calculated D9 (Navamsa) factors",
-};
-// NEXT-WEALTH-01: the same section kinds carry another domain's facts; only the heading changes.
-const DOMAIN_SECTION_HEADINGS: Partial<Record<string, Partial<Record<ConsultationSection["kind"], string>>>> = {
-  wealth: {
-    chart_factors: "Calculated wealth factors",
-    periods: "Periods of your 2nd lord, 11th lord and Jupiter",
-  },
-  // NEXT-PROPERTY-01
-  property: {
-    chart_factors: "Calculated property factors",
-    periods: "Periods of your 4th lord, Mars, Jupiter and Venus",
-  },
-  // NEXT-CHILDREN-01
-  children: {
-    chart_factors: "Calculated children factors",
-    periods: "Periods of your 5th lord and Jupiter",
-  },
-};
 // Sections whose server sentences are shown one per line (nothing is reworded here).
 const LIST_KINDS = new Set<ConsultationSection["kind"]>(["chart_factors", "periods", "dasha", "d9_factors"]);
 

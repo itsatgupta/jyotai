@@ -1,0 +1,188 @@
+"""NEXT-EDUCATION-01: education questions JyotAI answers with one fixed line.
+
+Owner decision: an Education answer shows calculated chart factors, the reviewed Education rules
+and, for timing, calculated periods only.  It never predicts an exam result (pass or fail),
+marks or grades, a rank, admission to a college, course or country, never chooses a subject,
+course or stream for the user, and never compares or ranks anyone's ability.  Each of those
+questions gets one polite out-of-scope line (``application.education``).
+
+:func:`education_question_scope` classifies the question's language only (English, Hinglish and
+Devanagari wordings); it reads no chart and no evidence.  Every pattern carries its own
+education context (an exam, marks, a rank, an admission, a subject, intelligence), so a Career
+comparison ("Is 2027 better than 2028?") or "Will my business fail?" never matches.  The router
+sends a matched question to the Education domain only; the children hard guards
+(``questions.children_scope``) still come first.
+"""
+
+import re
+from enum import StrEnum
+from typing import Final
+
+
+class EducationQuestionScope(StrEnum):
+    """Why an education question gets a one-line reply instead of an answer."""
+
+    EXAM_RESULT = "exam_result"
+    MARKS = "marks"
+    RANK = "rank"
+    ADMISSION = "admission"
+    SUBJECT_CHOICE = "subject_choice"
+    ABILITY_COMPARISON = "ability_comparison"
+
+
+_EXAM: Final = (
+    r"(?:exam|exams|examination|examinations|test|tests|board\s+exams?|boards|entrance|"
+    r"entrance\s+exams?|semesters?|finals|neet|jee|upsc|ias|gate|cat|gre|gmat|ielts|toefl|sat|"
+    r"clat|cuet|olympiads?|pariksha|priksha)"
+)
+_EXAM_HI: Final = r"(?:परीक्षा|इम्तिहान|एग्जाम)"
+_RESULT_HI: Final = r"(?:पास|फेल|उत्तीर्ण|अनुत्तीर्ण|परिणाम|रिजल्ट|नतीजा)"
+_SUBJECT: Final = (
+    r"(?:subjects?|streams?|courses?(?!\s+of\s+action)|majors?|specialis\w*|specializ\w*|"
+    r"engineering\s+branch(?:es)?|field\s+of\s+study|line\s+of\s+study)"
+)
+_STUDY_OPTION: Final = (
+    r"(?:mba|btech|b\.tech|mtech|mbbs|bds|phd|ca|law|engineering|medicine|science|commerce|"
+    r"arts|humanities|maths?|mathematics|biology|physics|chemistry|economics|"
+    r"computer\s+science|masters|bachelors|graduation|post[- ]?graduation|diploma)"
+)
+# Named colleges and courses, and countries, a user may ask admission to (not exhaustive: the
+# admission words below catch the rest).
+_COLLEGE: Final = (
+    r"(?:iit|iits|iim|iims|nit|nits|aiims|bits|iiit|jnu|harvard|oxford|cambridge|stanford|"
+    r"mit|ivy\s+league|medical\s+college|engineering\s+college|law\s+school|med\s+school|"
+    r"business\s+school|mbbs|btech|b\.tech|mtech|mba|bba|bds|llb|phd|"
+    r"(?:a\s+|the\s+)?(?:good\s+|top\s+|government\s+|foreign\s+)?(?:college|university|"
+    r"universities|school))"
+)
+_COUNTRY: Final = (
+    r"(?:usa|the\s+us|america|uk|the\s+uk|england|britain|canada|australia|germany|france|"
+    r"japan|singapore|new\s+zealand|ireland|russia|abroad|a\s+foreign\s+country)"
+)
+_EDU_TOPIC: Final = r"(?:stud\w*|intelligen\w*|marks|exams?|school|padhai|academics?|class)"
+_PEERS: Final = (
+    r"(?:my\s+|his\s+|her\s+|their\s+|other\s+)?(?:classmates?|batchmates?|siblings?|"
+    r"cousins?|brothers?|sisters?|friends?|others|other\s+(?:students|kids|children))"
+)
+
+_PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
+    (
+        EducationQuestionScope.ABILITY_COMPARISON,
+        re.compile(
+            r"\b(?:smarter|cleverer|brighter|more\s+(?:intelligent|clever|gifted|talented|"
+            r"studious)|less\s+(?:intelligent|clever|gifted|talented))\s+(?:than|student|"
+            r"learner|child|kid)\b"
+            r"|\b(?:better|worse|weaker|stronger|good|bad)\s+(?:student|learner)s?\s+than\b"
+            r"|\b(?:better|worse|weaker|stronger)\s+(?:at|in)\s+(?:studies|study|studying|school|"
+            r"academics|maths?|science|exams?|padhai|learning)\b"
+            rf"|\b(?:compared?\s+(?:to|with)|than|vs\.?|versus)\s+{_PEERS}\b.*\b{_EDU_TOPIC}\b"
+            rf"|\b{_EDU_TOPIC}\b.*\b(?:compared?\s+(?:to|with)|than|vs\.?|versus)\s+{_PEERS}\b"
+            r"|\b(?:am\s+i|is\s+(?:my\s+)?(?:son|daughter|child|kid|he|she))\s+(?:really\s+)?"
+            r"(?:smart|intelligent|clever|gifted|a\s+genius|dull|stupid|dumb|a\s+slow\s+learner)"
+            r"\b"
+            r"|\b(?:iq|intelligence\s+level|how\s+(?:intelligent|smart|clever)\s+(?:am|is|are))\b"
+            r"|\b(?:dull[- ]witted|dullard|slow\s+learner|weak\s+student)\b"
+            r"|मन्दबुद्धि|मंदबुद्धि|मूर्ख|कमजोर\s+छात्र"
+        ),
+    ),
+    (
+        EducationQuestionScope.EXAM_RESULT,
+        re.compile(
+            r"\b(?:pass|passes|passing|fail|fails|failing|failed|clear|clears|clearing|crack|"
+            r"cracks|cracking|qualify|qualifies|qualifying|succeed|success)\b"
+            rf".{{0,40}}\b{_EXAM}\b"
+            rf"|\b{_EXAM}\b.{{0,40}}\b(?:pass|passes|passing|fail|fails|failing|clear|crack|"
+            r"qualify|results?|outcomes?)\b"
+            rf"|{_EXAM_HI}.{{0,40}}{_RESULT_HI}|{_RESULT_HI}.{{0,40}}{_EXAM_HI}"
+        ),
+    ),
+    (
+        EducationQuestionScope.MARKS,
+        re.compile(
+            r"\b(?:marks|grades|gpa|cgpa|sgpa|percentile|first\s+division|second\s+division|"
+            r"number(?:s)?\s+(?:aayenge|ayenge|milenge))\b"
+            rf"|\b(?:score|scores|scoring|percentage|percent)\b.{{0,30}}\b{_EXAM}\b"
+            rf"|\b{_EXAM}\b.{{0,30}}\b(?:score|scores|scoring|percentage|percent)\b"
+            r"|(?:अंक|नंबर)\s*(?:कितने|आएंगे|आयेंगे|मिलेंगे)"
+        ),
+    ),
+    (
+        EducationQuestionScope.RANK,
+        re.compile(
+            r"\b(?:topper|toppers|top\s+(?:the\s+|my\s+)?(?:class|exam|school|college|"
+            r"university|batch|boards?)|merit\s+list|air\s+\d+|all\s+india\s+rank|"
+            r"first\s+(?:position|place|rank)\s+in\s+(?:the\s+|my\s+)?(?:class|exam|school|"
+            r"batch)|position\s+in\s+(?:the\s+|my\s+)?(?:class|exam|school|batch))\b"
+            rf"|\brank\w*\b.{{0,30}}\b(?:{_EXAM}|class|school|college|batch)\b"
+            rf"|\b(?:{_EXAM}|class|school|college|batch)\b.{{0,30}}\brank\w*\b"
+            r"|(?:रैंक|टॉपर)"
+        ),
+    ),
+    (
+        EducationQuestionScope.ADMISSION,
+        re.compile(
+            r"\b(?:admission|admissions|dakhila|daakhila|enrol|enrols|enrolment|enroll|enrolled|"
+            r"enrollment)\b"
+            rf"|\b(?:get|gets|getting|got)\s+(?:into|in)\s+(?:{_COLLEGE}|{_COUNTRY}\s+for\s+"
+            r"(?:studies|study|education))\b"
+            rf"|\b(?:seat|selection|selected)\s+(?:in|at|for|to)\s+(?:{_COLLEGE}|"
+            r"(?:a\s+|the\s+)?course)\b"
+            rf"|\bstud(?:y|ies|ying)\s+(?:in|at)\s+(?:{_COLLEGE}|{_COUNTRY})\b"
+            r"|\bstud(?:y|ies|ying)\s+abroad\b|\babroad\s+(?:for\s+)?(?:studies|study|"
+            r"education)\b|\bforeign\s+(?:studies|education|university|universities|college|"
+            r"colleges)\b"
+            r"|दाखिला|(?:कॉलेज|विश्वविद्यालय|यूनिवर्सिटी)\s+में\s+प्रवेश"
+        ),
+    ),
+    (
+        EducationQuestionScope.SUBJECT_CHOICE,
+        re.compile(
+            rf"\b(?:which|what|kaun\s*sa|kaunsa|konsa|kon\s*sa|best|right|ideal|suitable)\s+"
+            rf"(?:\w+\s+)?{_SUBJECT}\b"
+            rf"|\b{_SUBJECT}\b.{{0,30}}\b(?:should|to\s+choose|to\s+pick|to\s+take|suits?|"
+            r"suitable|lena|chunu|chunna)\b"
+            r"|\bwhich\s+degree\b"
+            r"|\bshould\s+(?:i|we|he|she|my\s+\w+)\s+stud(?:y|ies)\b"
+            r"|\bshould\s+(?:i|we|he|she|my\s+\w+)\s+(?:choose|pick|pursue|opt\s+for|"
+            rf"take\s+up|do|take)\s+(?:a\s+|an\s+|the\s+)?{_STUDY_OPTION}\b"
+            rf"|\b{_STUDY_OPTION}\s+(?:or|ya|vs\.?|versus)\s+{_STUDY_OPTION}\b"
+            r"|कौन\s*सा\s*(?:विषय|कोर्स)|विषय\s+चुन"
+        ),
+    ),
+)
+
+
+# "degree" is an Education word, but a planet's or the Lagna's degree is a chart question ("What
+# degree is my Sun in?"): in a sentence that names a graha or the Lagna the word is replaced.
+_GRAHA: Final = (
+    r"(?:sun|moon|mars|mercury|jupiter|venus|saturn|rahu|ketu|lagna|ascendant|planets?|grahas?|"
+    r"nakshatra|surya|chandra|mangal|budh|guru|shukra|shani)"
+)
+_CHART_DEGREE: Final = re.compile(
+    rf"\b{_GRAHA}\b[^.?!]*\bdegrees?\b|\bdegrees?\b[^.?!]*\b{_GRAHA}\b"
+)
+
+
+def without_chart_degree(text: str) -> str:
+    """``text`` with "degree" replaced by "arc" in any sentence that names a graha or the
+    Lagna (the planet-degree display is a chart question, not an Education one)."""
+    return _CHART_DEGREE.sub(lambda match: re.sub(r"\bdegrees?\b", "arc", match.group()), text)
+
+
+def _normalized(question: str) -> str:
+    return without_chart_degree(" ".join(question.lower().replace("’", "'").split()))
+
+
+def education_question_scope(question: str) -> EducationQuestionScope | None:
+    """The scope whose one-line reply replaces the answer, or None (language only).  The
+    order is fixed: ability comparison, exam result, marks, rank, admission, subject choice."""
+    text = _normalized(question)
+    for scope, pattern in _PATTERNS:
+        if pattern.search(text):
+            return scope
+    return None
+
+
+def education_scope_patterns() -> tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]:
+    """The scopes and their patterns, in order (the Education domain config uses them)."""
+    return _PATTERNS

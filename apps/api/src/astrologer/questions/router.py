@@ -7,6 +7,7 @@ from datetime import date
 from pydantic import ValidationError
 
 from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.education_scope import education_question_scope, without_chart_degree
 from astrologer.questions.models import (
     CareerQuestionFocus,
     QuestionDomain,
@@ -32,9 +33,30 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
         ("career", "job", "promotion", "promoted", "profession", "occupation", "professional"),
     ),
     (QuestionDomain.BUSINESS, ("business",)),
+    # NEXT-EDUCATION-01: + exams, degree (not a planet's degree: ``_domain_text``) and the
+    # Hinglish padhai, shiksha, vidya.
     (
         QuestionDomain.EDUCATION,
-        ("education", "study", "studies", "academic", "exam", "school", "college"),
+        (
+            "education",
+            "study",
+            "studies",
+            "academic",
+            "exam",
+            "exams",
+            "examination",
+            "school",
+            "college",
+            "degree",
+            "degrees",
+            "padhai",
+            "padhaai",
+            "padai",
+            "shiksha",
+            "siksha",
+            "vidya",
+            "vidhya",
+        ),
     ),
     (QuestionDomain.WEALTH, ("wealth", "finance", "financial", "finances", "profit", "profits")),
     # NEXT-CHILDREN-01: + kids and the Hinglish santan / bachcha (not "bacha"/"bache", which
@@ -161,7 +183,9 @@ _RELATIVE_PATTERNS: tuple[tuple[RelativeTimeExpression, str], ...] = (
 
 def _domain_text(normalized: str) -> str:
     """The question with house-lord phrases reduced to "lord" and numbered houses ("my 4th
-    house", NEXT-PROPERTY-01) to "bhava": "house" is a Property word, a numbered house is not."""
+    house", NEXT-PROPERTY-01) to "bhava": "house" is a Property word, a numbered house is not.
+    NEXT-EDUCATION-01: a planet's degree is not the Education word "degree"."""
+    normalized = without_chart_degree(normalized)
     ordinal = (
         r"\b(?:first|second|third|fourth|fifth|sixth|"
         r"seventh|eighth|ninth|tenth|eleventh|twelfth|"
@@ -204,9 +228,17 @@ class QuestionIntentRouter:
         domains = self._domains(_domain_text(normalized))
         if not domains and re.search(r"\b(?:tenth|10th)[- ]house[- ]lord\b", normalized):
             domains = (QuestionDomain.CAREER,)
+        # NEXT-EDUCATION-01: a question about an existing child's studies ("my son's exams",
+        # "my kids' school") is an Education question, not a Children one; and an exam-result,
+        # marks, rank, admission, subject-choice or ability-comparison question is an
+        # Education question only (the answer layer replies with one fixed line).
+        if QuestionDomain.EDUCATION in domains:
+            domains = tuple(domain for domain in domains if domain is not QuestionDomain.CHILDREN)
+        if education_question_scope(request.question) is not None:
+            domains = (QuestionDomain.EDUCATION,)
         # NEXT-CHILDREN-GUARD-01: a child-sex, fertility/pregnancy or "will I have children"
         # question is a Children question only, whatever else it names; the answer layer
-        # replies with one fixed line.
+        # replies with one fixed line.  It comes after the Education rules: it always wins.
         if child_question_scope(request.question) is not None:
             domains = (QuestionDomain.CHILDREN,)
         comparison_years = self._comparison_years(normalized)

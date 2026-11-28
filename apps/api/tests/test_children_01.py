@@ -41,6 +41,7 @@ from astrologer.application.provisional import (
 from astrologer.astrology.vargas import DivisionalChartType
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.composition.children_guard import (
+    CHILD_GLOSS_PUTRA,
     CHILD_HELD_NOTICE,
     PUTRA_CONVENTION,
     PUTRA_GLOSS,
@@ -54,11 +55,13 @@ from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.provisional import HELD_STATEMENT
 from astrologer.knowledge.provisional_pack_v5 import PROVISIONAL_CORPUS_V5
 from astrologer.knowledge.provisional_pack_v6 import (
-    ACTIVE_PROVISIONAL_CORPUS,
     CHILDREN_RULES,
     NOT_DRAFTED,
     PROVISIONAL_CORPUS_V6,
 )
+
+# NEXT-EDUCATION-01: the active corpus is v7 (the Children records re-glossed, v2).
+from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.provisional_signification import (
     ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS,
     CHILDREN_SIGNIFICATIONS,
@@ -66,6 +69,7 @@ from astrologer.knowledge.provisional_signification import (
     FIFTH_HOUSE_CHILDREN,
     JUPITER_KARAKA_CHILDREN,
     PROVISIONAL_SIGNIFICATION_CORPUS_V4,
+    PROVISIONAL_SIGNIFICATION_CORPUS_V5,
 )
 from astrologer.questions.models import QuestionDomain
 from astrologer.questions.router import question_domains
@@ -478,7 +482,8 @@ NOT_DRAFTED_HOUSES = {1, 3, 4, 7, 11}
 
 
 def test_v6_adds_children_rules_only() -> None:
-    assert ACTIVE_PROVISIONAL_CORPUS is PROVISIONAL_CORPUS_V6
+    # NEXT-EDUCATION-01: v7 is active; v6 stays frozen.
+    assert ACTIVE_PROVISIONAL_CORPUS.release_id == "jyotish.provisional@v7"
     assert PROVISIONAL_CORPUS_V6.release_id == "jyotish.provisional@v6"
     v5 = {rule.rule_id: rule for rule in PROVISIONAL_CORPUS_V5.rules}
     added = [rule for rule in PROVISIONAL_CORPUS_V6.rules if rule.rule_id not in v5]
@@ -535,7 +540,7 @@ def test_each_placement_shows_as_recorded(house: int) -> None:
         assert item.badge == "Provisional · medium confidence"
         assert item.statement == (
             f"With the D1 fifth-house lord in the {['ninth', 'tenth'][house - 9]} house, the "
-            f"text compares {PUTRA_GLOSS} to a king (पुत्रो भूपसमो). It does not say whether, "
+            f"text compares {CHILD_GLOSS_PUTRA} to a king (पुत्रो भूपसमो). It does not say whether, "
             "when or how many children there will be."
         )
         assert children_domain_violation(item.statement) is None
@@ -545,7 +550,7 @@ def test_each_placement_shows_as_recorded(house: int) -> None:
 
 
 def test_signification_v5_adds_children_and_education_terms_only() -> None:
-    corpus = ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS
+    corpus = PROVISIONAL_SIGNIFICATION_CORPUS_V5  # NEXT-EDUCATION-01: v6 is active
     assert corpus.release_id == "jyotish.provisional.signification@v5"
     assert corpus.terms[: len(PROVISIONAL_SIGNIFICATION_CORPUS_V4.terms)] == (
         PROVISIONAL_SIGNIFICATION_CORPUS_V4.terms

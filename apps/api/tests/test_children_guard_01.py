@@ -2,8 +2,9 @@
 
 Owner decision (a product decision, not legal advice): JyotAI never predicts or hints at the
 sex of a child, in any wording; fertility, pregnancy, miscarriage, IVF, "will I have children
-at all" and counts are out of scope; पुत्र is shown with the gloss "children (the text says
-'son')".  All births are synthetic (lat/long 0, UTC); none describes a real person.
+at all" and counts are out of scope; पुत्र is shown with the gloss (NEXT-EDUCATION-01 format)
+"children (पुत्र; the text says 'son')", सुत with "children (सुत; the text says 'son')".  All
+births are synthetic (lat/long 0, UTC); none describes a real person.
 """
 
 from datetime import UTC, datetime
@@ -37,6 +38,10 @@ from astrologer.application.provisional import (
 from astrologer.common.config import Settings
 from astrologer.composition import AnswerCompositionError, SeniorAstrologerComposer
 from astrologer.composition.children_guard import (
+    CHILD_GLOSS_CONVENTION,
+    CHILD_GLOSS_PUTRA,
+    CHILD_GLOSS_SUTA,
+    CHILD_GLOSSES,
     CHILD_HELD_NOTICE,
     CHILD_TERMS,
     PUTRA_CONVENTION,
@@ -77,10 +82,12 @@ from astrologer.knowledge.provisional_pack_v5 import (
     RULE_2_IN_5_WEALTH_V2,
     SUTA_CONVENTION_REVISIONS,
 )
+from astrologer.knowledge.provisional_pack_v6 import PROVISIONAL_CORPUS_V6
 
-# NEXT-CHILDREN-01: the active corpus is v6 (v5 + Children rules); the pack lists both.
-from astrologer.knowledge.provisional_pack_v6 import (
+# NEXT-EDUCATION-01: the active corpus is v7 (v6 re-glossed + Education rules).
+from astrologer.knowledge.provisional_pack_v7 import (
     ACTIVE_PROVISIONAL_CORPUS,
+    GLOSS_REVISIONS,
     NOT_DRAFTED,
     REVIEWER_QUESTIONS,
 )
@@ -268,10 +275,14 @@ def test_childlessness_and_loss_wording_is_barred(text: str) -> None:
 
 
 def test_the_putra_gloss_is_the_only_allowed_son() -> None:
-    glossed = f"The text describes wealth through {PUTRA_GLOSS}: पुत्रतो धनवान्."
+    glossed = f"The text describes wealth through {CHILD_GLOSS_PUTRA}: पुत्रतो धनवान्."
     assert child_wording_violation(glossed) is None
     assert child_sex_violation(f"{glossed} It also says son.") == "son"
-    assert child_wording_violation(PUTRA_CONVENTION) is None
+    assert child_wording_violation(CHILD_GLOSS_CONVENTION) is None
+    assert child_wording_violation(f"सुतभाव, the house of {CHILD_GLOSS_SUTA}.") is None
+    # NEXT-EDUCATION-01: the earlier format is no gloss any more; its "son" is barred.
+    assert child_sex_violation(f"wealth through {PUTRA_GLOSS}") == "son"
+    assert child_wording_violation(PUTRA_CONVENTION) == "son"
     # Quoted source text is removed first, as in the other wording guards.
     assert child_wording_violation("Quoted: पुत्रहीनः प्रजायते.", quoted=("पुत्रहीनः",)) is None
 
@@ -351,10 +362,12 @@ def test_the_wealth_v12_item_shows_the_putra_gloss() -> None:
     (item,) = [
         i for i in answer.provisional_interpretations if i.rule_id == RULE_2_IN_5_WEALTH.rule_id
     ]
-    assert item.rule_version == "v2"
-    assert item.statement == RULE_2_IN_5_WEALTH_V2.statement
-    assert PUTRA_GLOSS in item.statement and "पुत्रतो धनवान्" in item.statement
-    assert PUTRA_CONVENTION in item.justification.conventions
+    # NEXT-EDUCATION-01: record v3 in the new gloss format.
+    assert item.rule_version == "v3"
+    assert item.statement == RULE_2_IN_5_WEALTH_V2.statement.replace(PUTRA_GLOSS, CHILD_GLOSS_PUTRA)
+    assert CHILD_GLOSS_PUTRA in item.statement and "पुत्रतो धनवान्" in item.statement
+    assert CHILD_GLOSS_CONVENTION in item.justification.conventions
+    assert PUTRA_GLOSS not in item.statement
 
 
 def test_the_language_model_is_never_called_for_a_guarded_question() -> None:
@@ -426,7 +439,7 @@ def test_a_follow_up_gets_the_line_as_a_new_turn(followup: str, reply: str) -> N
 
 def test_v5_and_signification_v4_re_record_only_the_glossed_items() -> None:
     # NEXT-CHILDREN-01: v6 keeps every v5 record and adds Children rules only.
-    assert all(rule in ACTIVE_PROVISIONAL_CORPUS.rules for rule in PROVISIONAL_CORPUS_V5.rules)
+    assert all(rule in PROVISIONAL_CORPUS_V6.rules for rule in PROVISIONAL_CORPUS_V5.rules)
     assert PROVISIONAL_CORPUS_V5.release_id == "jyotish.provisional@v5"
     revised = {rule.rule_id for rule in CHILDREN_GUARD_REVISIONS}
     assert len(revised) == 6
@@ -509,7 +522,9 @@ def test_every_active_record_passes_and_records_the_gloss_where_it_has_putra_or_
             for term in CHILD_TERMS
             for text in (*texts, item.justification.original_text)
         ):
-            assert PUTRA_CONVENTION in item.justification.conventions, item
+            assert CHILD_GLOSS_CONVENTION in item.justification.conventions, item
+        for text in texts:  # NEXT-EDUCATION-01: no displayed text keeps the earlier format.
+            assert PUTRA_GLOSS not in text and PUTRA_CONVENTION not in text, (item, text)
 
 
 def _placement_facts(lord: int, house: int) -> dict[str, object]:
@@ -528,7 +543,7 @@ def test_an_old_record_with_son_wording_shows_the_held_notice() -> None:
     assert old.justification.original_text_held is True
     assert old.justification.held_reason == CHILD_HELD_NOTICE  # it named "sons"
     (item,) = provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "wealth")
-    assert item.rule_version == "v2"
+    assert item.rule_version == "v3"
     assert "has sons" not in item.justification.interpretive_reasoning
     assert item.justification.interpretive_reasoning != CHILD_HELD_NOTICE
 
@@ -752,7 +767,7 @@ def test_a_verse_without_a_child_clause_is_shown_verbatim() -> None:
     )
     assert item.justification.original_text_held is False
     assert "सुते स्थिते" in item.justification.original_text
-    assert PUTRA_CONVENTION in item.justification.conventions
+    assert CHILD_GLOSS_CONVENTION in item.justification.conventions
 
 
 def test_the_review_pack_keeps_every_held_verse_in_full() -> None:
@@ -768,17 +783,19 @@ def test_the_review_pack_keeps_every_held_verse_in_full() -> None:
         assert rule.justification.original_text in pack
         assert clause in pack
     # NEXT-CHILDREN-01: + the 7 Children rules (vv. 36, 38, 39 held; v.41's verse held).
-    assert pack.count("- **Source verse:** held in the app") == len(HELD_VERSES) + 7
+    # NEXT-EDUCATION-01: + the 3 held Education rules (v.38's and v.41's verses held).
+    assert pack.count("- **Source verse:** held in the app") == len(HELD_VERSES) + 7 + 3
     assert "पुत्रहीनः" in pack and "सुतहीनो" in pack
     # Q7 stays for the reviewer, now covering सुत.
     (q7_title, q7_text) = REVIEWER_QUESTIONS[6]
-    assert "सुत" in q7_title and PUTRA_GLOSS in q7_title
+    assert "सुत" in q7_title and CHILD_GLOSS_PUTRA in q7_title and CHILD_GLOSS_SUTA in q7_title
+    assert PUTRA_GLOSS not in pack
     assert "Please confirm" in q7_text
     assert f"### Q7. {q7_title}" in pack
 
 
 def test_the_held_notices_pass_every_guard() -> None:
-    for notice in (SOURCE_HELD_NOTICE, CHILD_HELD_NOTICE, PUTRA_CONVENTION):
+    for notice in (SOURCE_HELD_NOTICE, CHILD_HELD_NOTICE, CHILD_GLOSS_CONVENTION):
         assert child_wording_violation(notice) is None
         assert source_child_clause(notice) is None
 
@@ -794,13 +811,18 @@ def test_suta_without_its_gloss_is_barred(text: str) -> None:
 def test_suta_with_its_gloss_passes() -> None:
     assert SUTA == "सुत"
     assert (
-        child_wording_violation(f"सुतभाव, the house of {PUTRA_GLOSS}, is the fifth house.") is None
+        child_wording_violation(f"सुतभाव, the house of {CHILD_GLOSS_SUTA}, is the fifth house.")
+        is None
     )
 
 
 def test_the_v12_reasoning_glosses_sutabhava() -> None:
-    reasoning = RULE_2_IN_5_WEALTH_V2.justification.interpretive_reasoning
-    assert reasoning.startswith(f"सुतभाव, the house of {PUTRA_GLOSS}, is the fifth house.")
+    (active,) = [rule for rule in GLOSS_REVISIONS if rule.rule_id == RULE_2_IN_5_WEALTH.rule_id]
+    reasoning = active.justification.interpretive_reasoning
+    assert reasoning.startswith(f"सुतभाव, the house of {CHILD_GLOSS_SUTA}, is the fifth house.")
+    assert RULE_2_IN_5_WEALTH_V2.justification.interpretive_reasoning.startswith(
+        f"सुतभाव, the house of {PUTRA_GLOSS}, is the fifth house."
+    )
     (item,) = provisional_interpretations(
         ACTIVE_PROVISIONAL_CORPUS, _placement_facts(2, 5), "wealth"
     )
@@ -824,9 +846,12 @@ def test_every_displayed_suta_has_the_gloss_or_the_recorded_convention() -> None
                         j.draft_translation or "",
                     ):
                         if SUTA in text:
-                            assert PUTRA_GLOSS in text, (item.rule_id, text)
+                            assert any(gloss in text for gloss in CHILD_GLOSSES), (
+                                item.rule_id,
+                                text,
+                            )
                     if SUTA in j.original_text:
-                        assert PUTRA_CONVENTION in j.conventions, item.rule_id
+                        assert CHILD_GLOSS_CONVENTION in j.conventions, item.rule_id
 
 
 # --- No re-versioned record was REVIEWED (owner, item 4) ---------------------------------------
@@ -834,7 +859,7 @@ def test_every_displayed_suta_has_the_gloss_or_the_recorded_convention() -> None
 
 def test_no_re_versioned_record_was_reviewed() -> None:
     reviewed_ids = {envelope.rule.rule_id for envelope in ACTIVE_PRODUCTION_RELEASE.envelopes}
-    for rule in (*CHILDREN_GUARD_REVISIONS, *SUTA_CONVENTION_REVISIONS):
+    for rule in (*CHILDREN_GUARD_REVISIONS, *SUTA_CONVENTION_REVISIONS, *GLOSS_REVISIONS):
         assert rule.tier == "provisional"
         assert rule.justification.status is ReviewStatus.PROVISIONAL
         assert rule.rule_id.startswith("provisional.")

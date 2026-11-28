@@ -72,11 +72,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.composition.children_guard import (
+    CHILD_GLOSS_PUTRA,
     PUTRA_CONVENTION,
     PUTRA_GLOSS,
     child_wording_violation,
 )
 from astrologer.composition.comparison_guard import ranking_violation
+from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.property_guard import property_wording_violation
@@ -88,6 +90,7 @@ from astrologer.knowledge.provisional import (
     ProvisionalJustification,
 )
 from astrologer.knowledge.provisional_pack_v1 import _SOURCE_WORK
+from astrologer.knowledge.provisional_pack_v7 import next_version, regloss
 from astrologer.knowledge.signification import SubjectKind, term_violation
 from astrologer.knowledge.signification_tags import DomainTag
 
@@ -157,14 +160,24 @@ def provisional_signification_violation(term: ProvisionalSignification) -> str |
             return f"fails the property wording guard: {bad!r}"
         if (bad := children_domain_violation(text)) is not None:
             return f"fails the children domain guard: {bad!r}"
-        # NEXT-CHILDREN-GUARD-01: no child-sex hint, no childlessness or loss wording.
-        if (bad := child_wording_violation(text)) is not None:
+        if (bad := education_wording_violation(text)) is not None:
+            return f"fails the education guard: {bad!r}"
+        # NEXT-CHILDREN-GUARD-01: no child-sex hint, no childlessness or loss wording.  A
+        # frozen record version (signification v4/v5) is checked in the gloss format it is now
+        # displayed in (NEXT-EDUCATION-01); the guard itself rejects the earlier format.
+        if (bad := child_wording_violation(_current_gloss(text))) is not None:
             return f"fails the children wording guard: {bad!r}"
         if (label := _REVIEWED_LABEL.search(text)) is not None:
             return f"may not present itself as reviewed: {label.group()!r}"
     if term.sanskrit not in term.statement:
         return "the statement quotes the Sanskrit term"
     return None
+
+
+def _current_gloss(text: str) -> str:
+    """The earlier gloss format of a frozen record rewritten to the current one (validation
+    only; display uses the reglossed record versions of signification v6)."""
+    return text.replace(PUTRA_GLOSS, CHILD_GLOSS_PUTRA)
 
 
 class ProvisionalSignificationCorpus(_Frozen):
@@ -1166,4 +1179,131 @@ PROVISIONAL_SIGNIFICATION_CORPUS_V5: Final = ProvisionalSignificationCorpus(
         *EDUCATION_SIGNIFICATIONS,
     ),
 )
-ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS: Final = PROVISIONAL_SIGNIFICATION_CORPUS_V5
+
+# --- Corpus v6 (NEXT-EDUCATION-01) ---------------------------------------------------------
+# A1: every v5 term whose displayed fields carried the earlier gloss format gets the next record
+# version in the format "children (पुत्र; the text says 'son')" / "children (सुत; the text says
+# 'son')" (``provisional_pack_v7.regloss``); originals, translations, locators, tags and
+# confidence are unchanged.  B: Mercury, the kāraka the text names for learning (v.4).
+
+_RECORDED_AT_V6: Final = datetime(2026, 11, 28, 12, tzinfo=UTC)
+
+
+def _reglossed_term(term: ProvisionalSignification) -> ProvisionalSignification:
+    """The next record version of ``term`` in the NEXT-EDUCATION-01 gloss format, or ``term``
+    itself when none of its displayed fields carries the earlier format."""
+    old = term.justification
+    displayed = (
+        term.display,
+        term.statement,
+        term.translation_held_reason,
+        old.interpretive_reasoning,
+        old.transcription_notes,
+        *old.conventions,
+    )
+    if not any(text is not None and regloss(text) != text for text in displayed):
+        return term
+    justification = ProvisionalJustification.model_validate(
+        {
+            **old.model_dump(),
+            "interpretive_reasoning": regloss(old.interpretive_reasoning),
+            "conventions": tuple(dict.fromkeys(regloss(item) for item in old.conventions)),
+            "transcription_notes": (
+                regloss(old.transcription_notes) if old.transcription_notes is not None else None
+            ),
+            "recorded_at": _RECORDED_AT_V6,
+        }
+    )
+    return ProvisionalSignification.model_validate(
+        {
+            **term.model_dump(),
+            "term_version": next_version(term.term_version),
+            "display": regloss(term.display),
+            "statement": regloss(term.statement),
+            "translation_held_reason": (
+                regloss(term.translation_held_reason) if term.translation_held_reason else None
+            ),
+            "justification": justification,
+        }
+    )
+
+
+GLOSS_SIGNIFICATION_REVISIONS: Final = tuple(
+    revised
+    for term in PROVISIONAL_SIGNIFICATION_CORPUS_V5.terms
+    if (revised := _reglossed_term(term)) is not term
+)
+_REVISED_V6: Final = {term.term_id: term for term in GLOSS_SIGNIFICATION_REVISIONS}
+
+_V4_MERCURY_ORIGINAL: Final = "ज्योतिर्विद्यामातुलगणितकार्यनर्तनवैद्यहास्यभीश्रीशिल्पविद्यादिकारको बुधः ॥ ४ ॥"
+MERCURY_KARAKA_LEARNING: Final = ProvisionalSignification(
+    term_id="provisional.signification.graha.mercury.vidya",
+    term_version="v1",
+    subject_kind="graha",
+    subject="mercury",
+    sanskrit="विद्या",
+    display="learning (kāraka)",
+    tags=_EDUCATION_TAG,
+    statement="The text names Mercury a kāraka (significator) of learning (विद्या).",
+    justification=ProvisionalJustification(
+        source_work=_SOURCE_WORK,
+        locator=f"{_KARAKA}, verse 4; PDF p. 109 (printed p. 111).",
+        original_text=_V4_MERCURY_ORIGINAL,
+        draft_translation=(
+            "Mercury (बुध) is the kāraka of the science of the stars (ज्योतिर्विद्या), the "
+            "maternal uncle, mathematics (गणितकार्य), dance, medicine (वैद्य), humour, fear, "
+            "fortune (श्री), the crafts (शिल्पविद्या) and the like. [Hindi: ज्योतिष विद्या, "
+            "मामा, गणित विद्या, नृत्य, वैद्यक, हास्य, भय, लक्ष्मी, शिल्पविद्या का कारक बुध है।]"
+        ),
+        interpretive_reasoning=(
+            "Mercury's kāraka verse names learning twice, ज्योतिर्विद्या (the science of the "
+            "stars) and शिल्पविद्या (the crafts), with गणित (mathematics), and closes "
+            "विद्यादिकारको बुधः, 'Mercury, kāraka of learning and the like'; the edition's Hindi "
+            "keeps विद्या for both and for mathematics. It is the only kāraka verse that names "
+            "learning: Jupiter's (v.5) does not, and Venus's (v.6) names particular arts "
+            "(गीतशास्त्र, काव्य). Only learning is drafted for Education; the verse's other "
+            "matters are not education themes. Confidence is high that the verse makes Mercury "
+            "a kāraka of learning; whether it covers learning in general or the named branches "
+            "only is a review-pack question."
+        ),
+        conventions=(
+            "Sanskrit term kept, controlled English gloss displayed (reviewer convention, "
+            "Sitting 2 item 20).",
+            "A signification term names a theme only: no polarity, weight, timing or "
+            "prediction; it never names an exam result, marks, a rank, an admission or a "
+            "subject. Domain tag: Education (provisional).",
+            "Drafted only where the verse names learning (विद्या); the verse's other matters "
+            "are not drafted for Education.",
+        ),
+        confidence=ProvisionalConfidence.HIGH,
+        author=PROVISIONAL_AUTHOR_AI_DRAFTED,
+        recorded_at=_RECORDED_AT_V6,
+        transcription_notes=(
+            "Read from the page image (PDF p. 109, printed p. 111). The PDF text layer reads "
+            "ज्योतिविद्या…गणितकायंनतंनवेद्य for ज्योतिर्विद्या…गणितकार्यनर्तनवैद्य and drops the "
+            "verse number. The Sanskrit and the edition's Hindi agree; the Hindi does not "
+            "render कार्य."
+        ),
+    ),
+    translation_held_reason=_EDUCATION_HELD_OTHER.format(
+        matters="the maternal uncle, dance, medicine, humour and fortune"
+    ),
+)
+
+EDUCATION_SIGNIFICATIONS_V6: Final = (
+    _REVISED_V6.get(FIFTH_HOUSE_LEARNING.term_id, FIFTH_HOUSE_LEARNING),
+    _REVISED_V6.get(FIFTH_HOUSE_INTELLECT.term_id, FIFTH_HOUSE_INTELLECT),
+    MERCURY_KARAKA_LEARNING,
+)
+PROVISIONAL_SIGNIFICATION_CORPUS_V6: Final = ProvisionalSignificationCorpus(
+    corpus_id="jyotish.provisional.signification",
+    corpus_version="v6",
+    terms=(
+        *(
+            _REVISED_V6.get(term.term_id, term)
+            for term in PROVISIONAL_SIGNIFICATION_CORPUS_V5.terms
+        ),
+        MERCURY_KARAKA_LEARNING,
+    ),
+)
+ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS: Final = PROVISIONAL_SIGNIFICATION_CORPUS_V6

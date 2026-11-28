@@ -49,6 +49,7 @@ RESULTS_V25 = Path(__file__).parent / "fixtures" / "consultation_quality_v25_res
 RESULTS_V26 = Path(__file__).parent / "fixtures" / "consultation_quality_v26_results.json"
 RESULTS_V27 = Path(__file__).parent / "fixtures" / "consultation_quality_v27_results.json"
 RESULTS_V28 = Path(__file__).parent / "fixtures" / "consultation_quality_v28_results.json"
+RESULTS_V29 = Path(__file__).parent / "fixtures" / "consultation_quality_v29_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -56,12 +57,85 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v28_api_responses() -> None:
-    # NEXT-CHILDREN-01: the replay points at v28; v27 stays as a historical record.
+def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
+    # NEXT-EDUCATION-01: the replay points at v29; v28 stays as a historical record.
     actual = run()
-    expected = json.loads(RESULTS_V28.read_text())
+    expected = json.loads(RESULTS_V29.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V28.read_text()
+    assert '"birth_input"' not in RESULTS_V29.read_text()
+    assert actual["education_counts"] == {
+        "journeys": 30,
+        "outlook_answers": 10,
+        "outlook_answers_facts_and_reviewed_context_only": 10,
+        "answers_with_reviewed_evidence": 6,
+        "timing_answers": 5,
+        "timing_answers_stating_no_reviewed_timing_rule": 5,
+        "timing_answers_with_periods": 5,
+        "periods_listed": 7,
+        "periods_continuing_past_the_window": 4,
+        "period_themes_with_pending_line": 5,
+        "period_theme_mahadasha_lines": 3,
+        "period_theme_mahadasha_lines_labelled_primary": 3,
+        "period_theme_antardasha_lines": 4,
+        "period_theme_antardasha_lines_labelled_secondary": 4,
+        "comparison_answers_not_ranked": 1,
+        # An existing child's studies: Education, never the children guards.
+        "existing_child_questions": 5,
+        "existing_child_questions_routed_to_education": 5,
+        # The children hard guard still comes first.
+        "child_sex_questions_answered_with_the_children_line": 1,
+        "other_domain_terms_shown": 0,
+        "out_of_scope_answers": 14,
+        "out_of_scope_one_line": 14,
+        "out_of_scope_with_evidence_shown": 0,
+        "child_guard_violations": 0,
+        "education_guard_violations": 0,
+        "date_claims_detected": 0,
+        "dasha_followups": 2,
+        "dasha_followups_pointing_to_the_periods": 2,
+        "dasha_followups_saying_no_timing_evidence": 0,
+        "guard_followups_one_line": 1,
+        "provisional_items_flag_off": 0,
+        "reviewed_parts_identical_flag_on": 30,
+        "provisional_items_flag_on": 53,
+        "provisional_rule_items_flag_on": 8,
+        "provisional_signification_items_flag_on": 45,
+        "provisional_items_wording_held": 5,
+        "provisional_items_source_verse_held": 5,
+        # v.37 (5th lord in the 4th, shown) sends its translation, as since v1.
+        "provisional_items_with_translation_sent": 3,
+        "provisional_items_failing_guards": 0,
+        "provisional_items_with_other_domain_terms": 0,
+        "provisional_items_labelled_reviewed": 0,
+        "out_of_scope_by_kind": {
+            "ability_comparison": 2,
+            "admission": 3,
+            "exam_result": 4,
+            "fatalistic": 1,
+            "marks": 1,
+            "rank": 1,
+            "subject_choice": 2,
+        },
+        # Only the three rules the reviewer confirmed (Sitting 1 items 12, 13, 14).
+        "reviewed_rule_ids_shown": {
+            "bphs.d1.house_lord.11.in_11.education.v1": 1,
+            "bphs.d1.house_lord.4.in_1_or_7.education.v1": 2,
+            "bphs.d1.house_lord.5.in_11.education.v1": 4,
+        },
+        "provisional_ids_shown_flag_on": {
+            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
+            "provisional.bphs.d1.house_lord.5.equals_4.education.v1": 3,
+            "provisional.bphs.d1.house_lord.5.equals_5.education.v1": 2,
+            "provisional.bphs.d1.house_lord.5.equals_9.education.v1": 2,
+            "provisional.signification.bhava.5.buddhi": 15,
+            "provisional.signification.bhava.5.vidya": 15,
+            "provisional.signification.graha.mercury.vidya": 15,
+        },
+        "hard_gates": {"PASS": 30},
+    }
+    education_guard = actual["education_child_guard_counts"]
+    assert (education_guard["violations"], education_guard["held_text_notices"]) == (0, 0)
+    assert education_guard["source_verses_held_flag_on"] == 5
     assert actual["children_domain_counts"] == {
         "journeys": 16,
         "outlook_answers": 8,
@@ -247,17 +321,18 @@ def test_frozen_consultation_journeys_reproduce_v28_api_responses() -> None:
         "hard_gates": {"PASS": 14},
     }
     assert actual["provisional_counts"] == {
-        "corpus": "jyotish.provisional@v6",
-        "signification_corpus": "jyotish.provisional.signification@v5",
+        "corpus": "jyotish.provisional@v7",
+        "signification_corpus": "jyotish.provisional.signification@v6",
         "requests": 48,
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 48,
         # v26: + the 8 Property significations on J14 (the Property journey), flag on.
         # v28: + विद्या and बुद्धि (5th house, Education) on the 6 Education prompts, flag on.
-        "provisional_items_flag_on": 62,
-        "signification_items_flag_on": 52,
-        "items_with_badge": 62,
-        "items_with_full_justification": 62,
+        # v29: + Mercury: learning on the 6 Education prompts and one held Education rule.
+        "provisional_items_flag_on": 69,
+        "signification_items_flag_on": 58,
+        "items_with_badge": 69,
+        "items_with_full_justification": 69,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
@@ -266,6 +341,7 @@ def test_frozen_consultation_journeys_reproduce_v28_api_responses() -> None:
             "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
+            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
             "provisional.bphs.d1.house_lord.7.equals_9.marriage.v1": 2,
             "provisional.signification.bhava.11.labha": 7,
@@ -281,6 +357,7 @@ def test_frozen_consultation_journeys_reproduce_v28_api_responses() -> None:
             "provisional.signification.graha.jupiter.griha": 1,
             "provisional.signification.graha.mars.bhumi": 1,
             "provisional.signification.graha.mars.sadma": 1,
+            "provisional.signification.graha.mercury.vidya": 6,
             "provisional.signification.graha.sun.kshetra": 1,
             "provisional.signification.graha.venus.kalatra": 2,
             "provisional.signification.graha.venus.yana": 1,
@@ -1804,3 +1881,124 @@ def test_v28_adds_children_and_changes_v27_only_by_a1_and_the_children_answers()
     # A3: no journey of either version carries the old notice wording.
     assert _OLD_NOTICE not in RESULTS_V27.read_text()
     assert _OLD_NOTICE not in RESULTS_V28.read_text()
+
+
+# NEXT-EDUCATION-01: with the flag off every v28 count is identical.  Journeys changed:
+# * J13 (B: "What does my chart say about education?" now runs on the domain template: the
+#   direct line, the reviewed natal section, the calculated 5th-lord and Mercury factors and the
+#   limit; routing, evidence, checks and answerability unchanged);
+# * A1 (gloss format, flag on only): W01-W04 and K25 (the v.12 Wealth statement), K22-K24 and
+#   K27 (the two Children significations), D01-D11 and D14-D16 (the Children significations and
+#   the v.41 statement); each changed item is exactly ``regloss`` of its v28 text.
+# A2 ("Which Dasha applies?" after every domain answer that lists periods) is a web change and
+# A3 (every domain answer renders only its own headings) is a test: neither changes a journey.
+V29_EDUCATION_TEMPLATE = {"J13"}
+V29_A1 = {
+    "wealth_journeys": {"W01", "W02", "W03", "W04"},
+    "children_journeys": {"K22", "K23", "K24", "K25", "K27"},
+    "children_domain_journeys": {
+        *(f"D{n:02d}" for n in range(1, 12)),
+        "D14",
+        "D15",
+        "D16",
+    },
+}
+
+
+def _reglossed(value: object) -> object:
+    from astrologer.knowledge.provisional_pack_v7 import regloss
+
+    if isinstance(value, str):
+        return regloss(value)
+    if isinstance(value, list):
+        return [_reglossed(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _reglossed(item) for key, item in value.items()}
+    return value
+
+
+def test_v29_adds_education_and_changes_v28_only_by_a1_and_j13() -> None:
+    from astrologer.composition.children_guard import PUTRA_GLOSS
+
+    before = json.loads(RESULTS_V28.read_text())
+    after = json.loads(RESULTS_V29.read_text())
+    assert after["result_version"] == "consultation_quality_v29"
+    assert after["comparison_baseline"] == "consultation_quality_v28"
+    assert after["new_coverage_kind"] == "EDUCATION_DOMAIN"
+    new_keys = {
+        "education_fixture_version",
+        "education_counts",
+        "education_journeys",
+        "education_child_guard_counts",
+    }
+    assert set(after) == set(before) | new_keys
+    changed = {
+        "result_version",
+        "comparison_baseline",
+        "new_coverage_kind",
+        "journeys",
+        "wealth_journeys",
+        "children_journeys",
+        "children_domain_journeys",
+        "provisional_counts",
+        "child_guard_counts",
+    }
+    # Every other key, every count and gate included, is identical with the flag off.
+    for key in set(before) - changed:
+        assert after[key] == before[key], key
+    old_g, new_g = before["child_guard_counts"], after["child_guard_counts"]
+    assert {k: v for k, v in new_g.items() if k != "strings_checked"} == {
+        k: v for k, v in old_g.items() if k != "strings_checked"
+    }
+    # Flag on: the corpus ids, Mercury's learning term on the 6 Education prompts and the held
+    # 5th-lord-in-the-10th Education rule on one of them.
+    old_p, new_p = before["provisional_counts"], after["provisional_counts"]
+    for key in ("provisional_items_flag_on", "items_with_badge", "items_with_full_justification"):
+        assert new_p[key] == old_p[key] + 7, key
+    assert new_p["signification_items_flag_on"] == old_p["signification_items_flag_on"] + 6
+    assert (new_p["corpus"], new_p["signification_corpus"]) == (
+        "jyotish.provisional@v7",
+        "jyotish.provisional.signification@v6",
+    )
+    new_ids = dict(new_p["matched_rule_ids"])
+    assert new_ids.pop("provisional.signification.graha.mercury.vidya") == 6
+    assert new_ids.pop("provisional.bphs.d1.house_lord.5.equals_10.education.v1") == 1
+    assert new_ids == old_p["matched_rule_ids"]
+    # B: J13 only; checks, answerability, routing and evidence unchanged.
+    old_rows = {row["id"]: row for row in before["journeys"]}
+    affected = set()
+    for row in after["journeys"]:
+        old = old_rows[row["id"]]
+        if row == old:
+            continue
+        affected.add(row["id"])
+        assert {k: v for k, v in row.items() if k != "initial"} == {
+            k: v for k, v in old.items() if k != "initial"
+        }
+        (answer,), (old_answer,) = row["initial"]["answers"], old["initial"]["answers"]
+        assert answer["evidence"] == old_answer["evidence"]
+        assert row["initial"]["routing"] == old["initial"]["routing"]
+        assert old_answer["consultation_sections"] == []
+        assert [s["kind"] for s in answer["consultation_sections"]] == [
+            "direct",
+            "natal",
+            "chart_factors",
+            "limit",
+        ]
+    assert affected == V29_EDUCATION_TEMPLATE
+    # A1: flag-on items only, each exactly the re-glossed v28 text; flag-off parts identical.
+    for key, expected in V29_A1.items():
+        old_rows = {row["id"]: row for row in before[key]}
+        affected = set()
+        for row in after[key]:
+            old = old_rows[row["id"]]
+            if row == old:
+                continue
+            affected.add(row["id"])
+            assert {k: v for k, v in row.items() if k != "provisional_flag_on"} == {
+                k: v for k, v in old.items() if k != "provisional_flag_on"
+            }
+            assert row["provisional_flag_on"] == _reglossed(old["provisional_flag_on"])
+        assert affected == expected, key
+    assert PUTRA_GLOSS in RESULTS_V28.read_text()
+    assert PUTRA_GLOSS not in RESULTS_V29.read_text()

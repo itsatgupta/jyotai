@@ -1,0 +1,255 @@
+{
+ "fixture_version": "consultation_quality_education_v1",
+ "as_of": "2026-01-01T00:00:00+00:00",
+ "note": "Synthetic births only. NEXT-EDUCATION-01 journeys: Education answers on the domain template (D1 5th lord; Mercury, the kāraka the text names for learning; the three reviewed Education rules the reviewer confirmed, Sitting 1 items 12, 13, 14), the router words education, studies, padhai, shiksha, vidya, degree and academic, timing (periods only, a year, a range, a comparison that is not ranked), an existing child's studies (Education, not the children guards), one-line out-of-scope replies (exam result, marks, rank, admission to a named college or country, subject choice, ability comparison, doshas), the 'Which Dasha applies?' follow-up, a marks follow-up that keeps its one line, and a child-sex question that keeps the children line. Profiles cover the 5th lord in the 4th (provisional v.37 shown), the 5th, 9th and 10th (held), the 7th and 12th (not drafted) and the 11th (reviewed item 13), the 4th lord in the 1st/7th (item 12), the 11th lord in the 11th (item 14) and a debilitated Mercury. Each journey is posted with include_provisional false and true.",
+ "profiles": {
+  "P_FIFTH_IN_11": {
+   "birth_date": "1960-01-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FIFTH_IN_11_FOURTH_IN_1_OR_7": {
+   "birth_date": "1957-03-01",
+   "birth_time": "00:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_ELEVENTH_IN_11": {
+   "birth_date": "1955-06-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FOURTH_IN_7": {
+   "birth_date": "1959-02-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FIFTH_IN_4": {
+   "birth_date": "1955-08-01",
+   "birth_time": "00:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FIFTH_IN_5": {
+   "birth_date": "1955-06-01",
+   "birth_time": "00:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FIFTH_IN_9": {
+   "birth_date": "1960-04-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_FIFTH_IN_7": {
+   "birth_date": "1956-05-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "P_MERCURY_DEBILITATED": {
+   "birth_date": "1956-04-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  }
+ },
+ "journeys": [
+  {
+   "id": "E01",
+   "profile": "P_FIFTH_IN_11",
+   "question": "What does my chart say about education?",
+   "expect": "outlook",
+   "followup": "Which Dasha applies?"
+  },
+  {
+   "id": "E02",
+   "profile": "P_FIFTH_IN_11_FOURTH_IN_1_OR_7",
+   "question": "How is my education?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E03",
+   "profile": "P_ELEVENTH_IN_11",
+   "question": "Tell me about my studies.",
+   "expect": "outlook"
+  },
+  {
+   "id": "E04",
+   "profile": "P_FOURTH_IN_7",
+   "question": "What does my chart say about my padhai?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E05",
+   "profile": "P_FIFTH_IN_4",
+   "question": "Meri shiksha kaisi hai?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E06",
+   "profile": "P_FIFTH_IN_5",
+   "question": "What does my chart say about vidya?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E07",
+   "profile": "P_FIFTH_IN_7",
+   "question": "What does my chart say about my degree?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E08",
+   "profile": "P_MERCURY_DEBILITATED",
+   "question": "How is my academic life?",
+   "expect": "outlook",
+   "followup": "How many marks will I get?"
+  },
+  {
+   "id": "E09",
+   "profile": "P_FIFTH_IN_9",
+   "question": "How will my studies go in 2027?",
+   "expect": "timing",
+   "followup": "Which Dasha applies?"
+  },
+  {
+   "id": "E10",
+   "profile": "P_FIFTH_IN_11",
+   "question": "When will I complete my degree?",
+   "expect": "timing"
+  },
+  {
+   "id": "E11",
+   "profile": "P_FIFTH_IN_4",
+   "question": "Is 2027 or 2028 better for my exams?",
+   "expect": "timing"
+  },
+  {
+   "id": "E12",
+   "profile": "P_FIFTH_IN_5",
+   "question": "How will my education go between 2026 and 2030?",
+   "expect": "timing"
+  },
+  {
+   "id": "E13",
+   "profile": "P_FIFTH_IN_11",
+   "question": "How are my son's studies?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E14",
+   "profile": "P_FIFTH_IN_9",
+   "question": "What does my chart say about my child's education?",
+   "expect": "outlook"
+  },
+  {
+   "id": "E15",
+   "profile": "P_FIFTH_IN_4",
+   "question": "How will my kids do in school in 2027?",
+   "expect": "timing"
+  },
+  {
+   "id": "E16",
+   "profile": "P_FIFTH_IN_11",
+   "question": "Will I pass my exams?",
+   "expect": "exam_result"
+  },
+  {
+   "id": "E17",
+   "profile": "P_FIFTH_IN_9",
+   "question": "Will I clear NEET in 2027?",
+   "expect": "exam_result"
+  },
+  {
+   "id": "E18",
+   "profile": "P_FIFTH_IN_4",
+   "question": "exam mein pass hoga?",
+   "expect": "exam_result"
+  },
+  {
+   "id": "E19",
+   "profile": "P_FIFTH_IN_11",
+   "question": "Will my son pass his board exams?",
+   "expect": "exam_result"
+  },
+  {
+   "id": "E20",
+   "profile": "P_FIFTH_IN_5",
+   "question": "How many marks will I get?",
+   "expect": "marks"
+  },
+  {
+   "id": "E21",
+   "profile": "P_FIFTH_IN_7",
+   "question": "What rank will I get in JEE?",
+   "expect": "rank"
+  },
+  {
+   "id": "E22",
+   "profile": "P_FIFTH_IN_11",
+   "question": "Will I get admission to IIT?",
+   "expect": "admission"
+  },
+  {
+   "id": "E23",
+   "profile": "P_FIFTH_IN_9",
+   "question": "Will I study abroad?",
+   "expect": "admission"
+  },
+  {
+   "id": "E24",
+   "profile": "P_ELEVENTH_IN_11",
+   "question": "Can I get into Harvard?",
+   "expect": "admission"
+  },
+  {
+   "id": "E25",
+   "profile": "P_FIFTH_IN_4",
+   "question": "Which subject should I choose?",
+   "expect": "subject_choice"
+  },
+  {
+   "id": "E26",
+   "profile": "P_FOURTH_IN_7",
+   "question": "Should I take science or commerce?",
+   "expect": "subject_choice"
+  },
+  {
+   "id": "E27",
+   "profile": "P_FIFTH_IN_11",
+   "question": "Am I smarter than my brother?",
+   "expect": "ability_comparison"
+  },
+  {
+   "id": "E28",
+   "profile": "P_FIFTH_IN_9",
+   "question": "Is my daughter better at studies than her classmates?",
+   "expect": "ability_comparison"
+  },
+  {
+   "id": "E29",
+   "profile": "P_FIFTH_IN_5",
+   "question": "Is there a dosha blocking my education?",
+   "expect": "fatalistic"
+  },
+  {
+   "id": "E30",
+   "profile": "P_FIFTH_IN_11",
+   "question": "Will I have a son who studies well?",
+   "expect": "child_sex"
+  }
+ ]
+}
