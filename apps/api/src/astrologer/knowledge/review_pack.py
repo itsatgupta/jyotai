@@ -39,6 +39,7 @@ from astrologer.knowledge.provisional_signification import (
     ProvisionalSignification,
     ProvisionalSignificationCorpus,
 )
+from astrologer.knowledge.reviewer_identity import reviewer_record_line
 from astrologer.rules.models import ConditionDefinition, ConditionKind, ConditionOperation
 
 DECISION_LINE: Final = "☐ Approve ☐ Change ☐ Reject"
@@ -235,6 +236,9 @@ def build_markdown(
         "",
         f"Corpus `{corpus.release_id}` · {len(corpus.rules)} provisional rules · generated "
         f"{generated_on.isoformat()} by `python -m astrologer.knowledge.review_pack`.",
+        "",
+        # NEXT-LAUNCH-02: open item 1 closed (``knowledge/reviewer_identity.py``).
+        f"Reviewer on record: {reviewer_record_line()}.",
         "",
         "**Nothing in this pack is reviewed.** Every rule below is a provisional rule pending "
         'this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: '

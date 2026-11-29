@@ -134,7 +134,7 @@ export type DetailedEvidence = {
 };
 
 export type ReviewTypeLabel =
-  | "Independent reviewer (Pandit ji, Acharya)"
+  | "Independent reviewer (Pandit Shastri, Acharya)"
   | "Project-owner review (not independently certified)"
   | "Project interpretive convention, reviewer-approved; no source verse identified";
 
