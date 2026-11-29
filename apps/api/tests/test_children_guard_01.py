@@ -58,7 +58,6 @@ from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.knowledge.admission import AdmissionError
 from astrologer.knowledge.models import ReviewStatus
 from astrologer.knowledge.provisional import (
-    HELD_STATEMENT,
     ProvisionalRule,
     promote_to_reviewed,
     reviewed_rule_id,
@@ -562,14 +561,12 @@ def test_a_record_with_putra_but_no_recorded_gloss_holds_the_verse() -> None:
     assert item.justification.interpretive_reasoning == "The wealth clause is धनवान् (wealthy)."
 
 
-def test_a_statement_the_guard_holds_shows_the_held_statement() -> None:
+def test_a_statement_the_guard_holds_is_not_shown() -> None:
+    # NEXT-CONSOLIDATE-01: the held statement would be the item's only content; the item is
+    # not shown (the guard still holds it first: the record text never reaches the reply).
     rule = RULE_2_IN_5_WEALTH  # v3 record: "wealth through a son"
     corpus = PROVISIONAL_CORPUS_V4.model_copy(update={"rules": (rule,)})
-    (item,) = provisional_interpretations(corpus, _placement_facts(2, 5), "wealth")
-    assert item.statement == HELD_STATEMENT and item.wording_held is True
-    assert item.justification.draft_translation is None
-    assert item.justification.held_reason == CHILD_HELD_NOTICE
-    assert item.placement_explanation == "Your D1 second-house lord is placed in the fifth house."
+    assert provisional_interpretations(corpus, _placement_facts(2, 5), "wealth") == ()
 
 
 def test_a_sent_translation_the_guard_holds_is_not_sent() -> None:
@@ -731,9 +728,14 @@ def test_a_source_verse_with_a_child_clause_shows_the_held_notice(rule_id: str) 
     house, clause = HELD_VERSES[rule_id]
     (rule,) = [rule for rule in ACTIVE_PROVISIONAL_CORPUS.rules if rule.rule_id == rule_id]
     assert clause in rule.justification.original_text  # the record keeps the verse
-    (item,) = provisional_interpretations(
+    items = provisional_interpretations(
         ACTIVE_PROVISIONAL_CORPUS, _placement_facts(2, house), "wealth"
     )
+    if rule.wording == "held":
+        # NEXT-CONSOLIDATE-01: v.18's wording is held too, so the item is not shown at all.
+        assert items == ()
+        return
+    (item,) = items
     assert item.rule_id == rule_id
     assert item.justification.original_text == SOURCE_HELD_NOTICE
     assert item.justification.original_text_held is True

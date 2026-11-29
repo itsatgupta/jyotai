@@ -18,8 +18,8 @@ from astrologer.application.analyze import DeterministicAnalysisRequest
 from astrologer.application.answer import AskJyotAIResult, AskJyotAIService
 from astrologer.application.answer_plan import dasha_segment_id
 from astrologer.application.career_synthesis import claim_labels, why_section
-from astrologer.application.domain_pipeline import DomainTexts
-from astrologer.application.domains import domain_config
+from astrologer.application.domain_pipeline import DomainStages, DomainTexts, YearDashaTexts
+from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.composition.career_claims import CareerClaim, ClaimKind
 from astrologer.composition.models import (
     CareerSynthesis,
@@ -122,8 +122,9 @@ COMPARISON_RANKING_PRECONDITIONS_REPLY = (
 
 
 # Domains with an active year-vs-year comparison method (only Career today); a bare
-# comparison with no Career turn offers one button per entry.
-COMPARISON_DOMAINS: tuple[QuestionDomain, ...] = (QuestionDomain.CAREER,)
+# comparison with no Career turn offers one button per entry.  NEXT-CONSOLIDATE-01: read from
+# the domain registry (the domains whose stages include a comparison).
+COMPARISON_DOMAINS: tuple[QuestionDomain, ...] = comparison_domains()
 BARE_COMPARISON_CLARIFICATION = "Which area should I compare {a} and {b} for?"
 BARE_COMPARISON_CHOICE_QUESTION = "Compare {a} and {b} for my {domain}"
 
@@ -160,6 +161,60 @@ def _without_labels(question: str, anchor: "_Anchor") -> str:
     for label in sorted(labels.values(), key=len, reverse=True):
         question = question.replace(label.lower(), " ")
     return question
+
+
+_YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+_COMPARISON_WORDS = re.compile(r"\b(compare|better|versus|vs\.?|worse|more favorable)\b")
+
+
+def _single_year(intent: QuestionIntent) -> int | None:
+    scope = intent.time_range
+    if (
+        scope is not None
+        and scope.range_kind is TimeRangeKind.CALENDAR_YEAR
+        and scope.start_date.year == scope.end_date.year
+    ):
+        return scope.start_date.year
+    return None
+
+
+def _new_question(
+    request: ConsultationRequest, anchor: "_Anchor | None", record: "_Record"
+) -> bool:
+    """NEXT-CONSOLIDATE-01 (open item 27): a typed question asked inside an open consultation
+    that is a new question rather than a follow-up, so it gets a fresh answer:
+
+    * it names a domain other than the earlier answer's ("When will I get married in 2027?"
+      after a Children answer), or names any domain after an answer that covered several;
+    * it names the earlier answer's own domain with a year other than the earlier answer's
+      single year, and compares nothing ("How is my career in 2029?" after 2027).
+
+    True follow-ups name no domain ("Which Dasha applies?", "What about 2028?", "Why?") and
+    keep their follow-up handling, as do comparisons and plain claim labels (removed first, so
+    a label's words never count as a domain).  A reply without a year to the which-area
+    question of a bare comparison ("Wealth") is that clarification's answer, not a new
+    question.  Language only; nothing is calculated here."""
+    question = " ".join(request.question.lower().split())
+    if record.pending_comparison and not _YEAR.search(question):
+        return False
+    text = _without_labels(question, anchor) if anchor is not None else question
+    named = question_domains(text)
+    if not named:
+        return False
+    if anchor is None:
+        return True
+    if any(domain is not anchor.intent.domain for domain in named):
+        return True
+    years = {int(year) for year in _YEAR.findall(text)}
+    if not years or _COMPARISON_WORDS.search(text) or bare_year_comparison(text) is not None:
+        return False
+    return years != {_single_year(anchor.intent)}
+
+
+def _stages(anchor: "_Anchor") -> DomainStages | None:
+    """The anchor domain's reviewed stages (NEXT-CONSOLIDATE-01; only Career has them)."""
+    config = domain_config(anchor.intent.domain)
+    return config.stages if config is not None else None
 
 
 def _approved(claims: tuple[CareerClaim, ...]) -> tuple[CareerClaim, ...]:
@@ -240,9 +295,20 @@ def _profile_hash(request: ConsultationRequest) -> str:
 
 
 def _anchor(result: AskJyotAIResult) -> _Anchor | None:
-    if len(result.answers) != 1 or len(result.routing.intents) != 1:
+    if len(result.answers) != len(result.routing.intents):
         return None
-    return _Anchor(result.routing.intents[0], result.answers[0])
+    if len(result.answers) == 1:
+        return _Anchor(result.routing.intents[0], result.answers[0])
+    # NEXT-CONSOLIDATE-01: a combined question's follow-ups belong to its one answered part
+    # (the guarded part's one line has nothing to follow up).
+    answered = [
+        _Anchor(intent, answer)
+        for intent, answer in zip(result.routing.intents, result.answers, strict=True)
+        if not intent.guarded_part
+    ]
+    if len(answered) == 1 and any(intent.guarded_part for intent in result.routing.intents):
+        return answered[0]
+    return None
 
 
 def _active_release() -> tuple[str, ...]:
@@ -355,6 +421,8 @@ class ConsultationService:
             chosen = self._comparison_domain_choice(request, record)
             if chosen is not None:
                 return self._analyze(chosen, request.consultation_id, record)
+            if not has_references and _new_question(request, None, record):
+                return self._analyze(request, request.consultation_id, record)
             domains = ", ".join(domain.value for domain in record.domains)
             return ConsultationResponse(
                 state=_state(request.consultation_id, None).model_copy(update={"limitation": True}),
@@ -399,6 +467,12 @@ class ConsultationService:
             comparison_reply = self._comparison_followup(request, anchor, record, question)
             if comparison_reply is not None:
                 return comparison_reply
+        if (
+            not has_references
+            and request.reference_turn_id is None
+            and _new_question(request, anchor, record)
+        ):
+            return self._analyze(request, request.consultation_id, record)
         years = tuple(
             dict.fromkeys(int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", question))
         )
@@ -427,7 +501,7 @@ class ConsultationService:
             re.search(r"\b(compare|better|versus|vs\.?|worse|more favorable)\b", question)
         )
         if comparison:
-            if anchor.intent.domain is not QuestionDomain.CAREER:
+            if anchor.intent.domain not in COMPARISON_DOMAINS:
                 if bare is not None and not has_references:
                     # No Career turn to bind the bare question to: ask which area.
                     return self._clarify_comparison_domain(
@@ -477,16 +551,18 @@ class ConsultationService:
                 "Which earlier claim and year do you mean?",
                 "clarification",
             )
+        anchor_stages = _stages(anchor)
+        year_dasha = anchor_stages.year_dasha if anchor_stages is not None else None
         if (
-            anchor.intent.domain is QuestionDomain.CAREER
+            year_dasha is not None
             and re.search(r"\b(?:dasha|antardasha)\b", _without_labels(question, anchor))
             and previous_year is not None
         ):
-            return self._dasha_for_year(request, anchor, previous_year)
+            return self._dasha_for_year(request, anchor, previous_year, year_dasha)
         return self._explain(request, anchor)
 
     def _dasha_for_year(
-        self, request: ConsultationRequest, anchor: _Anchor, year: int
+        self, request: ConsultationRequest, anchor: _Anchor, year: int, texts: YearDashaTexts
     ) -> ConsultationResponse:
         """Report calculated source periods and their calendar overlap separately."""
         zone = request.as_of.tzinfo
@@ -560,9 +636,9 @@ class ConsultationService:
             if claim.kind is ClaimKind.APPROVED_TIMING_INTERPRETATION
         )
         if timing is None:
-            interpretation = "Career timing was not evaluated for the earlier answer."
+            interpretation = texts.not_evaluated
         elif timing.status == "MATCH":
-            interpretation = "Approved Career timing interpretation: " + " ".join(
+            interpretation = texts.match_prefix + " ".join(
                 f"{window.source.dasha_scope}: {window.reviewed_statement} "
                 f"Source period {window.source_start.isoformat()} to "
                 f"{window.source_end.isoformat()} UTC; requested intersection "
@@ -571,9 +647,9 @@ class ConsultationService:
                 for window in timing.windows
             )
         elif timing.status == "NO_MATCH":
-            interpretation = f"No reviewed Career timing rule matched {year}."
+            interpretation = texts.no_match.format(year=year)
         elif timing.status == "UNKNOWN":
-            interpretation = "Career timing could not be evaluated from the available rule facts."
+            interpretation = texts.unknown
         else:
             interpretation = timing.message
         context = self._ask.dasha_context(
@@ -592,8 +668,7 @@ class ConsultationService:
             + " "
             + (context.text + " " if context is not None else "")
             + interpretation
-            + " These calculated periods alone do not establish a promotion, salary change, "
-            "job change, other event, or exact date.",
+            + texts.closing,
             claims=timing_claims,
         )
         if context is None:
@@ -678,7 +753,8 @@ class ConsultationService:
         years: tuple[int, int],
     ) -> ConsultationResponse:
         """A factual side-by-side of two independently evaluated years, without ranking."""
-        comparison = self._ask.compare_career_years(
+        comparison = self._ask.compare_years(
+            anchor.intent.domain,
             DeterministicAnalysisRequest(
                 birth_input=request.birth_input, as_of=request.as_of, question=request.question
             ),
@@ -710,15 +786,22 @@ class ConsultationService:
     ) -> ConsultationResponse | None:
         """'Why?', 'Explain <year>' and 'What would allow a ranking?' after a comparison."""
         a, b = record.comparison[0], record.comparison[1]
+        stages = _stages(anchor)
+        domain = re.escape(anchor.intent.domain.value)
         explain = re.fullmatch(
-            r"(?:explain|show|tell me about|what about|how is my career in) "
-            r"(?:my career in |the year )?((?:19|20)\d{2})\??",
+            rf"(?:explain|show|tell me about|what about|how is my {domain} in) "
+            rf"(?:my {domain} in |the year )?((?:19|20)\d{{2}})\??",
             question,
         )
-        if explain is not None and int(explain.group(1)) in record.comparison:
+        if (
+            explain is not None
+            and int(explain.group(1)) in record.comparison
+            and stages is not None
+            and stages.year_question is not None
+        ):
             year = int(explain.group(1))
             return self._analyze(
-                request.model_copy(update={"question": f"How is my career in {year}?"}),
+                request.model_copy(update={"question": stages.year_question.format(year=year)}),
                 request.consultation_id or "",
                 record,
             )

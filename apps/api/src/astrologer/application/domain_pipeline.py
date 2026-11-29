@@ -21,9 +21,15 @@ Every section passes the domain wording guard and the ranking and evaluative gua
 admitted text (signification terms, the reviewer's closing, reviewed natal statements) is
 quoted verbatim and excluded from those checks.  A failing section is dropped (fail closed).
 
-Career has reviewed natal and timing rules, so its answer keeps the reviewed Career composer;
-its :class:`DomainConfig` (``application.domains``) supplies the 10th house and the Career
-signification tag that composer uses.
+NEXT-CONSOLIDATE-01 (open item 15): every registered domain is answered through
+:func:`run_domain`.  A domain with reviewed timing rules (Career) supplies
+:class:`DomainStages` in its config: its reviewed **timing** evaluation, its **compose** stage
+(claim ledger, year answer, "<Year> at a glance", Period themes, Why) and its **comparison**
+stage (factual side-by-side, never a ranking), plus the year question and the "Which Dasha
+applies?" texts the consultation uses for a year answer.  The template runs them in that fixed
+order; a domain without stages gets the generic sections above.  The Career stages are the
+reviewed Career code (``application.career_domain``), unchanged, so Career answers stay
+byte-identical.
 """
 
 import logging
@@ -33,6 +39,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Final, Literal
 
+from astrologer.application.analyze import DeterministicAnalysisRequest
 from astrologer.application.career_synthesis import VIMSHOTTARI_METHODOLOGY_ID
 from astrologer.application.children import child_held_section
 from astrologer.application.lord_dignity import DIGNITY_PREFIX
@@ -43,10 +50,13 @@ from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.models import (
+    CareerYearComparison,
     ConsultationSection,
     DetailedComposedAnswer,
     SynthesisSentence,
 )
+from astrologer.evidence import InterpretationEvidence
+from astrologer.knowledge.dasha_interpretation import DashaInterpretationCorpus
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.rule_weights import SUPPORTING_LABEL
 from astrologer.knowledge.signification import SignificationCorpus, SignificationEntry
@@ -58,6 +68,7 @@ from astrologer.questions.models import (
     TemporalIntent,
     TimeRangeKind,
 )
+from astrologer.timing_rules import CareerTimingAnalysisService
 
 DOMAIN_PIPELINE_VERSION: Final = "domain-pipeline-v1"
 CONTINUES: Final = "(continues past the window)"
@@ -89,6 +100,56 @@ class DomainTexts:
 
 
 @dataclass(frozen=True)
+class DomainRun:
+    """NEXT-CONSOLIDATE-01: what the stages of one answer read (built by the Ask service).
+
+    ``compare_years`` answers two calendar years independently (one year answer each) for a
+    domain with a comparison stage; ``logger`` is the Ask service's logger, so the timing
+    diagnostics keep their logger name."""
+
+    request: DeterministicAnalysisRequest
+    intent: QuestionIntent
+    evidence: InterpretationEvidence
+    chart: Chart
+    facts: Mapping[str, object]
+    dasha_engine: VimshottariDashaEngine
+    corpus: SignificationCorpus
+    dasha_corpus: DashaInterpretationCorpus
+    timing_service: CareerTimingAnalysisService | None
+    compare_years: Callable[[tuple[int, int]], CareerYearComparison | None]
+    logger: logging.Logger
+
+
+Stage = Callable[[DomainRun, DetailedComposedAnswer], DetailedComposedAnswer]
+
+
+@dataclass(frozen=True)
+class YearDashaTexts:
+    """The fixed sentences of "Which Dasha applies?" after a year answer of a domain with
+    reviewed timing rules (the calculated periods of the year, then the reviewed timing)."""
+
+    not_evaluated: str
+    match_prefix: str
+    # "{year}" is filled in.
+    no_match: str
+    unknown: str
+    closing: str
+
+
+@dataclass(frozen=True)
+class DomainStages:
+    """NEXT-CONSOLIDATE-01: the stages of a domain with reviewed timing rules, run in order
+    timing → compose → comparison by :func:`run_domain` (see module docstring)."""
+
+    timing: Stage
+    compose: Stage
+    comparison: Stage | None = None
+    # The single-year question a comparison column and "Explain <year>" are answered with.
+    year_question: str | None = None
+    year_dasha: YearDashaTexts | None = None
+
+
+@dataclass(frozen=True)
 class DomainConfig:
     """What a domain answer is built from (see module docstring)."""
 
@@ -97,7 +158,7 @@ class DomainConfig:
     answer_version: str
     houses: tuple[int, ...]
     karakas: tuple[str, ...]
-    # "generic": this pipeline; "career": the reviewed Career composer.
+    # "generic": this pipeline; "career": the reviewed Career stages (``stages``).
     composer: Literal["generic", "career"]
     texts: DomainTexts | None = None
     timing_horizon_years: int = 20
@@ -105,6 +166,7 @@ class DomainConfig:
     # Checked in order, the first match decides; each pattern's reply is one polite line.
     out_of_scope: tuple[tuple[str, re.Pattern[str], str], ...] = ()
     divisional: DivisionalFacts | None = None
+    stages: DomainStages | None = None
 
     def out_of_scope_reply(self, question: str) -> str | None:
         normalized = " ".join(question.lower().split())
@@ -155,6 +217,30 @@ class _Lords:
         if not houses:
             return planet.title()
         return f"your {_house_list(houses)} lord, {planet.title()}"
+
+
+def run_domain(
+    config: DomainConfig, run: DomainRun, answer: DetailedComposedAnswer
+) -> DetailedComposedAnswer:
+    """NEXT-CONSOLIDATE-01: the one entry point for every registered domain's answer.
+
+    A domain with :class:`DomainStages` runs them in order (reviewed timing, compose,
+    comparison); every other domain gets the generic sections (:func:`answer_domain`)."""
+    stages = config.stages
+    if stages is None:
+        return answer_domain(
+            config,
+            answer,
+            question=run.request.question,
+            intent=run.intent,
+            chart=run.chart,
+            facts=run.facts,
+            as_of=run.request.as_of,
+            dasha_engine=run.dasha_engine,
+            corpus=run.corpus,
+        )
+    composed = stages.compose(run, stages.timing(run, answer))
+    return stages.comparison(run, composed) if stages.comparison is not None else composed
 
 
 def answer_domain(

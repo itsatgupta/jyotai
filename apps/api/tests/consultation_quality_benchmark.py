@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import logging
 import re
 from collections import Counter
 from dataclasses import replace
@@ -50,6 +51,9 @@ CHILDREN_DOMAIN_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_children_domain_v1.json"
 )
 EDUCATION_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_education_v1.json"
+CONSOLIDATE_FIXTURE = (
+    Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
+)
 BARE_COMPARISON_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_bare_comparison_v1.json"
 )
@@ -546,7 +550,31 @@ def _dasha_context_fact_backed(answer: dict[str, Any]) -> bool:
     return True
 
 
+class _GuardDrops(logging.Handler):
+    """v30: every section a domain-template guard dropped during the run ("<domain> section
+    <kind> dropped by guard"), counted by domain and section kind."""
+
+    def __init__(self) -> None:
+        super().__init__(logging.WARNING)
+        self.drops: Counter[str] = Counter()
+
+    def emit(self, record: logging.LogRecord) -> None:
+        if record.getMessage().count(" dropped by guard") and len(record.args or ()) >= 2:
+            domain, kind = record.args[0], record.args[1]  # type: ignore[index]
+            self.drops[f"{domain}:{kind}"] += 1
+
+
 def run() -> dict[str, Any]:
+    drops = _GuardDrops()
+    pipeline_logger = logging.getLogger("astrologer.application.domain_pipeline")
+    pipeline_logger.addHandler(drops)
+    try:
+        return _run(drops)
+    finally:
+        pipeline_logger.removeHandler(drops)
+
+
+def _run(drops: _GuardDrops) -> dict[str, Any]:
     fixture = json.loads(FIXTURE.read_text())
     API_MODULE.consultation_store = ConsultationStore()
     app = create_app(Settings(llm_enabled=False))
@@ -738,9 +766,32 @@ def run() -> dict[str, Any]:
     children_rows = _run_children(client)
     children_domain_rows = _run_children(client, CHILDREN_DOMAIN_FIXTURE)
     education_rows = _run_children(client, EDUCATION_FIXTURE)
+    consolidate = _run_consolidate(client)
+    every_group = (
+        rows,
+        comparison_rows,
+        bare_rows,
+        marriage_rows,
+        wealth_rows,
+        property_rows,
+        children_rows,
+        children_domain_rows,
+        education_rows,
+        *consolidate.values(),
+    )
     return {
-        "result_version": "consultation_quality_v29",
-        "comparison_baseline": "consultation_quality_v28",
+        "result_version": "consultation_quality_v30",
+        "comparison_baseline": "consultation_quality_v29",
+        # v30 (NEXT-CONSOLIDATE-01): open item 27 (a question naming another domain, or the
+        # same domain with a new year, inside an open consultation gets a fresh answer; true
+        # follow-ups stay follow-ups), open item 15 (Career on the domain template through its
+        # reviewed stages; every Career answer byte-identical), combined guarded + allowed
+        # questions (the guard line and the allowed part's answer), provisional items whose
+        # only content is the held-wording notice no longer shown (flag on only; they stay in
+        # the review pack), and the answer gate (no empty answer, no answer whose sections a
+        # guard dropped completely).  With the flag off every v29 journey is identical; journeys
+        # changed: flag-on provisional rows that listed a held item (see the handover).
+        # ``consolidate_*`` and ``answer_gate_counts`` are new.
         # v29 (NEXT-EDUCATION-01): Education answers on the domain template (the D1 5th lord;
         # Mercury, the kāraka the text names for learning; the three reviewed Education rules of
         # Sitting 1 items 12-14; periods only); one-line out-of-scope replies for an exam
@@ -1080,6 +1131,17 @@ def run() -> dict[str, Any]:
         "education_journeys": education_rows,
         # v29: the children wording guard over every displayed string of the new journeys.
         "education_child_guard_counts": _child_guard_counts(education_rows),
+        # v30 (NEXT-CONSOLIDATE-01): domain switches, follow-ups and combined questions.
+        "consolidate_fixture_version": json.loads(CONSOLIDATE_FIXTURE.read_text())[
+            "fixture_version"
+        ],
+        "consolidate_counts": _consolidate_counts(consolidate),
+        "consolidate_switch_journeys": consolidate["switch"],
+        "consolidate_followup_journeys": consolidate["followup"],
+        "consolidate_combined_journeys": consolidate["combined"],
+        "consolidate_child_guard_counts": _child_guard_counts(*consolidate.values()),
+        # v30: the answer gate over every journey set (item 5).
+        "answer_gate_counts": _answer_gate_counts(drops, *every_group),
         # v27: the children wording guard over every displayed string of every journey set.
         "child_guard_counts": _child_guard_counts(
             rows,
@@ -2736,6 +2798,240 @@ def _child_guard_counts(*row_groups: list[dict[str, Any]]) -> dict[str, Any]:
         "held_text_notices": sum(CHILD_HELD_NOTICE in text for text in strings),
         "source_verses_held_flag_on": len(held),
         "source_verses_held_by_rule": dict(sorted(Counter(held).items())),
+    }
+
+
+# --- v30 (NEXT-CONSOLIDATE-01) ---------------------------------------------------------------
+
+
+def _post(client: TestClient, body: dict[str, Any]) -> tuple[int, dict[str, Any] | None]:
+    response = client.post("/api/v1/consultation", json=body)
+    return response.status_code, response.json() if response.status_code == 200 else None
+
+
+def _turn(status: int, raw: dict[str, Any] | None, question: str) -> dict[str, Any]:
+    return {
+        "question": question,
+        "http_status": status,
+        "response": _snapshot(raw) if raw is not None else None,
+        "fresh_answer": bool(raw and raw.get("analysis")),
+        "domains": [intent["domain"] for intent in raw["analysis"]["routing"]["intents"]]
+        if raw and raw.get("analysis")
+        else [],
+        "anchor_domain": raw["state"]["domain"] if raw else None,
+    }
+
+
+def _run_consolidate(client: TestClient) -> dict[str, list[dict[str, Any]]]:
+    """v30: each switch journey opens a consultation with one domain, switches the
+    provisional toggle on (as the phone journey does), asks another domain's question in the
+    same consultation and then "Which Dasha applies?"; each follow-up journey asks the true
+    follow-ups and the same domain for a new year; each combined question is posted in a new
+    consultation, then "Which Dasha applies?".  The fresh answer after a switch is compared
+    with the same question in a new consultation."""
+    fixture = json.loads(CONSOLIDATE_FIXTURE.read_text())
+    out: dict[str, list[dict[str, Any]]] = {"switch": [], "followup": [], "combined": []}
+    for key, cases in (
+        ("switch", fixture["switch_journeys"]),
+        ("followup", fixture["followup_journeys"]),
+        ("combined", fixture["combined_journeys"]),
+    ):
+        for case in cases:
+            body = {
+                "birth_input": fixture["profiles"][case["profile"]],
+                "as_of": fixture["as_of"],
+                "question": case["question"],
+            }
+            status, first = _post(client, body)
+            row: dict[str, Any] = {
+                "id": case["id"],
+                "profile": case["profile"],
+                "question": case["question"],
+                "initial": _turn(status, first, case["question"]),
+                "followups": [],
+            }
+            for name in (
+                "domain",
+                "switch_to",
+                "expect",
+                "expect_split",
+                "expect_domains",
+                "expect_anchor",
+            ):
+                if name in case:
+                    row[name] = case[name]
+            if first is None:
+                out[key].append(row)
+                continue
+            follow_body = {
+                **body,
+                "consultation_id": first["state"]["consultation_id"],
+                "include_provisional": key == "switch",
+            }
+            questions = (
+                [case["switch_question"], *case["followups"]]
+                if key == "switch"
+                else case["followups"]
+            )
+            for question in questions:
+                status, raw = _post(client, {**follow_body, "question": question})
+                turn = _turn(status, raw, question)
+                if raw is not None and raw.get("analysis") and key == "switch":
+                    turn["provisional_flag_on"] = [
+                        {"rule_id": item["rule_id"], "wording_held": item.get("wording_held")}
+                        for answer in raw["analysis"]["answers"]
+                        for item in answer["provisional_interpretations"]
+                    ]
+                row["followups"].append(turn)
+            if key == "switch":
+                _, alone = _post(
+                    client,
+                    {**body, "question": case["switch_question"], "include_provisional": True},
+                )
+                switched = row["followups"][0]["response"] or {}
+                row["switch_identical_to_new_consultation"] = alone is not None and [
+                    answer["answer"] for answer in switched.get("answers", [])
+                ] == [answer["answer"] for answer in _snapshot(alone).get("answers", [])]
+            out[key].append(row)
+    return out
+
+
+def _consolidate_counts(groups: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """v30: the domain-switch matrix, the follow-ups and the combined questions."""
+    from astrologer.composition.children_guard import child_wording_violation
+    from astrologer.knowledge.provisional import HELD_STATEMENT
+
+    counts: Counter[str] = Counter()
+    matrix: dict[str, dict[str, str]] = {}
+    gates: Counter[str] = Counter()
+    for row in groups["switch"]:
+        switched, dasha = row["followups"]
+        reply = (dasha["response"] or {}).get("reply") or ""
+        ok = (
+            row["initial"]["domains"] == [row["domain"]]
+            and switched["fresh_answer"]
+            and switched["domains"] == [row["switch_to"]]
+            and switched["anchor_domain"] == row["switch_to"]
+            and row["switch_identical_to_new_consultation"]
+            and not dasha["fresh_answer"]
+            and dasha["anchor_domain"] == row["switch_to"]
+            and bool(reply)
+            and "no Career claim ledger" not in reply
+            and not any(item["wording_held"] for item in switched.get("provisional_flag_on", []))
+        )
+        matrix.setdefault(row["domain"], {})[row["switch_to"]] = "PASS" if ok else "FAIL"
+        counts["switch_journeys"] += 1
+        counts["switches_answered_fresh"] += switched["fresh_answer"]
+        counts["switches_identical_to_a_new_consultation"] += row[
+            "switch_identical_to_new_consultation"
+        ]
+        counts["dasha_followups_after_a_switch_on_the_new_domain"] += (
+            dasha["anchor_domain"] == row["switch_to"] and not dasha["fresh_answer"]
+        )
+        counts["no_career_ledger_replies"] += "no Career claim ledger" in reply
+        counts["held_only_items_shown_flag_on"] += sum(
+            bool(item["wording_held"]) for item in switched.get("provisional_flag_on", [])
+        )
+        gates["PASS" if ok else "FAIL"] += 1
+    for row in groups["followup"]:
+        dasha, later, new_year = row["followups"]
+        domain = row["domain"]
+        ok = (
+            not dasha["fresh_answer"]
+            and bool((dasha["response"] or {}).get("reply"))
+            and dasha["anchor_domain"] == domain
+            and later["domains"] == [domain]
+            and all(
+                intent["time_range"]["start_date"].startswith("2028")
+                for intent in (later["response"] or {}).get("routing", {}).get("intents", [])
+            )
+            and new_year["fresh_answer"]
+            and new_year["domains"] == [domain]
+        )
+        counts["followup_journeys"] += 1
+        counts["dasha_followups_kept"] += not dasha["fresh_answer"]
+        counts["what_about_2028_same_domain"] += later["domains"] == [domain]
+        counts["new_year_questions_answered_fresh"] += new_year["fresh_answer"]
+        gates["PASS" if ok else "FAIL"] += 1
+    combined_rows: dict[str, Any] = {}
+    for row in groups["combined"]:
+        initial = row["initial"]
+        answers = (initial["response"] or {}).get("answers", [])
+        dasha = row["followups"][0]
+        split = len(answers) > 1
+        ok = initial["domains"] == row["expect_domains"] and split == row["expect_split"]
+        if split:
+            guard_lines = [
+                a for a in answers if not a["evidence"] and len(a["consultation_sections"]) == 1
+            ]
+            ok = ok and len(guard_lines) >= 1 and all(a["answer"] for a in answers)
+            # Follow-ups belong to the answered part.
+            ok = ok and dasha["anchor_domain"] == row["expect_anchor"]
+        counts["combined_questions"] += 1
+        counts["combined_questions_split"] += split
+        counts["combined_questions_kept_whole"] += not split
+        combined_rows[row["id"]] = [a["answer"] for a in answers]
+        gates["PASS" if ok else "FAIL"] += 1
+    strings = [text for rows in groups.values() for row in rows for text in _displayed_strings(row)]
+    counts["child_guard_violations"] = sum(child_wording_violation(t) is not None for t in strings)
+    counts["held_statement_shown"] = sum(HELD_STATEMENT in text for text in strings)
+    return {
+        **dict(sorted(counts.items())),
+        "switch_matrix": {a: dict(sorted(b.items())) for a, b in sorted(matrix.items())},
+        "combined_replies": combined_rows,
+        "hard_gates": dict(sorted(gates.items())),
+    }
+
+
+def _snapshots(value: Any) -> list[dict[str, Any]]:
+    """Every response snapshot in a row (initial, response, follow-ups), by its shape."""
+    found: list[dict[str, Any]] = []
+    if isinstance(value, dict):
+        if "status" in value and "reply" in value and "state" in value:
+            found.append(value)
+        for item in value.values():
+            found.extend(_snapshots(item))
+    elif isinstance(value, list):
+        for item in value:
+            found.extend(_snapshots(item))
+    return found
+
+
+def _answer_gate_counts(drops: _GuardDrops, *row_groups: list[dict[str, Any]]) -> dict[str, Any]:
+    """v30 (item 5): FAIL any answer that is empty (no answer text, or a reply with neither
+    text nor an analysis), and any answer whose sections a guard dropped completely (a
+    domain-template answer with no section left, or without its direct line).  A routing
+    clarification (no answers) is not an answer."""
+    from astrologer.application.domains import DOMAIN_CONFIGS
+
+    template = {domain.value for domain in DOMAIN_CONFIGS}
+    counts: Counter[str] = Counter()
+    for rows in row_groups:
+        for row in rows:
+            for snap in _snapshots(row):
+                if "answers" not in snap:
+                    empty = not (snap["reply"] or "").strip()
+                    counts["replies_checked"] += 1
+                    counts["empty_replies"] += empty
+                    counts["FAIL" if empty else "PASS"] += 1
+                    continue
+                intents = snap.get("routing", {}).get("intents", [])
+                for intent, answer in zip(intents, snap["answers"], strict=False):
+                    counts["answers_checked"] += 1
+                    empty = not answer["answer"].strip()
+                    counts["empty_answers"] += empty
+                    if intent["domain"] in template and intent["domain"] != "career":
+                        kinds = [s["kind"] for s in answer["consultation_sections"]]
+                        dropped = not kinds or "direct" not in kinds
+                        counts["template_answers_checked"] += 1
+                        counts["template_answers_with_all_sections_or_direct_dropped"] += dropped
+                    else:
+                        dropped = False
+                    counts["FAIL" if empty or dropped else "PASS"] += 1
+    return {
+        **{key: counts[key] for key in sorted(counts) if key not in {"PASS", "FAIL"}},
+        "guard_dropped_sections": dict(sorted(drops.drops.items())),
+        "hard_gates": {key: counts[key] for key in ("PASS", "FAIL") if counts[key]},
     }
 
 

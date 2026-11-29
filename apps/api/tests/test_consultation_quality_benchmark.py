@@ -50,6 +50,7 @@ RESULTS_V26 = Path(__file__).parent / "fixtures" / "consultation_quality_v26_res
 RESULTS_V27 = Path(__file__).parent / "fixtures" / "consultation_quality_v27_results.json"
 RESULTS_V28 = Path(__file__).parent / "fixtures" / "consultation_quality_v28_results.json"
 RESULTS_V29 = Path(__file__).parent / "fixtures" / "consultation_quality_v29_results.json"
+RESULTS_V30 = Path(__file__).parent / "fixtures" / "consultation_quality_v30_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -57,12 +58,12 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
-    # NEXT-EDUCATION-01: the replay points at v29; v28 stays as a historical record.
+def test_frozen_consultation_journeys_reproduce_v30_api_responses() -> None:
+    # NEXT-CONSOLIDATE-01: the replay points at v30; v29 stays as a historical record.
     actual = run()
-    expected = json.loads(RESULTS_V29.read_text())
+    expected = json.loads(RESULTS_V30.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V29.read_text()
+    assert '"birth_input"' not in RESULTS_V30.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -97,11 +98,12 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         "guard_followups_one_line": 1,
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 30,
-        "provisional_items_flag_on": 53,
-        "provisional_rule_items_flag_on": 8,
+        # v30: held-wording items (their only content is the held notice) are not shown.
+        "provisional_items_flag_on": 48,
+        "provisional_rule_items_flag_on": 3,
         "provisional_signification_items_flag_on": 45,
-        "provisional_items_wording_held": 5,
-        "provisional_items_source_verse_held": 5,
+        "provisional_items_wording_held": 0,
+        "provisional_items_source_verse_held": 0,
         # v.37 (5th lord in the 4th, shown) sends its translation, as since v1.
         "provisional_items_with_translation_sent": 3,
         "provisional_items_failing_guards": 0,
@@ -123,10 +125,7 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
             "bphs.d1.house_lord.5.in_11.education.v1": 4,
         },
         "provisional_ids_shown_flag_on": {
-            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_4.education.v1": 3,
-            "provisional.bphs.d1.house_lord.5.equals_5.education.v1": 2,
-            "provisional.bphs.d1.house_lord.5.equals_9.education.v1": 2,
             "provisional.signification.bhava.5.buddhi": 15,
             "provisional.signification.bhava.5.vidya": 15,
             "provisional.signification.graha.mercury.vidya": 15,
@@ -135,7 +134,7 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
     }
     education_guard = actual["education_child_guard_counts"]
     assert (education_guard["violations"], education_guard["held_text_notices"]) == (0, 0)
-    assert education_guard["source_verses_held_flag_on"] == 5
+    assert education_guard["source_verses_held_flag_on"] == 0  # v30: the held items are gone
     assert actual["children_domain_counts"] == {
         "journeys": 16,
         "outlook_answers": 8,
@@ -165,11 +164,12 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         "child_sex_followups_one_line": 1,
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 16,
-        "provisional_items_flag_on": 37,
-        "provisional_rule_items_flag_on": 9,
+        # v30: held-wording items (their only content is the held notice) are not shown.
+        "provisional_items_flag_on": 34,
+        "provisional_rule_items_flag_on": 6,
         "provisional_signification_items_flag_on": 28,
-        "provisional_items_wording_held": 3,
-        "provisional_items_source_verse_held": 9,
+        "provisional_items_wording_held": 0,
+        "provisional_items_source_verse_held": 6,
         "provisional_items_with_translation_sent": 0,
         "provisional_items_failing_children_guards": 0,
         "provisional_items_with_other_domain_terms": 0,
@@ -181,9 +181,6 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         },
         "provisional_ids_shown_flag_on": {
             "provisional.bphs.d1.house_lord.5.equals_10.children.v1": 3,
-            "provisional.bphs.d1.house_lord.5.equals_12.children.v1": 1,
-            "provisional.bphs.d1.house_lord.5.equals_2.children.v1": 1,
-            "provisional.bphs.d1.house_lord.5.equals_5.children.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_9.children.v1": 3,
             "provisional.signification.bhava.5.progeny": 14,
             "provisional.signification.graha.jupiter.progeny": 14,
@@ -192,7 +189,7 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
     }
     guard = actual["children_domain_child_guard_counts"]
     assert (guard["violations"], guard["violating_words"], guard["held_text_notices"]) == (0, [], 0)
-    assert guard["source_verses_held_flag_on"] == 9
+    assert guard["source_verses_held_flag_on"] == 6
     assert actual["children_counts"] == {
         "journeys": 27,
         "child_sex_replies": 14,
@@ -216,9 +213,9 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
     # Owner items 1 and 3: text the guard holds shows a notice; none in any answer text, and
     # the source verses with a child clause are held wherever a journey shows them (flag on).
     assert actual["child_guard_counts"]["held_text_notices"] == 0
-    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 6
+    # v30: v.18 (2nd lord in the 12th) has held wording, so its item is no longer shown.
+    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 5
     assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {
-        "provisional.bphs.d1.house_lord.2.equals_12.wealth.v1": 1,
         "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 5,
     }
     assert actual["property_counts"] == {
@@ -280,10 +277,11 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         "date_claims_detected": 0,
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 12,
-        "provisional_items_flag_on": 46,
-        "provisional_rule_items_flag_on": 10,
+        # v30: held-wording items (their only content is the held notice) are not shown.
+        "provisional_items_flag_on": 44,
+        "provisional_rule_items_flag_on": 8,
         "provisional_signification_items_flag_on": 36,
-        "provisional_items_wording_held": 2,
+        "provisional_items_wording_held": 0,
         # v26 (carry-over A4): the v.54 items now keep their translation in the review pack.
         "provisional_items_with_translation_sent": 0,
         "provisional_items_failing_wealth_guard": 0,
@@ -315,8 +313,9 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 14,
         # v25 (A2): कुटुम्ब is a Wealth term now, one fewer signification per answer.
-        "provisional_items_flag_on": 30,
-        "provisional_items_wording_held": 7,
+        # v30: held-wording items (their only content is the held notice) are not shown.
+        "provisional_items_flag_on": 23,
+        "provisional_items_wording_held": 0,
         "provisional_signification_items_flag_on": 20,
         "hard_gates": {"PASS": 14},
     }
@@ -329,10 +328,11 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
         # v26: + the 8 Property significations on J14 (the Property journey), flag on.
         # v28: + विद्या and बुद्धि (5th house, Education) on the 6 Education prompts, flag on.
         # v29: + Mercury: learning on the 6 Education prompts and one held Education rule.
-        "provisional_items_flag_on": 69,
+        # v30: - the held Education rule (J13) and the held 7th-lord rule (J15, J17).
+        "provisional_items_flag_on": 66,
         "signification_items_flag_on": 58,
-        "items_with_badge": 69,
-        "items_with_full_justification": 69,
+        "items_with_badge": 66,
+        "items_with_full_justification": 66,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
@@ -341,9 +341,7 @@ def test_frozen_consultation_journeys_reproduce_v29_api_responses() -> None:
             "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
-            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
-            "provisional.bphs.d1.house_lord.7.equals_9.marriage.v1": 2,
             "provisional.signification.bhava.11.labha": 7,
             "provisional.signification.bhava.2.dhana": 7,
             "provisional.signification.bhava.2.kutumba": 7,
@@ -2002,3 +2000,92 @@ def test_v29_adds_education_and_changes_v28_only_by_a1_and_j13() -> None:
         assert affected == expected, key
     assert PUTRA_GLOSS in RESULTS_V28.read_text()
     assert PUTRA_GLOSS not in RESULTS_V29.read_text()
+
+
+V30_CHANGED_JOURNEYS = {
+    "children_domain_journeys": {"D02", "D06", "D07"},
+    "education_journeys": {"E04", "E06", "E09", "E12", "E14"},
+    "marriage_journeys": {"M01", "M02", "M03", "M04", "M05", "M09", "M10"},
+    "wealth_journeys": {"W08", "W09"},
+}
+
+
+def test_v30_changes_v29_only_by_hiding_held_items_and_adds_the_consolidate_journeys() -> None:
+    before = json.loads(RESULTS_V29.read_text())
+    after = json.loads(RESULTS_V30.read_text())
+    journey_keys = [key for key in before if key.endswith("journeys")]
+    for key in journey_keys:
+        for old, new in zip(before[key], after[key], strict=True):
+            if old == new:
+                continue
+            # Flag on only: exactly the v29 items minus those whose only content was the
+            # held-wording notice; nothing else in the row changed.
+            assert old["id"] in V30_CHANGED_JOURNEYS.get(key, set()), (key, old["id"])
+            assert new["provisional_flag_on"] == [
+                item for item in old["provisional_flag_on"] if not item["wording_held"]
+            ]
+            assert {k: v for k, v in old.items() if k != "provisional_flag_on"} == {
+                k: v for k, v in new.items() if k != "provisional_flag_on"
+            }
+    # Every Career journey (J, C and bare comparisons) is byte-identical: open item 15.
+    for key in ("journeys", "comparison_journeys", "bare_comparison_journeys"):
+        assert before[key] == after[key]
+    for key in ("counts", "comparison_counts", "bare_comparison_counts", "property_counts"):
+        assert before[key] == after[key]
+    consolidate = after["consolidate_counts"]
+    assert consolidate["hard_gates"] == {"PASS": 46}
+    assert consolidate["switch_journeys"] == 30
+    assert consolidate["switches_answered_fresh"] == 30
+    assert consolidate["switches_identical_to_a_new_consultation"] == 30
+    assert consolidate["dasha_followups_after_a_switch_on_the_new_domain"] == 30
+    assert consolidate["no_career_ledger_replies"] == 0
+    assert {a: set(b.values()) for a, b in consolidate["switch_matrix"].items()} == {
+        domain: {"PASS"}
+        for domain in ("career", "children", "education", "marriage", "property", "wealth")
+    }
+    assert all(len(row) == 5 for row in consolidate["switch_matrix"].values())
+    assert (
+        consolidate["dasha_followups_kept"],
+        consolidate["what_about_2028_same_domain"],
+        consolidate["new_year_questions_answered_fresh"],
+    ) == (6, 6, 6)
+    assert (
+        consolidate["combined_questions_split"],
+        consolidate["combined_questions_kept_whole"],
+    ) == (
+        6,
+        4,
+    )
+    assert consolidate["held_statement_shown"] == 0 and consolidate["child_guard_violations"] == 0
+    gate = after["answer_gate_counts"]
+    assert set(gate["hard_gates"]) == {"PASS"}
+    assert gate["empty_answers"] == gate["empty_replies"] == 0
+    assert gate["template_answers_with_all_sections_or_direct_dropped"] == 0
+    assert gate["guard_dropped_sections"] == {}
+
+
+def test_the_answer_gate_fails_an_empty_answer_and_a_fully_dropped_answer() -> None:
+    from consultation_quality_benchmark import _answer_gate_counts, _GuardDrops
+
+    def snap(domain: str, text: str, kinds: list[str]) -> dict[str, object]:
+        return {
+            "status": "answered",
+            "reply": None,
+            "state": {},
+            "routing": {"intents": [{"domain": domain}]},
+            "answers": [
+                {"answer": text, "consultation_sections": [{"kind": kind} for kind in kinds]}
+            ],
+        }
+
+    rows = [
+        {"initial": snap("marriage", "Your 7th lord ...", ["direct", "limit"])},
+        {"initial": snap("marriage", "", [])},  # every section dropped: empty
+        {"initial": snap("wealth", "The limit only.", ["limit"])},  # the direct line dropped
+        {"initial": snap("business", "", [])},  # empty, any domain
+        {"response": {"status": "answered", "reply": "", "state": {}}},  # empty reply
+    ]
+    counts = _answer_gate_counts(_GuardDrops(), rows)
+    assert counts["hard_gates"] == {"PASS": 1, "FAIL": 4}
+    assert counts["empty_answers"] == 2 and counts["empty_replies"] == 1
+    assert counts["template_answers_with_all_sections_or_direct_dropped"] == 2

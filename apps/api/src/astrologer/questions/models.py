@@ -148,6 +148,12 @@ class QuestionIntent(_FrozenModel):
     career_focus: CareerQuestionFocus | None = None
     requested_timing_precision: RequestedTimingPrecision | None = None
     comparison_years: tuple[int, ...] = ()
+    # NEXT-CONSOLIDATE-01: the part of a combined question this intent answers ("Get
+    # married?" of "Will I get admission and get married?") and whether that part is the
+    # guarded one (one fixed line).  In-process only: never serialised, so every response
+    # contract is unchanged.
+    part: str | None = Field(default=None, exclude=True)
+    guarded_part: bool = Field(default=False, exclude=True)
 
     @model_validator(mode="after")
     def temporal_fields_must_be_consistent(self) -> "QuestionIntent":

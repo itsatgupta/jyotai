@@ -516,6 +516,11 @@ def test_each_placement_shows_as_recorded(house: int) -> None:
     if house in NOT_DRAFTED_HOUSES:
         assert items == ()
         return
+    if house in HELD:
+        # NEXT-CONSOLIDATE-01: an item whose only content is the held notice is not shown
+        # (it stays in the review pack).
+        assert items == ()
+        return
     (item,) = items
     # Every Children source verse is held in the app (death, number, sex epithet).
     assert item.justification.original_text == SOURCE_HELD_NOTICE

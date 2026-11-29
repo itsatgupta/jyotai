@@ -35,6 +35,11 @@ statement (``wording_held``), a held source verse by ``SOURCE_HELD_NOTICE``
 (``original_text_held``), a held translation by the app's held-translation line, any other
 held field by ``CHILD_HELD_NOTICE``.  The record itself is unchanged and the review pack
 keeps every verse in full.
+
+NEXT-CONSOLIDATE-01: an item whose only content would be the held-wording notice (a rule with
+held wording, or any item whose statement the children guard holds) is not sent at all: it
+says nothing about the chart.  It stays in the final review pack (``knowledge.review_pack``
+reads the corpus, not answers), and the record is unchanged.
 """
 
 import logging
@@ -118,6 +123,8 @@ def provisional_interpretations(
             translation_held=held or rule.translation_held_reason is not None,
             held_reason=rule.held_reason or rule.translation_held_reason,
         )
+        if _only_held_notice(rule.rule_id, shown):
+            continue
         items.append(
             ProvisionalInterpretation(
                 rule_id=rule.rule_id,
@@ -223,6 +230,15 @@ def _children_guarded(
     return shown
 
 
+def _only_held_notice(item_id: str, shown: _Shown) -> bool:
+    """NEXT-CONSOLIDATE-01: True for an item whose statement is the held-wording notice (its
+    only content); such an item is not shown (it stays in the review pack)."""
+    if not shown.wording_held:
+        return False
+    _LOGGER.info("provisional item %s: wording held, not shown", item_id)
+    return True
+
+
 def _passes_guards(*texts: str) -> bool:
     return all(
         ranking_violation(text) is None
@@ -257,6 +273,8 @@ def provisional_signification_items(
             translation_held=term.translation_held_reason is not None,
             held_reason=term.translation_held_reason,
         )
+        if _only_held_notice(term.term_id, shown):
+            continue
         items.append(
             ProvisionalInterpretation(
                 rule_id=term.term_id,
