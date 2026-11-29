@@ -1,5 +1,9 @@
 {
   "permissions": {
-    "deny": ["Read(**/jyotai-marriage-pack-research.txt)"]
+    "deny": [
+      "Read(**/jyotai-marriage-pack-research.txt)",
+      "Read(**/.env)",
+      "Read(**/.env.*)"
+    ]
   }
 }

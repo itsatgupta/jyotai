@@ -40,3 +40,6 @@ research/prereview/pages/
 
 # Protected research notes (HANDOVER): never open or stage
 jyotai-marriage-pack-research.txt
+
+# Local agent experiments with their own credentials (HANDOVER): never stage
+google-adk/
