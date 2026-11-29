@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -12,6 +14,11 @@ from astrologer.locations.models import LocationSuggestion
 
 _ENDPOINT = "https://api.geoapify.com/v1/geocode/autocomplete"
 _MAX_RESULTS = 6
+# NEXT-LAUNCH-02: ``urlopen``'s timeout applies to each socket operation, so a stalled or
+# trickling provider response was never cut off (one production call hung for 910 s).  The
+# call now runs on a small pool with an overall deadline.
+SEARCH_DEADLINE_SECONDS = 8.0
+_POOL = ThreadPoolExecutor(max_workers=4, thread_name_prefix="geoapify")
 
 
 class LocationLookupError(RuntimeError):
@@ -21,8 +28,11 @@ class LocationLookupError(RuntimeError):
 class GeoapifyLocationService:
     """Normalize Geoapify autocomplete data without returning provider payloads."""
 
-    def __init__(self, api_key: str | None) -> None:
+    def __init__(
+        self, api_key: str | None, deadline_seconds: float = SEARCH_DEADLINE_SECONDS
+    ) -> None:
         self._api_key = api_key
+        self._deadline_seconds = deadline_seconds
 
     def search(self, query: str) -> list[LocationSuggestion]:
         """Find worldwide locality/address suggestions for a human-entered query."""
@@ -36,12 +46,21 @@ class GeoapifyLocationService:
                 "apiKey": self._api_key,
             }
         )
+        future = _POOL.submit(_fetch, f"{_ENDPOINT}?{params}")
         try:
-            with urlopen(f"{_ENDPOINT}?{params}", timeout=5) as response:  # noqa: S310
-                payload: object = json.load(response)
+            payload = future.result(timeout=self._deadline_seconds)
+        except FutureTimeout as error:
+            future.cancel()
+            raise LocationLookupError("Location search is temporarily unavailable.") from error
         except (HTTPError, URLError, TimeoutError, json.JSONDecodeError) as error:
             raise LocationLookupError("Location search is temporarily unavailable.") from error
         return _normalize(payload)
+
+
+def _fetch(url: str) -> object:
+    with urlopen(url, timeout=5) as response:  # noqa: S310
+        payload: object = json.load(response)
+    return payload
 
 
 def _normalize(payload: object) -> list[LocationSuggestion]:
