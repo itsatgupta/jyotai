@@ -1,0 +1,233 @@
+{
+  "schema": "jyotai.reference-chart.v1",
+  "id": "synthetic-example-01",
+  "synthetic": true,
+  "description": "EXAMPLE ONLY. A synthetic birth (not a real person). Every expected value below was produced by JyotAI itself (NEXT-LAUNCH-02) and written in the reference software's display format, so this file shows the format and that the harness runs; it is NOT independent evidence and does not close open item 5.",
+  "source": {
+    "software": "JyotAI (self-generated example)",
+    "version": "NEXT-LAUNCH-02",
+    "independent": false,
+    "settings": {
+      "zodiac": "sidereal",
+      "ayanamsa": "Lahiri",
+      "nodes": "true",
+      "houses": "whole sign from the D1 Lagna",
+      "d9": "Parashari navamsa",
+      "d10": "Parashari dasamsa",
+      "dasha": "Vimshottari",
+      "dasha_year_days": "365.25"
+    },
+    "recorded_by": "engineering",
+    "recorded_on": "2026-11-29",
+    "notes": "Dasha dates are local dates at the birthplace (Asia/Kolkata), as the reference software lists them."
+  },
+  "birth": {
+    "date": "1985-07-14",
+    "time": "06:30:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 21.0,
+    "longitude": 78.0
+  },
+  "tolerances": {
+    "longitude_arcminutes": 1,
+    "dasha_days": 1
+  },
+  "expected": {
+    "d1": {
+      "lagna": {
+        "longitude": "07 Cn 01' 12.56\"",
+        "sign": "cancer",
+        "nakshatra": "pushya",
+        "pada": 2,
+        "house": 1
+      },
+      "sun": {
+        "longitude": "27 Ge 53' 30.10\"",
+        "sign": "gemini",
+        "nakshatra": "punarvasu",
+        "pada": 3,
+        "house": 12
+      },
+      "moon": {
+        "longitude": "11 Ta 41' 02.57\"",
+        "sign": "taurus",
+        "nakshatra": "rohini",
+        "pada": 1,
+        "house": 11
+      },
+      "mars": {
+        "longitude": "29 Ge 07' 49.28\"",
+        "sign": "gemini",
+        "nakshatra": "punarvasu",
+        "pada": 3,
+        "house": 12
+      },
+      "mercury": {
+        "longitude": "24 Cn 26' 02.09\"",
+        "sign": "cancer",
+        "nakshatra": "ashlesha",
+        "pada": 3,
+        "house": 1
+      },
+      "jupiter": {
+        "longitude": "21 Cp 00' 56.05\"",
+        "sign": "capricorn",
+        "nakshatra": "shravana",
+        "pada": 4,
+        "house": 7
+      },
+      "venus": {
+        "longitude": "14 Ta 41' 58.79\"",
+        "sign": "taurus",
+        "nakshatra": "rohini",
+        "pada": 2,
+        "house": 11
+      },
+      "saturn": {
+        "longitude": "27 Li 55' 40.40\"",
+        "sign": "libra",
+        "nakshatra": "vishakha",
+        "pada": 3,
+        "house": 4
+      },
+      "rahu": {
+        "longitude": "22 Ar 31' 43.45\"",
+        "sign": "aries",
+        "nakshatra": "bharani",
+        "pada": 3,
+        "house": 10
+      },
+      "ketu": {
+        "longitude": "22 Li 31' 43.45\"",
+        "sign": "libra",
+        "nakshatra": "vishakha",
+        "pada": 1,
+        "house": 4
+      }
+    },
+    "d9": {
+      "lagna": "virgo",
+      "sun": "gemini",
+      "moon": "aries",
+      "mars": "gemini",
+      "mercury": "aquarius",
+      "jupiter": "cancer",
+      "venus": "taurus",
+      "saturn": "gemini",
+      "rahu": "libra",
+      "ketu": "aries"
+    },
+    "d10": {
+      "lagna": "taurus",
+      "sun": "pisces",
+      "moon": "aries",
+      "mars": "pisces",
+      "mercury": "scorpio",
+      "jupiter": "aries",
+      "venus": "taurus",
+      "saturn": "cancer",
+      "rahu": "scorpio",
+      "ketu": "taurus"
+    },
+    "vimshottari": {
+      "mahadashas": [
+        {
+          "lord": "moon",
+          "start": "1984-04-08",
+          "end": "1994-04-09"
+        },
+        {
+          "lord": "mars",
+          "start": "1994-04-09",
+          "end": "2001-04-09"
+        },
+        {
+          "lord": "rahu",
+          "start": "2001-04-09",
+          "end": "2019-04-09"
+        },
+        {
+          "lord": "jupiter",
+          "start": "2019-04-09",
+          "end": "2035-04-09"
+        },
+        {
+          "lord": "saturn",
+          "start": "2035-04-09",
+          "end": "2054-04-09"
+        },
+        {
+          "lord": "mercury",
+          "start": "2054-04-09",
+          "end": "2071-04-09"
+        },
+        {
+          "lord": "ketu",
+          "start": "2071-04-09",
+          "end": "2078-04-09"
+        },
+        {
+          "lord": "venus",
+          "start": "2078-04-09",
+          "end": "2098-04-09"
+        }
+      ],
+      "antardashas": [
+        {
+          "mahadasha": "mars",
+          "lord": "mars",
+          "start": "1994-04-09",
+          "end": "1994-09-05"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "rahu",
+          "start": "1994-09-05",
+          "end": "1995-09-24"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "jupiter",
+          "start": "1995-09-24",
+          "end": "1996-08-30"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "saturn",
+          "start": "1996-08-30",
+          "end": "1997-10-08"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "mercury",
+          "start": "1997-10-08",
+          "end": "1998-10-06"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "ketu",
+          "start": "1998-10-06",
+          "end": "1999-03-04"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "venus",
+          "start": "1999-03-04",
+          "end": "2000-05-03"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "sun",
+          "start": "2000-05-03",
+          "end": "2000-09-08"
+        },
+        {
+          "mahadasha": "mars",
+          "lord": "moon",
+          "start": "2000-09-08",
+          "end": "2001-04-09"
+        }
+      ]
+    }
+  }
+}
