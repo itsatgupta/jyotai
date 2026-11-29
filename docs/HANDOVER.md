@@ -1,6 +1,6 @@
 # JyotAI handover
 
-Last refreshed 2026-11-28 (NEXT-EDUCATION-01, merged and deployed). Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-11-29 (NEXT-CONSOLIDATE-01, merged and deployed). Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -229,6 +229,26 @@ Last refreshed 2026-11-28 (NEXT-EDUCATION-01, merged and deployed). Current stat
   API. Out-of-scope replies in every domain carry no evidence. Method: `docs/ASTROLOGY_METHOD.md`
   "Education domain, provisional". Screenshots: `docs/design/screenshots/next-education-01/`
   (production).
+- **Consolidation** (NEXT-CONSOLIDATE-01; language and presentation only, no doctrine): (1) open
+  item 27 closed: inside an open consultation a typed question naming another domain, or the same
+  domain with a new year (no comparison), gets a fresh answer for that domain in the same
+  consultation (identical to a new consultation's answer); true follow-ups ("Which Dasha
+  applies?", "What about 2028?", "Why?") stay follow-ups; buttons, claim labels and the reply to a
+  bare comparison's which-area question are never new questions (`consultation._new_question`).
+  (2) Open item 15 closed: Career runs on the domain template through `DomainStages`
+  (`application/career_domain.py`: reviewed timing, compose = ledger + year answer + glance +
+  Period themes + Why, comparison; year question and year-Dasha texts), every domain through
+  `domain_pipeline.run_domain`; the consultation reads comparison domains, year question and
+  texts from the registry. Every Career answer byte-identical (v30). (3) Combined questions: a
+  guarded Education part plus an allowed part ("Will I get admission and get married?") shows the
+  guard line and answers the allowed part (`questions/combined.py`; each part routed and answered
+  on its own words; follow-ups go to the answered part); never split: any children hard-guard
+  scope (child's sex, medical, whether/count), a non-clause fragment, a part without a domain, one
+  clause. (4) Provisional items whose only content is the held-wording notice are not shown (they
+  stay in the review pack). (5) Benchmark answer gate (empty answer/reply, sections a guard dropped
+  completely). (6) Phone journeys per domain at 390 px (`scripts/visual/consolidate-journeys.mjs`),
+  production screenshots `docs/design/screenshots/next-consolidate-01/`. Method:
+  `docs/ASTROLOGY_METHOD.md` "Consultation follow-ups, Career on the template, combined questions".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -272,7 +292,6 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 | 12 | Final expert review of every provisional rule (`research/final-review/review-pack.md`); then promote/change/reject each through `promote_to_reviewed`. More provisional rules per domain are owner work (justification record required) | Atul (author), reviewer (decision), engineering (records) |
 | 13 | Marriage: reviewer wording for the 8 held 7th-lord rules (owner: stays held, no fear-based text); decision on the 3 provisional Marriage significations (review pack, section "Provisional significations: Marriage"); any marriage timing rule | Reviewer, Atul |
 | 14 | D9 interpretation for marriage (now shown as calculated facts only: D9 Lagna, D9 7th lord and house, Venus in D9, vargottama): a reviewer-approved method and wording, if any | Reviewer (method), Atul (decision) |
-| 15 | Career only partly on the domain template (timing, year and comparison still on the Career code) | Engineering |
 | 16 | Wealth: decisions on the 9 provisional second-lord rules (wording for held v.13/v.18), the 4 provisional Wealth significations, and the review-pack questions (v.35/v.36; may the Career-tagged धन/लाभ/वृद्धि be tagged Wealth); any wealth timing rule | Reviewer, Atul |
 | 17 | Property: decisions on the provisional 4th-lord rule (v.27, सम्पद्: property or wealth?) and the 8 Property significations; which kārakas (Mars, Jupiter, Venus used; Sun's क्षेत्र medium; v.37 Moon/Mercury); any property timing rule; whether बन्धु/मातृसौख्य need a domain of their own | Reviewer, Atul |
 | 18 | D4 (Chaturthāṁśa) is not calculated: a reviewer-approved D4 method first, then D4 facts in Property answers | Reviewer (method), engineering |
@@ -281,7 +300,7 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 | 24 | Children: decisions on the provisional 5th-lord rules (v.41 shown with the source verse held; wording, if any, for held vv. 36, 38, 39), the 2 Children and 2 Education significations, which kārakas (Mars's v.3 भूमिपुत्र reading; 5th-house occupants per v.36), whether the Career terms विद्या/बुद्धि may be tagged Education (review pack Q8–Q11); any children timing rule | Reviewer, Atul |
 | 25 | D24 (Chaturviṁśāṁśa) is not calculated: a reviewer-approved D24 method first, then D24 facts in Education answers (review pack, Education D24 question) | Reviewer (method), engineering |
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
-| 27 | Consultation follow-ups: a question about another domain inside an open consultation ("When will I get married in 2027?" after a Children answer) gets a clarification or "no Career claim ledger" instead of a new answer; the user must start a New Consultation. Pre-existing, seen while testing; not changed | Engineering (decide), Atul |
+| 28 | Combined questions with a children hard-guard part ("Will I have a son and get married?") stay whole (children line only), by the PCPNDT owner decision; splitting them needs an owner decision. Typed follow-up chips are not offered after a combined answer (typed follow-ups work) | Atul (decide), engineering |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
 ## Governance (non-negotiable)
@@ -304,7 +323,22 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v29** (NEXT-EDUCATION-01): with the flag off every v28 count and gate is identical;
+   Current **v30** (NEXT-CONSOLIDATE-01): with the flag off every v29 journey, count and gate is
+   identical (every Career journey byte-identical: J, C, bare comparisons). Journeys changed, flag
+   on only, each exactly its v29 row minus the items whose only content was the held-wording
+   notice: D02 (v.38), D06 (v.39), D07 (v.36); E04 (v.41, 5th lord 10th), E06, E12 (v.38), E09,
+   E14 (v.41, 9th); M01–M05 (7th lord 9th), M09, M10 (7th lord 2nd); W08 (v.13), W09 (v.18). Count
+   changes follow from that only (`provisional_counts` 69 → 66, `education_counts` flag-on items
+   53 → 48, `children_domain_counts` 37 → 34, `wealth_counts` 46 → 44, `marriage_counts` 30 → 23,
+   wording-held items 0 everywhere, source verses held flag on 6 → 5 (v.18 gone)). New
+   `consolidate_counts` over 46 journeys (fixture `consultation_quality_consolidate_v1`): 46/46
+   PASS; switch matrix 30/30 (every ordered pair of Career, Marriage, Wealth, Property, Children,
+   Education; fresh answer identical to a new consultation, then "Which Dasha applies?" on the new
+   domain, toggle on, 0 held items, 0 "no Career claim ledger" replies); 6/6 follow-up journeys
+   (Dasha kept, "What about 2028?" same domain, new year fresh); 10 combined questions, 6 split,
+   4 kept whole. New `answer_gate_counts`: 338/338 PASS (257 answers, 81 replies; 0 empty, 0
+   template answers with all sections or the direct line dropped, 0 guard-dropped sections).
+   Before it, **v29** (NEXT-EDUCATION-01): with the flag off every v28 count and gate is identical;
    journeys changed: J13 (B: "What does my chart say about education?" now on the template;
    routing, evidence, checks, answerability unchanged) and, flag on only, the A1 gloss items
    (W01–W04 and K25: the v.12 statement; K22–K24, K27: the two Children significations;
@@ -387,12 +421,12 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never stage `google-adk/`; do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-EDUCATION-01, local)
+## Test baselines (after NEXT-CONSOLIDATE-01, local)
 
-- Backend: **1702 passed** after NEXT-EDUCATION-01 (`uv run pytest`); 1556 after NEXT-CHILDREN-01.
-- Frontend: **273 passed** after NEXT-EDUCATION-01 (`npm test`); 259 after NEXT-CHILDREN-01.
-- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,472 below AA after NEXT-EDUCATION-01 (0/2,494 after NEXT-CHILDREN-01). Overflow check (`node scripts/visual/overflow.mjs`, now also an Education answer in a new consultation): 60/60, 0 overflow (local and production).
-- Ruff check and format clean (206 files); mypy clean (130 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
+- Backend: **1775 passed** after NEXT-CONSOLIDATE-01 (`uv run pytest`); 1702 after NEXT-EDUCATION-01.
+- Frontend: **273 passed** after NEXT-CONSOLIDATE-01 (`npm test`; no web source change).
+- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,420 below AA after NEXT-CONSOLIDATE-01 (fewer elements: held items no longer shown; 0/2,472 after NEXT-EDUCATION-01). Overflow check (`node scripts/visual/overflow.mjs`): 60/60, 0 overflow. Phone journeys (`node scripts/visual/consolidate-journeys.mjs <outDir> [baseUrl]`): 6/6 PASS (local and production).
+- Ruff check and format clean (209 files); mypy clean (132 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
 
 ## Known gaps
 

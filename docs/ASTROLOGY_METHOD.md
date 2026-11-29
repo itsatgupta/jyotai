@@ -817,6 +817,43 @@ its own section headings (`apps/web/src/components/sectionHeadings.ts`; a domain
 gets neutral headings, never another domain's), tested in the web and API suites. Also: an
 out-of-scope reply in any domain carries no reviewed evidence.
 
+### Consultation follow-ups, Career on the template, combined questions (NEXT-CONSOLIDATE-01)
+
+No doctrine, rule, signification or methodology setting changed (Vedic, sidereal, Lahiri, Whole
+Sign, Vimshottari as before). Language handling and presentation only.
+
+- **Domain switches (open item 27).** Inside an open consultation, a typed question that names a
+  domain other than the earlier answer's, or names that same domain with a different year and
+  compares nothing, gets a fresh answer for the named domain in the same consultation
+  (`consultation._new_question`; the answer is the one a new consultation gives). True follow-ups
+  name no domain and keep their handling: "Which Dasha applies?", "What about 2028?", "Why?", a
+  limitation question, a comparison follow-up. Plain claim labels are removed before the domain
+  words are read; a button (turn reference) is never a new question; a reply without a year to
+  the which-area question of a bare comparison is that question's answer. After an answer that
+  covered several domains, a question naming one domain is answered. A question with a new year
+  but no domain ("Why did you say that about 2029?") keeps the clarification.
+- **Career on the domain template (open item 15).** Every registered domain is answered by
+  `domain_pipeline.run_domain`. Career's config carries `DomainStages`
+  (`application/career_domain.py`): reviewed timing, compose (claim ledger, year answer, glance,
+  Period themes, Why) and comparison, plus the year question and the year "Which Dasha applies?"
+  texts; the consultation reads the comparison domains, the year question and those texts from
+  the registry. The stages are the existing Career code: every Career answer is byte-identical
+  (benchmark v30 replays every v29 Career journey unchanged).
+- **Combined questions.** A question with a guarded Education part and an allowed part ("Will I
+  get admission and get married?") is split at a clause boundary (`questions/combined.py`); each
+  part is routed and answered on its own words: the guard line (no evidence, no provisional item)
+  and the allowed part's normal answer; follow-ups belong to the answered part. It is split only
+  when every part is either guarded or a clause of its own that names a domain. Not split (the
+  current behaviour stays): any question with a children hard-guard scope (child's sex, medical,
+  whether/count; owner decision, PCPNDT), a fragment that is not a clause ("… with good teachers
+  and friends?"), a part with no domain ("Will my son and daughter get admission?"), one clause
+  ("… after my marriage?").
+- **Held provisional items.** A provisional item whose only content would be the held-wording
+  notice is not shown in answers (flag on); it stays in the final review pack, record unchanged.
+- **Answer gate (benchmark).** v30 fails any answer that is empty, any follow-up reply with no
+  text, and any domain-template answer whose sections a guard dropped completely (no section, or
+  no direct line); guard drops during the run are counted (`answer_gate_counts`).
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
