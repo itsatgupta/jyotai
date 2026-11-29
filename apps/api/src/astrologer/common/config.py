@@ -33,6 +33,10 @@ class Settings(BaseSettings):
     llm_provider: Literal["local", "openai_compatible"] = Field(
         default="local", validation_alias="LLM_PROVIDER"
     )
+    # NEXT-EXPLAIN-01: the "In plain words" explainer under each domain answer.  Separate
+    # from LLM_ENABLED (the narrative composer); uses the same LLM_* transport settings.
+    # Production: OFF (the real-model gate, open item 7, covers it too).
+    explainer_enabled: bool = Field(default=False, validation_alias="EXPLAINER_ENABLED")
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

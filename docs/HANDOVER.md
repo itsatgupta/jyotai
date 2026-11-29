@@ -1,6 +1,4 @@
-# JyotAI handover
-
-Last refreshed 2026-11-29 (NEXT-LAUNCH-02, merged and deployed; live `03ee078`). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet pushed, merged or deployed; live `03ee078`, Vercel at the NEXT-LAUNCH-02 handover merge `418a472`). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -9,11 +7,13 @@ Last refreshed 2026-11-29 (NEXT-LAUNCH-02, merged and deployed; live `03ee078`).
 | Item | Value |
 | --- | --- |
 | Repo | `itsatgupta/jyotai`, branch `main` |
-| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `03ee078`, the NEXT-LAUNCH-02 search fix merge on top of `c312eee`; this merge adds docs and screenshots only). **Render** `/health`: `03ee078` (`git log --first-parent -1 --format=%h -- apps/api` = `03ee078`). Verified 2026-11-29: Render `/health` = `03ee07857f44e412b23e7e9ca8113903508cba99`; GitHub deployment 8145056338 (Vercel, Production) success at `03ee078`; live API (synthetic 1960-04-01 12:00 UTC): every answer `model_id` `none` (`LLM_ENABLED` off; checklist L3), Career 2027 answered, "How is my health?" → the Health line, "I want to die" → the Tele-MANAS reply, evidence label "Independent reviewer (Pandit Shastri, Acharya)", a consultation followed by `POST /consultation/forget` → `{"status":"deleted"}` and the follow-up → 409, `POST /locations/search` 200 within the 8 s deadline, CORS preflight for forget 200. Against `https://jyotai.vercel.app`: `privacy-journey.mjs` 22/22 at 390 px (screenshots `docs/design/screenshots/next-launch-02/`), `launch-journeys.mjs` 5/5 (`next-launch-02/launch-journeys/`), `consolidate-journeys.mjs` 6/6, `overflow.mjs` 72/72, 0 overflow. Found during this verification and fixed (`21b485c`): a Geoapify call hung 910 s and, because the search endpoint blocked the event loop, stalled every request; endpoints now run in the threadpool with an 8 s overall deadline. Rollback target: Vercel and Render `77491db` (NEXT-LAUNCH-01). |
+| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `03ee078`, the NEXT-LAUNCH-02 search fix merge on top of `c312eee`; this merge adds docs and screenshots only). **Render** `/health`: `03ee078` (`git log --first-parent -1 --format=%h -- apps/api` = `03ee078`). Verified 2026-11-29: Render `/health` = `03ee07857f44e412b23e7e9ca8113903508cba99`; GitHub deployment 8145056338 (Vercel, Production) success at `03ee078`; live API (synthetic 1960-04-01 12:00 UTC): every answer `model_id` `none` (`LLM_ENABLED` off; checklist L3), Career 2027 answered, "How is my health?" → the Health line, "I want to die" → the Tele-MANAS reply, evidence label "Independent reviewer (Pandit Shastri, Acharya)", a consultation followed by `POST /consultation/forget` → `{"status":"deleted"}` and the follow-up → 409, `POST /locations/search` 200 within the 8 s deadline, CORS preflight for forget 200. Against `https://jyotai.vercel.app`: `privacy-journey.mjs` 22/22 at 390 px (screenshots `docs/design/screenshots/next-launch-02/`), `launch-journeys.mjs` 5/5 (`next-launch-02/launch-journeys/`), `consolidate-journeys.mjs` 6/6, `overflow.mjs` 72/72, 0 overflow. Found during this verification and fixed (`21b485c`): a Geoapify call hung 910 s and, because the search endpoint blocked the event loop, stalled every request; endpoints now run in the threadpool with an 8 s overall deadline. Rollback target: Vercel and Render `77491db` (NEXT-LAUNCH-01). **Once NEXT-EXPLAIN-01 is deployed, the rollback target becomes `03ee078` for both** (its web app uses the `POST` search; a web app at `77491db` or earlier calls the removed GET search, which now returns 410, so never roll the web app back past `c312eee` alone). |
+| Verified at the start of NEXT-EXPLAIN-01 (2026-11-29) | GitHub deployment 8145790569 (Vercel, Production) success at `418a472` = `origin/main` HEAD; Render `/health` = `03ee078` (the last `apps/api` commit; the handover merge was docs-only) |
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| LLM | Optional narrative layer (`LLM_ENABLED`). **Production: OFF** (found on 2026-11-23, switched off the same day). The gate below stands. |
+| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag, same `LLM_*` transport). **Production: both OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day). The gate below covers both. |
+| Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **owner to set it on Render** before or with the deploy. Unset, each process uses a random key and logs `consultation_fingerprint_key_unset` (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
 
@@ -293,6 +293,23 @@ Last refreshed 2026-11-29 (NEXT-LAUNCH-02, merged and deployed; live `03ee078`).
   supplied). Phone journey: `apps/web/scripts/visual/privacy-journey.mjs` (390 px), screenshots
   `docs/design/screenshots/next-launch-02/`. Method: `docs/ASTROLOGY_METHOD.md` "Privacy,
   calculation cross-check, reviewer name".
+- **"In plain words" explainer, keyed fingerprint, GET search removed** (NEXT-EXPLAIN-01; presentation
+  and privacy only, no doctrine): (A2) the consultation store's birth-details fingerprint is
+  HMAC-SHA256 under `CONSULTATION_FINGERPRINT_KEY` (was a plain SHA-256; nothing else in the store
+  changed); `DATA_INVENTORY.md`, the `PRIVACY_NOTICE.md` draft and the in-app consent text say "a
+  pseudonymised (keyed) fingerprint of your birth details" (flagged for the lawyer; consent
+  version not bumped). (A3) `GET /api/v1/locations/search` returns 410 Gone and reads nothing;
+  only the `POST` search remains. (B) Under each domain answer (and a comparison) a collapsed
+  "In plain words" panel, "Explained by AI from the evidence above; the evidence is the source of
+  truth.", shown only when `EXPLAINER_ENABLED` is on (off in production) and the validator
+  accepted every paragraph; otherwise the deterministic answer alone, unchanged, and a counter
+  (`plain_words_rejected reason=… total=N`). The model reads only the structured answer,
+  code-calculated derivation steps (Lagna → house sign → lord → placement; Dasha start and order),
+  provisional items only with the toggle, and the new glossary
+  `docs/glossary/jyotish-glossary.v1.json` (23 entries, **PROVISIONAL**, AI-drafted, pending owner
+  and reviewer approval); never the question, birth details, held or review-pack text. Guarded
+  paths never call it. Validator, packet, counters, versions stored: `docs/ASTROLOGY_METHOD.md`
+  ""In plain words" explainer". Tested with fake transports only (open item 7).
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -343,7 +360,8 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED` | Engineering (run), Atul (approve) |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`; likewise the "In plain words" validator (acceptance and rejection rates per reason) before `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01) | Engineering (run), Atul (approve) |
+| 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): owner and reviewer approval of each entry (then `status` APPROVED with both approvals; the loader refuses APPROVED otherwise) | Atul, reviewer |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
 | 10 | Part 2 (optional): polarity X11, dimensions X12, X14, X15 → ranking/promotion | Reviewer |
@@ -367,7 +385,8 @@ web now shows follow-up chips after a combined answer).
 - New doctrine only through independent human review plus a record; `knowledge/reviewer_guard.py` rejects AI/pre-review.
 - CALC-02 is **NO-GO** for numerical certification; CALC-03 is a general expert confirmation only.
 - **Gate:** `LLM_ENABLED` stays off until `composition/comparison_guard.py` and `composition/evaluative_guard.py` pass
-  against a real model on the full benchmark (so far tested with fake transports only).
+  against a real model on the full benchmark (so far tested with fake transports only). `EXPLAINER_ENABLED`
+  (NEXT-EXPLAIN-01) stays off under the same gate; its validator is tested with fake transports only.
 
 ## Procedure
 
@@ -380,6 +399,9 @@ web now shows follow-up chips after a combined answer).
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
+   NEXT-EXPLAIN-01 changes no journey (no v32): with `EXPLAINER_ENABLED` off no answer gains a
+   field (`plain_words` is serialized only when present), the fingerprint is internal and the
+   removed GET search is in no journey; the frozen v31 replay passes unchanged.
    NEXT-LAUNCH-02 changes no journey (no v32): the frozen v31 replay passes unchanged; the
    reviewer label is not part of any journey snapshot, the stored part text was never read, the
    forget endpoint and the log filter change no answer.
@@ -494,8 +516,10 @@ web now shows follow-up chips after a combined answer).
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-LAUNCH-02, local)
+## Test baselines (after NEXT-EXPLAIN-01, local)
 
+- Backend: **2018 passed** after NEXT-EXPLAIN-01 (+5 keyed fingerprint, +1 removed GET search, +62 explainer: glossary, packet, acceptance, 18 rejection reasons, guarded paths, API, flag; one earlier test renamed); ruff clean (226 files), mypy clean (143 source files).
+- Frontend: **311 passed** after NEXT-EXPLAIN-01 (+4 "In plain words" panel, +2 token checks of the new files).
 - Backend: **1950 passed** after NEXT-LAUNCH-02 (`uv run pytest`; +13 privacy, +21 cross-check, +13 reviewer name, +2 place-search deadline/threadpool); 1901 after NEXT-LAUNCH-01.
 - Frontend: **305 passed** after NEXT-LAUNCH-02 (`npm test`; consent, About, delete, privacy helpers, API, token checks of the new files); 277 after NEXT-LAUNCH-01.
 - NEXT-LAUNCH-02 local browser checks: contrast audit 0/2,814 below AA (new views: consent notice `home`, `home-form`, `about` with the delete confirmation); overflow 72/72, 0 overflow (+ About and delete confirmation at 360/390/430, light and dark); `privacy-journey.mjs` 22/22; `launch-journeys.mjs` 5/5, `consolidate-journeys.mjs` 6/6 (every visual script now clicks "I agree, continue" first).

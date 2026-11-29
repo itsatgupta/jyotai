@@ -921,6 +921,69 @@ No doctrine, rule, wording or calculation setting changed.
   the released in-code review records are unchanged. The evidence label reads "Independent
   reviewer (Pandit Shastri, Acharya)" (`knowledge/reviewer_identity.py`).
 
+### "In plain words" explainer (NEXT-EXPLAIN-01; presentation only, no doctrine)
+
+Owner request: under each domain answer, an AI explanation in the patient voice of a senior
+astrologer teaching a newcomer. It **explains** the deterministic answer; it never adds to it,
+and the deterministic answer is unchanged with or without it. Flag `EXPLAINER_ENABLED`
+(default off, **off in production**; separate from `LLM_ENABLED`; the real-model gate, open
+item 7, applies before turning it on). English only.
+
+- **Input** (`application/plain_words_input.py`, packet `plain-words-packet-v1`): the finished
+  answer only: its section sentences (with their fact and rule ids), evidence items (placement,
+  reviewed statement, dignity line, source locator), timing status, limits; calculated
+  derivation steps computed by code from the D1 derived facts (Lagna; each domain house's sign,
+  that sign's lord, the lord's sign and house; the domain kārakas named in the answer; for each
+  Mahadasha named, the Moon's nakshatra at birth, its lord, the fixed Vimshottari order and the
+  Antardasha order); provisional items (statement and placement only) only with
+  `include_provisional`; the glossary. Never the question, birth details, held notices or held
+  items, source verses, draft translations, justifications or other review-pack content.
+- **Never called** for the guarded paths: distress, health, the children hard guards (they
+  return before the explainer), education out-of-scope questions, a domain's out-of-scope reply,
+  a guarded part of a combined question, an answer with held text, a one-line answer
+  (`answer._not_explainable`; each skip counted as `skipped:<reason>`). The empty-answer
+  fallback clears it.
+- **Glossary** `docs/glossary/jyotish-glossary.v1.json` (`jyotish.glossary.plain-words@v1`, 23
+  entries: calculated fact, sidereal/Lahiri, D1, Lagna, house, house lord, placement, aspect,
+  sign dignity, kāraka, nakshatra/pada, Vimshottari, Mahadasha, Antardasha, primary/secondary,
+  Period themes, calculated link, D9, vargottama, retrograde, reviewed rule, why no date or
+  ranking, provisional). Method and display conventions only, no interpretation of any planet,
+  house or sign. **PROVISIONAL**, drafted by an AI agent, pending owner and reviewer approval.
+  The API ships an identical copy (`knowledge/data/`); a test fails when they differ, and the
+  Vimshottari entry is tested against the engine's order, years and 365.25-day year.
+- **Output**: JSON paragraphs `{topic, text, cites}` (topics: derivation, term, rule,
+  no_date_or_ranking, provisional; 1–8 paragraphs). Stored on the answer as `plain_words` with
+  `explainer_version` `plain-words-v1`, `prompt_version` `plain-words-prompt-v1`,
+  `validator_version` `plain-words-validator-v1`, glossary id/version/status, provider and model
+  ids, the packet's SHA-256, and each paragraph's cites resolved to evidence, fact, rule and
+  glossary ids. Serialized only when present (flag-off responses are byte-identical).
+- **Validator** (`composition/plain_words.py`): a paragraph is rejected, and with it the whole
+  explanation, for: an unknown or duplicate citation; a provisional item outside a provisional
+  paragraph, or a provisional paragraph that does not say "provisional" or has no provisional
+  item (toggle off); a term paragraph without a glossary citation; held text, review-pack
+  wording, remedies, health or death words, yoga/dosha; a planet, sign, house or technical term
+  (Lagna, Mahadasha, Antardasha, D9, vargottama, dignity, kāraka, nakshatra, …) absent from its
+  cited items (**uncited claim**); a number, spelled-out number or month absent from its cited
+  items; a planet/house/sign **pairing** not stated in the packet (per clause; "rules" and "in"
+  kept apart; negated sentences state nothing; a rule's or provisional item's condition counts
+  only in a clause framed as the condition); interpretive, outcome or life-area words (every
+  reviewed and provisional signification gloss word, "will", "indicates", "career", …) absent
+  from its cited items (**new interpretation**); source, reviewer or timing phrases ("according
+  to", "verse", "soon", "next year") absent from its cited items; ranking words
+  (`comparison_guard`), evaluative words (`evaluative_guard`), certainty words outside a negated
+  sentence, the children guard, the answer's own domain guard, and every other domain guard
+  (a word another domain bars passes only when the cited text itself uses it). Known limits:
+  lexical, not semantic; a clause naming both "rules" and "in" accepts a pairing under either.
+- **Failure**: schema, validation or provider failure → no explanation, only the deterministic
+  answer; counted (`PLAIN_WORDS_COUNTER`: `attempted`, `accepted`, `rejected:<reason>`,
+  `provider_failed`, `skipped:<reason>`) and logged as `plain_words_rejected reason=… paragraph=…
+  total=N` (reason only, no text).
+- **Web** (`components/PlainWords.tsx`): a collapsed "In plain words" panel under the answer
+  (also under a comparison), labelled "Explained by AI from the evidence above; the evidence is
+  the source of truth.", with a note that term explanations come from a provisional glossary;
+  provisional paragraphs badged and shown only while the toggle is on. Rendered only when the
+  API sent an explanation.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:

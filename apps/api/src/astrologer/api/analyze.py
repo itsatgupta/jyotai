@@ -40,6 +40,7 @@ from astrologer.composition import (
     OpenAICompatibleTransport,
     SeniorAstrologerComposer,
 )
+from astrologer.composition.plain_words import PlainWordsExplainer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
@@ -70,19 +71,25 @@ def get_ask_jyotai_service(
         DeterministicAnswerComposer()
     )
     if settings.llm_enabled:
-        transport = OpenAICompatibleTransport(
-            base_url=settings.llm_base_url,
-            model=settings.llm_model,
-            provider_id=settings.llm_provider,
-            api_key=settings.llm_api_key,
-            timeout_seconds=settings.llm_timeout_seconds,
-        )
-        composer = SeniorAstrologerComposer(transport)
+        composer = SeniorAstrologerComposer(_transport(settings))
+    # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
+    explainer = PlainWordsExplainer(_transport(settings)) if settings.explainer_enabled else None
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
         composer,
         get_career_timing_analysis_service(dasha_engine),
+        explainer=explainer,
+    )
+
+
+def _transport(settings: Settings) -> OpenAICompatibleTransport:
+    return OpenAICompatibleTransport(
+        base_url=settings.llm_base_url,
+        model=settings.llm_model,
+        provider_id=settings.llm_provider,
+        api_key=settings.llm_api_key,
+        timeout_seconds=settings.llm_timeout_seconds,
     )
 
 

@@ -550,6 +550,43 @@ class ProvisionalInterpretation(_FrozenModel):
     kind: Literal["rule", "signification"] = "rule"
 
 
+PlainWordsTopic = Literal["derivation", "term", "rule", "no_date_or_ranking", "provisional"]
+
+
+class PlainWordsParagraph(_FrozenModel):
+    """NEXT-EXPLAIN-01: one validated "In plain words" paragraph and what it explains.
+
+    ``cites`` are the packet ids the model cited; the other fields resolve them to the
+    answer's own evidence item ids, calculated fact ids, rule ids and glossary entry ids."""
+
+    topic: PlainWordsTopic
+    text: str = Field(min_length=1, max_length=900)
+    cites: tuple[str, ...] = Field(min_length=1)
+    evidence_item_ids: tuple[str, ...] = ()
+    fact_ids: tuple[str, ...] = ()
+    rule_ids: tuple[str, ...] = ()
+    glossary_ids: tuple[str, ...] = ()
+    provisional: bool = False
+
+
+class PlainWordsExplanation(_FrozenModel):
+    """NEXT-EXPLAIN-01: an AI explanation of a deterministic answer, accepted only when every
+    paragraph passed the validator (otherwise the whole explanation is dropped).  It explains
+    the answer; it is never part of it, and the evidence stays the source of truth."""
+
+    explainer_version: Literal["plain-words-v1"] = "plain-words-v1"
+    prompt_version: Literal["plain-words-prompt-v1"] = "plain-words-prompt-v1"
+    validator_version: Literal["plain-words-validator-v1"] = "plain-words-validator-v1"
+    glossary_id: str
+    glossary_version: str
+    glossary_status: Literal["PROVISIONAL", "APPROVED"]
+    language: Literal["en"] = "en"
+    provider_id: str
+    model_id: str
+    input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    paragraphs: tuple[PlainWordsParagraph, ...] = Field(min_length=1, max_length=8)
+
+
 class DetailedComposedAnswer(ComposedAnswer):
     """Ask-only deterministic explanation; dashboard keeps ``ComposedAnswer`` concise."""
 
@@ -567,3 +604,8 @@ class DetailedComposedAnswer(ComposedAnswer):
     rule_review_types: tuple[RuleReviewType, ...] = ()
     # NEXT-PROVISIONAL-01: present only when the request sets ``include_provisional``.
     provisional_interpretations: tuple[ProvisionalInterpretation, ...] = ()
+    # NEXT-EXPLAIN-01: present only when the explainer is enabled and its output validated;
+    # serialized only when present, so every other response is unchanged.
+    plain_words: PlainWordsExplanation | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )

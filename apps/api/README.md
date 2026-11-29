@@ -92,6 +92,15 @@ output is discarded as a whole; the deterministic detailed answer remains the fa
 `CORS_ALLOWED_ORIGINS` is an optional JSON array of exact frontend origins. Leave it empty for
 local Vite proxy development; do not configure wildcard production origins.
 
+`EXPLAINER_ENABLED` (default `false`; **off in production**) turns on the "In plain words"
+explainer under each domain answer (NEXT-EXPLAIN-01). It is separate from `LLM_ENABLED` and
+uses the same `LLM_*` transport settings. The model reads only the structured answer, the
+calculated derivation steps and the provisional glossary (`docs/glossary/jyotish-glossary.v1.json`);
+a validator rejects the whole explanation on any uncited claim, number, date or pairing not in
+the input, new interpretation, ranking, certainty or guard violation, and logs
+`plain_words_rejected reason=… total=N`. Guarded paths (health, distress, children hard guards,
+out-of-scope replies) never call it. The real-model gate (open item 7) applies before enabling it.
+
 `CONSULTATION_FINGERPRINT_KEY` (server only, at least 32 characters, e.g. `openssl rand -hex
 32`) keys the consultation store's birth-details fingerprint (HMAC-SHA256). It is never logged.
 Unset, each process uses a random key and logs `consultation_fingerprint_key_unset` (the store

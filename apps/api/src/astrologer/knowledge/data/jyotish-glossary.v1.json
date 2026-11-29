@@ -1,0 +1,152 @@
+{
+  "glossary_id": "jyotish.glossary.plain-words",
+  "version": "v1",
+  "status": "PROVISIONAL",
+  "language": "en",
+  "drafted_by": "AI agent (NEXT-EXPLAIN-01), from JyotAI's documented method (docs/ASTROLOGY_METHOD.md)",
+  "approvals": {
+    "project_owner": "pending",
+    "reviewer": "pending"
+  },
+  "note": "Plain-language definitions the 'In plain words' explainer may use, and nothing else. They describe JyotAI's calculation method and display conventions only; they carry no interpretation of any planet, house or sign. PROVISIONAL until the project owner and the reviewer approve each entry. The API ships an identical copy (apps/api/src/astrologer/knowledge/data/jyotish-glossary.v1.json); a test fails when the two differ.",
+  "entries": [
+    {
+      "id": "calculated_fact",
+      "term": "Calculated fact",
+      "aliases": ["calculated fact", "calculated facts", "calculated"],
+      "text": "A calculated fact is something JyotAI works out from your birth date, time and place with an astronomical ephemeris: where each planet was, which sign was rising, which houses and lords follow, and when each period runs. The same birth details always give the same facts. The AI that writes this explanation never calculates them; it only explains the facts shown above."
+    },
+    {
+      "id": "sidereal_lahiri",
+      "term": "Sidereal zodiac and Lahiri ayanamsa",
+      "aliases": ["sidereal", "lahiri", "ayanamsa"],
+      "text": "Vedic astrology measures the signs against the fixed stars (the sidereal zodiac). The ayanamsa is the correction between that zodiac and the season-based one used in Western astrology; JyotAI uses the Lahiri ayanamsa."
+    },
+    {
+      "id": "d1",
+      "term": "D1 (Rashi chart)",
+      "aliases": ["d1", "rashi", "birth chart"],
+      "text": "The D1 or Rashi chart is the birth chart itself: the signs the planets and the Lagna occupy at the moment of birth. Unless an answer names another chart, its facts come from the D1."
+    },
+    {
+      "id": "lagna",
+      "term": "Lagna (ascendant)",
+      "aliases": ["lagna", "ascendant", "rising sign"],
+      "text": "The Lagna, or ascendant, is the sign rising on the eastern horizon at the moment and place of birth. It is why the birth time and place matter: they decide which sign was rising."
+    },
+    {
+      "id": "house",
+      "term": "House (bhava)",
+      "aliases": ["house", "houses", "bhava"],
+      "text": "A house, or bhava, is one of the twelve divisions of the chart. JyotAI uses Whole Sign houses: the Lagna's sign is your 1st house, the next sign is your 2nd house, and so on round all twelve signs, one whole sign per house."
+    },
+    {
+      "id": "house_lord",
+      "term": "House lord",
+      "aliases": ["house lord", "lord", "lordship", "rules", "ruled by", "ruler"],
+      "text": "Each sign has a ruling planet, and the lord of a house is the planet that rules the sign that house falls in. So to find a house lord you take the house's sign and then that sign's ruler. JyotAI uses the classical rulership of the seven visible planets; Rahu and Ketu rule no sign here."
+    },
+    {
+      "id": "placement",
+      "term": "Placement",
+      "aliases": ["placement", "placed", "occupies", "sits in"],
+      "text": "A planet's placement is the sign it occupies at birth and, counting from the Lagna, the house that sign makes. Saying a house lord is placed in a house means the planet that rules one house sits in the sign of another."
+    },
+    {
+      "id": "aspect",
+      "term": "Aspect (drishti)",
+      "aliases": ["aspect", "aspects", "drishti"],
+      "text": "An aspect, or drishti, is the classical idea that a planet also looks at certain houses counted from its own. JyotAI uses the classical seven-planet aspect convention; aspects of Rahu and Ketu are not modelled, so an answer says when they are unknown."
+    },
+    {
+      "id": "dignity",
+      "term": "Sign dignity",
+      "aliases": ["dignity", "own sign", "own signs", "exaltation", "exalted", "debilitation", "debilitated"],
+      "text": "Sign dignity says whether a planet sits in one of its own signs, its sign of exaltation or its sign of debilitation, or in none of these. JyotAI shows it as a calculated fact only, next to the rule it accompanies; it does not use it to judge or weigh anything."
+    },
+    {
+      "id": "karaka",
+      "term": "Kāraka",
+      "aliases": ["karaka", "kāraka", "karakas", "kārakas", "significator"],
+      "text": "A kāraka is a planet the classical text names as a significator of a subject. JyotAI names a kāraka for an area only where the source text names that planet for it, and shows where the kāraka is placed as a calculated fact."
+    },
+    {
+      "id": "nakshatra",
+      "term": "Nakshatra and pada",
+      "aliases": ["nakshatra", "nakshatras", "pada", "padas"],
+      "text": "The nakshatras are 27 equal divisions of the zodiac, each 13°20′ wide, and each nakshatra has four quarters called padas of 3°20′. The nakshatra the Moon occupies at birth starts the Vimshottari Dasha sequence."
+    },
+    {
+      "id": "vimshottari",
+      "term": "Vimshottari Dasha",
+      "aliases": ["vimshottari", "dasha", "dashas", "dasha system"],
+      "text": "Vimshottari is the system of planetary periods (Dashas) JyotAI uses. Nine planets take turns in a fixed order, Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury, and then the order repeats. Their periods last 7, 20, 6, 10, 7, 18, 16, 19 and 17 years in that order, 120 years in all, counting a year as 365.25 days. The sequence begins with the lord of the Moon's nakshatra at birth, with only the part of that period still to run."
+    },
+    {
+      "id": "mahadasha",
+      "term": "Mahadasha",
+      "aliases": ["mahadasha", "mahadashas", "maha dasha", "major period"],
+      "text": "A Mahadasha is a main period of the Vimshottari system, named after the planet whose turn it is, its lord. One Mahadasha follows another in the fixed Vimshottari order, and each lasts the years set for its planet."
+    },
+    {
+      "id": "antardasha",
+      "term": "Antardasha",
+      "aliases": ["antardasha", "antardashas", "antar dasha", "sub-period", "sub-periods", "bhukti"],
+      "text": "An Antardasha is a sub-period inside a Mahadasha. Each Mahadasha is divided into nine Antardashas in the same fixed order, beginning with the Mahadasha's own planet, and each Antardasha takes a share of the Mahadasha in proportion to its planet's years in the 120-year cycle."
+    },
+    {
+      "id": "primary_secondary",
+      "term": "Primary and secondary labels",
+      "aliases": ["primary", "secondary", "supporting"],
+      "text": "In Period themes the Mahadasha line is labelled primary and the Antardasha line secondary, and a reviewed rule the reviewer placed second is shown as Supporting. These labels set the display order only; they are not a measure."
+    },
+    {
+      "id": "period_themes",
+      "term": "Period themes",
+      "aliases": ["period themes", "reviewed themes", "themes"],
+      "text": "Period themes list the reviewed meanings recorded for the planet whose period it is and for the houses that planet rules and occupies. Listing them is a project convention the reviewer approved; it describes context for the period and is not a prediction of events."
+    },
+    {
+      "id": "calculated_link",
+      "term": "Calculated link",
+      "aliases": ["calculated link", "co-reference", "linked", "link"],
+      "text": "A calculated link notes that the same planet or house appears in two places of the answer, for example a house lord that is also the lord of the running Mahadasha. It records that the references meet; it does not combine their meanings or weigh them."
+    },
+    {
+      "id": "d9",
+      "term": "D9 (Navamsa)",
+      "aliases": ["d9", "navamsa", "navamsha", "navāṁśa"],
+      "text": "The D9 or Navamsa is a divisional chart: each sign is divided into nine equal parts of 3°20′, and each part corresponds to a sign, which becomes the planet's Navamsa sign. JyotAI shows D9 positions as calculated facts only; no reviewed method for reading them has been approved yet."
+    },
+    {
+      "id": "vargottama",
+      "term": "Vargottama",
+      "aliases": ["vargottama"],
+      "text": "A planet is vargottama when it occupies the same sign in the D1 chart and in the D9 (Navamsa) chart. JyotAI states it as a yes-or-no calculated fact."
+    },
+    {
+      "id": "retrograde",
+      "term": "Retrograde",
+      "aliases": ["retrograde", "℞"],
+      "text": "A planet is marked retrograde (℞) when its calculated motion, seen from Earth, runs backwards through the zodiac. JyotAI shows this as a fact; no rule in the app uses it."
+    },
+    {
+      "id": "reviewed_rule",
+      "term": "Reviewed rule",
+      "aliases": ["reviewed rule", "reviewed rules", "reviewed indication", "reviewed", "rule", "rules", "verse"],
+      "text": "A reviewed rule is a passage from the classical text Brihat Parashara Hora Shastra that went through JyotAI's human review (the evidence shows by whom). The app quotes the reviewed wording as recorded and does not change it. A rule applies to your chart only when its calculated condition is met."
+    },
+    {
+      "id": "no_date_or_ranking",
+      "term": "Why there is no date or ranking",
+      "aliases": ["no date", "no ranking", "timing rule", "timing status"],
+      "text": "JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been approved, so periods are set side by side and none is put above another."
+    },
+    {
+      "id": "provisional",
+      "term": "Provisional interpretation",
+      "aliases": ["provisional"],
+      "text": "A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always with its Provisional badge."
+    }
+  ]
+}
