@@ -59,8 +59,12 @@ async function overflow(page) {
 }
 
 async function shot(turn, name) {
+  // The sticky composer would be drawn over the turn; hide it only while capturing.
+  const page = turn.page();
+  const style = await page.addStyleTag({ content: ".question-form { visibility: hidden !important; }" });
   await turn.evaluate((element) => element.scrollIntoView({ block: "start" }));
   await turn.screenshot({ path: `${out}/${name}.png` });
+  await style.evaluate((element) => element.remove());
 }
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });

@@ -1,0 +1,204 @@
+{
+  "base": "https://jyotai.vercel.app/",
+  "viewport": "390x844",
+  "results": [
+    {
+      "domain": "career",
+      "switch_to": "marriage",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to marriage",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": true,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "domain": "marriage",
+      "switch_to": "wealth",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to wealth",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": true,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "domain": "wealth",
+      "switch_to": "property",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to property",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": true,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "domain": "property",
+      "switch_to": "children",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to children",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": true,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "domain": "children",
+      "switch_to": "education",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to education",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": true,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "domain": "education",
+      "switch_to": "career",
+      "steps": [
+        {
+          "step": "answer",
+          "fresh_answer": true,
+          "overflow": false
+        },
+        {
+          "step": "toggle on",
+          "checked": true,
+          "overflow": false
+        },
+        {
+          "step": "Which Dasha applies?",
+          "fresh_answer": false,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "overflow": false
+        },
+        {
+          "step": "switch to career",
+          "fresh_answer": true,
+          "clarification": false,
+          "no_ledger_reply": false,
+          "provisional_shown": false,
+          "held_notice_shown": false,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
