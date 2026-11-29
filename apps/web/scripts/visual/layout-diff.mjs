@@ -9,6 +9,7 @@ const b = await chromium.launch({ executablePath: process.env.CHROME_PATH }); co
 for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobile", { width: 390, height: 844 }]]) {
   const ctx = await b.newContext({ viewport, reducedMotion: "reduce" }); const page = await ctx.newPage();
   await page.goto(process.argv[2]); await page.waitForLoadState("networkidle"); out[`${vp}/home`] = await grab(page);
+  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
   for (const [t, v] of [["Date of Birth", "2000-01-01"], ["Time of Birth", "12:00"]]) await field(page, t).fill(v);
   await page.getByPlaceholder("Search city, town, or address").fill("Test Location"); await page.locator(".advanced-details summary").click();
   for (const [t, v] of [["Selected timezone", "UTC"], ["Latitude", "0"], ["Longitude", "0"], ["As-of date", "2026-10-30"], ["As-of time", "00:00"], ["As-of timezone", "UTC"]]) await field(page, t).fill(v);

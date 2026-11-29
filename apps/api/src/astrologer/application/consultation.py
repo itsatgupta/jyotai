@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
 from dataclasses import replace as dataclass_replace
 from datetime import UTC, date, datetime, timedelta
@@ -303,8 +304,32 @@ class _Record:
     pending_comparison: tuple[int, ...] = ()
 
 
+CONSULTATION_TTL_SECONDS = 1800
+
+
+class ConsultationForgetRequest(BaseModel):
+    """NEXT-LAUNCH-02: the consultation ids this browser was issued, to delete now."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    consultation_ids: tuple[Annotated[str, Field(min_length=1, max_length=64)], ...] = Field(
+        default=(), max_length=100
+    )
+
+
+class ConsultationForgetResponse(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    status: Literal["deleted"] = "deleted"
+
+
 class ConsultationStore:
-    """Process-local bounded state; holds no birth input, chart, or question transcript."""
+    """Process-local bounded state; holds no birth input, chart, or question transcript.
+
+    A record keeps a SHA-256 of the birth fields (to bind follow-ups to one profile), the
+    as-of instant, the last answer and its routing (a combined question's part text is
+    dropped, NEXT-LAUNCH-02).  Records expire after ``CONSULTATION_TTL_SECONDS`` and are
+    lost on restart; :meth:`forget` deletes them at once."""
 
     def __init__(self) -> None:
         self._records: dict[str, _Record] = {}
@@ -333,6 +358,21 @@ class ConsultationStore:
                 )
             self._records[consultation_id] = record
 
+    def forget(self, consultation_ids: Iterable[str]) -> int:
+        """NEXT-LAUNCH-02 ("Delete my data"): drop these consultations now; returns how many
+        were held.  Unknown or expired ids are ignored, so the call is idempotent."""
+        with self._lock:
+            removed = 0
+            for consultation_id in set(consultation_ids):
+                if self._records.pop(consultation_id, None) is not None:
+                    removed += 1
+            return removed
+
+    def __contains__(self, consultation_id: object) -> bool:
+        with self._lock:
+            self._evict_expired(time.monotonic())
+            return consultation_id in self._records
+
     def get(self, consultation_id: str) -> _Record:
         with self._lock:
             self._evict_expired(time.monotonic())
@@ -351,6 +391,15 @@ def _profile_hash(request: ConsultationRequest) -> str:
 
 
 def _anchor(result: AskJyotAIResult) -> _Anchor | None:
+    """The stored anchor, without a combined question's part text (no question text is held;
+    follow-ups never read it)."""
+    anchor = _full_anchor(result)
+    if anchor is None or anchor.intent.part is None:
+        return anchor
+    return _Anchor(anchor.intent.model_copy(update={"part": None}), anchor.answer)
+
+
+def _full_anchor(result: AskJyotAIResult) -> _Anchor | None:
     if len(result.answers) != len(result.routing.intents):
         return None
     if len(result.answers) == 1:
@@ -785,7 +834,7 @@ class ConsultationService:
                     uuid4().hex,
                     (),
                     _active_release(),
-                    time.monotonic() + 1800,
+                    time.monotonic() + CONSULTATION_TTL_SECONDS,
                     pending_comparison=years,
                 ),
             )
@@ -942,7 +991,7 @@ class ConsultationService:
             anchor_turn_id,
             tuple(intent.domain for intent in result.routing.intents),
             _active_release(),
-            time.monotonic() + 1800,
+            time.monotonic() + CONSULTATION_TTL_SECONDS,
             comparison.years if comparison else (),
         )
         if anchor and len(anchor.answer.model_dump_json()) > 131_072:

@@ -9,6 +9,10 @@ import { ApiError, api } from "./lib/api";
 import type { AnalysisResult, BirthInput, ConsultationMessage, Context } from "./lib/contracts";
 import { titleCase } from "./lib/format";
 import { readShowProvisional, writeShowProvisional } from "./lib/provisional";
+import { DELETE_LABEL, DISCLAIMER_SHORT, clearLocalData, readConsent, writeConsent } from "./lib/privacy";
+import { About } from "./components/About";
+import type { DeleteOutcome } from "./components/About";
+import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { OrbitArtwork } from "./components/OrbitArtwork";
 
@@ -26,6 +30,12 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("Overview");
   const [consultationView, setConsultationView] = useState(() => window.location.hash === "#ask-jyotishai");
+  // NEXT-LAUNCH-02: the About page (#about, #about-your-data), consent before the first
+  // chart, and every consultation id this page was issued (for "Delete my data").
+  const [aboutView, setAboutView] = useState(() => isAboutHash(window.location.hash));
+  const [consented, setConsented] = useState(() => readConsent());
+  const [deletions, setDeletions] = useState(0);
+  const issuedConsultations = useRef(new Set<string>());
   const [messages, setMessages] = useState<ConsultationMessage[]>([]);
   const [consultationId, setConsultationId] = useState<string | null>(null);
   const [sessionExpired, setSessionExpired] = useState(false);
@@ -38,36 +48,59 @@ export default function App() {
     try { window.localStorage.setItem("jyotai-theme", theme); } catch { /* Storage may be unavailable. */ }
   }, [theme]);
   useEffect(() => { writeShowProvisional(showProvisional); }, [showProvisional]);
+  // Declared after the two preference effects so it runs after them in the same commit:
+  // the defaults they write back after a deletion are removed again.
+  useEffect(() => { if (deletions > 0) clearLocalData(); }, [deletions]);
+  useEffect(() => { if (!aboutView) return; const target = window.location.hash === "#about-your-data" ? document.getElementById("about-your-data") : null; if (target) window.requestAnimationFrame(() => target.scrollIntoView?.()); else document.getElementById("top")?.scrollIntoView?.(); }, [aboutView]);
   useEffect(() => { if (workspaceTab === "Dasha" && window.location.hash === "#dasha") window.requestAnimationFrame(() => document.getElementById("dasha")?.scrollIntoView?.()); }, [workspaceTab]);
-  useEffect(() => { const syncView = () => setConsultationView(window.location.hash === "#ask-jyotishai"); window.addEventListener("hashchange", syncView); return () => window.removeEventListener("hashchange", syncView); }, []);
+  useEffect(() => { const syncView = () => { const hash = window.location.hash; setConsultationView(hash === "#ask-jyotishai"); setAboutView((was) => { const about = isAboutHash(hash); if (was && !about && hash.length > 1) window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView?.()); return about; }); }; window.addEventListener("hashchange", syncView); return () => window.removeEventListener("hashchange", syncView); }, []);
   // NEXT-CHILDREN-01 (open item 21): on phones the nav scrolls sideways; keep the active item in view.
   useEffect(() => { const active = document.querySelector<HTMLElement>(".sidebar-nav [aria-current=page]"); const nav = active?.closest<HTMLElement>(".sidebar-nav"); if (!active || !nav || nav.scrollWidth <= nav.clientWidth) return; const box = nav.getBoundingClientRect(); const rect = active.getBoundingClientRect(); if (rect.left >= box.left && rect.right <= box.right) return; nav.scrollLeft += rect.left - box.left - (box.width - rect.width) / 2; }, [consultationView, context]);
   async function createProfile(input: BirthInput, instant: string) { const generation = ++consultationGeneration.current; setLoading("profile"); setError(""); setQuestionError(""); setAnalysis(null); setMessages([]); setConsultationId(null); setSessionExpired(false); setWorkspaceTab("Overview"); setConsultationView(false); try { const next = await api.context(input, instant); if (generation === consultationGeneration.current) { setContext(next); setBirth(input); setAsOf(instant); } } catch (reason) { if (generation === consultationGeneration.current) setError(message(reason)); } finally { if (generation === consultationGeneration.current) setLoading(null); } }
-  async function analyze(question: string, displayQuestion = question, reference?: { reference_turn_id: string; claim_ids: string[] }): Promise<boolean> { if (!birth || !asOf || sessionExpired) return false; const generation = consultationGeneration.current; setLoading("question"); setError(""); setQuestionError(""); try { const response = await api.consultation({ birth_input: birth, as_of: asOf, question, ...(showProvisional ? { include_provisional: true } : {}), ...(consultationId ? { consultation_id: consultationId } : {}), ...reference }); if (generation !== consultationGeneration.current) return false; setConsultationId(response.state.consultation_id); setMessages((current) => [...current, { question: displayQuestion, response }]); if (response.analysis) { setAnalysis(response.analysis); setContext(response.analysis.context); } return true; } catch (reason) { if (generation === consultationGeneration.current) { setQuestionError(message(reason)); if (reason instanceof ApiError && reason.status === 409 && reason.message.includes("Start a new consultation")) setSessionExpired(true); } return false; } finally { if (generation === consultationGeneration.current) setLoading(null); } }
+  async function analyze(question: string, displayQuestion = question, reference?: { reference_turn_id: string; claim_ids: string[] }): Promise<boolean> { if (!birth || !asOf || sessionExpired) return false; const generation = consultationGeneration.current; setLoading("question"); setError(""); setQuestionError(""); try { const response = await api.consultation({ birth_input: birth, as_of: asOf, question, ...(showProvisional ? { include_provisional: true } : {}), ...(consultationId ? { consultation_id: consultationId } : {}), ...reference }); if (generation !== consultationGeneration.current) { forgetOrphan(response.state.consultation_id); return false; } issuedConsultations.current.add(response.state.consultation_id); setConsultationId(response.state.consultation_id); setMessages((current) => [...current, { question: displayQuestion, response }]); if (response.analysis) { setAnalysis(response.analysis); setContext(response.analysis.context); } return true; } catch (reason) { if (generation === consultationGeneration.current) { setQuestionError(message(reason)); if (reason instanceof ApiError && reason.status === 409 && reason.message.includes("Start a new consultation")) setSessionExpired(true); } return false; } finally { if (generation === consultationGeneration.current) setLoading(null); } }
+  // A consultation that answered after the page moved on (new profile, new consultation or
+  // "Delete my data") is deleted on the server at once; nothing will follow it up.
+  function forgetOrphan(id: string) { api.forgetConsultations([id]).catch(() => undefined); }
+  function agree() { writeConsent(); setConsented(true); }
+  async function deleteMyData(): Promise<DeleteOutcome> {
+    consultationGeneration.current += 1;
+    const ids = [...issuedConsultations.current];
+    issuedConsultations.current.clear();
+    setContext(null); setBirth(null); setAsOf(""); setAnalysis(null); setMessages([]); setConsultationId(null); setSessionExpired(false); setQuestionError(""); setError(""); setLoading(null); setWorkspaceTab("Overview"); setConsultationView(false); setShowProvisional(false); setTheme("light"); setConsented(false); setDeletions((count) => count + 1);
+    clearLocalData();
+    if (!ids.length) return "deleted";
+    try { await api.forgetConsultations(ids); return "deleted"; }
+    catch { return "local-only"; }
+  }
   function newConsultation() { consultationGeneration.current += 1; setMessages([]); setConsultationId(null); setAnalysis(null); setQuestionError(""); setSessionExpired(false); }
   const profileName = context?.birth_input.display_name?.trim() || "Your profile";
-  return <main className="preview-app integrated-app" data-preview-theme={theme} data-consultation-view={consultationView && Boolean(context)}>
+  return <main className="preview-app integrated-app" data-preview-theme={theme} data-consultation-view={consultationView && Boolean(context) && !aboutView} data-about-view={aboutView}>
     <a className="preview-skip" href="#birth-profile">Skip to birth details</a>
     <aside className="preview-sidebar" aria-label="Main navigation">
       <a className="preview-brand" href="#top" aria-label="JyotishAI home"><span className="brand-sigil" aria-hidden="true">✦</span><span>Jyotish<span>AI</span><small>CELESTIAL ATLAS</small></span></a>
       <div className="sidebar-caption">YOUR SPACE</div>
       <nav className="sidebar-nav" aria-label="Dashboard sections">
-        <a href="#top" onClick={() => setConsultationView(false)}><span aria-hidden="true">◈</span> Overview</a>
-        <a href={context ? "#profile-heading" : "#birth-profile"} onClick={() => setConsultationView(false)}><span aria-hidden="true">✧</span> Birth details</a>
+        <a href="#top" onClick={() => { setConsultationView(false); setAboutView(false); }}><span aria-hidden="true">◈</span> Overview</a>
+        <a href={context ? "#profile-heading" : "#birth-profile"} onClick={() => { setConsultationView(false); setAboutView(false); }}><span aria-hidden="true">✧</span> Birth details</a>
         {context && <><a href="#workspace-heading" onClick={() => { setConsultationView(false); setWorkspaceTab("Overview"); }}><span aria-hidden="true">◇</span> Kundli</a><a href="#dasha" onClick={() => { setConsultationView(false); setWorkspaceTab("Dasha"); }}><span aria-hidden="true">◷</span> Dasha</a><a href="#ask-jyotishai" className={consultationView ? "nav-selected" : undefined} aria-current={consultationView ? "page" : undefined} onClick={() => setConsultationView(true)}><span aria-hidden="true">✦</span> Consultation</a><a href="#insights-heading" onClick={() => setConsultationView(false)}><span aria-hidden="true">✶</span> Evidence</a></>}
+        <a href="#about" className={aboutView ? "nav-selected" : undefined} aria-current={aboutView ? "page" : undefined} onClick={() => { setConsultationView(false); setAboutView(true); }}><span aria-hidden="true">ⓘ</span> About</a>
       </nav>
       <div className="sidebar-divider" />
       <p className="sidebar-note">Vedic · sidereal · Lahiri · Vimshottari. Chart facts are calculated; interpretations use reviewed evidence.</p>
       {context && <div className="sidebar-bottom"><div className="sidebar-avatar">{profileName.charAt(0).toUpperCase()}</div><div><strong>{profileName}</strong><span>Private birth profile</span></div></div>}
     </aside>
     <div className="preview-main" id="top">
-      <header className="preview-topbar"><div className="topbar-trail">PERSONAL ATLAS <span>/</span> {consultationView && context ? "CONSULTATION" : context ? "YOUR CHART" : "WELCOME"}</div><div className="topbar-actions"><span className="demo-pill"><span /> {context ? "CALCULATED CHART" : "CREATE YOUR CHART"}</span><button type="button" className="theme-button" aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}><span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{theme === "light" ? "Dark" : "Light"}</span></button></div></header>
+      <header className="preview-topbar"><div className="topbar-trail">PERSONAL ATLAS <span>/</span> {aboutView ? "ABOUT" : consultationView && context ? "CONSULTATION" : context ? "YOUR CHART" : "WELCOME"}</div><div className="topbar-actions"><span className="demo-pill"><span /> {context ? "CALCULATED CHART" : "CREATE YOUR CHART"}</span><button type="button" className="theme-button" aria-label={`Switch to ${theme === "light" ? "dark" : "light"} theme`} aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}><span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{theme === "light" ? "Dark" : "Light"}</span></button></div></header>
       <div className="preview-content">
+        {aboutView && <About onDelete={deleteMyData} />}
+        <div className="app-views" hidden={aboutView}>
         <section className="preview-hero" aria-labelledby="hero-heading"><div className="hero-stars" aria-hidden="true"/><div className="hero-copy"><div className="hero-kicker"><span className="kicker-star">✦</span> THE ART OF SEEING CLEARLY</div><h1 id="hero-heading">A universe,<br/><em>uniquely yours.</em></h1><p>A luminous home for the geometry of your chart, the rhythm of planetary periods, and questions worth exploring with care.</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{context ? "Explore your chart" : "Create your birth chart"} <span aria-hidden="true">↗</span></a><span>Vedic astrology · clear by design</span></div></div><div className="hero-art"><OrbitArtwork/><div className="orbit-caption">ZODIAC ARTWORK · DECORATIVE ONLY</div></div><div className="hero-corner">✦ <span>AS ABOVE<br/>SO BELOW</span></div></section>
         {error && !questionError && <div className="notice error" role="alert"><strong>We couldn’t create your chart.</strong><span>{error}</span></div>}
-        {!context && <BirthProfile onSubmit={createProfile} loading={loading === "profile"} />}
+        {!context && !consented && <ConsentNotice onAgree={agree} />}
+        {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
         {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>Edit birth details</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}`} context={context} active={workspaceTab} onActiveChange={setWorkspaceTab} /><GovernedInsights key={`insights:${profileKey}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} /></div>}
-        <footer className="preview-footer"><span>✦ JyotishAI</span><p>Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations</p></footer>
+        </div>
+        <footer className="preview-footer"><span>✦ JyotishAI</span><p>Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations</p><p className="footer-disclaimer">{DISCLAIMER_SHORT}</p><nav className="footer-links" aria-label="About and privacy"><a href="#about" onClick={() => setAboutView(true)}>About, privacy and disclaimer</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{DELETE_LABEL}</a></nav></footer>
       </div>
     </div>
   </main>;
@@ -78,5 +111,7 @@ function ProfileStrip({ context }: { context: Context }) {
   const name = context.birth_input.display_name?.trim();
   return <section className="profile-strip" aria-labelledby="profile-heading"><div className="profile-identity"><div className="profile-monogram">{name?.charAt(0).toUpperCase() || "✦"}<span>✦</span></div><div><span className="section-kicker">THE BIRTH PROFILE</span><h2 id="profile-heading">{name ? `${name}’s` : "Your"} Vedic profile</h2><details className="profile-private"><summary>View birth details</summary><p>{context.birth_input.birth_date} · {context.birth_input.birth_time.slice(0, 5)} · {context.birth_input.place_name || "Birthplace selected"}</p></details><div className="profile-assurances"><span>Governed interpretation</span><span>Deterministic chart calculation</span></div></div></div><div className="profile-stat"><span>ASCENDANT <i>✦</i></span><strong><GlyphTile as="b" kind="sign" name={context.d1.ascendant?.sign} tileClass="sign-tile" hue="ascendant" /> {titleCase(context.d1.ascendant?.sign ?? "Unavailable")}</strong><small>Calculated D1 placement</small></div><div className="profile-stat"><span>MOON SIGN <i>✦</i></span><strong><GlyphTile as="b" kind="sign" name={moon?.sign} tileClass="sign-tile" hue="moon" /> {titleCase(moon?.sign ?? "Unavailable")}</strong><small>Calculated D1 placement</small></div><div className="profile-stat"><span>CHART METHOD</span><strong>Sidereal · D1</strong><small>Lahiri · North Indian</small></div></section>;
 }
+
+function isAboutHash(hash: string) { return hash === "#about" || hash === "#about-your-data"; }
 
 function message(reason: unknown) { return reason instanceof Error ? reason.message : "The deterministic service is temporarily unavailable."; }

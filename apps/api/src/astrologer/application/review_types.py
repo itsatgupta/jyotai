@@ -27,7 +27,9 @@ from astrologer.knowledge.signification import SignificationCorpus
 from astrologer.knowledge.signification_admit02_v1 import LORDSHIP_PRINCIPLE_V2
 from astrologer.timing_rules.registry import get_active_timing_release
 
-INDEPENDENT_REVIEW: Final[ReviewTypeLabel] = "Independent reviewer (Pandit ji, Acharya)"
+# NEXT-LAUNCH-02: the reviewer's recorded name (``knowledge/reviewer_identity.py``; the
+# superseding records cite the originals, which are not edited).
+INDEPENDENT_REVIEW: Final[ReviewTypeLabel] = "Independent reviewer (Pandit Shastri, Acharya)"
 OWNER_REVIEW: Final[ReviewTypeLabel] = "Project-owner review (not independently certified)"
 CONVENTION_REVIEW: Final[ReviewTypeLabel] = (
     "Project interpretive convention, reviewer-approved; no source verse identified"

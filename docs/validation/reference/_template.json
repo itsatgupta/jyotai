@@ -1,0 +1,58 @@
+{
+  "schema": "jyotai.reference-chart.v1",
+  "id": "jh-synthetic-01",
+  "synthetic": true,
+  "description": "Synthetic birth entered in Jagannatha Hora on YYYY-MM-DD (not a real person).",
+  "source": {
+    "software": "Jagannatha Hora",
+    "version": "8.0",
+    "independent": true,
+    "settings": {
+      "ayanamsa": "Lahiri (Chitra Paksha)",
+      "nodes": "true nodes",
+      "houses": "whole sign (rasi) from the Lagna",
+      "d9": "Parasara navamsa",
+      "d10": "Parasara dasamsa",
+      "dasha": "Vimshottari",
+      "dasha_year_days": "365.25"
+    },
+    "recorded_by": "project owner",
+    "recorded_on": "YYYY-MM-DD",
+    "notes": "Dasha dates copied as local dates at the birthplace."
+  },
+  "birth": {
+    "date": "YYYY-MM-DD",
+    "time": "HH:MM:SS",
+    "timezone": "Asia/Kolkata",
+    "latitude": 0.0,
+    "longitude": 0.0
+  },
+  "tolerances": {
+    "longitude_arcminutes": 1,
+    "dasha_days": 1
+  },
+  "expected": {
+    "d1": {
+      "lagna": { "longitude": "DD Sg MM' SS.ss\"", "nakshatra": "name", "pada": 1 },
+      "sun": { "longitude": "DD Sg MM' SS.ss\"", "nakshatra": "name", "pada": 1 },
+      "moon": { "longitude": "DD Sg MM' SS.ss\"", "nakshatra": "name", "pada": 1 },
+      "mars": { "longitude": "DD Sg MM' SS.ss\"" },
+      "mercury": { "longitude": "DD Sg MM' SS.ss\"" },
+      "jupiter": { "longitude": "DD Sg MM' SS.ss\"" },
+      "venus": { "longitude": "DD Sg MM' SS.ss\"" },
+      "saturn": { "longitude": "DD Sg MM' SS.ss\"" },
+      "rahu": { "longitude": "DD Sg MM' SS.ss\"" },
+      "ketu": { "longitude": "DD Sg MM' SS.ss\"" }
+    },
+    "d9": { "lagna": "Sg", "sun": "Sg", "moon": "Sg", "mars": "Sg", "mercury": "Sg", "jupiter": "Sg", "venus": "Sg", "saturn": "Sg", "rahu": "Sg", "ketu": "Sg" },
+    "d10": { "lagna": "Sg", "sun": "Sg", "moon": "Sg", "mars": "Sg", "mercury": "Sg", "jupiter": "Sg", "venus": "Sg", "saturn": "Sg", "rahu": "Sg", "ketu": "Sg" },
+    "vimshottari": {
+      "mahadashas": [
+        { "lord": "moon", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }
+      ],
+      "antardashas": [
+        { "mahadasha": "moon", "lord": "moon", "start": "YYYY-MM-DD", "end": "YYYY-MM-DD" }
+      ]
+    }
+  }
+}

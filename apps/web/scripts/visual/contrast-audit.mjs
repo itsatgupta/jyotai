@@ -263,6 +263,7 @@ async function canary(page) {
 }
 
 async function profile(page) {
+  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
   for (const [t, v] of [["Name", "Synthetic Test"], ["Date of Birth", "2000-01-01"], ["Time of Birth", "12:00"]]) await field(page, t).fill(v);
   await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
   await page.locator(".advanced-details summary").click();
@@ -286,7 +287,9 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   const page = await ctx.newPage();
   await page.goto(base); await page.waitForLoadState("networkidle");
   await canary(page);
-  await scan(page, `${vp}/${theme}/home`, results);
+  await scan(page, `${vp}/${theme}/home`, results); // NEXT-LAUNCH-02: the consent notice
+  await page.getByRole("button", { name: "I agree, continue" }).click();
+  await scan(page, `${vp}/${theme}/home-form`, results);
   await profile(page);
   await openDetails(page);
   await scan(page, `${vp}/${theme}/chart`, results);
@@ -298,6 +301,11 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await openDetails(page);
   await page.waitForTimeout(300);
   await scan(page, `${vp}/${theme}/consultation`, results);
+  // NEXT-LAUNCH-02: the About page with the delete confirmation open
+  await page.evaluate(() => { location.hash = "#about-your-data"; });
+  await page.getByRole("button", { name: "Delete my data" }).click();
+  await page.waitForTimeout(300);
+  await scan(page, `${vp}/${theme}/about`, results);
   await ctx.close();
   // Wealth with the provisional toggle on, in a fresh session (open item 20)
   const wctx = await browser.newContext({ viewport, reducedMotion: "reduce" });

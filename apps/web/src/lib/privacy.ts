@@ -1,0 +1,73 @@
+// NEXT-LAUNCH-02: consent before the first chart, the disclaimer, and "Delete my data".
+// Wording mirrors docs/legal/PRIVACY_NOTICE.md and docs/legal/DISCLAIMER.md (both DRAFT,
+// pending the owner's legal review). Change the documents and this file together.
+
+export const CONSENT_STORAGE_KEY = "jyotai-consent";
+// Bump when the notice changes materially: every browser is asked again.
+export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29";
+export const STORAGE_PREFIX = "jyotai-";
+
+export const CONSENT_AGREE_LABEL = "I agree, continue";
+export const DELETE_LABEL = "Delete my data";
+export const DELETE_CONFIRM_LABEL = "Yes, delete my data";
+
+export const DISCLAIMER_SHORT =
+  "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or financial advice and does not predict a child's sex.";
+
+export const DISCLAIMER_POINTS: readonly string[] = [
+  "Astrology is an interpretive tradition, not a science. JyotAI's chart positions are calculated; what they mean is interpretation, and no answer is a prediction or a certainty.",
+  "JyotAI does not give medical, mental-health, legal, financial or investment advice. For health questions please consult a doctor; for legal or money decisions, a qualified professional.",
+  "JyotAI does not predict, and will not hint at, the sex of a child.",
+  "If you are in distress, please talk to someone you trust, or call Tele-MANAS on 14416 (free, 24 hours, India). In immediate danger, call 112.",
+  "Decisions you make remain your own. Please do not rely on JyotAI alone for anything important.",
+];
+
+export type ConsentItem = { term: string; detail: string };
+
+export const CONSENT_ITEMS: readonly ConsentItem[] = [
+  { term: "What is used", detail: "Your date, time and place of birth (with its coordinates and timezone), the name you enter (optional), and the questions you ask." },
+  { term: "Why", detail: "Only to calculate your chart and answer your questions. It is not sold and not used for advertising." },
+  { term: "How long it is kept", detail: "Your birth details, chart and answers stay in this browser tab and are gone when you close or reload it. The server does not store your birth details or questions: it works out each answer and returns it. To answer follow-ups, it keeps an open consultation's last answer and a one-way fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”." },
+  { term: "Who else receives it", detail: "The place you type is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without your birth details or questions." },
+];
+
+type ReadStorage = Pick<Storage, "getItem">;
+type WriteStorage = Pick<Storage, "setItem">;
+type ClearableStorage = Pick<Storage, "removeItem"> & Partial<Pick<Storage, "key" | "length">>;
+
+export function readConsent(storage: ReadStorage | undefined = globalThis.localStorage): boolean {
+  try { return storage?.getItem(CONSENT_STORAGE_KEY) === CONSENT_VERSION; }
+  catch { return false; }
+}
+
+export function writeConsent(storage: WriteStorage | undefined = globalThis.localStorage): void {
+  try { storage?.setItem(CONSENT_STORAGE_KEY, CONSENT_VERSION); }
+  catch { /* Storage may be unavailable; consent then lasts for this page only. */ }
+}
+
+// Every key JyotAI writes starts with "jyotai-"; these three are the ones in use.
+export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY];
+
+/** Remove every JyotAI key from the given storages; returns the keys removed. */
+export function clearLocalData(storages: readonly (ClearableStorage | undefined)[] = [safeStorage("localStorage"), safeStorage("sessionStorage")]): string[] {
+  const removed = new Set<string>();
+  for (const storage of storages) {
+    if (!storage) continue;
+    try {
+      const keys = new Set(KNOWN_STORAGE_KEYS);
+      if (typeof storage.key === "function" && typeof storage.length === "number") {
+        for (let index = 0; index < storage.length; index += 1) {
+          const key = storage.key(index);
+          if (key?.startsWith(STORAGE_PREFIX)) keys.add(key);
+        }
+      }
+      for (const key of keys) { storage.removeItem(key); removed.add(key); }
+    } catch { /* Storage may be unavailable. */ }
+  }
+  return [...removed];
+}
+
+function safeStorage(name: "localStorage" | "sessionStorage"): Storage | undefined {
+  try { return globalThis[name]; }
+  catch { return undefined; }
+}

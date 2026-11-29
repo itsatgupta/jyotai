@@ -1,6 +1,6 @@
 # JyotAI launch checklist
 
-Created 2026-11-29 (NEXT-LAUNCH-01). Every open item from `docs/HANDOVER.md`, marked **blocking**
+Created 2026-11-29 (NEXT-LAUNCH-01); updated 2026-11-29 (NEXT-LAUNCH-02: L1, L3, L5, L6, items 1 and 5). Every open item from `docs/HANDOVER.md`, marked **blocking**
 or **not blocking** for a public launch, with its owner, plus the launch-only gates. "Blocking"
 is engineering's recommendation; the owner (Atul) makes the launch decision and may record a
 waiver here.
@@ -13,12 +13,12 @@ language-model layer on needs open item 7 first.
 
 | # | Gate | Status | Blocking | Owner |
 | --- | --- | --- | --- | --- |
-| L1 | Rotate the Google and OpenAI API keys stored in the local `google-adk/.env` (their values were exposed to an AI session's context on 2026-11-29; they were never committed: the git-history scan found no keys) | Open | **Blocking** | Atul |
+| L1 | Rotate the Google and OpenAI API keys stored in the local `google-adk/.env` (their values were exposed to an AI session's context on 2026-11-29; they were never committed: the git-history scan found no keys) | **Owner decision (2026-11-29): keys not rotated.** The keys were created recently; the owner accepts the risk. Engineering recommends spending limits (or budget alerts) on both provider accounts | Waived by owner (risk accepted) | Atul |
 | L2 | Secrets hygiene: `.env` / `.env.*` denied to agents (`.claude/settings.json`), `google-adk/` and every `.env` git-ignored, git history scanned (gitleaks 8.30.1, 223 commits, 0 findings) | Done (NEXT-LAUNCH-01) | — | Engineering |
-| L3 | `LLM_ENABLED` off in Render production (verified by the live answer's `model_id` = `none`) | Done, re-check at launch | **Blocking** | Engineering |
+| L3 | `LLM_ENABLED` off in Render production (verified by the live answer's `model_id` = `none`) | Done: confirmed off in the Render settings by the owner (2026-11-29) and by the live answers' `model_id` = `none` after the NEXT-LAUNCH-02 deploy. **Recheck on launch day** | **Blocking** (launch-day recheck) | Atul (Render settings), engineering (live check) |
 | L4 | Health out of scope, distress reply with the Tele-MANAS line (14416), no evidence, no LLM call | Done (NEXT-LAUNCH-01) | — | Engineering |
-| L5 | Owner reads the distress reply and the Health line verbatim and approves the wording (`application/health.py`) | Open | **Blocking** | Atul |
-| L6 | Legal and privacy review before a public launch: PCPNDT position (item 22c), the health and astrology disclaimers, birth data under India's DPDP Act 2023 (a privacy notice; the API keeps no birth input in the consultation store, records expire after 30 minutes) | Open | **Blocking** | Atul |
+| L5 | Owner reads the distress reply and the Health line verbatim and approves the wording (`application/health.py`) | **Approved** (2026-11-29): the owner approved the Health line and the distress reply as written | — | Atul |
+| L6 | Legal and privacy review before a public launch: PCPNDT position (item 22c), the health and astrology disclaimers, birth data under India's DPDP Act 2023 | Drafts ready for the owner's lawyer (NEXT-LAUNCH-02, not legal advice): `docs/legal/PRIVACY_NOTICE.md`, `docs/legal/DISCLAIMER.md` (both DRAFT), `docs/legal/DATA_INVENTORY.md`. In the app: consent notice before the first chart, "Delete my data" (browser and server), disclaimer in the footer and on the About page; no birth details or question text in server logs (tested). **Legal review itself still open** | **Blocking** | Atul (lawyer) |
 | L7 | Empty-answer fallback live: watch the `empty_answer_fallback` log line (should stay at 0) after launch | Done (NEXT-LAUNCH-01); monitoring open | Not blocking | Engineering |
 | L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render) | Done | — | Engineering |
 
@@ -26,11 +26,11 @@ language-model layer on needs open item 7 first.
 
 | # | Item (short) | Blocking | Why | Owner |
 | --- | --- | --- | --- | --- |
-| 1 | Reviewer's full name → superseding records (five admission records, CALC-03) | Not blocking | The records say "full name pending" and the app names the reviewer only as "Pandit ji, Acharya"; nothing shown is untrue. Recommended before any public claim of independent review | Atul (obtain), engineering (records) |
+| 1 | Reviewer's name → superseding records | **Closed** (NEXT-LAUNCH-02): "Pandit Shastri" (given name not supplied), owner-confirmed 2026-11-29; superseding records for the five Part 0 records (part0b's current v2 → v3), the NEXT-ADMIT-02 sitting record and CALC-03; the app's evidence label reads "Independent reviewer (Pandit Shastri, Acharya)" | — | — |
 | 2 | Held Part 1 items (P1–P6) and the empty Dasha slot | Not blocking | Held text is never shown; the slot stays empty | Reviewer, then engineering |
 | 3 | v.76 wording (withheld) and v.72 मद (paused) | Not blocking | The app shows only the factual "wording is pending source verification" line | Reviewer (source), Atul (decision) |
 | 4 | Item 23 label wording | Not blocking | Label choice only | Atul |
-| 5 | CALC-03 details (charts, quantities, reference software, differences) | **Blocking** | CALC-02 is NO-GO for numerical certification and the Swiss Ephemeris data files / Moshier fallback are not yet validated; a public app's calculations need one documented independent numerical check | Atul / reviewer |
+| 5 | CALC-03 details (charts, quantities, reference software, differences) | **Blocking** | CALC-02 is NO-GO for numerical certification and the Swiss Ephemeris data files / Moshier fallback are not yet validated; a public app's calculations need one documented independent numerical check. **Harness ready (NEXT-LAUNCH-02):** `docs/validation/CROSSCHECK.md` (add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/`, run `uv run python -m astrologer.validation.crosscheck`; 1′ longitudes, exact signs/nakshatras/D9/D10, 1 day Dasha dates). No independent chart added yet | Atul / reviewer (charts), engineering (harness) |
 | 6 | Source verse for X18 | Not blocking | Labelled a project interpretive convention in the evidence | Reviewer |
 | 7 | LLM real-model gate (ranking and evaluative guards on the full benchmark) | Not blocking | `LLM_ENABLED` stays off; blocks turning the LLM on, not launch | Engineering (run), Atul (approve) |
 | 8 | Other domains: timing, comparisons, more rules | Not blocking | Answers state "No reviewed timing rule exists for …" | Reviewer (doctrine), engineering |
@@ -52,7 +52,9 @@ language-model layer on needs open item 7 first.
 
 ## Summary
 
-Blocking for launch: L1 (rotate the exposed keys), L3 (LLM off, re-check), L5 (owner approves
-the health and distress wording), L6 / item 22c (legal and privacy review), item 5 (independent
-numerical calculation check), item 9 (a test-user round). Everything else is not blocking: held
-or provisional content is not shown by default, and absent methods are stated as absent.
+Blocking for launch (after NEXT-LAUNCH-02): L3 (LLM off: recheck on launch day), L6 / item 22c
+(legal and privacy review of the drafts in `docs/legal/`), item 5 (at least one independent
+reference chart through the cross-check harness), item 9 (a test-user round). Resolved: L1
+(owner decision, keys not rotated, risk accepted; spending limits recommended), L5 (wording
+approved), item 1 (reviewer name recorded). Everything else is not blocking: held or
+provisional content is not shown by default, and absent methods are stated as absent.
