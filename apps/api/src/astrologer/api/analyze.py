@@ -14,6 +14,8 @@ from astrologer.application.analyze import (
 from astrologer.application.answer import AskJyotAIResult, AskJyotAIService
 from astrologer.application.consultation import (
     ConsultationError,
+    ConsultationForgetRequest,
+    ConsultationForgetResponse,
     ConsultationRequest,
     ConsultationResponse,
     ConsultationService,
@@ -171,3 +173,16 @@ async def consultation(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Deterministic analysis is temporarily unavailable.",
         ) from error
+
+
+@router.post("/consultation/forget", response_model=ConsultationForgetResponse)
+async def forget_consultations(request: ConsultationForgetRequest) -> ConsultationForgetResponse:
+    """NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state now.
+
+    The server holds nothing else for a user: no birth input, chart or question is stored,
+    and logs carry neither.  Idempotent; unknown or expired ids are ignored."""
+    removed = consultation_store.forget(request.consultation_ids)
+    logger.info(
+        "consultation_forget requested=%d removed=%d", len(request.consultation_ids), removed
+    )
+    return ConsultationForgetResponse()

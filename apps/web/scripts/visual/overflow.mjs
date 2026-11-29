@@ -13,6 +13,7 @@ const widths = [360, 390, 430];
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 
 async function makeProfile(page) {
+  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
   await field(page, "Name").fill("Synthetic Test");
   await field(page, "Date of Birth").fill("1960-04-01");
   await field(page, "Time of Birth").fill("12:00");
@@ -63,6 +64,13 @@ for (const width of widths) {
     await page.waitForLoadState("networkidle");
     const tag = `${width}px ${theme}`;
     results.push({ tag, ...(await measure(page, "landing")) });
+    // NEXT-LAUNCH-02: the About page, then the delete confirmation
+    await page.evaluate(() => { location.hash = "#about"; });
+    results.push({ tag, ...(await measure(page, "about")) });
+    await page.getByRole("button", { name: "Delete my data" }).click();
+    results.push({ tag, ...(await measure(page, "about delete confirm")) });
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.evaluate(() => { location.hash = "#top"; });
     await makeProfile(page);
     results.push({ tag, ...(await measure(page, "profile")) });
     const tabs = page.locator(".tablist [role=tab]");

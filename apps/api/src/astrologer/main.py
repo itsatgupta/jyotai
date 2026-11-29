@@ -1,7 +1,11 @@
 """FastAPI application entry point."""
 
+import json
+import logging
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from astrologer.api.analyze import router as analyze_router
 from astrologer.api.charts import router as charts_router
@@ -12,7 +16,56 @@ from astrologer.api.locations import router as locations_router
 from astrologer.api.timing import router as timing_router
 from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.common.config import Settings
-from astrologer.common.logging import configure_application_logging
+from astrologer.common.logging import configure_application_logging, content_free_traceback
+
+_LOGGER = logging.getLogger("astrologer.main")
+
+
+class ContentFreeErrorMiddleware:
+    """NEXT-LAUNCH-02: an unhandled error becomes a plain 500 and is logged without its
+    message (the message can repeat request values such as birth details or the question).
+
+    Starlette's own error middleware would log the full exception text; this one sits
+    inside it and never re-raises."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        started = False
+
+        async def tracked_send(message: Message) -> None:
+            nonlocal started
+            if message["type"] == "http.response.start":
+                started = True
+            await send(message)
+
+        try:
+            await self.app(scope, receive, tracked_send)
+        except Exception as error:  # noqa: BLE001 - every unhandled error is reported safely
+            _LOGGER.error(
+                "unhandled_error method=%s path=%s\n%s",
+                scope.get("method", ""),
+                scope.get("path", ""),
+                content_free_traceback(error),
+            )
+            if started:
+                return
+            body = json.dumps({"detail": "Internal server error."}).encode()
+            await send(
+                {
+                    "type": "http.response.start",
+                    "status": 500,
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", str(len(body)).encode()),
+                    ],
+                }
+            )
+            await send({"type": "http.response.body", "body": body})
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -27,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = application_settings
     # One Vimshottari engine for the whole app; see astrologer.api.dependencies.
     app.state.dasha_engine = VimshottariDashaEngine()
+    app.add_middleware(ContentFreeErrorMiddleware)
     if application_settings.cors_allowed_origins:
         app.add_middleware(
             CORSMiddleware,

@@ -1,6 +1,9 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { CONSENT_VERSION } from "./lib/privacy";
+import { installStorage } from "./test/storage";
+
 
 const planet = (body: string, sign: string, house_number = 2, retrograde = false) => ({ body, sign, degree_in_sign: 12.34, house_number, retrograde, motion_speed: 0.1, nakshatra: { nakshatra: "rohini", pada: 2 } });
 // D1 planets carry the server's DD°MM′ degree (NEXT-FIX-DEG-01); D9/D10 planets do not.
@@ -31,7 +34,7 @@ function consultationResponse(analysis: unknown) {
 }
 
 describe("JyotishAI consumer experience", () => {
-  beforeEach(() => { const values = new Map<string, string>(); Object.defineProperty(window, "localStorage", { configurable: true, value: { getItem: (key: string) => values.get(key) ?? null, setItem: (key: string, value: string) => values.set(key, value), clear: () => values.clear() } }); document.documentElement.removeAttribute("data-theme"); vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve({ ok: true, json: async () => url.includes("locations") ? { results: [suggestion] } : url.includes("insights/dashboard") ? dashboard : context }))); });
+  beforeEach(() => { installStorage({ "jyotai-consent": CONSENT_VERSION }); document.documentElement.removeAttribute("data-theme"); vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve({ ok: true, json: async () => url.includes("locations") ? { results: [suggestion] } : url.includes("insights/dashboard") ? dashboard : context }))); });
   async function profile() { render(<App />); fireEvent.change(screen.getByLabelText("Date of Birth"), { target: { value: "1990-01-15" } }); fireEvent.change(screen.getByLabelText("Time of Birth"), { target: { value: "09:30" } }); fireEvent.change(screen.getByLabelText(/Place of Birth/), { target: { value: "Gurgaon" } }); await screen.findByRole("option"); fireEvent.click(screen.getByText("Gurugram, Haryana, India")); fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" })); await screen.findByRole("heading", { name: "Atul’s Vedic profile" }); await screen.findByText("Reviewed career wording."); }
   it("keeps birth details collapsed and derives Dasha progress from the supplied period", async () => {
     await profile();

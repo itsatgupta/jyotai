@@ -8,6 +8,7 @@ import "./celestial-ui.css";
 import "./recovery.css";
 import "./preview/preview.css";
 import "./integration.css";
+import "./privacy.css";
 import "./theme/accent-geometry.css";
 import "./theme/components.css";
 

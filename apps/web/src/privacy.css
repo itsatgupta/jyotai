@@ -1,0 +1,29 @@
+/* NEXT-LAUNCH-02: consent notice, About page, footer disclaimer. Colours are tokens only. */
+.consent-list { display: grid; gap: 14px; margin: 0 0 18px; }
+.consent-list > div { display: grid; gap: 4px; }
+.consent-list dt { font-weight: 800; color: var(--ui-text); font-size: 13px; }
+.consent-list dd { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.55; }
+.consent-disclaimer { color: var(--ui-text); font-size: 13px; line-height: 1.55; margin: 0 0 10px; }
+.consent-links { margin: 0 0 18px; font-size: 13px; }
+.consent-links a, .about-page a, .footer-links a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.about-page { display: grid; gap: 22px; padding: clamp(24px, 5vw, 56px) clamp(4px, 2vw, 20px); max-width: 860px; }
+.about-page h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 500; letter-spacing: -.03em; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; margin: .2rem 0 1rem; }
+.about-card { padding: clamp(18px, 3vw, 30px); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 24px var(--ui-card-shadow); color: var(--ui-text); min-width: 0; }
+.about-card h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 12px; }
+.about-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.about-card li, .about-card p { color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.about-card .about-draft { color: var(--ui-muted); font-size: 12px; margin: 0; }
+.delete-confirm p { margin: 0 0 12px; }
+.privacy-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.preview-app[data-preview-theme] .button.privacy-cancel { background: transparent; color: var(--ui-text); border: 1px solid var(--ui-line); }
+.delete-status { margin: 14px 0 0; padding: 10px 12px; border-left: 3px solid var(--ui-accent); background: var(--ui-surface-2); }
+.preview-footer .footer-disclaimer { font-size: 11px; line-height: 1.5; max-width: 62ch; color: var(--ui-muted); }
+.preview-footer .footer-links { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: flex-start; font-size: 11px; }
+.preview-footer .footer-links a { font-size: 11px; }
+.integrated-app .preview-footer { flex-wrap: wrap; }
+.integrated-app[data-consultation-view="true"] .preview-footer { display: flex; margin-top: 18px; padding-block: 14px 22px; }
+.integrated-app[data-about-view="true"] .preview-footer { margin-top: 18px; }
+@media (max-width: 600px) {
+  .preview-footer .footer-disclaimer { order: 4; width: 100%; }
+  .preview-footer .footer-links { order: 5; width: 100%; }
+}

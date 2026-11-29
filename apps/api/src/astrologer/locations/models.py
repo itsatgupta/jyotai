@@ -13,6 +13,12 @@ class LocationSuggestion(BaseModel):
     provider_id: str | None = Field(default=None, max_length=256)
 
 
+class LocationSearchRequest(BaseModel):
+    """The typed place query, sent in the request body (never in the URL)."""
+
+    q: str = Field(min_length=3, max_length=120)
+
+
 class LocationSearchResponse(BaseModel):
     """Bounded response for the public autocomplete endpoint."""
 

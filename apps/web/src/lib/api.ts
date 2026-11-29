@@ -42,20 +42,13 @@ async function readError(response: Response, path: string): Promise<ApiError> {
   return new ApiError(errorMessage(payload, response.status, path), response.status);
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    ...(signal ? { signal } : {}),
   });
-  if (!response.ok) {
-    throw await readError(response, path);
-  }
-  return response.json() as Promise<T>;
-}
-
-async function get<T>(path: string, signal?: AbortSignal): Promise<T> {
-  const response = await fetch(`${baseUrl}${path}`, { signal });
   if (!response.ok) {
     throw await readError(response, path);
   }
@@ -70,6 +63,10 @@ export const api = {
     post<ConsultationResponse>("/api/v1/consultation", request),
   dashboardInsights: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<DashboardInsightsResult>("/api/v1/insights/dashboard", { birth_input, as_of }),
+  // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
-    get<{ results: LocationSuggestion[] }>(`/api/v1/locations/search?q=${encodeURIComponent(query)}`, signal),
+    post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),
+  // NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state on the server.
+  forgetConsultations: (consultation_ids: string[]) =>
+    post<{ status: "deleted" }>("/api/v1/consultation/forget", { consultation_ids }),
 };

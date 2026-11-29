@@ -11,6 +11,7 @@ fs.mkdirSync(out, { recursive: true });
 
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 async function makeProfile(page) {
+  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
   await field(page, "Name").fill("Synthetic Test");
   await field(page, "Date of Birth").fill("1978-01-01");
   await field(page, "Time of Birth").fill("12:00");
