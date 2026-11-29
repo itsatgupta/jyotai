@@ -91,11 +91,20 @@ export type Selection = {
   };
 };
 
+// NEXT-LAUNCH-01: one part of a combined question, aligned with its intent and answer;
+// present only for a combined question.
+export type AnsweredPart = {
+  intent_id: string;
+  question: string;
+  guarded: boolean;
+};
+
 export type AnalysisResult = {
   context: Context;
   routing: Routing;
   selections: Selection[];
   answers: DetailedComposedAnswer[];
+  parts?: AnsweredPart[];
 };
 
 export type ComposedAnswer = {

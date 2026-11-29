@@ -3,6 +3,8 @@
 import logging
 from datetime import datetime
 
+from pydantic import BaseModel, ConfigDict, Field
+
 from astrologer.application.analyze import (
     DeterministicAnalysisRequest,
     DeterministicAnalysisResult,
@@ -22,6 +24,7 @@ from astrologer.application.dasha_context import build_dasha_context, dasha_cont
 from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
+from astrologer.application.health import health_scope_answer
 from astrologer.application.provisional import (
     provisional_interpretations,
     provisional_signification_items,
@@ -65,6 +68,7 @@ from astrologer.knowledge.signification_tags import (
     domain_view,
 )
 from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.health_scope import HealthQuestionScope, health_question_scope
 from astrologer.questions.models import (
     CareerQuestionFocus,
     QuestionDomain,
@@ -75,13 +79,28 @@ from astrologer.timing_rules import CareerTimingAnalysisService
 # Kept importable from here (NEXT-CONSOLIDATE-01 moved them to ``application.career_domain``).
 _calendar_interval = calendar_interval
 _timing_context = timing_context
-__all__ = ["ASK_TIMING_HORIZON", "AskJyotAIResult", "AskJyotAIService"]
+__all__ = ["ASK_TIMING_HORIZON", "AnsweredPart", "AskJyotAIResult", "AskJyotAIService"]
+
+
+class AnsweredPart(BaseModel):
+    """NEXT-LAUNCH-01: one part of a combined question, aligned with its intent and answer:
+    the part's own words and whether it got a guard line (nothing to follow up)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    intent_id: str
+    question: str
+    guarded: bool
 
 
 class AskJyotAIResult(DeterministicAnalysisResult):
     """Existing analysis response plus validated composed answers, in intent order."""
 
     answers: tuple[DetailedComposedAnswer, ...] = ()
+    # NEXT-LAUNCH-01: the parts of a combined question (empty for any other question), so the
+    # web can offer follow-ups for each answered part.  Serialized only when present, so
+    # every other response is unchanged.
+    parts: tuple[AnsweredPart, ...] = Field(default=(), exclude_if=lambda parts: not parts)
 
     @classmethod
     def from_analysis(
@@ -93,6 +112,13 @@ class AskJyotAIResult(DeterministicAnalysisResult):
             evidence_package=analysis.evidence_package,
             selections=analysis.selections,
             answers=answers,
+            parts=tuple(
+                AnsweredPart(
+                    intent_id=intent.intent_id, question=intent.part, guarded=intent.guarded_part
+                )
+                for intent in analysis.routing.intents
+                if intent.part is not None
+            ),
         )
 
 
@@ -239,12 +265,21 @@ class AskJyotAIService:
             request = request.model_copy(update={"question": selection.question_intent.part})
         evidence = self._interpretation_evidence_builder.build(selection)
         deterministic = self._detailed_answer_builder.build(evidence, _d1_fact_values(chart))
+        # NEXT-LAUNCH-01: a distress message gets the crisis-line reply before anything else.
+        health = health_question_scope(request.question)
+        if health is HealthQuestionScope.DISTRESS:
+            self._logger.info("health_scope_reply scope=%s", health.value)
+            return health_scope_answer(deterministic, health)
         # NEXT-CHILDREN-GUARD-01: one fixed line, in any domain; no evidence, no provisional
         # item and no language model.
         scope = child_question_scope(request.question)
         if scope is not None:
             self._logger.info("children_scope_reply scope=%s", scope.value)
             return child_scope_answer(deterministic, scope)
+        # NEXT-LAUNCH-01: health stays out of scope for launch (one line, consult a doctor).
+        if health is not None:
+            self._logger.info("health_scope_reply scope=%s", health.value)
+            return health_scope_answer(deterministic, health)
         if not isinstance(self._answer_composer, SeniorAstrologerComposer):
             return self._finish(request, selection, evidence, deterministic, chart)
         if deterministic.corpus_limitation or evidence.relevant_unknown:

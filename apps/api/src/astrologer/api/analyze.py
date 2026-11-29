@@ -23,6 +23,7 @@ from astrologer.application.context import (
     DeterministicAstrologyContextService,
     DeterministicContextInputError,
 )
+from astrologer.application.fallback import with_answer_fallback, with_consultation_fallback
 from astrologer.astrology.swiss_ephemeris import (
     SwissEphemerisCalculationError,
     SwissEphemerisProvider,
@@ -88,7 +89,8 @@ async def analyze(
 ) -> AskJyotAIResult:
     """Return deterministic analysis plus only validated governed compositions."""
     try:
-        return service.answer(request)
+        # NEXT-LAUNCH-01: an answer the guards left empty gets the fixed fallback line.
+        return with_answer_fallback(service.answer(request), "analyze")
     except DeterministicContextInputError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -141,7 +143,10 @@ async def consultation(
 ) -> ConsultationResponse:
     """Start or continue a process-local, evidence-linked consultation."""
     try:
-        return ConsultationService(service, consultation_store).respond(request)
+        # NEXT-LAUNCH-01: an answer or reply the guards left empty gets the fallback line.
+        return with_consultation_fallback(
+            ConsultationService(service, consultation_store).respond(request)
+        )
     except ConsultationError as error:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,

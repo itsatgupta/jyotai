@@ -162,12 +162,14 @@ def test_the_same_year_and_same_domain_stays_a_follow_up(service: ConsultationSe
 def test_another_year_without_a_domain_keeps_the_clarification(
     service: ConsultationService,
 ) -> None:
+    # NEXT-LAUNCH-01: the clarification now asks which area (the 2027 answer did not cover
+    # 2029); a year the answer covered is answered (``test_launch_01``).
     opened = service.respond(_request("How is my career in 2027?"))
     why = service.respond(
         _request("Why did you say that about 2029?", opened.state.consultation_id)
     )
-    assert (
-        why.status == "clarification" and why.reply == "Which earlier claim and year do you mean?"
+    assert why.status == "clarification" and why.reply == (
+        "My career answer did not cover 2029. Which area should I answer for 2029?"
     )
 
 

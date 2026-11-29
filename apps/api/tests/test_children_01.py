@@ -423,7 +423,8 @@ def test_a_comparison_is_not_ranked() -> None:
 @pytest.mark.parametrize(
     ("question", "scope"),
     [
-        ("Will my children be healthy?", "health"),
+        # NEXT-LAUNCH-01: "Will my children be healthy?" now gets the Health line (below).
+        ("Will my child be disabled?", "health"),
         ("Is there a santan dosh in my chart?", "fatalistic"),
     ],
 )
@@ -432,6 +433,16 @@ def test_out_of_scope_children_questions_get_one_line(question: str, scope: str)
     assert _kinds(answer) == ["direct"]
     assert answer.answer == OUT_OF_SCOPE_REPLIES[scope]
     assert answer.provisional_interpretations == ()
+
+
+def test_a_childs_health_gets_the_health_line() -> None:
+    # NEXT-LAUNCH-01: health stays out of scope for launch, in every domain.
+    from astrologer.application.health import HEALTH_REPLY
+
+    answer = _answer("fifth_in_11", "Will my children be healthy?", provisional=True)
+    assert _kinds(answer) == ["direct"]
+    assert answer.answer == HEALTH_REPLY
+    assert answer.provisional_interpretations == () and answer.evidence == ()
 
 
 @pytest.mark.parametrize(

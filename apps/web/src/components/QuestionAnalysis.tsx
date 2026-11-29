@@ -12,6 +12,8 @@ const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spiri
 // used outside Career.
 const timingSentences = ["Timing is not established by the current governed evidence.", "No reviewed timing rule is available for this area."] as const;
 const unsupportedDomains = new Set(["property", "marriage", "health"]);
+// The domains answered on the domain template (NEXT-WEALTH-01 … NEXT-EDUCATION-01).
+const templateDomains = new Set(["marriage", "wealth", "property", "children", "education"]);
 
 type ClaimReference = { reference_turn_id: string; claim_ids: string[] };
 type AnalyzeAction = (question: string, displayQuestion?: string, reference?: ClaimReference) => Promise<boolean | void>;
@@ -48,7 +50,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   }
   const last = messages?.slice().reverse().find((message) => Boolean(message.response.analysis));
   const latestComparison = messages?.length ? comparisonOf(messages[messages.length - 1]) : null;
-  const suggestions = latestComparison ? comparisonFollowUps(latestComparison) : last ? followUps(last) : [];
+  const suggestionGroups: SuggestionGroup[] = latestComparison ? [{ items: comparisonFollowUps(latestComparison) }] : last ? followUpGroups(last) : [];
   const explainYear = (question: string, label: string) => { void onAnalyze(question, label); };
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label="Consultation workspace">
@@ -63,7 +65,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
         <label htmlFor="question">{messages?.length ? "Ask a follow-up" : "Your astrology question"}</label>
         <textarea id="question" value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown} placeholder={messages?.length ? "Ask a follow-up…" : "What would you like to ask about your chart?"} rows={2} readOnly={loading} disabled={sessionExpired} enterKeyHint="send" />
         {!messages?.length && <div className="prompt-chips" aria-label="Question prompts">{prompts.map((prompt) => <button type="button" key={prompt} onClick={() => setQuestion(`What does my chart say about ${prompt.toLowerCase()}?`)}>{prompt}</button>)}<button type="button" onClick={() => setQuestion("When is a career-related period indicated?")}>Career timing</button></div>}
-        {!sessionExpired && suggestions.length > 0 && <div className="prompt-chips" aria-label="Suggested follow-ups">{suggestions.map((suggestion) => <button type="button" key={suggestion} onClick={() => setQuestion(suggestion)}>{suggestion}</button>)}</div>}
+        {!sessionExpired && suggestionGroups.map((group) => group.items.length > 0 && <div className="prompt-chips" key={group.part ?? "follow-ups"} aria-label={group.part ? `Suggested follow-ups for “${group.part}”` : "Suggested follow-ups"}>{group.items.map((suggestion) => <button type="button" key={suggestion} onClick={() => setQuestion(suggestion)}>{suggestion}</button>)}</div>)}
         <div className="question-form-footer"><span>{sessionExpired ? "This session ended. Start a new consultation to continue." : "Enter to send · Shift+Enter for a new line"}</span><button className="button primary" disabled={loading || sessionExpired || !question.trim()}>{loading ? "Reviewing evidence…" : "Ask JyotishAI"}</button></div>
         {loading && <p className="section-status" role="status">Reviewing the available chart evidence…</p>}
         {error && <div className="question-error" role="alert"><strong>{sessionExpired ? "This consultation has ended." : "We couldn’t answer that question right now."}</strong><span>{error}</span></div>}
@@ -109,22 +111,43 @@ function comparisonFollowUps(comparison: CareerYearComparison): string[] {
   return ["Why?", `Explain ${comparison.years[0]}`, `Explain ${comparison.years[1]}`];
 }
 
-function followUps(message: ConsultationMessage): string[] {
+type SuggestionGroup = { part?: string; items: string[] };
+
+// NEXT-LAUNCH-01 (open item 28): after a combined answer, follow-ups for each answered part.
+// With one answered part the consultation anchors follow-ups to it, so its own follow-ups
+// apply; with several, each part's button asks that part on its own.
+function followUpGroups(message: ConsultationMessage): SuggestionGroup[] {
   const analysis = message.response.analysis;
-  if (!analysis || analysis.routing.status !== "routable" || analysis.answers.length !== 1) return [];
-  const answer = analysis.answers[0];
+  if (!analysis || analysis.routing.status !== "routable") return [];
+  const parts = analysis.parts ?? [];
+  if (!parts.length) return analysis.answers.length === 1 ? [{ items: followUps(analysis, 0) }] : [];
+  const answered = parts.map((part, index) => ({ part, index })).filter(({ part, index }) => !part.guarded && analysis.answers[index]);
+  if (answered.length === 1) {
+    const { part, index } = answered[0];
+    const items = followUps(analysis, index);
+    // An outlook part (no periods, no claims) still gets a button: "Which Dasha applies?" is
+    // answered for a domain-template answer by pointing to a timing question for that domain.
+    if (!items.length && templateDomains.has(analysis.routing.intents[index]?.domain ?? "")) items.push("Which Dasha applies?");
+    return [{ part: part.question, items }];
+  }
+  return answered.map(({ part }) => ({ part: part.question, items: [part.question] }));
+}
+
+function followUps(analysis: AnalysisResult, index: number): string[] {
+  const answer = analysis.answers[index];
+  const intent = analysis.routing.intents[index];
   const claims = answer.claim_ledger?.claims ?? [];
   const suggestions: string[] = [];
   if (claims.filter((claim) => claim.kind === "APPROVED_INTERPRETATION").length === 1) suggestions.push("Which planetary placement supports this?");
   // NEXT-EDUCATION-01 (A2): after every domain answer that lists periods, as after a Career year answer.
   const listsPeriods = answer.consultation_sections?.some((section) => section.kind === "periods") ?? false;
-  if ((analysis.routing.intents[0]?.domain === "career" && analysis.routing.intents[0]?.time_range) || listsPeriods) suggestions.push("Which Dasha applies?");
+  if ((intent?.domain === "career" && intent?.time_range) || listsPeriods) suggestions.push("Which Dasha applies?");
   const approved = claims.filter((claim) => claim.kind === "APPROVED_INTERPRETATION" || claim.kind === "APPROVED_TIMING_INTERPRETATION");
   if (approved.length === 1) suggestions.push("Why did you say that?");
   if (approved.length === 1 && answer.timing && (answer.timing.status === "NO_MATCH" || answer.timing.status === "UNKNOWN")) suggestions.push("Why no reviewed Career timing rule matched?");
   if (claims.length > 0) suggestions.push("What does this interpretation NOT establish?");
-  const range = analysis.routing.intents[0]?.time_range;
-  if (range && range.start_date.slice(0, 4) === range.end_date.slice(0, 4) && analysis.routing.intents[0]?.domain === "career") suggestions.push(`What about ${Number(range.start_date.slice(0, 4)) + 1}?`);
+  const range = intent?.time_range;
+  if (range && range.start_date.slice(0, 4) === range.end_date.slice(0, 4) && intent?.domain === "career") suggestions.push(`What about ${Number(range.start_date.slice(0, 4)) + 1}?`);
   return suggestions;
 }
 

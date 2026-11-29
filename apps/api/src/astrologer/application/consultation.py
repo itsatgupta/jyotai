@@ -6,7 +6,7 @@ import re
 import time
 from dataclasses import dataclass
 from dataclasses import replace as dataclass_replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from datetime import time as datetime_time
 from threading import Lock
 from typing import Annotated, Literal
@@ -19,7 +19,7 @@ from astrologer.application.answer import AskJyotAIResult, AskJyotAIService
 from astrologer.application.answer_plan import dasha_segment_id
 from astrologer.application.career_synthesis import claim_labels, why_section
 from astrologer.application.domain_pipeline import DomainStages, DomainTexts, YearDashaTexts
-from astrologer.application.domains import comparison_domains, domain_config
+from astrologer.application.domains import DOMAIN_CONFIGS, comparison_domains, domain_config
 from astrologer.composition.career_claims import CareerClaim, ClaimKind
 from astrologer.composition.models import (
     CareerSynthesis,
@@ -31,6 +31,7 @@ from astrologer.composition.models import (
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
+from astrologer.questions.health_scope import health_question_scope
 from astrologer.questions.models import QuestionDomain, QuestionIntent, TimeRangeKind
 from astrologer.questions.router import bare_year_comparison, question_domains
 from astrologer.timing_rules.registry import get_active_timing_release
@@ -211,6 +212,61 @@ def _new_question(
     return years != {_single_year(anchor.intent)}
 
 
+# NEXT-LAUNCH-01: a follow-up that asks about what was said for one year and names no domain.
+_YEAR_ONLY_WORDS = re.compile(
+    r"\b(?:why|explain|how come|what did you (?:say|mean)|what do you mean|you said|said)\b"
+)
+# The question of each which-area choice (``_which_area_for_year``), lower-cased.
+_YEAR_CHOICE = re.compile(
+    r"what about (?:"
+    + "|".join(domain.value for domain in DOMAIN_CONFIGS)
+    + r") in (?:19|20)\d{2}\?"
+)
+YEAR_ONLY_WHICH_AREA = (
+    "My {domain} answer did not cover {year}. Which area should I answer for {year}?"
+)
+
+
+def _year_only_followup(question: str, anchor: "_Anchor") -> int | None:
+    """The one calendar year of a follow-up such as "Why did you say that about 2029?": it
+    names no domain, compares nothing and asks about what was said (language only)."""
+    text = _without_labels(question, anchor)
+    years = {int(year) for year in _YEAR.findall(text)}
+    if (
+        len(years) != 1
+        or question_domains(text)
+        or _COMPARISON_WORDS.search(text)
+        or bare_year_comparison(text) is not None
+        or _YEAR_ONLY_WORDS.search(text) is None
+    ):
+        return None
+    return years.pop()
+
+
+def _covers_year(anchor: "_Anchor", year: int, as_of: datetime) -> bool:
+    """Whether the anchor answer covered ``year``: its asked time range, or, for a
+    domain-template timing answer without one, the domain's window from ``as_of``."""
+    scope = anchor.intent.time_range
+    if scope is not None:
+        return scope.start_date.year <= year <= scope.end_date.year
+    config = domain_config(anchor.intent.domain)
+    kinds = {section.kind for section in anchor.answer.consultation_sections}
+    if config is None or config.texts is None or "timing_status" not in kinds:
+        return False
+    end = as_of + timedelta(days=365.25 * config.timing_horizon_years)
+    return as_of.year <= year <= end.year
+
+
+def _one_line_scope(question: str) -> bool:
+    """A question answered with one fixed line in any flow: the children hard guards, an
+    education out-of-scope question, a health or distress message (language only)."""
+    return (
+        child_question_scope(question) is not None
+        or education_question_scope(question) is not None
+        or health_question_scope(question) is not None
+    )
+
+
 def _stages(anchor: "_Anchor") -> DomainStages | None:
     """The anchor domain's reviewed stages (NEXT-CONSOLIDATE-01; only Career has them)."""
     config = domain_config(anchor.intent.domain)
@@ -372,12 +428,9 @@ class ConsultationService:
                 or request.timing_references
             ):
                 raise ConsultationError("Evidence references require an active consultation.")
-            # NEXT-CHILDREN-GUARD-01 / NEXT-EDUCATION-01: answered with one fixed line before
-            # any other flow.
-            if (
-                child_question_scope(request.question) is not None
-                or education_question_scope(request.question) is not None
-            ):
+            # NEXT-CHILDREN-GUARD-01 / NEXT-EDUCATION-01 / NEXT-LAUNCH-01: answered with one
+            # fixed line before any other flow.
+            if _one_line_scope(request.question):
                 return self._analyze(request, uuid4().hex)
             bare = bare_year_comparison(request.question)
             if bare is not None:
@@ -395,12 +448,10 @@ class ConsultationService:
             raise ConsultationError(
                 "Previous consultation is no longer available. Start a new consultation."
             )
-        # NEXT-CHILDREN-GUARD-01 / NEXT-EDUCATION-01: a follow-up is a new turn with the
-        # one-line reply (an exam result, marks, rank, admission, subject or ability question).
-        if (
-            child_question_scope(request.question) is not None
-            or education_question_scope(request.question) is not None
-        ):
+        # NEXT-CHILDREN-GUARD-01 / NEXT-EDUCATION-01 / NEXT-LAUNCH-01: a follow-up is a new
+        # turn with the one-line reply (an exam result, marks, rank, admission, subject or
+        # ability question; a health or distress message).
+        if _one_line_scope(request.question):
             return self._analyze(request, request.consultation_id, record)
         has_references = bool(
             request.claim_ids or request.evidence_item_ids or request.timing_references
@@ -469,9 +520,11 @@ class ConsultationService:
                 return comparison_reply
         if (
             not has_references
-            and request.reference_turn_id is None
+            and (request.reference_turn_id is None or _YEAR_CHOICE.fullmatch(question))
             and _new_question(request, anchor, record)
         ):
+            # NEXT-LAUNCH-01: a which-area choice ("What about marriage in 2029?") is sent with
+            # the turn reference the web attaches to every button; it is still a new question.
             return self._analyze(request, request.consultation_id, record)
         years = tuple(
             dict.fromkeys(int(year) for year in re.findall(r"\b(?:19|20)\d{2}\b", question))
@@ -544,6 +597,19 @@ class ConsultationService:
                 request.consultation_id,
                 record,
             )
+        year_only = _year_only_followup(question, anchor)
+        if year_only is not None and year_only != previous_year:
+            # NEXT-LAUNCH-01: "Why did you say that about 2029?" names no domain: answered for
+            # the current domain and year (as "What about 2029?") when the earlier answer
+            # covered that year, otherwise a which-area question.
+            if _covers_year(anchor, year_only, request.as_of):
+                domain = anchor.intent.domain.value
+                return self._analyze(
+                    request.model_copy(update={"question": f"What about {domain} in {year_only}?"}),
+                    request.consultation_id,
+                    record,
+                )
+            return self._which_area_for_year(request.consultation_id, anchor, year_only)
         if years and (previous_year is None or any(year != previous_year for year in years)):
             return self._reply(
                 request.consultation_id,
@@ -560,6 +626,27 @@ class ConsultationService:
         ):
             return self._dasha_for_year(request, anchor, previous_year, year_dasha)
         return self._explain(request, anchor)
+
+    def _which_area_for_year(
+        self, consultation_id: str, anchor: _Anchor, year: int
+    ) -> ConsultationResponse:
+        """NEXT-LAUNCH-01: a year-only follow-up the earlier answer did not cover: which area
+        (one choice per registered domain, each asked as that domain's question for the
+        year)."""
+        domain = anchor.intent.domain.value
+        return self._reply(
+            consultation_id,
+            anchor,
+            YEAR_ONLY_WHICH_AREA.format(domain=domain, year=year),
+            "clarification",
+        ).model_copy(
+            update={
+                "choices": tuple(
+                    _choice(f"{option.value} in {year}", f"What about {option.value} in {year}?")
+                    for option in DOMAIN_CONFIGS
+                )
+            }
+        )
 
     def _dasha_for_year(
         self, request: ConsultationRequest, anchor: _Anchor, year: int, texts: YearDashaTexts

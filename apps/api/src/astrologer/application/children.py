@@ -10,6 +10,7 @@ import logging
 from collections.abc import Sequence
 from typing import Final
 
+from astrologer.application.one_line import one_line_answer
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
 from astrologer.composition.models import ConsultationSection, DetailedComposedAnswer
 from astrologer.questions.children_scope import ChildQuestionScope
@@ -33,28 +34,7 @@ def child_scope_answer(
     answer: DetailedComposedAnswer, scope: ChildQuestionScope
 ) -> DetailedComposedAnswer:
     """``answer`` reduced to the scope's one line (provenance fields kept)."""
-    reply = CHILD_SCOPE_REPLIES[scope]
-    return answer.model_copy(
-        update={
-            "answer": reply,
-            "consultation_sections": (ConsultationSection(kind="direct", text=reply),),
-            "referenced_evidence_item_ids": (),
-            "why_it_applies": (),
-            "reviewed_interpretations": (),
-            "limitations": (),
-            "evidence": (),
-            "narrative": None,
-            "timing": None,
-            "claim_ledger": None,
-            "career_answer_plan": None,
-            "career_comparison": None,
-            "rule_review_types": (),
-            "provisional_interpretations": (),
-            # A policy line, not a corpus limit: nothing reviewed would change it.
-            "corpus_limitation": False,
-            "timing_answered": False,
-        }
-    )
+    return one_line_answer(answer, CHILD_SCOPE_REPLIES[scope])
 
 
 def child_held_section(section: ConsultationSection, domain: str) -> ConsultationSection:
