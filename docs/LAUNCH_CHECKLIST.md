@@ -20,7 +20,7 @@ language-model layer on needs open item 7 first.
 | L5 | Owner reads the distress reply and the Health line verbatim and approves the wording (`application/health.py`) | **Approved** (2026-11-29): the owner approved the Health line and the distress reply as written | — | Atul |
 | L6 | Legal and privacy review before a public launch: PCPNDT position (item 22c), the health and astrology disclaimers, birth data under India's DPDP Act 2023 | Drafts ready for the owner's lawyer (NEXT-LAUNCH-02, not legal advice): `docs/legal/PRIVACY_NOTICE.md`, `docs/legal/DISCLAIMER.md` (both DRAFT), `docs/legal/DATA_INVENTORY.md`. In the app: consent notice before the first chart, "Delete my data" (browser and server), disclaimer in the footer and on the About page; no birth details or question text in server logs (tested). **Legal review itself still open** | **Blocking** | Atul (lawyer) |
 | L7 | Empty-answer fallback live: watch the `empty_answer_fallback` log line (should stay at 0) after launch | Done (NEXT-LAUNCH-01); monitoring open | Not blocking | Engineering |
-| L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render) | Done | — | Engineering |
+| L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render; `77491db` after NEXT-LAUNCH-02) | Done | — | Engineering |
 
 ## Open items
 
