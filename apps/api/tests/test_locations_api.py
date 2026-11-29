@@ -101,3 +101,39 @@ class _Service:
 class _FailingService:
     def search(self, query: str):  # type: ignore[no-untyped-def]
         raise LocationLookupError("Location search is temporarily unavailable.")
+
+
+def test_location_endpoints_never_block_the_event_loop() -> None:
+    """NEXT-LAUNCH-02: plain functions run in FastAPI's threadpool; an ``async def`` doing a
+    blocking provider call stalled every request on the server while it waited."""
+    import inspect
+
+    from astrologer.api import locations
+
+    assert not inspect.iscoroutinefunction(locations.search_locations)
+    assert not inspect.iscoroutinefunction(locations.search_locations_post)
+
+
+def test_location_search_has_an_overall_deadline() -> None:
+    """A provider that stalls (per-operation socket timeouts never fire on a trickle) is cut
+    off by the overall deadline."""
+    import time
+
+    release = __import__("threading").Event()
+
+    def stalled(url: str) -> object:
+        release.wait(5)
+        return {"results": []}
+
+    service = GeoapifyLocationService("test-key", deadline_seconds=0.2)
+    with patch("astrologer.locations.service._fetch", side_effect=stalled):
+        started = time.monotonic()
+        try:
+            service.search("Synthetic Town")
+        except LocationLookupError as error:
+            assert str(error) == "Location search is temporarily unavailable."
+        else:  # pragma: no cover - defensive assertion
+            raise AssertionError("expected a deadline error")
+        elapsed = time.monotonic() - started
+    release.set()
+    assert elapsed < 2

@@ -28,19 +28,20 @@ def _search(query: str, service: GeoapifyLocationService) -> LocationSearchRespo
 
 
 @router.post("/search", response_model=LocationSearchResponse)
-async def search_locations_post(
+def search_locations_post(
     request: LocationSearchRequest,
     service: Annotated[GeoapifyLocationService, Depends(get_location_service)],
 ) -> LocationSearchResponse:
     """Return a bounded, normalized set of selectable worldwide locations.
 
     NEXT-LAUNCH-02: the place query travels in the body, so it is in no URL and no
-    request log."""
+    request log.  A plain ``def``: FastAPI runs it in its threadpool, so a slow provider
+    never blocks the event loop (and with it every other request)."""
     return _search(request.q, service)
 
 
 @router.get("/search", response_model=LocationSearchResponse, deprecated=True)
-async def search_locations(
+def search_locations(
     q: Annotated[str, Query(min_length=3, max_length=120)],
     service: Annotated[GeoapifyLocationService, Depends(get_location_service)],
 ) -> LocationSearchResponse:
