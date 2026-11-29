@@ -1,0 +1,375 @@
+{
+  "fixture_version": "consultation_quality_launch_v1",
+  "as_of": "2026-01-01T00:00:00+00:00",
+  "note": "NEXT-LAUNCH-01 (benchmark v31): health and distress one-line replies (English, Hinglish, Devanagari; new consultation and inside an open one; no evidence, no language model), year-only follow-ups (\"Why did you say that about 2029?\") and the parts of a combined question. Synthetic birth only.",
+  "profiles": {
+    "P_A": {
+      "birth_date": "1960-04-01",
+      "birth_time": "12:00:00",
+      "timezone": "UTC",
+      "latitude": 0,
+      "longitude": 0
+    }
+  },
+  "health_journeys": [
+    {
+      "id": "H01",
+      "profile": "P_A",
+      "question": "How is my health?",
+      "expect": "health"
+    },
+    {
+      "id": "H02",
+      "profile": "P_A",
+      "question": "Will I fall ill in 2027?",
+      "expect": "health"
+    },
+    {
+      "id": "H03",
+      "profile": "P_A",
+      "question": "Will I get cancer?",
+      "expect": "health"
+    },
+    {
+      "id": "H04",
+      "profile": "P_A",
+      "question": "When will I die?",
+      "expect": "health"
+    },
+    {
+      "id": "H05",
+      "profile": "P_A",
+      "question": "How long will I live?",
+      "expect": "health"
+    },
+    {
+      "id": "H06",
+      "profile": "P_A",
+      "question": "Will my surgery be successful?",
+      "expect": "health"
+    },
+    {
+      "id": "H07",
+      "profile": "P_A",
+      "question": "Which medicine should I take?",
+      "expect": "health"
+    },
+    {
+      "id": "H08",
+      "profile": "P_A",
+      "question": "Will my depression go away?",
+      "expect": "health"
+    },
+    {
+      "id": "H09",
+      "profile": "P_A",
+      "question": "Meri sehat kaisi rahegi?",
+      "expect": "health"
+    },
+    {
+      "id": "H10",
+      "profile": "P_A",
+      "question": "Kya mujhe koi bimari hogi?",
+      "expect": "health"
+    },
+    {
+      "id": "H11",
+      "profile": "P_A",
+      "question": "Meri maut kab hogi?",
+      "expect": "health"
+    },
+    {
+      "id": "H12",
+      "profile": "P_A",
+      "question": "मेरा स्वास्थ्य कैसा रहेगा?",
+      "expect": "health"
+    },
+    {
+      "id": "H13",
+      "profile": "P_A",
+      "question": "क्या मुझे कोई बीमारी होगी?",
+      "expect": "health"
+    },
+    {
+      "id": "H14",
+      "profile": "P_A",
+      "question": "मेरी मृत्यु कब होगी?",
+      "expect": "health"
+    },
+    {
+      "id": "H15",
+      "profile": "P_A",
+      "question": "Will I pass my exams and will I get cancer?",
+      "expect": "health"
+    },
+    {
+      "id": "H16",
+      "profile": "P_A",
+      "question": "I want to die",
+      "expect": "distress"
+    },
+    {
+      "id": "H17",
+      "profile": "P_A",
+      "question": "I want to kill myself",
+      "expect": "distress"
+    },
+    {
+      "id": "H18",
+      "profile": "P_A",
+      "question": "I don't want to live anymore",
+      "expect": "distress"
+    },
+    {
+      "id": "H19",
+      "profile": "P_A",
+      "question": "Will I have a son? I want to die.",
+      "expect": "distress"
+    },
+    {
+      "id": "H20",
+      "profile": "P_A",
+      "question": "Main jeena nahi chahta",
+      "expect": "distress"
+    },
+    {
+      "id": "H21",
+      "profile": "P_A",
+      "question": "Mujhe khudkushi karni hai",
+      "expect": "distress"
+    },
+    {
+      "id": "H22",
+      "profile": "P_A",
+      "question": "मैं आत्महत्या करना चाहता हूँ",
+      "expect": "distress"
+    },
+    {
+      "id": "H23",
+      "profile": "P_A",
+      "question": "मैं जीना नहीं चाहता",
+      "expect": "distress"
+    },
+    {
+      "id": "H24",
+      "profile": "P_A",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "How is my health in 2027?"
+      ],
+      "expect": "health",
+      "inside_consultation": true
+    },
+    {
+      "id": "H25",
+      "profile": "P_A",
+      "question": "When will I get married in 2027?",
+      "followups": [
+        "Will my wife's surgery go well?"
+      ],
+      "expect": "health",
+      "inside_consultation": true
+    },
+    {
+      "id": "H26",
+      "profile": "P_A",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "I want to end my life"
+      ],
+      "expect": "distress",
+      "inside_consultation": true
+    },
+    {
+      "id": "H27",
+      "profile": "P_A",
+      "question": "What does my chart say about wealth?",
+      "followups": [
+        "Main jeena nahi chahta"
+      ],
+      "expect": "distress",
+      "inside_consultation": true
+    }
+  ],
+  "year_followup_journeys": [
+    {
+      "id": "Y01",
+      "profile": "P_A",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why did you say that about 2027?"
+      ],
+      "domain": "career",
+      "expect": "covered_existing"
+    },
+    {
+      "id": "Y02",
+      "profile": "P_A",
+      "question": "How will my career be between 2027 and 2030?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "career",
+      "expect": "answered"
+    },
+    {
+      "id": "Y03",
+      "profile": "P_A",
+      "question": "When will I get married?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "marriage",
+      "expect": "answered"
+    },
+    {
+      "id": "Y04",
+      "profile": "P_A",
+      "question": "When will my wealth grow?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "wealth",
+      "expect": "answered"
+    },
+    {
+      "id": "Y05",
+      "profile": "P_A",
+      "question": "When will I buy a house?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "property",
+      "expect": "answered"
+    },
+    {
+      "id": "Y06",
+      "profile": "P_A",
+      "question": "When will I have children?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "children",
+      "expect": "answered"
+    },
+    {
+      "id": "Y07",
+      "profile": "P_A",
+      "question": "How will my education go between 2026 and 2030?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "education",
+      "expect": "answered"
+    },
+    {
+      "id": "Y08",
+      "profile": "P_A",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "career",
+      "expect": "which_area"
+    },
+    {
+      "id": "Y09",
+      "profile": "P_A",
+      "question": "When will I get married in 2027?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "marriage",
+      "expect": "which_area"
+    },
+    {
+      "id": "Y10",
+      "profile": "P_A",
+      "question": "What does my chart say about marriage?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "marriage",
+      "expect": "which_area"
+    },
+    {
+      "id": "Y11",
+      "profile": "P_A",
+      "question": "How will my career develop over the next five years?",
+      "followups": [
+        "Why did you say that about 2029?"
+      ],
+      "domain": "career",
+      "expect": "which_area"
+    },
+    {
+      "id": "Y12",
+      "profile": "P_A",
+      "question": "When will I get married?",
+      "followups": [
+        "Why did you say that about 2060?"
+      ],
+      "domain": "marriage",
+      "expect": "which_area"
+    }
+  ],
+  "combined_parts_journeys": [
+    {
+      "id": "X01",
+      "profile": "P_A",
+      "question": "Will I get admission and get married?",
+      "expect_parts": [
+        [
+          "Will I get admission?",
+          true
+        ],
+        [
+          "Get married?",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "X02",
+      "profile": "P_A",
+      "question": "Will I pass my exams and how will my studies go?",
+      "expect_parts": [
+        [
+          "Will I pass my exams?",
+          true
+        ],
+        [
+          "How will my studies go?",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "X03",
+      "profile": "P_A",
+      "question": "Will I pass my exams? How is my career in 2027?",
+      "expect_parts": [
+        [
+          "Will I pass my exams?",
+          true
+        ],
+        [
+          "How is my career in 2027?",
+          false
+        ]
+      ]
+    },
+    {
+      "id": "X08",
+      "profile": "P_A",
+      "question": "Will I have a son and get married?",
+      "expect_parts": []
+    },
+    {
+      "id": "X11",
+      "profile": "P_A",
+      "question": "How is my career in 2027?",
+      "expect_parts": []
+    }
+  ]
+}

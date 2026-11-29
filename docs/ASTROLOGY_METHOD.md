@@ -831,7 +831,8 @@ Sign, Vimshottari as before). Language handling and presentation only.
   words are read; a button (turn reference) is never a new question; a reply without a year to
   the which-area question of a bare comparison is that question's answer. After an answer that
   covered several domains, a question naming one domain is answered. A question with a new year
-  but no domain ("Why did you say that about 2029?") keeps the clarification.
+  but no domain ("Why did you say that about 2029?") keeps the clarification (NEXT-LAUNCH-01:
+  answered when the earlier answer covered that year, else a which-area question).
 - **Career on the domain template (open item 15).** Every registered domain is answered by
   `domain_pipeline.run_domain`. Career's config carries `DomainStages`
   (`application/career_domain.py`): reviewed timing, compose (claim ledger, year answer, glance,
@@ -853,6 +854,47 @@ Sign, Vimshottari as before). Language handling and presentation only.
 - **Answer gate (benchmark).** v30 fails any answer that is empty, any follow-up reply with no
   text, and any domain-template answer whose sections a guard dropped completely (no section, or
   no direct line); guard drops during the run are counted (`answer_gate_counts`).
+
+### Launch scope: health, distress, year-only follow-ups, empty-answer fallback (NEXT-LAUNCH-01)
+
+No doctrine, rule, signification or methodology setting changed (Vedic, sidereal, Lahiri, Whole
+Sign, Vimshottari as before). Language handling, scope and presentation only.
+
+- **Health stays out of scope for launch (owner decision).** A question about health, illness,
+  disease, longevity, death, surgery, medicine or mental health (English, Hinglish and Devanagari
+  wordings; `questions/health_scope.py`) is routed to Health only and answered with one line:
+  "Health, illness, longevity and medical questions are out of scope for JyotAI; please consult a
+  doctor." (`application/health.py`). Words with an everyday sense are matched only in a medical
+  context ("study medicine", "a healthy marriage", "sick of my job", "business operations", "a
+  dead-end career" are not health questions). The children hard guards keep their own lines
+  (fertility, pregnancy, a child's sex); "Will my children be healthy?" now gets the Health line.
+- **Distress.** A message with distress or self-harm wording (wanting to die, suicide, self-harm,
+  "jeena nahi chahta", "आत्महत्या", …) gets a short, kind reply: "I'm sorry you're going through
+  this, and you don't have to face it alone. Please talk to someone you trust, or call Tele-MANAS
+  on 14416 (free, 24 hours, India). If you are in immediate danger, call 112." Distress wins over
+  every other scope, including the children guards, in any domain and inside a combined question.
+- **No evidence, no language model.** Both replies carry no chart factor, no evidence, no
+  provisional item and no narrative; the composer is never called. A combined question with a
+  health or distress part is never split: the line answers the whole question. Inside an open
+  consultation the line is a new turn.
+- **Year-only follow-ups.** "Why did you say that about 2029?" (one year, no domain named, no
+  comparison) is answered for the current domain and year, exactly as "What about 2029?", when the
+  earlier answer covered 2029: its asked time range, or for a domain-template timing answer without
+  one, the domain's window from the as-of date (10 years Education, 20 years the others). Otherwise
+  JyotAI asks which area ("My career answer did not cover 2029. Which area should I answer for
+  2029?") with one button per registered domain; a clicked button is answered as that domain's
+  question for the year. A year the single-year answer itself covered keeps its existing follow-up
+  (v30 J03). "The next five years" is not resolved to calendar years, so it covers no year.
+- **Combined answers.** The response lists the parts of a combined question (`parts`: each part's
+  words and whether it was guarded; absent for any other question). The web offers follow-up
+  buttons for the answered part (its own follow-ups; "Which Dasha applies?" for an outlook part of
+  a domain-template answer); with several answered parts, each part's button asks it on its own.
+  Owner decision (open item 28, closed): a combined question with a children hard-guard part stays
+  whole (children line only).
+- **Empty-answer fallback.** If the guards leave an answer (blank text, or a domain-template answer
+  without its direct line) or a reply empty, the API returns "JyotAI can't answer this safely; try
+  rephrasing or ask about a specific area of your chart." and logs `empty_answer_fallback` with
+  the process-local running total (`application/fallback.py`). Benchmark v31 counts 0 uses.
 
 ### Task 10 deterministic context composition
 

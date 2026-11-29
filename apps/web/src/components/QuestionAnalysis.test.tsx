@@ -940,3 +940,48 @@ describe("QuestionAnalysis education answers (NEXT-EDUCATION-01)", () => {
     expect(screen.queryByRole("button", { name: "Which Dasha applies?" })).toBeNull();
   });
 });
+
+// NEXT-LAUNCH-01 (open item 28): a combined answer offers follow-ups for each answered part.
+function combinedResult(answeredDomains: string[]): AnalysisResult {
+  const guardLine = { ...baseAnswer, answer: "Admission questions are out of scope for JyotAI.", corpus_limitation: false, consultation_sections: [marriageSection("direct", ["Admission questions are out of scope for JyotAI."])] };
+  const answered = answeredDomains.map((domain) => domainResult(domain));
+  return {
+    context: {} as AnalysisResult["context"],
+    routing: { status: "routable", intents: [{ intent_id: "intent-1", domain: "education", shape: "descriptive", temporal_intent: "timeless", requires_timing: false }, ...answered.map((item, index) => ({ ...item.routing.intents[0], intent_id: `intent-${index + 2}` }))], issues: [] },
+    selections: [],
+    answers: [guardLine, ...answered.map((item) => item.answers[0])],
+    parts: [{ intent_id: "intent-1", question: "Will I get admission?", guarded: true }, ...answeredDomains.map((domain, index) => ({ intent_id: `intent-${index + 2}`, question: domain === "marriage" ? "Get married?" : "How will my wealth be in 2027?", guarded: false }))],
+  };
+}
+
+describe("QuestionAnalysis combined answers (NEXT-LAUNCH-01)", () => {
+  it("offers the answered part's own follow-ups, labelled with that part", () => {
+    const answer = combinedResult(["marriage"]);
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    const group = screen.getByLabelText("Suggested follow-ups for “Get married?”");
+    expect(within(group).getByRole("button", { name: "Which Dasha applies?" })).toBeInTheDocument();
+    expect(screen.queryByLabelText("Suggested follow-ups for “Will I get admission?”")).toBeNull();
+  });
+
+  it("offers a button for an answered outlook part that lists no periods", () => {
+    const answer = combinedResult(["marriage"]);
+    const outlook = domainResult("marriage", false).answers[0];
+    answer.answers = [answer.answers[0], outlook];
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(within(screen.getByLabelText("Suggested follow-ups for “Get married?”")).getByRole("button", { name: "Which Dasha applies?" })).toBeInTheDocument();
+  });
+
+  it("offers each answered part on its own when several parts were answered", () => {
+    const answer = combinedResult(["marriage", "wealth"]);
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(within(screen.getByLabelText("Suggested follow-ups for “Get married?”")).getByRole("button", { name: "Get married?" })).toBeInTheDocument();
+    expect(within(screen.getByLabelText("Suggested follow-ups for “How will my wealth be in 2027?”")).getByRole("button", { name: "How will my wealth be in 2027?" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Which Dasha applies?" })).toBeNull();
+  });
+
+  it("a guarded-only or non-combined multi-answer offers no chips", () => {
+    const answer = combinedResult([]);
+    render(<QuestionAnalysis result={answer} messages={domainMessages(answer)} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(screen.queryByLabelText(/Suggested follow-ups/)).toBeNull();
+  });
+});

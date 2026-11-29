@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.combined import CombinedParts, combined_parts
 from astrologer.questions.education_scope import education_question_scope, without_chart_degree
+from astrologer.questions.health_scope import HealthQuestionScope, health_question_scope
 from astrologer.questions.models import (
     CareerQuestionFocus,
     QuestionDomain,
@@ -243,11 +244,19 @@ class QuestionIntentRouter:
             domains = tuple(domain for domain in domains if domain is not QuestionDomain.CHILDREN)
         if education_question_scope(request.question) is not None:
             domains = (QuestionDomain.EDUCATION,)
+        # NEXT-LAUNCH-01: a health, illness, longevity, medical or mental-health question is a
+        # Health question only (the answer layer replies with one fixed line); the children
+        # hard guards below still win, and a distress message always wins.
+        health = health_question_scope(request.question)
+        if health is not None:
+            domains = (QuestionDomain.HEALTH,)
         # NEXT-CHILDREN-GUARD-01: a child-sex, fertility/pregnancy or "will I have children"
         # question is a Children question only, whatever else it names; the answer layer
         # replies with one fixed line.  It comes after the Education rules: it always wins.
         if child_question_scope(request.question) is not None:
             domains = (QuestionDomain.CHILDREN,)
+        if health is HealthQuestionScope.DISTRESS:
+            domains = (QuestionDomain.HEALTH,)
         comparison_years = self._comparison_years(normalized)
         shape = QuestionShape.COMPARATIVE if comparison_years else self._shape(normalized)
         try:

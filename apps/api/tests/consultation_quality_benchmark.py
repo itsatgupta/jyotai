@@ -54,6 +54,7 @@ EDUCATION_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_e
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
+LAUNCH_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_launch_v1.json"
 BARE_COMPARISON_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_bare_comparison_v1.json"
 )
@@ -575,6 +576,9 @@ def run() -> dict[str, Any]:
 
 
 def _run(drops: _GuardDrops) -> dict[str, Any]:
+    from astrologer.application.fallback import EMPTY_ANSWER_COUNTER
+
+    EMPTY_ANSWER_COUNTER.reset()
     fixture = json.loads(FIXTURE.read_text())
     API_MODULE.consultation_store = ConsultationStore()
     app = create_app(Settings(llm_enabled=False))
@@ -767,6 +771,7 @@ def _run(drops: _GuardDrops) -> dict[str, Any]:
     children_domain_rows = _run_children(client, CHILDREN_DOMAIN_FIXTURE)
     education_rows = _run_children(client, EDUCATION_FIXTURE)
     consolidate = _run_consolidate(client)
+    launch = _run_launch(client)
     every_group = (
         rows,
         comparison_rows,
@@ -778,10 +783,20 @@ def _run(drops: _GuardDrops) -> dict[str, Any]:
         children_domain_rows,
         education_rows,
         *consolidate.values(),
+        *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v30",
-        "comparison_baseline": "consultation_quality_v29",
+        "result_version": "consultation_quality_v31",
+        "comparison_baseline": "consultation_quality_v30",
+        # v31 (NEXT-LAUNCH-01): health stays out of scope (health, illness, longevity, death,
+        # surgery, medicine and mental-health questions get one line: consult a doctor) and a
+        # distress message gets a kind reply with the Tele-MANAS crisis line; neither shows
+        # evidence or calls a language model.  A year-only follow-up ("Why did you say that
+        # about 2029?") is answered for the current domain and year when the earlier answer
+        # covered it, else asks which area.  Combined answers list their parts (web chips).
+        # The empty-answer fallback is counted over the run (0 uses).  Every v30 journey is
+        # identical except D12 ("Will my children be healthy?": now the Health line, routed to
+        # Health); ``launch_*`` keys are new; ``answer_gate_counts`` also covers them.
         # v30 (NEXT-CONSOLIDATE-01): open item 27 (a question naming another domain, or the
         # same domain with a new year, inside an open consultation gets a fresh answer; true
         # follow-ups stay follow-ups), open item 15 (Career on the domain template through its
@@ -1140,8 +1155,15 @@ def _run(drops: _GuardDrops) -> dict[str, Any]:
         "consolidate_followup_journeys": consolidate["followup"],
         "consolidate_combined_journeys": consolidate["combined"],
         "consolidate_child_guard_counts": _child_guard_counts(*consolidate.values()),
-        # v30: the answer gate over every journey set (item 5).
+        # v30: the answer gate over every journey set (item 5); v31 adds the launch journeys.
         "answer_gate_counts": _answer_gate_counts(drops, *every_group),
+        # v31 (NEXT-LAUNCH-01): health, distress, year-only follow-ups, combined parts.
+        "launch_fixture_version": json.loads(LAUNCH_FIXTURE.read_text())["fixture_version"],
+        "launch_counts": _launch_counts(launch, EMPTY_ANSWER_COUNTER.snapshot()),
+        "launch_health_journeys": launch["health"],
+        "launch_year_followup_journeys": launch["year"],
+        "launch_combined_parts_journeys": launch["parts"],
+        "launch_child_guard_counts": _child_guard_counts(*launch.values()),
         # v27: the children wording guard over every displayed string of every journey set.
         "child_guard_counts": _child_guard_counts(
             rows,
@@ -2323,6 +2345,7 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         THEMES_PENDING,
     )
     from astrologer.application.domain_pipeline import CONTINUES
+    from astrologer.application.health import HEALTH_REPLY
     from astrologer.composition.children_domain_guard import children_domain_violation
     from astrologer.composition.children_guard import child_wording_violation
     from astrologer.knowledge.models import JyotishDomain
@@ -2383,8 +2406,10 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             rule_ids[reviewed.get(statement, "unknown")] += 1
             counts["tenth_lord_children_rule_shown"] += statement in tenth
         intents = row["response"]["routing"]["intents"]
+        # v31 (NEXT-LAUNCH-01): a child's health gets the Health line, routed to Health.
+        health_line = text == HEALTH_REPLY and [i["domain"] for i in intents] == ["health"]
         ok = child_bad is None and domain_bad is None and not dated and not other_hits
-        ok = ok and [intent["domain"] for intent in intents] == ["children"]
+        ok = ok and ([intent["domain"] for intent in intents] == ["children"] or health_line)
         ok = ok and not any(statement in tenth for statement in admitted)
         if row["expect"] == "outlook":
             counts["outlook_answers"] += 1
@@ -2411,8 +2436,11 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             ok = ok and NO_TIMING_RULE in text and "timing_status" in kinds
         else:
             counts["out_of_scope_answers"] += 1
-            one_line = kinds == ["direct"] and text in OUT_OF_SCOPE_REPLIES.values()
+            one_line = kinds == ["direct"] and (
+                text in OUT_OF_SCOPE_REPLIES.values() or health_line
+            )
             counts["out_of_scope_one_line"] += one_line
+            counts["out_of_scope_answered_with_the_health_line"] += health_line
             ok = ok and one_line and row["provisional_flag_on"] == []
         counts["child_guard_violations"] += child_bad is not None
         counts["children_domain_guard_failures"] += domain_bad is not None
@@ -2489,6 +2517,8 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "other_domain_terms_shown",
         "out_of_scope_answers",
         "out_of_scope_one_line",
+        # v31 (NEXT-LAUNCH-01): D12 "Will my children be healthy?".
+        "out_of_scope_answered_with_the_health_line",
         "child_guard_violations",
         "children_domain_guard_failures",
         "date_claims_detected",
@@ -3032,6 +3062,141 @@ def _answer_gate_counts(drops: _GuardDrops, *row_groups: list[dict[str, Any]]) -
         **{key: counts[key] for key in sorted(counts) if key not in {"PASS", "FAIL"}},
         "guard_dropped_sections": dict(sorted(drops.drops.items())),
         "hard_gates": {key: counts[key] for key in ("PASS", "FAIL") if counts[key]},
+    }
+
+
+# --- v31 (NEXT-LAUNCH-01) --------------------------------------------------------------------
+
+
+def _run_launch(client: TestClient) -> dict[str, list[dict[str, Any]]]:
+    """v31: each health journey posts its question (flag on) in a new consultation, or asks
+    it inside one opened with another question; each year journey opens a consultation and
+    asks the year-only follow-up; each combined journey records the parts of its answer."""
+    fixture = json.loads(LAUNCH_FIXTURE.read_text())
+    out: dict[str, list[dict[str, Any]]] = {"health": [], "year": [], "parts": []}
+    for key, cases in (
+        ("health", fixture["health_journeys"]),
+        ("year", fixture["year_followup_journeys"]),
+        ("parts", fixture["combined_parts_journeys"]),
+    ):
+        for case in cases:
+            body = {
+                "birth_input": fixture["profiles"][case["profile"]],
+                "as_of": fixture["as_of"],
+                "question": case["question"],
+                "include_provisional": key == "health",
+            }
+            status, first = _post(client, body)
+            row: dict[str, Any] = {
+                "id": case["id"],
+                "profile": case["profile"],
+                "question": case["question"],
+                "initial": _turn(status, first, case["question"]),
+                "followups": [],
+            }
+            for name in ("expect", "domain", "inside_consultation", "expect_parts"):
+                if name in case:
+                    row[name] = case[name]
+            if key == "parts":
+                row["parts"] = [
+                    [part["question"], part["guarded"]]
+                    for part in ((first or {}).get("analysis") or {}).get("parts", [])
+                ]
+            if first is not None:
+                for question in case.get("followups", []):
+                    status, raw = _post(
+                        client,
+                        {
+                            **body,
+                            "question": question,
+                            "consultation_id": first["state"]["consultation_id"],
+                        },
+                    )
+                    row["followups"].append(_turn(status, raw, question))
+            out[key].append(row)
+    return out
+
+
+def _launch_counts(groups: dict[str, list[dict[str, Any]]], fallback: dict[str, int]) -> Any:
+    """v31: health and distress one-line replies, year-only follow-ups, combined parts."""
+    from astrologer.application.domains import DOMAIN_CONFIGS
+    from astrologer.application.health import DISTRESS_REPLY, HEALTH_REPLY
+
+    counts: Counter[str] = Counter()
+    gates: Counter[str] = Counter()
+    replies = {"health": HEALTH_REPLY, "distress": DISTRESS_REPLY}
+    for row in groups["health"]:
+        turn = row["followups"][0] if row.get("inside_consultation") else row["initial"]
+        snap = turn["response"] or {}
+        answers = snap.get("answers", [])
+        evidence = sum(len(a["evidence"]) for a in answers) + sum(
+            len(s["matched"]) for s in snap.get("selected_evidence", [])
+        )
+        one_line = (
+            len(answers) == 1
+            and answers[0]["answer"] == replies[row["expect"]]
+            and [s["kind"] for s in answers[0]["consultation_sections"]] == ["direct"]
+        )
+        llm = any(a["narrative"] is not None or a["model_id"] != "none" for a in answers)
+        ok = (
+            one_line
+            and turn["domains"] == ["health"]
+            and evidence == 0
+            and not llm
+            and not snap.get("choices")
+        )
+        counts[f"{row['expect']}_journeys"] += 1
+        counts[f"{row['expect']}_one_line_replies"] += one_line
+        counts["inside_an_open_consultation"] += bool(row.get("inside_consultation"))
+        counts["routed_to_health_only"] += turn["domains"] == ["health"]
+        counts["evidence_items_shown"] += evidence
+        counts["language_model_narratives"] += llm
+        gates["PASS" if ok else "FAIL"] += 1
+    counts["distress_replies_with_the_crisis_line"] = sum(
+        "Tele-MANAS on 14416" in text
+        for row in groups["health"]
+        if row["expect"] == "distress"
+        for turn in (row["followups"][0] if row.get("inside_consultation") else row["initial"],)
+        for text in [a["answer"] for a in (turn["response"] or {}).get("answers", [])]
+    )
+    for row in groups["year"]:
+        (turn,) = row["followups"]
+        snap = turn["response"] or {}
+        intents = snap.get("routing", {}).get("intents", [])
+        if row["expect"] == "answered":
+            ok = (
+                turn["fresh_answer"]
+                and turn["domains"] == [row["domain"]]
+                and turn["anchor_domain"] == row["domain"]
+                and [i["time_range"]["start_date"][:4] for i in intents] == ["2029"]
+            )
+        elif row["expect"] == "covered_existing":
+            ok = not turn["fresh_answer"] and bool(snap.get("reply"))
+        else:
+            year = row["followups"][0]["question"].split()[-1].rstrip("?")
+            ok = (
+                snap.get("status") == "clarification"
+                and (snap.get("reply") or "").startswith(
+                    f"My {row['domain']} answer did not cover {year}."
+                )
+                and len(snap.get("choices", [])) == len(DOMAIN_CONFIGS)
+            )
+        counts[f"year_followups_{row['expect']}"] += 1
+        counts[f"year_followups_{row['expect']}_pass"] += ok
+        gates["PASS" if ok else "FAIL"] += 1
+    for row in groups["parts"]:
+        ok = row["parts"] == row["expect_parts"]
+        counts["combined_parts_journeys"] += 1
+        counts["combined_answers_with_parts"] += bool(row["parts"])
+        counts["answered_parts"] += sum(not guarded for _, guarded in row["parts"])
+        counts["guarded_parts"] += sum(guarded for _, guarded in row["parts"])
+        gates["PASS" if ok else "FAIL"] += 1
+    return {
+        **dict(sorted(counts.items())),
+        "empty_answer_fallback_uses": dict(sorted(fallback.items())),
+        "health_reply": HEALTH_REPLY,
+        "distress_reply": DISTRESS_REPLY,
+        "hard_gates": dict(sorted(gates.items())),
     }
 
 

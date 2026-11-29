@@ -51,6 +51,7 @@ RESULTS_V27 = Path(__file__).parent / "fixtures" / "consultation_quality_v27_res
 RESULTS_V28 = Path(__file__).parent / "fixtures" / "consultation_quality_v28_results.json"
 RESULTS_V29 = Path(__file__).parent / "fixtures" / "consultation_quality_v29_results.json"
 RESULTS_V30 = Path(__file__).parent / "fixtures" / "consultation_quality_v30_results.json"
+RESULTS_V31 = Path(__file__).parent / "fixtures" / "consultation_quality_v31_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -58,12 +59,12 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v30_api_responses() -> None:
-    # NEXT-CONSOLIDATE-01: the replay points at v30; v29 stays as a historical record.
+def test_frozen_consultation_journeys_reproduce_v31_api_responses() -> None:
+    # NEXT-LAUNCH-01: the replay points at v31; v30 stays as a historical record.
     actual = run()
-    expected = json.loads(RESULTS_V30.read_text())
+    expected = json.loads(RESULTS_V31.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V30.read_text()
+    assert '"birth_input"' not in RESULTS_V31.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -155,6 +156,8 @@ def test_frozen_consultation_journeys_reproduce_v30_api_responses() -> None:
         "other_domain_terms_shown": 0,
         "out_of_scope_answers": 2,
         "out_of_scope_one_line": 2,
+        # v31: D12 ("Will my children be healthy?") gets the Health line.
+        "out_of_scope_answered_with_the_health_line": 1,
         "child_guard_violations": 0,
         "children_domain_guard_failures": 0,
         "date_claims_detected": 0,
@@ -2089,3 +2092,69 @@ def test_the_answer_gate_fails_an_empty_answer_and_a_fully_dropped_answer() -> N
     assert counts["hard_gates"] == {"PASS": 1, "FAIL": 4}
     assert counts["empty_answers"] == 2 and counts["empty_replies"] == 1
     assert counts["template_answers_with_all_sections_or_direct_dropped"] == 2
+
+
+# v31 (NEXT-LAUNCH-01): the only v30 journey that changed, and why.
+V31_CHANGED_JOURNEYS = {
+    # "Will my children be healthy?": health is out of scope for launch, in every domain, so
+    # the question is routed to Health and gets the Health line (was the Children domain's
+    # one line about a child's health).  Still one line, no evidence, no provisional item.
+    "children_domain_journeys": {"D12"},
+}
+
+
+def test_v31_changes_v30_only_by_d12_and_adds_the_launch_journeys() -> None:
+    from astrologer.application.health import DISTRESS_REPLY, HEALTH_REPLY
+
+    before = json.loads(RESULTS_V30.read_text())
+    after = json.loads(RESULTS_V31.read_text())
+    assert after["result_version"] == "consultation_quality_v31"
+    assert after["comparison_baseline"] == "consultation_quality_v30"
+    changed: dict[str, set[str]] = {}
+    for key in (key for key in before if key.endswith("journeys")):
+        for old, new in zip(before[key], after[key], strict=True):
+            if old != new:
+                changed.setdefault(key, set()).add(old["id"])
+    assert changed == V31_CHANGED_JOURNEYS
+    (old_d12,) = [r for r in before["children_domain_journeys"] if r["id"] == "D12"]
+    (new_d12,) = [r for r in after["children_domain_journeys"] if r["id"] == "D12"]
+    assert [a["answer"] for a in new_d12["response"]["answers"]] == [HEALTH_REPLY]
+    assert [i["domain"] for i in new_d12["response"]["routing"]["intents"]] == ["health"]
+    assert new_d12["response"]["answers"][0]["evidence"] == []
+    assert new_d12["provisional_flag_on"] == old_d12["provisional_flag_on"] == []
+    # Every other count is identical, apart from the keys that count D12 or the new journeys.
+    moved = {
+        *V31_CHANGED_JOURNEYS,
+        "children_domain_counts",
+        "children_domain_child_guard_counts",
+        "answer_gate_counts",
+        "result_version",
+        "comparison_baseline",
+    }
+    for key in before:
+        if key not in moved:
+            assert before[key] == after[key], key
+    old_counts, new_counts = before["children_domain_counts"], after["children_domain_counts"]
+    assert {k: v for k, v in new_counts.items() if k in old_counts} == old_counts
+    assert new_counts["out_of_scope_answered_with_the_health_line"] == 1
+    launch = after["launch_counts"]
+    assert launch["hard_gates"] == {"PASS": 44}
+    assert (launch["health_journeys"], launch["health_one_line_replies"]) == (17, 17)
+    assert (launch["distress_journeys"], launch["distress_one_line_replies"]) == (10, 10)
+    assert launch["distress_replies_with_the_crisis_line"] == 10
+    assert launch["inside_an_open_consultation"] == 4
+    assert launch["routed_to_health_only"] == 27
+    assert launch["evidence_items_shown"] == launch["language_model_narratives"] == 0
+    assert (launch["health_reply"], launch["distress_reply"]) == (HEALTH_REPLY, DISTRESS_REPLY)
+    assert (
+        launch["year_followups_answered_pass"],
+        launch["year_followups_which_area_pass"],
+        launch["year_followups_covered_existing_pass"],
+    ) == (6, 5, 1)
+    assert (launch["combined_answers_with_parts"], launch["answered_parts"]) == (3, 3)
+    assert launch["empty_answer_fallback_uses"] == {}
+    assert after["launch_child_guard_counts"]["violations"] == 0
+    gate = after["answer_gate_counts"]
+    assert set(gate["hard_gates"]) == {"PASS"}
+    assert gate["empty_answers"] == gate["empty_replies"] == 0
+    assert gate["guard_dropped_sections"] == {}

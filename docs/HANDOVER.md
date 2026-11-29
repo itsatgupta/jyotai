@@ -1,6 +1,6 @@
 # JyotAI handover
 
-Last refreshed 2026-11-29 (NEXT-CONSOLIDATE-01, merged and deployed). Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-11-29 (NEXT-LAUNCH-01, merged and deployed). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -249,6 +249,28 @@ Last refreshed 2026-11-29 (NEXT-CONSOLIDATE-01, merged and deployed). Current st
   completely). (6) Phone journeys per domain at 390 px (`scripts/visual/consolidate-journeys.mjs`),
   production screenshots `docs/design/screenshots/next-consolidate-01/`. Method:
   `docs/ASTROLOGY_METHOD.md` "Consultation follow-ups, Career on the template, combined questions".
+- **Launch scope** (NEXT-LAUNCH-01; owner decisions, no doctrine): (1) health stays out of scope:
+  health, illness, disease, longevity, death, surgery, medicine and mental-health questions
+  (English, Hinglish, Devanagari; `questions/health_scope.py`) are routed to Health only and get
+  one line, "Health, illness, longevity and medical questions are out of scope for JyotAI; please
+  consult a doctor." (2) Distress or self-harm wording gets "I'm sorry you're going through this,
+  and you don't have to face it alone. Please talk to someone you trust, or call Tele-MANAS on
+  14416 (free, 24 hours, India). If you are in immediate danger, call 112." Distress wins over
+  every scope (children guards included); the children guards keep their lines over Health. No
+  evidence, provisional item or LLM call on either path (`application/health.py`); a combined
+  question with such a part stays whole. (3) Empty-answer fallback: an answer or reply the guards
+  leave empty becomes "JyotAI can't answer this safely; try rephrasing or ask about a specific area
+  of your chart." and logs `empty_answer_fallback … total=N` (`application/fallback.py`, both
+  endpoints). (4) Year-only follow-ups: "Why did you say that about 2029?" is answered as "What
+  about 2029?" for the current domain when the earlier answer covered 2029 (its range, or a
+  template timing answer's window), else "My <domain> answer did not cover 2029. Which area should
+  I answer for 2029?" with one button per domain (a clicked button is a new question). (5) Combined
+  answers carry `parts` (absent otherwise); the web shows follow-up buttons for the answered part.
+  (6) Open item 28 closed (owner): children hard-guard combined questions stay whole. (7) Secrets:
+  `.claude/settings.json` denies reading `.env` / `.env.*`; `google-adk/` git-ignored; gitleaks over
+  the full history: 0 findings. Method: `docs/ASTROLOGY_METHOD.md` "Launch scope …". Phone journeys:
+  `apps/web/scripts/visual/launch-journeys.mjs` (390 px), screenshots
+  `docs/design/screenshots/next-launch-01/`.
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -277,6 +299,11 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 
 ## Open items
 
+Launch status of every item (blocking / not blocking, owner): `docs/LAUNCH_CHECKLIST.md`.
+Closed in NEXT-LAUNCH-01: **28** (owner decision: a combined question with a children hard-guard
+part, e.g. "Will I have a son and get married?", stays whole and gets the children line only; the
+web now shows follow-up chips after a combined answer).
+
 | # | Item | Owner |
 | --- | --- | --- |
 | 1 | Reviewer's full name → superseding records for the five admission records and CALC-03 | Atul (obtain), engineering (records) |
@@ -300,7 +327,6 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 | 24 | Children: decisions on the provisional 5th-lord rules (v.41 shown with the source verse held; wording, if any, for held vv. 36, 38, 39), the 2 Children and 2 Education significations, which kārakas (Mars's v.3 भूमिपुत्र reading; 5th-house occupants per v.36), whether the Career terms विद्या/बुद्धि may be tagged Education (review pack Q8–Q11); any children timing rule | Reviewer, Atul |
 | 25 | D24 (Chaturviṁśāṁśa) is not calculated: a reviewer-approved D24 method first, then D24 facts in Education answers (review pack, Education D24 question) | Reviewer (method), engineering |
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
-| 28 | Combined questions with a children hard-guard part ("Will I have a son and get married?") stay whole (children line only), by the PCPNDT owner decision; splitting them needs an owner decision. Typed follow-up chips are not offered after a combined answer (typed follow-ups work) | Atul (decide), engineering |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
 ## Governance (non-negotiable)
@@ -323,7 +349,20 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v30** (NEXT-CONSOLIDATE-01): with the flag off every v29 journey, count and gate is
+   Current **v31** (NEXT-LAUNCH-01): every v30 journey, count and gate is identical except one
+   journey: **D12** "Will my children be healthy?" (now the Health line, routed to Health; was the
+   Children domain's child's-health line; still one line, no evidence, no provisional item), hence
+   `children_domain_counts` gains `out_of_scope_answered_with_the_health_line: 1` (every other
+   value identical, hard gates 16/16) and `children_domain_child_guard_counts.strings_checked`
+   1,020 → 1,018. New `launch_counts` over 44 journeys (fixture `consultation_quality_launch_v1`):
+   44/44 PASS; 17 health and 10 distress one-line replies (4 inside an open consultation, 27/27
+   routed to Health only, 0 evidence items, 0 LLM narratives, 10/10 distress replies with the
+   Tele-MANAS line); year-only follow-ups 6/6 answered for the current domain and 2029, 5/5
+   which-area, 1/1 covered single year unchanged; 3/3 combined answers list their parts (3
+   answered, 3 guarded), 2 non-combined list none; `empty_answer_fallback_uses` {} (0).
+   `answer_gate_counts` now also covers the launch journeys: 401/401 PASS (314 answers, 87
+   replies; 0 empty, 0 guard-dropped). `launch_child_guard_counts`: 0 violations over 7,440
+   strings. Before it, **v30** (NEXT-CONSOLIDATE-01): with the flag off every v29 journey, count and gate is
    identical (every Career journey byte-identical: J, C, bare comparisons). Journeys changed, flag
    on only, each exactly its v29 row minus the items whose only content was the held-wording
    notice: D02 (v.38), D06 (v.39), D07 (v.36); E04 (v.41, 5th lord 10th), E06, E12 (v.38), E09,
@@ -418,15 +457,15 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
    fact). 34 product journeys (hard gates 34/34 PASS, 25/25 follow-ups), 4 comparison journeys (4/4, 9/9 follow-ups),
    8 bare-comparison journeys (8/8).
 
-**Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never stage `google-adk/`; do not read
+**Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-CONSOLIDATE-01, local)
+## Test baselines (after NEXT-LAUNCH-01, local)
 
-- Backend: **1775 passed** after NEXT-CONSOLIDATE-01 (`uv run pytest`); 1702 after NEXT-EDUCATION-01.
-- Frontend: **273 passed** after NEXT-CONSOLIDATE-01 (`npm test`; no web source change).
-- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,420 below AA after NEXT-CONSOLIDATE-01 (fewer elements: held items no longer shown; 0/2,472 after NEXT-EDUCATION-01). Overflow check (`node scripts/visual/overflow.mjs`): 60/60, 0 overflow. Phone journeys (`node scripts/visual/consolidate-journeys.mjs <outDir> [baseUrl]`): 6/6 PASS (local and production).
-- Ruff check and format clean (209 files); mypy clean (132 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
+- Backend: **1901 passed** after NEXT-LAUNCH-01 (`uv run pytest`); 1775 after NEXT-CONSOLIDATE-01.
+- Frontend: **277 passed** after NEXT-LAUNCH-01 (`npm test`); 273 after NEXT-CONSOLIDATE-01.
+- Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,420 below AA after NEXT-LAUNCH-01 (same element count per view as NEXT-CONSOLIDATE-01; one earlier run in this task counted 2,323 because some views were read before their answer loaded, also 0 below AA). Overflow check (`node scripts/visual/overflow.mjs`): 60/60, 0 overflow. Phone journeys: `consolidate-journeys.mjs` 6/6 PASS, `launch-journeys.mjs` 5/5 PASS (local and production).
+- Ruff check and format clean (214 files); mypy clean (136 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
 
 ## Known gaps
 

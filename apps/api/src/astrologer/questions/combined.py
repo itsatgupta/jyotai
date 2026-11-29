@@ -13,6 +13,8 @@ The split is made only when it is safe (language only; nothing is calculated her
   "will I have children at all", counts) are never split: anywhere in the question they still
   decide the whole reply (owner decision, PCPNDT Act s.22: an answer next to a child-sex
   question could read as a hint);
+* NEXT-LAUNCH-01: a health or distress question (``questions.health_scope``) is never split
+  either: its one line replies to the whole question;
 * the question divides at a clause boundary (" and ", " aur ", "&", ";", ", also", "? ") into
   parts that are each either guarded (an education one-line scope) or a clause of its own that
   names a domain and has no guarded scope (it starts like a question or a clause: "will",
@@ -26,6 +28,7 @@ from typing import Final, NamedTuple
 
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
+from astrologer.questions.health_scope import health_question_scope
 
 _BOUNDARY: Final = re.compile(
     r"\s*,?\s+(?:and|aur|also|&)\s+(?:also\s+)?|\s*;\s*|\s*&\s*|(?<=\?)\s+|\s*,\s+also\s+"
@@ -48,7 +51,11 @@ def combined_parts(question: str) -> CombinedParts | None:
     (module docstring), else None (route and answer the question as one)."""
     from astrologer.questions.router import question_domains
 
-    if child_question_scope(question) is not None or education_question_scope(question) is None:
+    if (
+        child_question_scope(question) is not None
+        or health_question_scope(question) is not None
+        or education_question_scope(question) is None
+    ):
         return None
     normalized = " ".join(question.split())
     pieces = [piece.strip(" ,") for piece in _BOUNDARY.split(normalized)]
