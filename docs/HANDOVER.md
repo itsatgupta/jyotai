@@ -1,6 +1,6 @@
 # JyotAI handover
 
-Last refreshed 2026-11-29 (NEXT-LAUNCH-01, merged and deployed). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-11-29 (NEXT-LAUNCH-02, merged and deployed). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -32,7 +32,7 @@ Last refreshed 2026-11-29 (NEXT-LAUNCH-01, merged and deployed). Launch readines
   timing question gets the factual line "No reviewed timing rule is available for this area." (NEXT-CLEANUP-01).
 - **Period themes presentation** (NEXT-THEMES-01): a same-lord MD/AD over the same window gives one line
   ("<Lord> Mahadasha and Antardasha"); the glance bullet names each lord once with its houses ("Saturn: 9th, 10th,
-  7th houses · …"); every answer carries `rule_review_types` (Independent reviewer (Pandit ji, Acharya) /
+  7th houses · …"); every answer carries `rule_review_types` (Independent reviewer (Pandit Shastri, Acharya) since NEXT-LAUNCH-02 /
   Project-owner review (not independently certified)), shown only in the evidence disclosure. The X18 record's
   "glance lists each period's terms" placement note predates this owner-requested presentation change.
 - **Reviewer verdicts** (NEXT-ADMIT-02, Sitting 1 + 2): reviewer weights (secondary rules shown
@@ -271,6 +271,28 @@ Last refreshed 2026-11-29 (NEXT-LAUNCH-01, merged and deployed). Launch readines
   the full history: 0 findings. Method: `docs/ASTROLOGY_METHOD.md` "Launch scope …". Phone journeys:
   `apps/web/scripts/visual/launch-journeys.mjs` (390 px), screenshots
   `docs/design/screenshots/next-launch-01/`.
+- **Privacy, cross-check harness, reviewer name** (NEXT-LAUNCH-02; owner decisions, no doctrine):
+  (1) birth details and question text never reach server logs: Uvicorn's access log loses every
+  query string (`common/logging.AccessLogQueryFilter`), the place search is a `POST` body (the
+  GET stays one release for rollback), unhandled errors are logged as type and code frames only
+  (`main.ContentFreeErrorMiddleware`); tested in-process and against a real Uvicorn server
+  (`tests/test_launch_02_privacy.py`, a planted leak fails both). (2) Consent notice before the
+  first chart (what is used, why, how long, who else receives it; versioned
+  `privacy-notice-draft-2026-11-29`, `lib/privacy.ts`); nothing is sent before agreeing.
+  (3) "Delete my data" (About page `#about-your-data`, footer link): clears memory and every
+  `jyotai-` key, resets theme and toggle, and calls `POST /api/v1/consultation/forget` with every
+  consultation id the page was issued (a consultation answering after the page moved on is
+  forgotten on arrival); the consultation store no longer keeps a combined question's part text.
+  (4) Disclaimer in the footer (also in the consultation view now) and on the About page.
+  (5) Drafts for the owner's lawyer, not legal advice: `docs/legal/PRIVACY_NOTICE.md`,
+  `DISCLAIMER.md` (both DRAFT), `DATA_INVENTORY.md`. (6) Cross-check harness (open item 5):
+  `uv run python -m astrologer.validation.crosscheck` over `docs/validation/reference/*.json`
+  (1′ longitudes, exact signs/nakshatras/padas/houses/D9/D10, 1 day Vimshottari dates; synthetic
+  births only); guide `docs/validation/CROSSCHECK.md`; the example is self-generated (104/104,
+  "NOT INDEPENDENT"). (7) Open item 1 closed: reviewer "Pandit Shastri" (given name not
+  supplied). Phone journey: `apps/web/scripts/visual/privacy-journey.mjs` (390 px), screenshots
+  `docs/design/screenshots/next-launch-02/`. Method: `docs/ASTROLOGY_METHOD.md` "Privacy,
+  calculation cross-check, reviewer name".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -282,6 +304,15 @@ Last refreshed 2026-11-29 (NEXT-LAUNCH-01, merged and deployed). Launch readines
 | Timing, 2 (Career): v.87 10th lord in 4th (MD only); v.140 Moon MD / Venus AD, Venus own/exalted (conjunctive). Reviewer wording since v3. v.89 is a candidate only. | `jyotish.timing.production.career@v3` (v1/v2 unchanged) | `timing_rules/registry.py`; `docs/admissions/jyotish.admit02.sitting-1-2.admission.v1.md` |
 | Significations (0b terms, reviewer glosses, शत्रु restored) + X18 v2 (compact form, MD primary / AD secondary) | `jyotish.signification.production@v3` (`signification_admit02_v1.py`; v1/v2 unchanged) | `docs/admissions/jyotish.signification.part0b.admission.v1.md`, `…v2.md` (शत्रु removed), `docs/admissions/jyotish.lordship-principle.x18.admission.v1.md` |
 | Dasha interpretation corpus | — | **Empty** (slot present, review-gated) |
+
+**Reviewer:** **Pandit Shastri** (given name not supplied), Acharya; name confirmed by the
+owner on 2026-11-29 (NEXT-LAUNCH-02, open item 1 closed). Superseding records (reviewer name
+only; the originals are not edited, and the released in-code review records keep their released
+strings): `docs/admissions/jyotish.career.10th-lord-in-1.admission.v2.md`,
+`…10th-lord-in-2-3-7.admission.v2.md`, `…10th-lord-in-8.admission.v2.md`,
+`jyotish.lordship-principle.x18.admission.v2.md`, `jyotish.signification.part0b.admission.v3.md`,
+`jyotish.admit02.sitting-1-2.admission.v2.md`, `docs/validation/CALC-03-expert-check.v2.md`
+(map: `knowledge/reviewer_identity.py`). The paragraphs below quote the original records.
 
 **NEXT-ADMIT-02** (2026-11-24): the reviewer's Sitting 1 + 2 written verdicts
 (`research/prereview/pandit-ji-verdicts-2026-11-24.md`, verbatim) admitted on owner
@@ -300,17 +331,17 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 ## Open items
 
 Launch status of every item (blocking / not blocking, owner): `docs/LAUNCH_CHECKLIST.md`.
+Closed in NEXT-LAUNCH-02: **1** (reviewer name "Pandit Shastri", superseding records above).
 Closed in NEXT-LAUNCH-01: **28** (owner decision: a combined question with a children hard-guard
 part, e.g. "Will I have a son and get married?", stays whole and gets the children line only; the
 web now shows follow-up chips after a combined answer).
 
 | # | Item | Owner |
 | --- | --- | --- |
-| 1 | Reviewer's full name → superseding records for the five admission records and CALC-03 | Atul (obtain), engineering (records) |
 | 2 | Held Part 1 items: source verification for P1, P2 (and the v.78/v.79 frame), P3 (then promote v.89), P4, P6 (दशाशुभा reading); P5 needs reviewer wording for each lord's Dasha. Dasha slot still empty | Reviewer, then engineering |
 | 3 | v.76 user wording (10th lord in 8th; withheld; द्व reading and अल्पायु discrepancy open) and v.72 मद (7th house, paused) | Reviewer (source), Atul (decision) |
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
-| 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.md`) | Atul / reviewer |
+| 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
 | 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED` | Engineering (run), Atul (approve) |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
@@ -349,6 +380,9 @@ web now shows follow-up chips after a combined answer).
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
+   NEXT-LAUNCH-02 changes no journey (no v32): the frozen v31 replay passes unchanged; the
+   reviewer label is not part of any journey snapshot, the stored part text was never read, the
+   forget endpoint and the log filter change no answer.
    Current **v31** (NEXT-LAUNCH-01): every v30 journey, count and gate is identical except one
    journey: **D12** "Will my children be healthy?" (now the Health line, routed to Health; was the
    Children domain's child's-health line; still one line, no evidence, no provisional item), hence
@@ -460,10 +494,11 @@ web now shows follow-up chips after a combined answer).
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-LAUNCH-01, local)
+## Test baselines (after NEXT-LAUNCH-02, local)
 
-- Backend: **1901 passed** after NEXT-LAUNCH-01 (`uv run pytest`); 1775 after NEXT-CONSOLIDATE-01.
-- Frontend: **277 passed** after NEXT-LAUNCH-01 (`npm test`); 273 after NEXT-CONSOLIDATE-01.
+- Backend: **1948 passed** after NEXT-LAUNCH-02 (`uv run pytest`; +13 privacy, +21 cross-check, +13 reviewer name); 1901 after NEXT-LAUNCH-01.
+- Frontend: **305 passed** after NEXT-LAUNCH-02 (`npm test`; consent, About, delete, privacy helpers, API, token checks of the new files); 277 after NEXT-LAUNCH-01.
+- NEXT-LAUNCH-02 local browser checks: contrast audit 0/2,814 below AA (new views: consent notice `home`, `home-form`, `about` with the delete confirmation); overflow 72/72, 0 overflow (+ About and delete confirmation at 360/390/430, light and dark); `privacy-journey.mjs` 22/22; `launch-journeys.mjs` 5/5, `consolidate-journeys.mjs` 6/6 (every visual script now clicks "I agree, continue" first).
 - Rendered contrast audit (`node scripts/visual/contrast-audit.mjs <out.json>`, Chromium 159.0.8154.6): 0/2,420 below AA after NEXT-LAUNCH-01 (same element count per view as NEXT-CONSOLIDATE-01; one earlier run in this task counted 2,323 because some views were read before their answer loaded, also 0 below AA). Overflow check (`node scripts/visual/overflow.mjs`): 60/60, 0 overflow. Phone journeys: `consolidate-journeys.mjs` 6/6 PASS, `launch-journeys.mjs` 5/5 PASS (local and production).
 - Ruff check and format clean (214 files); mypy clean (136 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
 

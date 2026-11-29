@@ -896,6 +896,31 @@ Sign, Vimshottari as before). Language handling, scope and presentation only.
   rephrasing or ask about a specific area of your chart." and logs `empty_answer_fallback` with
   the process-local running total (`application/fallback.py`). Benchmark v31 counts 0 uses.
 
+### Privacy, calculation cross-check, reviewer name (NEXT-LAUNCH-02)
+
+No doctrine, rule, wording or calculation setting changed.
+
+- **Privacy.** Birth details and question text never reach server logs: Uvicorn's access log
+  loses every query string (`common/logging.AccessLogQueryFilter`), the place search is a
+  `POST` body, and an unhandled error is logged as its type and code frames only
+  (`main.ContentFreeErrorMiddleware`). Tested in-process and against a real Uvicorn server
+  (`tests/test_launch_02_privacy.py`). The consultation store no longer keeps a combined
+  question's part text. "Delete my data" calls `POST /api/v1/consultation/forget` with every
+  consultation id the page was issued. The web app asks for consent before the first chart
+  (versioned, `lib/privacy.ts`) and shows the disclaimer in the footer and on the About page
+  (`#about`). Inventory and drafts for the owner's lawyer: `docs/legal/` (DRAFT).
+- **Cross-check harness (open item 5).** `validation/crosscheck.py` compares the production
+  engines' D1 longitudes (1′), signs, nakshatras, padas, houses, D9/D10 signs (exact) and
+  Vimshottari dates (1 day) with owner-supplied synthetic reference charts in
+  `docs/validation/reference/`. Only listed fields are compared. The shipped example is
+  self-generated and reported as not independent; open item 5 stays open until an independent
+  chart passes (`docs/validation/CROSSCHECK.md`).
+- **Reviewer name (open item 1 closed).** "Pandit Shastri" (given name not supplied),
+  owner-confirmed 2026-11-29: superseding records for the five Part 0 records (part0b v2 → v3),
+  `jyotish.admit02.sitting-1-2.admission.v2` and `CALC-03-expert-check.v2`; the originals and
+  the released in-code review records are unchanged. The evidence label reads "Independent
+  reviewer (Pandit Shastri, Acharya)" (`knowledge/reviewer_identity.py`).
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
