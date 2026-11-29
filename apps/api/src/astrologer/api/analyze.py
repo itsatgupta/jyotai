@@ -20,6 +20,7 @@ from astrologer.application.consultation import (
     ConsultationResponse,
     ConsultationService,
     ConsultationStore,
+    fingerprint_key,
 )
 from astrologer.application.context import (
     DeterministicAstrologyContextService,
@@ -43,7 +44,8 @@ from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvi
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
 logger = logging.getLogger(__name__)
-consultation_store = ConsultationStore()
+# NEXT-EXPLAIN-01: birth details are fingerprinted with HMAC-SHA256 under a server secret.
+consultation_store = ConsultationStore(fingerprint_key(Settings().consultation_fingerprint_key))
 
 
 def get_analysis_service(dasha_engine: DashaEngineDependency) -> DeterministicAnalysisService:

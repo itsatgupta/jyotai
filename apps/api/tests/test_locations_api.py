@@ -5,6 +5,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 
 from astrologer.api.locations import get_location_service
+from astrologer.locations.models import LocationSuggestion
 from astrologer.locations.service import GeoapifyLocationService, LocationLookupError
 from astrologer.main import create_app
 
@@ -56,8 +57,8 @@ def test_location_endpoint_validates_query_and_hides_raw_payload() -> None:
     app.dependency_overrides[get_location_service] = lambda: _Service()
     client = TestClient(app)
 
-    assert client.get("/api/v1/locations/search", params={"q": "Gu"}).status_code == 422
-    response = client.get("/api/v1/locations/search", params={"q": "Gurgaon"})
+    assert client.post("/api/v1/locations/search", json={"q": "Gu"}).status_code == 422
+    response = client.post("/api/v1/locations/search", json={"q": "Gurgaon"})
 
     assert response.status_code == 200
     assert response.json() == {
@@ -76,10 +77,32 @@ def test_location_endpoint_validates_query_and_hides_raw_payload() -> None:
 def test_location_endpoint_returns_safe_provider_failure() -> None:
     app = create_app()
     app.dependency_overrides[get_location_service] = lambda: _FailingService()
-    response = TestClient(app).get("/api/v1/locations/search", params={"q": "Gurgaon"})
+    response = TestClient(app).post("/api/v1/locations/search", json={"q": "Gurgaon"})
 
     assert response.status_code == 503
     assert response.json() == {"detail": "Location search is temporarily unavailable."}
+
+
+def test_removed_get_place_search_is_gone_and_never_searches() -> None:
+    """NEXT-EXPLAIN-01: the deprecated GET form is removed after its one-release grace."""
+    calls: list[str] = []
+
+    class _Recording(_Service):
+        def search(self, query: str) -> list[LocationSuggestion]:
+            calls.append(query)
+            return super().search(query)
+
+    app = create_app()
+    app.dependency_overrides[get_location_service] = lambda: _Recording()
+    client = TestClient(app)
+
+    for params in ({"q": "Gurgaon"}, {}):
+        response = client.get("/api/v1/locations/search", params=params)
+        assert response.status_code in {404, 410}
+        assert "Gurgaon" not in response.text
+    assert calls == []
+    assert "get" not in app.openapi()["paths"]["/api/v1/locations/search"]
+    assert client.post("/api/v1/locations/search", json={"q": "Gurgaon"}).status_code == 200
 
 
 class _Service:
@@ -110,7 +133,7 @@ def test_location_endpoints_never_block_the_event_loop() -> None:
 
     from astrologer.api import locations
 
-    assert not inspect.iscoroutinefunction(locations.search_locations)
+    assert not inspect.iscoroutinefunction(locations.search_locations_get_removed)
     assert not inspect.iscoroutinefunction(locations.search_locations_post)
 
 

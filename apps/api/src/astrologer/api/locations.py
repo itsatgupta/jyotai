@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from astrologer.common.config import Settings
 from astrologer.locations.models import LocationSearchRequest, LocationSearchResponse
@@ -40,11 +40,12 @@ def search_locations_post(
     return _search(request.q, service)
 
 
-@router.get("/search", response_model=LocationSearchResponse, deprecated=True)
-def search_locations(
-    q: Annotated[str, Query(min_length=3, max_length=120)],
-    service: Annotated[GeoapifyLocationService, Depends(get_location_service)],
-) -> LocationSearchResponse:
-    """Deprecated GET form, kept for one release so a rollback of the web app still works.
-    The access-log filter drops its query string (``astrologer.common.logging``)."""
-    return _search(q, service)
+@router.get("/search", include_in_schema=False)
+def search_locations_get_removed() -> None:
+    """NEXT-EXPLAIN-01: the deprecated GET form is removed (its one-release grace period for a
+    rollback of the web app is over).  It reads nothing, so a place in the URL is never used;
+    the access-log filter still drops the query string (``astrologer.common.logging``)."""
+    raise HTTPException(
+        status_code=status.HTTP_410_GONE,
+        detail="This endpoint was removed; send POST /api/v1/locations/search with a JSON body.",
+    )

@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +22,11 @@ class Settings(BaseSettings):
     debug: bool = Field(default=False, validation_alias="APP_DEBUG")
     cors_allowed_origins: list[str] = Field(
         default_factory=list, validation_alias="CORS_ALLOWED_ORIGINS"
+    )
+    # NEXT-EXPLAIN-01: key for the consultation store's birth-details fingerprint
+    # (HMAC-SHA256); at least 32 characters; never logged.  Unset: a per-process random key.
+    consultation_fingerprint_key: SecretStr | None = Field(
+        default=None, validation_alias="CONSULTATION_FINGERPRINT_KEY"
     )
     geoapify_api_key: str | None = Field(default=None, validation_alias="GEOAPIFY_API_KEY")
     llm_enabled: bool = Field(default=False, validation_alias="LLM_ENABLED")

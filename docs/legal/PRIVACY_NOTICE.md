@@ -1,6 +1,6 @@
 # JyotAI privacy notice
 
-> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02). Not legal advice and not yet in force.**
+> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01). Not legal advice and not yet in force.**
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`) for the
 > owner's lawyer to check against India's Digital Personal Data Protection Act 2023. Bracketed
 > items `[…]` are for the owner and lawyer to complete. The app shows a short form of this
@@ -33,8 +33,8 @@ do not use it for advertising or profiling.
   until you delete them.
 - **On our server:** we do not store your birth details or questions. Each request is
   calculated and answered, then discarded. To answer follow-up questions, the server keeps an
-  open consultation's last answer and a one-way fingerprint of your birth details (never your
-  question) in memory for 30 minutes from your last question. It is lost earlier if the server
+  open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details
+  (never your question) in memory for 30 minutes from your last question. It is lost earlier if the server
   restarts, and deleted at once when you use "Delete my data".
 - **Logs:** our server logs record the time, the page requested, the result and your IP
   address. They never contain your birth details or questions. [Log retention: Render plan,

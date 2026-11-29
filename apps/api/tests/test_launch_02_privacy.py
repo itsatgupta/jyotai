@@ -184,7 +184,8 @@ def test_no_birth_detail_or_question_reaches_the_logs(captured: _Capture) -> Non
     )
 
     statuses = [response.status_code for response in responses]
-    assert statuses.count(200) == len(statuses) - 3, statuses
+    assert statuses[1] == 410  # the removed GET place search (NEXT-EXPLAIN-01)
+    assert statuses.count(200) == len(statuses) - 4, statuses
     assert sorted(statuses[-3:]) == [409, 422, 422]
     assert captured.lines, "the app logged nothing: the capture is not wired"
     assert any("ask_routing" in line for line in captured.lines)
@@ -307,8 +308,9 @@ def test_real_uvicorn_server_logs_carry_no_birth_detail_or_question(tmp_path: Pa
     finally:
         server.terminate()
         output, _ = server.communicate(timeout=30)
-    assert statuses == [503, 503, 200, 200]  # location search unconfigured here
-    assert '"GET /api/v1/locations/search?[query redacted] HTTP/1.1" 503' in output
+    # The GET form is removed (410, NEXT-EXPLAIN-01); the POST search is unconfigured here.
+    assert statuses == [410, 503, 200, 200]
+    assert '"GET /api/v1/locations/search?[query redacted] HTTP/1.1" 410' in output
     assert '"POST /api/v1/consultation HTTP/1.1" 200' in output
     assert "ask_routing domain=career" in output
     assert _leaks(output) == []
@@ -377,12 +379,11 @@ def test_stored_consultation_holds_no_question_text() -> None:
     assert record.expires_at - time.monotonic() <= CONSULTATION_TTL_SECONDS
 
 
-def test_location_search_post_matches_get() -> None:
+def test_location_search_post_strips_and_validates() -> None:
     client = _app()
     client.app.dependency_overrides[get_location_service] = lambda: _FakeLocations()  # type: ignore[attr-defined]
     posted = client.post("/api/v1/locations/search", json={"q": f"  {PLACE}  "})
-    got = client.get("/api/v1/locations/search", params={"q": PLACE})
-    assert posted.status_code == got.status_code == 200
-    assert posted.json() == got.json()
+    assert posted.status_code == 200
+    assert client.get("/api/v1/locations/search", params={"q": PLACE}).status_code == 410
     assert posted.json()["results"][0]["display_name"] == f"{PLACE}, Synthetic State"
     assert client.post("/api/v1/locations/search", json={"q": "ab"}).status_code == 422
