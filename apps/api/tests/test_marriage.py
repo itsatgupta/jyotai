@@ -438,16 +438,17 @@ def test_marriage_rules_records() -> None:
 def test_held_rules_never_send_the_draft_translation() -> None:
     for house, rule in ((_house(rule), rule) for rule in MARRIAGE_RULES):
         facts = {"jyotish.d1.house_lord.7.placement_house": house}
-        (item,) = provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "marriage")
+        items = provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "marriage")
+        if rule.wording == "held":
+            # NEXT-CONSOLIDATE-01: a held rule's only content is the held notice; it is not
+            # shown (it stays in the review pack, with its translation).
+            assert items == ()
+            continue
+        (item,) = items
         assert item.rule_id == rule.rule_id
         assert item.badge == f"Provisional · {rule.justification.confidence.value} confidence"
-        if rule.wording == "held":
-            assert item.wording_held and item.statement == HELD_STATEMENT
-            assert item.justification.draft_translation is None
-            assert item.justification.held_reason == rule.held_reason
-        else:
-            assert not item.wording_held
-            assert item.justification.draft_translation == rule.justification.draft_translation
+        assert not item.wording_held
+        assert item.justification.draft_translation == rule.justification.draft_translation
     for house in (3, 5, 11):
         facts = {"jyotish.d1.house_lord.7.placement_house": house}
         assert provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "marriage") == ()

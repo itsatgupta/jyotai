@@ -1,26 +1,27 @@
 """Application orchestration for public, governed Ask JyotAI answers."""
 
 import logging
-from collections import defaultdict
-from datetime import UTC, date, datetime, timedelta
-from typing import Literal
+from datetime import datetime
 
 from astrologer.application.analyze import (
     DeterministicAnalysisRequest,
     DeterministicAnalysisResult,
     DeterministicAnalysisService,
 )
-from astrologer.application.answer_plan import build_career_answer_plan
-from astrologer.application.career_claims import answer_career, build_career_ledger
 from astrologer.application.career_comparison import (
     ComparisonUnavailable,
     build_career_year_comparison,
 )
+from astrologer.application.career_domain import (
+    ASK_TIMING_HORIZON,
+    calendar_interval,
+    timing_context,
+)
 from astrologer.application.children import child_clean_answer, child_scope_answer
 from astrologer.application.dasha_context import build_dasha_context, dasha_context_section
 from astrologer.application.detailed_answer import DetailedAnswerBuilder
-from astrologer.application.domain_pipeline import answer_domain
-from astrologer.application.domains import domain_config
+from astrologer.application.domain_pipeline import DomainRun, run_domain
+from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.provisional import (
     provisional_interpretations,
     provisional_signification_items,
@@ -29,7 +30,6 @@ from astrologer.application.review_types import rule_review_types
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.dasha import DashaTimeline
 from astrologer.astrology.derived_facts import DerivedFactsEngine
-from astrologer.astrology.intervals import TimeInterval
 from astrologer.composition import (
     AnswerComposer,
     AnswerCompositionError,
@@ -40,9 +40,6 @@ from astrologer.composition import (
 )
 from astrologer.composition.career_claims import ClaimKind
 from astrologer.composition.models import (
-    CareerTimingContext,
-    CareerTimingProvenance,
-    CareerTimingWindowDisplay,
     CareerYearComparison,
     ConsultationSection,
     PlannedDashaSegment,
@@ -71,29 +68,14 @@ from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.models import (
     CareerQuestionFocus,
     QuestionDomain,
-    RequestedTimingPrecision,
-    ResolvedTimeRange,
-    TemporalIntent,
     TimeRangeKind,
 )
-from astrologer.timing_rules import CareerTimingAnalysisService, CareerTimingRequest
-from astrologer.timing_rules.models import (
-    CareerTimingEvidence,
-    CareerTimingResponse,
-    MoonVenusCareerTimingEvidence,
-    NinthLordInTenthCareerTimingEvidence,
-    TimingRuleStatus,
-)
-from astrologer.timing_rules.registry import get_active_timing_release
+from astrologer.timing_rules import CareerTimingAnalysisService
 
-ASK_TIMING_HORIZON = timedelta(days=365.25 * 40)
-_NO_MATCH_MESSAGE = (
-    "No reviewed Career timing window is currently established from the active governed "
-    "timing corpus."
-)
-_UNKNOWN_MESSAGE = (
-    "Available chart facts were not sufficient to evaluate the reviewed Career timing rule."
-)
+# Kept importable from here (NEXT-CONSOLIDATE-01 moved them to ``application.career_domain``).
+_calendar_interval = calendar_interval
+_timing_context = timing_context
+__all__ = ["ASK_TIMING_HORIZON", "AskJyotAIResult", "AskJyotAIService"]
 
 
 class AskJyotAIResult(DeterministicAnalysisResult):
@@ -177,15 +159,26 @@ class AskJyotAIService:
     def career_year_answer(
         self, request: DeterministicAnalysisRequest, year: int
     ) -> DetailedComposedAnswer | None:
-        """The complete single-year Career answer for ``year`` (no language-model layer).
+        """The complete single-year Career answer for ``year`` (see :meth:`year_answer`)."""
+        return self.year_answer(QuestionDomain.CAREER, request, year)
+
+    def year_answer(
+        self, domain: QuestionDomain, request: DeterministicAnalysisRequest, year: int
+    ) -> DetailedComposedAnswer | None:
+        """The complete single-year answer of ``domain`` for ``year`` (no language-model
+        layer), for a domain whose stages name a year question (only Career today).
 
         This is the same pipeline as "How is my career in <year>?"; a comparison column is
         always one of these, built independently of the other year.
         """
+        config = domain_config(domain)
+        stages = config.stages if config is not None else None
+        if stages is None or stages.year_question is None:
+            return None
         year_request = DeterministicAnalysisRequest(
             birth_input=request.birth_input,
             as_of=request.as_of,
-            question=f"How is my career in {year}?",
+            question=stages.year_question.format(year=year),
         )
         analysis = self._analysis_service.analyze(year_request)
         if len(analysis.selections) != 1:
@@ -194,7 +187,7 @@ class AskJyotAIService:
         intent = selection.question_intent
         scope = intent.time_range
         if (
-            intent.domain is not QuestionDomain.CAREER
+            intent.domain is not domain
             or intent.career_focus is not CareerQuestionFocus.PERIOD
             or scope is None
             or scope.range_kind is not TimeRangeKind.CALENDAR_YEAR
@@ -211,11 +204,21 @@ class AskJyotAIService:
     def compare_career_years(
         self, request: DeterministicAnalysisRequest, years: tuple[int, int]
     ) -> CareerYearComparison | None:
-        """A factual side-by-side of two calendar years; None when a column is unavailable."""
-        if len(set(years)) != 2:
+        """A factual side-by-side of two Career years (see :meth:`compare_years`)."""
+        return self.compare_years(QuestionDomain.CAREER, request, years)
+
+    def compare_years(
+        self,
+        domain: QuestionDomain,
+        request: DeterministicAnalysisRequest,
+        years: tuple[int, int],
+    ) -> CareerYearComparison | None:
+        """A factual side-by-side of two calendar years; None when a column is unavailable
+        or ``domain`` has no comparison stage."""
+        if len(set(years)) != 2 or domain not in comparison_domains():
             return None
-        first = self.career_year_answer(request, years[0])
-        second = self.career_year_answer(request, years[1])
+        first = self.year_answer(domain, request, years[0])
+        second = self.year_answer(domain, request, years[1])
         if first is None or second is None:
             return None
         try:
@@ -230,6 +233,10 @@ class AskJyotAIService:
         selection: EvidenceSelectionResult,
         chart: Chart,
     ) -> DetailedComposedAnswer:
+        # NEXT-CONSOLIDATE-01: an intent for one part of a combined question is answered for
+        # that part's own words (its guard line, or its normal answer).
+        if selection.question_intent.part is not None:
+            request = request.model_copy(update={"question": selection.question_intent.part})
         evidence = self._interpretation_evidence_builder.build(selection)
         deterministic = self._detailed_answer_builder.build(evidence, _d1_fact_values(chart))
         # NEXT-CHILDREN-GUARD-01: one fixed line, in any domain; no evidence, no provisional
@@ -315,334 +322,39 @@ class AskJyotAIService:
         answer: DetailedComposedAnswer,
         chart: Chart,
     ) -> DetailedComposedAnswer:
-        timed = self._with_timing(request, selection, answer)
+        """NEXT-CONSOLIDATE-01: every registered domain runs through the domain template
+        (``run_domain``); Career supplies its reviewed stages.  Any other domain keeps the
+        natal contextual answer."""
         config = domain_config(selection.question_intent.domain)
-        if config is None:
-            return timed
-        if config.composer == "generic":
-            return answer_domain(
-                config,
-                timed,
-                question=request.question,
-                intent=selection.question_intent,
-                chart=chart,
-                facts=_d1_fact_values(chart),
-                as_of=request.as_of,
-                dasha_engine=self._analysis_service.dasha_engine,
-                corpus=self._domain_significations(config.tag_domain),
+        if config is None or config.stages is None:
+            self._logger.info(
+                "career_timing_complete windows=0 status=absent reason=non_career_domain"
             )
-        ledger = build_career_ledger(evidence, selection.question_intent, timed.timing)
-        plan = build_career_answer_plan(
-            selection.question_intent,
-            ledger,
-            timed.timing,
-            chart,
-            request.as_of,
-            self._analysis_service.dasha_engine,
-            self._dasha_corpus,
-            self._domain_significations(config.tag_domain),
+        if config is None:
+            return answer
+        run = DomainRun(
+            request=request,
+            intent=selection.question_intent,
+            evidence=evidence,
+            chart=chart,
+            facts=_d1_fact_values(chart),
+            dasha_engine=self._analysis_service.dasha_engine,
+            corpus=self._domain_significations(config.tag_domain),
+            dasha_corpus=self._dasha_corpus,
+            timing_service=self._career_timing_service,
+            compare_years=lambda years: self.compare_years(config.domain, request, years),
+            logger=self._logger,
         )
-        answered = answer_career(timed, ledger, selection.question_intent, plan, request.as_of)
-        intent = selection.question_intent
-        if (
-            intent.career_focus is CareerQuestionFocus.COMPARISON
-            and len(intent.comparison_years) == 2
-        ):
-            years = (intent.comparison_years[0], intent.comparison_years[1])
-            comparison = self.compare_career_years(request, years)
-            if comparison is not None:
-                return answered.model_copy(
-                    update={"answer": comparison.text(), "career_comparison": comparison}
-                )
-        return answered
+        return run_domain(config, run, answer)
 
     def _domain_significations(self, domain: JyotishDomain) -> SignificationCorpus:
         """The reviewed signification terms tagged for ``domain`` (NEXT-MARRIAGE-02)."""
         return domain_view(self._signification_corpus, domain, self._signification_tags)
 
-    def _with_timing(
-        self,
-        request: DeterministicAnalysisRequest,
-        selection: EvidenceSelectionResult,
-        answer: DetailedComposedAnswer,
-    ) -> DetailedComposedAnswer:
-        intent = selection.question_intent
-        if intent.domain is not QuestionDomain.CAREER:
-            self._logger.info(
-                "career_timing_complete windows=0 status=absent reason=non_career_domain"
-            )
-            return answer
-        if not intent.requires_timing:
-            self._logger.info(
-                "career_timing_complete windows=0 status=absent reason=requires_timing_false"
-            )
-            return answer
-        if intent.career_focus is CareerQuestionFocus.COMPARISON:
-            release = get_active_timing_release()
-            return answer.model_copy(
-                update={
-                    "timing": CareerTimingContext(
-                        timing_answerability_established=False,
-                        status="UNSUPPORTED",
-                        scope="requested_range",
-                        requested_start_date=intent.time_range.start_date
-                        if intent.time_range
-                        else None,
-                        requested_end_date=intent.time_range.end_date
-                        if intent.time_range
-                        else None,
-                        timing_release_id=release.release_id,
-                        timing_release_version=release.release_version,
-                        message=(
-                            "No reviewed method ranks two periods; each year's timing is "
-                            "evaluated separately in the side-by-side comparison."
-                        ),
-                    )
-                }
-            )
-        if intent.requested_timing_precision in {
-            RequestedTimingPrecision.MONTH,
-            RequestedTimingPrecision.EXACT_MONTH,
-            RequestedTimingPrecision.EXACT_DATE,
-        }:
-            release = get_active_timing_release()
-            return answer.model_copy(
-                update={
-                    "timing": CareerTimingContext(
-                        timing_answerability_established=False,
-                        status="UNSUPPORTED",
-                        scope="precision_unsupported",
-                        requested_start_date=intent.time_range.start_date
-                        if intent.time_range
-                        else None,
-                        requested_end_date=intent.time_range.end_date
-                        if intent.time_range
-                        else None,
-                        timing_release_id=release.release_id,
-                        timing_release_version=release.release_version,
-                        message=(
-                            "The requested month or date precision is not supported by active "
-                            "Career timing rules; timing was not evaluated."
-                        ),
-                    )
-                }
-            )
-        if self._career_timing_service is None:
-            self._logger.info(
-                "career_timing_complete windows=0 status=absent reason=timing_service_unavailable"
-            )
-            return answer
-        as_of = request.as_of.astimezone(UTC)
-        supported = TimeInterval(start=as_of, end=as_of + ASK_TIMING_HORIZON)
-        requested_range = intent.time_range
-        if requested_range is not None:
-            requested = _calendar_interval(requested_range, request.as_of)
-            evaluated = requested.intersection(supported)
-        elif intent.temporal_intent is TemporalIntent.HISTORICAL:
-            evaluated = None
-        else:
-            evaluated = supported
-        if evaluated is None:
-            release = get_active_timing_release()
-            return answer.model_copy(
-                update={
-                    "timing": CareerTimingContext(
-                        timing_answerability_established=False,
-                        status="UNSUPPORTED",
-                        scope="requested_range" if requested_range else "historical_unbounded",
-                        requested_start_date=requested_range.start_date
-                        if requested_range
-                        else None,
-                        requested_end_date=requested_range.end_date if requested_range else None,
-                        calendar_timezone_offset=request.as_of.strftime("%z")
-                        if requested_range
-                        else None,
-                        timing_release_id=release.release_id,
-                        timing_release_version=release.release_version,
-                        message=(
-                            "The requested period is outside the supported forward Career timing "
-                            "horizon; no timing rule was evaluated for it."
-                        ),
-                    )
-                }
-            )
-        self._logger.info("career_timing_service_invoked")
-        try:
-            result = self._career_timing_service.analyze(
-                CareerTimingRequest(
-                    birth_input=request.birth_input,
-                    domain="career",
-                    as_of=evaluated.start,
-                    horizon_end=evaluated.end,
-                ),
-                dasha_engine=self._analysis_service.dasha_engine,
-            )
-        except (RuntimeError, ValueError):
-            self._logger.info(
-                "career_timing_complete windows=0 status=absent reason=timing_service_unavailable"
-            )
-            raise
-        _log_timing_rule_summaries(self._logger, result)
-        for window in result.windows:
-            self._logger.info("career_timing_window precision=%s", window.precision.value)
-        if result.windows:
-            self._logger.info(
-                "career_timing_complete windows=%s status=attached", len(result.windows)
-            )
-        else:
-            reason = (
-                "unknown_timing"
-                if any(item.status is TimingRuleStatus.UNKNOWN for item in result.evidence)
-                else "no_matching_timing"
-            )
-            self._logger.info("career_timing_complete windows=0 status=absent reason=%s", reason)
-        return answer.model_copy(
-            update={
-                "timing": _timing_context(result).model_copy(
-                    update={
-                        "scope": "requested_range"
-                        if requested_range
-                        else "default_40_year_horizon",
-                        "requested_start_date": requested_range.start_date
-                        if requested_range
-                        else None,
-                        "requested_end_date": requested_range.end_date if requested_range else None,
-                        "calendar_timezone_offset": request.as_of.strftime("%z")
-                        if requested_range
-                        else None,
-                        "evaluated_start": evaluated.start,
-                        "evaluated_end": evaluated.end,
-                        "partially_supported": requested_range is not None
-                        and requested != evaluated,
-                    }
-                )
-            }
-        )
-
 
 def _d1_fact_values(chart: Chart) -> dict[str, object]:
     """The chart's existing D1 derived facts by id (for the lord-dignity display line)."""
     return {fact.fact_id: fact.value for fact in DerivedFactsEngine().calculate(chart).facts}
-
-
-def _calendar_interval(time_range: ResolvedTimeRange, reference: datetime) -> TimeInterval:
-    """Turn inclusive local calendar dates into a UTC half-open interval."""
-    zone = reference.tzinfo
-    assert zone is not None  # validated by DeterministicAnalysisRequest
-    start = datetime.combine(time_range.start_date, datetime.min.time(), tzinfo=zone)
-    if time_range.end_date == date.max:
-        # The representable upper bound is far beyond the supported 40-year horizon.
-        end_utc = datetime.max.replace(tzinfo=UTC)
-    else:
-        end = datetime.combine(
-            time_range.end_date + timedelta(days=1), datetime.min.time(), tzinfo=zone
-        )
-        end_utc = end.astimezone(UTC)
-    return TimeInterval(start=start.astimezone(UTC), end=end_utc)
-
-
-def _log_timing_rule_summaries(logger: logging.Logger, result: CareerTimingResponse) -> None:
-    """Emit one privacy-safe INFO diagnostic per rule, not per evaluated interval.
-
-    A diagnostic summary is MATCH if any interval matches, otherwise UNKNOWN if any interval is
-    unknown, and FALSE otherwise. This is logging-only aggregation; response evidence remains
-    interval-level and unchanged.
-    """
-    grouped: dict[
-        str,
-        list[
-            CareerTimingEvidence
-            | MoonVenusCareerTimingEvidence
-            | NinthLordInTenthCareerTimingEvidence
-        ],
-    ] = defaultdict(list)
-    for item in result.evidence:
-        grouped[item.rule_id].append(item)
-    windows_by_rule: dict[str, int] = defaultdict(int)
-    for window in result.windows:
-        windows_by_rule[window.rule_id] += 1
-
-    for rule_id, evaluations in grouped.items():
-        statuses = [item.status for item in evaluations]
-        if TimingRuleStatus.MATCH in statuses:
-            status = TimingRuleStatus.MATCH
-        elif TimingRuleStatus.UNKNOWN in statuses:
-            status = TimingRuleStatus.UNKNOWN
-        else:
-            status = TimingRuleStatus.FALSE
-        logger.info(
-            "career_timing_rule rule_id=%s status=%s precision=%s evaluations=%s matches=%s "
-            "unknown=%s windows=%s",
-            rule_id,
-            status.value,
-            evaluations[0].precision.value,
-            len(evaluations),
-            statuses.count(TimingRuleStatus.MATCH),
-            statuses.count(TimingRuleStatus.UNKNOWN),
-            windows_by_rule[rule_id],
-        )
-
-
-def _timing_context(result: CareerTimingResponse) -> CareerTimingContext:
-    status: Literal["MATCH", "NO_MATCH", "UNKNOWN"]
-    windows = tuple(
-        CareerTimingWindowDisplay(
-            rule_id=window.rule_id,
-            precision=window.precision.value,
-            source_start=window.source_interval.start,
-            source_end=window.source_interval.end,
-            effective_start=window.effective_window.start,
-            effective_end=window.effective_window.end,
-            mahadasha_lord=window.mahadasha_lord.value if window.mahadasha_lord else None,
-            antardasha_lord=window.antardasha_lord.value if window.antardasha_lord else None,
-            why_this_period_applies=window.why_this_period_applies,
-            reviewed_statement=window.reviewed_statement,
-            limitations=window.limitations,
-            source=CareerTimingProvenance(
-                source_work=window.source.source_work,
-                section=window.source.section,
-                verse=window.source.verse,
-                chart_scope=window.chart_scope,
-                dasha_scope=window.dasha_scope,
-                precision=window.precision.value,
-            ),
-        )
-        for window in sorted(
-            result.windows,
-            key=lambda window: (
-                window.effective_window.start,
-                window.effective_window.end,
-                window.precision.value,
-                window.rule_id,
-            ),
-        )
-    )
-    if result.timing_answerability_established:
-        status = "MATCH"
-        message = "Reviewed Career timing context is available for this chart."
-    elif any(item.status is TimingRuleStatus.UNKNOWN for item in result.evidence):
-        status = "UNKNOWN"
-        message = _UNKNOWN_MESSAGE
-    else:
-        status = "NO_MATCH"
-        message = _NO_MATCH_MESSAGE
-    legacy_window = (
-        windows[0] if len({window.rule_id for window in windows}) == 1 and windows else None
-    )
-    return CareerTimingContext(
-        timing_answerability_established=result.timing_answerability_established,
-        status=status,
-        timing_release_id=result.timing_release_id,
-        timing_release_version=result.timing_release_version,
-        windows=windows,
-        message=message,
-        precision=legacy_window.precision if legacy_window is not None else None,
-        reviewed_statement=legacy_window.reviewed_statement if legacy_window is not None else None,
-        why_this_period_applies=(
-            legacy_window.why_this_period_applies if legacy_window is not None else None
-        ),
-        limitations=legacy_window.limitations if legacy_window is not None else (),
-    )
 
 
 def _cited_rule_ids(

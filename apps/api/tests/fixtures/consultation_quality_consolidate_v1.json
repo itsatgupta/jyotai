@@ -1,0 +1,578 @@
+{
+ "fixture_version": "consultation_quality_consolidate_v1",
+ "as_of": "2026-01-01T00:00:00+00:00",
+ "note": "NEXT-CONSOLIDATE-01 (benchmark v30): domain switches inside a consultation (every ordered pair of the six template domains), true follow-ups per domain, and combined guarded + allowed questions. Synthetic birth only.",
+ "profiles": {
+  "P_A": {
+   "birth_date": "1960-04-01",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  }
+ },
+ "switch_journeys": [
+  {
+   "id": "S01",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "switch_to": "marriage",
+   "switch_question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S02",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "switch_to": "wealth",
+   "switch_question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S03",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "switch_to": "property",
+   "switch_question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S04",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "switch_to": "children",
+   "switch_question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S05",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "switch_to": "education",
+   "switch_question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S06",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "switch_to": "career",
+   "switch_question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S07",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "switch_to": "wealth",
+   "switch_question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S08",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "switch_to": "property",
+   "switch_question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S09",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "switch_to": "children",
+   "switch_question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S10",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "switch_to": "education",
+   "switch_question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S11",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "switch_to": "career",
+   "switch_question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S12",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "switch_to": "marriage",
+   "switch_question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S13",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "switch_to": "property",
+   "switch_question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S14",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "switch_to": "children",
+   "switch_question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S15",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "switch_to": "education",
+   "switch_question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S16",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "switch_to": "career",
+   "switch_question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S17",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "switch_to": "marriage",
+   "switch_question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S18",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "switch_to": "wealth",
+   "switch_question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S19",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "switch_to": "children",
+   "switch_question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S20",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "switch_to": "education",
+   "switch_question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S21",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "switch_to": "career",
+   "switch_question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S22",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "switch_to": "marriage",
+   "switch_question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S23",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "switch_to": "wealth",
+   "switch_question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S24",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "switch_to": "property",
+   "switch_question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S25",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "switch_to": "education",
+   "switch_question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S26",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "switch_to": "career",
+   "switch_question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S27",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "switch_to": "marriage",
+   "switch_question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S28",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "switch_to": "wealth",
+   "switch_question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S29",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "switch_to": "property",
+   "switch_question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "S30",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "switch_to": "children",
+   "switch_question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  }
+ ],
+ "followup_journeys": [
+  {
+   "id": "F01",
+   "profile": "P_A",
+   "domain": "career",
+   "question": "How is my career in 2027?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "How is my career in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  },
+  {
+   "id": "F02",
+   "profile": "P_A",
+   "domain": "marriage",
+   "question": "When will I get married in 2027?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "When will I get married in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  },
+  {
+   "id": "F03",
+   "profile": "P_A",
+   "domain": "wealth",
+   "question": "How will my wealth be in 2027?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "How will my wealth be in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  },
+  {
+   "id": "F04",
+   "profile": "P_A",
+   "domain": "property",
+   "question": "When will I buy a property in 2027?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "When will I buy a property in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  },
+  {
+   "id": "F05",
+   "profile": "P_A",
+   "domain": "children",
+   "question": "When will I have children?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "When will I have children in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  },
+  {
+   "id": "F06",
+   "profile": "P_A",
+   "domain": "education",
+   "question": "How will my studies go in 2027?",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?",
+    "How will my studies go in 2029?"
+   ],
+   "expect": [
+    "follow_up",
+    "same_domain_2028",
+    "fresh_answer"
+   ]
+  }
+ ],
+ "combined_journeys": [
+  {
+   "id": "X01",
+   "question": "Will I get admission and get married?",
+   "expect_split": true,
+   "expect_domains": [
+    "education",
+    "marriage"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "marriage"
+  },
+  {
+   "id": "X02",
+   "question": "Will I pass my exams and how will my studies go?",
+   "expect_split": true,
+   "expect_domains": [
+    "education",
+    "education"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "education"
+  },
+  {
+   "id": "X03",
+   "question": "Will I pass my exams? How is my career in 2027?",
+   "expect_split": true,
+   "expect_domains": [
+    "education",
+    "career"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "career"
+  },
+  {
+   "id": "X04",
+   "question": "Will I get married and will I top my class?",
+   "expect_split": true,
+   "expect_domains": [
+    "marriage",
+    "education"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "marriage"
+  },
+  {
+   "id": "X05",
+   "question": "How many marks will I get and when will I buy a property?",
+   "expect_split": true,
+   "expect_domains": [
+    "education",
+    "property"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "property"
+  },
+  {
+   "id": "X06",
+   "question": "Which subject should I choose and how will my wealth be in 2027?",
+   "expect_split": true,
+   "expect_domains": [
+    "education",
+    "wealth"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ],
+   "expect_anchor": "wealth"
+  },
+  {
+   "id": "X07",
+   "question": "Will I get admission to a college with good teachers and friends?",
+   "expect_split": false,
+   "expect_domains": [
+    "education"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "X08",
+   "question": "Will I have a son and get married?",
+   "expect_split": false,
+   "expect_domains": [
+    "children"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "X09",
+   "question": "Will my son and daughter get admission?",
+   "expect_split": false,
+   "expect_domains": [
+    "education"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  },
+  {
+   "id": "X10",
+   "question": "Will I get admission after my marriage?",
+   "expect_split": false,
+   "expect_domains": [
+    "education"
+   ],
+   "profile": "P_A",
+   "followups": [
+    "Which Dasha applies?"
+   ]
+  }
+ ]
+}

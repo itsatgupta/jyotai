@@ -7,6 +7,7 @@ from datetime import date
 from pydantic import ValidationError
 
 from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.combined import CombinedParts, combined_parts
 from astrologer.questions.education_scope import education_question_scope, without_chart_degree
 from astrologer.questions.models import (
     CareerQuestionFocus,
@@ -224,6 +225,12 @@ class QuestionIntentRouter:
     router_version = ROUTER_VERSION
 
     def route(self, request: QuestionRequest) -> QuestionRoutingResult:
+        # NEXT-CONSOLIDATE-01: a guarded part and an allowed part are routed one by one.
+        combined = combined_parts(request.question)
+        if combined is not None:
+            routed = self._route_parts(request, combined)
+            if routed is not None:
+                return routed
         normalized = " ".join(request.question.lower().split())
         domains = self._domains(_domain_text(normalized))
         if not domains and re.search(r"\b(?:tenth|10th)[- ]house[- ]lord\b", normalized):
@@ -293,6 +300,32 @@ class QuestionIntentRouter:
             status=RoutingStatus.NEEDS_CLARIFICATION if issues else RoutingStatus.ROUTABLE,
             intents=intents,
             issues=tuple(issues),
+        )
+
+    def _route_parts(
+        self, request: QuestionRequest, combined: CombinedParts
+    ) -> QuestionRoutingResult | None:
+        """Each part routed on its own text, intents in question order; None (route the
+        question as one) unless every part is routable."""
+        intents: list[QuestionIntent] = []
+        for part, guarded in zip(combined.parts, combined.guarded, strict=True):
+            routed = self.route(
+                QuestionRequest(question=part, reference_instant=request.reference_instant)
+            )
+            if routed.status is not RoutingStatus.ROUTABLE or not routed.intents:
+                return None
+            intents.extend(
+                intent.model_copy(
+                    update={
+                        "intent_id": f"intent-{len(intents) + index}",
+                        "part": part,
+                        "guarded_part": guarded,
+                    }
+                )
+                for index, intent in enumerate(routed.intents, start=1)
+            )
+        return QuestionRoutingResult(
+            request=request, status=RoutingStatus.ROUTABLE, intents=tuple(intents)
         )
 
     @staticmethod

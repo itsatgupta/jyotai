@@ -316,11 +316,11 @@ def test_the_guard_blocks_the_text_of_v13_and_v18() -> None:
 @pytest.mark.parametrize(
     ("name", "rule"), [("second_in_6", RULE_2_IN_6_WEALTH), ("second_in_12", RULE_2_IN_12_WEALTH)]
 )
-def test_held_verses_show_only_the_held_notice(name: str, rule: object) -> None:
+def test_held_verses_are_not_shown(name: str, rule: object) -> None:
+    # NEXT-CONSOLIDATE-01: the held notice was the item's only content; it is not shown.
     on = _consult(OUTLOOK, PROFILES[name], True)
-    (item,) = [i for i in on["provisional_interpretations"] if i["rule_id"] == rule.rule_id]  # type: ignore[attr-defined]
-    assert item["statement"] == HELD_STATEMENT and item["wording_held"] is True
-    assert item["justification"]["draft_translation"] is None
+    assert [i for i in on["provisional_interpretations"] if i["rule_id"] == rule.rule_id] == []  # type: ignore[attr-defined]
+    assert HELD_STATEMENT not in json.dumps(on, ensure_ascii=False)
     text = json.dumps(on, ensure_ascii=False)
     assert rule.justification.draft_translation not in text  # type: ignore[attr-defined]
 

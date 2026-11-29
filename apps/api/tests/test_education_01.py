@@ -47,7 +47,6 @@ from astrologer.composition.children_guard import (
     CHILD_GLOSS_SUTA,
     PUTRA_CONVENTION,
     PUTRA_GLOSS,
-    SOURCE_HELD_NOTICE,
     child_wording_violation,
 )
 from astrologer.composition.comparison_guard import ranking_violation
@@ -591,7 +590,9 @@ def test_each_placement_shows_as_recorded(house: int) -> None:
     facts = {"jyotish.d1.house_lord.5.placement_house": house}
     items = provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "education")
     status, _reason = EDUCATION_PLACEMENTS[house]
-    if status == "not drafted":
+    if status in {"not drafted", "held"}:
+        # NEXT-CONSOLIDATE-01: an item whose only content is the held notice is not shown
+        # (it stays in the review pack).
         assert items == ()
         return
     (item,) = items
@@ -606,16 +607,10 @@ def test_each_placement_shows_as_recorded(house: int) -> None:
     for text in texts:
         assert child_wording_violation(text) is None, text
     assert education_wording_violation(item.statement) is None
-    if status == "held":
-        assert item.wording_held and item.statement == HELD_STATEMENT
-        assert item.badge == "Provisional · low confidence"
-        assert item.justification.original_text == SOURCE_HELD_NOTICE
-        assert item.justification.draft_translation is None
-    else:
-        assert not item.wording_held
-        assert item.rule_version == "v3"
-        assert item.badge == "Provisional · medium confidence"
-        assert "सुबुद्धि" in item.statement and "गुरु" in item.statement
+    assert not item.wording_held and item.statement != HELD_STATEMENT
+    assert item.rule_version == "v3"
+    assert item.badge == "Provisional · medium confidence"
+    assert "सुबुद्धि" in item.statement and "गुरु" in item.statement
 
 
 def test_the_held_rules_hold_insulting_and_ambiguous_clauses() -> None:
