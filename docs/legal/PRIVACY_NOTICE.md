@@ -69,4 +69,4 @@ cookies.
 
 If this notice changes in a way that matters, the app asks for your agreement again.
 
-Version: privacy-notice-draft-2026-11-29.
+Version: privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording; owner decision to ask every browser to agree again once; previous version privacy-notice-draft-2026-11-29).

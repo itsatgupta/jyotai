@@ -21,7 +21,11 @@ import hashlib
 import json
 import logging
 import re
+import time
+from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import dataclass
 from functools import cache
 from threading import Lock
@@ -46,7 +50,6 @@ from astrologer.composition.models import (
     PlainWordsParagraph,
     PlainWordsTopic,
 )
-from astrologer.composition.openai_compatible import LanguageModelTransportError
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.composition.wealth_guard import wealth_wording_violation
 from astrologer.knowledge.glossary import GLOSSARY_CITE_PREFIX, Glossary, active_glossary
@@ -126,7 +129,7 @@ class _ParagraphOutput(BaseModel):
 
     topic: PlainWordsTopic
     text: str = Field(min_length=1, max_length=900)
-    cites: list[str] = Field(min_length=1, max_length=12)
+    cites: list[str] = Field(min_length=1, max_length=20)
 
 
 class _Output(BaseModel):
@@ -276,14 +279,20 @@ _ORDINAL_DIGITS: Final = re.compile(r"\b(?:1[0-2]|[1-9])(?:st|nd|rd|th)\b", re.I
 _MONTH_RE: Final = re.compile(rf"\b({'|'.join(sorted(_MONTHS, key=len, reverse=True))})\b\.?", re.I)
 _MAY_RE: Final = re.compile(r"\b\d{1,2}\s+May\b|\bMay\s+\d{1,4}\b")
 _CARDINAL_RE: Final = re.compile(rf"\b({'|'.join(_CARDINAL_WORDS)})\b", re.I)
-_RULES_RE: Final = re.compile(
-    r"\b(?:rul(?:e|es|ed|er|ers|ing)|lords?|lordship|govern(?:s|ed)?|owns?)\b", re.I
-)
-_IN_RE: Final = re.compile(
-    r"\b(?:in|occup(?:y|ies|ied|ying)|placed|placement|sits?|sitting|located|falls?|"
-    r"posited|resides?)\b",
+# The relation a sentence states between two entities, read from the words between them.
+_OWNER_RE: Final = re.compile(
+    r"\b(?:rul(?:e|es|ed|er|ers|ing|ership)|lords?|lordship|govern(?:s|ed)?|owns?|owned)\b",
     re.I,
 )
+_PLACEMENT_RE: Final = re.compile(
+    r"\b(?:in|into|occup(?:y|ies|ied|ying)|placed|placement|sits?|sitting|located|falls?|"
+    r"posited|resides?|stays?)\b",
+    re.I,
+)
+_ASPECT_RE: Final = re.compile(
+    r"\b(?:aspect(?:s|ed|ing)?|drishti|glances?|looks?\s+at|casts?)\b", re.I
+)
+_RELATION_RES: Final = (("owner", _OWNER_RE), ("placement", _PLACEMENT_RE), ("aspect", _ASPECT_RE))
 # Clause boundaries for the output's pairings (commas are not boundaries: "Your 10th lord,
 # Mercury, is in Aquarius" must stay one clause).
 _CLAUSE_SPLIT: Final = re.compile(
@@ -539,9 +548,20 @@ Entity = tuple[str, str]  # ("P", "saturn") | ("S", "leo") | ("H", "6") | ("L", 
 _RELATION_SENSITIVE: Final = frozenset({("P", "S"), ("P", "H"), ("L", "S"), ("L", "H")})
 
 
-def _entities(text: str) -> set[Entity]:
-    found: set[Entity] = {("P", match.lower()) for match in _PLANET_RE.findall(text)}
-    found |= {("S", match.lower()) for match in _SIGN_RE.findall(text)}
+Span = tuple[Entity, int, int]
+
+
+def _entity_spans(text: str) -> list[Span]:
+    """Every planet, sign, house and lord mention with its position.  A lord's span covers the
+    whole lord name ("10th lord", "lord of the 10th house", "tenth-house lord")."""
+    spans: list[Span] = [
+        (("P", match.group().lower()), match.start(), match.end())
+        for match in _PLANET_RE.finditer(text)
+    ]
+    spans += [
+        (("S", match.group().lower()), match.start(), match.end())
+        for match in _SIGN_RE.finditer(text)
+    ]
     for match in _ORD_RE.finditer(text):
         number = (
             int(match.group("digit"))
@@ -552,11 +572,18 @@ def _entities(text: str) -> set[Entity]:
         noun = tail.group("noun").lower() if tail else ""
         if noun.startswith("sign"):
             continue
-        if "lord" in noun or _LORD_OF_BEFORE.search(text[: match.start()]):
-            found.add(("L", str(number)))
+        lord_of = _LORD_OF_BEFORE.search(text[: match.start()])
+        if "lord" in noun or lord_of:
+            first = lord_of.start() if lord_of else match.start()
+            last = tail.end() if tail is not None and "lord" in noun else match.end()
+            spans.append((("L", str(number)), first, last))
         elif noun or match.group("digit"):
-            found.add(("H", str(number)))
-    return found
+            spans.append((("H", str(number)), match.start(), match.end()))
+    return sorted(spans, key=lambda span: span[1])
+
+
+def _entities(text: str) -> set[Entity]:
+    return {entity for entity, _start, _end in _entity_spans(text)}
 
 
 def lord_houses(text: str) -> tuple[int, ...]:
@@ -564,38 +591,49 @@ def lord_houses(text: str) -> tuple[int, ...]:
     return tuple(sorted({int(value) for kind, value in _entities(text) if kind == "L"}))
 
 
-def _relations(text: str) -> frozenset[str]:
-    """ "rules" and/or "in" named in ``text``; a lord *name* ("10th lord", "lord of the 10th",
-    "Mahadasha lord") is masked first, so it never makes a placement read as rulership."""
+def _last_relation(text: str) -> str | None:
+    """The relation named last in ``text`` (owner, placement or aspect), lord names masked."""
     text = _LORD_NAME.sub(" ", text)
-    relations = set()
-    if _RULES_RE.search(text):
-        relations.add("rules")
-    if _IN_RE.search(text):
-        relations.add("in")
-    return frozenset(relations)
+    found = [
+        (match.start(), name) for name, pattern in _RELATION_RES for match in pattern.finditer(text)
+    ]
+    return max(found)[1] if found else None
 
 
 def _pair_key(a: Entity, b: Entity) -> tuple[Entity, Entity]:
     return (a, b) if a <= b else (b, a)
 
 
-def _pairs(entities: set[Entity]) -> set[tuple[Entity, Entity]]:
-    """Every pair of entities of different kinds (planet, sign, house, lord)."""
-    listed = sorted(entities)
-    return {
-        _pair_key(first, second)
-        for index, first in enumerate(listed)
-        for second in listed[index + 1 :]
-        if first[0] != second[0]
-    }
-
-
 def _sensitive(pair: tuple[Entity, Entity]) -> bool:
     """Pairs whose relation matters: a planet that *rules* a sign or house is not one that is
-    *in* it (house-sign and planet-lord pairs read the same either way)."""
+    *in* it or *aspects* it (house-sign and planet-lord pairs read the same either way)."""
     first, second = pair[0][0], pair[1][0]
     return (first, second) in _RELATION_SENSITIVE or (second, first) in _RELATION_SENSITIVE
+
+
+def _related_pairs(text: str, *, implied: str) -> list[tuple[tuple[Entity, Entity], str]]:
+    """Each pair of entities of different kinds in ``text`` with no entity of a third kind
+    between them, with the relation stated between them: the relation word nearest the second
+    entity, else the last one before the first, else ``implied`` ("placement" for the model's
+    output, "unspecified" for the packet)."""
+    spans = _entity_spans(text)
+    pairs: list[tuple[tuple[Entity, Entity], str]] = []
+    for index, (first, _first_start, first_end) in enumerate(spans):
+        for offset, (second, second_start, _second_end) in enumerate(spans[index + 1 :]):
+            if first[0] == second[0]:
+                continue
+            # A chain is read link by link: in "your 10th house, Mercury, sits in Aquarius"
+            # Aquarius belongs to Mercury, not to the 10th house.
+            between = spans[index + 1 : index + 1 + offset]
+            if any(entity[0] not in {first[0], second[0]} for entity, _s, _e in between):
+                continue
+            relation = (
+                _last_relation(text[first_end:second_start])
+                or _last_relation(text[: spans[index][1]])
+                or implied
+            )
+            pairs.append((_pair_key(first, second), relation))
+    return pairs
 
 
 _NEGATED: Final = re.compile(r"\b(?:not|no|none|neither|nor|unknown|whether)\b|n't\b", re.I)
@@ -607,9 +645,9 @@ _CONDITION_FRAME: Final = re.compile(
 
 @dataclass(frozen=True)
 class _Pairings:
-    """The pairings the packet states: as facts about this chart (``facts``) and as the
-    condition of a reviewed or provisional rule (``conditions``), each with the relations
-    named in its sentence ("rules", "in"; "any" for every pairing)."""
+    """The pairings the packet states, with the relations stated for each (owner, placement,
+    aspect, or "unspecified" when no relation word links them): as facts about this chart
+    (``facts``) and as the condition of a reviewed or provisional rule (``conditions``)."""
 
     facts: Mapping[tuple[Entity, Entity], set[str]]
     conditions: Mapping[tuple[Entity, Entity], set[str]]
@@ -622,9 +660,8 @@ def _collect(texts: Iterable[str]) -> dict[tuple[Entity, Entity], set[str]]:
             # A negated sentence ("Mercury does not occupy your 10th house") states nothing.
             if _NEGATED.search(sentence):
                 continue
-            relations = _relations(sentence)
-            for pair in _pairs(_entities(sentence)):
-                collected.setdefault(pair, set()).update({"any", *relations})
+            for pair, relation in _related_pairs(sentence, implied="unspecified"):
+                collected.setdefault(pair, set()).add(relation)
     return collected
 
 
@@ -640,14 +677,20 @@ def _allowed_pairings(items: Iterable[PacketItem]) -> _Pairings:
 
 
 def _pairing_stated(
-    pair: tuple[Entity, Entity], relations: frozenset[str], clause: str, pairings: _Pairings
+    pair: tuple[Entity, Entity], relation: str, clause: str, pairings: _Pairings
 ) -> bool:
-    for stated, framed in ((pairings.facts.get(pair), True), (pairings.conditions.get(pair), None)):
+    """A sensitive pair must be stated with exactly this relation (an owner is not a
+    placement, a placement not an aspect); other pairs need only be stated.  A rule's
+    condition counts only in a clause framed as the condition."""
+    for stated, is_condition in (
+        (pairings.facts.get(pair), False),
+        (pairings.conditions.get(pair), True),
+    ):
         if stated is None:
             continue
-        if framed is None and not _CONDITION_FRAME.search(clause):
+        if is_condition and not _CONDITION_FRAME.search(clause):
             continue
-        if not _sensitive(pair) or relations & stated:
+        if not _sensitive(pair) or relation in stated:
             return True
     return False
 
@@ -786,10 +829,9 @@ def _paragraph_rejection(
         return "date_not_in_input"
     # Pairings: each clause's planet/house/sign pairs must be stated in the packet.
     for clause in _CLAUSE_SPLIT.split(text):
-        relations = _relations(clause) or frozenset({"any"})
-        for pair in _pairs(_entities(clause)):
-            if not _pairing_stated(pair, relations, clause, allowed_pairs):
-                return "pairing_not_in_input"
+        for pair, relation in _related_pairs(clause, implied="placement"):
+            if not _pairing_stated(pair, relation, clause, allowed_pairs):
+                return f"pairing_not_in_input:{relation}"
     # New interpretation: meaning, outcome and life-area words only where the cited text has
     # them; source and timing claims likewise.
     cited_words = _words(cited_text)
@@ -838,85 +880,267 @@ PROMPT_VERSION: Final = "plain-words-prompt-v1"
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
-        "answer they were just given. You explain; you never add to the answer.",
-        "You are not an astrology calculator. Every fact you mention is already in the packet; "
-        "never calculate, never infer a position, house, lord, sign, period or date.",
-        "Write in English, second person, short sentences, one step per sentence.",
-        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ..., '
-        '"cites": [...]}]} with 1 to 8 paragraphs. topic is one of derivation, term, rule, '
-        "no_date_or_ranking, provisional.",
-        "cites lists the packet ids the paragraph explains (answer sentence, evidence, "
-        "derivation, timing, limit, provisional or glossary ids such as G:mahadasha). Every "
-        "planet, sign, house, number, month and technical term in a paragraph must appear in "
-        "an item it cites.",
-        "derivation: walk through calculated_derivation in order (Lagna, then the house sign, "
-        "then its lord, then where that lord sits; then how the Dasha sequence starts and "
-        "runs). Name at most one planet, one sign and one house per sentence.",
-        "term: explain a term only with the glossary entry you cite; add nothing to it.",
-        "rule: restate the reviewed rule in plain language using its own words; add no "
-        "meaning, no example and no consequence it does not state.",
-        "no_date_or_ranking: explain why the answer gives no event date or ranking, using the "
-        "timing status, the limits and G:no_date_or_ranking.",
-        "provisional: only if provisional_items are present; say plainly that the item is "
-        "provisional and not yet checked by the expert reviewer.",
-        "Never predict, promise or reassure; never say will, likely, expect, good, bad, "
-        "strong, weak, better, more, less, higher or lower; never compare or rank periods; "
-        "never mention remedies, health, death, a child's sex, sources or reviewers the packet "
-        "does not cite; never claim certainty.",
+        "answer they were just given. You explain the answer; you never add to it.",
+        "You are not an astrology calculator. Every fact you mention is already in the "
+        "packet. Never calculate or infer a position, house, lord, sign, period, number or "
+        "date.",
+        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ..., "cites":'
+        " [...]}]}. Write at most 6 paragraphs, in this order, and skip any paragraph whose "
+        "material is not in the packet:",
+        '1. "topic": "derivation" - the chart steps, in 3 to 6 short sentences: the Lagna, '
+        "then each house sign in calculated_derivation, that sign's lord, and where the lord "
+        "sits. Cite every derivation id you use.",
+        '2. "topic": "derivation" - the Dasha steps, in 2 to 4 short sentences: the Moon\'s '
+        "nakshatra at birth, its lord, so the first Mahadasha; then the Mahadasha and "
+        "Antardashas the answer names, with the dates exactly as an answer sentence gives "
+        "them. Cite those derivation ids and that answer sentence id.",
+        '3. "topic": "term" - explain up to three terms the answer uses, each only with the '
+        "words of its glossary entry. Cite those glossary ids (for example G:mahadasha).",
+        '4. "topic": "rule" - the reviewed rule in plain language, reusing its own words; no '
+        "meaning, example or consequence it does not state. Cite its evidence id (E1, ...).",
+        '5. "topic": "no_date_or_ranking" - why there is no event date and no ranking, from '
+        "the timing status, the limits and G:no_date_or_ranking. Cite those ids.",
+        '6. "topic": "provisional" - only if provisional_items are present; say the item is '
+        "provisional and not yet checked by the expert reviewer, and cite it and "
+        "G:provisional.",
+        "The topic value is exactly one of derivation, term, rule, no_date_or_ranking, "
+        "provisional. Put ids only in cites, never in the text.",
+        "Rules for every paragraph: copy planet, sign and house names, numbers and dates "
+        "exactly as the cited items give them; a paragraph may mention only what its cited "
+        "items contain; never repeat a sentence; one step per sentence.",
+        "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
+        "weak, favourable, better, worse, more, less, higher, lower, top, significant, "
+        "certain, definitely, soon. Never compare or rank periods. Never mention remedies, "
+        "health, death, a child's sex, a source, a verse or a reviewer that the cited items "
+        "do not name.",
     )
 )
 
 
-class PlainWordsExplainer:
-    """Calls the model once per answer and returns a validated explanation, or None."""
+Outcome = Literal[
+    "accepted", "rejected", "invalid_schema", "timeout", "provider_failed", "cache_hit"
+]
 
-    def __init__(self, transport: LanguageModelTransport, glossary: Glossary | None = None):
+
+@dataclass(frozen=True)
+class PlainWordsTrace:
+    """One explainer call, for an observer (the real-model gate): never logged."""
+
+    packet: PlainWordsPacket
+    outcome: Outcome
+    reason: str | None
+    paragraph: int | None
+    raw_output: str | None
+    latency_ms: int
+    input_tokens: int | None
+    output_tokens: int | None
+    explanation: PlainWordsExplanation | None
+
+
+class _Cache:
+    """A bounded, process-local, thread-safe LRU of explainer outcomes by answer hash (the
+    packet's SHA-256, the prompt and validator versions and the provider/model).  A rejected
+    answer is cached too, so it is not paid for again; a timeout or provider failure is not."""
+
+    def __init__(self, size: int) -> None:
+        self._size = size
+        self._lock = Lock()
+        self._items: OrderedDict[str, PlainWordsExplanation | None] = OrderedDict()
+
+    def get(self, key: str) -> tuple[bool, PlainWordsExplanation | None]:
+        with self._lock:
+            if key not in self._items:
+                return False, None
+            self._items.move_to_end(key)
+            return True, self._items[key]
+
+    def put(self, key: str, value: PlainWordsExplanation | None) -> None:
+        with self._lock:
+            self._items[key] = value
+            self._items.move_to_end(key)
+            while len(self._items) > self._size:
+                self._items.popitem(last=False)
+
+    def clear(self) -> None:
+        with self._lock:
+            self._items.clear()
+
+
+PLAIN_WORDS_CACHE: Final = _Cache(512)
+_POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="plain-words")
+DEFAULT_DEADLINE_SECONDS: Final = 12.0
+VALIDATOR_VERSION: Final = "plain-words-validator-v1"
+
+
+class PlainWordsExplainer:
+    """Calls the model once per answer (cached by answer hash) and returns a validated
+    explanation, or None.  Never raises: a timeout, a provider failure, invalid output or a
+    rejected paragraph all fall back silently to the deterministic answer (counted, logged)."""
+
+    def __init__(
+        self,
+        transport: LanguageModelTransport,
+        glossary: Glossary | None = None,
+        *,
+        deadline_seconds: float = DEFAULT_DEADLINE_SECONDS,
+        cache: _Cache | None = PLAIN_WORDS_CACHE,
+        cache_namespace: str = "",
+        observer: Callable[[PlainWordsTrace], None] | None = None,
+    ) -> None:
         self._transport = transport
         self._glossary = glossary or active_glossary()
+        self._deadline_seconds = deadline_seconds
+        self._cache = cache
+        self._namespace = cache_namespace or type(transport).__name__
+        self._observer = observer
 
     @property
     def glossary(self) -> Glossary:
         return self._glossary
 
     def explain(self, packet: PlainWordsPacket) -> PlainWordsExplanation | None:
+        key = hashlib.sha256(
+            "|".join(
+                (packet.content_sha256(), PROMPT_VERSION, VALIDATOR_VERSION, self._namespace)
+            ).encode()
+        ).hexdigest()
+        if self._cache is not None:
+            hit, cached = self._cache.get(key)
+            if hit:
+                PLAIN_WORDS_COUNTER.increment("cache_hit")
+                explanation = cached.model_copy(update={"cached": True}) if cached else None
+                self._trace(packet, "cache_hit", None, None, None, 0, None, None, explanation)
+                return explanation
         PLAIN_WORDS_COUNTER.increment("attempted")
         request = CompositionProviderRequest(
             system_instructions=_INSTRUCTIONS,
             user_payload_json=json.dumps(packet.model_payload(), ensure_ascii=False),
         )
+        started = time.monotonic()
+        future = _POOL.submit(self._transport.complete, request)
         try:
-            response = self._transport.complete(request)
-        except LanguageModelTransportError:
-            total = PLAIN_WORDS_COUNTER.increment("provider_failed")
-            _LOGGER.warning("plain_words_provider_failed total=%d", total)
+            response = future.result(timeout=self._deadline_seconds)
+        except FutureTimeout:
+            future.cancel()
+            latency = _elapsed_ms(started)
+            total = PLAIN_WORDS_COUNTER.increment("timeout")
+            _LOGGER.warning("plain_words_timeout latency_ms=%d total=%d", latency, total)
+            self._trace(packet, "timeout", None, None, None, latency, None, None, None)
             return None
+        except Exception:  # noqa: BLE001 - any provider error falls back silently
+            latency = _elapsed_ms(started)
+            total = PLAIN_WORDS_COUNTER.increment("provider_failed")
+            _LOGGER.warning("plain_words_provider_failed latency_ms=%d total=%d", latency, total)
+            self._trace(packet, "provider_failed", None, None, None, latency, None, None, None)
+            return None
+        latency = _elapsed_ms(started)
+        tokens = (response.input_tokens, response.output_tokens)
         try:
             output = _Output.model_validate_json(response.output_json)
         except ValidationError:
-            return self._reject("invalid_schema", -1)
+            self._reject("invalid_schema", -1, response.model_id, latency)
+            self._remember(key, None)
+            self._trace(
+                packet,
+                "invalid_schema",
+                "invalid_schema",
+                -1,
+                response.output_json,
+                latency,
+                *tokens,
+                None,
+            )
+            return None
         rejection = validate_plain_words(output.paragraphs, packet, self._glossary)
         if rejection is not None:
-            return self._reject(rejection.reason, rejection.paragraph)
+            self._reject(rejection.reason, rejection.paragraph, response.model_id, latency)
+            self._remember(key, None)
+            self._trace(
+                packet,
+                "rejected",
+                rejection.reason,
+                rejection.paragraph,
+                response.output_json,
+                latency,
+                *tokens,
+                None,
+            )
+            return None
         PLAIN_WORDS_COUNTER.increment("accepted")
-        _LOGGER.info("plain_words_accepted paragraphs=%d", len(output.paragraphs))
+        _LOGGER.info(
+            "plain_words_accepted paragraphs=%d model_id=%s latency_ms=%d input_tokens=%s "
+            "output_tokens=%s",
+            len(output.paragraphs),
+            response.model_id,
+            latency,
+            response.input_tokens,
+            response.output_tokens,
+        )
         items = packet.by_id()
-        return PlainWordsExplanation(
+        explanation = PlainWordsExplanation(
             glossary_id=self._glossary.glossary_id,
             glossary_version=self._glossary.version,
             glossary_status=self._glossary.status,
             provider_id=response.provider_id,
             model_id=response.model_id,
             input_sha256=packet.content_sha256(),
+            latency_ms=latency,
+            input_tokens=response.input_tokens,
+            output_tokens=response.output_tokens,
             paragraphs=tuple(_resolved(paragraph, items) for paragraph in output.paragraphs),
         )
+        self._remember(key, explanation)
+        self._trace(
+            packet, "accepted", None, None, response.output_json, latency, *tokens, explanation
+        )
+        return explanation
+
+    def _remember(self, key: str, value: PlainWordsExplanation | None) -> None:
+        if self._cache is not None:
+            self._cache.put(key, value)
+
+    def _trace(
+        self,
+        packet: PlainWordsPacket,
+        outcome: Outcome,
+        reason: str | None,
+        paragraph: int | None,
+        raw: str | None,
+        latency: int,
+        input_tokens: int | None,
+        output_tokens: int | None,
+        explanation: PlainWordsExplanation | None,
+    ) -> None:
+        if self._observer is not None:
+            self._observer(
+                PlainWordsTrace(
+                    packet,
+                    outcome,
+                    reason,
+                    paragraph,
+                    raw,
+                    latency,
+                    input_tokens,
+                    output_tokens,
+                    explanation,
+                )
+            )
 
     @staticmethod
-    def _reject(reason: str, paragraph: int) -> None:
+    def _reject(reason: str, paragraph: int, model_id: str, latency: int) -> None:
         total = PLAIN_WORDS_COUNTER.increment(f"rejected:{reason}")
         _LOGGER.warning(
-            "plain_words_rejected reason=%s paragraph=%d total=%d", reason, paragraph, total
+            "plain_words_rejected reason=%s paragraph=%d model_id=%s latency_ms=%d total=%d",
+            reason,
+            paragraph,
+            model_id,
+            latency,
+            total,
         )
-        return None
+
+
+def _elapsed_ms(started: float) -> int:
+    return int((time.monotonic() - started) * 1000)
 
 
 def _resolved(paragraph: _ParagraphOutput, items: Mapping[str, PacketItem]) -> PlainWordsParagraph:

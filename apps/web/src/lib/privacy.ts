@@ -4,7 +4,10 @@
 
 export const CONSENT_STORAGE_KEY = "jyotai-consent";
 // Bump when the notice changes materially: every browser is asked again.
-export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29";
+// NEXT-EXPLAIN-01 (owner decision): bumped for the keyed-fingerprint wording; every browser that
+// agreed to the 2026-11-29 draft is asked once more.
+export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29b";
+export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29"];
 export const STORAGE_PREFIX = "jyotai-";
 
 export const CONSENT_AGREE_LABEL = "I agree, continue";

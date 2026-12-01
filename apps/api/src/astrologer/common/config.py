@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # from LLM_ENABLED (the narrative composer); uses the same LLM_* transport settings.
     # Production: OFF (the real-model gate, open item 7, covers it too).
     explainer_enabled: bool = Field(default=False, validation_alias="EXPLAINER_ENABLED")
+    # Overall deadline for one explainer call; past it the answer is shown without one.
+    explainer_timeout_seconds: float = Field(
+        default=12.0, gt=0, le=120, validation_alias="EXPLAINER_TIMEOUT_SECONDS"
+    )
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

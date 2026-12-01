@@ -76,6 +76,9 @@ class CompositionProviderResponse(_FrozenModel):
     output_json: str = Field(min_length=1)
     provider_id: str = Field(min_length=1, max_length=128)
     model_id: str = Field(min_length=1, max_length=256)
+    # NEXT-EXPLAIN-01: token usage when the provider reports it (for cost accounting).
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
 
 
 class LanguageModelTransport(Protocol):
@@ -584,6 +587,12 @@ class PlainWordsExplanation(_FrozenModel):
     provider_id: str
     model_id: str
     input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    # The provider call that produced it (a cached explanation keeps the original call's
+    # latency and tokens and sets ``cached``).
+    latency_ms: int = Field(ge=0)
+    cached: bool = False
+    input_tokens: int | None = Field(default=None, ge=0)
+    output_tokens: int | None = Field(default=None, ge=0)
     paragraphs: tuple[PlainWordsParagraph, ...] = Field(min_length=1, max_length=8)
 
 

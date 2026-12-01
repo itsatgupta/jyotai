@@ -73,7 +73,15 @@ def get_ask_jyotai_service(
     if settings.llm_enabled:
         composer = SeniorAstrologerComposer(_transport(settings))
     # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
-    explainer = PlainWordsExplainer(_transport(settings)) if settings.explainer_enabled else None
+    explainer = (
+        PlainWordsExplainer(
+            _transport(settings),
+            deadline_seconds=settings.explainer_timeout_seconds,
+            cache_namespace=f"{settings.llm_provider}:{settings.llm_model}",
+        )
+        if settings.explainer_enabled
+        else None
+    )
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
@@ -94,11 +102,14 @@ def _transport(settings: Settings) -> OpenAICompatibleTransport:
 
 
 @router.post("/analyze", response_model=AskJyotAIResult)
-async def analyze(
+def analyze(
     request: DeterministicAnalysisRequest,
     service: Annotated[AskJyotAIService, Depends(get_ask_jyotai_service)],
 ) -> AskJyotAIResult:
-    """Return deterministic analysis plus only validated governed compositions."""
+    """Return deterministic analysis plus only validated governed compositions.
+
+    NEXT-EXPLAIN-01: a plain ``def`` (FastAPI runs it in its threadpool), so a slow
+    language-model call never blocks the event loop and with it every other request."""
     try:
         # NEXT-LAUNCH-01: an answer the guards left empty gets the fixed fallback line.
         return with_answer_fallback(service.answer(request), "analyze")
@@ -148,11 +159,12 @@ async def analyze(
 
 
 @router.post("/consultation", response_model=ConsultationResponse)
-async def consultation(
+def consultation(
     request: ConsultationRequest,
     service: Annotated[AskJyotAIService, Depends(get_ask_jyotai_service)],
 ) -> ConsultationResponse:
-    """Start or continue a process-local, evidence-linked consultation."""
+    """Start or continue a process-local, evidence-linked consultation (threadpool, as
+    ``analyze``)."""
     try:
         # NEXT-LAUNCH-01: an answer or reply the guards left empty gets the fallback line.
         return with_consultation_fallback(

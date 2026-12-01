@@ -240,7 +240,9 @@ def _derivation(
         )
         items.add("D", "derivation", f"{_title(lord)} is your {nth} lord.", fact_ids=lord_ids)
         where = f"{_title(placed.sign.value)}, your {_ordinal(placed.house_number)} house"
+        house = f"your {_ordinal(placed.house_number)} house"
         items.add("D", "derivation", f"Your {nth} lord is in {where}.", fact_ids=place_ids)
+        items.add("D", "derivation", f"Your {nth} lord is in {house}.", fact_ids=place_ids)
         items.add("D", "derivation", f"{_title(lord)} is in {where}.", fact_ids=place_ids)
     for karaka in config.karakas if config else ():
         planet = planets.get(karaka)

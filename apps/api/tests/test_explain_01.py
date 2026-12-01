@@ -34,6 +34,7 @@ from astrologer.composition.models import (
 )
 from astrologer.composition.openai_compatible import LanguageModelTransportError
 from astrologer.composition.plain_words import (
+    PLAIN_WORDS_CACHE,
     PLAIN_WORDS_COUNTER,
     PlainWordsExplainer,
 )
@@ -177,8 +178,10 @@ def _answer(
 @pytest.fixture(autouse=True)
 def _counter() -> Iterator[None]:
     PLAIN_WORDS_COUNTER.reset()
+    PLAIN_WORDS_CACHE.clear()
     yield
     PLAIN_WORDS_COUNTER.reset()
+    PLAIN_WORDS_CACHE.clear()
 
 
 @pytest.fixture(scope="module")
@@ -228,14 +231,14 @@ def test_glossary_is_provisional_and_identical_to_the_docs_file() -> None:
 
 def test_glossary_entries_pass_every_guard_and_state_no_placement() -> None:
     from astrologer.composition.children_guard import child_wording_violation
-    from astrologer.composition.plain_words import _entities, _pairs
+    from astrologer.composition.plain_words import _related_pairs
 
     for entry in active_glossary().entries:
         assert child_wording_violation(entry.text) is None, entry.id
         assert ranking_violation(entry.text) is None, entry.id
         assert evaluative_violation(entry.text) is None, entry.id
         # A definition never pairs a planet with a sign or house (that is chart content).
-        assert not _pairs(_entities(entry.text)), entry.id
+        assert not _related_pairs(entry.text, implied="placement"), entry.id
 
 
 def test_glossary_vimshottari_matches_the_engine() -> None:
@@ -416,11 +419,11 @@ REJECTIONS: dict[str, tuple[str, Callable[[dict[str, object]], dict[str, object]
         lambda p: _one(p, "Your 10th lord is Saturn.", [_derivation_id(p, "Mercury is your")]),
     ),
     "invented placement (pairing)": (
-        "pairing_not_in_input",
+        "pairing_not_in_input:placement",
         lambda p: _one(p, "Mercury is in Gemini.", [_derivation_id(p, "Gemini is ruled by")]),
     ),
     "a rule's condition stated as a fact": (
-        "pairing_not_in_input",
+        "pairing_not_in_input:placement",
         lambda p: _one(
             p,
             "Your 10th lord is in your 12th house.",
@@ -428,7 +431,7 @@ REJECTIONS: dict[str, tuple[str, Callable[[dict[str, object]], dict[str, object]
         ),
     ),
     "invented house placement": (
-        "pairing_not_in_input",
+        "pairing_not_in_input:placement",
         lambda p: _one(
             p,
             "Mercury is in your 10th house.",
@@ -622,12 +625,16 @@ def test_provider_failure_shows_the_deterministic_answer(caplog: pytest.LogCaptu
     assert answer.plain_words is None
     assert answer == _answer(_ask()).answers[0]
     assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "provider_failed": 1}
-    assert "plain_words_provider_failed total=1" in caplog.text
+    assert re.search(r"plain_words_provider_failed latency_ms=\d+ total=1", caplog.text)
 
 
 def test_rejections_are_logged_by_reason_without_text(caplog: pytest.LogCaptureFixture) -> None:
     _validate(lambda p: _one(p, "Mercury is a strong 10th lord.", [_derivation_id(p, "Mercury")]))
-    assert "plain_words_rejected reason=evaluative_wording paragraph=0 total=1" in caplog.text
+    assert re.search(
+        r"plain_words_rejected reason=evaluative_wording paragraph=0 model_id=fake-plain-words "
+        r"latency_ms=\d+ total=1",
+        caplog.text,
+    )
     assert "strong" not in caplog.text
 
 
@@ -770,4 +777,213 @@ def test_a_negated_answer_sentence_licenses_no_placement() -> None:
         return _one(packet, "Mercury occupies your 10th house.", [negated["id"]])
 
     assert _validate(writer).plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:pairing_not_in_input": 1}
+    assert PLAIN_WORDS_COUNTER.snapshot() == {
+        "attempted": 1,
+        "rejected:pairing_not_in_input:placement": 1,
+    }
+
+
+# --- each planet-house pairing is checked against its stated relation (owner decision) -----
+
+
+def _career_cites(packet: dict[str, object]) -> list[str]:
+    return [
+        _by_text(packet, "answer_sentences", "Mercury Mahadasha (11 Apr 2024")["id"],
+        _by_text(packet, "answer_sentences", "Mercury occupies your 6th house")["id"],
+        _derivation_id(packet, "Mercury is your"),
+        _derivation_id(packet, "Mercury is in"),
+        _derivation_id(packet, "Your 10th lord is in"),
+        _derivation_id(packet, "Your 10th house is"),
+        _by_text(packet, "answer_sentences", "Mercury does not occupy")["id"],
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        # Both relations in one clause, each matching what the packet states.
+        ("Mercury in your 6th house rules your 10th house.", None),
+        ("The planet that rules your 10th house, Mercury, sits in Aquarius.", None),
+        ("Mercury rules your 1st and 10th houses and occupies your 6th house.", None),
+        ("Your 10th lord is in Aquarius, your 6th house.", None),
+        # The same words with the relations swapped: the old clause-level check let these pass.
+        ("Mercury in your 10th house rules your 6th house.", "pairing_not_in_input:placement"),
+        ("Mercury rules your 6th house.", "pairing_not_in_input:owner"),
+        (
+            "Mercury occupies your 10th house and rules your 1st house.",
+            "pairing_not_in_input:placement",
+        ),
+        ("Your 10th lord rules Aquarius.", "pairing_not_in_input:owner"),
+        # An aspect is never implied by an owner or placement statement.
+        ("Mercury aspects your 6th house.", "pairing_not_in_input:aspect"),
+        ("Mercury aspects your 10th house.", "pairing_not_in_input:aspect"),
+        # No relation word: read as a placement.
+        ("Mercury, your 10th house.", "pairing_not_in_input:placement"),
+        # A chain is checked link by link.
+        ("Your 10th lord, Mercury, sits in Aquarius.", None),
+        ("Your 10th lord, Mercury, sits in Gemini.", "pairing_not_in_input:placement"),
+        ("Your 10th lord is in Aquarius, your 10th house.", "pairing_not_in_input:placement"),
+    ],
+)
+def test_each_pairing_is_checked_against_its_stated_relation(text: str, reason: str | None) -> None:
+    answer = _validate(lambda p: _one(p, text, _career_cites(p)))
+    if reason is None:
+        assert answer.plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
+    else:
+        assert answer.plain_words is None
+        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
+
+
+# --- provider: cache by answer hash, overall deadline, model id and latency (B.5) -----------
+
+
+def _with(transport: object, **options: object) -> AskJyotAIService:
+    base = _ask()
+    return AskJyotAIService(
+        base._analysis_service,
+        base._interpretation_evidence_builder,
+        base._answer_composer,
+        base._career_timing_service,
+        explainer=PlainWordsExplainer(transport, **options),  # type: ignore[arg-type]
+    )
+
+
+def test_explanations_are_cached_by_answer_hash() -> None:
+    service, fake = _service()
+    first = _answer(service).answers[0].plain_words
+    second = _answer(service).answers[0].plain_words
+    assert len(fake.requests) == 1
+    assert first is not None and second is not None
+    assert (first.cached, second.cached) == (False, True)
+    assert second.model_copy(update={"cached": False}) == first
+    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "accepted": 1, "cache_hit": 1}
+    # Another answer (another question) is a different hash.
+    _answer(service, "When will I get married?")
+    assert len(fake.requests) == 2
+
+
+def test_a_rejected_answer_is_cached_and_not_paid_for_again() -> None:
+    service, fake = _service(
+        lambda p: _one(p, "Mercury is a strong 10th lord.", [_derivation_id(p, "Mercury is your")])
+    )
+    _answer(service)
+    assert _answer(service).answers[0].plain_words is None
+    assert len(fake.requests) == 1
+    assert PLAIN_WORDS_COUNTER.snapshot()["cache_hit"] == 1
+
+
+def test_a_timeout_falls_back_silently_and_is_not_cached(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    import threading
+    import time
+
+    release = threading.Event()
+
+    class _Slow:
+        calls = 0
+
+        def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+            _Slow.calls += 1
+            release.wait(5)
+            raise LanguageModelTransportError("late", provider_id="f", model_id="m")
+
+    service = _with(_Slow(), deadline_seconds=0.2)
+    try:
+        started = time.monotonic()
+        answer = _answer(service).answers[0]
+        elapsed = time.monotonic() - started
+        assert answer.plain_words is None
+        assert answer == _answer(_ask()).answers[0]
+        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "timeout": 1}
+        assert re.search(r"plain_words_timeout latency_ms=\d+ total=1", caplog.text)
+        assert elapsed < 4
+        _answer(service)
+        assert _Slow.calls == 2  # a timeout is retried next time, not cached
+    finally:
+        release.set()
+
+
+def test_any_provider_exception_falls_back_silently() -> None:
+    class _Broken:
+        def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+            raise RuntimeError("unexpected")
+
+    assert _answer(_with(_Broken())).answers[0].plain_words is None
+    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "provider_failed": 1}
+
+
+def test_model_id_latency_and_tokens_are_recorded_per_answer(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    class _Counted(_Fake):
+        def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+            response = super().complete(request)
+            return response.model_copy(update={"input_tokens": 4321, "output_tokens": 321})
+
+    caplog.set_level("INFO")
+    explanation = _answer(_with(_Counted(_faithful))).answers[0].plain_words
+    assert explanation is not None
+    assert explanation.model_id == "fake-plain-words"
+    assert explanation.latency_ms >= 0
+    assert (explanation.input_tokens, explanation.output_tokens) == (4321, 321)
+    assert re.search(
+        r"plain_words_accepted paragraphs=5 model_id=fake-plain-words latency_ms=\d+ "
+        r"input_tokens=4321 output_tokens=321",
+        caplog.text,
+    )
+
+
+def test_the_openai_compatible_transport_reports_usage() -> None:
+    from io import BytesIO
+    from unittest.mock import patch
+
+    from astrologer.composition.openai_compatible import OpenAICompatibleTransport
+
+    body = {
+        "choices": [{"message": {"content": "{}"}}],
+        "usage": {"prompt_tokens": 1200, "completion_tokens": 300},
+    }
+
+    class _Response(BytesIO):
+        def __enter__(self) -> "_Response":
+            return self
+
+        def __exit__(self, *args: object) -> None:
+            return None
+
+    transport = OpenAICompatibleTransport(
+        base_url="http://127.0.0.1:9/v1",
+        model="m",
+        provider_id="local",
+        api_key=None,
+        timeout_seconds=1,
+    )
+    request = CompositionProviderRequest(system_instructions="s", user_payload_json="{}")
+    with patch(
+        "astrologer.composition.openai_compatible.urlopen",
+        return_value=_Response(json.dumps(body).encode()),
+    ):
+        response = transport.complete(request)
+    assert (response.input_tokens, response.output_tokens) == (1200, 300)
+    body.pop("usage")
+    with patch(
+        "astrologer.composition.openai_compatible.urlopen",
+        return_value=_Response(json.dumps(body).encode()),
+    ):
+        response = transport.complete(request)
+    assert (response.input_tokens, response.output_tokens) == (None, None)
+
+
+def test_answer_endpoints_run_in_the_threadpool() -> None:
+    """A slow model call must never block the event loop (and every other request)."""
+    import inspect
+
+    assert not inspect.iscoroutinefunction(analyze_api.analyze)
+    assert not inspect.iscoroutinefunction(analyze_api.consultation)
+
+
+def test_explainer_timeout_setting() -> None:
+    assert Settings(_env_file=None).explainer_timeout_seconds == 12.0  # type: ignore[call-arg]
+    with pytest.raises(ValueError):
+        Settings(_env_file=None, explainer_timeout_seconds=0)  # type: ignore[call-arg]

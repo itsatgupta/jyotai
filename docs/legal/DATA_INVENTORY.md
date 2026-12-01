@@ -45,8 +45,8 @@ logs and Geoapify). None of those holds birth date, time, name or question text.
   consent text now say "a pseudonymised (keyed) fingerprint of your birth details" (was "a
   one-way fingerprint"). Please confirm the wording, whether a pseudonymised fingerprint is
   still personal data that needs its own mention under the DPDP Act, and whether the change
-  needs every browser to agree again (the consent version was not bumped: the data held is
-  the same and better protected). Chart-derived facts in the same row (row 5): own mention?
+  needs every browser to agree again (owner decision, NEXT-EXPLAIN-01: yes, once; the
+  consent version is now `privacy-notice-draft-2026-11-29b`). Chart-derived facts in the same row (row 5): own mention?
 - Render, Vercel and Geoapify retention periods and their processing terms (rows 6–9).
 - Whether IP addresses in provider logs (rows 6–8) need a retention statement from JyotAI.
 - Grievance contact, data fiduciary identity, children's data (DPDP s.9), and consent records.
