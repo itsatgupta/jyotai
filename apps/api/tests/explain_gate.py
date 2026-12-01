@@ -381,6 +381,7 @@ def _summary(
 
 
 def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
+    pilot = "label" in summary
     chosen: list[Call] = []
     seen: set[tuple[str, bool]] = set()
     shortfall: list[str] = []
@@ -418,8 +419,9 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
         "",
         f"Gate summary: {summary['model_calls']} model calls, "
         f"{summary['outcomes'].get('accepted', 0)} accepted "
-        f"({summary['acceptance_percent_of_model_calls']}%), gate "
-        f"{'PASS' if summary['pass'] else 'FAIL'} (details in `explain-gate-results.json`).",
+        f"({summary['acceptance_percent_of_model_calls']}%), "
+        + ("pilot checks " if pilot else "gate ")
+        + f"{'PASS' if summary['pass'] else 'FAIL'} (details in `{summary['results_file']}`).",
         "",
     ]
     if shortfall:
@@ -460,6 +462,11 @@ def main() -> int:
     parser.add_argument("--provider", default="local")
     parser.add_argument("--deadline", type=float, default=300.0)
     parser.add_argument("--fake", action="store_true")
+    parser.add_argument(
+        "--pilot",
+        action="store_true",
+        help="label the run 'pilot, not the gate' and write the pilot files instead",
+    )
     parser.add_argument("--out", type=Path, default=REPO / "docs/review/explain-gate-results.json")
     parser.add_argument("--samples", type=Path, default=REPO / "docs/review/explain-samples.md")
     args = parser.parse_args()
@@ -470,6 +477,11 @@ def main() -> int:
     from astrologer.composition.openai_compatible import OpenAICompatibleTransport
     from astrologer.composition.plain_words import PLAIN_WORDS_CACHE
 
+    if args.pilot:
+        if args.out == REPO / "docs/review/explain-gate-results.json":
+            args.out = REPO / "docs/review/explain-pilot-results.json"
+        if args.samples == REPO / "docs/review/explain-samples.md":
+            args.samples = REPO / "docs/review/explain-pilot-samples.md"
     if args.fake:
         transport: Any = _FakeTransport()
         model = "fake-quoting-transport"
@@ -496,7 +508,14 @@ def main() -> int:
         off, sort_keys=True, default=str
     )
     summary = _summary(recorder.calls, model, unchanged, seconds, recorder)
+    if args.pilot:
+        summary = {
+            "label": "PILOT, NOT THE GATE (local model; the gate of record runs on the "
+            "production model)",
+            **summary,
+        }
     args.out.parent.mkdir(parents=True, exist_ok=True)
+    summary["results_file"] = args.out.name
     summary["samples_written"] = _samples(recorder.calls, summary, args.samples)
     args.out.write_text(json.dumps(summary, indent=2, ensure_ascii=False) + "\n")
     print(json.dumps({k: v for k, v in summary.items() if k != "checks"}, indent=2))

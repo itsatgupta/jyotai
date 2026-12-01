@@ -1051,6 +1051,22 @@ class PlainWordsExplainer:
                 None,
             )
             return None
+        cleaned = _without_inline_markers(output.paragraphs, packet)
+        if cleaned is None:
+            self._reject("inline_citation_not_cited", -1, response.model_id, latency)
+            self._remember(key, None)
+            self._trace(
+                packet,
+                "rejected",
+                "inline_citation_not_cited",
+                -1,
+                response.output_json,
+                latency,
+                *tokens,
+                None,
+            )
+            return None
+        output = _Output(paragraphs=cleaned)
         rejection = validate_plain_words(output.paragraphs, packet, self._glossary)
         if rejection is not None:
             self._reject(rejection.reason, rejection.paragraph, response.model_id, latency)
@@ -1137,6 +1153,31 @@ class PlainWordsExplainer:
             latency,
             total,
         )
+
+
+_INLINE_MARKER: Final = re.compile(r"\s*[(\[]\s*((?:G:)?\w+(?:\s*,\s*(?:G:)?\w+)*)\s*[)\]]")
+
+
+def _without_inline_markers(
+    paragraphs: Sequence[_ParagraphOutput], packet: PlainWordsPacket
+) -> list[_ParagraphOutput] | None:
+    """Citation markers the model wrote into the text ("(D1)", "(D6, D8)", "[G:mahadasha]")
+    are removed from it; each must also be in the paragraph's ``cites`` (else None: the
+    explanation is rejected).  Parentheses holding anything but packet ids are kept."""
+    ids = set(packet.by_id())
+    cleaned: list[_ParagraphOutput] = []
+    for paragraph in paragraphs:
+        text = paragraph.text
+        for match in reversed(list(_INLINE_MARKER.finditer(text))):
+            names = [name.strip() for name in match.group(1).split(",")]
+            if not all(name in ids for name in names):
+                continue  # ordinary parentheses, e.g. "(primary)"
+            if not set(names) <= set(paragraph.cites):
+                return None
+            text = text[: match.start()] + text[match.end() :]
+        text = re.sub(r"\s+([.,;:])", r"\1", " ".join(text.split()))
+        cleaned.append(paragraph.model_copy(update={"text": text}))
+    return cleaned
 
 
 def _elapsed_ms(started: float) -> int:

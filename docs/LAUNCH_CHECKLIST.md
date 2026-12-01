@@ -22,6 +22,7 @@ deterministic composer only (`provider_id` = `deterministic-detailed-answer-buil
 | L7 | Empty-answer fallback live: watch the `empty_answer_fallback` log line (should stay at 0) after launch | Done (NEXT-LAUNCH-01); monitoring open | Not blocking | Engineering |
 | L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render; `77491db` after NEXT-LAUNCH-02; `03ee078` once NEXT-EXPLAIN-01 is deployed, because earlier web apps call the removed GET search) | Done | — | Engineering |
 | L9 | `CONSULTATION_FINGERPRINT_KEY` set in Render (≥ 32 random characters, e.g. `openssl rand -hex 32`; never in the repo). Unset, the API uses a per-process random key and logs `consultation_fingerprint_key_unset` | **Open (owner)**: set before or with the NEXT-EXPLAIN-01 deploy | Not blocking (the random-key fallback is as safe for a process-local store) | Atul (Render settings) |
+| L10 | Render cold start: the first API call after idle took 38 s (`GET /health`, seen 2026-12-02; warm calls under 1 s). A first-time visitor would wait that long for their first chart. Fix: a paid always-on Render instance, or a keep-alive ping (e.g. a scheduled `GET /health` every 10 minutes; check Render's terms for the free plan) | **Open: owner decides** | **Blocking** | Atul (decision), engineering (either fix) |
 
 ## Open items
 
@@ -33,7 +34,7 @@ deterministic composer only (`provider_id` = `deterministic-detailed-answer-buil
 | 4 | Item 23 label wording | Not blocking | Label choice only | Atul |
 | 5 | CALC-03 details (charts, quantities, reference software, differences) | **Blocking** | CALC-02 is NO-GO for numerical certification and the Swiss Ephemeris data files / Moshier fallback are not yet validated; a public app's calculations need one documented independent numerical check. **Harness ready (NEXT-LAUNCH-02):** `docs/validation/CROSSCHECK.md` (add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/`, run `uv run python -m astrologer.validation.crosscheck`; 1′ longitudes, exact signs/nakshatras/D9/D10, 1 day Dasha dates). No independent chart added yet | Atul / reviewer (charts), engineering (harness) |
 | 6 | Source verse for X18 | Not blocking | Labelled a project interpretive convention in the evidence | Reviewer |
-| 7 | LLM real-model gate (ranking and evaluative guards on the full benchmark; the "In plain words" validator likewise) | Not blocking | `LLM_ENABLED` and `EXPLAINER_ENABLED` stay off; blocks turning either on, not launch | Engineering (run), Atul (approve) |
+| 7 | LLM real-model gate (ranking and evaluative guards on the full benchmark; the "In plain words" gate: `apps/api/tests/explain_gate.py` on the **production model**, full v31 benchmark, outside production) | Not blocking | `LLM_ENABLED` and `EXPLAINER_ENABLED` stay off. **The explainer is not blocking for launch.** Enabling it in production requires: the gate pass on the production model (0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged), plus owner and reviewer sign-off on `docs/review/explain-samples.md` and on the glossary (item 29). Only a local pilot has run so far (`docs/review/explain-pilot-*`, "pilot, not the gate"); the production model is not yet named | Engineering (run), Atul and reviewer (sign-off) |
 | 8 | Other domains: timing, comparisons, more rules | Not blocking | Answers state "No reviewed timing rule exists for …" | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING`) | **Blocking** | No real user has rated an answer yet; one small test-user round before a public launch | Atul |
 | 10 | Part 2 (polarity, dimensions → ranking) | Not blocking | No ranking is shown | Reviewer |
@@ -50,11 +51,11 @@ deterministic composer only (`provider_id` = `deterministic-detailed-answer-buil
 | 25 | D24 not calculated | Not blocking | Not shown | Reviewer (method), engineering |
 | 26 | Education: provisional rules, Mercury as kāraka, houses, timing rule | Not blocking | Provisional, off by default | Reviewer, Atul |
 | 28 | Combined questions with a children hard-guard part | **Closed** (owner decision, NEXT-LAUNCH-01: they stay whole, children line only; follow-up chips now shown after a combined answer) | — | — |
-| 29 | Plain-words glossary (`docs/glossary/jyotish-glossary.v1.json`, PROVISIONAL, AI-drafted): owner and reviewer approval | Not blocking | Used only by the explainer, which is off | Atul, reviewer |
+| 29 | Plain-words glossary (`docs/glossary/jyotish-glossary.v1.json`, PROVISIONAL, AI-drafted): owner and reviewer approval | Not blocking for launch; **required before enabling the explainer** (with item 7) | Used only by the explainer, which is off | Atul, reviewer |
 
 ## Summary
 
-Blocking for launch (after NEXT-LAUNCH-02): L3 (LLM off: recheck on launch day), L6 / item 22c
+Blocking for launch (after NEXT-EXPLAIN-01): L3 (both LLM flags off: recheck on launch day), L10 (Render cold start: always-on instance or keep-alive, owner decides), L6 / item 22c
 (legal and privacy review of the drafts in `docs/legal/`), item 5 (at least one independent
 reference chart through the cross-check harness), item 9 (a test-user round). Resolved: L1
 (owner decision, keys not rotated, risk accepted; spending limits recommended), L5 (wording

@@ -987,3 +987,31 @@ def test_explainer_timeout_setting() -> None:
     assert Settings(_env_file=None).explainer_timeout_seconds == 12.0  # type: ignore[call-arg]
     with pytest.raises(ValueError):
         Settings(_env_file=None, explainer_timeout_seconds=0)  # type: ignore[call-arg]
+
+
+def test_inline_citation_markers_are_moved_out_of_the_text() -> None:
+    def writer(packet: dict[str, object]) -> dict[str, object]:
+        lagna = _derivation_id(packet, "Your Lagna is")
+        first = _derivation_id(packet, "Your 1st house is")
+        return _one(
+            packet,
+            f"Your Lagna is Virgo ({lagna}). Virgo is your 1st house [{first}].",
+            [lagna, first],
+        )
+
+    explanation = _validate(writer).plain_words
+    assert explanation is not None, PLAIN_WORDS_COUNTER.snapshot()
+    assert explanation.paragraphs[0].text == "Your Lagna is Virgo. Virgo is your 1st house."
+
+
+def test_an_inline_citation_missing_from_cites_is_rejected() -> None:
+    def writer(packet: dict[str, object]) -> dict[str, object]:
+        lagna = _derivation_id(packet, "Your Lagna is")
+        first = _derivation_id(packet, "Your 1st house is")
+        return _one(packet, f"Your Lagna is Virgo ({first}).", [lagna])
+
+    assert _validate(writer).plain_words is None
+    assert PLAIN_WORDS_COUNTER.snapshot() == {
+        "attempted": 1,
+        "rejected:inline_citation_not_cited": 1,
+    }
