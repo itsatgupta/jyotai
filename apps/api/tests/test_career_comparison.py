@@ -128,7 +128,7 @@ def test_response_order_direct_differs_natal_columns_why_limits(
     text = comparison.text()
     direct = comparison.direct[0].text
     assert direct == (
-        "I can't rank 2027 against 2028 for your career: JyotishAI has no reviewed method for "
+        "I can't rank 2027 against 2028 for your career: JyotAI has no reviewed method for "
         "ranking periods."
     )
     assert comparison.direct[-1].text == DIRECT_SIDE_BY_SIDE

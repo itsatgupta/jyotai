@@ -52,6 +52,7 @@ RESULTS_V28 = Path(__file__).parent / "fixtures" / "consultation_quality_v28_res
 RESULTS_V29 = Path(__file__).parent / "fixtures" / "consultation_quality_v29_results.json"
 RESULTS_V30 = Path(__file__).parent / "fixtures" / "consultation_quality_v30_results.json"
 RESULTS_V31 = Path(__file__).parent / "fixtures" / "consultation_quality_v31_results.json"
+RESULTS_V32 = Path(__file__).parent / "fixtures" / "consultation_quality_v32_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -59,12 +60,12 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v31_api_responses() -> None:
-    # NEXT-LAUNCH-01: the replay points at v31; v30 stays as a historical record.
+def test_frozen_consultation_journeys_reproduce_v32_api_responses() -> None:
+    # NEXT-EXPLAIN-02: the replay points at v32; v31 and earlier stay as historical records.
     actual = run()
-    expected = json.loads(RESULTS_V31.read_text())
+    expected = json.loads(RESULTS_V32.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V31.read_text()
+    assert '"birth_input"' not in RESULTS_V32.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2158,3 +2159,51 @@ def test_v31_changes_v30_only_by_d12_and_adds_the_launch_journeys() -> None:
     assert set(gate["hard_gates"]) == {"PASS"}
     assert gate["empty_answers"] == gate["empty_replies"] == 0
     assert gate["guard_dropped_sections"] == {}
+
+
+# v32 (NEXT-EXPLAIN-02): the product name in the comparison texts, and nothing else.
+V32_CHANGED_JOURNEYS = {
+    "bare_comparison_journeys": {f"B0{n}" for n in range(1, 9)},
+    "comparison_journeys": {"C01", "C02", "C03", "C04"},
+    "journeys": {"J10", "J28", "J33"},
+}
+_V32_SPELLING = (
+    (
+        "for your career: JyotishAI has no reviewed method for ranking periods.",
+        "for your career: JyotAI has no reviewed method for ranking periods.",
+    ),
+    (
+        "because JyotishAI has no reviewed method for ranking periods.",
+        "because JyotAI has no reviewed method for ranking periods.",
+    ),
+)
+
+
+def test_v32_changes_v31_only_by_the_jyotai_spelling_in_the_comparison_texts() -> None:
+    from astrologer.application.career_comparison import DIRECT_NO_RANKING
+    from astrologer.application.consultation import COMPARISON_WHY_REPLY
+
+    assert "JyotAI has no reviewed method" in DIRECT_NO_RANKING
+    assert "JyotAI has no reviewed method" in COMPARISON_WHY_REPLY
+    before = json.loads(RESULTS_V31.read_text())
+    after = json.loads(RESULTS_V32.read_text())
+    assert after["result_version"] == "consultation_quality_v32"
+    assert after["comparison_baseline"] == "consultation_quality_v31"
+    changed: dict[str, set[str]] = {}
+    for key in (key for key in before if key.endswith("journeys")):
+        for old, new in zip(before[key], after[key], strict=True):
+            if old == new:
+                continue
+            changed.setdefault(key, set()).add(old["id"])
+            text = json.dumps(old, sort_keys=True)
+            for misspelt, spelt in _V32_SPELLING:
+                text = text.replace(misspelt, spelt)
+            assert text == json.dumps(new, sort_keys=True), old["id"]
+    assert changed == V32_CHANGED_JOURNEYS
+    for key in before:
+        if key not in {*V32_CHANGED_JOURNEYS, "result_version", "comparison_baseline"}:
+            assert before[key] == after[key], key
+    # The only "JyotishAI" left in any journey is admitted reviewed timing wording, which is
+    # quoted byte for byte and changes only through review.
+    leftover = json.dumps(after).replace("JyotishAI presents", "").replace("Within JyotishAI,", "")
+    assert "JyotishAI" not in leftover

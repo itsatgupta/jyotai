@@ -40,7 +40,7 @@ COMPARISON_VIEW_VERSION: Final = "comparison-view-v1"
 
 # Fixed texts.  ``{a}``/``{b}`` are the earlier/later year and ``{year}`` a column year.
 DIRECT_NO_RANKING: Final = (
-    "I can't rank {a} against {b} for your career: JyotishAI has no reviewed method for "
+    "I can't rank {a} against {b} for your career: JyotAI has no reviewed method for "
     "ranking periods."
 )
 DIRECT_TIMING_ONE_SIDED: Final = (
