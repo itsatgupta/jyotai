@@ -1,20 +1,26 @@
-"""NEXT-EXPLAIN-01: the "In plain words" explainer and its fail-closed validator.
+"""NEXT-EXPLAIN-01/02: the "In plain words" explainer and its fail-closed validator.
 
 Under a domain answer, a language model explains, in the patient voice of a senior astrologer
 teaching a newcomer, what the deterministic answer already contains: how each calculated fact
 was derived, the terms it uses (only from the fixed glossary), the reviewed rule in plain
 language, why there is no date or ranking, and provisional items (only when the toggle is on).
 
-The model reads a closed packet (:class:`PlainWordsPacket`) built from the structured answer
-only: sections, evidence items, calculated derivation steps, timing status, limits,
-provisional items when requested, and the glossary.  It never sees the question text, birth
-details, held text or review-pack content.  It returns JSON paragraphs, each citing packet ids.
+NEXT-EXPLAIN-02 "facts by reference" (owner decision, 2026-12-02): the model never writes a
+date, a period, a placement, a planet, a sign, a house or a number.  It writes references to
+ids in its input (``{period:p3}``, ``{fact:lord7}``, ``{rule:r1}``, ``{gloss:mahadasha}``,
+``{answer:a2}``, ``{prov:v1}``) and the app renders each reference from the answer: the same
+text the deterministic answer shows.  A Dasha period therefore always carries its own dates.
 
-:func:`validate_plain_words` rejects a paragraph with an uncited claim, a number, date or month
-not in its cited material, a planet/house/sign pairing not in the packet, new interpretive or
-outcome wording, ranking or certainty wording, or a wording-guard violation (every existing
-guard is reused).  One rejected paragraph drops the whole explanation: the page then shows only
-the deterministic answer, and the rejection is counted and logged (reason code only, no text).
+The model reads a closed packet (:class:`PlainWordsPacket`) built from the structured answer
+only.  It never sees the question text, birth details, held text or review-pack content.  It
+returns JSON paragraphs; the references in each paragraph are its citations.
+
+:func:`validate_plain_words` rejects a paragraph with an unknown or malformed reference, any
+literal number, date, planet, sign, nakshatra or house in the model's own words, two facts
+joined by anything but "and"/"or", new interpretive or outcome wording, ranking or certainty
+wording, or a wording-guard violation (every existing guard is reused).  One rejected
+paragraph drops the whole explanation: the page then shows only the deterministic answer, and
+the rejection is counted and logged (reason code only, no text).
 """
 
 import hashlib
@@ -33,6 +39,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
+from astrologer.astrology.chart import Nakshatra
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.composition.children_guard import (
     CHILD_HELD_NOTICE,
@@ -52,16 +59,31 @@ from astrologer.composition.models import (
 )
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.composition.wealth_guard import wealth_wording_violation
-from astrologer.knowledge.glossary import GLOSSARY_CITE_PREFIX, Glossary, active_glossary
+from astrologer.knowledge.glossary import Glossary, active_glossary
 
 _LOGGER = logging.getLogger(__name__)
 
-PACKET_VERSION: Final = "plain-words-packet-v1"
+PACKET_VERSION: Final = "plain-words-packet-v2"
 MAX_PARAGRAPHS: Final = 8
 
-PacketKind = Literal[
-    "section", "evidence", "derivation", "timing", "limit", "provisional", "glossary"
-]
+# What a reference can point to.  "answer": an answer sentence, the timing status or a limit,
+# verbatim; "period": one Dasha period with its own dates, as the answer states it; "fact": one
+# calculated derivation step; "rule": a reviewed rule (placement and statement, verbatim);
+# "prov": a provisional item (toggle on only); "gloss": a glossary entry.
+PacketKind = Literal["answer", "period", "fact", "rule", "prov", "gloss"]
+# Kinds rendered as one or more whole sentences: a reference to one stands as its own sentence.
+SENTENCE_KINDS: Final = frozenset({"answer", "rule", "prov", "gloss"})
+# Kinds rendered inside a sentence: a fact is a clause, a period a noun phrase.
+CLAUSE_KINDS: Final = frozenset({"fact", "period"})
+_GROUPS: Final[Mapping[str, str]] = {
+    "answer": "answer_sentences",
+    "period": "periods",
+    "fact": "facts",
+    "rule": "rules",
+    "prov": "provisional_items",
+    "gloss": "glossary",
+}
+REFERENCE_RE: Final = re.compile(r"\{(answer|period|fact|rule|prov|gloss):([a-z0-9_]{1,40})\}")
 
 
 class _Frozen(BaseModel):
@@ -69,9 +91,10 @@ class _Frozen(BaseModel):
 
 
 class PacketItem(_Frozen):
-    """One citable piece of the deterministic answer (or one glossary entry)."""
+    """One referable piece of the deterministic answer (or one glossary entry).  ``text`` is
+    exactly what a reference to it renders."""
 
-    id: str = Field(min_length=1, max_length=48)
+    id: str = Field(pattern=r"^(answer|period|fact|rule|prov|gloss):[a-z0-9_]{1,40}$")
     kind: PacketKind
     label: str | None = None
     text: str = Field(min_length=1)
@@ -79,42 +102,40 @@ class PacketItem(_Frozen):
     fact_ids: tuple[str, ...] = ()
     rule_ids: tuple[str, ...] = ()
 
+    @property
+    def reference(self) -> str:
+        return "{" + self.id + "}"
+
 
 class PlainWordsPacket(_Frozen):
     """The closed input of the explainer: the structured answer, nothing else."""
 
-    packet_version: Literal["plain-words-packet-v1"] = PACKET_VERSION
+    packet_version: Literal["plain-words-packet-v2"] = PACKET_VERSION
     domain: str
     timing_status: str | None = None
     include_provisional: bool = False
     items: tuple[PacketItem, ...] = Field(min_length=1)
-    # Items that state a reviewed timing indication applies (a "no date" paragraph must cite one).
+    # Items that state a reviewed timing indication applies (a "no date" paragraph must
+    # reference one).
     timing_match_ids: tuple[str, ...] = ()
 
     def by_id(self) -> dict[str, PacketItem]:
         return {item.id: item for item in self.items}
 
     def model_payload(self) -> dict[str, object]:
-        """What the model reads: grouped ids, labels and text (no internal fact ids)."""
+        """What the model reads: each reference with the exact text it renders."""
         groups: dict[str, list[dict[str, str]]] = {}
-        names = {
-            "section": "answer_sentences",
-            "evidence": "evidence_items",
-            "derivation": "calculated_derivation",
-            "timing": "timing_items",
-            "limit": "limits",
-            "provisional": "provisional_items",
-            "glossary": "glossary",
-        }
         for item in self.items:
-            entry = {"id": item.id, "text": item.text}
+            entry = {"ref": item.reference, "renders": item.text}
             if item.label:
                 entry["label"] = item.label
-            groups.setdefault(names[item.kind], []).append(entry)
+            groups.setdefault(_GROUPS[item.kind], []).append(entry)
         return {
             "domain": self.domain,
             "timing_status": self.timing_status,
-            "reviewed_timing_applies_in": list(self.timing_match_ids),
+            "reviewed_timing_applies_in": [
+                "{" + item_id + "}" for item_id in self.timing_match_ids
+            ],
             "provisional_items_allowed": self.include_provisional,
             **groups,
         }
@@ -131,8 +152,7 @@ class _ParagraphOutput(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
     topic: PlainWordsTopic
-    text: str = Field(min_length=1, max_length=900)
-    cites: list[str] = Field(min_length=1, max_length=20)
+    text: str = Field(min_length=1, max_length=1200)
 
 
 class _Output(BaseModel):
@@ -140,6 +160,29 @@ class _Output(BaseModel):
 
     paragraphs: list[_ParagraphOutput] = Field(min_length=1, max_length=MAX_PARAGRAPHS)
 
+
+OUTPUT_JSON_SCHEMA: Final[dict[str, object]] = {
+    "type": "object",
+    "properties": {
+        "paragraphs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "topic": {
+                        "type": "string",
+                        "enum": ["derivation", "term", "rule", "no_date_or_ranking", "provisional"],
+                    },
+                    "text": {"type": "string"},
+                },
+                "required": ["topic", "text"],
+                "additionalProperties": False,
+            },
+        }
+    },
+    "required": ["paragraphs"],
+    "additionalProperties": False,
+}
 
 # --- counters -------------------------------------------------------------------------------
 
@@ -262,6 +305,14 @@ _MONTHS: Final = {
 }
 _PLANET_RE: Final = re.compile(rf"\b({'|'.join(PLANETS)})\b", re.I)
 _SIGN_RE: Final = re.compile(rf"\b({'|'.join(SIGNS)})\b", re.I)
+_NAKSHATRA_NAMES: Final = tuple(
+    sorted(
+        {word for n in Nakshatra for word in n.value.split("_") if len(word) > 4},
+        key=len,
+        reverse=True,
+    )
+)
+_NAKSHATRA_RE: Final = re.compile(rf"\b({'|'.join(_NAKSHATRA_NAMES)})\b", re.I)
 _ORD: Final = rf"(?:(?:1[0-2]|[1-9])(?:st|nd|rd|th)|{'|'.join(_ORDINAL_WORDS)})"
 _ORD_RE: Final = re.compile(
     rf"\b(?:(?P<digit>1[0-2]|[1-9])(?:st|nd|rd|th)|(?P<word>{'|'.join(_ORDINAL_WORDS)}))\b", re.I
@@ -272,38 +323,9 @@ _ORD_TAIL: Final = re.compile(
     re.I,
 )
 _LORD_OF_BEFORE: Final = re.compile(r"lord\s+of\s+(?:the\s+|your\s+|its\s+)?$", re.I)
-_LORD_NAME: Final = re.compile(
-    rf"\b{_ORD}(?:-house|\s+house)?\s+lords?(?:'s)?\b|\blords?\s+of\s+(?:the\s+|your\s+|its\s+)?"
-    rf"{_ORD}(?:\s+house)?\b|\b(?:mahadasha|antardasha|dasha|period|rule)\s+lords?(?:'s)?\b",
-    re.I,
-)
 _DIGITS_RE: Final = re.compile(r"\d+")
-_ORDINAL_DIGITS: Final = re.compile(r"\b(?:1[0-2]|[1-9])(?:st|nd|rd|th)\b", re.I)
 _MONTH_RE: Final = re.compile(rf"\b({'|'.join(sorted(_MONTHS, key=len, reverse=True))})\b\.?", re.I)
-_MAY_RE: Final = re.compile(r"\b\d{1,2}\s+May\b|\bMay\s+\d{1,4}\b")
 _CARDINAL_RE: Final = re.compile(rf"\b({'|'.join(_CARDINAL_WORDS)})\b", re.I)
-# The relation a sentence states between two entities, read from the words between them.
-_OWNER_RE: Final = re.compile(
-    r"\b(?:rul(?:e|es|ed|er|ers|ing|ership)|lords?|lordship|govern(?:s|ed)?|owns?|owned)\b",
-    re.I,
-)
-_PLACEMENT_RE: Final = re.compile(
-    r"\b(?:in|into|occup(?:y|ies|ied|ying)|placed|placement|sits?|sitting|located|falls?|"
-    r"posited|resides?|stays?)\b",
-    re.I,
-)
-_ASPECT_RE: Final = re.compile(
-    r"\b(?:aspect(?:s|ed|ing)?|drishti|glances?|looks?\s+at|casts?)\b", re.I
-)
-_RELATION_RES: Final = (("owner", _OWNER_RE), ("placement", _PLACEMENT_RE), ("aspect", _ASPECT_RE))
-# Clause boundaries for the output's pairings (commas are not boundaries: "Your 10th lord,
-# Mercury, is in Aquarius" must stay one clause).
-_CLAUSE_SPLIT: Final = re.compile(
-    r"[.!?;:·()\[\]—–]|\s-\s|\b(?:whose|which|where|while|whereas|but|so|then|and\s+its|"
-    r"and\s+that)\b",
-    re.I,
-)
-_SENTENCE_SPLIT: Final = re.compile(r"(?<=[.!?;·])\s+|\s·\s")
 _WORD_RE: Final = re.compile(r"[a-zāīūṛṝḷṅñṭḍṇśṣṁḥ]+(?:'[a-z]+)?", re.I)
 
 # Technical terms a paragraph may use only when its cited material uses them.
@@ -545,12 +567,9 @@ def _meaning_vocabulary() -> frozenset[str]:
     return frozenset(words | _CONTROLLED_WORDS)
 
 
-# --- entity extraction ----------------------------------------------------------------------
+# --- entity extraction (literal chart names and house references) ---------------------------
 
 Entity = tuple[str, str]  # ("P", "saturn") | ("S", "leo") | ("H", "6") | ("L", "10")
-_RELATION_SENSITIVE: Final = frozenset({("P", "S"), ("P", "H"), ("L", "S"), ("L", "H")})
-
-
 Span = tuple[Entity, int, int]
 
 
@@ -594,109 +613,7 @@ def lord_houses(text: str) -> tuple[int, ...]:
     return tuple(sorted({int(value) for kind, value in _entities(text) if kind == "L"}))
 
 
-def _last_relation(text: str) -> str | None:
-    """The relation named last in ``text`` (owner, placement or aspect), lord names masked."""
-    text = _LORD_NAME.sub(" ", text)
-    found = [
-        (match.start(), name) for name, pattern in _RELATION_RES for match in pattern.finditer(text)
-    ]
-    return max(found)[1] if found else None
-
-
-def _pair_key(a: Entity, b: Entity) -> tuple[Entity, Entity]:
-    return (a, b) if a <= b else (b, a)
-
-
-def _sensitive(pair: tuple[Entity, Entity]) -> bool:
-    """Pairs whose relation matters: a planet that *rules* a sign or house is not one that is
-    *in* it or *aspects* it (house-sign and planet-lord pairs read the same either way)."""
-    first, second = pair[0][0], pair[1][0]
-    return (first, second) in _RELATION_SENSITIVE or (second, first) in _RELATION_SENSITIVE
-
-
-def _related_pairs(text: str, *, implied: str) -> list[tuple[tuple[Entity, Entity], str]]:
-    """Each pair of entities of different kinds in ``text`` with no entity of a third kind
-    between them, with the relation stated between them: the relation word nearest the second
-    entity, else the last one before the first, else ``implied`` ("placement" for the model's
-    output, "unspecified" for the packet)."""
-    spans = _entity_spans(text)
-    pairs: list[tuple[tuple[Entity, Entity], str]] = []
-    for index, (first, _first_start, first_end) in enumerate(spans):
-        for offset, (second, second_start, _second_end) in enumerate(spans[index + 1 :]):
-            if first[0] == second[0]:
-                continue
-            # A chain is read link by link: in "your 10th house, Mercury, sits in Aquarius"
-            # Aquarius belongs to Mercury, not to the 10th house.
-            between = spans[index + 1 : index + 1 + offset]
-            if any(entity[0] not in {first[0], second[0]} for entity, _s, _e in between):
-                continue
-            relation = (
-                _last_relation(text[first_end:second_start])
-                or _last_relation(text[: spans[index][1]])
-                or implied
-            )
-            pairs.append((_pair_key(first, second), relation))
-    return pairs
-
-
 NEGATED: Final = re.compile(r"\b(?:not|no|none|neither|nor|unknown|whether)\b|n't\b", re.I)
-_NEGATED: Final = NEGATED
-# A clause that frames a pairing as a rule's condition, not as a fact about this chart.
-_CONDITION_FRAME: Final = re.compile(
-    r"\b(?:rules?|if|when|condition|concerns?|about|looks?\s+at|or|any)\b", re.I
-)
-
-
-@dataclass(frozen=True)
-class _Pairings:
-    """The pairings the packet states, with the relations stated for each (owner, placement,
-    aspect, or "unspecified" when no relation word links them): as facts about this chart
-    (``facts``) and as the condition of a reviewed or provisional rule (``conditions``)."""
-
-    facts: Mapping[tuple[Entity, Entity], set[str]]
-    conditions: Mapping[tuple[Entity, Entity], set[str]]
-
-
-def _collect(texts: Iterable[str]) -> dict[tuple[Entity, Entity], set[str]]:
-    collected: dict[tuple[Entity, Entity], set[str]] = {}
-    for text in texts:
-        for sentence in _SENTENCE_SPLIT.split(text):
-            # A negated sentence ("Mercury does not occupy your 10th house") states nothing.
-            if _NEGATED.search(sentence):
-                continue
-            for pair, relation in _related_pairs(sentence, implied="unspecified"):
-                collected.setdefault(pair, set()).add(relation)
-    return collected
-
-
-def _allowed_pairings(items: Iterable[PacketItem]) -> _Pairings:
-    facts: list[str] = []
-    conditions: list[str] = []
-    for item in items:
-        if item.kind == "glossary":
-            continue
-        is_rule_text = item.kind in {"evidence", "provisional"} or item.label == "natal"
-        (conditions if is_rule_text else facts).append(item.text)
-    return _Pairings(_collect(facts), _collect(conditions))
-
-
-def _pairing_stated(
-    pair: tuple[Entity, Entity], relation: str, clause: str, pairings: _Pairings
-) -> bool:
-    """A sensitive pair must be stated with exactly this relation (an owner is not a
-    placement, a placement not an aspect); other pairs need only be stated.  A rule's
-    condition counts only in a clause framed as the condition."""
-    for stated, is_condition in (
-        (pairings.facts.get(pair), False),
-        (pairings.conditions.get(pair), True),
-    ):
-        if stated is None:
-            continue
-        if is_condition and not _CONDITION_FRAME.search(clause):
-            continue
-        if not _sensitive(pair) or relation in stated:
-            return True
-    return False
 
 
 def _words(text: str) -> set[str]:
@@ -708,28 +625,6 @@ def _word_present(word: str, words: set[str]) -> bool:
     return bool(candidates & words)
 
 
-def _number_values(text: str) -> set[float]:
-    """Digits and spelled-out cardinals (ordinal words are house references, checked as
-    entities; "first" as a sequence word is not a number)."""
-    values: set[float] = {float(match) for match in _DIGITS_RE.findall(text)}
-    values |= {float(_CARDINAL_WORDS[word.lower()]) for word in _CARDINAL_RE.findall(text)}
-    return values
-
-
-def _months(text: str) -> set[int]:
-    months = {_MONTHS[match.lower().rstrip(".")] for match in _MONTH_RE.findall(text)}
-    if _MAY_RE.search(text):
-        months.add(5)
-    return months
-
-
-def _strip_passages(text: str, passages: Iterable[str]) -> str:
-    remaining = text
-    for passage in sorted({item for item in passages if item}, key=len, reverse=True):
-        remaining = remaining.replace(passage, " ")
-    return remaining
-
-
 def _sentences(texts: Iterable[str]) -> list[str]:
     return [
         sentence.strip()
@@ -739,159 +634,120 @@ def _sentences(texts: Iterable[str]) -> list[str]:
     ]
 
 
-# --- Dasha periods and their dates ----------------------------------------------------------
-
-_MONTH_NAMES: Final = "|".join(sorted([*_MONTHS, "may"], key=len, reverse=True))
-_ROLE_WORD: Final = re.compile(r"\b(mahadasha|antardasha)s?\b", re.I)
-_FULL_DATES: Final = (
-    # 6 Jan 2038, 6 January, 2038
-    (
-        re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_NAMES})\.?,?\s+(\d{{4}})\b", re.I),
-        "dmy",
-    ),
-    # January 6, 2038
-    (
-        re.compile(rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I),
-        "mdy",
-    ),
-    # 2038-01-06
-    (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "iso"),
-)
-_PARTIAL_DATES: Final = (
-    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_NAMES})\b\.?", re.I), "dm"),
-    (re.compile(rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b", re.I), "md"),
-)
-_YEAR: Final = re.compile(r"\b(?:19|20)\d{2}\b")
-# Words that may stand between a planet and the role word naming its period ("Mercury is the
-# Mahadasha lord", "Jupiter (your 7th lord) Antardasha"), never a connector to another period.
-_ROLE_AFTER: Final = re.compile(
-    r"^(?:\s*\([^)]*\))?(?:\s+(?!(?:and|or|with|then|but|while|in|within|of|during|from|to|"
-    r"inside)\b)[A-Za-z']+){0,3}?\s+(mahadasha|antardasha)s?\b",
-    re.I,
-)
-# "Mahadasha is Jupiter", "the Antardashas mentioned are Jupiter", "the Antardasha of Venus".
-_ROLE_BEFORE: Final = re.compile(
-    r"^\s*(?:(?:[A-Za-z']+\s+){0,3}?(?:is|are|was|were)|of|:)\s*(?:the\s+)?$", re.I
-)
-# An Antardasha named with its Mahadasha ("Venus Antardasha in the Mercury Mahadasha",
-# "the Mercury Mahadasha with the Ketu Antardasha", "Mercury Mahadasha, Ketu Antardasha").
-_SEGMENT_JOIN: Final = re.compile(
-    r"^\s*(?:,|in|within|inside|of|with|and|during)?\s*(?:the\s+)?$", re.I
-)
-
-PeriodBinding = tuple[str, str | None, int, int, int | None]  # planet, MD/AD, day, month, year
+def literal_fact(text: str) -> str | None:
+    """The first literal fact in ``text`` (the model's own words, references removed), as a
+    rejection reason, else None: a number (digits or spelled out), a month, a planet, sign or
+    nakshatra name, or a house or house-lord reference.  Under "facts by reference" the app
+    renders every one of these from the answer; the model may not write one."""
+    if _DIGITS_RE.search(text) or _CARDINAL_RE.search(text):
+        return "literal_number"
+    if _MONTH_RE.search(text):
+        return "literal_date"
+    if _PLANET_RE.search(text) or _SIGN_RE.search(text) or _NAKSHATRA_RE.search(text):
+        return "literal_chart_name"
+    if any(kind in {"H", "L"} for kind, _value in _entities(text)):
+        return "literal_house"
+    return None
 
 
-def _month_number(name: str) -> int:
-    lowered = name.lower().rstrip(".")
-    return 5 if lowered == "may" else _MONTHS[lowered]
+# --- references: parsing and rendering ------------------------------------------------------
 
 
-def _dates(text: str) -> list[tuple[int, int, int, int | None]]:
-    """(position, day, month, year or None) of every date in ``text``."""
-    found: list[tuple[int, int, int, int | None]] = []
-    taken: list[tuple[int, int]] = []
-    for pattern, kind in _FULL_DATES:
-        for match in pattern.finditer(text):
-            if kind == "dmy":
-                day, month, year = int(match[1]), _month_number(match[2]), int(match[3])
-            elif kind == "mdy":
-                day, month, year = int(match[2]), _month_number(match[1]), int(match[3])
-            else:
-                day, month, year = int(match[3]), int(match[2]), int(match[1])
-            found.append((match.start(), day, month, year))
-            taken.append(match.span())
-    for pattern, kind in _PARTIAL_DATES:
-        for match in pattern.finditer(text):
-            if any(start <= match.start() < end for start, end in taken):
-                continue
-            day = int(match[1]) if kind == "dm" else int(match[2])
-            month = _month_number(match[2] if kind == "dm" else match[1])
-            if 1 <= day <= 31:
-                found.append((match.start(), day, month, None))
-                taken.append(match.span())
-    return sorted(found)
+@dataclass(frozen=True)
+class _Segment:
+    """A paragraph split into the model's own text and its references, in order."""
+
+    text: str  # the model's own words before this reference (or after the last one)
+    reference: str | None  # the referenced item id, None for the tail
 
 
-def _period_mentions(text: str) -> list[tuple[str, str | None, int, int]]:
-    """(planet, "MD"/"AD"/None, start, end) for every planet in ``text``."""
-    planets = [(m.start(), m.end(), m.group().lower()) for m in _PLANET_RE.finditer(text)]
-    mentions: list[tuple[str, str | None, int, int]] = []
-    for index, (start, end, planet) in enumerate(planets):
-        following = planets[index + 1][0] if index + 1 < len(planets) else len(text)
-        previous = planets[index - 1][1] if index else 0
-        role: str | None = None
-        last = end
-        after = _ROLE_AFTER.match(text[end:following])
-        if after:
-            role = "MD" if after.group(1).lower() == "mahadasha" else "AD"
-            last = end + after.end()
-        else:
-            words = list(_ROLE_WORD.finditer(text, previous, start))
-            if words and _ROLE_BEFORE.match(text[words[-1].end() : start]):
-                role = "MD" if words[-1].group(1).lower() == "mahadasha" else "AD"
-        mentions.append((planet, role, start, last))
-    return mentions
+def _segments(text: str) -> list[_Segment]:
+    segments: list[_Segment] = []
+    position = 0
+    for match in REFERENCE_RE.finditer(text):
+        segments.append(_Segment(text[position : match.start()], match.group()[1:-1]))
+        position = match.end()
+    segments.append(_Segment(text[position:], None))
+    return segments
 
 
-def _period_bindings(text: str) -> list[PeriodBinding]:
-    """Each date in ``text`` bound to the Dasha period it is stated for: the nearest period
-    mention before it (else the first after it); an Antardasha named with its Mahadasha is one
-    unit whose dates are the Antardasha's."""
-    mentions = _period_mentions(text)
-    if not mentions:
-        return []
-    units: list[tuple[int, int, str, str | None]] = []  # start, end, planet, role
-    index = 0
-    while index < len(mentions):
-        planet, role, start, end = mentions[index]
-        if index + 1 < len(mentions):
-            other, other_role, other_start, other_end = mentions[index + 1]
-            if (
-                role is not None
-                and other_role is not None
-                and role != other_role
-                and _SEGMENT_JOIN.match(text[end:other_start])
-            ):
-                target = (planet, role) if role == "AD" else (other, other_role)
-                units.append((start, other_end, *target))
-                index += 2
-                continue
-        units.append((start, end, planet, role))
-        index += 1
-    bindings: list[PeriodBinding] = []
-    for position, day, month, year in _dates(text):
-        before = [unit for unit in units if unit[0] < position]
-        unit = before[-1] if before else units[0]
-        bindings.append((unit[2], unit[3], day, month, year))
-    return bindings
+def references(text: str) -> tuple[str, ...]:
+    """The item ids ``text`` references, in order, each once."""
+    return tuple(dict.fromkeys(match.group()[1:-1] for match in REFERENCE_RE.finditer(text)))
 
 
-PeriodTable = Mapping[tuple[str, int, int], list[tuple[str | None, int | None, frozenset[int]]]]
+def own_words(text: str) -> str:
+    """The model's own words: ``text`` with every reference blanked."""
+    return REFERENCE_RE.sub(" ", text)
 
 
-def _period_table(items: Iterable[PacketItem]) -> PeriodTable:
-    """Every (planet, day, month) the packet states for a period, with its role, year and the
-    years named in the same sentence (for a date written without its year)."""
-    table: dict[tuple[str, int, int], list[tuple[str | None, int | None, frozenset[int]]]] = {}
-    for item in items:
-        if item.kind == "glossary":
+_SENTENCE_START: Final = re.compile(r"(?:^|[.!?])\s*$")
+
+
+def render(text: str, items: Mapping[str, PacketItem]) -> tuple[str, tuple[str, ...]]:
+    """``text`` with every reference replaced by its item's text, and the rendered pieces.  A
+    piece at the start of a sentence starts with a capital; a full stop the model put after a
+    sentence-kind reference that already ends with one is dropped."""
+    out: list[str] = []
+    pieces: list[str] = []
+    skip_full_stop = False
+    for segment in _segments(text):
+        own = segment.text
+        if skip_full_stop and own.startswith("."):
+            own = own[1:]
+        out.append(own)
+        skip_full_stop = False
+        if segment.reference is None:
             continue
-        for sentence in _SENTENCE_SPLIT.split(item.text):
-            years = frozenset(int(year) for year in _YEAR.findall(sentence))
-            for planet, role, day, month, year in _period_bindings(sentence):
-                table.setdefault((planet, day, month), []).append((role, year, years))
-    return table
+        item = items[segment.reference]
+        piece = item.text
+        if _SENTENCE_START.search("".join(out)):
+            piece = piece[:1].upper() + piece[1:]
+        out.append(piece)
+        pieces.append(piece)
+        skip_full_stop = item.kind in SENTENCE_KINDS and piece.endswith((".", "?", "!"))
+    rendered = re.sub(r"\s+([.,;:])", r"\1", " ".join("".join(out).split()))
+    return rendered, tuple(pieces)
 
 
-def _period_stated(binding: PeriodBinding, table: PeriodTable) -> bool:
-    planet, role, day, month, year = binding
-    for stated_role, stated_year, years in table.get((planet, day, month), []):
-        if role is not None and stated_role is not None and role != stated_role:
-            continue
-        if year is None or stated_year == year or (stated_year is None and year in years):
-            return True
-    return False
+# Between two facts or periods in one sentence the model may write only these words: the app
+# states every relation between facts, so the model lists facts and never links them.
+_JOIN_WORDS: Final = frozenset({"and", "or", "also"})
+_BOUNDARY: Final = re.compile(r"[.!?;]")
+
+
+def _placement_rejection(
+    segments: Sequence[_Segment], items: Mapping[str, PacketItem]
+) -> str | None:
+    """A sentence-kind reference stands as its own sentence (it may follow a lead-in ending
+    with a colon); two clause-kind references in one sentence are joined only by "and"/"or"."""
+    previous: PacketItem | None = None
+    for index, segment in enumerate(segments):
+        if segment.reference is None:
+            break
+        item = items[segment.reference]
+        before = segment.text
+        following = segments[index + 1].text
+        if item.kind in SENTENCE_KINDS:
+            starts = (
+                (previous is None and not before.strip())
+                or re.search(r"[.!?:]\s*$", before) is not None
+                or (previous is not None and previous.kind in SENTENCE_KINDS and not before.strip())
+            )
+            ends = re.match(r"^\.?(?:\s*$|\s+(?=[A-Z\"'(]))", following) is not None or (
+                index + 1 < len(segments) - 1 and not following.strip(" .")
+            )
+            if not (starts and ends):
+                return "sentence_reference_inside_sentence"
+        elif (
+            previous is not None
+            and previous.kind in CLAUSE_KINDS
+            and not _BOUNDARY.search(before)
+            and not _words(before) <= _JOIN_WORDS
+        ):
+            return "references_joined_by_claim"
+        previous = item
+    return None
 
 
 # --- the validator --------------------------------------------------------------------------
@@ -903,6 +759,9 @@ class Rejection:
     paragraph: int
 
 
+MIN_PARAGRAPH_CHARS: Final = 40
+
+
 def validate_plain_words(
     paragraphs: Sequence[_ParagraphOutput],
     packet: PlainWordsPacket,
@@ -910,11 +769,10 @@ def validate_plain_words(
 ) -> Rejection | None:
     """The first rejected paragraph and why, or None when every paragraph passes."""
     items = packet.by_id()
-    allowed_pairs = _allowed_pairings(packet.items)
-    periods = _period_table(packet.items)
-    answer_text = " ".join(item.text for item in packet.items if item.kind != "glossary").lower()
+    answer_text = " ".join(item.text for item in packet.items if item.kind != "gloss").lower()
     term_aliases = {
-        entry.cite_id: tuple(alias.lower() for alias in entry.aliases) for entry in glossary.entries
+        f"gloss:{entry.id}": tuple(alias.lower() for alias in entry.aliases)
+        for entry in glossary.entries
     }
     tech_aliases = {
         entry_id: tuple(alias.lower() for alias in entry.aliases)
@@ -922,150 +780,113 @@ def validate_plain_words(
         if (entry := glossary.entry(entry_id)) is not None
     }
     vocabulary = _meaning_vocabulary()
-    own_guard = _DOMAIN_GUARDS.get(packet.domain)
     for index, paragraph in enumerate(paragraphs):
-        reason = _paragraph_rejection(
-            paragraph,
-            packet,
-            items,
-            allowed_pairs,
-            tech_aliases,
-            vocabulary,
-            own_guard,
-        ) or _period_or_coverage_rejection(paragraph, packet, periods, answer_text, term_aliases)
+        reason = _reference_rejection(paragraph, packet, items) or _content_rejection(
+            paragraph, packet, items, tech_aliases, vocabulary, answer_text, term_aliases
+        )
         if reason is not None:
             return Rejection(reason, index)
     return None
 
 
-MIN_PARAGRAPH_CHARS: Final = 40
-
-
-def _period_or_coverage_rejection(
-    paragraph: _ParagraphOutput,
-    packet: PlainWordsPacket,
-    periods: PeriodTable,
-    answer_text: str,
-    term_aliases: Mapping[str, tuple[str, ...]],
+def _reference_rejection(
+    paragraph: _ParagraphOutput, packet: PlainWordsPacket, items: Mapping[str, PacketItem]
 ) -> str | None:
-    """Checks added after the pilot (NEXT-EXPLAIN-01): a date stated with a Dasha period must
-    be stated for that same period in the packet; a "no date" paragraph must cite the item
-    saying a reviewed timing indication applies, when one does; a term paragraph explains only
-    terms the answer uses; a paragraph says something (at least 40 characters)."""
-    if len(paragraph.text.strip()) < MIN_PARAGRAPH_CHARS:
-        return "too_short"
-    for sentence in re.split(r"(?<=[.!?;])\s+", paragraph.text):
-        for binding in _period_bindings(sentence):
-            if not _period_stated(binding, periods):
-                return "period_date_not_in_input"
-    if (
-        paragraph.topic == "no_date_or_ranking"
-        and packet.timing_match_ids
-        and not set(paragraph.cites) & set(packet.timing_match_ids)
-    ):
-        return "timing_match_not_cited"
-    if paragraph.topic == "term":
-        for cite in paragraph.cites:
-            aliases = term_aliases.get(cite)
-            if aliases and not any(_alias_in(alias, answer_text) for alias in aliases):
-                return "term_not_in_answer"
-    return None
-
-
-def _paragraph_rejection(
-    paragraph: _ParagraphOutput,
-    packet: PlainWordsPacket,
-    items: Mapping[str, PacketItem],
-    allowed_pairs: _Pairings,
-    tech_aliases: Mapping[str, tuple[str, ...]],
-    vocabulary: frozenset[str],
-    own_guard: Callable[[str, Iterable[str]], str | None] | None,
-) -> str | None:
+    """References: well formed, known, each once, at least one; provisional items only in a
+    labelled provisional paragraph; a term paragraph references a glossary entry; then the
+    model's own words carry no literal fact, and references sit where they cannot be linked
+    into a new claim."""
     text = paragraph.text
-    lowered = text.lower()
-    # Citations: every id exists; provisional items only in a labelled provisional paragraph.
-    if len(set(paragraph.cites)) != len(paragraph.cites):
-        return "duplicate_citation"
-    if any(cite not in items for cite in paragraph.cites):
-        return "unknown_citation"
-    cited = [items[cite] for cite in paragraph.cites]
-    cites_provisional = any(item.kind == "provisional" for item in cited)
+    own = own_words(text)
+    if "{" in own or "}" in own:
+        return "malformed_reference"
+    found = [match.group()[1:-1] for match in REFERENCE_RE.finditer(text)]
+    if any(reference not in items for reference in found):
+        return "unknown_reference"
+    if not found:
+        return "uncited_paragraph"
+    if len(set(found)) != len(found):
+        return "duplicate_reference"
+    literal = literal_fact(own)
+    if literal is not None:
+        return literal
+    cited = [items[reference] for reference in found]
+    cites_provisional = any(item.kind == "prov" for item in cited)
     if paragraph.topic == "provisional":
         if not packet.include_provisional or not cites_provisional:
             return "provisional_without_provisional_item"
-        if "provisional" not in lowered:
+        if "provisional" not in own.lower():
             return "provisional_not_labelled"
     elif cites_provisional:
         return "provisional_item_outside_provisional_paragraph"
-    if paragraph.topic == "term" and not any(item.kind == "glossary" for item in cited):
+    if paragraph.topic == "term" and not any(item.kind == "gloss" for item in cited):
         return "term_without_glossary_entry"
-    cited_texts = [item.text for item in cited]
-    cited_text = " ".join(cited_texts)
+    return _placement_rejection(_segments(text), items)
+
+
+def _content_rejection(
+    paragraph: _ParagraphOutput,
+    packet: PlainWordsPacket,
+    items: Mapping[str, PacketItem],
+    tech_aliases: Mapping[str, tuple[str, ...]],
+    vocabulary: frozenset[str],
+    answer_text: str,
+    term_aliases: Mapping[str, tuple[str, ...]],
+) -> str | None:
+    """The model's own words: no banned term, technical term or meaning word its references
+    do not carry, no uncited source or timing phrase, no ranking, evaluative or certainty
+    wording, every wording guard; then coverage (length, timing indication, terms used)."""
+    own = own_words(paragraph.text)
+    lowered = own.lower()
+    cited_ids = references(paragraph.text)
+    cited = [items[reference] for reference in cited_ids]
+    cited_text = " ".join(item.text for item in cited)
     cited_lower = cited_text.lower()
-    cited_sentences = _sentences(cited_texts)
-    # Held text, review-pack content, remedies, health, doctrine the answer lacks.
-    if any(held.lower() in lowered for held in _HELD_TEXTS) or _STRICT_BANNED.search(text):
+    rendered, pieces = render(paragraph.text, items)
+    if any(held.lower() in lowered for held in _HELD_TEXTS) or _STRICT_BANNED.search(own):
         return "banned_term"
-    # Uncited claim: every planet, sign, house and technical term must be in the cited items.
-    entities = _entities(text)
-    cited_entities = _entities(cited_text)
-    if not {_supported(entity) for entity in entities} <= {
-        _supported(entity) for entity in cited_entities
-    }:
-        return "uncited_chart_entity"
     for aliases in tech_aliases.values():
         if any(_alias_in(alias, lowered) for alias in aliases) and not any(
             _alias_in(alias, cited_lower) for alias in aliases
         ):
             return "uncited_term"
-    # Numbers, dates and months only from the cited material.
-    # House ordinals ("12th") are checked as chart entities above, so the cited text may name
-    # the house in words ("twelfth").
-    if not _number_values(_ORDINAL_DIGITS.sub(" ", text)) <= _number_values(cited_text):
-        return "number_not_in_input"
-    if not _months(text) <= _months(cited_text):
-        return "date_not_in_input"
-    # Pairings: each clause's planet/house/sign pairs must be stated in the packet.
-    for clause in _CLAUSE_SPLIT.split(text):
-        for pair, relation in _related_pairs(clause, implied="placement"):
-            if not _pairing_stated(pair, relation, clause, allowed_pairs):
-                return f"pairing_not_in_input:{relation}"
-    # New interpretation: meaning, outcome and life-area words only where the cited text has
-    # them; source and timing claims likewise.
     cited_words = _words(cited_text)
-    for word in _words(text):
+    for word in _words(own):
         if word in vocabulary and not _word_present(word, cited_words):
             return "new_interpretation"
-    for match in _MUST_BE_CITED.finditer(text):
+    for match in _MUST_BE_CITED.finditer(own):
         if match.group().lower() not in cited_lower:
             return "uncited_source_or_timing_claim"
-    # Wording guards, reused as in the deterministic pipeline: verbatim cited sentences are
-    # admitted text and excluded where the pipeline excludes admitted text.
-    remaining = _strip_passages(text, cited_sentences)
-    if child_wording_violation(text) is not None:
+    # Wording guards over the rendered paragraph, the rendered answer text excluded where the
+    # pipeline excludes admitted text (it is the answer's own, already guarded, text).
+    if child_wording_violation(rendered) is not None:
         return "children_wording"
-    if ranking_violation(remaining) is not None:
+    if ranking_violation(own) is not None:
         return "ranking_wording"
-    if evaluative_violation(text, cited_sentences) is not None:
+    if evaluative_violation(rendered, pieces) is not None:
         return "evaluative_wording"
-    for sentence in _sentences([remaining]):
+    for sentence in _sentences([own]):
         if _CERTAINTY_RE.search(sentence) and not _LIMITATION_POSTURE.search(sentence):
             return "certainty_wording"
-    if own_guard is not None and own_guard(text, cited_sentences) is not None:
-        return "domain_wording"
     for domain, guard in _DOMAIN_GUARDS.items():
-        if domain == packet.domain:
-            continue
-        bad = guard(text, cited_sentences)
-        if bad is not None and bad.lower() not in cited_lower:
+        bad = guard(rendered, pieces)
+        if bad is not None and (domain == packet.domain or bad.lower() not in cited_lower):
             return "domain_wording"
+    # Coverage (checks added after the NEXT-EXPLAIN-01 pilot).
+    if len(rendered.strip()) < MIN_PARAGRAPH_CHARS:
+        return "too_short"
+    if (
+        paragraph.topic == "no_date_or_ranking"
+        and packet.timing_match_ids
+        and not set(cited_ids) & set(packet.timing_match_ids)
+    ):
+        return "timing_match_not_cited"
+    if paragraph.topic == "term":
+        for cite in cited_ids:
+            term = term_aliases.get(cite)
+            if term and not any(_alias_in(alias, answer_text) for alias in term):
+                return "term_not_in_answer"
     return None
-
-
-def _supported(entity: Entity) -> Entity:
-    """A house number is supported by the cited text naming that house or its lord."""
-    kind, value = entity
-    return ("N", value) if kind in {"H", "L"} else entity
 
 
 def _alias_in(alias: str, text: str) -> bool:
@@ -1074,48 +895,58 @@ def _alias_in(alias: str, text: str) -> bool:
 
 # --- the explainer --------------------------------------------------------------------------
 
-PROMPT_VERSION: Final = "plain-words-prompt-v1"
+PROMPT_VERSION: Final = "plain-words-prompt-v2"
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
         "answer they were just given. You explain the answer; you never add to it.",
-        "You are not an astrology calculator. Every fact you mention is already in the "
-        "packet. Never calculate or infer a position, house, lord, sign, period, number or "
-        "date.",
-        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ..., "cites":'
-        " [...]}]}. Write at most 6 paragraphs, in this order, and skip any paragraph whose "
-        "material is not in the packet:",
-        '1. "topic": "derivation" - the chart steps, in 3 to 6 short sentences: the Lagna, '
-        "then each house sign in calculated_derivation, that sign's lord, and where the lord "
-        "sits. Cite every derivation id you use.",
-        '2. "topic": "derivation" - the Dasha steps, in 2 to 4 short sentences: the Moon\'s '
-        "nakshatra at birth, its lord, so the first Mahadasha; then the Mahadasha and "
-        "Antardashas the answer names, with the dates exactly as an answer sentence gives "
-        "them. Cite those derivation ids and that answer sentence id.",
-        '3. "topic": "term" - explain up to three terms the answer uses, each only with the '
-        "words of its glossary entry. Cite those glossary ids (for example G:mahadasha).",
-        '4. "topic": "rule" - the reviewed rule in plain language, reusing its own words; no '
-        "meaning, example or consequence it does not state. Cite its evidence id (E1, ...).",
-        '5. "topic": "no_date_or_ranking" - why there is no event date and no ranking, from '
-        "the timing status, the limits and G:no_date_or_ranking. Cite those ids.",
-        '6. "topic": "provisional" - only if provisional_items are present; say the item is '
-        "provisional and not yet checked by the expert reviewer, and cite it and "
-        "G:provisional.",
-        "The topic value is exactly one of derivation, term, rule, no_date_or_ranking, "
-        "provisional. Put ids only in cites, never in the text.",
-        "Name each Dasha period exactly as an answer sentence names it (planet and Mahadasha "
-        "or Antardasha) with that sentence's own dates; never move a date to another period.",
-        "If reviewed_timing_applies_in lists ids, the no_date_or_ranking paragraph must say "
-        "that the reviewed timing indication applies and cite one of those ids.",
-        "Explain only terms the answer itself uses.",
-        "Rules for every paragraph: copy planet, sign and house names, numbers and dates "
-        "exactly as the cited items give them; a paragraph may mention only what its cited "
-        "items contain; never repeat a sentence; one step per sentence.",
+        "FACTS BY REFERENCE. You never write a fact yourself. Every planet, sign, house, "
+        "nakshatra, lord, period, date and number reaches the reader only through a "
+        "reference copied exactly from the packet, such as {fact:lord10}, {period:p2}, "
+        "{rule:r1}, {gloss:mahadasha}, {answer:a3} or {prov:v1}. The app replaces each "
+        "reference with the text shown under 'renders'. Write the connecting words only.",
+        "So your own words never contain: a digit or a number word, a month, a planet name "
+        "(Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu), a sign name, a "
+        "nakshatra name, or a house or lord ordinal such as '10th house', 'seventh lord' or "
+        "'lord of the fourth'. Say 'this planet', 'this house', 'this period' instead, or use "
+        "the reference.",
+        "How references fit into sentences:",
+        "- {fact:...} renders a clause such as 'your 10th house is Gemini'. Use it as the "
+        "whole sentence ('{fact:house10}.') or after a short lead-in ('First, {fact:lagna}.').",
+        "- {period:...} renders a period with its own dates, such as 'the Jupiter Mahadasha (18 "
+        "Mar 2015 to 18 Mar 2031)'. Use it as a noun: 'The answer names {period:p1}.'",
+        "- Two facts or periods in one sentence may be joined only by 'and' or 'or'. Never "
+        "link them with any other word (not 'so', 'because', 'in', 'inside', 'rules', "
+        "'then'); put each in its own sentence instead.",
+        "- {answer:...}, {rule:...}, {gloss:...} and {prov:...} render one or more whole "
+        "sentences. Each stands alone as its own sentence, or follows a lead-in that ends "
+        "with a colon: 'The reviewed rule says: {rule:r1}'.",
+        "- Use each reference at most once per paragraph. Put nothing in braces except a "
+        "reference from the packet.",
+        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ...}]}. '
+        "Write at most 6 paragraphs, in this order, skipping any whose material is not in "
+        "the packet:",
+        '1. "derivation": the chart steps, one step per sentence: the Lagna, each house '
+        "sign, its lord, and where the lord sits (the {fact:...} references).",
+        '2. "derivation": the Dasha steps, only if the answer names a Dasha period: the '
+        "Moon's nakshatra at birth, its lord, the first Mahadasha, then the periods the "
+        "answer names, each through its {period:...} reference.",
+        '3. "term": up to three terms the answer itself uses, each through its '
+        "{gloss:...} reference, with a short plain lead-in.",
+        '4. "rule": the reviewed rule: reference it ({rule:...}) and then say in a sentence '
+        "or two of plain words what kind of statement it is, using only words the rule "
+        "itself uses; no meaning, example or consequence it does not state.",
+        '5. "no_date_or_ranking": why there is no event date and no ranking, through '
+        "{gloss:no_date_or_ranking} and the timing or limit lines ({answer:...}). If "
+        "reviewed_timing_applies_in lists references, this paragraph must include one of "
+        "them.",
+        '6. "provisional": only if provisional_items are present: say in your own words that '
+        "the item is provisional and not yet checked by the expert reviewer, then reference "
+        "it ({prov:...}) and {gloss:provisional}.",
         "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
         "weak, favourable, better, worse, more, less, higher, lower, top, significant, "
         "certain, definitely, soon. Never compare or rank periods. Never mention remedies, "
-        "health, death, a child's sex, a source, a verse or a reviewer that the cited items "
-        "do not name.",
+        "health, death, a child's sex, a source, a verse or a reviewer of your own accord.",
     )
 )
 
@@ -1172,7 +1003,7 @@ class _Cache:
 PLAIN_WORDS_CACHE: Final = _Cache(512)
 _POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="plain-words")
 DEFAULT_DEADLINE_SECONDS: Final = 12.0
-VALIDATOR_VERSION: Final = "plain-words-validator-v1"
+VALIDATOR_VERSION: Final = "plain-words-validator-v2"
 
 
 class PlainWordsExplainer:
@@ -1218,6 +1049,7 @@ class PlainWordsExplainer:
         request = CompositionProviderRequest(
             system_instructions=_INSTRUCTIONS,
             user_payload_json=json.dumps(packet.model_payload(), ensure_ascii=False),
+            output_json_schema=OUTPUT_JSON_SCHEMA,
         )
         started = time.monotonic()
         future = _POOL.submit(self._transport.complete, request)
@@ -1254,22 +1086,6 @@ class PlainWordsExplainer:
                 None,
             )
             return None
-        cleaned = _without_inline_markers(output.paragraphs, packet)
-        if cleaned is None:
-            self._reject("inline_citation_not_cited", -1, response.model_id, latency)
-            self._remember(key, None)
-            self._trace(
-                packet,
-                "rejected",
-                "inline_citation_not_cited",
-                -1,
-                response.output_json,
-                latency,
-                *tokens,
-                None,
-            )
-            return None
-        output = _Output(paragraphs=cleaned)
         rejection = validate_plain_words(output.paragraphs, packet, self._glossary)
         if rejection is not None:
             self._reject(rejection.reason, rejection.paragraph, response.model_id, latency)
@@ -1297,6 +1113,7 @@ class PlainWordsExplainer:
         )
         items = packet.by_id()
         explanation = PlainWordsExplanation(
+            packet_version=packet.packet_version,
             glossary_id=self._glossary.glossary_id,
             glossary_version=self._glossary.version,
             glossary_status=self._glossary.status,
@@ -1358,48 +1175,26 @@ class PlainWordsExplainer:
         )
 
 
-_INLINE_MARKER: Final = re.compile(r"\s*[(\[]\s*((?:G:)?\w+(?:\s*,\s*(?:G:)?\w+)*)\s*[)\]]")
-
-
-def _without_inline_markers(
-    paragraphs: Sequence[_ParagraphOutput], packet: PlainWordsPacket
-) -> list[_ParagraphOutput] | None:
-    """Citation markers the model wrote into the text ("(D1)", "(D6, D8)", "[G:mahadasha]")
-    are removed from it; each must also be in the paragraph's ``cites`` (else None: the
-    explanation is rejected).  Parentheses holding anything but packet ids are kept."""
-    ids = set(packet.by_id())
-    cleaned: list[_ParagraphOutput] = []
-    for paragraph in paragraphs:
-        text = paragraph.text
-        for match in reversed(list(_INLINE_MARKER.finditer(text))):
-            names = [name.strip() for name in match.group(1).split(",")]
-            if not all(name in ids for name in names):
-                continue  # ordinary parentheses, e.g. "(primary)"
-            if not set(names) <= set(paragraph.cites):
-                return None
-            text = text[: match.start()] + text[match.end() :]
-        text = re.sub(r"\s+([.,;:])", r"\1", " ".join(text.split()))
-        cleaned.append(paragraph.model_copy(update={"text": text}))
-    return cleaned
-
-
 def _elapsed_ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
 
 
 def _resolved(paragraph: _ParagraphOutput, items: Mapping[str, PacketItem]) -> PlainWordsParagraph:
-    cited = [items[cite] for cite in paragraph.cites]
+    """The paragraph as the user sees it: every reference rendered from the answer."""
+    cites = references(paragraph.text)
+    cited = [items[cite] for cite in cites]
+    text, _pieces = render(paragraph.text, items)
     return PlainWordsParagraph(
         topic=paragraph.topic,
-        text=paragraph.text,
-        cites=tuple(paragraph.cites),
+        text=text,
+        cites=cites,
         evidence_item_ids=tuple(
             dict.fromkeys(value for item in cited for value in item.evidence_item_ids)
         ),
         fact_ids=tuple(dict.fromkeys(value for item in cited for value in item.fact_ids)),
         rule_ids=tuple(dict.fromkeys(value for item in cited for value in item.rule_ids)),
         glossary_ids=tuple(
-            item.id.removeprefix(GLOSSARY_CITE_PREFIX) for item in cited if item.kind == "glossary"
+            item.id.removeprefix("gloss:") for item in cited if item.kind == "gloss"
         ),
         provisional=paragraph.topic == "provisional",
     )

@@ -1,17 +1,21 @@
-"""NEXT-EXPLAIN-01: the closed input of the "In plain words" explainer.
+"""NEXT-EXPLAIN-01/02: the closed input of the "In plain words" explainer.
 
-Built only from the finished deterministic answer and the calculated D1 chart:
+Built only from the finished deterministic answer and the calculated D1 chart.  Every item
+has a reference id (NEXT-EXPLAIN-02 "facts by reference"); the model writes ``{kind:id}`` and
+the app renders the item's text, so each item's text is exactly what the reader will see:
 
-* the answer's sentences (consultation sections, or the natal answer's lines), with the fact
-  and rule ids they already carry;
-* its evidence items (placement, reviewed statement, dignity line, source locator);
-* calculated derivation steps (Lagna, house sign, its lord, the lord's placement; the start
-  and order of the Vimshottari Dashas named in the answer), computed here by code from the
-  chart's derived facts, never by a language model;
-* the timing status and the limits;
-* provisional items, only when the request asked for them, without their justification
-  (the review-pack material stays out);
-* the fixed glossary.
+* ``answer:aN``: the answer's sentences (consultation sections, or the natal answer's
+  lines), with the fact and rule ids they already carry; ``answer:tN`` the timing status,
+  ``answer:lN`` the limits;
+* ``period:pN``: each Dasha period an answer sentence states with its dates, rendered as a
+  noun phrase with those same dates ("the Jupiter Mahadasha (18 Mar 2015 to 18 Mar 2031)");
+* ``rule:rN``: its evidence items (placement, reviewed statement, dignity line, source);
+* ``fact:<name>``: calculated derivation steps (Lagna, house sign, its lord, the lord's
+  placement; the start and order of the Vimshottari Dashas named in the answer), computed
+  here by code from the chart's derived facts, never by a language model, each one clause;
+* ``prov:vN``: provisional items, only when the request asked for them, without their
+  justification (the review-pack material stays out);
+* ``gloss:<entry>``: the fixed glossary.
 
 Never included: the question text, birth details, held text (the held notices and every item
 whose wording is held), source verses, draft translations or any other review-pack content.
@@ -57,31 +61,44 @@ def _title(value: str) -> str:
     return value.replace("_", " ").title()
 
 
+_PREFIX: Final[Mapping[str, str]] = {"answer": "a", "period": "p", "rule": "r", "prov": "v"}
+
+
 class _Items:
     def __init__(self) -> None:
         self.items: list[PacketItem] = []
         self._counts: dict[str, int] = {}
         self._texts: set[tuple[PacketKind, str]] = set()
+        self._ids: set[str] = set()
 
     def add(
         self,
-        prefix: str,
         kind: PacketKind,
         text: str,
         *,
+        name: str | None = None,
+        prefix: str | None = None,
         label: str | None = None,
         evidence_item_ids: Sequence[str] = (),
         fact_ids: Sequence[str] = (),
         rule_ids: Sequence[str] = (),
     ) -> None:
+        """Add one item; ``name`` is a fixed reference name (facts), else ``prefix`` + count."""
         text = " ".join(text.split())
         if not text or _held(text) or (kind, text) in self._texts:
             return
+        if name is None:
+            prefix = prefix or _PREFIX[kind]
+            self._counts[prefix] = self._counts.get(prefix, 0) + 1
+            name = f"{prefix}{self._counts[prefix]}"
+        item_id = f"{kind}:{name}"
+        if item_id in self._ids:
+            return
         self._texts.add((kind, text))
-        self._counts[prefix] = self._counts.get(prefix, 0) + 1
+        self._ids.add(item_id)
         self.items.append(
             PacketItem(
-                id=f"{prefix}{self._counts[prefix]}",
+                id=item_id,
                 kind=kind,
                 label=label,
                 text=text,
@@ -110,14 +127,11 @@ def build_plain_words_packet(
     ):
         if _held(item.reviewed_statement):
             continue
-        parts = [item.placement_explanation, item.reviewed_statement]
-        if item.lord_dignity:
-            parts.append(item.lord_dignity)
-        parts.append(f"Source: {item.source_work}, {item.source_section}")
+        # A rule reference renders the placement and the reviewed statement, verbatim (the
+        # dignity line is an answer sentence of its own; the source stays in the evidence).
         items.add(
-            "E",
-            "evidence",
-            " ".join(parts),
+            "rule",
+            f"{item.placement_explanation} {item.reviewed_statement}",
             label="Supporting" if item.weight == "secondary" else "Reviewed rule",
             evidence_item_ids=(evidence_id,),
         )
@@ -128,16 +142,20 @@ def build_plain_words_packet(
     timing_status = None
     if answer.timing is not None:
         timing_status = answer.timing.status
-        items.add("T", "timing", f"Timing status: {answer.timing.status}. {answer.timing.message}")
+        items.add(
+            "answer",
+            f"Timing status: {answer.timing.status}. {answer.timing.message}",
+            prefix="t",
+            label="timing status",
+        )
     for limitation in answer.limitations:
-        items.add("L", "limit", limitation)
+        items.add("answer", limitation, prefix="l", label="limit")
     if include_provisional:
         for provisional in answer.provisional_interpretations:
             if provisional.wording_held or _held(provisional.statement):
                 continue
             items.add(
-                "V",
-                "provisional",
+                "prov",
                 f"{provisional.placement_explanation} {provisional.statement}",
                 label=provisional.badge,
                 fact_ids=provisional.fact_ids,
@@ -145,7 +163,7 @@ def build_plain_words_packet(
             )
     for entry in glossary.entries:
         items.items.append(
-            PacketItem(id=entry.cite_id, kind="glossary", label=entry.term, text=entry.text)
+            PacketItem(id=f"gloss:{entry.id}", kind="gloss", label=entry.term, text=entry.text)
         )
     return PlainWordsPacket(
         domain=domain,
@@ -168,15 +186,53 @@ def _timing_match_ids(items: Sequence[PacketItem]) -> tuple[str, ...]:
     MATCH, and answer sentences saying so (a negated sentence never counts)."""
     ids = []
     for item in items:
-        if item.kind == "timing" and item.text.startswith("Timing status: MATCH"):
-            ids.append(item.id)
-        elif (
-            item.kind == "section"
-            and _TIMING_APPLIES.search(item.text)
-            and not NEGATED.search(item.text)
-        ):
+        if item.kind != "answer":
+            continue
+        if item.label == "timing status":
+            if item.text.startswith("Timing status: MATCH"):
+                ids.append(item.id)
+        elif _TIMING_APPLIES.search(item.text) and not NEGATED.search(item.text):
             ids.append(item.id)
     return tuple(ids)
+
+
+_DATE: Final = r"\d{1,2} [A-Z][a-z]{2} \d{4}"
+_CONTINUES: Final = " (continues past the window)"
+# "Venus Antardasha in the Saturn Mahadasha: 6 Jan 2038 to 8 Mar 2041 (continues past the
+# window)." / "Running: Jupiter Mahadasha / Moon Antardasha: 17 Jul 2026 to 16 Nov 2027."
+_PERIOD_LINE: Final = re.compile(
+    rf"^(?:Running:\s+)?(?P<name>[^:]*?\b(?:Mahadasha|Antardasha)\b[^:]*?):\s+"
+    rf"(?P<start>{_DATE}) to (?P<end>{_DATE})(?P<cont>{re.escape(_CONTINUES)})?\.?$"
+)
+# "Mercury Mahadasha (11 Apr 2024 to 11 Apr 2041): Mercury rules your 1st and 10th houses."
+_PERIOD_LEAD: Final = re.compile(
+    rf"^(?P<name>(?:{'|'.join(name.title() for name in PLANETS)}) (?:Mahadasha|Antardasha)) "
+    rf"\((?P<start>{_DATE}) to (?P<end>{_DATE})\):"
+)
+
+
+def _period(sentence: str) -> str | None:
+    """The period ``sentence`` states with its dates, as a noun phrase with those same dates,
+    or None when it states none.  Only the sentence's own words are used."""
+    match = _PERIOD_LINE.match(sentence) or _PERIOD_LEAD.match(sentence)
+    if match is None or "(" in match.group("name").replace("(your", ""):
+        return None
+    continues = ", continuing past the window" if match.groupdict().get("cont") else ""
+    return f"the {match.group('name')} ({match.group('start')} to {match.group('end')}{continues})"
+
+
+def _add_sentence(
+    items: _Items,
+    text: str,
+    *,
+    label: str,
+    fact_ids: Sequence[str] = (),
+    rule_ids: Sequence[str] = (),
+) -> None:
+    items.add("answer", text, label=label, fact_ids=fact_ids, rule_ids=rule_ids)
+    period = _period(" ".join(text.split()))
+    if period is not None:
+        items.add("period", period, label=label, fact_ids=fact_ids)
 
 
 def _answer_sentences(items: _Items, answer: DetailedComposedAnswer) -> None:
@@ -185,9 +241,8 @@ def _answer_sentences(items: _Items, answer: DetailedComposedAnswer) -> None:
             continue
         if section.synthesis_sentences:
             for sentence in section.synthesis_sentences:
-                items.add(
-                    "S",
-                    "section",
+                _add_sentence(
+                    items,
                     sentence.text,
                     label=section.kind,
                     fact_ids=sentence.fact_ids,
@@ -195,30 +250,24 @@ def _answer_sentences(items: _Items, answer: DetailedComposedAnswer) -> None:
                 )
         elif section.fact_sentences:
             for fact_sentence in section.fact_sentences:
-                items.add(
-                    "S",
-                    "section",
+                _add_sentence(
+                    items,
                     fact_sentence.text,
                     label=section.kind,
                     fact_ids=fact_sentence.fact_ids,
                     rule_ids=section.interpretation_rule_ids,
                 )
             if section.framing:
-                items.add("S", "section", section.framing, label=section.kind)
+                _add_sentence(items, section.framing, label=section.kind)
         else:
             for line in _SENTENCE.split(section.text):
-                items.add(
-                    "S",
-                    "section",
-                    line,
-                    label=section.kind,
-                    rule_ids=section.interpretation_rule_ids,
+                _add_sentence(
+                    items, line, label=section.kind, rule_ids=section.interpretation_rule_ids
                 )
     if answer.career_comparison is not None:
         for comparison in answer.career_comparison.sentences():
-            items.add(
-                "S",
-                "section",
+            _add_sentence(
+                items,
                 comparison.text,
                 label="comparison",
                 fact_ids=comparison.fact_ids,
@@ -226,11 +275,11 @@ def _answer_sentences(items: _Items, answer: DetailedComposedAnswer) -> None:
             )
     if not answer.consultation_sections and answer.career_comparison is None:
         for line in _SENTENCE.split(answer.answer):
-            items.add("S", "section", line, label="direct")
+            _add_sentence(items, line, label="direct")
         for line in answer.why_it_applies:
-            items.add("S", "section", line, label="why")
+            _add_sentence(items, line, label="why")
         for line in answer.reviewed_interpretations:
-            items.add("S", "section", line, label="natal")
+            _add_sentence(items, line, label="natal")
 
 
 def _derivation(
@@ -240,13 +289,12 @@ def _derivation(
     config: DomainConfig | None,
     answer_text: str,
 ) -> None:
-    """Calculated steps behind the answer's facts, one statement per item (code, not LLM)."""
+    """Calculated steps behind the answer's facts, one clause per item (code, not LLM)."""
     planets = {planet.body.value: planet for planet in chart.planets}
     lagna = _title(chart.ascendant.sign.value)
-    items.add("D", "derivation", f"Your Lagna is {lagna}.", fact_ids=("jyotish.d1.house.1.sign",))
-    items.add(
-        "D", "derivation", f"Your 1st house is {lagna}.", fact_ids=("jyotish.d1.house.1.sign",)
-    )
+    lagna_ids = ("jyotish.d1.house.1.sign",)
+    items.add("fact", f"your Lagna is {lagna}", name="lagna", fact_ids=lagna_ids)
+    items.add("fact", f"your 1st house is {lagna}", name="house1", fact_ids=lagna_ids)
     houses = list(dict.fromkeys((*(config.houses if config else ()), *lord_houses(answer_text))))
     for number in houses:
         sign = facts.get(f"jyotish.d1.house.{number}.sign")
@@ -258,26 +306,38 @@ def _derivation(
         lord_ids = (f"jyotish.d1.house.{number}.lord",)
         placed = planets[lord]
         place_ids = (f"jyotish.d1.planet.{lord}.placement_house",)
-        if number != 1:
-            items.add("D", "derivation", f"Your {nth} house is {_title(sign)}.", fact_ids=sign_ids)
-        items.add(
-            "D", "derivation", f"{_title(sign)} is ruled by {_title(lord)}.", fact_ids=lord_ids
-        )
-        items.add("D", "derivation", f"{_title(lord)} is your {nth} lord.", fact_ids=lord_ids)
         where = f"{_title(placed.sign.value)}, your {_ordinal(placed.house_number)} house"
-        house = f"your {_ordinal(placed.house_number)} house"
-        items.add("D", "derivation", f"Your {nth} lord is in {where}.", fact_ids=place_ids)
-        items.add("D", "derivation", f"Your {nth} lord is in {house}.", fact_ids=place_ids)
-        items.add("D", "derivation", f"{_title(lord)} is in {where}.", fact_ids=place_ids)
+        if number != 1:
+            items.add(
+                "fact",
+                f"your {nth} house is {_title(sign)}",
+                name=f"house{number}",
+                fact_ids=sign_ids,
+            )
+        items.add(
+            "fact",
+            f"{_title(sign)} is ruled by {_title(lord)}",
+            name=f"ruler{number}",
+            fact_ids=lord_ids,
+        )
+        items.add(
+            "fact", f"{_title(lord)} is your {nth} lord", name=f"lord{number}", fact_ids=lord_ids
+        )
+        items.add(
+            "fact", f"your {nth} lord is in {where}", name=f"lord{number}_in", fact_ids=place_ids
+        )
+        items.add(
+            "fact", f"{_title(lord)} is in {where}", name=f"planet_{lord}", fact_ids=place_ids
+        )
     for karaka in config.karakas if config else ():
         planet = planets.get(karaka)
         if planet is None or not re.search(rf"\b{karaka}\b", answer_text, re.I):
             continue
         where = f"{_title(planet.sign.value)}, your {_ordinal(planet.house_number)} house"
         items.add(
-            "D",
-            "derivation",
-            f"{_title(karaka)} is in {where}.",
+            "fact",
+            f"{_title(karaka)} is in {where}",
+            name=f"planet_{karaka}",
             fact_ids=(f"jyotish.d1.planet.{karaka}.placement_house",),
         )
     mahadashas = list(dict.fromkeys(match.lower() for match in _MAHADASHA.findall(answer_text)))
@@ -286,18 +346,22 @@ def _derivation(
         return
     nakshatra: Nakshatra = moon.nakshatra.nakshatra
     first = lord_for_nakshatra(nakshatra).value
-    items.add("D", "derivation", f"At birth the Moon was in {_title(nakshatra.value)} nakshatra.")
-    items.add("D", "derivation", f"The lord of {_title(nakshatra.value)} is {_title(first)}.")
+    star = _title(nakshatra.value)
+    items.add("fact", f"at birth the Moon was in {star} nakshatra", name="moon_nakshatra")
+    article = "the " if first in {"sun", "moon"} else ""
+    items.add("fact", f"the lord of {star} is {article}{_title(first)}", name="nakshatra_lord")
     items.add(
-        "D", "derivation", f"So your Vimshottari sequence began with the {_title(first)} Mahadasha."
+        "fact",
+        f"your Vimshottari sequence began with the {_title(first)} Mahadasha",
+        name="first_mahadasha",
     )
     order = [lord.value for lord in DashaLord]
     items.add(
-        "D",
-        "derivation",
-        "The Mahadashas then follow the fixed order "
+        "fact",
+        "the Mahadashas follow the fixed order "
         + ", ".join(_title(lord) for lord in order)
-        + ", and repeat.",
+        + ", and repeat",
+        name="mahadasha_order",
     )
     for lord in mahadashas:
         if lord not in order:
@@ -305,8 +369,8 @@ def _derivation(
         start = order.index(lord)
         cycle = order[start:] + order[:start]
         items.add(
-            "D",
-            "derivation",
-            f"Inside the {_title(lord)} Mahadasha the Antardashas run in the same order, starting "
-            f"with {_title(lord)}: " + ", ".join(_title(name) for name in cycle) + ".",
+            "fact",
+            f"inside the {_title(lord)} Mahadasha the Antardashas run in the same order, starting "
+            f"with {_title(lord)}: " + ", ".join(_title(name) for name in cycle),
+            name=f"antardashas_{lord}",
         )

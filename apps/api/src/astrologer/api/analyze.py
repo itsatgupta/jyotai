@@ -40,6 +40,8 @@ from astrologer.composition import (
     OpenAICompatibleTransport,
     SeniorAstrologerComposer,
 )
+from astrologer.composition.anthropic_messages import AnthropicMessagesTransport
+from astrologer.composition.models import LanguageModelTransport
 from astrologer.composition.plain_words import PlainWordsExplainer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
 
@@ -73,21 +75,36 @@ def get_ask_jyotai_service(
     if settings.llm_enabled:
         composer = SeniorAstrologerComposer(_transport(settings))
     # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
-    explainer = (
-        PlainWordsExplainer(
-            _transport(settings),
-            deadline_seconds=settings.explainer_timeout_seconds,
-            cache_namespace=f"{settings.llm_provider}:{settings.llm_model}",
-        )
-        if settings.explainer_enabled
-        else None
-    )
+    explainer = _explainer(settings) if settings.explainer_enabled else None
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
         composer,
         get_career_timing_analysis_service(dasha_engine),
         explainer=explainer,
+    )
+
+
+def _explainer(settings: Settings) -> PlainWordsExplainer | None:
+    """NEXT-EXPLAIN-02: the explainer on its configured provider (EXPLAINER_PROVIDER), or
+    None (no explanation, the deterministic answer alone) when its key is missing."""
+    if settings.explainer_provider == "anthropic":
+        if settings.explainer_api_key is None:
+            logger.warning("explainer_api_key_unset provider=anthropic explainer=off")
+            return None
+        transport: LanguageModelTransport = AnthropicMessagesTransport(
+            api_key=settings.explainer_api_key,
+            model=settings.explainer_model,
+            timeout_seconds=settings.explainer_timeout_seconds,
+        )
+        namespace = f"anthropic:{settings.explainer_model}"
+    else:
+        transport = _transport(settings)
+        namespace = f"{settings.llm_provider}:{settings.llm_model}"
+    return PlainWordsExplainer(
+        transport,
+        deadline_seconds=settings.explainer_timeout_seconds,
+        cache_namespace=namespace,
     )
 
 

@@ -68,6 +68,9 @@ class CompositionProviderRequest(_FrozenModel):
 
     system_instructions: str = Field(min_length=1)
     user_payload_json: str = Field(min_length=1)
+    # NEXT-EXPLAIN-02: the JSON schema the output must follow, for providers that can enforce
+    # one (structured outputs); a provider that cannot ignores it, and the caller validates.
+    output_json_schema: dict[str, object] | None = None
 
 
 class CompositionProviderResponse(_FrozenModel):
@@ -559,11 +562,14 @@ PlainWordsTopic = Literal["derivation", "term", "rule", "no_date_or_ranking", "p
 class PlainWordsParagraph(_FrozenModel):
     """NEXT-EXPLAIN-01: one validated "In plain words" paragraph and what it explains.
 
-    ``cites`` are the packet ids the model cited; the other fields resolve them to the
-    answer's own evidence item ids, calculated fact ids, rule ids and glossary entry ids."""
+    NEXT-EXPLAIN-02: ``text`` is the paragraph as rendered by the app: the model wrote only
+    references and connecting words, and every fact in ``text`` was rendered from the answer.
+    ``cites`` are the references the model wrote (packet ids such as ``fact:lord10``); the
+    other fields resolve them to the answer's own evidence item ids, calculated fact ids,
+    rule ids and glossary entry ids."""
 
     topic: PlainWordsTopic
-    text: str = Field(min_length=1, max_length=900)
+    text: str = Field(min_length=1, max_length=4000)
     cites: tuple[str, ...] = Field(min_length=1)
     evidence_item_ids: tuple[str, ...] = ()
     fact_ids: tuple[str, ...] = ()
@@ -577,9 +583,12 @@ class PlainWordsExplanation(_FrozenModel):
     paragraph passed the validator (otherwise the whole explanation is dropped).  It explains
     the answer; it is never part of it, and the evidence stays the source of truth."""
 
-    explainer_version: Literal["plain-words-v1"] = "plain-words-v1"
-    prompt_version: Literal["plain-words-prompt-v1"] = "plain-words-prompt-v1"
-    validator_version: Literal["plain-words-validator-v1"] = "plain-words-validator-v1"
+    # NEXT-EXPLAIN-02: v2 is "facts by reference" (the model writes references, the app
+    # renders every fact from the answer).
+    explainer_version: Literal["plain-words-v2"] = "plain-words-v2"
+    prompt_version: Literal["plain-words-prompt-v2"] = "plain-words-prompt-v2"
+    validator_version: Literal["plain-words-validator-v2"] = "plain-words-validator-v2"
+    packet_version: Literal["plain-words-packet-v2"] = "plain-words-packet-v2"
     glossary_id: str
     glossary_version: str
     glossary_status: Literal["PROVISIONAL", "APPROVED"]

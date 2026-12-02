@@ -1,8 +1,9 @@
-"""NEXT-EXPLAIN-01: the "In plain words" explainer.
+"""NEXT-EXPLAIN-01: the "In plain words" explainer (updated for NEXT-EXPLAIN-02 "facts by
+reference": the fake model writes references such as ``{fact:lord10}`` and connecting words).
 
 The language model is a fake transport throughout: these tests check the closed packet, the
 validator and the wiring, not a real model (open item 7 stays the gate for that).  All births
-are synthetic.
+are synthetic.  The facts-by-reference rules and the pilot's regressions: test_explain_02.py.
 """
 
 import json
@@ -83,73 +84,50 @@ def _items(packet: dict[str, object], group: str) -> list[dict[str, str]]:
 
 
 def _by_text(packet: dict[str, object], group: str, start: str) -> dict[str, str]:
-    return next(item for item in _items(packet, group) if item["text"].startswith(start))
+    return next(item for item in _items(packet, group) if item["renders"].startswith(start))
 
 
 def _faithful(packet: dict[str, object]) -> dict[str, object]:
-    """A good explanation in a teacher's own words, built only from the packet."""
-    lagna = _by_text(packet, "calculated_derivation", "Your Lagna is")
-    first = _by_text(packet, "calculated_derivation", "Your 1st house is")
-    tenth = _by_text(packet, "calculated_derivation", "Your 10th house is")
-    ruled = _by_text(packet, "calculated_derivation", "Gemini is ruled by")
-    placed = _by_text(packet, "calculated_derivation", "Mercury is in")
-    moon = _by_text(packet, "calculated_derivation", "At birth the Moon")
-    began = _by_text(packet, "calculated_derivation", "So your Vimshottari")
-    direct = _by_text(packet, "answer_sentences", "In 2027 your calculated")
-    evidence = _items(packet, "evidence_items")[0]
+    """A good explanation in a teacher's own words: every fact is a reference."""
+    direct = _by_text(packet, "answer_sentences", "In 2027 your calculated")["ref"]
+    rule = _items(packet, "rules")[0]["ref"]
     paragraphs = [
         {
             "topic": "derivation",
             "text": (
-                "Let us begin where every chart begins, with the Lagna. Your Lagna is Virgo, so "
-                "Virgo is your 1st house. Counting on from there, your 10th house is Gemini. "
-                "Gemini is ruled by Mercury, which makes Mercury your 10th lord. Mercury sits "
-                "in Aquarius, your 6th house."
+                "Let us begin where every chart begins, with the Lagna. {fact:lagna}, and "
+                "{fact:house1}. Counting on from there, {fact:house10}. {fact:ruler10}, and "
+                "{fact:lord10}. {fact:lord10_in}."
             ),
-            "cites": [lagna["id"], first["id"], tenth["id"], ruled["id"], placed["id"]],
         },
         {
             "topic": "derivation",
             "text": (
-                f"{moon['text']} Its lord starts the count, so your Vimshottari sequence began "
-                "with the Moon Mahadasha. In 2027 you are in the Mercury Mahadasha."
+                "{fact:moon_nakshatra}. Its lord starts the count: {fact:first_mahadasha}. "
+                f"{direct}"
             ),
-            "cites": [moon["id"], began["id"], direct["id"], "G:vimshottari"],
         },
         {
             "topic": "term",
-            "text": (
-                "A Mahadasha is a main period of the Vimshottari system, named after the planet "
-                "whose turn it is. An Antardasha is a sub-period inside a Mahadasha."
-            ),
-            "cites": ["G:mahadasha", "G:antardasha"],
+            "text": "This answer uses these terms. {gloss:mahadasha} {gloss:antardasha}",
         },
         {
             "topic": "rule",
             "text": (
-                "The reviewed rule looks at your 10th lord sitting in the sixth house. In plain "
-                "words, it says this can indicate service or employment, competition and "
-                "overcoming opposition, as context for career matters."
+                f"The reviewed rule says: {rule} In plain words, it is context for career matters."
             ),
-            "cites": [evidence["id"]],
         },
         {
             "topic": "no_date_or_ranking",
-            "text": (
-                "Notice that there is no event date here. JyotAI treats a date as "
-                "meaningful only when a reviewed timing rule matches your chart; the Dasha "
-                "dates shown are calculated periods, not dates of events."
-            ),
-            "cites": ["G:no_date_or_ranking"],
+            "text": "Notice that there is no event date here. {gloss:no_date_or_ranking}",
         },
     ]
     return {"paragraphs": paragraphs}
 
 
 def _term_only(packet: dict[str, object]) -> dict[str, object]:
-    """A domain-agnostic explanation: one glossary term, quoted."""
-    entry = next(item for item in _items(packet, "glossary") if item["id"] == "G:house_lord")
-    return {"paragraphs": [{"topic": "term", "text": entry["text"], "cites": ["G:house_lord"]}]}
+    """A domain-agnostic explanation: one glossary term."""
+    return {"paragraphs": [{"topic": "term", "text": "One term first. {gloss:house_lord}"}]}
 
 
 def _service(writer: Writer = _faithful) -> tuple[AskJyotAIService, _Fake]:
@@ -196,10 +174,8 @@ def _validate(writer: Writer, question: str = CAREER) -> DetailedComposedAnswer:
     return _answer(service, question).answers[0]
 
 
-def _one(
-    packet: dict[str, object], text: str, cites: list[str], topic: str = "derivation"
-) -> dict[str, object]:
-    return {"paragraphs": [{"topic": topic, "text": text, "cites": cites}]}
+def _one(packet: dict[str, object], text: str, topic: str = "derivation") -> dict[str, object]:
+    return {"paragraphs": [{"topic": topic, "text": text}]}
 
 
 # --- glossary -------------------------------------------------------------------------------
@@ -231,14 +207,16 @@ def test_glossary_is_provisional_and_identical_to_the_docs_file() -> None:
 
 def test_glossary_entries_pass_every_guard_and_state_no_placement() -> None:
     from astrologer.composition.children_guard import child_wording_violation
-    from astrologer.composition.plain_words import _related_pairs
+    from astrologer.composition.plain_words import _entities
 
     for entry in active_glossary().entries:
         assert child_wording_violation(entry.text) is None, entry.id
         assert ranking_violation(entry.text) is None, entry.id
         assert evaluative_violation(entry.text) is None, entry.id
-        # A definition never pairs a planet with a sign or house (that is chart content).
-        assert not _related_pairs(entry.text, implied="placement"), entry.id
+        # A definition names no sign, and never a planet together with a house (chart content).
+        kinds = {kind for kind, _value in _entities(entry.text)}
+        assert "S" not in kinds, entry.id
+        assert not ("P" in kinds and kinds & {"H", "L"}), entry.id
 
 
 def test_glossary_vimshottari_matches_the_engine() -> None:
@@ -257,17 +235,20 @@ def test_glossary_vimshottari_matches_the_engine() -> None:
 def test_packet_holds_the_structured_answer_and_derivation(
     career_packet: dict[str, object],
 ) -> None:
-    texts = [item["text"] for item in _items(career_packet, "calculated_derivation")]
-    assert "Your 10th house is Gemini." in texts
-    assert "Gemini is ruled by Mercury." in texts
-    assert "Mercury is your 10th lord." in texts
-    assert "Mercury is in Aquarius, your 6th house." in texts
-    assert any(text.startswith("Inside the Mercury Mahadasha") for text in texts)
-    assert _items(career_packet, "evidence_items")
-    assert _items(career_packet, "timing_items")[0]["text"].startswith("Timing status: NO_MATCH")
+    facts = {item["ref"]: item["renders"] for item in _items(career_packet, "facts")}
+    assert facts["{fact:house10}"] == "your 10th house is Gemini"
+    assert facts["{fact:ruler10}"] == "Gemini is ruled by Mercury"
+    assert facts["{fact:lord10}"] == "Mercury is your 10th lord"
+    assert facts["{fact:lord10_in}"] == "your 10th lord is in Aquarius, your 6th house"
+    assert facts["{fact:antardashas_mercury}"].startswith("inside the Mercury Mahadasha")
+    assert _items(career_packet, "rules")
+    timing = [
+        i for i in _items(career_packet, "answer_sentences") if i.get("label") == "timing status"
+    ]
+    assert timing[0]["renders"].startswith("Timing status: NO_MATCH")
     assert career_packet["timing_status"] == "NO_MATCH"
     assert career_packet["reviewed_timing_applies_in"] == []
-    assert _items(career_packet, "limits")
+    assert [i for i in _items(career_packet, "answer_sentences") if i.get("label") == "limit"]
     assert len(_items(career_packet, "glossary")) == len(active_glossary().entries)
     assert career_packet["provisional_items_allowed"] is False
     assert "provisional_items" not in career_packet
@@ -326,9 +307,10 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     answer = _answer(service).answers[0]
     explanation = answer.plain_words
     assert explanation is not None
-    assert explanation.explainer_version == "plain-words-v1"
-    assert explanation.prompt_version == "plain-words-prompt-v1"
-    assert explanation.validator_version == "plain-words-validator-v1"
+    assert explanation.explainer_version == "plain-words-v2"
+    assert explanation.prompt_version == "plain-words-prompt-v2"
+    assert explanation.validator_version == "plain-words-validator-v2"
+    assert explanation.packet_version == "plain-words-packet-v2"
     assert (explanation.glossary_id, explanation.glossary_version) == (
         "jyotish.glossary.plain-words",
         "v1",
@@ -364,31 +346,19 @@ def test_the_deterministic_answer_is_unchanged_by_the_explanation() -> None:
         "Which is better for my career, 2027 or 2028?",
     ],
 )
-def test_verbatim_explanations_pass_in_every_domain(question: str) -> None:
-    def verbatim(packet: dict[str, object]) -> dict[str, object]:
-        derivation = _items(packet, "calculated_derivation")
-        paragraphs = [
-            {
-                "topic": "derivation",
-                "text": " ".join(item["text"] for item in derivation[start : start + 10]),
-                "cites": [item["id"] for item in derivation[start : start + 10]],
-            }
-            for start in range(0, len(derivation), 10)
-        ]
+def test_reference_explanations_pass_in_every_domain(question: str) -> None:
+    def references(packet: dict[str, object]) -> dict[str, object]:
+        facts = [item["ref"] for item in _items(packet, "facts")]
+        paragraphs = [{"topic": "derivation", "text": " ".join(f"{ref}." for ref in facts)}]
         paragraphs.append(
             {
                 "topic": "no_date_or_ranking",
-                "text": next(
-                    item["text"]
-                    for item in _items(packet, "glossary")
-                    if item["id"] == "G:no_date_or_ranking"
-                ),
-                "cites": ["G:no_date_or_ranking"],
+                "text": "There is no event date. {gloss:no_date_or_ranking}",
             }
         )
         return {"paragraphs": paragraphs[:8]}
 
-    answer = _validate(verbatim, question)
+    answer = _validate(references, question)
     assert answer.plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
 
 
@@ -397,8 +367,8 @@ def test_a_labelled_provisional_paragraph_is_accepted_with_the_toggle() -> None:
         item = _items(packet, "provisional_items")[0]
         return _one(
             packet,
-            f"This item is provisional, not yet checked by the expert reviewer: {item['text']}",
-            [item["id"], "G:provisional"],
+            "This item is provisional, not yet checked by the expert reviewer: "
+            f"{item['ref']} {{gloss:provisional}}",
             topic="provisional",
         )
 
@@ -409,145 +379,12 @@ def test_a_labelled_provisional_paragraph_is_accepted_with_the_toggle() -> None:
 
 
 # --- rejection: one bad paragraph drops the whole explanation -------------------------------
-
-
-def _derivation_id(packet: dict[str, object], start: str) -> str:
-    return _by_text(packet, "calculated_derivation", start)["id"]
-
-
-REJECTIONS: dict[str, tuple[str, Callable[[dict[str, object]], dict[str, object]]]] = {
-    "uncited planet": (
-        "uncited_chart_entity",
-        lambda p: _one(p, "Your 10th lord is Saturn.", [_derivation_id(p, "Mercury is your")]),
-    ),
-    "invented placement (pairing)": (
-        "pairing_not_in_input:placement",
-        lambda p: _one(p, "Mercury is in Gemini.", [_derivation_id(p, "Gemini is ruled by")]),
-    ),
-    "a rule's condition stated as a fact": (
-        "pairing_not_in_input:placement",
-        lambda p: _one(
-            p,
-            "Your 10th lord is in your 12th house.",
-            [_items(p, "evidence_items")[0]["id"], _derivation_id(p, "Mercury is your")],
-        ),
-    ),
-    "invented house placement": (
-        "pairing_not_in_input:placement",
-        lambda p: _one(
-            p,
-            "Mercury is in your 10th house.",
-            [_derivation_id(p, "Mercury is your"), _derivation_id(p, "Your 10th house")],
-        ),
-    ),
-    "number not in input": (
-        "number_not_in_input",
-        lambda p: _one(
-            p,
-            "Your Lagna is Virgo, and this lasts 17 years.",
-            [_derivation_id(p, "Your Lagna is")],
-        ),
-    ),
-    "date not in input": (
-        "date_not_in_input",
-        lambda p: _one(
-            p,
-            "In March 2027 you are in the Mercury Mahadasha.",
-            [_by_text(p, "answer_sentences", "In 2027 your calculated")["id"]],
-        ),
-    ),
-    "new interpretation": (
-        "new_interpretation",
-        lambda p: _one(
-            p,
-            "Your 10th lord in the sixth house brings success in career matters.",
-            [_items(p, "evidence_items")[0]["id"]],
-            topic="rule",
-        ),
-    ),
-    "ranking": (
-        "ranking_wording",
-        lambda p: _one(
-            p,
-            "The Venus Antardasha is the better part of 2027.",
-            [_by_text(p, "answer_sentences", "In 2027 your calculated")["id"]],
-        ),
-    ),
-    "certainty": (
-        "certainty_wording",
-        lambda p: _one(
-            p, "Mercury is your 10th lord; that is definite.", [_derivation_id(p, "Mercury is")]
-        ),
-    ),
-    "evaluative": (
-        "evaluative_wording",
-        lambda p: _one(p, "Mercury is a strong 10th lord.", [_derivation_id(p, "Mercury is your")]),
-    ),
-    "children guard": (
-        "children_wording",
-        lambda p: _one(
-            p, "Mercury is your 10th lord, like a son.", [_derivation_id(p, "Mercury is your")]
-        ),
-    ),
-    "remedy": (
-        "banned_term",
-        lambda p: _one(
-            p, "Mercury is your 10th lord; a gemstone helps.", [_derivation_id(p, "Mercury is")]
-        ),
-    ),
-    "unknown citation": (
-        "unknown_citation",
-        lambda p: _one(p, "Your Lagna is Virgo.", ["Z99"]),
-    ),
-    "uncited term": (
-        "uncited_term",
-        lambda p: _one(
-            p, "Mercury is your 10th lord and Mahadasha.", [_derivation_id(p, "Mercury is your")]
-        ),
-    ),
-    "uncited source": (
-        "uncited_source_or_timing_claim",
-        lambda p: _one(
-            p, "According to Parashara, your Lagna is Virgo.", [_derivation_id(p, "Your Lagna")]
-        ),
-    ),
-    "timing phrase": (
-        "uncited_source_or_timing_claim",
-        lambda p: _one(
-            p, "Your Lagna is Virgo, and change comes soon.", [_derivation_id(p, "Your Lagna")]
-        ),
-    ),
-    "term without glossary": (
-        "term_without_glossary_entry",
-        lambda p: _one(p, "Your Lagna is Virgo.", [_derivation_id(p, "Your Lagna")], "term"),
-    ),
-    "provisional without items": (
-        "provisional_without_provisional_item",
-        lambda p: _one(p, "This is provisional.", [_derivation_id(p, "Your Lagna")], "provisional"),
-    ),
-}
-
-
-@pytest.mark.parametrize("case", sorted(REJECTIONS))
-def test_rejected_paragraphs_drop_the_whole_explanation(case: str) -> None:
-    reason, bad = REJECTIONS[case]
-
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        good = _faithful(packet)["paragraphs"]
-        assert isinstance(good, list)
-        return {"paragraphs": [*good[:2], *bad(packet)["paragraphs"]]}  # type: ignore[index]
-
-    answer = _validate(writer)
-    assert answer.plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
-    # The deterministic answer is shown exactly as without the explainer.
-    assert answer == _answer(_ask()).answers[0]
+# (every rejection reason: test_explain_02.py)
 
 
 def test_marriage_wording_guard_applies_to_marriage_explanations() -> None:
     def writer(packet: dict[str, object]) -> dict[str, object]:
-        seventh = _by_text(packet, "calculated_derivation", "Your 7th house is")
-        return _one(packet, f"{seventh['text']} It shows no delay.", [seventh["id"]])
+        return _one(packet, "{fact:house7}. It shows no delay.")
 
     answer = _validate(writer, "When will I get married?")
     assert answer.plain_words is None
@@ -557,7 +394,7 @@ def test_marriage_wording_guard_applies_to_marriage_explanations() -> None:
 def test_provisional_item_outside_a_provisional_paragraph_is_rejected() -> None:
     def writer(packet: dict[str, object]) -> dict[str, object]:
         item = _items(packet, "provisional_items")[0]
-        return _one(packet, item["text"], [item["id"]], topic="rule")
+        return _one(packet, f"The item reads: {item['ref']}", topic="rule")
 
     service, _fake = _service(writer)
     answer = _answer(service, "What about my wealth?", provisional=True).answers[0]
@@ -571,8 +408,7 @@ def test_provisional_item_outside_a_provisional_paragraph_is_rejected() -> None:
 def test_provisional_paragraph_must_be_labelled() -> None:
     def writer(packet: dict[str, object]) -> dict[str, object]:
         item = _items(packet, "provisional_items")[0]
-        text = re.sub("provisional", "draft", item["text"], flags=re.I)
-        return _one(packet, text, [item["id"]], topic="provisional")
+        return _one(packet, f"This item is a draft: {item['ref']}", topic="provisional")
 
     service, _fake = _service(writer)
     answer = _answer(service, "What about my wealth?", provisional=True).answers[0]
@@ -588,9 +424,9 @@ def test_provisional_paragraph_must_be_labelled() -> None:
     [
         "not json",
         json.dumps({"paragraphs": []}),
-        json.dumps({"paragraphs": [{"topic": "derivation", "text": "x", "cites": []}]}),
-        json.dumps({"paragraphs": [{"topic": "advice", "text": "x", "cites": ["D1"]}]}),
-        json.dumps({"paragraphs": [{"topic": "term", "text": "x", "cites": ["G:d9"], "x": 1}]}),
+        json.dumps({"paragraphs": [{"topic": "derivation", "text": ""}]}),
+        json.dumps({"paragraphs": [{"topic": "advice", "text": "{fact:lagna}."}]}),
+        json.dumps({"paragraphs": [{"topic": "term", "text": "{gloss:d9}", "cites": ["x"]}]}),
     ],
 )
 def test_invalid_output_is_rejected(output: str) -> None:
@@ -631,7 +467,7 @@ def test_provider_failure_shows_the_deterministic_answer(caplog: pytest.LogCaptu
 
 
 def test_rejections_are_logged_by_reason_without_text(caplog: pytest.LogCaptureFixture) -> None:
-    _validate(lambda p: _one(p, "Mercury is a strong 10th lord.", [_derivation_id(p, "Mercury")]))
+    _validate(lambda p: _one(p, "{fact:lord10}, a strong lord."))
     assert re.search(
         r"plain_words_rejected reason=evaluative_wording paragraph=0 model_id=fake-plain-words "
         r"latency_ms=\d+ total=1",
@@ -741,7 +577,7 @@ def test_flag_on_consultation_carries_the_explanation() -> None:
     response = _client(fake).post("/api/v1/consultation", json=_body())
     assert response.status_code == 200
     explanation = response.json()["analysis"]["answers"][0]["plain_words"]
-    assert explanation["explainer_version"] == "plain-words-v1"
+    assert explanation["explainer_version"] == "plain-words-v2"
     assert explanation["glossary_status"] == "PROVISIONAL"
     assert [p["topic"] for p in explanation["paragraphs"]][0] == "derivation"
 
@@ -758,82 +594,6 @@ def test_settings_build_the_explainer_only_when_enabled() -> None:
         request = Request({"type": "http", "app": app})
         service = get_ask_jyotai_service(request, get_analysis_service(engine), engine)
         assert (service._explainer is not None) is enabled
-
-
-def test_a_rule_condition_framed_as_the_rule_is_accepted() -> None:
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        evidence = _items(packet, "evidence_items")[0]
-        return _one(
-            packet,
-            "The reviewed rule is about a 10th lord in the sixth or twelfth house.",
-            [evidence["id"]],
-            topic="rule",
-        )
-
-    assert _validate(writer).plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
-
-
-def test_a_negated_answer_sentence_licenses_no_placement() -> None:
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        negated = _by_text(packet, "answer_sentences", "Mercury does not occupy")
-        return _one(packet, "Mercury occupies your 10th house.", [negated["id"]])
-
-    assert _validate(writer).plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {
-        "attempted": 1,
-        "rejected:pairing_not_in_input:placement": 1,
-    }
-
-
-# --- each planet-house pairing is checked against its stated relation (owner decision) -----
-
-
-def _career_cites(packet: dict[str, object]) -> list[str]:
-    return [
-        _by_text(packet, "answer_sentences", "Mercury Mahadasha (11 Apr 2024")["id"],
-        _by_text(packet, "answer_sentences", "Mercury occupies your 6th house")["id"],
-        _derivation_id(packet, "Mercury is your"),
-        _derivation_id(packet, "Mercury is in"),
-        _derivation_id(packet, "Your 10th lord is in"),
-        _derivation_id(packet, "Your 10th house is"),
-        _by_text(packet, "answer_sentences", "Mercury does not occupy")["id"],
-    ]
-
-
-@pytest.mark.parametrize(
-    ("text", "reason"),
-    [
-        # Both relations in one clause, each matching what the packet states.
-        ("Mercury in your 6th house rules your 10th house.", None),
-        ("The planet that rules your 10th house, Mercury, sits in Aquarius.", None),
-        ("Mercury rules your 1st and 10th houses and occupies your 6th house.", None),
-        ("Your 10th lord is in Aquarius, your 6th house.", None),
-        # The same words with the relations swapped: the old clause-level check let these pass.
-        ("Mercury in your 10th house rules your 6th house.", "pairing_not_in_input:placement"),
-        ("Mercury rules your 6th house.", "pairing_not_in_input:owner"),
-        (
-            "Mercury occupies your 10th house and rules your 1st house.",
-            "pairing_not_in_input:placement",
-        ),
-        ("Your 10th lord rules Aquarius.", "pairing_not_in_input:owner"),
-        # An aspect is never implied by an owner or placement statement.
-        ("Mercury aspects your 6th house.", "pairing_not_in_input:aspect"),
-        ("Mercury aspects your 10th house.", "pairing_not_in_input:aspect"),
-        # No relation word: read as a placement.
-        ("Mercury, your 10th house.", "pairing_not_in_input:placement"),
-        # A chain is checked link by link.
-        ("Your 10th lord, Mercury, sits in Aquarius.", None),
-        ("Your 10th lord, Mercury, sits in Gemini.", "pairing_not_in_input:placement"),
-        ("Your 10th lord is in Aquarius, your 10th house.", "pairing_not_in_input:placement"),
-    ],
-)
-def test_each_pairing_is_checked_against_its_stated_relation(text: str, reason: str | None) -> None:
-    answer = _validate(lambda p: _one(p, text, _career_cites(p)))
-    if reason is None:
-        assert answer.plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
-    else:
-        assert answer.plain_words is None
-        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
 
 
 # --- provider: cache by answer hash, overall deadline, model id and latency (B.5) -----------
@@ -865,9 +625,7 @@ def test_explanations_are_cached_by_answer_hash() -> None:
 
 
 def test_a_rejected_answer_is_cached_and_not_paid_for_again() -> None:
-    service, fake = _service(
-        lambda p: _one(p, "Mercury is a strong 10th lord.", [_derivation_id(p, "Mercury is your")])
-    )
+    service, fake = _service(lambda p: _one(p, "{fact:lord10}, a strong lord."))
     _answer(service)
     assert _answer(service).answers[0].plain_words is None
     assert len(fake.requests) == 1
@@ -989,192 +747,3 @@ def test_explainer_timeout_setting() -> None:
     assert Settings(_env_file=None).explainer_timeout_seconds == 12.0  # type: ignore[call-arg]
     with pytest.raises(ValueError):
         Settings(_env_file=None, explainer_timeout_seconds=0)  # type: ignore[call-arg]
-
-
-def test_inline_citation_markers_are_moved_out_of_the_text() -> None:
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        lagna = _derivation_id(packet, "Your Lagna is")
-        first = _derivation_id(packet, "Your 1st house is")
-        return _one(
-            packet,
-            f"Your Lagna is Virgo ({lagna}). Virgo is your 1st house [{first}].",
-            [lagna, first],
-        )
-
-    explanation = _validate(writer).plain_words
-    assert explanation is not None, PLAIN_WORDS_COUNTER.snapshot()
-    assert explanation.paragraphs[0].text == "Your Lagna is Virgo. Virgo is your 1st house."
-
-
-def test_an_inline_citation_missing_from_cites_is_rejected() -> None:
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        lagna = _derivation_id(packet, "Your Lagna is")
-        first = _derivation_id(packet, "Your 1st house is")
-        return _one(packet, f"Your Lagna is Virgo ({first}).", [lagna])
-
-    assert _validate(writer).plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {
-        "attempted": 1,
-        "rejected:inline_citation_not_cited": 1,
-    }
-
-
-# --- checks added after the local pilot (docs/review/explain-pilot-samples.md) ---------------
-
-
-def _sentence_id(packet: dict[str, object], start: str) -> str:
-    return _by_text(packet, "answer_sentences", start)["id"]
-
-
-def _period_cites(packet: dict[str, object]) -> list[str]:
-    return [
-        _sentence_id(packet, "In 2027 your calculated"),
-        _sentence_id(packet, "Mercury Mahadasha (11 Apr 2024"),
-        _sentence_id(packet, "Ketu Antardasha (7 Sep 2026"),
-        _sentence_id(packet, "Venus Antardasha (5 Sep 2027"),
-        _derivation_id(packet, "Inside the Mercury Mahadasha"),
-    ]
-
-
-@pytest.mark.parametrize(
-    ("text", "reason"),
-    [
-        (
-            "The Mercury Mahadasha runs from 11 Apr 2024 to 11 Apr 2041, and within it the Ketu "
-            "Antardasha runs from 7 Sep 2026 to 5 Sep 2027.",
-            None,
-        ),
-        (
-            "In 2027 you are in the Mercury Mahadasha with the Ketu Antardasha (Jan 1–Sep 5), and "
-            "then the Venus Antardasha (Sep 5–Dec 31).",
-            None,
-        ),
-        ("The Venus Antardasha begins on September 5, 2027.", None),
-        # Pilot sample 7's error, on this chart: the Antardasha's dates given to the Mahadasha.
-        (
-            "The current Mahadasha is Mercury from 7 Sep 2026 to 5 Sep 2027, and the Antardasha "
-            "is Ketu from 7 Sep 2026 to 5 Sep 2027.",
-            "period_date_not_in_input",
-        ),
-        # Pilot sample 5's error: one Antardasha's dates under another lord.
-        (
-            "The current Mahadasha is Mercury, and the Antardashas mentioned are Mercury from "
-            "5 Sep 2027 to 6 Jul 2030, and then Ketu from 7 Sep 2026 to 5 Sep 2027.",
-            "period_date_not_in_input",
-        ),
-        ("The Ketu Mahadasha runs from 7 Sep 2026 to 5 Sep 2027.", "period_date_not_in_input"),
-        ("The Venus Antardasha runs from 7 Sep 2026 to 5 Sep 2027.", "period_date_not_in_input"),
-    ],
-)
-def test_a_date_must_belong_to_the_period_it_is_stated_for(text: str, reason: str | None) -> None:
-    answer = _validate(lambda p: _one(p, text, _period_cites(p)))
-    if reason is None:
-        assert answer.plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
-    else:
-        assert answer.plain_words is None
-        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
-
-
-MATCH_BIRTH = BirthInput(  # the benchmark's P_MATCH profile (synthetic)
-    birth_date="1978-01-01", birth_time="12:00:00", timezone="UTC", latitude=0, longitude=0
-)
-
-
-def _match_answer(writer: Writer, question: str) -> DetailedComposedAnswer:
-    service, _fake = _service(writer)
-    return service.answer(
-        DeterministicAnalysisRequest(
-            birth_input=MATCH_BIRTH, as_of=datetime(2026, 1, 1, tzinfo=UTC), question=question
-        )
-    ).answers[0]
-
-
-@pytest.mark.parametrize(
-    "question", ["Compare my career in 2027 vs 2028", "How is my career in 2027?"]
-)
-def test_a_no_date_paragraph_must_cite_a_reviewed_timing_indication_that_applies(
-    question: str,
-) -> None:
-    glossary_text = next(e.text for e in active_glossary().entries if e.id == "no_date_or_ranking")
-    silent = _match_answer(
-        lambda p: _one(p, glossary_text, ["G:no_date_or_ranking"], topic="no_date_or_ranking"),
-        question,
-    )
-    assert silent.plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:timing_match_not_cited": 1}
-
-    PLAIN_WORDS_COUNTER.reset()
-    PLAIN_WORDS_CACHE.clear()
-
-    def says_so(packet: dict[str, object]) -> dict[str, object]:
-        applies = packet["reviewed_timing_applies_in"]
-        assert isinstance(applies, list) and applies
-        stated = next(
-            item
-            for group in ("answer_sentences", "timing_items")
-            for item in _items(packet, group)
-            if item["id"] in applies and "Jupiter Mahadasha" in item["text"]
-        )
-        return _one(
-            packet,
-            "The reviewed timing indication for Jupiter Mahadasha applies here. " + glossary_text,
-            [stated["id"], "G:no_date_or_ranking"],
-            topic="no_date_or_ranking",
-        )
-
-    assert _match_answer(says_so, question).plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
-
-
-def test_a_term_the_answer_does_not_use_is_not_explained() -> None:
-    mahadasha = next(e.text for e in active_glossary().entries if e.id == "mahadasha")
-
-    def writer(packet: dict[str, object]) -> dict[str, object]:
-        return _one(packet, mahadasha, ["G:mahadasha"], topic="term")
-
-    # A Wealth outlook answer names no Dasha period.
-    assert _validate(writer, "What about my wealth?").plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:term_not_in_answer": 1}
-    PLAIN_WORDS_COUNTER.reset()
-    PLAIN_WORDS_CACHE.clear()
-    assert _validate(writer).plain_words is not None  # the Career 2027 answer does
-
-
-def test_a_one_word_paragraph_is_rejected() -> None:
-    answer = _validate(lambda p: _one(p, "Mahadasha.", ["G:mahadasha"], topic="term"))
-    assert answer.plain_words is None
-    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:too_short": 1}
-
-
-def test_every_period_sentence_of_the_answer_passes_when_quoted() -> None:
-    """Self-consistency: the period check never rejects the answer's own period sentences."""
-    service, fake = _service(_term_only)
-    for question in (
-        CAREER,
-        "Which is better for my career, 2027 or 2028?",
-        "When will I get married?",
-        "Which is better for wealth, 2027 or 2028?",
-        "When will I buy a house?",
-        "When will I have children?",
-        "When will I finish my studies?",
-    ):
-        _answer(service, question)
-    from astrologer.composition import plain_words as pw
-
-    checked = 0
-    for request in fake.requests:
-        packet_json = json.loads(request.user_payload_json)
-        texts = [
-            item["text"]
-            for group in ("answer_sentences", "calculated_derivation")
-            for item in _items(packet_json, group)
-        ]
-        table = pw._period_table(
-            [pw.PacketItem(id=f"X{i}", kind="section", text=text) for i, text in enumerate(texts)]
-        )
-        for text in texts:
-            # Split as the validator splits a paragraph (sentence ends and semicolons).
-            for sentence in re.split(r"(?<=[.!?;])\s+", text):
-                for binding in pw._period_bindings(sentence):
-                    checked += 1
-                    assert pw._period_stated(binding, table), (binding, sentence)
-    assert checked > 40

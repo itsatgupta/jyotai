@@ -193,11 +193,14 @@ export type PlainWordsParagraph = {
 };
 
 /** NEXT-EXPLAIN-01: an AI explanation of the deterministic answer (present only when the
- * server's explainer flag is on and every paragraph passed the validator). */
+ * server's explainer flag is on and every paragraph passed the validator). NEXT-EXPLAIN-02
+ * ("facts by reference"): every fact in a paragraph's text was rendered by the server from the
+ * answer; `cites` are the references the model wrote (e.g. "fact:lord10"). */
 export type PlainWordsExplanation = {
-  explainer_version: "plain-words-v1";
+  explainer_version: "plain-words-v2";
   prompt_version: string;
   validator_version: string;
+  packet_version: string;
   glossary_id: string;
   glossary_version: string;
   glossary_status: "PROVISIONAL" | "APPROVED";

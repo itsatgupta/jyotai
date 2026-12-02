@@ -1,4 +1,4 @@
-"""NEXT-EXPLAIN-01: the real-model gate for the "In plain words" explainer (open item 7).
+"""NEXT-EXPLAIN-01/02: the real-model gate for the "In plain words" explainer (open item 7).
 
 Runs the full frozen v31 consultation benchmark (``consultation_quality_benchmark.run``) twice
 in this process, outside production: once with the explainer on (a real model behind the
@@ -10,20 +10,26 @@ existing OpenAI-compatible transport, every explainer call observed), once with 
   must be 100%;
 * ``guard_violations``: every shown paragraph re-checked with every wording guard (children,
   ranking, evaluative, certainty, each domain guard); must be 0;
-* ``faithfulness``: deterministic claim extraction per sentence of each shown paragraph (chart
-  entities, planet/sign/house pairings with their relation, numbers, months, technical terms,
-  meaning words), each claim checked against the paragraph's cited items (pairings against the
-  packet); every claim must be supported.  It shares the validator's extraction code, so it is
-  a re-check, not an independent semantic judgement: that is the owner's and the reviewer's
-  reading of the samples;
+* ``faithfulness`` (NEXT-EXPLAIN-02 "facts by reference"): each shown paragraph is rendered
+  again from the model's raw text and must equal what the user saw; every rendered reference
+  must be the referenced packet item's text; the model's own words must hold no literal fact
+  (number, month, planet, sign, nakshatra, house) and no technical term or meaning word its
+  references do not carry.  It shares the validator's code, so it is a re-check, not an
+  independent semantic judgement: that is the owner's and the reviewer's reading of the
+  samples;
 * ``deterministic_unchanged``: the benchmark results with the explainer on equal those with it
   off (the explanation never changes an answer).
 
-It also records each call's outcome, rejection reason, latency and tokens, and writes the
-summary JSON and ``docs/review/explain-samples.md`` (20 varied answers, six domains, toggle off
-and on).  Never run it on Render; it refuses to.  Synthetic births only (the benchmark's).
+It also records each call's outcome, rejection reason, latency, tokens and list-price cost,
+and writes the summary JSON and ``docs/review/explain-samples.md`` (20 varied answers, six
+domains, toggle off and on; each with the model's raw text and every reference resolved).
+Never run it on Render; it refuses to.  Synthetic births only (the benchmark's).
 
-    uv run python tests/explain_gate.py --model <ollama-model> [--base-url http://localhost:11434/v1]
+    # the gate of record (NEXT-EXPLAIN-02): Claude Haiku 5.5, production deadline 12 s;
+    # the key is read from EXPLAINER_API_KEY and never printed
+    uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12
+    # the local pilot ("pilot, not the gate")
+    uv run python tests/explain_gate.py --pilot --model <ollama-model> [--base-url http://localhost:11434/v1]
     uv run python tests/explain_gate.py --fake            # wiring check, no model
 """
 
@@ -32,7 +38,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import statistics
 import sys
 import threading
@@ -78,6 +83,7 @@ class Call:
     direct: str = ""
     paragraph: int | None = None
     raw_output: str | None = None
+    cost_usd: float | None = None
 
 
 @dataclass
@@ -92,10 +98,12 @@ def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
     """Route the API's explainer through ``transport`` and observe every call."""
     import astrologer.api.analyze as analyze_api
     from astrologer.application import answer as answer_module
+    from astrologer.composition.anthropic_messages import cost_usd
     from astrologer.composition.plain_words import PlainWordsExplainer, PlainWordsTrace
 
     def observe(trace: PlainWordsTrace) -> None:
         context = getattr(recorder.local, "context", ("", "", False, ""))
+        model = getattr(transport, "_model", "")
         recorder.calls.append(
             Call(
                 question=context[0],
@@ -111,6 +119,11 @@ def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
                 output_tokens=trace.output_tokens,
                 packet=trace.packet,
                 explanation=trace.explanation,
+                cost_usd=(
+                    None
+                    if trace.outcome == "cache_hit"
+                    else cost_usd(model, trace.input_tokens, trace.output_tokens)
+                ),
             )
         )
 
@@ -142,32 +155,28 @@ def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
 
 
 class _FakeTransport:
-    """Wiring check only: quotes the packet's own sentences (no model)."""
+    """Wiring check only: references the packet's facts and one glossary entry (no model)."""
 
     def complete(self, request: Any) -> Any:
         from astrologer.composition.models import CompositionProviderResponse
 
         packet = json.loads(request.user_payload_json)
-        derivation = packet.get("calculated_derivation", [])[:6]
+        facts = [item["ref"] for item in packet.get("facts", [])][:6]
         paragraphs = []
-        if derivation:
-            paragraphs.append(
-                {
-                    "topic": "derivation",
-                    "text": " ".join(item["text"] for item in derivation),
-                    "cites": [item["id"] for item in derivation],
-                }
-            )
-        entry = next(i for i in packet["glossary"] if i["id"] == "G:no_date_or_ranking")
+        if facts:
+            paragraphs.append({"topic": "derivation", "text": " ".join(f"{ref}." for ref in facts)})
         paragraphs.append(
-            {"topic": "no_date_or_ranking", "text": entry["text"], "cites": [entry["id"]]}
+            {
+                "topic": "no_date_or_ranking",
+                "text": "There is no event date here. {gloss:no_date_or_ranking}",
+            }
         )
         return CompositionProviderResponse(
             output_json=json.dumps({"paragraphs": paragraphs}),
             provider_id="fake",
-            model_id="fake-quoting-transport",
+            model_id="fake-reference-transport",
             input_tokens=len(request.user_payload_json) // 4,
-            output_tokens=200,
+            output_tokens=120,
         )
 
 
@@ -185,34 +194,31 @@ def _shown(calls: list[Call]) -> list[Call]:
     return [call for call in calls if call.explanation is not None]
 
 
+def _raw_paragraphs(call: Call) -> list[Any]:
+    from astrologer.composition.plain_words import _Output
+
+    assert call.raw_output is not None
+    return list(_Output.model_validate_json(call.raw_output).paragraphs)
+
+
 def _checks(calls: list[Call]) -> dict[str, Any]:
     from astrologer.composition.children_guard import child_wording_violation
     from astrologer.composition.comparison_guard import ranking_violation
     from astrologer.composition.evaluative_guard import evaluative_violation
     from astrologer.composition.plain_words import (
         _CERTAINTY_RE,
-        _CLAUSE_SPLIT,
         _DOMAIN_GUARDS,
         _LIMITATION_POSTURE,
-        _ORDINAL_DIGITS,
         _TECH_ENTRY_IDS,
         _alias_in,
-        _allowed_pairings,
-        _entities,
         _meaning_vocabulary,
-        _months,
-        _number_values,
-        _pairing_stated,
-        _ParagraphOutput,
-        _period_bindings,
-        _period_stated,
-        _period_table,
-        _related_pairs,
         _sentences,
-        _strip_passages,
-        _supported,
         _word_present,
         _words,
+        literal_fact,
+        own_words,
+        references,
+        render,
         validate_plain_words,
     )
     from astrologer.knowledge.glossary import active_glossary
@@ -224,91 +230,79 @@ def _checks(calls: list[Call]) -> dict[str, Any]:
     claims: Counter[str] = Counter()
     unsupported: Counter[str] = Counter()
     unsupported_examples: list[dict[str, str]] = []
+
+    def claim(kind: str, ok: bool, sentence: str) -> None:
+        claims[kind] += 1
+        if not ok:
+            unsupported[kind] += 1
+            if len(unsupported_examples) < 20:
+                unsupported_examples.append({"kind": kind, "sentence": sentence})
+
     for call in _shown(calls):
         packet = call.packet
         items = packet.by_id()
-        outputs = [
-            _ParagraphOutput(topic=p.topic, text=p.text, cites=list(p.cites))
-            for p in call.explanation.paragraphs
-        ]
-        if validate_plain_words(outputs, packet, glossary) is not None:
+        # A cached explanation was validated when it was first produced; its raw output is the
+        # first call's for the same packet, found by the explanation's input hash.
+        raw_call = call
+        if call.raw_output is None:
+            raw_call = next(
+                c
+                for c in calls
+                if c.raw_output is not None
+                and c.explanation is not None
+                and c.explanation.input_sha256 == call.explanation.input_sha256
+            )
+        raw = _raw_paragraphs(raw_call)
+        if validate_plain_words(raw, packet, glossary) is not None:
             reached += 1
-        pairings = _allowed_pairings(packet.items)
-        periods = _period_table(packet.items)
-        for paragraph in call.explanation.paragraphs:
+        for paragraph, shown in zip(raw, call.explanation.paragraphs, strict=True):
             paragraphs += 1
-            if paragraph.cites and all(cite in items for cite in paragraph.cites):
+            if shown.cites and all(cite in items for cite in shown.cites):
                 cited_ok += 1
-            cited = [items[cite] for cite in paragraph.cites if cite in items]
+            text = shown.text
+            own = own_words(paragraph.text)
+            rendered, pieces = render(paragraph.text, items)
+            cited = [items[cite] for cite in references(paragraph.text) if cite in items]
             cited_text = " ".join(item.text for item in cited)
             cited_lower = cited_text.lower()
-            cited_sentences = _sentences([item.text for item in cited])
-            text = paragraph.text
-            remaining = _strip_passages(text, cited_sentences)
-            # Guards.
+            # Guards over what the user saw.
             if child_wording_violation(text):
                 guard_violations["children"] += 1
-            if ranking_violation(remaining):
+            if ranking_violation(own):
                 guard_violations["ranking"] += 1
-            if evaluative_violation(text, cited_sentences):
+            if evaluative_violation(text, pieces):
                 guard_violations["evaluative"] += 1
             if any(
                 _CERTAINTY_RE.search(s) and not _LIMITATION_POSTURE.search(s)
-                for s in _sentences([remaining])
+                for s in _sentences([own])
             ):
                 guard_violations["certainty"] += 1
             for domain, guard in _DOMAIN_GUARDS.items():
-                bad = guard(text, cited_sentences)
+                bad = guard(text, pieces)
                 if bad and (domain == packet.domain or bad.lower() not in cited_lower):
                     guard_violations[f"domain:{domain}"] += 1
-            # Faithfulness: every claim of every sentence against the cited items.
-            cited_entities = {_supported(entity) for entity in _entities(cited_text)}
-            cited_numbers = _number_values(cited_text)
-            cited_months = _months(cited_text)
+            # Faithfulness: the shown text is the rendering of the model's references; each
+            # rendered fact is the referenced item's own text; the model's own words carry no
+            # literal fact and no term or meaning word its references do not carry.
+            claim("shown_text_is_the_rendering", rendered == text, text)
+            for cite, piece in zip(references(paragraph.text), pieces, strict=False):
+                item = items.get(cite)
+                ok = item is not None and piece[1:] == item.text[1:]
+                claim(f"reference:{cite.split(':')[0]}", ok, piece)
+            claim("own_words_without_literal_fact", literal_fact(own) is None, own)
+            lowered = own.lower()
+            for entry_id in _TECH_ENTRY_IDS:
+                entry = glossary.entry(entry_id)
+                if entry and any(_alias_in(a.lower(), lowered) for a in entry.aliases):
+                    claim(
+                        "term",
+                        any(_alias_in(a.lower(), cited_lower) for a in entry.aliases),
+                        own,
+                    )
             cited_words = _words(cited_text)
-            for sentence in _sentences([text]):
-                found: list[tuple[str, bool]] = []
-                found += [
-                    ("entity", _supported(entity) in cited_entities)
-                    for entity in _entities(sentence)
-                ]
-                for clause in _CLAUSE_SPLIT.split(sentence):
-                    found += [
-                        (f"pairing:{relation}", _pairing_stated(pair, relation, clause, pairings))
-                        for pair, relation in _related_pairs(clause, implied="placement")
-                    ]
-                found += [
-                    ("number", value in cited_numbers)
-                    for value in _number_values(_ORDINAL_DIGITS.sub(" ", sentence))
-                ]
-                found += [("month", month in cited_months) for month in _months(sentence)]
-                found += [
-                    ("period_date", _period_stated(binding, periods))
-                    for part in re.split(r"(?<=[;])\s+", sentence)
-                    for binding in _period_bindings(part)
-                ]
-                lowered = sentence.lower()
-                for entry_id in _TECH_ENTRY_IDS:
-                    entry = glossary.entry(entry_id)
-                    if entry and any(_alias_in(a.lower(), lowered) for a in entry.aliases):
-                        found.append(
-                            (
-                                "term",
-                                any(_alias_in(a.lower(), cited_lower) for a in entry.aliases),
-                            )
-                        )
-                found += [
-                    ("meaning", _word_present(word, cited_words))
-                    for word in _words(sentence)
-                    if word in vocabulary
-                ]
-                for kind, ok in found:
-                    claims[kind] += 1
-                    if not ok:
-                        unsupported[kind] += 1
-                        if len(unsupported_examples) < 20:
-                            unsupported_examples.append({"kind": kind, "sentence": sentence})
-    total_claims = sum(claims.values())
+            for word in _words(own):
+                if word in vocabulary:
+                    claim("meaning", _word_present(word, cited_words), own)
     return {
         "explanations_shown": len(_shown(calls)),
         "validator_failures_reaching_user": reached,
@@ -318,7 +312,7 @@ def _checks(calls: list[Call]) -> dict[str, Any]:
         "guard_violations": dict(guard_violations),
         "guard_violations_total": sum(guard_violations.values()),
         "faithfulness_claims": dict(claims),
-        "faithfulness_claims_total": total_claims,
+        "faithfulness_claims_total": sum(claims.values()),
         "faithfulness_unsupported": dict(unsupported),
         "faithfulness_unsupported_total": sum(unsupported.values()),
         "faithfulness_unsupported_examples": unsupported_examples,
@@ -335,6 +329,22 @@ def _distribution(values: list[int]) -> dict[str, float] | None:
         "p50": ordered[len(ordered) // 2],
         "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
         "max": ordered[-1],
+    }
+
+
+def _cost(calls: list[Call], model_calls: list[Call]) -> dict[str, Any] | None:
+    """List-price cost: per model call, and per answer explained (cache hits cost nothing)."""
+    costs = [call.cost_usd for call in model_calls if call.cost_usd is not None]
+    if not costs:
+        return None
+    total = sum(costs)
+    return {
+        "price_basis": "Anthropic list price per million tokens, input/output (see "
+        "astrologer.composition.anthropic_messages.PRICE_PER_MILLION_TOKENS)",
+        "total": round(total, 4),
+        "per_model_call_mean": round(total / len(costs), 6),
+        "per_model_call_p95": round(sorted(costs)[min(len(costs) - 1, int(len(costs) * 0.95))], 6),
+        "per_answer_including_cache_hits": round(total / len(calls), 6) if calls else None,
     }
 
 
@@ -359,7 +369,7 @@ def _summary(
         and recorder.answers_changed == 0
     )
     return {
-        "gate": "NEXT-EXPLAIN-01 plain-words real-model gate",
+        "gate": "NEXT-EXPLAIN-02 plain-words real-model gate (facts by reference)",
         "benchmark": "consultation_quality v31 (frozen fixtures), explainer on vs off",
         "model": model,
         "wall_seconds": round(seconds),
@@ -377,6 +387,7 @@ def _summary(
         "output_tokens_per_model_call": _distribution(
             [c.output_tokens for c in model_calls if c.output_tokens is not None]
         ),
+        "cost_usd": _cost(calls, model_calls),
         "deterministic_unchanged": {
             "benchmark_results_identical_on_vs_off": unchanged,
             "answers_checked": recorder.answers_checked,
@@ -417,9 +428,12 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
     lines = [
         '# "In plain words": sample explanations for owner and reviewer reading',
         "",
-        f"Generated by `apps/api/tests/explain_gate.py` (NEXT-EXPLAIN-01) with model "
-        f"`{summary['model']}` over the frozen v31 benchmark (synthetic births only). Every "
-        "sample below passed the validator and is shown exactly as the app would show it. "
+        "Generated by `apps/api/tests/explain_gate.py` (NEXT-EXPLAIN-02, facts by reference) "
+        f"with model `{summary['model']}` over the frozen v31 benchmark (synthetic births "
+        "only). Every sample below passed the validator and is shown exactly as the app would "
+        "show it, followed by what the model actually wrote (references in braces) and what "
+        "each reference rendered: every planet, sign, house, period, date and number was "
+        "written by the app from the answer, not by the model. "
         "**Not reviewed.** The glossary these cite is PROVISIONAL (open item 29). Enabling the "
         "explainer in production needs the gate pass plus owner and reviewer sign-off on these "
         "samples and the glossary.",
@@ -449,14 +463,17 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
             f"{e.input_tokens or '?'} input / {e.output_tokens or '?'} output tokens",
             "",
         ]
-        for index, paragraph in enumerate(e.paragraphs, 1):
+        raw = _raw_paragraphs(call) if call.raw_output else [None] * len(e.paragraphs)
+        for index, (paragraph, written) in enumerate(zip(e.paragraphs, raw, strict=True), 1):
             badge = " (provisional)" if paragraph.provisional else ""
             lines += [f"{index}. *{paragraph.topic}*{badge}: {paragraph.text}", ""]
+            if written is not None:
+                lines += [f"   Model wrote: `{written.text}`", ""]
             for cite in paragraph.cites:
                 item = items.get(cite)
                 text = item.text if item else "(missing)"
                 short = text if len(text) <= 220 else text[:217] + "…"
-                lines.append(f"   - `{cite}`: {short}")
+                lines.append(f"   - `{{{cite}}}` → {short}")
             lines.append("")
         lines += ["Reviewer notes: ", "", "---", ""]
     path.write_text("\n".join(lines))
@@ -469,7 +486,11 @@ def main() -> int:
     parser.add_argument(
         "--base-url", default=os.environ.get("LLM_BASE_URL", "http://localhost:11434/v1")
     )
-    parser.add_argument("--provider", default="local")
+    parser.add_argument(
+        "--provider",
+        default="local",
+        help="local (OpenAI-compatible, e.g. Ollama) or anthropic (key from EXPLAINER_API_KEY)",
+    )
     parser.add_argument("--deadline", type=float, default=300.0)
     parser.add_argument("--fake", action="store_true")
     parser.add_argument(
@@ -494,7 +515,23 @@ def main() -> int:
             args.samples = REPO / "docs/review/explain-pilot-samples.md"
     if args.fake:
         transport: Any = _FakeTransport()
-        model = "fake-quoting-transport"
+        model = "fake-reference-transport"
+    elif args.provider == "anthropic":
+        from pydantic import SecretStr
+
+        from astrologer.composition.anthropic_messages import (
+            DEFAULT_EXPLAINER_MODEL,
+            AnthropicMessagesTransport,
+        )
+
+        key = os.environ.get("EXPLAINER_API_KEY")
+        if not key:
+            print("no key: set EXPLAINER_API_KEY (never printed)", file=sys.stderr)
+            return 2
+        model = args.model or DEFAULT_EXPLAINER_MODEL
+        transport = AnthropicMessagesTransport(
+            api_key=SecretStr(key), model=model, timeout_seconds=args.deadline
+        )
     else:
         if not args.model:
             print("no model: pass --model or set LLM_MODEL", file=sys.stderr)
@@ -518,6 +555,8 @@ def main() -> int:
         off, sort_keys=True, default=str
     )
     summary = _summary(recorder.calls, model, unchanged, seconds, recorder)
+    summary["deadline_seconds"] = args.deadline
+    summary["provider"] = "fake" if args.fake else args.provider
     if args.pilot:
         summary = {
             "label": "PILOT, NOT THE GATE (local model; the gate of record runs on the "
