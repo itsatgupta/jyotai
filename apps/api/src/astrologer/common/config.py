@@ -41,6 +41,14 @@ class Settings(BaseSettings):
     explainer_timeout_seconds: float = Field(
         default=12.0, gt=0, le=120, validation_alias="EXPLAINER_TIMEOUT_SECONDS"
     )
+    # NEXT-EXPLAIN-02: the explainer's provider.  "llm" (the default) uses the LLM_* transport
+    # above; "anthropic" uses the Anthropic Messages API (official SDK) with EXPLAINER_MODEL
+    # and the key in EXPLAINER_API_KEY (never logged).  The narrative composer is unaffected.
+    explainer_provider: Literal["llm", "anthropic"] = Field(
+        default="llm", validation_alias="EXPLAINER_PROVIDER"
+    )
+    explainer_model: str = Field(default="claude-haiku-5-5", validation_alias="EXPLAINER_MODEL")
+    explainer_api_key: SecretStr | None = Field(default=None, validation_alias="EXPLAINER_API_KEY")
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

@@ -786,8 +786,13 @@ def _run(drops: _GuardDrops) -> dict[str, Any]:
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v31",
-        "comparison_baseline": "consultation_quality_v30",
+        "result_version": "consultation_quality_v32",
+        "comparison_baseline": "consultation_quality_v31",
+        # v32 (NEXT-EXPLAIN-02): the comparison texts spell the product name "JyotAI" (were
+        # "JyotishAI"): the direct line "I can't rank <a> against <b> for your career: JyotAI
+        # has no reviewed method for ranking periods." and the comparison's "why" reply.  Every
+        # journey that shows either text changes by that word only; nothing else changes (the
+        # reviewed timing statements keep their admitted wording).  The explainer stays off.
         # v31 (NEXT-LAUNCH-01): health stays out of scope (health, illness, longevity, death,
         # surgery, medicine and mental-health questions get one line: consult a doctor) and a
         # distress message gets a kind reply with the Tele-MANAS crisis line; neither shows

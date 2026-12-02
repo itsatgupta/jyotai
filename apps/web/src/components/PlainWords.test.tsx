@@ -6,11 +6,11 @@ import { QuestionAnalysis } from "./QuestionAnalysis";
 import type { AnalysisResult, PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
 
 const paragraph = (topic: PlainWordsParagraph["topic"], text: string, provisional = false): PlainWordsParagraph => ({
-  topic, text, cites: ["D1"], evidence_item_ids: [], fact_ids: [], rule_ids: [], glossary_ids: [], provisional,
+  topic, text, cites: ["fact:lagna"], evidence_item_ids: [], fact_ids: [], rule_ids: [], glossary_ids: [], provisional,
 });
 
 const explanation: PlainWordsExplanation = {
-  explainer_version: "plain-words-v1", prompt_version: "plain-words-prompt-v1", validator_version: "plain-words-validator-v1",
+  explainer_version: "plain-words-v2", prompt_version: "plain-words-prompt-v2", validator_version: "plain-words-validator-v2", packet_version: "plain-words-packet-v2",
   glossary_id: "jyotish.glossary.plain-words", glossary_version: "v1", glossary_status: "PROVISIONAL", language: "en",
   provider_id: "fake", model_id: "fake", input_sha256: "0".repeat(64),
   paragraphs: [

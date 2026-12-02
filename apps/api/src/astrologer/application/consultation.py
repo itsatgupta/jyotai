@@ -109,7 +109,7 @@ class ConsultationResponse(BaseModel):
 
 # Fixed comparison follow-up texts (no ranking words; see comparison_guard).
 COMPARISON_WHY_REPLY = (
-    "I don't rank {a} and {b} because JyotishAI has no reviewed method for ranking periods. "
+    "I don't rank {a} and {b} because JyotAI has no reviewed method for ranking periods. "
     "The reviewed rules describe context only: none of them has an approved direction, none "
     "is tagged with the part of career it speaks to, and there is no approved convention for "
     "two periods that carry different indications. "

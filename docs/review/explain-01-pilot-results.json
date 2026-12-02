@@ -1,0 +1,83 @@
+{
+  "label": "PILOT, NOT THE GATE (local model; the gate of record runs on the production model)",
+  "post_pilot_note": "Read explain-pilot-samples.md, 'Engineering findings after the pilot', first: two accepted explanations (samples 5 and 7) moved a Dasha date to the wrong period and one (sample 3) left out an applying timing indication; the validator of the time passed them and so did the checks below. Fixed in commit 54d4f59 (period-date binding, timing-match citation, terms the answer uses, minimum length); re-validated with it, 7 of the 20 samples still pass. These counts describe the validator at the time of the run; the pilot was not re-run.",
+  "gate": "NEXT-EXPLAIN-01 plain-words real-model gate",
+  "benchmark": "consultation_quality v31 (frozen fixtures), explainer on vs off",
+  "model": "jyotai-qwen2.5-14b-16k",
+  "wall_seconds": 4910,
+  "explainer_calls": 412,
+  "model_calls": 188,
+  "outcomes": {
+    "rejected": 113,
+    "accepted": 64,
+    "cache_hit": 224,
+    "invalid_schema": 11
+  },
+  "acceptance_percent_of_model_calls": 34.0,
+  "rejection_reasons": {
+    "unknown_citation": 36,
+    "new_interpretation": 29,
+    "pairing_not_in_input:placement": 12,
+    "invalid_schema": 11,
+    "uncited_chart_entity": 8,
+    "provisional_without_provisional_item": 8,
+    "uncited_term": 6,
+    "inline_citation_not_cited": 5,
+    "number_not_in_input": 4,
+    "ranking_wording": 2,
+    "pairing_not_in_input:owner": 1,
+    "provisional_item_outside_provisional_paragraph": 1,
+    "duplicate_citation": 1
+  },
+  "latency_ms_per_model_call": {
+    "n": 188,
+    "mean": 26018.2,
+    "p50": 23213,
+    "p95": 49098,
+    "max": 103454
+  },
+  "input_tokens_per_model_call": {
+    "n": 188,
+    "mean": 3667.4,
+    "p50": 3563,
+    "p95": 4822,
+    "max": 5466
+  },
+  "output_tokens_per_model_call": {
+    "n": 188,
+    "mean": 464.4,
+    "p50": 464,
+    "p95": 651,
+    "max": 738
+  },
+  "deterministic_unchanged": {
+    "benchmark_results_identical_on_vs_off": true,
+    "answers_checked": 968,
+    "answers_changed_by_the_explanation": 0
+  },
+  "checks": {
+    "explanations_shown": 132,
+    "validator_failures_reaching_user": 0,
+    "paragraphs_shown": 634,
+    "paragraphs_cited": 634,
+    "paragraphs_cited_percent": 100.0,
+    "guard_violations": {},
+    "guard_violations_total": 0,
+    "faithfulness_claims": {
+      "entity": 2012,
+      "term": 1304,
+      "pairing:placement": 654,
+      "pairing:owner": 168,
+      "number": 550,
+      "meaning": 614,
+      "month": 172
+    },
+    "faithfulness_claims_total": 5474,
+    "faithfulness_unsupported": {},
+    "faithfulness_unsupported_total": 0,
+    "faithfulness_unsupported_examples": []
+  },
+  "pass": true,
+  "results_file": "explain-pilot-results.json",
+  "samples_written": 20
+}

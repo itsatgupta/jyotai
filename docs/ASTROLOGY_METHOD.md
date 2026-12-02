@@ -1025,6 +1025,73 @@ item 7, applies before turning it on). English only.
   provisional paragraphs badged and shown only while the toggle is on. Rendered only when the
   API sent an explanation.
 
+#### "Facts by reference" (NEXT-EXPLAIN-02; owner decision 2026-12-02; presentation only)
+
+Supersedes the NEXT-EXPLAIN-01 input, output and validator above where they differ (the
+guarded paths, the glossary, the cache, the deadline with silent fallback, the counters and the
+web panel are unchanged). Why: two of the pilot's three real errors were facts copied into the
+wrong place (Dasha dates bound to the wrong period). Rendering facts from the answer removes
+that class of error instead of detecting it afterwards.
+
+- **The model never writes a fact.** It writes references to packet ids and connecting words:
+  `{fact:lord10}`, `{period:p2}`, `{rule:r1}`, `{gloss:mahadasha}`, `{answer:a3}`, `{prov:v1}`.
+  The app replaces each reference with the referenced item's text, which is the deterministic
+  answer's own text (or a calculated derivation clause, or a glossary entry); the paragraph the
+  user sees is that rendering. A Dasha period always appears with its own dates.
+- **Packet** `plain-words-packet-v2` (`application/plain_words_input.py`): every item has a
+  reference id `kind:name` and the exact text it renders (`renders`). `answer:aN` answer
+  sentences, `answer:tN` the timing status, `answer:lN` limits (each a whole sentence or more);
+  `period:pN` each Dasha period an answer sentence states with dates, as a noun phrase with those
+  same dates ("the Venus Antardasha in the Saturn Mahadasha (6 Jan 2038 to 8 Mar 2041,
+  continuing past the window)"; only the sentence's own words are used, and a test checks over
+  eight questions that each period renders the planets and dates of one answer sentence);
+  `fact:<name>` one calculated derivation clause each (`lagna`, `house10`, `ruler10`, `lord10`,
+  `lord10_in`, `planet_venus`, `moon_nakshatra`, `nakshatra_lord`, `first_mahadasha`,
+  `mahadasha_order`, `antardashas_<lord>`); `rule:rN` a reviewed rule's placement and statement,
+  verbatim; `prov:vN` provisional items (toggle only); `gloss:<entry>` the glossary. Unchanged:
+  never the question, birth details, held or review-pack text.
+- **Output** `{"paragraphs": [{"topic", "text"}]}`; the references in `text` are its citations
+  (`cites`, resolved to evidence, fact, rule and glossary ids as before). Providers that support
+  it receive the JSON schema (structured outputs). Versions: `plain-words-v2`,
+  `plain-words-prompt-v2`, `plain-words-validator-v2`, `plain-words-packet-v2` (stored on every
+  explanation).
+- **Validator v2** (`composition/plain_words.py`), on the model's own words (references
+  blanked) unless stated: a malformed or unknown reference (`malformed_reference`,
+  `unknown_reference`), none (`uncited_paragraph`), one used twice (`duplicate_reference`);
+  **any literal fact**: digits or a number word (`literal_number`), a month (`literal_date`), a
+  planet, sign or nakshatra name (`literal_chart_name`), a house or house-lord reference ("6th
+  house", "seventh lord", "lord of the fourth": `literal_house`); placement: a whole-sentence
+  reference (answer, rule, prov, gloss) stands as its own sentence or after a lead-in ending with
+  a colon (`sentence_reference_inside_sentence`), and two fact or period references in one
+  sentence are joined only by "and", "or" or "also", so the model cannot link two facts into a
+  new relation ("{fact:lord10} in {fact:house10}", "{period:p2} inside {period:p1}":
+  `references_joined_by_claim`). Then, as before, against the referenced items: provisional
+  rules, term paragraphs need a glossary reference, banned terms, uncited technical terms, new
+  interpretation, uncited source or timing phrases, ranking, evaluative and certainty wording,
+  every wording guard (over the rendered paragraph, the rendered answer text excluded as admitted
+  text), `too_short` (rendered), `timing_match_not_cited` (the "no date" paragraph must reference
+  an item saying a reviewed timing indication applies) and `term_not_in_answer`. The relation and
+  period-date checks of v1 are gone: the model's words can no longer hold a pairing or a date.
+- **The pilot's regressions**: the wrong-period dates (samples 5 and 7) are now impossible (a
+  date in the model's words is `literal_number`/`literal_date`; a period reference renders the
+  answer's own dates); the missing applying timing indication (sample 3) is still caught
+  (`timing_match_not_cited`); terms the answer does not use are still caught
+  (`term_not_in_answer`); a one-word paragraph is still `too_short`. Tests:
+  `tests/test_explain_02.py`.
+- **Provider** (`composition/anthropic_messages.py`): the Anthropic Messages API through the
+  official SDK, a second implementation of the transport seam (`EXPLAINER_PROVIDER=anthropic`,
+  `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY` held as a secret and never
+  logged; the default `EXPLAINER_PROVIDER=llm` keeps the `LLM_*` transport). Effort low, no
+  extended thinking, the output schema enforced, no SDK retries, the same 12 s overall deadline
+  and answer-hash cache (namespace `anthropic:<model>`). Errors carry a category and status code
+  only. Without the key the explainer stays off (`explainer_api_key_unset`).
+- **Gate checks v2** (`tests/explain_gate.py`): validator failures reaching the user (each shown
+  explanation re-validated from the model's raw output), paragraphs cited, guard violations over
+  what the user saw, and faithfulness as re-checks: the shown text is the rendering of the raw
+  text, each rendered reference is its item's text, the model's own words hold no literal fact
+  and no term or meaning word its references do not carry. Cost per answer at list price
+  (`PRICE_PER_MILLION_TOKENS`). Samples show the model's raw text and every reference resolved.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:

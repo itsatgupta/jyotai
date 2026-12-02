@@ -1,4 +1,4 @@
-Last refreshed 2026-12-02 (NEXT-EXPLAIN-01 merged as `832df13` and deployed with both language-model flags off; Render `832df13`, Vercel at the NEXT-EXPLAIN-01 handover merge). Next explainer step: NEXT-EXPLAIN-02 "facts by reference" (planned, not built; section below). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-02 (NEXT-EXPLAIN-02 "facts by reference" + Anthropic explainer provider + "JyotAI" spelling in the comparison texts, benchmark v32; deployed with both language-model flags off, live SHAs below). The explainer's gate of record (Claude Haiku 5.5) has **not run yet**: it waits for the owner's `EXPLAINER_API_KEY` on the engineering machine (section "Next explainer step"). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -12,7 +12,7 @@ Last refreshed 2026-12-02 (NEXT-EXPLAIN-01 merged as `832df13` and deployed with
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag, same `LLM_*` transport). **Production: both OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day). The gate below covers both. |
+| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); no explainer key is needed on Render while the flag is off. The gate below covers both. |
 | Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
@@ -326,6 +326,27 @@ Last refreshed 2026-12-02 (NEXT-EXPLAIN-01 merged as `832df13` and deployed with
   current validator, 7 of the 20 samples still pass. Local latency mean 26 s per call (p95 49 s;
   production deadline 12 s), 3,667 input / 464 output tokens on average. Validator, packet,
   provider, gate, counters, versions: `docs/ASTROLOGY_METHOD.md` ""In plain words" explainer".
+- **"In plain words": facts by reference, Anthropic provider** (NEXT-EXPLAIN-02; presentation
+  only, no doctrine; explainer still OFF in production): the model writes only references to
+  packet ids (`{fact:lord10}`, `{period:p2}`, `{rule:r1}`, `{gloss:mahadasha}`, `{answer:a3}`,
+  `{prov:v1}`) and connecting words; the app renders every planet, sign, house, period, date and
+  number from the answer (a Dasha period always carries its own dates). Validator v2: unknown,
+  malformed, missing or repeated references; any literal number, month, planet, sign, nakshatra
+  or house in the model's words; whole-sentence references inside a sentence; two facts linked
+  by anything but "and"/"or"/"also"; eight or more words copied from the packet; plus every
+  earlier content, guard and coverage check (timing indication, terms the answer uses, length).
+  The pilot's regressions: wrong-period dates now impossible, the missing timing indication and
+  unused terms still caught (`tests/test_explain_02.py`). Versions `plain-words-v2`,
+  `plain-words-prompt-v2`, `plain-words-validator-v2`, `plain-words-packet-v2`. Provider
+  `composition/anthropic_messages.py` (official `anthropic` SDK; structured outputs, effort low,
+  no thinking, no retries, 12 s deadline, answer-hash cache; no key → explainer off). Local
+  pilot rerun ("pilot, not the gate", qwen2.5 14B, 2026-12-02): 192 calls, 3 accepted (1.6%),
+  every check passing; the local model keeps writing facts itself (95 literal numbers); one
+  copied glossary entry led to `copied_reference_text` (`docs/review/explain-pilot-samples.md`;
+  the NEXT-EXPLAIN-01 pilot is kept as `explain-01-pilot-*`). Privacy drafts name Anthropic as
+  the explainer provider, flagged for the lawyer (`DATA_INVENTORY.md` row 10a). Comparison texts
+  now say "JyotAI" (were "JyotishAI"; benchmark v32). Method: `docs/ASTROLOGY_METHOD.md`
+  ""Facts by reference"".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -376,7 +397,7 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Production model not yet named; only a local pilot has run ("pilot, not the gate"). Next: NEXT-EXPLAIN-02 "facts by reference" (section below), then a pilot rerun, then this gate on the production model (owner to choose) | Engineering (run), Atul and reviewer (sign-off) |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). Gate of record **not run yet**: needs `EXPLAINER_API_KEY` in the engineering machine's shell (`~/.zshrc`; never pasted into a chat), then `uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12` | Engineering (run), Atul (key; sign-off) and reviewer (sign-off) |
 | 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): owner and reviewer approval of each entry (then `status` APPROVED with both approvals; the loader refuses APPROVED otherwise) | Atul, reviewer |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
@@ -394,25 +415,26 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next explainer step: NEXT-EXPLAIN-02 "facts by reference" (planned, not built)
+## Next explainer step: the gate of record on Claude Haiku 5.5
 
-Owner decision, 2026-12-02, after the NEXT-EXPLAIN-01 pilot. Do not build before it is briefed.
+"Facts by reference" (owner decision 2026-12-02) is built and merged (NEXT-EXPLAIN-02; method in
+`docs/ASTROLOGY_METHOD.md`). What remains before `EXPLAINER_ENABLED` could be turned on:
 
-- **The model never writes a date, a period, a placement or a number.** It writes references to
-  ids in the input, e.g. `{period:p3}`, `{fact:lord7}`, `{gloss:mahadasha}`, and the app renders
-  each reference from the answer (the same text the deterministic answer shows).
-- **The validator rejects any literal date, number, planet–house or sign pairing** in the model's
-  text. As now, any failure drops the whole explanation and the user sees the deterministic answer
-  alone.
-- Why: two of the pilot's three real errors were copied facts put in the wrong place (Dasha dates
-  bound to the wrong period; `docs/review/explain-pilot-samples.md`; the third, an omitted timing
-  indication, is caught by the timing-match check from `54d4f59`). Rendering facts from the answer
-  removes that class of error instead of detecting it afterwards.
-- Unchanged: every paragraph cites the input, guarded paths never call the model, the answer
-  cache, the deadline with silent fallback, the counters, the glossary and its approval (item 29).
-- Then: rerun the local pilot ("pilot, not the gate") and re-read its samples. The gate of record
-  (item 7) runs on the **production model, still to be chosen by the owner**. `EXPLAINER_ENABLED`
-  stays off in production throughout.
+1. **Owner:** put an Anthropic API key in `~/.zshrc` as `export EXPLAINER_API_KEY=…` on the
+   engineering machine (never in a chat, never in the repo).
+2. **Engineering:** `cd apps/api && uv run python tests/explain_gate.py --provider anthropic
+   --model claude-haiku-5-5 --deadline 12` (full v31 benchmark explainer on vs off, outside
+   production; it refuses to run on Render). Pass: 0 validator failures reaching the user, 100%
+   of paragraphs cited, 0 guard violations, every faithfulness re-check supported, every answer
+   unchanged. It writes `docs/review/explain-gate-results.json` (pass rate, rejection reasons,
+   p50/p95 latency, cost per answer at list price) and `docs/review/explain-samples.md` (20
+   answers, six domains, toggle off and on, each with the model's raw text and every reference
+   resolved). Commit both (docs only: Render does not redeploy).
+3. **Owner and reviewer:** sign off the samples and the glossary (open items 7 and 29); the
+   lawyer: the Anthropic line in the privacy notice (`DATA_INVENTORY.md` row 10a).
+4. Only then, and only by owner decision: on Render set `EXPLAINER_PROVIDER=anthropic`,
+   `EXPLAINER_API_KEY`, and the new consent version with the Anthropic line, then
+   `EXPLAINER_ENABLED=true`. Until then it stays off.
 
 ## Governance (non-negotiable)
 
@@ -435,6 +457,13 @@ Owner decision, 2026-12-02, after the NEXT-EXPLAIN-01 pilot. Do not build before
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
+   Current **v32** (NEXT-EXPLAIN-02): every v31 journey and count is identical except the
+   product name in the comparison texts ("JyotAI has no reviewed method for ranking periods",
+   was "JyotishAI"): the direct line and the comparison's "why" reply, in journeys B01–B08,
+   C01–C04, J10, J28 and J33, each changed by that word only
+   (`test_v32_changes_v31_only_by_the_jyotai_spelling_in_the_comparison_texts`). The reviewed
+   timing statements keep their admitted "JyotishAI" wording (changes only through review).
+   The explainer stays off in the benchmark (no answer gains a field).
    NEXT-EXPLAIN-01 changes no journey (no v32): with `EXPLAINER_ENABLED` off no answer gains a
    field (`plain_words` is serialized only when present), the fingerprint is internal and the
    removed GET search is in no journey; the frozen v31 replay passes unchanged.
@@ -552,7 +581,11 @@ Owner decision, 2026-12-02, after the NEXT-EXPLAIN-01 pilot. Do not build before
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-EXPLAIN-01, local)
+## Test baselines (after NEXT-EXPLAIN-02, local)
+
+- Backend: **2067 passed** after NEXT-EXPLAIN-02 (`test_explain_02.py` +60: every new rejection reason, renderer, the pilot's regressions, period self-consistency, Anthropic transport with a fake SDK client, settings and wiring; `test_explain_01.py` moved to references (50); v32 replay + v32 diff test); ruff clean (229 files), mypy clean (144 source files).
+- Frontend: **312 passed** (explainer contract v2); lint and build clean.
+- NEXT-EXPLAIN-02 local browser checks (flags off): contrast audit 0/2,814 below AA, overflow 72/72 (0 overflow). The "In plain words" panel visual script was not rerun (the explainer is off; paragraphs are plain text that wraps).
 
 - Backend: **2054 passed** after NEXT-EXPLAIN-01 (+5 keyed fingerprint, +1 removed GET search, +98 explainer: glossary, packet, acceptance, every rejection reason incl. relation-exact pairings and period–date binding, guarded paths, cache, deadline, latency/tokens, API, flag; one earlier test renamed); ruff clean (227 files), mypy clean (143 source files).
 - Frontend: **312 passed** after NEXT-EXPLAIN-01 (+4 "In plain words" panel, +1 re-consent after the version bump, +2 token checks of the new files).
