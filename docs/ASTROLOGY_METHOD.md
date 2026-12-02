@@ -921,6 +921,110 @@ No doctrine, rule, wording or calculation setting changed.
   the released in-code review records are unchanged. The evidence label reads "Independent
   reviewer (Pandit Shastri, Acharya)" (`knowledge/reviewer_identity.py`).
 
+### "In plain words" explainer (NEXT-EXPLAIN-01; presentation only, no doctrine)
+
+Owner request: under each domain answer, an AI explanation in the patient voice of a senior
+astrologer teaching a newcomer. It **explains** the deterministic answer; it never adds to it,
+and the deterministic answer is unchanged with or without it. Flag `EXPLAINER_ENABLED`
+(default off, **off in production**; separate from `LLM_ENABLED`; the real-model gate, open
+item 7, applies before turning it on). English only.
+
+- **Input** (`application/plain_words_input.py`, packet `plain-words-packet-v1`): the finished
+  answer only: its section sentences (with their fact and rule ids), evidence items (placement,
+  reviewed statement, dignity line, source locator), timing status, limits; calculated
+  derivation steps computed by code from the D1 derived facts (Lagna; each domain house's sign,
+  that sign's lord, the lord's sign and house; the domain kārakas named in the answer; for each
+  Mahadasha named, the Moon's nakshatra at birth, its lord, the fixed Vimshottari order and the
+  Antardasha order); provisional items (statement and placement only) only with
+  `include_provisional`; the glossary. Never the question, birth details, held notices or held
+  items, source verses, draft translations, justifications or other review-pack content.
+- **Never called** for the guarded paths: distress, health, the children hard guards (they
+  return before the explainer), education out-of-scope questions, a domain's out-of-scope reply,
+  a guarded part of a combined question, an answer with held text, a one-line answer
+  (`answer._not_explainable`; each skip counted as `skipped:<reason>`). The empty-answer
+  fallback clears it.
+- **Glossary** `docs/glossary/jyotish-glossary.v1.json` (`jyotish.glossary.plain-words@v1`, 23
+  entries: calculated fact, sidereal/Lahiri, D1, Lagna, house, house lord, placement, aspect,
+  sign dignity, kāraka, nakshatra/pada, Vimshottari, Mahadasha, Antardasha, primary/secondary,
+  Period themes, calculated link, D9, vargottama, retrograde, reviewed rule, why no date or
+  ranking, provisional). Method and display conventions only, no interpretation of any planet,
+  house or sign. **PROVISIONAL**, drafted by an AI agent, pending owner and reviewer approval.
+  The API ships an identical copy (`knowledge/data/`); a test fails when they differ, and the
+  Vimshottari entry is tested against the engine's order, years and 365.25-day year.
+- **Output**: JSON paragraphs `{topic, text, cites}` (topics: derivation, term, rule,
+  no_date_or_ranking, provisional; 1–8 paragraphs). Stored on the answer as `plain_words` with
+  `explainer_version` `plain-words-v1`, `prompt_version` `plain-words-prompt-v1`,
+  `validator_version` `plain-words-validator-v1`, glossary id/version/status, provider and model
+  ids, the packet's SHA-256, and each paragraph's cites resolved to evidence, fact, rule and
+  glossary ids. Serialized only when present (flag-off responses are byte-identical).
+- **Validator** (`composition/plain_words.py`): a paragraph is rejected, and with it the whole
+  explanation, for: an unknown or duplicate citation; a provisional item outside a provisional
+  paragraph, or a provisional paragraph that does not say "provisional" or has no provisional
+  item (toggle off); a term paragraph without a glossary citation; held text, review-pack
+  wording, remedies, health or death words, yoga/dosha; a planet, sign, house or technical term
+  (Lagna, Mahadasha, Antardasha, D9, vargottama, dignity, kāraka, nakshatra, …) absent from its
+  cited items (**uncited claim**); a number, spelled-out number or month absent from its cited
+  items; a planet/house/sign **pairing** not stated in the packet with **the same relation**
+  (owner decision): each planet–sign, planet–house, lord–sign and lord–house pair is read with the
+  relation word between those two entities (owner: "rules", "ruled by", "lord"; placement: "in",
+  "occupies", "sits"; aspect: "aspects", "drishti"); no relation word reads as a placement; a lord
+  *name* ("10th lord", "Mahadasha lord") is not an owner word; a chain is read link by link ("your
+  10th house, Mercury, sits in Aquarius": Aquarius belongs to Mercury); negated sentences state
+  nothing; a rule's or provisional item's condition counts only in a clause framed as the
+  condition. The reason code names the relation (`pairing_not_in_input:placement|owner|aspect`);
+  interpretive, outcome or life-area words (every
+  reviewed and provisional signification gloss word, "will", "indicates", "career", …) absent
+  from its cited items (**new interpretation**); source, reviewer or timing phrases ("according
+  to", "verse", "soon", "next year") absent from its cited items; ranking words
+  (`comparison_guard`), evaluative words (`evaluative_guard`), certainty words outside a negated
+  sentence, the children guard, the answer's own domain guard, and every other domain guard
+  (a word another domain bars passes only when the cited text itself uses it). Citation markers
+  the model writes into the text ("(D1)", "[G:mahadasha]") are removed before validation and must
+  also be in the paragraph's cites (`inline_citation_not_cited`). Added after the local pilot,
+  which found two Dasha dates moved to the wrong period in its samples (`docs/review/
+  explain-pilot-samples.md`): **a date stated with a Dasha period must be stated for that same
+  period in the packet** (`period_date_not_in_input`; each date binds to the nearest period
+  mention before it, an Antardasha named with its Mahadasha is one unit whose dates are the
+  Antardasha's, a date written without its year needs that year in the same packet sentence);
+  **when the answer says a reviewed timing indication applies, a "no date" paragraph must cite
+  where it says so** (`timing_match_not_cited`; the packet lists those ids as
+  `reviewed_timing_applies_in`); a term paragraph explains only terms the answer uses
+  (`term_not_in_answer`); a paragraph has at least 40 characters (`too_short`). Every period
+  sentence of the answer, quoted verbatim, passes the period check (tested over seven
+  questions; 272 sentences in a wider local probe). Known limit: lexical, not semantic (an
+  omission or an implication is not caught); the owner's and reviewer's reading of the samples
+  is the semantic check.
+- **Provider** (B.5): the existing OpenAI-compatible transport and `LLM_*` settings. One call per
+  answer, in a small pool with an overall deadline (`EXPLAINER_TIMEOUT_SECONDS`, default 12 s);
+  past it, or on any provider error, the answer is shown without an explanation (silent
+  fallback). Outcomes are cached by answer hash (`PLAIN_WORDS_CACHE`: the packet's SHA-256 with the
+  prompt and validator versions and the provider/model; bounded LRU of 512, process memory,
+  accepted and rejected outcomes; never a timeout or provider failure), so an identical answer is
+  not paid for twice. Each explanation records `model_id`, `latency_ms`, token usage when the
+  provider reports it, and `cached`. `/analyze` and `/consultation` are plain `def` endpoints
+  (FastAPI's threadpool), so a slow model call never blocks other requests.
+- **Failure**: schema, validation or provider failure → no explanation, only the deterministic
+  answer; counted (`PLAIN_WORDS_COUNTER`: `attempted`, `accepted`, `rejected:<reason>`,
+  `timeout`, `provider_failed`, `cache_hit`, `skipped:<reason>`) and logged as
+  `plain_words_rejected reason=… paragraph=… model_id=… latency_ms=… total=N` (reason only, no
+  text); an accepted one as `plain_words_accepted paragraphs=… model_id=… latency_ms=…
+  input_tokens=… output_tokens=…`.
+- **Gate** (open item 7): `apps/api/tests/explain_gate.py` runs the full frozen v31 benchmark
+  with the explainer on (every call observed) and off, outside production (it refuses to run on
+  Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard
+  violations, every extracted claim supported (deterministic claim extraction per sentence:
+  chart entities, pairings with their relation, numbers, months, technical terms, meaning words,
+  Dasha period–date bindings; it shares the validator's extraction code, so it is a re-check,
+  not an independent semantic judgement), and every answer unchanged by its explanation. It writes
+  `docs/review/explain-gate-results.json` and `docs/review/explain-samples.md` (20 answers, six
+  domains, toggle off and on). The gate of record runs on the production model; a local model
+  run is labelled "pilot, not the gate" (`--pilot`, files `docs/review/explain-pilot-*`).
+- **Web** (`components/PlainWords.tsx`): a collapsed "In plain words" panel under the answer
+  (also under a comparison), labelled "Explained by AI from the evidence above; the evidence is
+  the source of truth.", with a note that term explanations come from a provisional glossary;
+  provisional paragraphs badged and shown only while the toggle is on. Rendered only when the
+  API sent an explanation.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:

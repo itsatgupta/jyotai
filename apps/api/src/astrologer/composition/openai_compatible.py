@@ -95,8 +95,16 @@ class OpenAICompatibleTransport:
             raise LanguageModelTransportError(
                 "provider_response_shape", provider_id=self._provider_id, model_id=self._model
             )
+        usage = payload.get("usage") if isinstance(payload, dict) else None
+        tokens = usage if isinstance(usage, dict) else {}
         return CompositionProviderResponse(
             output_json=output_json,
             provider_id=self._provider_id,
             model_id=self._model,
+            input_tokens=_count(tokens.get("prompt_tokens")),
+            output_tokens=_count(tokens.get("completion_tokens")),
         )
+
+
+def _count(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value >= 0 else None

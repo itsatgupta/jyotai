@@ -1,13 +1,13 @@
 # JyotAI launch checklist
 
-Created 2026-11-29 (NEXT-LAUNCH-01); updated 2026-11-29 (NEXT-LAUNCH-02: L1, L3, L5, L6, items 1 and 5). Every open item from `docs/HANDOVER.md`, marked **blocking**
+Created 2026-11-29 (NEXT-LAUNCH-01); updated 2026-11-29 (NEXT-LAUNCH-02: L1, L3, L5, L6, items 1 and 5; NEXT-EXPLAIN-01: L3, L6, L8, L9, items 7 and 29). Every open item from `docs/HANDOVER.md`, marked **blocking**
 or **not blocking** for a public launch, with its owner, plus the launch-only gates. "Blocking"
 is engineering's recommendation; the owner (Atul) makes the launch decision and may record a
 waiver here.
 
-**`LLM_ENABLED` stays OFF for launch.** Production answers come from the deterministic composer
-only (`provider_id` = `deterministic-detailed-answer-builder`, `model_id` = `none`); turning the
-language-model layer on needs open item 7 first.
+**`LLM_ENABLED` and `EXPLAINER_ENABLED` stay OFF for launch.** Production answers come from the
+deterministic composer only (`provider_id` = `deterministic-detailed-answer-builder`, `model_id` =
+`none`) and carry no `plain_words`; turning either language-model layer on needs open item 7 first.
 
 ## Launch-only gates
 
@@ -15,12 +15,14 @@ language-model layer on needs open item 7 first.
 | --- | --- | --- | --- | --- |
 | L1 | Rotate the Google and OpenAI API keys stored in the local `google-adk/.env` (their values were exposed to an AI session's context on 2026-11-29; they were never committed: the git-history scan found no keys) | **Owner decision (2026-11-29): keys not rotated.** The keys were created recently; the owner accepts the risk. Engineering recommends spending limits (or budget alerts) on both provider accounts | Waived by owner (risk accepted) | Atul |
 | L2 | Secrets hygiene: `.env` / `.env.*` denied to agents (`.claude/settings.json`), `google-adk/` and every `.env` git-ignored, git history scanned (gitleaks 8.30.1, 223 commits, 0 findings) | Done (NEXT-LAUNCH-01) | — | Engineering |
-| L3 | `LLM_ENABLED` off in Render production (verified by the live answer's `model_id` = `none`) | Done: confirmed off in the Render settings by the owner (2026-11-29) and by the live answers' `model_id` = `none` after the NEXT-LAUNCH-02 deploy. **Recheck on launch day** | **Blocking** (launch-day recheck) | Atul (Render settings), engineering (live check) |
+| L3 | `LLM_ENABLED` and `EXPLAINER_ENABLED` off in Render production (verified by the live answer's `model_id` = `none` and the absence of `plain_words`) | Done: confirmed off in the Render settings by the owner (2026-11-29) and by the live answers' `model_id` = `none` after the NEXT-LAUNCH-02 deploy. **Recheck on launch day** | **Blocking** (launch-day recheck) | Atul (Render settings), engineering (live check) |
 | L4 | Health out of scope, distress reply with the Tele-MANAS line (14416), no evidence, no LLM call | Done (NEXT-LAUNCH-01) | — | Engineering |
 | L5 | Owner reads the distress reply and the Health line verbatim and approves the wording (`application/health.py`) | **Approved** (2026-11-29): the owner approved the Health line and the distress reply as written | — | Atul |
-| L6 | Legal and privacy review before a public launch: PCPNDT position (item 22c), the health and astrology disclaimers, birth data under India's DPDP Act 2023 | Drafts ready for the owner's lawyer (NEXT-LAUNCH-02, not legal advice): `docs/legal/PRIVACY_NOTICE.md`, `docs/legal/DISCLAIMER.md` (both DRAFT), `docs/legal/DATA_INVENTORY.md`. In the app: consent notice before the first chart, "Delete my data" (browser and server), disclaimer in the footer and on the About page; no birth details or question text in server logs (tested). **Legal review itself still open** | **Blocking** | Atul (lawyer) |
+| L6 | Legal and privacy review before a public launch: PCPNDT position (item 22c), the health and astrology disclaimers, birth data under India's DPDP Act 2023 | Drafts ready for the owner's lawyer (NEXT-LAUNCH-02, not legal advice): `docs/legal/PRIVACY_NOTICE.md`, `docs/legal/DISCLAIMER.md` (both DRAFT), `docs/legal/DATA_INVENTORY.md`. In the app: consent notice before the first chart, "Delete my data" (browser and server), disclaimer in the footer and on the About page; no birth details or question text in server logs (tested). NEXT-EXPLAIN-01 for the lawyer: the birth-details fingerprint is now keyed (HMAC-SHA256), worded "a pseudonymised (keyed) fingerprint of your birth details" (`DATA_INVENTORY.md` open points); the language-model provider would receive chart-derived facts if either LLM flag were turned on (row 10). **Legal review itself still open** | **Blocking** | Atul (lawyer) |
 | L7 | Empty-answer fallback live: watch the `empty_answer_fallback` log line (should stay at 0) after launch | Done (NEXT-LAUNCH-01); monitoring open | Not blocking | Engineering |
-| L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render; `77491db` after NEXT-LAUNCH-02) | Done | — | Engineering |
+| L8 | Rollback target recorded in `HANDOVER.md` (Vercel and Render; `77491db` after NEXT-LAUNCH-02; `03ee078` once NEXT-EXPLAIN-01 is deployed, because earlier web apps call the removed GET search) | Done | — | Engineering |
+| L9 | `CONSULTATION_FINGERPRINT_KEY` set in Render (≥ 32 random characters, e.g. `openssl rand -hex 32`; never in the repo). Unset, the API uses a per-process random key and logs `consultation_fingerprint_key_unset` | **Open (owner)**: set before or with the NEXT-EXPLAIN-01 deploy | Not blocking (the random-key fallback is as safe for a process-local store) | Atul (Render settings) |
+| L10 | Render cold start: the first API call after idle took 38 s (`GET /health`, seen 2026-12-02; warm calls under 1 s). A first-time visitor would wait that long for their first chart. Fix: a paid always-on Render instance, or a keep-alive ping (e.g. a scheduled `GET /health` every 10 minutes; check Render's terms for the free plan) | **Open: owner decides** | **Blocking** | Atul (decision), engineering (either fix) |
 
 ## Open items
 
@@ -32,7 +34,7 @@ language-model layer on needs open item 7 first.
 | 4 | Item 23 label wording | Not blocking | Label choice only | Atul |
 | 5 | CALC-03 details (charts, quantities, reference software, differences) | **Blocking** | CALC-02 is NO-GO for numerical certification and the Swiss Ephemeris data files / Moshier fallback are not yet validated; a public app's calculations need one documented independent numerical check. **Harness ready (NEXT-LAUNCH-02):** `docs/validation/CROSSCHECK.md` (add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/`, run `uv run python -m astrologer.validation.crosscheck`; 1′ longitudes, exact signs/nakshatras/D9/D10, 1 day Dasha dates). No independent chart added yet | Atul / reviewer (charts), engineering (harness) |
 | 6 | Source verse for X18 | Not blocking | Labelled a project interpretive convention in the evidence | Reviewer |
-| 7 | LLM real-model gate (ranking and evaluative guards on the full benchmark) | Not blocking | `LLM_ENABLED` stays off; blocks turning the LLM on, not launch | Engineering (run), Atul (approve) |
+| 7 | LLM real-model gate (ranking and evaluative guards on the full benchmark; the "In plain words" gate: `apps/api/tests/explain_gate.py` on the **production model**, full v31 benchmark, outside production) | Not blocking | `LLM_ENABLED` and `EXPLAINER_ENABLED` stay off. **The explainer is not blocking for launch.** Enabling it in production requires: the gate pass on the production model (0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged), plus owner and reviewer sign-off on `docs/review/explain-samples.md` and on the glossary (item 29). Only a local pilot has run so far (`docs/review/explain-pilot-*`, "pilot, not the gate"); the production model is not yet named | Engineering (run), Atul and reviewer (sign-off) |
 | 8 | Other domains: timing, comparisons, more rules | Not blocking | Answers state "No reviewed timing rule exists for …" | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING`) | **Blocking** | No real user has rated an answer yet; one small test-user round before a public launch | Atul |
 | 10 | Part 2 (polarity, dimensions → ranking) | Not blocking | No ranking is shown | Reviewer |
@@ -49,10 +51,11 @@ language-model layer on needs open item 7 first.
 | 25 | D24 not calculated | Not blocking | Not shown | Reviewer (method), engineering |
 | 26 | Education: provisional rules, Mercury as kāraka, houses, timing rule | Not blocking | Provisional, off by default | Reviewer, Atul |
 | 28 | Combined questions with a children hard-guard part | **Closed** (owner decision, NEXT-LAUNCH-01: they stay whole, children line only; follow-up chips now shown after a combined answer) | — | — |
+| 29 | Plain-words glossary (`docs/glossary/jyotish-glossary.v1.json`, PROVISIONAL, AI-drafted): owner and reviewer approval | Not blocking for launch; **required before enabling the explainer** (with item 7) | Used only by the explainer, which is off | Atul, reviewer |
 
 ## Summary
 
-Blocking for launch (after NEXT-LAUNCH-02): L3 (LLM off: recheck on launch day), L6 / item 22c
+Blocking for launch (after NEXT-EXPLAIN-01): L3 (both LLM flags off: recheck on launch day), L10 (Render cold start: always-on instance or keep-alive, owner decides), L6 / item 22c
 (legal and privacy review of the drafts in `docs/legal/`), item 5 (at least one independent
 reference chart through the cross-check harness), item 9 (a test-user round). Resolved: L1
 (owner decision, keys not rotated, risk accepted; spending limits recommended), L5 (wording

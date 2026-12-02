@@ -4,7 +4,10 @@
 
 export const CONSENT_STORAGE_KEY = "jyotai-consent";
 // Bump when the notice changes materially: every browser is asked again.
-export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29";
+// NEXT-EXPLAIN-01 (owner decision): bumped for the keyed-fingerprint wording; every browser that
+// agreed to the 2026-11-29 draft is asked once more.
+export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29b";
+export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29"];
 export const STORAGE_PREFIX = "jyotai-";
 
 export const CONSENT_AGREE_LABEL = "I agree, continue";
@@ -27,7 +30,7 @@ export type ConsentItem = { term: string; detail: string };
 export const CONSENT_ITEMS: readonly ConsentItem[] = [
   { term: "What is used", detail: "Your date, time and place of birth (with its coordinates and timezone), the name you enter (optional), and the questions you ask." },
   { term: "Why", detail: "Only to calculate your chart and answer your questions. It is not sold and not used for advertising." },
-  { term: "How long it is kept", detail: "Your birth details, chart and answers stay in this browser tab and are gone when you close or reload it. The server does not store your birth details or questions: it works out each answer and returns it. To answer follow-ups, it keeps an open consultation's last answer and a one-way fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”." },
+  { term: "How long it is kept", detail: "Your birth details, chart and answers stay in this browser tab and are gone when you close or reload it. The server does not store your birth details or questions: it works out each answer and returns it. To answer follow-ups, it keeps an open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”." },
   { term: "Who else receives it", detail: "The place you type is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without your birth details or questions." },
 ];
 

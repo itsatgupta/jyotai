@@ -25,6 +25,7 @@ from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
+from astrologer.application.plain_words_input import build_plain_words_packet
 from astrologer.application.provisional import (
     provisional_interpretations,
     provisional_signification_items,
@@ -42,11 +43,17 @@ from astrologer.composition import (
     SeniorAstrologerComposer,
 )
 from astrologer.composition.career_claims import ClaimKind
+from astrologer.composition.children_guard import (
+    CHILD_HELD_NOTICE,
+    SOURCE_HELD_NOTICE,
+    child_wording_violation,
+)
 from astrologer.composition.models import (
     CareerYearComparison,
     ConsultationSection,
     PlannedDashaSegment,
 )
+from astrologer.composition.plain_words import PlainWordsExplainer, count_skip
 from astrologer.evidence import InterpretationEvidence, InterpretationEvidenceBuilder
 from astrologer.evidence.selection_models import EvidenceSelectionResult
 from astrologer.knowledge.dasha_interpretation import (
@@ -68,6 +75,7 @@ from astrologer.knowledge.signification_tags import (
     domain_view,
 )
 from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import HealthQuestionScope, health_question_scope
 from astrologer.questions.models import (
     CareerQuestionFocus,
@@ -136,8 +144,12 @@ class AskJyotAIService:
         provisional_corpus: ProvisionalCorpus | None = None,
         signification_tags: SignificationTagSet | None = None,
         provisional_signification_corpus: ProvisionalSignificationCorpus | None = None,
+        *,
+        explainer: PlainWordsExplainer | None = None,
     ) -> None:
         self._analysis_service = analysis_service
+        # NEXT-EXPLAIN-01: None (the default, and production) means no explainer call at all.
+        self._explainer = explainer
         self._provisional_corpus = provisional_corpus or ACTIVE_PROVISIONAL_CORPUS
         # NEXT-MARRIAGE-02: an answer shows only signification terms tagged for its domain.
         self._signification_tags = signification_tags or ACTIVE_SIGNIFICATION_TAG_SET
@@ -280,6 +292,18 @@ class AskJyotAIService:
         if health is not None:
             self._logger.info("health_scope_reply scope=%s", health.value)
             return health_scope_answer(deterministic, health)
+        # The guarded paths above return before this point: they never reach the explainer.
+        answer = self._compose(request, selection, evidence, deterministic, chart)
+        return self._with_plain_words(request, selection, answer, chart)
+
+    def _compose(
+        self,
+        request: DeterministicAnalysisRequest,
+        selection: EvidenceSelectionResult,
+        evidence: InterpretationEvidence,
+        deterministic: DetailedComposedAnswer,
+        chart: Chart,
+    ) -> DetailedComposedAnswer:
         if not isinstance(self._answer_composer, SeniorAstrologerComposer):
             return self._finish(request, selection, evidence, deterministic, chart)
         if deterministic.corpus_limitation or evidence.relevant_unknown:
@@ -315,6 +339,40 @@ class AskJyotAIService:
             deterministic.model_copy(update={"narrative": narrative}),
             chart,
         )
+
+    def _with_plain_words(
+        self,
+        request: DeterministicAnalysisRequest,
+        selection: EvidenceSelectionResult,
+        answer: DetailedComposedAnswer,
+        chart: Chart,
+    ) -> DetailedComposedAnswer:
+        """NEXT-EXPLAIN-01: the "In plain words" explanation of a finished domain answer, when
+        the explainer is enabled and its output passes the validator; else ``answer`` as is.
+        Never for a guarded part, an out-of-scope or one-line reply, or a held answer."""
+        if self._explainer is None:
+            return answer
+        reason = _not_explainable(request.question, selection, answer)
+        if reason is not None:
+            count_skip(reason)
+            return answer
+        config = domain_config(selection.question_intent.domain)
+        packet = build_plain_words_packet(
+            answer,
+            chart=chart,
+            facts=_d1_fact_values(chart),
+            domain=selection.question_intent.domain.value,
+            config=config,
+            include_provisional=request.include_provisional,
+            glossary=self._explainer.glossary,
+        )
+        if packet is None:
+            count_skip("nothing_to_explain")
+            return answer
+        explanation = self._explainer.explain(packet)
+        if explanation is None:
+            return answer
+        return answer.model_copy(update={"plain_words": explanation})
 
     def _finish(
         self,
@@ -385,6 +443,33 @@ class AskJyotAIService:
     def _domain_significations(self, domain: JyotishDomain) -> SignificationCorpus:
         """The reviewed signification terms tagged for ``domain`` (NEXT-MARRIAGE-02)."""
         return domain_view(self._signification_corpus, domain, self._signification_tags)
+
+
+def _not_explainable(
+    question: str, selection: EvidenceSelectionResult, answer: DetailedComposedAnswer
+) -> str | None:
+    """Why an answer gets no explanation (defence in depth: the health, distress and children
+    hard-guard paths already returned before the explainer)."""
+    intent = selection.question_intent
+    if intent.guarded_part:
+        return "guarded_part"
+    if (
+        health_question_scope(question) is not None
+        or child_question_scope(question) is not None
+        or education_question_scope(question) is not None
+    ):
+        return "guarded_question"
+    config = domain_config(intent.domain)
+    if config is not None and config.out_of_scope_reply(question) is not None:
+        return "out_of_scope_reply"
+    if child_wording_violation(answer.answer) is not None or any(
+        notice in answer.answer for notice in (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE)
+    ):
+        return "held_text"
+    shown = [section for section in answer.consultation_sections if section.text.strip()]
+    if not answer.evidence and len(shown) <= 1 and answer.career_comparison is None:
+        return "one_line_answer"
+    return None
 
 
 def _d1_fact_values(chart: Chart) -> dict[str, object]:

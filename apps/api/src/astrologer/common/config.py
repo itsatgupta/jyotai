@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -23,10 +23,23 @@ class Settings(BaseSettings):
     cors_allowed_origins: list[str] = Field(
         default_factory=list, validation_alias="CORS_ALLOWED_ORIGINS"
     )
+    # NEXT-EXPLAIN-01: key for the consultation store's birth-details fingerprint
+    # (HMAC-SHA256); at least 32 characters; never logged.  Unset: a per-process random key.
+    consultation_fingerprint_key: SecretStr | None = Field(
+        default=None, validation_alias="CONSULTATION_FINGERPRINT_KEY"
+    )
     geoapify_api_key: str | None = Field(default=None, validation_alias="GEOAPIFY_API_KEY")
     llm_enabled: bool = Field(default=False, validation_alias="LLM_ENABLED")
     llm_provider: Literal["local", "openai_compatible"] = Field(
         default="local", validation_alias="LLM_PROVIDER"
+    )
+    # NEXT-EXPLAIN-01: the "In plain words" explainer under each domain answer.  Separate
+    # from LLM_ENABLED (the narrative composer); uses the same LLM_* transport settings.
+    # Production: OFF (the real-model gate, open item 7, covers it too).
+    explainer_enabled: bool = Field(default=False, validation_alias="EXPLAINER_ENABLED")
+    # Overall deadline for one explainer call; past it the answer is shown without one.
+    explainer_timeout_seconds: float = Field(
+        default=12.0, gt=0, le=120, validation_alias="EXPLAINER_TIMEOUT_SECONDS"
     )
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")

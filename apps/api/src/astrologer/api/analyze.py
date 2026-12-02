@@ -20,6 +20,7 @@ from astrologer.application.consultation import (
     ConsultationResponse,
     ConsultationService,
     ConsultationStore,
+    fingerprint_key,
 )
 from astrologer.application.context import (
     DeterministicAstrologyContextService,
@@ -39,11 +40,13 @@ from astrologer.composition import (
     OpenAICompatibleTransport,
     SeniorAstrologerComposer,
 )
+from astrologer.composition.plain_words import PlainWordsExplainer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
 logger = logging.getLogger(__name__)
-consultation_store = ConsultationStore()
+# NEXT-EXPLAIN-01: birth details are fingerprinted with HMAC-SHA256 under a server secret.
+consultation_store = ConsultationStore(fingerprint_key(Settings().consultation_fingerprint_key))
 
 
 def get_analysis_service(dasha_engine: DashaEngineDependency) -> DeterministicAnalysisService:
@@ -68,28 +71,45 @@ def get_ask_jyotai_service(
         DeterministicAnswerComposer()
     )
     if settings.llm_enabled:
-        transport = OpenAICompatibleTransport(
-            base_url=settings.llm_base_url,
-            model=settings.llm_model,
-            provider_id=settings.llm_provider,
-            api_key=settings.llm_api_key,
-            timeout_seconds=settings.llm_timeout_seconds,
+        composer = SeniorAstrologerComposer(_transport(settings))
+    # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
+    explainer = (
+        PlainWordsExplainer(
+            _transport(settings),
+            deadline_seconds=settings.explainer_timeout_seconds,
+            cache_namespace=f"{settings.llm_provider}:{settings.llm_model}",
         )
-        composer = SeniorAstrologerComposer(transport)
+        if settings.explainer_enabled
+        else None
+    )
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
         composer,
         get_career_timing_analysis_service(dasha_engine),
+        explainer=explainer,
+    )
+
+
+def _transport(settings: Settings) -> OpenAICompatibleTransport:
+    return OpenAICompatibleTransport(
+        base_url=settings.llm_base_url,
+        model=settings.llm_model,
+        provider_id=settings.llm_provider,
+        api_key=settings.llm_api_key,
+        timeout_seconds=settings.llm_timeout_seconds,
     )
 
 
 @router.post("/analyze", response_model=AskJyotAIResult)
-async def analyze(
+def analyze(
     request: DeterministicAnalysisRequest,
     service: Annotated[AskJyotAIService, Depends(get_ask_jyotai_service)],
 ) -> AskJyotAIResult:
-    """Return deterministic analysis plus only validated governed compositions."""
+    """Return deterministic analysis plus only validated governed compositions.
+
+    NEXT-EXPLAIN-01: a plain ``def`` (FastAPI runs it in its threadpool), so a slow
+    language-model call never blocks the event loop and with it every other request."""
     try:
         # NEXT-LAUNCH-01: an answer the guards left empty gets the fixed fallback line.
         return with_answer_fallback(service.answer(request), "analyze")
@@ -139,11 +159,12 @@ async def analyze(
 
 
 @router.post("/consultation", response_model=ConsultationResponse)
-async def consultation(
+def consultation(
     request: ConsultationRequest,
     service: Annotated[AskJyotAIService, Depends(get_ask_jyotai_service)],
 ) -> ConsultationResponse:
-    """Start or continue a process-local, evidence-linked consultation."""
+    """Start or continue a process-local, evidence-linked consultation (threadpool, as
+    ``analyze``)."""
     try:
         # NEXT-LAUNCH-01: an answer or reply the guards left empty gets the fallback line.
         return with_consultation_fallback(

@@ -1,8 +1,11 @@
 """Short-lived, evidence-linked Ask consultation state and deterministic follow-ups."""
 
 import hashlib
+import hmac
 import json
+import logging
 import re
+import secrets
 import time
 from collections.abc import Iterable
 from dataclasses import dataclass
@@ -13,7 +16,7 @@ from threading import Lock
 from typing import Annotated, Literal
 from uuid import uuid4
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from astrologer.application.analyze import DeterministicAnalysisRequest
 from astrologer.application.answer import AskJyotAIResult, AskJyotAIService
@@ -36,6 +39,10 @@ from astrologer.questions.health_scope import health_question_scope
 from astrologer.questions.models import QuestionDomain, QuestionIntent, TimeRangeKind
 from astrologer.questions.router import bare_year_comparison, question_domains
 from astrologer.timing_rules.registry import get_active_timing_release
+
+logger = logging.getLogger(__name__)
+
+FINGERPRINT_KEY_MIN_LENGTH = 32
 
 
 class ConsultationError(ValueError):
@@ -291,7 +298,7 @@ class _Anchor:
 
 @dataclass(frozen=True)
 class _Record:
-    profile_hash: str
+    profile_fingerprint: str
     as_of: str
     anchor: _Anchor | None
     anchor_turn_id: str
@@ -323,17 +330,46 @@ class ConsultationForgetResponse(BaseModel):
     status: Literal["deleted"] = "deleted"
 
 
+def fingerprint_key(configured: SecretStr | None) -> bytes:
+    """NEXT-EXPLAIN-01: the server secret for the birth-details fingerprint
+    (``CONSULTATION_FINGERPRINT_KEY``).  Never logged; an error names the variable only.
+
+    Unset: a random per-process key.  The store is process-local and lost on restart, so a
+    per-process key binds follow-ups exactly as well; a warning says the variable is unset."""
+    value = configured.get_secret_value() if configured is not None else ""
+    if not value:
+        logger.warning("consultation_fingerprint_key_unset using=per_process_random_key")
+        return secrets.token_bytes(FINGERPRINT_KEY_MIN_LENGTH)
+    if len(value) < FINGERPRINT_KEY_MIN_LENGTH:
+        raise ValueError(
+            f"CONSULTATION_FINGERPRINT_KEY must be at least {FINGERPRINT_KEY_MIN_LENGTH} characters"
+        )
+    return value.encode()
+
+
 class ConsultationStore:
     """Process-local bounded state; holds no birth input, chart, or question transcript.
 
-    A record keeps a SHA-256 of the birth fields (to bind follow-ups to one profile), the
-    as-of instant, the last answer and its routing (a combined question's part text is
-    dropped, NEXT-LAUNCH-02).  Records expire after ``CONSULTATION_TTL_SECONDS`` and are
-    lost on restart; :meth:`forget` deletes them at once."""
+    A record keeps a pseudonymised (keyed) fingerprint of the birth fields, HMAC-SHA256
+    under a server secret (NEXT-EXPLAIN-01; was a plain SHA-256), to bind follow-ups to one
+    profile; the as-of instant; the last answer and its routing (a combined question's part
+    text is dropped, NEXT-LAUNCH-02).  Records expire after ``CONSULTATION_TTL_SECONDS`` and
+    are lost on restart; :meth:`forget` deletes them at once."""
 
-    def __init__(self) -> None:
+    def __init__(self, fingerprint_key: bytes | None = None) -> None:
         self._records: dict[str, _Record] = {}
         self._lock = Lock()
+        self._fingerprint_key = fingerprint_key or secrets.token_bytes(FINGERPRINT_KEY_MIN_LENGTH)
+
+    def __repr__(self) -> str:
+        return f"ConsultationStore(records={len(self._records)})"
+
+    def fingerprint(self, request: ConsultationRequest) -> str:
+        """HMAC-SHA256 of the birth fields under the server key (display name and place
+        name excluded, so a display-name edit keeps the binding)."""
+        fields = request.birth_input.model_dump(exclude={"display_name", "place_name"}, mode="json")
+        message = json.dumps(fields, sort_keys=True).encode()
+        return hmac.new(self._fingerprint_key, message, hashlib.sha256).hexdigest()
 
     def _evict_expired(self, now: float) -> None:
         self._records = {
@@ -382,12 +418,6 @@ class ConsultationStore:
                     "Previous consultation is no longer available. Start a new consultation."
                 )
             return record
-
-
-def _profile_hash(request: ConsultationRequest) -> str:
-    # Keep the chart binding independent of a display-name edit.
-    fields = request.birth_input.model_dump(exclude={"display_name", "place_name"}, mode="json")
-    return hashlib.sha256(json.dumps(fields, sort_keys=True).encode()).hexdigest()
 
 
 def _anchor(result: AskJyotAIResult) -> _Anchor | None:
@@ -487,7 +517,7 @@ class ConsultationService:
             return self._analyze(request, uuid4().hex)
         record = self._store.get(request.consultation_id)
         if (
-            record.profile_hash != _profile_hash(request)
+            not hmac.compare_digest(record.profile_fingerprint, self._store.fingerprint(request))
             or record.as_of != request.as_of.isoformat()
         ):
             raise ConsultationError(
@@ -828,7 +858,7 @@ class ConsultationService:
             self._store.put(
                 consultation_id,
                 _Record(
-                    _profile_hash(request),
+                    self._store.fingerprint(request),
                     request.as_of.isoformat(),
                     None,
                     uuid4().hex,
@@ -985,7 +1015,7 @@ class ConsultationService:
         anchor_turn_id = uuid4().hex
         comparison = anchor.answer.career_comparison if anchor else None
         record = _Record(
-            _profile_hash(request),
+            self._store.fingerprint(request),
             request.as_of.isoformat(),
             anchor,
             anchor_turn_id,

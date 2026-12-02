@@ -180,8 +180,37 @@ export type ProvisionalInterpretation = {
   kind?: "rule" | "signification";
 };
 
+/** NEXT-EXPLAIN-01: one validated "In plain words" paragraph and the ids it explains. */
+export type PlainWordsParagraph = {
+  topic: "derivation" | "term" | "rule" | "no_date_or_ranking" | "provisional";
+  text: string;
+  cites: string[];
+  evidence_item_ids: string[];
+  fact_ids: string[];
+  rule_ids: string[];
+  glossary_ids: string[];
+  provisional: boolean;
+};
+
+/** NEXT-EXPLAIN-01: an AI explanation of the deterministic answer (present only when the
+ * server's explainer flag is on and every paragraph passed the validator). */
+export type PlainWordsExplanation = {
+  explainer_version: "plain-words-v1";
+  prompt_version: string;
+  validator_version: string;
+  glossary_id: string;
+  glossary_version: string;
+  glossary_status: "PROVISIONAL" | "APPROVED";
+  language: "en";
+  provider_id: string;
+  model_id: string;
+  input_sha256: string;
+  paragraphs: PlainWordsParagraph[];
+};
+
 export type DetailedComposedAnswer = ComposedAnswer & {
   rule_review_types?: RuleReviewType[];
+  plain_words?: PlainWordsExplanation;
   provisional_interpretations?: ProvisionalInterpretation[];
   claim_ledger?: CareerClaimLedger | null;
   career_answer_plan?: CareerAnswerPlan | null;

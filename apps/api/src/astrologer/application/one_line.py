@@ -19,6 +19,7 @@ def one_line_answer(answer: DetailedComposedAnswer, reply: str) -> DetailedCompo
             "limitations": (),
             "evidence": (),
             "narrative": None,
+            "plain_words": None,
             "timing": None,
             "claim_ledger": None,
             "career_answer_plan": None,

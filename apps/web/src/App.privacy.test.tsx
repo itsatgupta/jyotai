@@ -4,7 +4,7 @@ import { act, fireEvent, render, screen, waitFor, within } from "@testing-librar
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import App from "./App";
-import { CONSENT_STORAGE_KEY, CONSENT_VERSION, DISCLAIMER_SHORT } from "./lib/privacy";
+import { CONSENT_STORAGE_KEY, CONSENT_VERSION, DISCLAIMER_SHORT, PREVIOUS_CONSENT_VERSIONS } from "./lib/privacy";
 import { context, suggestion } from "./test/appFixtures";
 import { installStorage } from "./test/storage";
 
@@ -77,6 +77,15 @@ describe("consent before the first chart", () => {
     installStorage({ [CONSENT_STORAGE_KEY]: "privacy-notice-older" });
     render(<App />);
     expect(screen.getByRole("button", { name: "I agree, continue" })).toBeInTheDocument();
+  });
+
+  it("asks again once a browser that agreed to the pre-NEXT-EXPLAIN-01 notice returns", () => {
+    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-11-29b");
+    expect(PREVIOUS_CONSENT_VERSIONS).toContain("privacy-notice-draft-2026-11-29");
+    const storage = installStorage({ [CONSENT_STORAGE_KEY]: "privacy-notice-draft-2026-11-29" });
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: "I agree, continue" }));
+    expect(storage.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);
   });
 
   it("does not ask again once agreed in this browser", () => {
