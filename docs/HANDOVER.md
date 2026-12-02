@@ -314,10 +314,18 @@ Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet 
   the clause-level "rules"/"is in" loophole). Provider (B.5): existing `LLM_*` transport, overall
   deadline `EXPLAINER_TIMEOUT_SECONDS` (12 s) with silent fallback, outcomes cached by answer hash,
   `model_id`/`latency_ms`/tokens recorded per explanation; `/analyze` and `/consultation` now run
-  in the threadpool. Gate runner `apps/api/tests/explain_gate.py` (B.6); only a local pilot has
-  run ("pilot, not the gate", `docs/review/explain-pilot-*`): the production model is not named
-  yet. Validator, packet, provider, gate, counters, versions: `docs/ASTROLOGY_METHOD.md`
-  ""In plain words" explainer".
+  in the threadpool. Gate runner `apps/api/tests/explain_gate.py` (B.6). The gate of record (the
+  production model) has **not** run: the production model is not named yet. A local pilot ran
+  ("pilot, not the gate", `docs/review/explain-pilot-*`; qwen2.5 14B on Ollama, 16k context,
+  2026-12-02): full v31 benchmark, 188 model calls (224 more served from the cache), 64 accepted
+  (34%), every automated check passing (0 validator failures reaching the user, 634/634
+  paragraphs cited, 0 guard violations, 5,474 claims supported, 968 answers unchanged). Reading
+  its 20 samples found two Dasha dates moved to the wrong period and one omitted timing
+  indication that those checks missed; fixed (`54d4f59`: period-date binding, timing-match
+  citation, terms the answer uses, minimum length; regression tests). Re-validated with the
+  current validator, 7 of the 20 samples still pass. Local latency mean 26 s per call (p95 49 s;
+  production deadline 12 s), 3,667 input / 464 output tokens on average. Validator, packet,
+  provider, gate, counters, versions: `docs/ASTROLOGY_METHOD.md` ""In plain words" explainer".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -526,8 +534,9 @@ web now shows follow-up chips after a combined answer).
 
 ## Test baselines (after NEXT-EXPLAIN-01, local)
 
-- Backend: **2018 passed** after NEXT-EXPLAIN-01 (+5 keyed fingerprint, +1 removed GET search, +62 explainer: glossary, packet, acceptance, 18 rejection reasons, guarded paths, API, flag; one earlier test renamed); ruff clean (226 files), mypy clean (143 source files).
-- Frontend: **311 passed** after NEXT-EXPLAIN-01 (+4 "In plain words" panel, +2 token checks of the new files).
+- Backend: **2054 passed** after NEXT-EXPLAIN-01 (+5 keyed fingerprint, +1 removed GET search, +98 explainer: glossary, packet, acceptance, every rejection reason incl. relation-exact pairings and period–date binding, guarded paths, cache, deadline, latency/tokens, API, flag; one earlier test renamed); ruff clean (227 files), mypy clean (143 source files).
+- Frontend: **312 passed** after NEXT-EXPLAIN-01 (+4 "In plain words" panel, +1 re-consent after the version bump, +2 token checks of the new files).
+- NEXT-EXPLAIN-01 local browser checks (flags off): contrast audit 0/2,814 below AA, overflow 72/72 (0 overflow); the "In plain words" panel itself (`scripts/visual/plain-words.mjs`, local API with the explainer behind a fake transport): 18/18 views without overflow at 360/390/430 px light and dark, 60 panel text elements, 0 below AA (lowest 6.98:1).
 - Backend: **1950 passed** after NEXT-LAUNCH-02 (`uv run pytest`; +13 privacy, +21 cross-check, +13 reviewer name, +2 place-search deadline/threadpool); 1901 after NEXT-LAUNCH-01.
 - Frontend: **305 passed** after NEXT-LAUNCH-02 (`npm test`; consent, About, delete, privacy helpers, API, token checks of the new files); 277 after NEXT-LAUNCH-01.
 - NEXT-LAUNCH-02 local browser checks: contrast audit 0/2,814 below AA (new views: consent notice `home`, `home-form`, `about` with the delete confirmation); overflow 72/72, 0 overflow (+ About and delete confirmation at 360/390/430, light and dark); `privacy-journey.mjs` 22/22; `launch-journeys.mjs` 5/5, `consolidate-journeys.mjs` 6/6 (every visual script now clicks "I agree, continue" first).
