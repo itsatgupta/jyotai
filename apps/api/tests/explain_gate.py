@@ -1,8 +1,8 @@
-"""NEXT-EXPLAIN-01/02: the real-model gate for the "In plain words" explainer (open item 7).
+"""NEXT-EXPLAIN-01/02/03: the real-model gate for the "In plain words" explainer (open item 7).
 
-Runs the full frozen v31 consultation benchmark (``consultation_quality_benchmark.run``) twice
-in this process, outside production: once with the explainer on (a real model behind the
-existing OpenAI-compatible transport, every explainer call observed), once with it off. Then:
+Runs the full frozen consultation benchmark (``consultation_quality_benchmark.run``, v32 since
+NEXT-EXPLAIN-02) twice in this process, outside production: once with the explainer on (a real
+model behind a transport, every explainer call observed), once with it off. Then:
 
 * ``validator_failures_reaching_user``: every explanation the API returned is re-validated
   against its packet; must be 0;
@@ -20,14 +20,20 @@ existing OpenAI-compatible transport, every explainer call observed), once with 
 * ``deterministic_unchanged``: the benchmark results with the explainer on equal those with it
   off (the explanation never changes an answer).
 
-It also records each call's outcome, rejection reason, latency, tokens and list-price cost,
-and writes the summary JSON and ``docs/review/explain-samples.md`` (20 varied answers, six
-domains, toggle off and on; each with the model's raw text and every reference resolved).
+It also records each call's outcome, rejection reason, latency and tokens, the tokens the
+provider billed for every completed call (from the API's usage, also for a call that finished
+after the deadline) priced at list price, and writes the summary JSON and
+``docs/review/explain-samples.md`` (20 varied answers, six domains, toggle off and on; each
+with the model's raw text and every reference resolved).  Since NEXT-EXPLAIN-03 the model
+reads references and roles (packet v3), never the text a reference renders, except the
+admitted rule statements the answer shows and the glossary entries it uses.
 Never run it on Render; it refuses to.  Synthetic births only (the benchmark's).
 
-    # the gate of record (NEXT-EXPLAIN-02): Claude Haiku 5.5, production deadline 12 s;
-    # the key is read from EXPLAINER_API_KEY and never printed
-    uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12
+    # the gate of record: Claude Haiku 5.5, production deadline 12 s; the key is read from
+    # EXPLAINER_API_KEY, or with --env-file only that key from a git-ignored .env file
+    # (python-dotenv, inside this process); it is never printed
+    uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 \
+        --deadline 12 --env-file ../../.env
     # the local pilot ("pilot, not the gate")
     uv run python tests/explain_gate.py --pilot --model <ollama-model> [--base-url http://localhost:11434/v1]
     uv run python tests/explain_gate.py --fake            # wiring check, no model
@@ -92,6 +98,26 @@ class Recorder:
     local: threading.local = field(default_factory=threading.local)
     answers_checked: int = 0
     answers_changed: int = 0
+    # (input_tokens, output_tokens) of every completed provider call, as the API reported them
+    # (also a call that finished after the explainer's deadline: the provider bills it).
+    billed: list[tuple[int, int]] = field(default_factory=list)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+
+class _Billed:
+    """Wraps the transport to record the provider's own token usage for every completed call."""
+
+    def __init__(self, transport: Any, recorder: Recorder) -> None:
+        self._inner = transport
+        self._recorder = recorder
+        self._model = getattr(transport, "_model", "")
+
+    def complete(self, request: Any) -> Any:
+        response = self._inner.complete(request)
+        if response.input_tokens is not None and response.output_tokens is not None:
+            with self._recorder.lock:
+                self._recorder.billed.append((response.input_tokens, response.output_tokens))
+        return response
 
 
 def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
@@ -127,10 +153,12 @@ def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
             )
         )
 
+    billed = _Billed(transport, recorder)
+
     class GateExplainer(PlainWordsExplainer):
         def __init__(self, _transport: Any, **options: Any) -> None:
             options.update(deadline_seconds=deadline, observer=observe)
-            super().__init__(transport, **options)
+            super().__init__(billed, **options)
 
     analyze_api.PlainWordsExplainer = GateExplainer  # type: ignore[misc]
     original = answer_module.AskJyotAIService._with_plain_words
@@ -162,13 +190,14 @@ class _FakeTransport:
 
         packet = json.loads(request.user_payload_json)
         facts = [item["ref"] for item in packet.get("facts", [])][:6]
+        must = " ".join(packet.get("no_date_paragraph_must_cite", []))
         paragraphs = []
         if facts:
             paragraphs.append({"topic": "derivation", "text": " ".join(f"{ref}." for ref in facts)})
         paragraphs.append(
             {
                 "topic": "no_date_or_ranking",
-                "text": "There is no event date here. {gloss:no_date_or_ranking}",
+                "text": f"Notice the answer gives no date: {must} {{gloss:no_date_or_ranking}}",
             }
         )
         return CompositionProviderResponse(
@@ -332,24 +361,78 @@ def _distribution(values: list[int]) -> dict[str, float] | None:
     }
 
 
-def _cost(calls: list[Call], model_calls: list[Call]) -> dict[str, Any] | None:
-    """List-price cost: per model call, and per answer explained (cache hits cost nothing)."""
-    costs = [call.cost_usd for call in model_calls if call.cost_usd is not None]
-    if not costs:
+def _cost(
+    calls: list[Call], model_calls: list[Call], model: str, billed: list[tuple[int, int]]
+) -> dict[str, Any] | None:
+    """Cost from the provider's own token usage (every completed call, including one that
+    finished after the deadline), at list price.  Cache hits cost nothing."""
+    from astrologer.composition.anthropic_messages import PRICE_PER_MILLION_TOKENS, cost_usd
+
+    costs = [cost_usd(model, inp, out) for inp, out in billed]
+    priced = [cost for cost in costs if cost is not None]
+    if not priced:
         return None
-    total = sum(costs)
+    total = sum(priced)
+    accepted = sum(1 for call in model_calls if call.outcome == "accepted")
+    price = PRICE_PER_MILLION_TOKENS.get(model)
     return {
-        "price_basis": "Anthropic list price per million tokens, input/output (see "
-        "astrologer.composition.anthropic_messages.PRICE_PER_MILLION_TOKENS)",
+        "price_basis": f"{model} list price, USD per million tokens (input, output) = {price} "
+        "(astrologer.composition.anthropic_messages.PRICE_PER_MILLION_TOKENS); tokens are the "
+        "API's own usage figures for each completed call",
+        "billed_calls": len(billed),
+        "billed_input_tokens": sum(inp for inp, _out in billed),
+        "billed_output_tokens": sum(out for _inp, out in billed),
         "total": round(total, 4),
-        "per_model_call_mean": round(total / len(costs), 6),
-        "per_model_call_p95": round(sorted(costs)[min(len(costs) - 1, int(len(costs) * 0.95))], 6),
+        "per_model_call_mean": round(total / len(priced), 6),
+        "per_model_call_p95": round(
+            sorted(priced)[min(len(priced) - 1, int(len(priced) * 0.95))], 6
+        ),
         "per_answer_including_cache_hits": round(total / len(calls), 6) if calls else None,
+        "per_accepted_explanation": round(total / accepted, 6) if accepted else None,
     }
 
 
+def _rejection_examples(model_calls: list[Call], per_reason: int = 3) -> list[dict[str, Any]]:
+    """Up to ``per_reason`` rejected paragraphs per reason, as the model wrote them (synthetic
+    benchmark charts; references unresolved), for diagnosis."""
+    from astrologer.composition.plain_words import _Output
+
+    examples: list[dict[str, Any]] = []
+    seen: Counter[str] = Counter()
+    for call in model_calls:
+        if call.outcome not in {"rejected", "invalid_schema"} or call.raw_output is None:
+            continue
+        reason = call.reason or call.outcome
+        if seen[reason] >= per_reason:
+            continue
+        seen[reason] += 1
+        example: dict[str, Any] = {
+            "reason": reason,
+            "domain": call.domain,
+            "include_provisional": call.include_provisional,
+        }
+        try:
+            paragraphs = _Output.model_validate_json(call.raw_output).paragraphs
+            paragraph = paragraphs[call.paragraph or 0]
+            example.update(topic=paragraph.topic, text=paragraph.text)
+        except Exception:  # noqa: BLE001 - invalid_schema: report its shape only
+            raw = json.loads(call.raw_output)
+            texts = [str(p.get("text", "")) for p in raw.get("paragraphs", [])]
+            example.update(
+                paragraphs=len(texts), longest_paragraph_chars=max(map(len, texts), default=0)
+            )
+        examples.append(example)
+    return examples
+
+
 def _summary(
-    calls: list[Call], model: str, unchanged: bool, seconds: float, recorder: Recorder
+    calls: list[Call],
+    model: str,
+    unchanged: bool,
+    seconds: float,
+    recorder: Recorder,
+    benchmark_version: str = "",
+    deadline: float = 0.0,
 ) -> dict[str, Any]:
     model_calls = [call for call in calls if call.outcome != "cache_hit"]
     outcomes = Counter(call.outcome for call in calls)
@@ -368,9 +451,12 @@ def _summary(
         and unchanged
         and recorder.answers_changed == 0
     )
+    completed = [c.latency_ms for c in model_calls if c.outcome != "timeout"]
     return {
-        "gate": "NEXT-EXPLAIN-02 plain-words real-model gate (facts by reference)",
-        "benchmark": "consultation_quality v31 (frozen fixtures), explainer on vs off",
+        "gate": "NEXT-EXPLAIN-03 plain-words real-model gate (facts by reference; the provider "
+        "reads references and roles only, packet v3)",
+        "benchmark": f"{benchmark_version or 'consultation_quality'} (frozen fixtures), "
+        "explainer on vs off",
         "model": model,
         "wall_seconds": round(seconds),
         "explainer_calls": len(calls),
@@ -380,14 +466,18 @@ def _summary(
             round(100 * accepted / len(model_calls), 1) if model_calls else None
         ),
         "rejection_reasons": dict(reasons.most_common()),
+        "rejection_examples": _rejection_examples(model_calls),
         "latency_ms_per_model_call": _distribution([c.latency_ms for c in model_calls]),
+        "latency_ms_completed_calls": _distribution(completed),
+        "deadline_ms": int(deadline * 1000),
+        "model_calls_at_the_deadline": outcomes.get("timeout", 0),
         "input_tokens_per_model_call": _distribution(
             [c.input_tokens for c in model_calls if c.input_tokens is not None]
         ),
         "output_tokens_per_model_call": _distribution(
             [c.output_tokens for c in model_calls if c.output_tokens is not None]
         ),
-        "cost_usd": _cost(calls, model_calls),
+        "cost_usd": _cost(calls, model_calls, model, recorder.billed),
         "deterministic_unchanged": {
             "benchmark_results_identical_on_vs_off": unchanged,
             "answers_checked": recorder.answers_checked,
@@ -428,12 +518,17 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
     lines = [
         '# "In plain words": sample explanations for owner and reviewer reading',
         "",
-        "Generated by `apps/api/tests/explain_gate.py` (NEXT-EXPLAIN-02, facts by reference) "
-        f"with model `{summary['model']}` over the frozen v31 benchmark (synthetic births "
-        "only). Every sample below passed the validator and is shown exactly as the app would "
-        "show it, followed by what the model actually wrote (references in braces) and what "
-        "each reference rendered: every planet, sign, house, period, date and number was "
-        "written by the app from the answer, not by the model. "
+        "Generated by `apps/api/tests/explain_gate.py` (NEXT-EXPLAIN-03, facts by reference, "
+        f"packet v3) with model `{summary['model']}` over the frozen benchmark "
+        f"(`{summary['benchmark'].split(' ')[0]}`, synthetic births only). The model read "
+        'references with their type and role (for example `{fact:lord10_in}`: "a whole '
+        'clause stating where your tenth lord is placed (sign and house)"), never the text '
+        "they render, except the admitted statements of the rules the answer shows and the "
+        "glossary entries it uses: no date, degree, Lagna sign, chart placement or house "
+        "position was sent to the provider. Every sample below passed the validator and is "
+        "shown exactly as the app would show it, followed by what the model actually wrote "
+        "(references in braces) and what each reference rendered: every planet, sign, house, "
+        "period, date and number was written by the app from the answer, not by the model. "
         "**Not reviewed.** The glossary these cite is PROVISIONAL (open item 29). Enabling the "
         "explainer in production needs the gate pass plus owner and reviewer sign-off on these "
         "samples and the glossary.",
@@ -448,6 +543,22 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
         + f"{'PASS' if summary['pass'] else 'FAIL'} (details in `{summary['results_file']}`).",
         "",
     ]
+    latency = summary.get("latency_ms_per_model_call") or {}
+    cost = summary.get("cost_usd") or {}
+    if latency:
+        lines += [
+            f"Latency per model call: p50 {latency['p50'] / 1000:.1f} s, p95 "
+            f"{latency['p95'] / 1000:.1f} s (deadline {summary.get('deadline_ms', 0) / 1000:.0f} s"
+            f", {summary.get('model_calls_at_the_deadline', 0)} calls reached it)."
+            + (
+                f" Cost from the API's token usage: ${cost['per_model_call_mean']:.5f} per model "
+                f"call, ${cost['per_accepted_explanation']:.5f} per accepted explanation, "
+                f"${cost['total']:.4f} for the whole run."
+                if cost.get("per_accepted_explanation")
+                else ""
+            ),
+            "",
+        ]
     if shortfall:
         lines += ["Fewer accepted explanations than planned for: " + "; ".join(shortfall) + ".", ""]
     for number, call in enumerate(chosen, 1):
@@ -492,6 +603,13 @@ def main() -> int:
         help="local (OpenAI-compatible, e.g. Ollama) or anthropic (key from EXPLAINER_API_KEY)",
     )
     parser.add_argument("--deadline", type=float, default=300.0)
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        default=None,
+        help="read only EXPLAINER_API_KEY from this git-ignored file (python-dotenv), never "
+        "printed; the environment variable wins when set",
+    )
     parser.add_argument("--fake", action="store_true")
     parser.add_argument(
         "--pilot",
@@ -525,8 +643,16 @@ def main() -> int:
         )
 
         key = os.environ.get("EXPLAINER_API_KEY")
+        if not key and args.env_file is not None:
+            from dotenv import dotenv_values
+
+            # Only this one value is read into this process; nothing from the file is printed
+            # or put into the environment.
+            key = dotenv_values(args.env_file).get("EXPLAINER_API_KEY")
         if not key:
-            print("no key: set EXPLAINER_API_KEY (never printed)", file=sys.stderr)
+            print(
+                "no key: set EXPLAINER_API_KEY or pass --env-file (never printed)", file=sys.stderr
+            )
             return 2
         model = args.model or DEFAULT_EXPLAINER_MODEL
         transport = AnthropicMessagesTransport(
@@ -554,7 +680,15 @@ def main() -> int:
     unchanged = json.dumps(on, sort_keys=True, default=str) == json.dumps(
         off, sort_keys=True, default=str
     )
-    summary = _summary(recorder.calls, model, unchanged, seconds, recorder)
+    summary = _summary(
+        recorder.calls,
+        model,
+        unchanged,
+        seconds,
+        recorder,
+        benchmark_version=str(on.get("result_version", "")),
+        deadline=args.deadline,
+    )
     summary["deadline_seconds"] = args.deadline
     summary["provider"] = "fake" if args.fake else args.provider
     if args.pilot:

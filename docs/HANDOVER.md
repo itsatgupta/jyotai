@@ -1,4 +1,4 @@
-Last refreshed 2026-12-02 (NEXT-EXPLAIN-02 "facts by reference" + Anthropic explainer provider + "JyotAI" spelling in the comparison texts, benchmark v32; deployed with both language-model flags off, live SHAs below). The explainer's gate of record (Claude Haiku 5.5) has **not run yet**: it waits for the owner's `EXPLAINER_API_KEY` on the engineering machine (section "Next explainer step"). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-02 (NEXT-EXPLAIN-03: the explainer's provider payload carries references with their type and role, the admitted rule texts the answer shows and the glossary entries it uses, never dates, placements or the Lagna; packet v3, prompt v4, validator unchanged). **The explainer's gate of record ran on Claude Haiku 5.5** (full v32 benchmark, toggle off and on, two runs): every automated pass condition met in both runs (0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, 968 answers unchanged), but only 35.6% of model calls accepted after one prompt adjustment (run 1: 8.0%; target 80%), and reading the 20 samples found 8 with a mislabelled "reviewed rule" paragraph: **not ready for sign-off** (section "Next explainer step"). Both language-model flags stay off in production. Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -347,6 +347,54 @@ Last refreshed 2026-12-02 (NEXT-EXPLAIN-02 "facts by reference" + Anthropic expl
   the explainer provider, flagged for the lawyer (`DATA_INVENTORY.md` row 10a). Comparison texts
   now say "JyotAI" (were "JyotishAI"; benchmark v32). Method: `docs/ASTROLOGY_METHOD.md`
   ""Facts by reference"".
+- **"In plain words": references and roles only** (NEXT-EXPLAIN-03; privacy, no doctrine;
+  explainer still OFF in production): the provider receives each reference with its type and a
+  fixed role (`{period:p2}` "an Antardasha the answer names, with its dates", `{fact:lord10_in}`
+  "where your tenth lord is placed: its sign and house"), the domain, the provisional flag, which
+  glossary terms the answer uses and the one reference the "no date" paragraph must include;
+  never the text a reference renders (no date, degree, longitude, Lagna sign, sign, nakshatra,
+  placement or house position), except (owner decision, 2026-12-02) the admitted text of each
+  reviewed and provisional rule the answer shows (statement only, never its placement sentence;
+  a rule text can reveal which placements apply) and the text of each glossary entry the answer
+  uses, so the model can explain them in plain words; "new interpretation" still rejects any
+  meaning word the cited text lacks. The app renders every reference from the answer as before. Ids that carried chart values changed: no `planet_<lord>` duplicate for a
+  house lord (kārakas keep `planet_<name>`), `antardashas_m<N>` instead of
+  `antardashas_<lord>`; `no_date_paragraph_must_cite` names the timing status line whether or
+  not a timing rule matched. Fact roles say each fact reference is a whole clause (a smoke call
+  before the gate showed noun-like roles led the model to write 'The planet that rules it is
+  {fact:ruler10}'). Versions `plain-words-packet-v3`, `plain-words-prompt-v4` (v3 in gate run 1)
+  (validator v2, explainer v2 unchanged). Tests `tests/test_explain_03.py` (outside the ids: no
+  digit, month, sign, nakshatra or planet name outside the rule and glossary texts; no
+  planet–house pairing; rule texts equal the admitted statements; no placement sentence or other
+  item text; closed id set; 16 synthetic births, 12 packets, 1 payload for Property). Privacy
+  drafts updated (`DATA_INVENTORY.md` rows 10/10a, notice draft "the rule texts shown in your
+  answer, which can reveal which chart placements apply; no birth details"; the Dasha-date/Lagna
+  flag dropped: none is sent). Gate
+  runner: `--env-file` (python-dotenv reads only `EXPLAINER_API_KEY`), provider-billed tokens
+  per completed call, rejection examples, v32 labels. Method: `docs/ASTROLOGY_METHOD.md`
+  "NEXT-EXPLAIN-03". **Gate of record, Claude Haiku 5.5, 12 s deadline, 2026-12-02**
+  (`docs/review/explain-gate-results.json`, run 1 kept as `explain-gate-run1-*`): 412 explainer
+  calls per run, 188 model calls, 224 served from the answer-hash cache. Run 1 (prompt v3): 15
+  accepted (8.0%), rejections `literal_number` 42, `uncited_term` 29,
+  `sentence_reference_inside_sentence` 23, `new_interpretation` 21, `copied_reference_text` 16,
+  others 57. Run 2 (prompt v4: paragraph count, colons, one-word lead-ins, no number words,
+  short fresh sentences, never echo a role, worked example): 67 accepted (35.6%), rejections
+  `ranking_wording` 37, `literal_number` 22, `uncited_term` 22, `new_interpretation` 11,
+  `provisional_item_outside_provisional_paragraph` 7, `literal_house` 7, `unknown_reference` 6,
+  others 9. Both runs: 0 validator failures reaching the user, 100% of paragraphs cited (250/250;
+  1,000/1,000), 0 guard violations, 0 unsupported faithfulness re-checks (1,517; 6,266), 968
+  answers unchanged. Latency per model call run 2: p50 3.1 s, p95 3.8 s, max 6.3 s (run 1: 3.0 /
+  3.9 / 4.5 s); 0 calls at the 12 s deadline. Cost from the API's token usage at list price
+  ($0.10 / $0.50 per million): run 2 mean 5,716 input / 532 output tokens, $0.00084 per model
+  call, $0.00038 per answer including cache hits, $0.0024 per accepted explanation, $0.158 for the
+  run (run 1: $0.00079 per call, $0.148). Before run 1: 2 smoke calls (one exposed noun-like
+  fact roles, fixed: roles now say "a whole clause stating …"); between the runs: 16 diagnostic
+  calls with the run-1 prompt to see the rejected paragraphs (not gate runs). Reading the
+  samples (`docs/review/explain-samples.md`, findings at the top): 8 of 20 present an answer
+  sentence or the glossary definition as "the reviewed rule the answer quotes" where the answer
+  shows no rule (the validator does not require a "rule" paragraph to cite a rule); the rule
+  paragraph's plain-words sentence is mostly the prompt example verbatim; one clause used as an
+  object; long renderings (about 3,700 characters).
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -397,7 +445,7 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). Gate of record **not run yet**: needs `EXPLAINER_API_KEY` in the engineering machine's shell (`~/.zshrc`; never pasted into a chat), then `uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12` | Engineering (run), Atul (key; sign-off) and reviewer (sign-off) |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. Not ready for sign-off: next a validator rule (a "rule" paragraph must cite a rule; owner go-ahead), prompt v5 and a fresh gate run ("Next explainer step"). Enabling in production then needs owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29) and `EXPLAINER_API_KEY` set on Render | Engineering (run), Atul (key; sign-off) and reviewer (sign-off) |
 | 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): owner and reviewer approval of each entry (then `status` APPROVED with both approvals; the loader refuses APPROVED otherwise) | Atul, reviewer |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
@@ -415,23 +463,28 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next explainer step: the gate of record on Claude Haiku 5.5
+## Next explainer step: after the gate of record (NEXT-EXPLAIN-03)
 
-"Facts by reference" (owner decision 2026-12-02) is built and merged (NEXT-EXPLAIN-02; method in
-`docs/ASTROLOGY_METHOD.md`). What remains before `EXPLAINER_ENABLED` could be turned on:
+The gate of record ran on Claude Haiku 5.5 on 2026-12-02 (results above, under "Current
+capabilities"; files `docs/review/explain-gate-results.json`, `docs/review/explain-samples.md`,
+run 1 as `explain-gate-run1-*`). The automated pass conditions hold; acceptance (35.6%) and the
+samples do not yet support turning the explainer on. What remains before `EXPLAINER_ENABLED` could
+be turned on:
 
-1. **Owner:** put an Anthropic API key in `~/.zshrc` as `export EXPLAINER_API_KEY=…` on the
-   engineering machine (never in a chat, never in the repo).
-2. **Engineering:** `cd apps/api && uv run python tests/explain_gate.py --provider anthropic
-   --model claude-haiku-5-5 --deadline 12` (full v31 benchmark explainer on vs off, outside
-   production; it refuses to run on Render). Pass: 0 validator failures reaching the user, 100%
-   of paragraphs cited, 0 guard violations, every faithfulness re-check supported, every answer
-   unchanged. It writes `docs/review/explain-gate-results.json` (pass rate, rejection reasons,
-   p50/p95 latency, cost per answer at list price) and `docs/review/explain-samples.md` (20
-   answers, six domains, toggle off and on, each with the model's raw text and every reference
-   resolved). Commit both (docs only: Render does not redeploy).
+1. **Owner:** go-ahead for one validator rule: a "rule" paragraph must cite a `{rule:…}` item
+   (mirrors `term_without_glossary_entry`; would have rejected the 8 mislabelled samples). This
+   task changed no validator rule, as instructed.
+2. **Engineering:** that rule, then prompt v5: no copyable example sentence for the rule
+   paragraph, no counting lead-ins ("one … another … a third"), skip the rule paragraph when no
+   rule is listed, one "term" paragraph at most, never "kāraka" unless the cited text has it. Then
+   rerun the gate: `cd apps/api && caffeinate -i uv run python tests/explain_gate.py --provider
+   anthropic --model claude-haiku-5-5 --deadline 12 --env-file ../../.env` (the key is in the
+   git-ignored repo-root `.env`; `--env-file` reads only `EXPLAINER_API_KEY`, never printed). Pass:
+   0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations; target
+   80% accepted; then read the 20 samples before handing them over.
 3. **Owner and reviewer:** sign off the samples and the glossary (open items 7 and 29); the
-   lawyer: the Anthropic line in the privacy notice (`DATA_INVENTORY.md` row 10a).
+   lawyer: the Anthropic line in the privacy notice (`DATA_INVENTORY.md` row 10a: "the rule texts
+   shown in your answer, which can reveal which chart placements apply; no birth details").
 4. Only then, and only by owner decision: on Render set `EXPLAINER_PROVIDER=anthropic`,
    `EXPLAINER_API_KEY`, and the new consent version with the Anthropic line, then
    `EXPLAINER_ENABLED=true`. Until then it stays off.
@@ -444,7 +497,9 @@ web now shows follow-up chips after a combined answer).
 - CALC-02 is **NO-GO** for numerical certification; CALC-03 is a general expert confirmation only.
 - **Gate:** `LLM_ENABLED` stays off until `composition/comparison_guard.py` and `composition/evaluative_guard.py` pass
   against a real model on the full benchmark (so far tested with fake transports only). `EXPLAINER_ENABLED`
-  (NEXT-EXPLAIN-01) stays off under the same gate; its validator is tested with fake transports only.
+  (NEXT-EXPLAIN-01) stays off under the same gate; its validator has now run against the real
+  model (NEXT-EXPLAIN-03 gate of record: automated conditions met, acceptance and samples not yet
+  sufficient, see "Next explainer step").
 
 ## Procedure
 
@@ -464,6 +519,8 @@ web now shows follow-up chips after a combined answer).
    (`test_v32_changes_v31_only_by_the_jyotai_spelling_in_the_comparison_texts`). The reviewed
    timing statements keep their admitted "JyotishAI" wording (changes only through review).
    The explainer stays off in the benchmark (no answer gains a field).
+   NEXT-EXPLAIN-03 changes no journey (no v33): the explainer is off in the benchmark and the
+   payload is not part of any answer; the frozen v32 replay passes unchanged.
    NEXT-EXPLAIN-01 changes no journey (no v32): with `EXPLAINER_ENABLED` off no answer gains a
    field (`plain_words` is serialized only when present), the fingerprint is internal and the
    removed GET search is in no journey; the frozen v31 replay passes unchanged.
@@ -581,7 +638,10 @@ web now shows follow-up chips after a combined answer).
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
 
-## Test baselines (after NEXT-EXPLAIN-02, local)
+## Test baselines (after NEXT-EXPLAIN-03, local)
+
+- Backend: **2080 passed** after NEXT-EXPLAIN-03 (`test_explain_03.py` +13: data minimisation over every domain, toggle off and on and a timing-match chart; closed id set; rendering of facts the provider never saw; identical payloads across charts; `answer_uses_term` and the "no date" citation against the unchanged validator; rule texts equal the admitted statements, no placement sentence sent; "new interpretation" still rejects meaning the rule text lacks; `test_explain_01/02` read the payload through a test-only view that adds each reference's text); ruff clean (230 files), mypy clean (144 source files). Gate runner `--fake` wiring check: 412 explainer calls, 188 model calls, every check passing, 968 answers unchanged.
+- Frontend: **312 passed** (no web change: `packet_version`/`prompt_version` are typed `string`); lint and build clean.
 
 - Backend: **2067 passed** after NEXT-EXPLAIN-02 (`test_explain_02.py` +60: every new rejection reason, renderer, the pilot's regressions, period self-consistency, Anthropic transport with a fake SDK client, settings and wiring; `test_explain_01.py` moved to references (50); v32 replay + v32 diff test); ruff clean (229 files), mypy clean (144 source files).
 - Frontend: **312 passed** (explainer contract v2); lint and build clean.

@@ -1092,6 +1092,63 @@ that class of error instead of detecting it afterwards.
   and no term or meaning word its references do not carry. Cost per answer at list price
   (`PRICE_PER_MILLION_TOKENS`). Samples show the model's raw text and every reference resolved.
 
+#### NEXT-EXPLAIN-03: the provider reads references and roles only (packet v3)
+
+Presentation and privacy only, no doctrine; the validator is unchanged (`plain-words-validator-v2`).
+Why: under facts by reference the model already writes no fact, so it no longer needs to read
+any. The v2 payload sent each reference with the text it renders (Dasha dates, the Lagna sign,
+placements, rule text), and exact Dasha dates with the Lagna and the Moon's nakshatra can narrow
+down a birth date and time.
+
+- **Payload** (`PlainWordsPacket.model_payload`, `plain-words-packet-v3`): each item as
+  `{"ref", "role"}` in its group (its type): answer sentences by section only ("a sentence of the
+  answer's direct reply", "the timing status line", "a limit line: …"), periods by type only ("an
+  Antardasha the answer names, with its dates"; no lord, no date), facts by role with the house
+  ordinal in words ("the sign of your tenth house", "where your tenth lord is placed: its sign and
+  house", "your birth nakshatra"), rules as "a reviewed rule the answer quotes (supporting)",
+  provisional items as "a provisional item, not yet checked by the expert reviewer", glossary
+  entries as "glossary entry" with `answer_uses_term` (the same test as `term_not_in_answer`,
+  `plain_words.terms_used`). Also `domain`, `provisional_items_allowed` and
+  `no_date_paragraph_must_cite`. The item texts stay in the app, which renders every reference as
+  before. Removed from the payload: `renders`, `label`, `timing_status`,
+  `reviewed_timing_applies_in`.
+- **Texts the model does read** (owner decision, 2026-12-02), as `text` (`PacketItem.provider_text`):
+  each reviewed rule's statement exactly as admitted and each provisional item's statement, so the
+  model can say in plain words what kind of statement it is; never the placement sentence before
+  it ("Your D1 tenth-house lord is placed in the sixth house.", "your D1 2nd house, Libra, whose
+  lord is Venus"), which states the reader's own house or sign. A rule text can reveal which
+  placements apply (a rule is shown only when its placement holds); `DATA_INVENTORY.md` row 10a.
+  And the text of each glossary entry the answer uses. The validator still checks the model's own
+  words against the cited items (the "new interpretation" check rejects any meaning word the
+  cited text does not carry; `test_new_interpretation_still_rejects_meaning_the_rule_text_does_not_carry`).
+- **Ids that carried chart values**: the duplicate `fact:planet_<lord>` for a house lord is gone
+  (it repeated `lord<N>_in`, and in a Career answer its id alone named the 10th lord);
+  `planet_<name>` stays only for the domain's fixed kārakas. `antardashas_<lord>` is now
+  `antardashas_m<N>` (the running Mahadasha lord is chart-derived).
+- **The "no date" citation**: `no_date_paragraph_must_cite` names the timing status line whenever
+  the answer has one, whether or not a reviewed timing indication applies (a MATCH status line is
+  itself an item saying one applies), else the first item saying one applies. So a Career year
+  answer's payload does not show whether a timing rule matched; a comparison with an applying
+  indication names a comparison sentence (one bit of shape, `DATA_INVENTORY.md` row 10a).
+- **Prompt** `plain-words-prompt-v3` (gate run 1), `plain-words-prompt-v4` (gate run 2: paragraph
+  count, a colon before every sentence reference, one-word lead-ins before facts, no number
+  words, short fresh sentences, never echo a role, a worked example): the model is told it never
+  sees the chart, that a role
+  describes a reference and is never copied, and that a technical term or a life-area or meaning
+  word may appear in its own words only in a paragraph citing a rule, provisional item or glossary
+  entry whose text uses that word (what the validator enforces). The rule paragraph is a
+  a lead-in, the reference and a plain-words sentence using only words of the rule's text; a term
+  paragraph likewise uses only what the glossary entry says. Numbers, planets, signs and house
+  ordinals in those texts are never repeated in the model's words (`literal_*`).
+- **Tests** (`tests/test_explain_03.py`, every domain, toggle off and on, and a chart where a
+  timing rule matches): outside the rule and glossary texts and the reference ids the payload
+  holds no digit, month, sign, nakshatra or planet name and no degree mark; no entry (id and role
+  together) pairs a planet with a house; rule texts equal the admitted statements; no placement
+  sentence and no other item text is sent; fact ids come from a closed set; the app still renders the
+  facts the provider never saw; many charts send one byte-identical payload (Property: 16
+  synthetic births, 12 different packets, 1 payload); `answer_uses_term` and the "no date"
+  citation agree with the unchanged validator.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
