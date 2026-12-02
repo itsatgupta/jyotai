@@ -132,6 +132,16 @@ REJECTIONS: dict[str, tuple[str, Callable[[dict[str, object]], dict[str, object]
         lambda p: _one(p, "This is provisional. {gloss:provisional}", topic="provisional"),
     ),
     "too short": ("too_short", lambda p: _one(p, "{fact:house1}.")),
+    # Pilot (NEXT-EXPLAIN-02): a glossary entry copied into the text and then referenced.
+    "copied reference text": (
+        "copied_reference_text",
+        lambda p: _one(
+            p,
+            "Notice there is no date: the Dasha dates shown are calculated periods, not dates "
+            "of events. {gloss:no_date_or_ranking}",
+            "no_date_or_ranking",
+        ),
+    ),
 }
 
 

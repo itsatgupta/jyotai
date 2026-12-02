@@ -750,6 +750,27 @@ def _placement_rejection(
     return None
 
 
+_COPY_WORDS: Final = 8
+
+
+def _normalised(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9']+", text.lower()))
+
+
+def _copies_packet_text(own: str, packet: PlainWordsPacket) -> bool:
+    """True when the model's own words repeat a run of eight or more words of any packet item
+    (a reference renders that text; the model writes connecting words, never the content)."""
+    words = _normalised(own).split()
+    if len(words) < _COPY_WORDS:
+        return False
+    texts = [f" {_normalised(item.text)} " for item in packet.items]
+    for start in range(len(words) - _COPY_WORDS + 1):
+        run = " " + " ".join(words[start : start + _COPY_WORDS]) + " "
+        if any(run in text for text in texts):
+            return True
+    return False
+
+
 # --- the validator --------------------------------------------------------------------------
 
 
@@ -810,6 +831,8 @@ def _reference_rejection(
     literal = literal_fact(own)
     if literal is not None:
         return literal
+    if _copies_packet_text(own, packet):
+        return "copied_reference_text"
     cited = [items[reference] for reference in found]
     cites_provisional = any(item.kind == "prov" for item in cited)
     if paragraph.topic == "provisional":
@@ -921,8 +944,10 @@ _INSTRUCTIONS: Final = "\n".join(
         "- {answer:...}, {rule:...}, {gloss:...} and {prov:...} render one or more whole "
         "sentences. Each stands alone as its own sentence, or follows a lead-in that ends "
         "with a colon: 'The reviewed rule says: {rule:r1}'.",
-        "- Use each reference at most once per paragraph. Put nothing in braces except a "
-        "reference from the packet.",
+        "- Use each reference at most once per paragraph, and never two references that "
+        "state the same fact (for example {fact:lord10_in} and the same planet's "
+        "{fact:planet_...}): pick one. Never copy the text a reference renders; write the "
+        "reference instead. Put nothing in braces except a reference from the packet.",
         'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ...}]}. '
         "Write at most 6 paragraphs, in this order, skipping any whose material is not in "
         "the packet:",
