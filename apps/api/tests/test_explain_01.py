@@ -11,6 +11,7 @@ import re
 from collections.abc import Callable, Iterator
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,12 +33,14 @@ from astrologer.composition.models import (
     CompositionProviderRequest,
     CompositionProviderResponse,
     DetailedComposedAnswer,
+    PlainWordsExplanation,
 )
 from astrologer.composition.openai_compatible import LanguageModelTransportError
 from astrologer.composition.plain_words import (
     PLAIN_WORDS_CACHE,
     PLAIN_WORDS_COUNTER,
     PlainWordsExplainer,
+    PlainWordsPacket,
 )
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.provisional import HELD_STATEMENT
@@ -60,21 +63,61 @@ Writer = Callable[[dict[str, object]], dict[str, object]]
 
 
 class _Fake:
-    """A fake model: ``writer`` turns the packet it received into the JSON it returns."""
+    """A fake model: ``writer`` turns the packet it received into the JSON it returns.
+
+    Since NEXT-EXPLAIN-03 the model reads references and roles only.  A test's writer picks
+    references by the text they render, so it gets a view of the payload with each entry's
+    ``renders`` added from the packet the explainer is sending (``current``, set by
+    :class:`_SpyExplainer`); :meth:`packets` is what the model really read."""
 
     def __init__(self, writer: Writer) -> None:
         self.writer = writer
         self.requests: list[CompositionProviderRequest] = []
+        self.sent: list[PlainWordsPacket] = []
+        self.current: PlainWordsPacket | None = None
 
     def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+        assert self.current is not None
         self.requests.append(request)
-        output = self.writer(json.loads(request.user_payload_json))
+        self.sent.append(self.current)
+        output = self.writer(_view(request.user_payload_json, self.current))
         return CompositionProviderResponse(
             output_json=json.dumps(output), provider_id="fake", model_id="fake-plain-words"
         )
 
     def packets(self) -> list[dict[str, object]]:
+        """What the model read."""
         return [json.loads(request.user_payload_json) for request in self.requests]
+
+    def views(self) -> list[dict[str, object]]:
+        """What the model read, with the text each reference renders (test-only)."""
+        return [
+            _view(request.user_payload_json, packet)
+            for request, packet in zip(self.requests, self.sent, strict=True)
+        ]
+
+
+def _view(payload_json: str, packet: PlainWordsPacket) -> dict[str, object]:
+    payload = json.loads(payload_json)
+    texts = {item.reference: item.text for item in packet.items}
+    for group in payload.values():
+        for entry in group if isinstance(group, list) else ():
+            if isinstance(entry, dict):
+                entry["renders"] = texts[entry["ref"]]
+    assert isinstance(payload, dict)
+    return payload
+
+
+class _SpyExplainer(PlainWordsExplainer):
+    """Hands the fake the packet being explained (a cache hit never reaches the fake)."""
+
+    def __init__(self, fake: _Fake, **options: Any) -> None:
+        super().__init__(fake, **options)
+        self._fake = fake
+
+    def explain(self, packet: PlainWordsPacket) -> PlainWordsExplanation | None:
+        self._fake.current = packet
+        return super().explain(packet)
 
 
 def _items(packet: dict[str, object], group: str) -> list[dict[str, str]]:
@@ -138,7 +181,7 @@ def _service(writer: Writer = _faithful) -> tuple[AskJyotAIService, _Fake]:
         base._interpretation_evidence_builder,
         base._answer_composer,
         base._career_timing_service,
-        explainer=PlainWordsExplainer(fake),
+        explainer=_SpyExplainer(fake),
     )
     return service, fake
 
@@ -166,7 +209,7 @@ def _counter() -> Iterator[None]:
 def career_packet() -> dict[str, object]:
     service, fake = _service()
     _answer(service)
-    return fake.packets()[0]
+    return fake.views()[0]
 
 
 def _validate(writer: Writer, question: str = CAREER) -> DetailedComposedAnswer:
@@ -240,15 +283,21 @@ def test_packet_holds_the_structured_answer_and_derivation(
     assert facts["{fact:ruler10}"] == "Gemini is ruled by Mercury"
     assert facts["{fact:lord10}"] == "Mercury is your 10th lord"
     assert facts["{fact:lord10_in}"] == "your 10th lord is in Aquarius, your 6th house"
-    assert facts["{fact:antardashas_mercury}"].startswith("inside the Mercury Mahadasha")
+    assert facts["{fact:antardashas_m1}"].startswith("inside the Mercury Mahadasha")
     assert _items(career_packet, "rules")
     timing = [
-        i for i in _items(career_packet, "answer_sentences") if i.get("label") == "timing status"
+        i
+        for i in _items(career_packet, "answer_sentences")
+        if i["role"] == "the timing status line"
     ]
     assert timing[0]["renders"].startswith("Timing status: NO_MATCH")
-    assert career_packet["timing_status"] == "NO_MATCH"
-    assert career_packet["reviewed_timing_applies_in"] == []
-    assert [i for i in _items(career_packet, "answer_sentences") if i.get("label") == "limit"]
+    # NEXT-EXPLAIN-03: the timing status value is not sent; the "no date" paragraph cites the
+    # timing status line whether or not a reviewed timing indication applies.
+    assert "timing_status" not in career_packet
+    assert career_packet["no_date_paragraph_must_cite"] == [timing[0]["ref"]]
+    assert [
+        i for i in _items(career_packet, "answer_sentences") if i["role"].startswith("a limit line")
+    ]
     assert len(_items(career_packet, "glossary")) == len(active_glossary().entries)
     assert career_packet["provisional_items_allowed"] is False
     assert "provisional_items" not in career_packet
@@ -308,9 +357,9 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     explanation = answer.plain_words
     assert explanation is not None
     assert explanation.explainer_version == "plain-words-v2"
-    assert explanation.prompt_version == "plain-words-prompt-v2"
+    assert explanation.prompt_version == "plain-words-prompt-v3"
     assert explanation.validator_version == "plain-words-validator-v2"
-    assert explanation.packet_version == "plain-words-packet-v2"
+    assert explanation.packet_version == "plain-words-packet-v3"
     assert (explanation.glossary_id, explanation.glossary_version) == (
         "jyotish.glossary.plain-words",
         "v1",
@@ -543,7 +592,7 @@ def _client(fake: _Fake | None) -> TestClient:
                 base._interpretation_evidence_builder,
                 base._answer_composer,
                 base._career_timing_service,
-                explainer=PlainWordsExplainer(fake),
+                explainer=_SpyExplainer(fake),
             )
 
         app.dependency_overrides[get_ask_jyotai_service] = explained
@@ -606,7 +655,11 @@ def _with(transport: object, **options: object) -> AskJyotAIService:
         base._interpretation_evidence_builder,
         base._answer_composer,
         base._career_timing_service,
-        explainer=PlainWordsExplainer(transport, **options),  # type: ignore[arg-type]
+        explainer=(
+            _SpyExplainer(transport, **options)
+            if isinstance(transport, _Fake)
+            else PlainWordsExplainer(transport, **options)  # type: ignore[arg-type]
+        ),
     )
 
 

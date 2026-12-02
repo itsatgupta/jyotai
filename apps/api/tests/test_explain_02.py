@@ -295,7 +295,7 @@ def test_every_period_item_states_the_dates_its_answer_sentence_states() -> None
     ):
         _answer(service, question)
     checked = 0
-    for packet in fake.packets():
+    for packet in fake.views():
         sentences = [item["renders"] for item in _items(packet, "answer_sentences")]
         for ref, text in _period_texts(packet).items():
             match = _PERIOD_TEXT.match(text)
@@ -342,11 +342,12 @@ def test_a_missing_applying_timing_indication_is_still_caught(question: str) -> 
     PLAIN_WORDS_CACHE.clear()
 
     def says_so(packet: dict[str, object]) -> dict[str, object]:
-        applies = packet["reviewed_timing_applies_in"]
-        assert isinstance(applies, list) and applies
+        # NEXT-EXPLAIN-03: the payload names the reference to include, not whether it applies.
+        applies = packet["no_date_paragraph_must_cite"]
+        assert isinstance(applies, list) and len(applies) == 1
         return _one(
             packet,
-            f"A reviewed timing indication applies here. {applies[0]} {{gloss:no_date_or_ranking}}",
+            f"Notice the answer gives no date: {applies[0]} {{gloss:no_date_or_ranking}}",
             "no_date_or_ranking",
         )
 
@@ -367,7 +368,8 @@ def test_a_term_the_answer_does_not_use_is_still_not_explained() -> None:
 # --- the packet and the prompt --------------------------------------------------------------
 
 
-def test_the_model_reads_references_with_the_text_each_renders() -> None:
+def test_the_model_reads_references_with_their_roles_only() -> None:
+    """NEXT-EXPLAIN-03: each reference with its type (group) and role, never its text."""
     service, fake = _service(_faithful)
     _answer(service)
     (request,) = fake.requests
@@ -378,7 +380,8 @@ def test_the_model_reads_references_with_the_text_each_renders() -> None:
     for group in groups:
         for item in _items(packet, group):
             assert re.fullmatch(r"\{(answer|period|fact|rule|gloss):[a-z0-9_]+\}", item["ref"])
-            assert item["renders"]
+            assert item["role"]
+            assert set(item) <= {"ref", "role", "answer_uses_term"}
     assert {i["ref"] for i in _items(packet, "glossary")} == {
         "{gloss:" + entry.id + "}" for entry in active_glossary().entries
     }
