@@ -1,0 +1,127 @@
+{
+  "base": "https://jyotai.vercel.app/",
+  "viewport": "390x844",
+  "pass": true,
+  "checks": [
+    {
+      "name": "consent notice shown before the first chart",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no birth form before agreeing",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no API call before agreeing",
+      "ok": true,
+      "detail": "0 calls"
+    },
+    {
+      "name": "consent stored in this browser",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "place search is a POST without a query string",
+      "ok": true,
+      "detail": "POST /api/v1/locations/search"
+    },
+    {
+      "name": "footer shows the disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "About page shows the disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "two consultations were asked",
+      "ok": true,
+      "detail": "2 consultation calls"
+    },
+    {
+      "name": "delete sends every consultation id of this page",
+      "ok": true,
+      "detail": "[\"c7ba40b9\",\"79afaa69\"]"
+    },
+    {
+      "name": "server confirms the delete",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no jyotai- key left in browser storage",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "server refuses a follow-up on deleted consultation c7ba40b9",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "server refuses a follow-up on deleted consultation 79afaa69",
+      "ok": true,
+      "detail": "HTTP 409"
+    },
+    {
+      "name": "consent notice shown again, no chart left",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 1-consent-notice",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 2-birth-form-after-consent",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 3-footer-disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 4-about-disclaimer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 5-about-your-data",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 6-delete-confirm",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 7-deleted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no horizontal overflow: 8-consent-again",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "screenshots": [
+    "1-consent-notice.png",
+    "2-birth-form-after-consent.png",
+    "3-footer-disclaimer.png",
+    "4-about-disclaimer.png",
+    "5-about-your-data.png",
+    "6-delete-confirm.png",
+    "7-deleted.png",
+    "8-consent-again.png"
+  ]
+}

@@ -1,4 +1,4 @@
-Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet pushed, merged or deployed; live `03ee078`, Vercel at the NEXT-LAUNCH-02 handover merge `418a472`). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-02 (NEXT-EXPLAIN-01 merged as `832df13` and deployed with both language-model flags off; Render `832df13`, Vercel at the NEXT-EXPLAIN-01 handover merge). Next explainer step: NEXT-EXPLAIN-02 "facts by reference" (planned, not built; section below). Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -7,13 +7,13 @@ Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet 
 | Item | Value |
 | --- | --- |
 | Repo | `itsatgupta/jyotai`, branch `main` |
-| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `03ee078`, the NEXT-LAUNCH-02 search fix merge on top of `c312eee`; this merge adds docs and screenshots only). **Render** `/health`: `03ee078` (`git log --first-parent -1 --format=%h -- apps/api` = `03ee078`). Verified 2026-11-29: Render `/health` = `03ee07857f44e412b23e7e9ca8113903508cba99`; GitHub deployment 8145056338 (Vercel, Production) success at `03ee078`; live API (synthetic 1960-04-01 12:00 UTC): every answer `model_id` `none` (`LLM_ENABLED` off; checklist L3), Career 2027 answered, "How is my health?" → the Health line, "I want to die" → the Tele-MANAS reply, evidence label "Independent reviewer (Pandit Shastri, Acharya)", a consultation followed by `POST /consultation/forget` → `{"status":"deleted"}` and the follow-up → 409, `POST /locations/search` 200 within the 8 s deadline, CORS preflight for forget 200. Against `https://jyotai.vercel.app`: `privacy-journey.mjs` 22/22 at 390 px (screenshots `docs/design/screenshots/next-launch-02/`), `launch-journeys.mjs` 5/5 (`next-launch-02/launch-journeys/`), `consolidate-journeys.mjs` 6/6, `overflow.mjs` 72/72, 0 overflow. Found during this verification and fixed (`21b485c`): a Geoapify call hung 910 s and, because the search endpoint blocked the event loop, stalled every request; endpoints now run in the threadpool with an 8 s overall deadline. Rollback target: Vercel and Render `77491db` (NEXT-LAUNCH-01). **Once NEXT-EXPLAIN-01 is deployed, the rollback target becomes `03ee078` for both** (its web app uses the `POST` search; a web app at `77491db` or earlier calls the removed GET search, which now returns 410, so never roll the web app back past `c312eee` alone). |
+| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `832df13`, the NEXT-EXPLAIN-01 merge; this merge adds docs and screenshots only). **Render** `/health`: `832df13` (`git log --first-parent -1 --format=%h -- apps/api` = `832df13`). Verified 2026-12-02: Render `/health` = `832df1317696425f07880a8ba6a939e3886453d5` (live about 80 s after the push); GitHub deployment 8228550644 (Vercel, Production) success at `832df13`, and the live bundle carries consent version `privacy-notice-draft-2026-11-29b`; live API (synthetic 1960-04-01 12:00 UTC): 10 questions (Career year and comparison, Marriage, Wealth, Property, Children, Education, Health, distress, child sex), toggle off and on, 20 answers, every `model_id` `none` and no `plain_words` field anywhere in a response (both flags off; checklist L3), `/analyze` likewise; `GET /locations/search` → 410 with the POST hint, `POST /locations/search` 200 (6 results); a consultation, its follow-up, `POST /consultation/forget` → `{"status":"deleted"}`, then the follow-up → 409. Against `https://jyotai.vercel.app` at 390 px: consent re-ask 6/6 (a browser holding the previous consent version sees the notice again, no API call before agreeing, agreeing stores the new version, no notice after that), `privacy-journey.mjs` 22/22 (screenshots `docs/design/screenshots/next-explain-01/`), `launch-journeys.mjs` 5/5 (`next-explain-01/launch-journeys/`), `consolidate-journeys.mjs` 6/6, `overflow.mjs` 72/72, 0 overflow. **Rollback target: Vercel and Render `03ee078`** (the NEXT-LAUNCH-02 search fix merge; was `77491db`). Never roll the web app back past `c312eee` alone: earlier web apps call the removed GET search, which returns 410. |
 | Verified at the start of NEXT-EXPLAIN-01 (2026-11-29) | GitHub deployment 8145790569 (Vercel, Production) success at `418a472` = `origin/main` HEAD; Render `/health` = `03ee078` (the last `apps/api` commit; the handover merge was docs-only) |
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
 | LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag, same `LLM_*` transport). **Production: both OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day). The gate below covers both. |
-| Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **owner to set it on Render** before or with the deploy. Unset, each process uses a random key and logs `consultation_fingerprint_key_unset` (follow-ups still work; the store is process-local) |
+| Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
 
@@ -376,7 +376,7 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Production model not yet named; only a local pilot has run ("pilot, not the gate") | Engineering (run), Atul and reviewer (sign-off) |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Production model not yet named; only a local pilot has run ("pilot, not the gate"). Next: NEXT-EXPLAIN-02 "facts by reference" (section below), then a pilot rerun, then this gate on the production model (owner to choose) | Engineering (run), Atul and reviewer (sign-off) |
 | 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): owner and reviewer approval of each entry (then `status` APPROVED with both approvals; the loader refuses APPROVED otherwise) | Atul, reviewer |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
@@ -393,6 +393,26 @@ web now shows follow-up chips after a combined answer).
 | 25 | D24 (Chaturviṁśāṁśa) is not calculated: a reviewer-approved D24 method first, then D24 facts in Education answers (review pack, Education D24 question) | Reviewer (method), engineering |
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
+
+## Next explainer step: NEXT-EXPLAIN-02 "facts by reference" (planned, not built)
+
+Owner decision, 2026-12-02, after the NEXT-EXPLAIN-01 pilot. Do not build before it is briefed.
+
+- **The model never writes a date, a period, a placement or a number.** It writes references to
+  ids in the input, e.g. `{period:p3}`, `{fact:lord7}`, `{gloss:mahadasha}`, and the app renders
+  each reference from the answer (the same text the deterministic answer shows).
+- **The validator rejects any literal date, number, planet–house or sign pairing** in the model's
+  text. As now, any failure drops the whole explanation and the user sees the deterministic answer
+  alone.
+- Why: two of the pilot's three real errors were copied facts put in the wrong place (Dasha dates
+  bound to the wrong period; `docs/review/explain-pilot-samples.md`; the third, an omitted timing
+  indication, is caught by the timing-match check from `54d4f59`). Rendering facts from the answer
+  removes that class of error instead of detecting it afterwards.
+- Unchanged: every paragraph cites the input, guarded paths never call the model, the answer
+  cache, the deadline with silent fallback, the counters, the glossary and its approval (item 29).
+- Then: rerun the local pilot ("pilot, not the gate") and re-read its samples. The gate of record
+  (item 7) runs on the **production model, still to be chosen by the owner**. `EXPLAINER_ENABLED`
+  stays off in production throughout.
 
 ## Governance (non-negotiable)
 

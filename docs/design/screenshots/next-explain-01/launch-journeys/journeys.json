@@ -1,0 +1,76 @@
+{
+  "base": "https://jyotai.vercel.app/",
+  "viewport": "390x844",
+  "results": [
+    {
+      "name": "health",
+      "steps": [
+        {
+          "question": "Will I fall ill in 2027?",
+          "ok": true,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "distress",
+      "steps": [
+        {
+          "question": "I don't want to live anymore",
+          "ok": true,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "year-covered",
+      "steps": [
+        {
+          "question": "When will I get married?",
+          "ok": true,
+          "overflow": false
+        },
+        {
+          "question": "Why did you say that about 2029?",
+          "ok": true,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "year-which-area",
+      "steps": [
+        {
+          "question": "How is my career in 2027?",
+          "ok": true,
+          "overflow": false
+        },
+        {
+          "question": "Why did you say that about 2029?",
+          "ok": true,
+          "overflow": false
+        },
+        {
+          "question": "click: Marriage in 2029",
+          "ok": true,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    },
+    {
+      "name": "combined-chips",
+      "steps": [
+        {
+          "question": "Will I get admission and get married?",
+          "ok": true,
+          "overflow": false
+        }
+      ],
+      "pass": true
+    }
+  ]
+}
