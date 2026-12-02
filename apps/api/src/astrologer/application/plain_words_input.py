@@ -19,9 +19,12 @@ the app renders the item's text, so each item's text is exactly what the reader 
 
 NEXT-EXPLAIN-03 (``plain-words-packet-v3``, data minimisation): every item also carries a
 fixed ``role`` ("the sign of your tenth house", "an Antardasha the answer names, with its
-dates"), and the provider receives only the references with their type and role, never the
-text.  Roles and reference ids hold no birth-derived value: no date, degree, sign, nakshatra,
-planet placement or house position.  So a planet never appears in a fact id for being a house
+dates"), and the provider receives the references with their type and role, never the text
+they render.  Exceptions (owner decision, 2026-12-02), as ``provider_text``: a reviewed or
+provisional rule's statement exactly as admitted (its placement sentence, which states the
+chart's house or sign, stays in the app) and the text of each glossary entry the answer uses.
+Roles and reference ids hold no birth-derived value: no date, degree, sign, nakshatra, planet
+placement or house position.  So a planet never appears in a fact id for being a house
 lord (a lord's placement is ``lord<N>_in``; ``planet_<name>`` is kept only for the domain's
 fixed kārakas) and the Antardasha order facts are numbered (``antardashas_m1``), not named
 after the running Mahadasha's lord.
@@ -112,23 +115,35 @@ _ANSWER_ROLES: Final[Mapping[str, str]] = {
 }
 _ANSWER_ROLE: Final = "a sentence of the answer"
 _RULE_ROLES: Final[Mapping[str, str]] = {
-    "Supporting": "a reviewed rule the answer quotes (supporting): its placement and statement",
-    "Reviewed rule": "a reviewed rule the answer quotes: its placement and statement",
+    "Supporting": (
+        "a reviewed rule the answer quotes (supporting): the app shows the reader's placement, "
+        "then this admitted text"
+    ),
+    "Reviewed rule": (
+        "a reviewed rule the answer quotes: the app shows the reader's placement, then this "
+        "admitted text"
+    ),
 }
 _PROVISIONAL_ROLE: Final = (
-    "a provisional item, not yet checked by the expert reviewer: its placement and statement"
+    "a provisional item, not yet checked by the expert reviewer: the app shows the reader's "
+    "placement, then this text"
 )
 
 
 def _period_role(phrase: str) -> str:
     """The period's type only (no lord, no date)."""
     if "Mahadasha and Antardasha" in phrase:
-        return "a Mahadasha and its own Antardasha the answer names, with their dates"
+        return (
+            "a noun phrase: a Mahadasha and its own Antardasha the answer names, with their dates"
+        )
     if "Antardasha" in phrase and "Mahadasha" in phrase:
-        return "an Antardasha the answer names and the Mahadasha it falls in, with its dates"
+        return (
+            "a noun phrase: an Antardasha the answer names and the Mahadasha it falls in, with "
+            "its dates"
+        )
     if "Antardasha" in phrase:
-        return "an Antardasha the answer names, with its dates"
-    return "a Mahadasha the answer names, with its dates"
+        return "a noun phrase: an Antardasha the answer names, with its dates"
+    return "a noun phrase: a Mahadasha the answer names, with its dates"
 
 
 _PREFIX: Final[Mapping[str, str]] = {"answer": "a", "period": "p", "rule": "r", "prov": "v"}
@@ -150,6 +165,7 @@ class _Items:
         prefix: str | None = None,
         label: str | None = None,
         role: str = "",
+        provider_text: str | None = None,
         evidence_item_ids: Sequence[str] = (),
         fact_ids: Sequence[str] = (),
         rule_ids: Sequence[str] = (),
@@ -175,6 +191,7 @@ class _Items:
                 label=label,
                 text=text,
                 role=role,
+                provider_text=provider_text,
                 evidence_item_ids=tuple(evidence_item_ids),
                 fact_ids=tuple(fact_ids),
                 rule_ids=tuple(rule_ids),
@@ -208,6 +225,7 @@ def build_plain_words_packet(
             f"{item.placement_explanation} {item.reviewed_statement}",
             label=label,
             role=_RULE_ROLES[label],
+            provider_text=item.reviewed_statement,
             evidence_item_ids=(evidence_id,),
         )
     if not items.items:
@@ -235,6 +253,7 @@ def build_plain_words_packet(
                 f"{provisional.placement_explanation} {provisional.statement}",
                 label=provisional.badge,
                 role=_PROVISIONAL_ROLE,
+                provider_text=provisional.statement,
                 fact_ids=provisional.fact_ids,
                 rule_ids=(f"{provisional.rule_id}@{provisional.rule_version}",),
             )
@@ -247,6 +266,7 @@ def build_plain_words_packet(
                 label=entry.term,
                 text=entry.text,
                 role="glossary entry",
+                provider_text=entry.text if entry.id in terms else None,
             )
         )
     return PlainWordsPacket(
@@ -379,12 +399,18 @@ def _derivation(
     planets = {planet.body.value: planet for planet in chart.planets}
     lagna = _title(chart.ascendant.sign.value)
     lagna_ids = ("jyotish.d1.house.1.sign",)
-    items.add("fact", f"your Lagna is {lagna}", name="lagna", role="your Lagna", fact_ids=lagna_ids)
+    items.add(
+        "fact",
+        f"your Lagna is {lagna}",
+        name="lagna",
+        role="a whole clause stating your Lagna's sign",
+        fact_ids=lagna_ids,
+    )
     items.add(
         "fact",
         f"your 1st house is {lagna}",
         name="house1",
-        role="the sign of your first house",
+        role="a whole clause stating the sign of your first house",
         fact_ids=lagna_ids,
     )
     houses = list(dict.fromkeys((*(config.houses if config else ()), *lord_houses(answer_text))))
@@ -405,21 +431,21 @@ def _derivation(
                 "fact",
                 f"your {nth} house is {_title(sign)}",
                 name=f"house{number}",
-                role=f"the sign of your {word} house",
+                role=f"a whole clause stating the sign of your {word} house",
                 fact_ids=sign_ids,
             )
         items.add(
             "fact",
             f"{_title(sign)} is ruled by {_title(lord)}",
             name=f"ruler{number}",
-            role=f"the planet that rules the sign of your {word} house",
+            role=f"a whole clause stating which planet rules the sign of your {word} house",
             fact_ids=lord_ids,
         )
         items.add(
             "fact",
             f"{_title(lord)} is your {nth} lord",
             name=f"lord{number}",
-            role=f"that planet, named as your {word} lord",
+            role=f"a whole clause stating that this planet is your {word} lord",
             fact_ids=lord_ids,
         )
         # The lord's placement once, as the lord's (NEXT-EXPLAIN-03: no "planet_<lord>"
@@ -428,7 +454,7 @@ def _derivation(
             "fact",
             f"your {nth} lord is in {where}",
             name=f"lord{number}_in",
-            role=f"where your {word} lord is placed: its sign and house",
+            role=f"a whole clause stating where your {word} lord is placed (sign and house)",
             fact_ids=place_ids,
         )
     for karaka in config.karakas if config else ():
@@ -440,7 +466,9 @@ def _derivation(
             "fact",
             f"{_title(karaka)} is in {where}",
             name=f"planet_{karaka}",  # a kāraka is fixed per domain, not chart-derived
-            role="where a kāraka the answer names is placed: its sign and house",
+            role=(
+                "a whole clause stating where a kāraka the answer names is placed (sign and house)"
+            ),
             fact_ids=(f"jyotish.d1.planet.{karaka}.placement_house",),
         )
     mahadashas = list(dict.fromkeys(match.lower() for match in _MAHADASHA.findall(answer_text)))
@@ -454,20 +482,20 @@ def _derivation(
         "fact",
         f"at birth the Moon was in {star} nakshatra",
         name="moon_nakshatra",
-        role="your birth nakshatra",
+        role="a whole clause stating your birth nakshatra",
     )
     article = "the " if first in {"sun", "moon"} else ""
     items.add(
         "fact",
         f"the lord of {star} is {article}{_title(first)}",
         name="nakshatra_lord",
-        role="the lord of your birth nakshatra",
+        role="a whole clause stating the lord of your birth nakshatra",
     )
     items.add(
         "fact",
         f"your Vimshottari sequence began with the {_title(first)} Mahadasha",
         name="first_mahadasha",
-        role="the Mahadasha your Vimshottari sequence began with",
+        role="a whole clause stating which Mahadasha your Vimshottari sequence began with",
     )
     order = [lord.value for lord in DashaLord]
     items.add(
@@ -476,7 +504,7 @@ def _derivation(
         + ", ".join(_title(lord) for lord in order)
         + ", and repeat",
         name="mahadasha_order",
-        role="the fixed order of the Mahadashas",
+        role="a whole clause stating the fixed order of the Mahadashas",
     )
     named = [lord for lord in mahadashas if lord in order]
     for index, lord in enumerate(named, 1):
@@ -488,5 +516,8 @@ def _derivation(
             f"inside the {_title(lord)} Mahadasha the Antardashas run in the same order, starting "
             f"with {_title(lord)}: " + ", ".join(_title(name) for name in cycle),
             name=f"antardashas_m{index}",
-            role="the order of the Antardashas inside a Mahadasha the answer names",
+            role=(
+                "a whole clause stating the order of the Antardashas inside a Mahadasha the "
+                "answer names"
+            ),
         )

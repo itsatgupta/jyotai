@@ -368,8 +368,9 @@ def test_a_term_the_answer_does_not_use_is_still_not_explained() -> None:
 # --- the packet and the prompt --------------------------------------------------------------
 
 
-def test_the_model_reads_references_with_their_roles_only() -> None:
-    """NEXT-EXPLAIN-03: each reference with its type (group) and role, never its text."""
+def test_the_model_reads_references_with_their_roles() -> None:
+    """NEXT-EXPLAIN-03: each reference with its type (group) and role, never its rendered text;
+    rules and used glossary entries also with their fixed text."""
     service, fake = _service(_faithful)
     _answer(service)
     (request,) = fake.requests
@@ -381,7 +382,8 @@ def test_the_model_reads_references_with_their_roles_only() -> None:
         for item in _items(packet, group):
             assert re.fullmatch(r"\{(answer|period|fact|rule|gloss):[a-z0-9_]+\}", item["ref"])
             assert item["role"]
-            assert set(item) <= {"ref", "role", "answer_uses_term"}
+            assert set(item) <= {"ref", "role", "answer_uses_term", "text"}
+            assert "renders" not in item
     assert {i["ref"] for i in _items(packet, "glossary")} == {
         "{gloss:" + entry.id + "}" for entry in active_glossary().entries
     }

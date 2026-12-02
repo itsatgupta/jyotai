@@ -1,21 +1,25 @@
 """NEXT-EXPLAIN-03: data minimisation of the explainer's provider payload (packet v3).
 
-The provider receives only references with their type (the group they are listed in) and a
-fixed role, e.g. ``{period:p2}``: "an Antardasha the answer names, with its dates" or
-``{fact:lord10_in}``: "where your tenth lord is placed: its sign and house".  No date, degree,
-longitude, Lagna sign, house position or other birth-derived value leaves the app; the app
-still renders every reference from the answer.  The validator is unchanged (v2).  Fake
-transports throughout; all births are synthetic.
+The provider receives references with their type (the group they are listed in) and a fixed
+role, e.g. ``{period:p2}``: "an Antardasha the answer names, with its dates" or
+``{fact:lord10_in}``: "where your tenth lord is placed: its sign and house".  The only texts it
+receives (owner decision, 2026-12-02) are the admitted statements of the reviewed and
+provisional rules the answer shows and the glossary entries the answer uses.  No date, degree,
+longitude, Lagna sign, chart placement or house position leaves the app; the app still renders
+every reference from the answer.  The validator is unchanged (v2).  Fake transports
+throughout; all births are synthetic.
 """
 
 import json
 import re
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 import pytest
 from test_explain_01 import (
     CAREER,
+    PLAIN_WORDS_CACHE,
     PLAIN_WORDS_COUNTER,
     _answer,
     _by_text,
@@ -32,6 +36,7 @@ from astrologer.application.analyze import DeterministicAnalysisRequest
 from astrologer.application.domains import DOMAIN_CONFIGS
 from astrologer.astrology.chart import Nakshatra
 from astrologer.birth.models import BirthInput
+from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.composition.plain_words import (
     _INSTRUCTIONS,
     PLANETS,
@@ -79,22 +84,27 @@ _HOUSE_ORDINAL_RE = re.compile(
 )
 
 
+_ANSWERS: list[DetailedComposedAnswer] = []
+
+
 def _sent(match_birth: bool = False) -> list[tuple[str, PlainWordsPacket, str]]:
-    """Every (payload JSON, packet, system instructions) the fake provider received."""
+    """Every (payload JSON, packet, system instructions) the fake provider received; the
+    answers go to ``_ANSWERS``."""
     service, fake = _service(_term_only)
     if match_birth:
         for question in MATCH_QUESTIONS:
-            service.answer(
+            result = service.answer(
                 DeterministicAnalysisRequest(
                     birth_input=MATCH_BIRTH,
                     as_of=datetime(2026, 1, 1, tzinfo=UTC),
                     question=question,
                 )
             )
+            _ANSWERS.extend(result.answers)
     else:
         for question in QUESTIONS:
             for provisional in (False, True):
-                _answer(service, question, provisional)
+                _ANSWERS.extend(_answer(service, question, provisional).answers)
     return [
         (request.user_payload_json, packet, request.system_instructions)
         for request, packet in zip(fake.requests, fake.sent, strict=True)
@@ -108,6 +118,8 @@ def sent() -> list[tuple[str, PlainWordsPacket, str]]:
     assert {"career", "marriage", "wealth", "property", "children", "education"} <= domains
     assert any(packet.include_provisional for _p, packet, _s in calls)
     assert any(packet.timing_match_ids for _p, packet, _s in calls)
+    assert any(item.kind == "rule" for _p, packet, _s in calls for item in packet.items)
+    assert any(item.kind == "prov" for _p, packet, _s in calls for item in packet.items)
     return calls
 
 
@@ -116,18 +128,27 @@ def _entries(group: object) -> list[dict[str, object]]:
     return [entry for entry in group if isinstance(entry, dict)] if isinstance(group, list) else []
 
 
-def _without_references(payload: str) -> str:
-    return REFERENCE_RE.sub(" ", payload)
+_TEXT_GROUPS = {"rules", "provisional_items", "glossary"}
+
+
+def _outside_texts(payload: str) -> str:
+    """The payload without the admitted rule texts and glossary texts (allowed to hold any
+    word) and without the reference ids (opaque handles such as {fact:lord10}, {period:p2},
+    named by role or position, never by a chart value)."""
+    data = json.loads(payload)
+    for group in _TEXT_GROUPS:
+        for entry in _entries(data.get(group)):
+            entry.pop("text", None)
+    return REFERENCE_RE.sub(" ", json.dumps(data, ensure_ascii=False))
 
 
 def test_the_payload_holds_no_digit_month_sign_nakshatra_or_planet(
     sent: list[tuple[str, PlainWordsPacket, str]],
 ) -> None:
-    """Outside the reference ids themselves (opaque handles such as {fact:lord10}, {period:p2},
-    named by role or position, never by a chart value), the payload has no digit, month name,
-    sign name, nakshatra name, planet name or degree mark."""
+    """Outside the rule and glossary texts and the reference ids, the payload has no digit,
+    month name, sign name, nakshatra name, planet name or degree mark."""
     for payload, packet, _system in sent:
-        words = _without_references(payload)
+        words = _outside_texts(payload)
         assert not re.search(r"\d", words), (packet.domain, re.search(r".{30}\d.{10}", words))
         assert not _MONTH_RE.search(words), _MONTH_RE.search(words)
         assert not _SIGN_RE.search(words), _SIGN_RE.search(words)
@@ -139,18 +160,22 @@ def test_the_payload_holds_no_digit_month_sign_nakshatra_or_planet(
 def test_no_entry_pairs_a_planet_with_a_house(
     sent: list[tuple[str, PlainWordsPacket, str]],
 ) -> None:
-    """No entry (its reference id and role together) names a planet and a house ordinal: a
-    kāraka's id names its planet (fixed per domain) but its role names no house."""
+    """No entry (its reference id and role together, outside the rule and glossary texts)
+    names a planet and a house ordinal: a kāraka's id names its planet (fixed per domain) but
+    its role names no house."""
     for payload, _packet, _system in sent:
         for group in json.loads(payload).values():
             for entry in _entries(group):
-                text = " ".join(str(value) for value in entry.values()).replace("_", " ")
+                fields = [str(value) for key, value in entry.items() if key != "text"]
+                text = " ".join(fields).replace("_", " ")
                 assert not (_PLANET_RE.search(text) and _HOUSE_ORDINAL_RE.search(text)), entry
 
 
 def test_no_rendered_text_is_sent(sent: list[tuple[str, PlainWordsPacket, str]]) -> None:
-    """Each entry is a reference, its role and (glossary) whether the answer uses the term;
-    no item's text, no timing status value, no labels."""
+    """Each entry is a reference, its role, (glossary) whether the answer uses the term and,
+    for rules, provisional items and used glossary entries only, their fixed text; no rendered
+    item text (a rule renders the chart's placement before its statement), no timing status
+    value, no labels."""
     for payload, packet, _system in sent:
         data = json.loads(payload)
         assert set(data) - {
@@ -165,11 +190,47 @@ def test_no_rendered_text_is_sent(sent: list[tuple[str, PlainWordsPacket, str]])
             "no_date_paragraph_must_cite",
             "glossary",
         }
-        for group in data.values():
+        for name, group in data.items():
             for entry in _entries(group):
-                assert set(entry) <= {"ref", "role", "answer_uses_term"}, entry
+                assert set(entry) <= {"ref", "role", "answer_uses_term", "text"}, entry
+                if "text" in entry:
+                    assert name in _TEXT_GROUPS, entry
+                if name == "glossary":
+                    assert ("text" in entry) is entry["answer_uses_term"], entry
+        # Outside the allowed texts (an answer sentence may quote an admitted rule statement).
+        outside = _outside_texts(payload)
         for item in packet.items:
-            assert item.text not in payload, item.id
+            assert item.text not in outside, item.id
+
+
+def test_rule_texts_are_the_admitted_statements_without_the_placement(
+    sent: list[tuple[str, PlainWordsPacket, str]],
+) -> None:
+    """A rule's text is its statement exactly as admitted (reviewed) or as shown (provisional);
+    the placement sentence ("Your D1 tenth-house lord is placed in the sixth house.", "your D1
+    2nd house, Libra, whose lord is Venus") never leaves the app.  Glossary texts are the
+    entries' own text."""
+    admitted = {e.reviewed_statement for a in _ANSWERS for e in a.evidence}
+    admitted |= {p.statement for a in _ANSWERS for p in a.provisional_interpretations}
+    placements = {e.placement_explanation for a in _ANSWERS for e in a.evidence}
+    placements |= {p.placement_explanation for a in _ANSWERS for p in a.provisional_interpretations}
+    entries = {f"{{gloss:{entry.id}}}": entry.text for entry in active_glossary().entries}
+    checked = 0
+    for payload, packet, _system in sent:
+        data = json.loads(payload)
+        for entry in _entries(data.get("rules")) + _entries(data.get("provisional_items")):
+            assert entry["text"] in admitted, entry
+            checked += 1
+        for entry in _entries(data.get("glossary")):
+            if "text" in entry:
+                assert entry["text"] == entries[str(entry["ref"])]
+        for placement in placements:
+            assert placement not in payload, placement
+        for item in packet.items:
+            if item.kind in {"rule", "prov"}:
+                assert item.provider_text is not None
+                assert item.text.endswith(" " + item.provider_text), item.id
+    assert checked >= 20
 
 
 def test_reference_ids_name_roles_and_positions_only(
@@ -201,7 +262,36 @@ def test_the_provider_instructions_are_the_same_fixed_text_for_every_chart(
     sent: list[tuple[str, PlainWordsPacket, str]],
 ) -> None:
     assert {system for _payload, _packet, system in sent} == {_INSTRUCTIONS}
-    assert "never copy a role" in _INSTRUCTIONS
+    assert "never echo a role" in _INSTRUCTIONS.lower()
+
+
+def test_new_interpretation_still_rejects_meaning_the_rule_text_does_not_carry() -> None:
+    """With the rule text in hand, a plain-words sentence may use the rule's own words; any
+    meaning word the rule text does not carry is still rejected (validator unchanged)."""
+
+    def explain(extra: str) -> Callable[[dict[str, object]], dict[str, object]]:
+        def writer(payload: dict[str, object]) -> dict[str, object]:
+            (rule,) = _entries(payload["rules"])
+            assert "career matters" in str(rule["text"])
+            return _one(
+                payload,
+                f"Here is the reviewed rule the answer quotes: {rule['ref']} "
+                f"In plain words, it is context for career matters.{extra}",
+                topic="rule",
+            )
+
+        return writer
+
+    assert _validate(explain("")).plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
+    for extra, reason in (
+        (" It brings fame.", "new_interpretation"),
+        (" It promises a promotion.", "new_interpretation"),
+        (" It is a good sign.", "evaluative_wording"),
+    ):
+        PLAIN_WORDS_COUNTER.reset()
+        PLAIN_WORDS_CACHE.clear()
+        assert _validate(explain(extra)).plain_words is None
+        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
 
 
 def test_the_app_still_renders_the_facts_the_provider_never_saw() -> None:
@@ -315,8 +405,8 @@ def test_a_karaka_keeps_its_fact_and_a_lord_has_one_placement() -> None:
     assert [f for f in facts if f.startswith("fact:planet_")] == ["fact:planet_jupiter"]
 
 
-def test_a_reference_explanation_still_passes_without_the_texts() -> None:
-    """A writer that sees only references and roles (no renders) can be accepted."""
+def test_a_reference_explanation_passes_from_the_payload_alone() -> None:
+    """A writer that sees only the payload (no rendered text) can be accepted."""
 
     def blind(payload: dict[str, object]) -> dict[str, object]:
         facts = [entry["ref"] for entry in payload["facts"] if "Dasha" not in entry["role"]]  # type: ignore[index, union-attr]

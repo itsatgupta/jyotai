@@ -50,10 +50,11 @@ do not use it for advertising or profiling.
   [If it is turned on later, this notice must be updated first.]
 - [DRAFT, FOR THE LAWYER (NEXT-EXPLAIN-02, narrowed NEXT-EXPLAIN-03), not shown in the app while
   the explainer is off:] **Anthropic** (the AI service behind the optional "In plain words"
-  explanation): references to parts of your answer (labels such as "the sign of your tenth
-  house"), never your birth details, your question or your chart's facts (no dates, signs,
-  placements or answer text), sent to Anthropic only when the explainer is on. Our server puts
-  your chart's facts into the explanation after it comes back. [Anthropic's retention,
+  explanation): the rule texts shown in your answer, which can reveal which chart placements
+  apply; no birth details. Also the definitions of the terms your answer uses and labels for
+  the parts of your answer (such as "the sign of your tenth house"), never your question, dates,
+  signs or the positions of your planets. Sent to Anthropic only when the explainer is on; our
+  server puts your chart's facts into the explanation after it comes back. [Anthropic's retention,
   training-use and processing terms; location of processing and cross-border transfer. The
   explainer is off: when it is turned on, this line replaces the line above and the app asks
   every browser to agree again.]

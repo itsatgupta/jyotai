@@ -585,10 +585,10 @@ class PlainWordsExplanation(_FrozenModel):
 
     # NEXT-EXPLAIN-02: v2 is "facts by reference" (the model writes references, the app
     # renders every fact from the answer).  NEXT-EXPLAIN-03: packet v3 sends the provider only
-    # references with their type and role (no rendered text); prompt v3 follows from it; the
-    # validator is unchanged (v2).
+    # references with their type and role (no rendered text); prompt v3 follows from it, v4
+    # after gate run 1; the validator is unchanged (v2).
     explainer_version: Literal["plain-words-v2"] = "plain-words-v2"
-    prompt_version: Literal["plain-words-prompt-v3"] = "plain-words-prompt-v3"
+    prompt_version: Literal["plain-words-prompt-v4"] = "plain-words-prompt-v4"
     validator_version: Literal["plain-words-validator-v2"] = "plain-words-validator-v2"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
     glossary_id: str

@@ -15,10 +15,13 @@ The model reads a closed packet (:class:`PlainWordsPacket`) built from the struc
 only.  It never sees the question text, birth details, held text or review-pack content.  It
 returns JSON paragraphs; the references in each paragraph are its citations.
 
-NEXT-EXPLAIN-03 data minimisation (``plain-words-packet-v3``): the provider receives only each
+NEXT-EXPLAIN-03 data minimisation (``plain-words-packet-v3``): the provider receives each
 reference with its type and a fixed role ("the sign of your tenth house", "an Antardasha the
-answer names, with its dates"), never the text it renders.  No date, degree, longitude, sign,
-nakshatra, planet placement, house position or rule text leaves the app; the app still renders
+answer names, with its dates"), never the text it renders, with two exceptions so the model can
+explain them in plain words (owner decision, 2026-12-02): the admitted text of each reviewed and
+provisional rule the answer shows (its statement exactly as admitted, without the chart's
+placement sentence) and the text of each glossary entry the answer uses.  No date, degree,
+longitude, Lagna sign, chart placement or house position leaves the app; the app still renders
 every reference from the answer.
 
 :func:`validate_plain_words` rejects a paragraph with an unknown or malformed reference, any
@@ -107,6 +110,10 @@ class PacketItem(_Frozen):
     label: str | None = None
     text: str = Field(min_length=1)
     role: str = ""
+    # The fixed text the provider may read (NEXT-EXPLAIN-03): a reviewed or provisional rule's
+    # statement exactly as admitted (never its placement sentence), or a glossary entry the
+    # answer uses.  None for everything else, which the provider knows by its role only.
+    provider_text: str | None = None
     evidence_item_ids: tuple[str, ...] = ()
     fact_ids: tuple[str, ...] = ()
     rule_ids: tuple[str, ...] = ()
@@ -158,7 +165,8 @@ class PlainWordsPacket(_Frozen):
 
     def model_payload(self) -> dict[str, object]:
         """What the model reads (NEXT-EXPLAIN-03): each reference with its type (the group it
-        is listed in) and its role, never the text it renders."""
+        is listed in) and its role, never the text it renders; a rule's admitted statement and
+        a used glossary entry's text as ``text``."""
         groups: dict[str, list[dict[str, object]]] = {}
         terms = set(self.terms_in_answer)
         for item in self.items:
@@ -168,6 +176,8 @@ class PlainWordsPacket(_Frozen):
             }
             if item.kind == "gloss":
                 entry["answer_uses_term"] = item.id.removeprefix("gloss:") in terms
+            if item.provider_text is not None:
+                entry["text"] = item.provider_text
             groups.setdefault(_GROUPS[item.kind], []).append(entry)
         return {
             "domain": self.domain,
@@ -968,9 +978,12 @@ def terms_used(items: Sequence[PacketItem], glossary: Glossary) -> tuple[str, ..
 
 # --- the explainer --------------------------------------------------------------------------
 
-PROMPT_VERSION: Final = "plain-words-prompt-v3"
-# NEXT-EXPLAIN-03: the model reads references and roles only (never the rendered text), so the
-# prompt says what each role stands for and asks for lead-ins that add no meaning.
+PROMPT_VERSION: Final = "plain-words-prompt-v4"
+# NEXT-EXPLAIN-03: the model reads references and roles (never the rendered text), plus the
+# admitted text of the rules the answer shows and the glossary entries it uses.  v4 (after gate
+# run 1, 8% accepted): paragraph count, colons before sentence references, one-word lead-ins
+# before facts, no number words, short fresh plain-word sentences, never echo a role's words,
+# and a worked example.  The validator is unchanged.
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
@@ -978,57 +991,79 @@ _INSTRUCTIONS: Final = "\n".join(
         "FACTS BY REFERENCE. You never see the reader's chart and you never write a fact. The "
         "packet lists references such as {fact:lord10}, {period:p2}, {rule:r1}, "
         "{gloss:mahadasha}, {answer:a3} or {prov:v1}, each with its role: what the app will "
-        "put in its place. The app replaces each reference with that text, taken from the "
-        "reader's own answer. You write only the connecting words around the references.",
-        "So your own words never contain: a digit or a number word, a month, a planet name "
-        "(Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, Ketu), a sign name, a "
-        "nakshatra name, or a house or lord ordinal such as 'tenth house', '10th lord', "
-        "'seventh lord' or 'lord of the fourth'. A role may use such words to tell you what a "
-        "reference is: never copy a role into your text. Say 'this house', 'this planet', "
-        "'this period' or 'the next step' instead, or use the reference.",
-        "Your own words also never contain a technical term (Lagna, ascendant, rising sign, "
-        "nakshatra, Vimshottari, Dasha, Mahadasha, Antardasha, kāraka, dignity, D1, D9, "
-        "Navamsa, vargottama, retrograde, aspect, sidereal, Lahiri) or a life-area or outcome "
-        "word (career, profession, job, money, wealth, income, marriage, spouse, partner, "
-        "children, education, learning, property, home, travel, family, success, result, "
-        "event, outcome): the references carry those words.",
+        "put in its place, taken from the reader's own answer. For reviewed rules, "
+        "provisional items and the glossary entries the answer uses, the packet also gives "
+        "their fixed 'text'. You write only short connecting words and a few short plain-word "
+        "sentences; the references carry everything else.",
+        "Your own words never contain:",
+        "- a digit or any number word (one, two, nine, twelve, twenty-seven, hundred, twice): "
+        "never say how many of anything;",
+        "- a month, a planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, "
+        "Ketu), a sign name or a nakshatra name;",
+        "- a house or lord ordinal such as 'tenth house', '7th house', 'seventh lord' or "
+        "'lord of the fourth';",
+        "- a technical term (Lagna, ascendant, rising sign, nakshatra, Vimshottari, Dasha, "
+        "Mahadasha, Antardasha, kāraka, significator, dignity, D1, D9, Navamsa, vargottama, "
+        "retrograde, aspect, sidereal, Lahiri), except the one term a glossary reference in "
+        "the same paragraph defines;",
+        "- a life-area or meaning word (career, job, profession, wealth, money, income, "
+        "marriage, spouse, children, education, learning, property, home, family, status, "
+        "success, result, outcome, event, promotion, indicate, signify), except a word that "
+        "the text of a rule cited in the same paragraph itself uses.",
+        "This holds even when a role or a text contains such a word: a role may name "
+        "something (for example 'kāraka') that the rendered clause does not say, so never "
+        "echo a role. Never reuse five or more words in a row from any text: put the "
+        "reference instead. Say 'this house', 'this planet', 'this period' or 'this step'.",
         "How references fit into sentences:",
-        "- A fact reference renders one clause, such as 'your tenth house is ...' with the "
-        "sign filled in by the app. Use it as the whole sentence ('{fact:house10}.') or after "
-        "a short lead-in ('First, {fact:lagna}.').",
+        "- A fact reference renders a whole clause with its own subject and verb. Write it "
+        "as the whole sentence ('{fact:house10}.') or after a one-word lead-in and a comma "
+        "('First, {fact:lagna}.', 'Next, {fact:ruler10}.', 'Then, {fact:lord10_in}.'). "
+        "Never put other words before it: not 'The planet that rules it is {fact:ruler10}', "
+        "not 'Here is where it sits: {fact:planet_venus}'.",
         "- A period reference renders a period with its own dates. Use it as a noun: 'The "
-        "answer names {period:p1}.'",
-        "- Two facts or periods in one sentence may be joined only by 'and' or 'or'. Never "
-        "link them with any other word (not 'so', 'because', 'in', 'inside', 'rules', "
-        "'then'); put each in its own sentence instead.",
-        "- Answer, rule, glossary and provisional references render one or more whole "
-        "sentences. Each stands alone as its own sentence, or follows a lead-in that ends "
-        "with a colon: 'Here is the reviewed rule the answer quotes: {rule:r1}'.",
-        "- Use each reference at most once per paragraph. Put nothing in braces except a "
-        "reference copied exactly from the packet.",
-        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ...}]}. '
-        "Write at most 6 paragraphs, in this order, skipping any whose references are not in "
+        "answer names {period:p1} and {period:p2}.' Two facts or periods in one sentence may "
+        "be joined only by 'and' or 'or'.",
+        "- An answer, rule, glossary or provisional reference renders one or more whole "
+        "sentences. It starts its own sentence or comes right after a colon, and nothing "
+        "follows it in that sentence: 'Here is one term the answer uses: {gloss:d1}' "
+        "(never 'Another term used here is {gloss:d1}' and never '{gloss:lagna} and "
+        "{gloss:house}'). Any sentence of your own about it comes after it, as a new "
+        "sentence.",
+        "- Use each reference at most once. Copy references exactly from the packet; never "
+        "invent one. Put nothing else in braces.",
+        'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ...}]} with '
+        "three to six paragraphs in total, each paragraph several sentences long (never one "
+        "paragraph per sentence), in this order, skipping any whose references are not in "
         "the packet:",
-        '1. "derivation": the chart steps, one step per sentence, following the order of the '
-        "facts list: the Lagna and the first house; then, for each house listed, its sign, "
-        "the planet that rules that sign, that planet named as the lord, and where the lord "
-        "is placed; then any kāraka placements. Leave out the Dasha facts here.",
-        '2. "derivation": the Dasha steps, only if the packet lists periods: the birth '
-        "nakshatra, its lord, the Mahadasha the sequence began with, then each period "
-        "reference, listed with 'and' (for example 'The answer names {period:p1} and "
-        "{period:p2}.').",
-        '3. "term": up to three glossary references whose answer_uses_term is true, each '
-        "after a short lead-in that adds no meaning ('One word the answer uses:').",
-        '4. "rule": each reviewed rule reference, after a short lead-in such as \'Here is the '
-        "reviewed rule the answer quotes:'. Add no meaning, example or consequence of your "
-        "own.",
-        '5. "no_date_or_ranking": why the answer gives no date and no ranking: '
-        "{gloss:no_date_or_ranking}, every reference listed in no_date_paragraph_must_cite, "
-        "and at most one limit line, each after a short lead-in ('Notice the answer gives no "
-        "date:').",
-        '6. "provisional": only if provisional_items are listed: say in your own words that '
-        "the item is provisional and not yet checked by the expert reviewer, then reference "
-        "it and {gloss:provisional}.",
+        '1. "derivation": the chart facts, one per sentence, in the order of the facts list, '
+        "leaving out the Dasha facts.",
+        '2. "derivation": only if the packet lists periods: the Dasha facts (birth '
+        "nakshatra, its lord, the first Mahadasha), one per sentence, then 'The answer names "
+        "...' with the period references joined by 'and'.",
+        '3. "term": one paragraph with up to three glossary references whose '
+        "answer_uses_term is true, each after a lead-in ending with a colon, each optionally "
+        "followed by one sentence of at most fifteen fresh words on what the term is for.",
+        '4. "rule": only if rules are listed: each rule reference after a lead-in ending with '
+        "a colon, then one sentence of at most twenty words saying what kind of statement it "
+        "is, using only words its text uses. Never present an answer sentence as a rule.",
+        '5. "no_date_or_ranking": a lead-in, {gloss:no_date_or_ranking}, then each '
+        "reference in no_date_paragraph_must_cite after its own lead-in ending with a colon.",
+        '6. "provisional": only if provisional_items are listed: say that the item is '
+        "provisional and not yet checked by the expert reviewer, then reference it after a "
+        "colon, then {gloss:provisional} after a colon.",
+        "Example of the form (the references in a real packet differ):",
+        '{"paragraphs": [{"topic": "derivation", "text": "Let us read the chart step by '
+        "step. First, {fact:lagna}. Next, {fact:house10}. Then, {fact:ruler10}. Then, "
+        '{fact:lord10}. Finally, {fact:lord10_in}."}, {"topic": "derivation", "text": "Now '
+        "the periods. First, {fact:moon_nakshatra}. Next, {fact:nakshatra_lord}. Then, "
+        '{fact:first_mahadasha}. The answer names {period:p1} and {period:p2}."}, {"topic": '
+        '"term", "text": "Here is one term the answer uses: {gloss:mahadasha} Here is '
+        'another: {gloss:antardasha} Together they name the period and the sub-period."}, '
+        '{"topic": "rule", "text": "Here is the reviewed rule the answer quotes: {rule:r1} '
+        'In plain words, it is a statement about this placement, given as context."}, '
+        '{"topic": "no_date_or_ranking", "text": "Notice that the answer gives no date. Here '
+        "is why: {gloss:no_date_or_ranking} And here is the answer's own timing line: "
+        '{answer:t1}"}]}',
         "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
         "weak, favourable, better, worse, more, less, higher, lower, top, significant, "
         "certain, definitely, soon. Never compare or rank periods. Never mention remedies, "

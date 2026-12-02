@@ -1112,6 +1112,15 @@ down a birth date and time.
   `no_date_paragraph_must_cite`. The item texts stay in the app, which renders every reference as
   before. Removed from the payload: `renders`, `label`, `timing_status`,
   `reviewed_timing_applies_in`.
+- **Texts the model does read** (owner decision, 2026-12-02), as `text` (`PacketItem.provider_text`):
+  each reviewed rule's statement exactly as admitted and each provisional item's statement, so the
+  model can say in plain words what kind of statement it is; never the placement sentence before
+  it ("Your D1 tenth-house lord is placed in the sixth house.", "your D1 2nd house, Libra, whose
+  lord is Venus"), which states the reader's own house or sign. A rule text can reveal which
+  placements apply (a rule is shown only when its placement holds); `DATA_INVENTORY.md` row 10a.
+  And the text of each glossary entry the answer uses. The validator still checks the model's own
+  words against the cited items (the "new interpretation" check rejects any meaning word the
+  cited text does not carry; `test_new_interpretation_still_rejects_meaning_the_rule_text_does_not_carry`).
 - **Ids that carried chart values**: the duplicate `fact:planet_<lord>` for a house lord is gone
   (it repeated `lord<N>_in`, and in a Career answer its id alone named the 10th lord);
   `planet_<name>` stays only for the domain's fixed kārakas. `antardashas_<lord>` is now
@@ -1121,15 +1130,21 @@ down a birth date and time.
   itself an item saying one applies), else the first item saying one applies. So a Career year
   answer's payload does not show whether a timing rule matched; a comparison with an applying
   indication names a comparison sentence (one bit of shape, `DATA_INVENTORY.md` row 10a).
-- **Prompt** `plain-words-prompt-v3`: the model is told it never sees the chart, that a role
-  describes a reference and is never copied, and to write lead-ins that add no meaning; it may
-  not write technical terms or life-area words itself (the references carry them; stricter than
-  the validator, which only requires them to be in the cited text). The rule paragraph is now a
-  lead-in and the reference (the model can no longer paraphrase a rule it does not see).
+- **Prompt** `plain-words-prompt-v3` (gate run 1), `plain-words-prompt-v4` (gate run 2: paragraph
+  count, a colon before every sentence reference, one-word lead-ins before facts, no number
+  words, short fresh sentences, never echo a role, a worked example): the model is told it never
+  sees the chart, that a role
+  describes a reference and is never copied, and that a technical term or a life-area or meaning
+  word may appear in its own words only in a paragraph citing a rule, provisional item or glossary
+  entry whose text uses that word (what the validator enforces). The rule paragraph is a
+  a lead-in, the reference and a plain-words sentence using only words of the rule's text; a term
+  paragraph likewise uses only what the glossary entry says. Numbers, planets, signs and house
+  ordinals in those texts are never repeated in the model's words (`literal_*`).
 - **Tests** (`tests/test_explain_03.py`, every domain, toggle off and on, and a chart where a
-  timing rule matches): outside the reference ids the payload holds no digit, month, sign,
-  nakshatra or planet name and no degree mark; no entry (id and role together) pairs a planet with
-  a house; no item's text is sent; fact ids come from a closed set; the app still renders the
+  timing rule matches): outside the rule and glossary texts and the reference ids the payload
+  holds no digit, month, sign, nakshatra or planet name and no degree mark; no entry (id and role
+  together) pairs a planet with a house; rule texts equal the admitted statements; no placement
+  sentence and no other item text is sent; fact ids come from a closed set; the app still renders the
   facts the provider never saw; many charts send one byte-identical payload (Property: 16
   synthetic births, 12 different packets, 1 payload); `answer_uses_term` and the "no date"
   citation agree with the unchanged validator.

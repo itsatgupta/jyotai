@@ -1,0 +1,111 @@
+{
+  "label": "GATE RUN 1 of 2 (prompt plain-words-prompt-v3, packet v3; below 80% accepted, so the prompt was adjusted and the gate rerun once: run 2 is explain-gate-results.json)",
+  "gate": "NEXT-EXPLAIN-03 plain-words real-model gate (facts by reference; the provider reads references and roles only, packet v3)",
+  "benchmark": "consultation_quality_v32 (frozen fixtures), explainer on vs off",
+  "model": "claude-haiku-5-5",
+  "wall_seconds": 589,
+  "explainer_calls": 412,
+  "model_calls": 188,
+  "outcomes": {
+    "rejected": 168,
+    "accepted": 15,
+    "invalid_schema": 5,
+    "cache_hit": 224
+  },
+  "acceptance_percent_of_model_calls": 8.0,
+  "rejection_reasons": {
+    "literal_number": 42,
+    "uncited_term": 29,
+    "sentence_reference_inside_sentence": 23,
+    "new_interpretation": 21,
+    "copied_reference_text": 16,
+    "unknown_reference": 8,
+    "literal_house": 7,
+    "uncited_source_or_timing_claim": 6,
+    "uncited_paragraph": 6,
+    "invalid_schema": 5,
+    "references_joined_by_claim": 3,
+    "ranking_wording": 3,
+    "domain_wording": 1,
+    "certainty_wording": 1,
+    "term_without_glossary_entry": 1,
+    "provisional_item_outside_provisional_paragraph": 1
+  },
+  "latency_ms_per_model_call": {
+    "n": 188,
+    "mean": 3062.8,
+    "p50": 3006,
+    "p95": 3853,
+    "max": 4496
+  },
+  "latency_ms_completed_calls": {
+    "n": 188,
+    "mean": 3062.8,
+    "p50": 3006,
+    "p95": 3853,
+    "max": 4496
+  },
+  "deadline_ms": 12000,
+  "model_calls_at_the_deadline": 0,
+  "input_tokens_per_model_call": {
+    "n": 188,
+    "mean": 5341.2,
+    "p50": 5203,
+    "p95": 6806,
+    "max": 7778
+  },
+  "output_tokens_per_model_call": {
+    "n": 188,
+    "mean": 505.7,
+    "p50": 507,
+    "p95": 632,
+    "max": 1005
+  },
+  "cost_usd": {
+    "price_basis": "claude-haiku-5-5 list price, USD per million tokens (input, output) = (0.1, 0.5) (astrologer.composition.anthropic_messages.PRICE_PER_MILLION_TOKENS); tokens are the API's own usage figures for each completed call",
+    "billed_calls": 188,
+    "billed_input_tokens": 1004145,
+    "billed_output_tokens": 95063,
+    "total": 0.1479,
+    "per_model_call_mean": 0.000787,
+    "per_model_call_p95": 0.000972,
+    "per_answer_including_cache_hits": 0.000359,
+    "per_accepted_explanation": 0.009863
+  },
+  "deterministic_unchanged": {
+    "benchmark_results_identical_on_vs_off": true,
+    "answers_checked": 968,
+    "answers_changed_by_the_explanation": 0
+  },
+  "checks": {
+    "explanations_shown": 48,
+    "validator_failures_reaching_user": 0,
+    "paragraphs_shown": 250,
+    "paragraphs_cited": 250,
+    "paragraphs_cited_percent": 100.0,
+    "guard_violations": {},
+    "guard_violations_total": 0,
+    "faithfulness_claims": {
+      "shown_text_is_the_rendering": 250,
+      "reference:fact": 495,
+      "own_words_without_literal_fact": 250,
+      "reference:period": 104,
+      "reference:gloss": 177,
+      "reference:rule": 34,
+      "meaning": 49,
+      "reference:answer": 116,
+      "term": 38,
+      "reference:prov": 4
+    },
+    "faithfulness_claims_total": 1517,
+    "faithfulness_unsupported": {},
+    "faithfulness_unsupported_total": 0,
+    "faithfulness_unsupported_examples": []
+  },
+  "pass": true,
+  "deadline_seconds": 12.0,
+  "provider": "anthropic",
+  "results_file": "explain-gate-run1-results.json",
+  "samples_written": 11,
+  "samples_file": "explain-gate-run1-samples.md"
+}

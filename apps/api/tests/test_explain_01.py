@@ -357,7 +357,7 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     explanation = answer.plain_words
     assert explanation is not None
     assert explanation.explainer_version == "plain-words-v2"
-    assert explanation.prompt_version == "plain-words-prompt-v3"
+    assert explanation.prompt_version == "plain-words-prompt-v4"
     assert explanation.validator_version == "plain-words-validator-v2"
     assert explanation.packet_version == "plain-words-packet-v3"
     assert (explanation.glossary_id, explanation.glossary_version) == (
