@@ -1,6 +1,6 @@
 # JyotAI privacy notice
 
-> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01). Not legal advice and not yet in force.**
+> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01; explainer provider line NEXT-EXPLAIN-02). Not legal advice and not yet in force.**
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`) for the
 > owner's lawyer to check against India's Digital Personal Data Protection Act 2023. Bracketed
 > items `[…]` are for the owner and lawyer to complete. The app shows a short form of this
@@ -48,6 +48,13 @@ do not use it for advertising or profiling.
   behalf and keep standard request logs (time, page, IP address). [Processing terms; location.]
 - **No language-model provider** receives your data: the AI writing layer is switched off.
   [If it is turned on later, this notice must be updated first.]
+- [DRAFT, FOR THE LAWYER (NEXT-EXPLAIN-02), not shown in the app while the explainer is off:]
+  **Anthropic** (the AI service behind the optional "In plain words" explanation): chart-derived
+  answer text, no birth details or question text, sent to Anthropic only when the explainer is
+  on. [Anthropic's retention, training-use and processing terms; location of processing and
+  cross-border transfer; whether chart-derived facts such as exact Dasha dates count as
+  personal data. The explainer is off: when it is turned on, this line replaces the line above
+  and the app asks every browser to agree again.]
 
 No one else receives your data. We use no analytics, advertising or tracking tools and no
 cookies.
