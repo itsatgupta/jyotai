@@ -27,6 +27,7 @@ from astrologer.astrology.dasha import DashaLord, lord_for_nakshatra
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
 from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.composition.plain_words import (
+    NEGATED,
     PLANETS,
     PacketItem,
     PacketKind,
@@ -151,7 +152,31 @@ def build_plain_words_packet(
         timing_status=timing_status,
         include_provisional=include_provisional,
         items=tuple(items.items),
+        timing_match_ids=_timing_match_ids(items.items),
     )
+
+
+_TIMING_APPLIES: Final = re.compile(
+    r"\breviewed (?:\w+ )?timing (?:indication|rule|window)s?\b.*"
+    r"\b(?:appl(?:y|ies)|match(?:es|ed)?)\b",
+    re.I,
+)
+
+
+def _timing_match_ids(items: Sequence[PacketItem]) -> tuple[str, ...]:
+    """The items that say a reviewed timing indication applies: the timing status when it is
+    MATCH, and answer sentences saying so (a negated sentence never counts)."""
+    ids = []
+    for item in items:
+        if item.kind == "timing" and item.text.startswith("Timing status: MATCH"):
+            ids.append(item.id)
+        elif (
+            item.kind == "section"
+            and _TIMING_APPLIES.search(item.text)
+            and not NEGATED.search(item.text)
+        ):
+            ids.append(item.id)
+    return tuple(ids)
 
 
 def _answer_sentences(items: _Items, answer: DetailedComposedAnswer) -> None:

@@ -264,7 +264,9 @@ def test_packet_holds_the_structured_answer_and_derivation(
     assert "Mercury is in Aquarius, your 6th house." in texts
     assert any(text.startswith("Inside the Mercury Mahadasha") for text in texts)
     assert _items(career_packet, "evidence_items")
-    assert _items(career_packet, "timing_status")[0]["text"].startswith("Timing status: NO_MATCH")
+    assert _items(career_packet, "timing_items")[0]["text"].startswith("Timing status: NO_MATCH")
+    assert career_packet["timing_status"] == "NO_MATCH"
+    assert career_packet["reviewed_timing_applies_in"] == []
     assert _items(career_packet, "limits")
     assert len(_items(career_packet, "glossary")) == len(active_glossary().entries)
     assert career_packet["provisional_items_allowed"] is False
@@ -1015,3 +1017,164 @@ def test_an_inline_citation_missing_from_cites_is_rejected() -> None:
         "attempted": 1,
         "rejected:inline_citation_not_cited": 1,
     }
+
+
+# --- checks added after the local pilot (docs/review/explain-pilot-samples.md) ---------------
+
+
+def _sentence_id(packet: dict[str, object], start: str) -> str:
+    return _by_text(packet, "answer_sentences", start)["id"]
+
+
+def _period_cites(packet: dict[str, object]) -> list[str]:
+    return [
+        _sentence_id(packet, "In 2027 your calculated"),
+        _sentence_id(packet, "Mercury Mahadasha (11 Apr 2024"),
+        _sentence_id(packet, "Ketu Antardasha (7 Sep 2026"),
+        _sentence_id(packet, "Venus Antardasha (5 Sep 2027"),
+        _derivation_id(packet, "Inside the Mercury Mahadasha"),
+    ]
+
+
+@pytest.mark.parametrize(
+    ("text", "reason"),
+    [
+        (
+            "The Mercury Mahadasha runs from 11 Apr 2024 to 11 Apr 2041, and within it the Ketu "
+            "Antardasha runs from 7 Sep 2026 to 5 Sep 2027.",
+            None,
+        ),
+        (
+            "In 2027 you are in the Mercury Mahadasha with the Ketu Antardasha (Jan 1–Sep 5), and "
+            "then the Venus Antardasha (Sep 5–Dec 31).",
+            None,
+        ),
+        ("The Venus Antardasha begins on September 5, 2027.", None),
+        # Pilot sample 7's error, on this chart: the Antardasha's dates given to the Mahadasha.
+        (
+            "The current Mahadasha is Mercury from 7 Sep 2026 to 5 Sep 2027, and the Antardasha "
+            "is Ketu from 7 Sep 2026 to 5 Sep 2027.",
+            "period_date_not_in_input",
+        ),
+        # Pilot sample 5's error: one Antardasha's dates under another lord.
+        (
+            "The current Mahadasha is Mercury, and the Antardashas mentioned are Mercury from "
+            "5 Sep 2027 to 6 Jul 2030, and then Ketu from 7 Sep 2026 to 5 Sep 2027.",
+            "period_date_not_in_input",
+        ),
+        ("The Ketu Mahadasha runs from 7 Sep 2026 to 5 Sep 2027.", "period_date_not_in_input"),
+        ("The Venus Antardasha runs from 7 Sep 2026 to 5 Sep 2027.", "period_date_not_in_input"),
+    ],
+)
+def test_a_date_must_belong_to_the_period_it_is_stated_for(text: str, reason: str | None) -> None:
+    answer = _validate(lambda p: _one(p, text, _period_cites(p)))
+    if reason is None:
+        assert answer.plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
+    else:
+        assert answer.plain_words is None
+        assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, f"rejected:{reason}": 1}
+
+
+MATCH_BIRTH = BirthInput(  # the benchmark's P_MATCH profile (synthetic)
+    birth_date="1978-01-01", birth_time="12:00:00", timezone="UTC", latitude=0, longitude=0
+)
+
+
+def _match_answer(writer: Writer, question: str) -> DetailedComposedAnswer:
+    service, _fake = _service(writer)
+    return service.answer(
+        DeterministicAnalysisRequest(
+            birth_input=MATCH_BIRTH, as_of=datetime(2026, 1, 1, tzinfo=UTC), question=question
+        )
+    ).answers[0]
+
+
+@pytest.mark.parametrize(
+    "question", ["Compare my career in 2027 vs 2028", "How is my career in 2027?"]
+)
+def test_a_no_date_paragraph_must_cite_a_reviewed_timing_indication_that_applies(
+    question: str,
+) -> None:
+    glossary_text = next(e.text for e in active_glossary().entries if e.id == "no_date_or_ranking")
+    silent = _match_answer(
+        lambda p: _one(p, glossary_text, ["G:no_date_or_ranking"], topic="no_date_or_ranking"),
+        question,
+    )
+    assert silent.plain_words is None
+    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:timing_match_not_cited": 1}
+
+    PLAIN_WORDS_COUNTER.reset()
+    PLAIN_WORDS_CACHE.clear()
+
+    def says_so(packet: dict[str, object]) -> dict[str, object]:
+        applies = packet["reviewed_timing_applies_in"]
+        assert isinstance(applies, list) and applies
+        stated = next(
+            item
+            for group in ("answer_sentences", "timing_items")
+            for item in _items(packet, group)
+            if item["id"] in applies and "Jupiter Mahadasha" in item["text"]
+        )
+        return _one(
+            packet,
+            "The reviewed timing indication for Jupiter Mahadasha applies here. " + glossary_text,
+            [stated["id"], "G:no_date_or_ranking"],
+            topic="no_date_or_ranking",
+        )
+
+    assert _match_answer(says_so, question).plain_words is not None, PLAIN_WORDS_COUNTER.snapshot()
+
+
+def test_a_term_the_answer_does_not_use_is_not_explained() -> None:
+    mahadasha = next(e.text for e in active_glossary().entries if e.id == "mahadasha")
+
+    def writer(packet: dict[str, object]) -> dict[str, object]:
+        return _one(packet, mahadasha, ["G:mahadasha"], topic="term")
+
+    # A Wealth outlook answer names no Dasha period.
+    assert _validate(writer, "What about my wealth?").plain_words is None
+    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:term_not_in_answer": 1}
+    PLAIN_WORDS_COUNTER.reset()
+    PLAIN_WORDS_CACHE.clear()
+    assert _validate(writer).plain_words is not None  # the Career 2027 answer does
+
+
+def test_a_one_word_paragraph_is_rejected() -> None:
+    answer = _validate(lambda p: _one(p, "Mahadasha.", ["G:mahadasha"], topic="term"))
+    assert answer.plain_words is None
+    assert PLAIN_WORDS_COUNTER.snapshot() == {"attempted": 1, "rejected:too_short": 1}
+
+
+def test_every_period_sentence_of_the_answer_passes_when_quoted() -> None:
+    """Self-consistency: the period check never rejects the answer's own period sentences."""
+    service, fake = _service(_term_only)
+    for question in (
+        CAREER,
+        "Which is better for my career, 2027 or 2028?",
+        "When will I get married?",
+        "Which is better for wealth, 2027 or 2028?",
+        "When will I buy a house?",
+        "When will I have children?",
+        "When will I finish my studies?",
+    ):
+        _answer(service, question)
+    from astrologer.composition import plain_words as pw
+
+    checked = 0
+    for request in fake.requests:
+        packet_json = json.loads(request.user_payload_json)
+        texts = [
+            item["text"]
+            for group in ("answer_sentences", "calculated_derivation")
+            for item in _items(packet_json, group)
+        ]
+        table = pw._period_table(
+            [pw.PacketItem(id=f"X{i}", kind="section", text=text) for i, text in enumerate(texts)]
+        )
+        for text in texts:
+            # Split as the validator splits a paragraph (sentence ends and semicolons).
+            for sentence in re.split(r"(?<=[.!?;])\s+", text):
+                for binding in pw._period_bindings(sentence):
+                    checked += 1
+                    assert pw._period_stated(binding, table), (binding, sentence)
+    assert checked > 40

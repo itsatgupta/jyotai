@@ -964,20 +964,61 @@ item 7, applies before turning it on). English only.
   wording, remedies, health or death words, yoga/dosha; a planet, sign, house or technical term
   (Lagna, Mahadasha, Antardasha, D9, vargottama, dignity, kāraka, nakshatra, …) absent from its
   cited items (**uncited claim**); a number, spelled-out number or month absent from its cited
-  items; a planet/house/sign **pairing** not stated in the packet (per clause; "rules" and "in"
-  kept apart; negated sentences state nothing; a rule's or provisional item's condition counts
-  only in a clause framed as the condition); interpretive, outcome or life-area words (every
+  items; a planet/house/sign **pairing** not stated in the packet with **the same relation**
+  (owner decision): each planet–sign, planet–house, lord–sign and lord–house pair is read with the
+  relation word between those two entities (owner: "rules", "ruled by", "lord"; placement: "in",
+  "occupies", "sits"; aspect: "aspects", "drishti"); no relation word reads as a placement; a lord
+  *name* ("10th lord", "Mahadasha lord") is not an owner word; a chain is read link by link ("your
+  10th house, Mercury, sits in Aquarius": Aquarius belongs to Mercury); negated sentences state
+  nothing; a rule's or provisional item's condition counts only in a clause framed as the
+  condition. The reason code names the relation (`pairing_not_in_input:placement|owner|aspect`);
+  interpretive, outcome or life-area words (every
   reviewed and provisional signification gloss word, "will", "indicates", "career", …) absent
   from its cited items (**new interpretation**); source, reviewer or timing phrases ("according
   to", "verse", "soon", "next year") absent from its cited items; ranking words
   (`comparison_guard`), evaluative words (`evaluative_guard`), certainty words outside a negated
   sentence, the children guard, the answer's own domain guard, and every other domain guard
-  (a word another domain bars passes only when the cited text itself uses it). Known limits:
-  lexical, not semantic; a clause naming both "rules" and "in" accepts a pairing under either.
+  (a word another domain bars passes only when the cited text itself uses it). Citation markers
+  the model writes into the text ("(D1)", "[G:mahadasha]") are removed before validation and must
+  also be in the paragraph's cites (`inline_citation_not_cited`). Added after the local pilot,
+  which found two Dasha dates moved to the wrong period in its samples (`docs/review/
+  explain-pilot-samples.md`): **a date stated with a Dasha period must be stated for that same
+  period in the packet** (`period_date_not_in_input`; each date binds to the nearest period
+  mention before it, an Antardasha named with its Mahadasha is one unit whose dates are the
+  Antardasha's, a date written without its year needs that year in the same packet sentence);
+  **when the answer says a reviewed timing indication applies, a "no date" paragraph must cite
+  where it says so** (`timing_match_not_cited`; the packet lists those ids as
+  `reviewed_timing_applies_in`); a term paragraph explains only terms the answer uses
+  (`term_not_in_answer`); a paragraph has at least 40 characters (`too_short`). Every period
+  sentence of the answer, quoted verbatim, passes the period check (tested over seven
+  questions; 272 sentences in a wider local probe). Known limit: lexical, not semantic (an
+  omission or an implication is not caught); the owner's and reviewer's reading of the samples
+  is the semantic check.
+- **Provider** (B.5): the existing OpenAI-compatible transport and `LLM_*` settings. One call per
+  answer, in a small pool with an overall deadline (`EXPLAINER_TIMEOUT_SECONDS`, default 12 s);
+  past it, or on any provider error, the answer is shown without an explanation (silent
+  fallback). Outcomes are cached by answer hash (`PLAIN_WORDS_CACHE`: the packet's SHA-256 with the
+  prompt and validator versions and the provider/model; bounded LRU of 512, process memory,
+  accepted and rejected outcomes; never a timeout or provider failure), so an identical answer is
+  not paid for twice. Each explanation records `model_id`, `latency_ms`, token usage when the
+  provider reports it, and `cached`. `/analyze` and `/consultation` are plain `def` endpoints
+  (FastAPI's threadpool), so a slow model call never blocks other requests.
 - **Failure**: schema, validation or provider failure → no explanation, only the deterministic
   answer; counted (`PLAIN_WORDS_COUNTER`: `attempted`, `accepted`, `rejected:<reason>`,
-  `provider_failed`, `skipped:<reason>`) and logged as `plain_words_rejected reason=… paragraph=…
-  total=N` (reason only, no text).
+  `timeout`, `provider_failed`, `cache_hit`, `skipped:<reason>`) and logged as
+  `plain_words_rejected reason=… paragraph=… model_id=… latency_ms=… total=N` (reason only, no
+  text); an accepted one as `plain_words_accepted paragraphs=… model_id=… latency_ms=…
+  input_tokens=… output_tokens=…`.
+- **Gate** (open item 7): `apps/api/tests/explain_gate.py` runs the full frozen v31 benchmark
+  with the explainer on (every call observed) and off, outside production (it refuses to run on
+  Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard
+  violations, every extracted claim supported (deterministic claim extraction per sentence:
+  chart entities, pairings with their relation, numbers, months, technical terms, meaning words,
+  Dasha period–date bindings; it shares the validator's extraction code, so it is a re-check,
+  not an independent semantic judgement), and every answer unchanged by its explanation. It writes
+  `docs/review/explain-gate-results.json` and `docs/review/explain-samples.md` (20 answers, six
+  domains, toggle off and on). The gate of record runs on the production model; a local model
+  run is labelled "pilot, not the gate" (`--pilot`, files `docs/review/explain-pilot-*`).
 - **Web** (`components/PlainWords.tsx`): a collapsed "In plain words" panel under the answer
   (also under a comparison), labelled "Explained by AI from the evidence above; the evidence is
   the source of truth.", with a note that term explanations come from a provisional glossary;

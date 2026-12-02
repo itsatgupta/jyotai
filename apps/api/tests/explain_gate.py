@@ -32,6 +32,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import statistics
 import sys
 import threading
@@ -203,6 +204,9 @@ def _checks(calls: list[Call]) -> dict[str, Any]:
         _number_values,
         _pairing_stated,
         _ParagraphOutput,
+        _period_bindings,
+        _period_stated,
+        _period_table,
         _related_pairs,
         _sentences,
         _strip_passages,
@@ -230,6 +234,7 @@ def _checks(calls: list[Call]) -> dict[str, Any]:
         if validate_plain_words(outputs, packet, glossary) is not None:
             reached += 1
         pairings = _allowed_pairings(packet.items)
+        periods = _period_table(packet.items)
         for paragraph in call.explanation.paragraphs:
             paragraphs += 1
             if paragraph.cites and all(cite in items for cite in paragraph.cites):
@@ -277,6 +282,11 @@ def _checks(calls: list[Call]) -> dict[str, Any]:
                     for value in _number_values(_ORDINAL_DIGITS.sub(" ", sentence))
                 ]
                 found += [("month", month in cited_months) for month in _months(sentence)]
+                found += [
+                    ("period_date", _period_stated(binding, periods))
+                    for part in re.split(r"(?<=[;])\s+", sentence)
+                    for binding in _period_bindings(part)
+                ]
                 lowered = sentence.lower()
                 for entry_id in _TECH_ENTRY_IDS:
                     entry = glossary.entry(entry_id)

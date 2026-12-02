@@ -88,6 +88,8 @@ class PlainWordsPacket(_Frozen):
     timing_status: str | None = None
     include_provisional: bool = False
     items: tuple[PacketItem, ...] = Field(min_length=1)
+    # Items that state a reviewed timing indication applies (a "no date" paragraph must cite one).
+    timing_match_ids: tuple[str, ...] = ()
 
     def by_id(self) -> dict[str, PacketItem]:
         return {item.id: item for item in self.items}
@@ -99,7 +101,7 @@ class PlainWordsPacket(_Frozen):
             "section": "answer_sentences",
             "evidence": "evidence_items",
             "derivation": "calculated_derivation",
-            "timing": "timing_status",
+            "timing": "timing_items",
             "limit": "limits",
             "provisional": "provisional_items",
             "glossary": "glossary",
@@ -112,6 +114,7 @@ class PlainWordsPacket(_Frozen):
         return {
             "domain": self.domain,
             "timing_status": self.timing_status,
+            "reviewed_timing_applies_in": list(self.timing_match_ids),
             "provisional_items_allowed": self.include_provisional,
             **groups,
         }
@@ -636,7 +639,8 @@ def _related_pairs(text: str, *, implied: str) -> list[tuple[tuple[Entity, Entit
     return pairs
 
 
-_NEGATED: Final = re.compile(r"\b(?:not|no|none|neither|nor|unknown|whether)\b|n't\b", re.I)
+NEGATED: Final = re.compile(r"\b(?:not|no|none|neither|nor|unknown|whether)\b|n't\b", re.I)
+_NEGATED: Final = NEGATED
 # A clause that frames a pairing as a rule's condition, not as a fact about this chart.
 _CONDITION_FRAME: Final = re.compile(
     r"\b(?:rules?|if|when|condition|concerns?|about|looks?\s+at|or|any)\b", re.I
@@ -735,6 +739,161 @@ def _sentences(texts: Iterable[str]) -> list[str]:
     ]
 
 
+# --- Dasha periods and their dates ----------------------------------------------------------
+
+_MONTH_NAMES: Final = "|".join(sorted([*_MONTHS, "may"], key=len, reverse=True))
+_ROLE_WORD: Final = re.compile(r"\b(mahadasha|antardasha)s?\b", re.I)
+_FULL_DATES: Final = (
+    # 6 Jan 2038, 6 January, 2038
+    (
+        re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_NAMES})\.?,?\s+(\d{{4}})\b", re.I),
+        "dmy",
+    ),
+    # January 6, 2038
+    (
+        re.compile(rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?,?\s+(\d{{4}})\b", re.I),
+        "mdy",
+    ),
+    # 2038-01-06
+    (re.compile(r"\b(\d{4})-(\d{2})-(\d{2})\b"), "iso"),
+)
+_PARTIAL_DATES: Final = (
+    (re.compile(rf"\b(\d{{1,2}})(?:st|nd|rd|th)?\s+({_MONTH_NAMES})\b\.?", re.I), "dm"),
+    (re.compile(rf"\b({_MONTH_NAMES})\.?\s+(\d{{1,2}})(?:st|nd|rd|th)?\b", re.I), "md"),
+)
+_YEAR: Final = re.compile(r"\b(?:19|20)\d{2}\b")
+# Words that may stand between a planet and the role word naming its period ("Mercury is the
+# Mahadasha lord", "Jupiter (your 7th lord) Antardasha"), never a connector to another period.
+_ROLE_AFTER: Final = re.compile(
+    r"^(?:\s*\([^)]*\))?(?:\s+(?!(?:and|or|with|then|but|while|in|within|of|during|from|to|"
+    r"inside)\b)[A-Za-z']+){0,3}?\s+(mahadasha|antardasha)s?\b",
+    re.I,
+)
+# "Mahadasha is Jupiter", "the Antardashas mentioned are Jupiter", "the Antardasha of Venus".
+_ROLE_BEFORE: Final = re.compile(
+    r"^\s*(?:(?:[A-Za-z']+\s+){0,3}?(?:is|are|was|were)|of|:)\s*(?:the\s+)?$", re.I
+)
+# An Antardasha named with its Mahadasha ("Venus Antardasha in the Mercury Mahadasha",
+# "the Mercury Mahadasha with the Ketu Antardasha", "Mercury Mahadasha, Ketu Antardasha").
+_SEGMENT_JOIN: Final = re.compile(
+    r"^\s*(?:,|in|within|inside|of|with|and|during)?\s*(?:the\s+)?$", re.I
+)
+
+PeriodBinding = tuple[str, str | None, int, int, int | None]  # planet, MD/AD, day, month, year
+
+
+def _month_number(name: str) -> int:
+    lowered = name.lower().rstrip(".")
+    return 5 if lowered == "may" else _MONTHS[lowered]
+
+
+def _dates(text: str) -> list[tuple[int, int, int, int | None]]:
+    """(position, day, month, year or None) of every date in ``text``."""
+    found: list[tuple[int, int, int, int | None]] = []
+    taken: list[tuple[int, int]] = []
+    for pattern, kind in _FULL_DATES:
+        for match in pattern.finditer(text):
+            if kind == "dmy":
+                day, month, year = int(match[1]), _month_number(match[2]), int(match[3])
+            elif kind == "mdy":
+                day, month, year = int(match[2]), _month_number(match[1]), int(match[3])
+            else:
+                day, month, year = int(match[3]), int(match[2]), int(match[1])
+            found.append((match.start(), day, month, year))
+            taken.append(match.span())
+    for pattern, kind in _PARTIAL_DATES:
+        for match in pattern.finditer(text):
+            if any(start <= match.start() < end for start, end in taken):
+                continue
+            day = int(match[1]) if kind == "dm" else int(match[2])
+            month = _month_number(match[2] if kind == "dm" else match[1])
+            if 1 <= day <= 31:
+                found.append((match.start(), day, month, None))
+                taken.append(match.span())
+    return sorted(found)
+
+
+def _period_mentions(text: str) -> list[tuple[str, str | None, int, int]]:
+    """(planet, "MD"/"AD"/None, start, end) for every planet in ``text``."""
+    planets = [(m.start(), m.end(), m.group().lower()) for m in _PLANET_RE.finditer(text)]
+    mentions: list[tuple[str, str | None, int, int]] = []
+    for index, (start, end, planet) in enumerate(planets):
+        following = planets[index + 1][0] if index + 1 < len(planets) else len(text)
+        previous = planets[index - 1][1] if index else 0
+        role: str | None = None
+        last = end
+        after = _ROLE_AFTER.match(text[end:following])
+        if after:
+            role = "MD" if after.group(1).lower() == "mahadasha" else "AD"
+            last = end + after.end()
+        else:
+            words = list(_ROLE_WORD.finditer(text, previous, start))
+            if words and _ROLE_BEFORE.match(text[words[-1].end() : start]):
+                role = "MD" if words[-1].group(1).lower() == "mahadasha" else "AD"
+        mentions.append((planet, role, start, last))
+    return mentions
+
+
+def _period_bindings(text: str) -> list[PeriodBinding]:
+    """Each date in ``text`` bound to the Dasha period it is stated for: the nearest period
+    mention before it (else the first after it); an Antardasha named with its Mahadasha is one
+    unit whose dates are the Antardasha's."""
+    mentions = _period_mentions(text)
+    if not mentions:
+        return []
+    units: list[tuple[int, int, str, str | None]] = []  # start, end, planet, role
+    index = 0
+    while index < len(mentions):
+        planet, role, start, end = mentions[index]
+        if index + 1 < len(mentions):
+            other, other_role, other_start, other_end = mentions[index + 1]
+            if (
+                role is not None
+                and other_role is not None
+                and role != other_role
+                and _SEGMENT_JOIN.match(text[end:other_start])
+            ):
+                target = (planet, role) if role == "AD" else (other, other_role)
+                units.append((start, other_end, *target))
+                index += 2
+                continue
+        units.append((start, end, planet, role))
+        index += 1
+    bindings: list[PeriodBinding] = []
+    for position, day, month, year in _dates(text):
+        before = [unit for unit in units if unit[0] < position]
+        unit = before[-1] if before else units[0]
+        bindings.append((unit[2], unit[3], day, month, year))
+    return bindings
+
+
+PeriodTable = Mapping[tuple[str, int, int], list[tuple[str | None, int | None, frozenset[int]]]]
+
+
+def _period_table(items: Iterable[PacketItem]) -> PeriodTable:
+    """Every (planet, day, month) the packet states for a period, with its role, year and the
+    years named in the same sentence (for a date written without its year)."""
+    table: dict[tuple[str, int, int], list[tuple[str | None, int | None, frozenset[int]]]] = {}
+    for item in items:
+        if item.kind == "glossary":
+            continue
+        for sentence in _SENTENCE_SPLIT.split(item.text):
+            years = frozenset(int(year) for year in _YEAR.findall(sentence))
+            for planet, role, day, month, year in _period_bindings(sentence):
+                table.setdefault((planet, day, month), []).append((role, year, years))
+    return table
+
+
+def _period_stated(binding: PeriodBinding, table: PeriodTable) -> bool:
+    planet, role, day, month, year = binding
+    for stated_role, stated_year, years in table.get((planet, day, month), []):
+        if role is not None and stated_role is not None and role != stated_role:
+            continue
+        if year is None or stated_year == year or (stated_year is None and year in years):
+            return True
+    return False
+
+
 # --- the validator --------------------------------------------------------------------------
 
 
@@ -752,6 +911,11 @@ def validate_plain_words(
     """The first rejected paragraph and why, or None when every paragraph passes."""
     items = packet.by_id()
     allowed_pairs = _allowed_pairings(packet.items)
+    periods = _period_table(packet.items)
+    answer_text = " ".join(item.text for item in packet.items if item.kind != "glossary").lower()
+    term_aliases = {
+        entry.cite_id: tuple(alias.lower() for alias in entry.aliases) for entry in glossary.entries
+    }
     tech_aliases = {
         entry_id: tuple(alias.lower() for alias in entry.aliases)
         for entry_id in _TECH_ENTRY_IDS
@@ -768,9 +932,43 @@ def validate_plain_words(
             tech_aliases,
             vocabulary,
             own_guard,
-        )
+        ) or _period_or_coverage_rejection(paragraph, packet, periods, answer_text, term_aliases)
         if reason is not None:
             return Rejection(reason, index)
+    return None
+
+
+MIN_PARAGRAPH_CHARS: Final = 40
+
+
+def _period_or_coverage_rejection(
+    paragraph: _ParagraphOutput,
+    packet: PlainWordsPacket,
+    periods: PeriodTable,
+    answer_text: str,
+    term_aliases: Mapping[str, tuple[str, ...]],
+) -> str | None:
+    """Checks added after the pilot (NEXT-EXPLAIN-01): a date stated with a Dasha period must
+    be stated for that same period in the packet; a "no date" paragraph must cite the item
+    saying a reviewed timing indication applies, when one does; a term paragraph explains only
+    terms the answer uses; a paragraph says something (at least 40 characters)."""
+    if len(paragraph.text.strip()) < MIN_PARAGRAPH_CHARS:
+        return "too_short"
+    for sentence in re.split(r"(?<=[.!?;])\s+", paragraph.text):
+        for binding in _period_bindings(sentence):
+            if not _period_stated(binding, periods):
+                return "period_date_not_in_input"
+    if (
+        paragraph.topic == "no_date_or_ranking"
+        and packet.timing_match_ids
+        and not set(paragraph.cites) & set(packet.timing_match_ids)
+    ):
+        return "timing_match_not_cited"
+    if paragraph.topic == "term":
+        for cite in paragraph.cites:
+            aliases = term_aliases.get(cite)
+            if aliases and not any(_alias_in(alias, answer_text) for alias in aliases):
+                return "term_not_in_answer"
     return None
 
 
@@ -905,6 +1103,11 @@ _INSTRUCTIONS: Final = "\n".join(
         "G:provisional.",
         "The topic value is exactly one of derivation, term, rule, no_date_or_ranking, "
         "provisional. Put ids only in cites, never in the text.",
+        "Name each Dasha period exactly as an answer sentence names it (planet and Mahadasha "
+        "or Antardasha) with that sentence's own dates; never move a date to another period.",
+        "If reviewed_timing_applies_in lists ids, the no_date_or_ranking paragraph must say "
+        "that the reviewed timing indication applies and cite one of those ids.",
+        "Explain only terms the answer itself uses.",
         "Rules for every paragraph: copy planet, sign and house names, numbers and dates "
         "exactly as the cited items give them; a paragraph may mention only what its cited "
         "items contain; never repeat a sentence; one step per sentence.",

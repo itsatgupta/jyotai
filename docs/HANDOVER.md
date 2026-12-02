@@ -297,8 +297,9 @@ Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet 
   and privacy only, no doctrine): (A2) the consultation store's birth-details fingerprint is
   HMAC-SHA256 under `CONSULTATION_FINGERPRINT_KEY` (was a plain SHA-256; nothing else in the store
   changed); `DATA_INVENTORY.md`, the `PRIVACY_NOTICE.md` draft and the in-app consent text say "a
-  pseudonymised (keyed) fingerprint of your birth details" (flagged for the lawyer; consent
-  version not bumped). (A3) `GET /api/v1/locations/search` returns 410 Gone and reads nothing;
+  pseudonymised (keyed) fingerprint of your birth details" (flagged for the lawyer); consent
+  version bumped to `privacy-notice-draft-2026-11-29b` (owner decision: every browser agrees
+  again once). (A3) `GET /api/v1/locations/search` returns 410 Gone and reads nothing;
   only the `POST` search remains. (B) Under each domain answer (and a comparison) a collapsed
   "In plain words" panel, "Explained by AI from the evidence above; the evidence is the source of
   truth.", shown only when `EXPLAINER_ENABLED` is on (off in production) and the validator
@@ -308,8 +309,15 @@ Last refreshed 2026-11-29 (NEXT-EXPLAIN-01 on branch `next-explain-01`: not yet 
   provisional items only with the toggle, and the new glossary
   `docs/glossary/jyotish-glossary.v1.json` (23 entries, **PROVISIONAL**, AI-drafted, pending owner
   and reviewer approval); never the question, birth details, held or review-pack text. Guarded
-  paths never call it. Validator, packet, counters, versions stored: `docs/ASTROLOGY_METHOD.md`
-  ""In plain words" explainer". Tested with fake transports only (open item 7).
+  paths never call it. The validator checks each planet/sign/house/lord pairing against the
+  relation stated between those two entities (owner, placement, aspect; owner decision, closes
+  the clause-level "rules"/"is in" loophole). Provider (B.5): existing `LLM_*` transport, overall
+  deadline `EXPLAINER_TIMEOUT_SECONDS` (12 s) with silent fallback, outcomes cached by answer hash,
+  `model_id`/`latency_ms`/tokens recorded per explanation; `/analyze` and `/consultation` now run
+  in the threadpool. Gate runner `apps/api/tests/explain_gate.py` (B.6); only a local pilot has
+  run ("pilot, not the gate", `docs/review/explain-pilot-*`): the production model is not named
+  yet. Validator, packet, provider, gate, counters, versions: `docs/ASTROLOGY_METHOD.md`
+  ""In plain words" explainer".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
