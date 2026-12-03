@@ -822,8 +822,12 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v34",
-        "comparison_baseline": "consultation_quality_v33",
+        "result_version": "consultation_quality_v35",
+        "comparison_baseline": "consultation_quality_v34",
+        # v35 (NEXT-PLAINWORDS-02, round 2): the owner approved the six remaining paraphrases on
+        # 2026-12-03 (corpus v3, 40 of 40).  With the flag off nothing changes; the flag-on
+        # ``plain_words_counts`` show the newly approved paraphrases where their rules occur, each
+        # owner-approved and equal to its record.  Every journey is identical to v34.
         # v34 (NEXT-PLAINWORDS-02): follow-up replies write each period bound as a date ("1 Jan
         # 2027"), never an ISO timestamp ("2027-01-01T00:00:00+00:00"): the "Which Dasha
         # applies?" Career reply, its matched timing rule, "Which Dasha supports it?" and the

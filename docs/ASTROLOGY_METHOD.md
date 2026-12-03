@@ -1354,6 +1354,21 @@ Presentation and governance only; no doctrine, no calculation changed.
   `domain_wording:guarantee` (Children guard), A21 `ranking_wording:more`, A28 and A31
   `sentence_count` (one sentence). The smallest passing change for each is in the sheet's notes
   (tested, not applied). No guard was changed.
+- **Part A, round 2** (the owner's written instruction, Atul, 2026-12-03, "owner-approved, not
+  independently certified"): the six recorded as owner edits with `--apply
+  ../../docs/review/plain-words-review.owner-2026-12-03-round2.md --approved-on 2026-12-03` (the
+  sheet ticked by engineering from the instruction, kept beside the others): A4 with engineering's
+  fix ("family support, companions or friends, …"); A21 "greater comfort later in life"; A28 and
+  A31 the owner's text plus "This is what the text says."; A13 and A14 the owner's text with
+  engineering's fix for the last sentence ("It does not establish children or their number, or give
+  timing." / "It does not establish children or timing."), because the owner's ending ("It does not
+  say whether there will be children, how many, or when." / "… whether there will be children or
+  when.") failed `new_meaning:will` (and without "will" it drops the admitted "number" / "timing"
+  limit); the owner's instruction was to use the fix in that case. 0 refused. Corpus
+  `jyotish.plain-words.paraphrases@v3`: **40 of 40 `OWNER_APPROVED`**. No guard was changed.
+  Benchmark v35: every journey identical to v34; only the flag-on panel counts move (269
+  paraphrases shown over 30 rules, was 241 over 26: A13, A14, A21 and A31 occur in the benchmark's
+  charts, A4 and A28 do not; 0 unapproved, 0 differing from their record).
 - **Glossary v2** (`docs/glossary/jyotish-glossary.v2.json`, `@v2`; v1 kept unchanged): the last
   sentence of `calculated_fact` reads "The panel that explains them never calculates them; it only
   explains the facts shown above." (was "The AI that writes this explanation never calculates

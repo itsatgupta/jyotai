@@ -168,8 +168,9 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
 
 
 def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
-    # NEXT-PLAINWORDS-02: the owner approved 34 records (pinned in test_plain_words_02.py);
-    # every record, approved or still a draft, binds to its rule and passes every check.
+    # NEXT-PLAINWORDS-02: the owner approved all 40 records in two rounds (pinned in
+    # test_plain_words_02.py); every record, approved or a draft, binds to its rule and passes
+    # every check.
     corpus = active_paraphrase_corpus()
     rules = rule_catalogue()
     assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
@@ -509,9 +510,10 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
     assert health["panel_template_version"] == "plain-words-template-v1"
-    # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2).
-    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v2"
-    assert health["paraphrases_approved"] == 34
+    # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
+    # six (round 2, corpus v3).
+    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
+    assert health["paraphrases_approved"] == 40
     on = _client(explainer_preview_token=SecretStr(TOKEN), plain_words_enabled=True)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["panel_mode"] == (
         "on"
@@ -561,9 +563,11 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
         draft = " ".join(corpus[rule.rule_id].text.split())
         row = f"| {' '.join(rule.statement.split())} | {draft} |"
         assert row in sheet, rule.rule_id
-    # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02: 6 of 40).
+    # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40), and
+    # Part A then says it is complete.
     drafts = sum(record.status == "DRAFT" for record in corpus.values())
-    assert sheet.count("- [ ] Approve as drafted") == drafts == 6
+    assert sheet.count("- [ ] Approve as drafted") == drafts == 0
+    assert "1. **Part A** is complete: no rule is open (40 of 40 owner-approved" in sheet
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet
     assert sheet.count("### B") == 23

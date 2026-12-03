@@ -57,6 +57,7 @@ RESULTS_V31 = Path(__file__).parent / "fixtures" / "consultation_quality_v31_res
 RESULTS_V32 = Path(__file__).parent / "fixtures" / "consultation_quality_v32_results.json"
 RESULTS_V33 = Path(__file__).parent / "fixtures" / "consultation_quality_v33_results.json"
 RESULTS_V34 = Path(__file__).parent / "fixtures" / "consultation_quality_v34_results.json"
+RESULTS_V35 = Path(__file__).parent / "fixtures" / "consultation_quality_v35_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -64,12 +65,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v34_api_responses() -> None:
-    # NEXT-PLAINWORDS-02: the replay points at v34; v33 and earlier stay as historical records.
+def test_frozen_consultation_journeys_reproduce_v35_api_responses() -> None:
+    # NEXT-PLAINWORDS-02 (round 2): the replay points at v35; v34 and earlier stay as historical
+    # records.
     actual = run()
-    expected = json.loads(RESULTS_V34.read_text())
+    expected = json.loads(RESULTS_V35.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V34.read_text()
+    assert '"birth_input"' not in RESULTS_V35.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2369,3 +2371,45 @@ def test_v34_flag_on_shows_only_owner_approved_paraphrases_word_for_word() -> No
     # 26 of the 34 approved rules occur in the benchmark's charts; no draft is ever shown.
     assert set(by_rule) <= approved
     assert len(by_rule) == 26
+
+
+# v35 (NEXT-PLAINWORDS-02, round 2): the owner approved the six remaining paraphrases (corpus v3,
+# 40 of 40).  Only the flag-on paraphrase counts move; every journey and every other count is v34's.
+V35_NEW_PARAPHRASE_RULES = {
+    "bphs.d1.house_lord.10.equals_1.v1@v1": 3,
+    "bphs.d1.house_lord.5.in_11.children.v1@v1": 14,
+    "bphs.d1.house_lord.11.in_2_or_5.children.v1@v1": 4,
+    "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1@v3": 7,
+}
+
+
+def test_v35_changes_v34_only_by_the_newly_approved_paraphrases() -> None:
+    before = json.loads(RESULTS_V34.read_text())
+    after = json.loads(RESULTS_V35.read_text())
+    assert after["result_version"] == "consultation_quality_v35"
+    assert after["comparison_baseline"] == "consultation_quality_v34"
+    assert set(after) == set(before)
+    for key in before:
+        if key not in {"result_version", "comparison_baseline", "plain_words_counts"}:
+            assert before[key] == after[key], key
+    old_panel, new_panel = before["plain_words_counts"], after["plain_words_counts"]
+    moved = {"paraphrases_shown", "paragraph_topics", "paraphrases_shown_by_rule"}
+    assert set(old_panel) == set(new_panel)
+    for key in old_panel:
+        if key not in moved:
+            assert old_panel[key] == new_panel[key], key
+    # Four of the six newly approved rules occur in the benchmark's charts (A4, the Career 10th
+    # lord in the 9th, and A28, the 2nd lord in the 10th, do not); the 26 earlier rules unchanged.
+    assert new_panel["paraphrases_shown_by_rule"] == {
+        **old_panel["paraphrases_shown_by_rule"],
+        **V35_NEW_PARAPHRASE_RULES,
+    }
+    assert (old_panel["paraphrases_shown"], new_panel["paraphrases_shown"]) == (241, 269)
+    assert new_panel["paragraph_topics"] == {
+        **old_panel["paragraph_topics"],
+        "rule": 227,
+        "provisional": 42,
+    }
+    assert new_panel["paraphrases_shown_unapproved"] == 0
+    assert new_panel["paraphrases_shown_text_mismatch"] == 0
+    assert new_panel["hard_gates"] == {"PASS": new_panel["answers"]}

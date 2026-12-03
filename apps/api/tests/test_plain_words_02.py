@@ -1,4 +1,5 @@
-"""NEXT-PLAINWORDS-02: the owner's Part A approvals (2026-12-03), glossary v2 (the
+"""NEXT-PLAINWORDS-02: the owner's Part A approvals (2026-12-03, two rounds: 34 from the ticked
+sheet, then the six refused edits from the owner's written instruction), glossary v2 (the
 ``calculated_fact`` rewording, still pending) and follow-up replies that write dates, not ISO
 timestamps."""
 
@@ -28,6 +29,8 @@ from astrologer.main import create_app
 
 REPO = Path(__file__).resolve().parents[3]
 OWNER_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-03.md"
+# Round 2: the owner's written instruction for the six refused edits, ticked by engineering.
+ROUND2_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-03-round2.md"
 APPROVED_ON = date(2026, 12, 3)
 ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 DAY = r"\d{1,2} [A-Z][a-z]{2} \d{4}"
@@ -36,7 +39,7 @@ DAY = r"\d{1,2} [A-Z][a-z]{2} \d{4}"
 AS_DRAFTED = {1, 3, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 19, 20, 25, 27, 29, 30, 32, 33}
 AS_DRAFTED |= {34, 35, 36, 37, 38, 39, 40}
 EDITED = {2, 6, 18, 22, 23, 24, 26}
-# The owner's edits --apply refused, with the check each failed; each stays DRAFT.
+# Round 1: the owner's edits --apply refused, with the check each failed (DRAFT after round 1).
 REFUSED = {
     4: "evaluative_wording:good",
     13: "domain_wording:guarantee",
@@ -45,7 +48,8 @@ REFUSED = {
     28: "sentence_count",
     31: "sentence_count",
 }
-# The smallest change to each refused edit that passes every check (proposed, not applied).
+# The smallest change to each refused edit that passes every check (proposed after round 1;
+# round 2 recorded exactly these).
 FIXES = {
     4: ("good companions or friends", "companions or friends"),
     13: (
@@ -62,14 +66,23 @@ FIXES = {
 }
 
 
+# Round 2: the owner's own last sentence for A13 and A14, which failed a check; the owner's
+# instruction was to use engineering's fix instead (FIXES[13], FIXES[14]).
+OWNER_ROUND2_ENDINGS = {
+    13: "It does not say whether there will be children, how many, or when.",
+    14: "It does not say whether there will be children or when.",
+}
+
+
 def _ids(numbers: set[int]) -> set[str]:
     rules = rule_catalogue()
     return {rules[number - 1].rule_id for number in numbers}
 
 
-def _owner_edit(number: int) -> str:
-    """The text the owner wrote after ``Edit:`` for rule A<number> in the handed-back sheet."""
-    sheet = OWNER_SHEET.read_text()
+def _owner_edit(number: int, sheet_path: Path = OWNER_SHEET) -> str:
+    """The text after ``Edit:`` for rule A<number> in the handed-back sheet (round 1) or in the
+    round-2 sheet."""
+    sheet = sheet_path.read_text()
     block = sheet.split(f"\n### A{number}. ", 1)[1].split("\n### ", 1)[0]
     match = re.search(r"^Edit: (?P<text>.+)$", block, re.M)
     assert match is not None, number
@@ -81,6 +94,7 @@ def _all_drafts() -> ParaphraseCorpus:
     return ParaphraseCorpus.model_validate(
         {
             **corpus.model_dump(),
+            "version": "v1",
             "records": [
                 {**record.model_dump(), "status": "DRAFT", "owner_approval": None}
                 for record in corpus.records
@@ -92,21 +106,20 @@ def _all_drafts() -> ParaphraseCorpus:
 # --- Part A: the owner's approvals ----------------------------------------------------------
 
 
-def test_the_owner_approved_34_paraphrases_on_2026_12_03_and_six_stay_drafts() -> None:
+def test_the_owner_approved_all_40_paraphrases_on_2026_12_03() -> None:
     assert len(AS_DRAFTED | EDITED | set(REFUSED)) == 40
     corpus = active_paraphrase_corpus()
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v2"
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v3"
     records = {record.rule_id: record for record in corpus.records}
-    for rule_id in _ids(AS_DRAFTED | EDITED):
+    edited = _ids(EDITED | set(REFUSED))
+    for rule_id in _ids(AS_DRAFTED | EDITED | set(REFUSED)):
         record = records[rule_id]
         assert record.status == "OWNER_APPROVED", rule_id
         assert record.owner_approval is not None
         assert record.owner_approval.approved_by == "project owner"
         assert record.owner_approval.approved_on == APPROVED_ON
-        assert record.owner_approval.edited is (rule_id in _ids(EDITED))
+        assert record.owner_approval.edited is (rule_id in edited)
         assert record.label == OWNER_APPROVED_LABEL == "owner-approved, not independently certified"
-    for rule_id in _ids(set(REFUSED)):
-        assert records[rule_id].status == "DRAFT" and records[rule_id].owner_approval is None
     rules = rule_catalogue()
     for record in corpus.records:
         assert record_problem(record, rules) is None, record.rule_id
@@ -117,6 +130,11 @@ def test_each_owner_edit_is_recorded_word_for_word() -> None:
     rules = rule_catalogue()
     for number in EDITED:
         assert records[rules[number - 1].rule_id].text == _owner_edit(number), number
+    # Round 2: the text ticked into the round-2 sheet, i.e. round 1's edit with the fix.
+    for number, (old, new) in FIXES.items():
+        text = records[rules[number - 1].rule_id].text
+        assert text == _owner_edit(number, ROUND2_SHEET), number
+        assert text == _owner_edit(number).replace(old, new), number
     # A26: the draft as written with "JyotishAI" replaced by "The app".
     a26 = records[rules[25].rule_id].text
     assert "The app shows the full Moon/Venus Antardasha period" in a26
@@ -132,15 +150,37 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
         old, new = FIXES[number]
         assert edit.count(old) == 1, number
         assert paraphrase_violation(edit.replace(old, new), rule) is None, number
-    # The re-rendered sheet carries a note for each open record, and only for those.
+    # The re-rendered sheet notes how each of the six was resolved in round 2, and only those.
     assert set(ENGINEERING_NOTES) == _ids(set(REFUSED))
     for number, reason in REFUSED.items():
-        assert f"`{reason}`" in ENGINEERING_NOTES[rules[number - 1].rule_id]
+        note = ENGINEERING_NOTES[rules[number - 1].rule_id]
+        assert note.startswith("Round 2 (2026-12-03): recorded as the owner's edit"), number
+        assert f"`{reason}`" in note, number
 
 
-def test_the_handed_back_sheet_reproduces_the_recorded_corpus() -> None:
+def test_the_owner_s_round_2_endings_for_a13_and_a14_fail_so_the_fix_was_used() -> None:
+    rules = rule_catalogue()
+    for number, ending in OWNER_ROUND2_ENDINGS.items():
+        rule = rules[number - 1]
+        old, fix = FIXES[number]
+        owner_text = _owner_edit(number).replace(old, ending)
+        assert paraphrase_violation(owner_text, rule) == "new_meaning:will", number
+        # Without "will" the ending still drops a limit of the admitted text.
+        without_will = owner_text.replace("there will be", "there are")
+        assert paraphrase_violation(without_will, rule) in {
+            "limit_dropped:number",
+            "limit_dropped:timing",
+        }, number
+        assert ending not in ROUND2_SHEET.read_text().split("\n## Part A.", 1)[1], number
+        assert _owner_edit(number, ROUND2_SHEET).endswith(fix), number
+        assert "`new_meaning:will`" in ENGINEERING_NOTES[rule.rule_id], number
+
+
+def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     corpus = _all_drafts()
-    updated, glossary, outcome = apply_review(
+    active = active_paraphrase_corpus()
+    # Round 1: the owner's ticked sheet.
+    round1, glossary, outcome = apply_review(
         OWNER_SHEET.read_text(), corpus, active_glossary(), APPROVED_ON
     )
     assert set(outcome.approved) == _ids(AS_DRAFTED)
@@ -149,7 +189,23 @@ def test_the_handed_back_sheet_reproduces_the_recorded_corpus() -> None:
         rule_catalogue()[number - 1].rule_id: reason for number, reason in REFUSED.items()
     }
     assert outcome.rejected == outcome.unticked == ()
-    assert updated.records == active_paraphrase_corpus().records
+    assert round1.version == "v2"
+    recorded = {record.rule_id: record for record in active.records}
+    for record in round1.records:
+        if record.rule_id in _ids(set(REFUSED)):
+            assert record.status == "DRAFT" and record.owner_approval is None
+        else:
+            assert record == recorded[record.rule_id], record.rule_id
+    assert not outcome.glossary_approved and glossary == active_glossary()
+    assert len(outcome.glossary_open) == 23
+    # Round 2: the six, from the owner's written instruction.
+    round2, glossary, outcome = apply_review(
+        ROUND2_SHEET.read_text(), round1, active_glossary(), APPROVED_ON
+    )
+    assert outcome.approved == outcome.rejected == outcome.refused == outcome.unticked == ()
+    assert set(outcome.edited) == _ids(set(REFUSED))
+    assert round2.release_id == active.release_id == "jyotish.plain-words.paraphrases@v3"
+    assert round2.records == active.records
     # Parts B and C stay open for the owner.
     assert not outcome.glossary_approved and glossary == active_glossary()
     assert len(outcome.glossary_open) == 23
@@ -227,7 +283,7 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
         "answers"
     ]
     panel = answer["plain_words"]
-    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v2"
+    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
     assert panel["glossary_version"] == "v2"
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     record = next(

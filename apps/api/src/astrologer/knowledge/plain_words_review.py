@@ -78,39 +78,43 @@ _KIND_LABELS: Final = {
 _DOMAIN_LABELS: Final = {"travel": "Residence away from birthplace"}
 _MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5"}
 
-# Engineering's notes on the records still open (NEXT-PLAINWORDS-02, 2026-12-03): the owner's
-# Part A edits that ``--apply`` refused, the check each failed and the smallest change that
-# passes every check (tested, not applied).  The owner's ticked sheet is kept as
-# ``docs/review/plain-words-review.owner-2026-12-03.md``.  Keyed by rule id.  (The
-# NEXT-PLAINWORDS-01 reading notes on the drafts the owner has since decided are in git.)
-_REFUSED: Final = "The owner's edit of 2026-12-03 was refused by `--apply`"
+# Engineering's notes on Part A (NEXT-PLAINWORDS-02, 2026-12-03).  Round 1: the owner's ticked
+# sheet (``docs/review/plain-words-review.owner-2026-12-03.md``) recorded 34 records; ``--apply``
+# refused six owner edits.  Round 2: the owner's written instruction of the same day for those six,
+# ticked by engineering into ``docs/review/plain-words-review.owner-2026-12-03-round2.md`` and
+# recorded with ``--apply`` (corpus v3, 40 of 40 owner-approved).  Keyed by rule id.
+_ROUND2: Final = "Round 2 (2026-12-03): recorded as the owner's edit"
 ENGINEERING_NOTES: Final[dict[str, str]] = {
     "bphs.d1.house_lord.10.equals_9.v1": (
-        f"{_REFUSED}: `evaluative_wording:good` ('good companions or friends'; the evaluative "
-        "guard bars 'good' in new prose, though the admitted text has it). Smallest fix: "
-        "'family support, companions or friends, maternal devotion and worship'."
+        f"{_ROUND2}, with engineering's fix 'family support, companions or friends, maternal "
+        "devotion and worship' (round 1's 'good companions or friends' failed "
+        "`evaluative_wording:good`)."
     ),
     "bphs.d1.house_lord.5.in_11.children.v1": (
-        f"{_REFUSED}: `domain_wording:guarantee` (the Children wording guard bars 'guarantee' "
-        "in new prose, though the admitted text says 'does not guarantee children'). Smallest "
-        "fix: 'It does not establish children or their number, or give timing.'"
+        f"{_ROUND2}, ending with engineering's fix 'It does not establish children or their "
+        "number, or give timing.' (round 1's 'does not guarantee children' failed "
+        "`domain_wording:guarantee`). The owner's round-2 ending 'It does not say whether "
+        "there will be children, how many, or when.' failed `new_meaning:will` (and without "
+        "'will' it drops the 'number' limit), so the fix was used, as the owner instructed."
     ),
     "bphs.d1.house_lord.11.in_2_or_5.children.v1": (
-        f"{_REFUSED}: `domain_wording:guarantee` (as for the fifth lord in the eleventh). "
-        "Smallest fix: 'It does not establish children or timing.' (the draft's wording)."
+        f"{_ROUND2}, ending with engineering's fix 'It does not establish children or timing.' "
+        "(round 1's 'does not guarantee children' failed `domain_wording:guarantee`). The "
+        "owner's round-2 ending 'It does not say whether there will be children or when.' "
+        "failed `new_meaning:will` (and without 'will' it drops the 'timing' limit), so the fix "
+        "was used, as the owner instructed."
     ),
     "bphs.d1.house_lord.10.equals_1.v1": (
-        f"{_REFUSED}: `ranking_wording:more` ('more comfort later in life'; the ranking guard "
-        "bars 'more' in new prose, though the admitted text has it). Smallest fix: 'greater "
-        "comfort later in life' (the draft's word) or 'comfort later in life'."
+        f"{_ROUND2}, with 'greater comfort later in life' (round 1's 'more comfort' failed "
+        "`ranking_wording:more`)."
     ),
     "provisional.bphs.d1.house_lord.2.equals_10.wealth.v1": (
-        f"{_REFUSED}: `sentence_count` (one sentence; a paraphrase has two to four). Smallest "
-        "fix: add a second sentence, e.g. 'This is what the text says.'"
+        f"{_ROUND2} plus the second sentence 'This is what the text says.' (round 1's single "
+        "sentence failed `sentence_count`)."
     ),
     "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": (
-        f"{_REFUSED}: `sentence_count` (one sentence). Smallest fix: add a second sentence, "
-        "e.g. 'This is what the text says.'"
+        f"{_ROUND2} plus the second sentence 'This is what the text says.' (round 1's single "
+        "sentence failed `sentence_count`)."
     ),
 }
 # Glossary entries the deterministic panel never shows, and why.
@@ -235,13 +239,19 @@ def render(
         "",
         "## How to review",
         "",
-        f"1. **Part A** ({statuses.count('DRAFT')} of {len(rules)} rules still open; about "
-        "two to five minutes each): compare the admitted text (left) with the draft (right). "
-        "Tick exactly one box per open rule: `Approve as drafted`; `Approve with "
-        "my edit` and write your text after `Edit:` on the same line (two to four sentences; "
-        "it must pass the same checks as the draft, or `--apply` names the check it failed); "
-        "or `Reject` (the panel then shows nothing for that rule; a new draft can be asked "
-        "for).",
+        (
+            f"1. **Part A** ({statuses.count('DRAFT')} of {len(rules)} rules still open; about "
+            "two to five minutes each): compare the admitted text (left) with the draft (right). "
+            "Tick exactly one box per open rule: `Approve as drafted`; `Approve with "
+            "my edit` and write your text after `Edit:` on the same line (two to four sentences; "
+            "it must pass the same checks as the draft, or `--apply` names the check it failed); "
+            "or `Reject` (the panel then shows nothing for that rule; a new draft can be asked "
+            "for)."
+            if statuses.count("DRAFT")
+            else f"1. **Part A** is complete: no rule is open ({statuses.count('OWNER_APPROVED')} "
+            f"of {len(rules)} owner-approved, {statuses.count('REJECTED')} rejected). Nothing to "
+            "tick."
+        ),
         "2. **Part B** (23 glossary entries, about 45 to 60 minutes; open item 29): tick "
         "`Approve` or `Change requested` and write the change after `Change:`.",
         "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or `Change "
