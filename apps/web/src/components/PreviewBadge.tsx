@@ -1,0 +1,7 @@
+import "./PreviewBadge.css";
+import { PREVIEW_BADGE_LABEL } from "../lib/preview";
+
+/** NEXT-EXPLAIN-PREVIEW: shown while this browser holds the owner's preview token. */
+export function PreviewBadge() {
+  return <span className="preview-mode-badge" data-testid="preview-badge">{PREVIEW_BADGE_LABEL}</span>;
+}

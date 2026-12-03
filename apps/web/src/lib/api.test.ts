@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "./api";
+import { PREVIEW_HEADER, PREVIEW_STORAGE_KEY } from "./preview";
+import { installStorage } from "../test/storage";
 
 describe("API validation errors", () => {
   afterEach(() => vi.restoreAllMocks());
@@ -45,5 +47,38 @@ describe("privacy-preserving requests (NEXT-LAUNCH-02)", () => {
     vi.stubGlobal("fetch", fetch);
     await expect(api.forgetConsultations(["a", "b"])).resolves.toEqual({ status: "deleted" });
     expect(fetch).toHaveBeenCalledWith("/api/v1/consultation/forget", expect.objectContaining({ method: "POST", body: JSON.stringify({ consultation_ids: ["a", "b"] }) }));
+  });
+});
+
+describe("owner preview header (NEXT-EXPLAIN-PREVIEW)", () => {
+  const TOKEN = "preview-A1b2C3d4A1b2C3d4A1b2C3d4A1b2C3d4";
+  afterEach(() => vi.restoreAllMocks());
+
+  function headersOf(fetch: ReturnType<typeof vi.fn>) {
+    return fetch.mock.calls.map(([url, init]) => [url, (init as RequestInit).headers as Record<string, string>] as const);
+  }
+
+  it("sends no preview header without a stored token", async () => {
+    installStorage();
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({}) });
+    vi.stubGlobal("fetch", fetch);
+    await api.consultation({} as Parameters<typeof api.consultation>[0]);
+    await api.analyze({} as Parameters<typeof api.analyze>[0]);
+    for (const [, headers] of headersOf(fetch)) expect(headers).toEqual({ "Content-Type": "application/json" });
+  });
+
+  it("sends it on the two answer requests only, once a token is stored", async () => {
+    installStorage({ [PREVIEW_STORAGE_KEY]: TOKEN });
+    const fetch = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ results: [], status: "deleted" }) });
+    vi.stubGlobal("fetch", fetch);
+    await api.consultation({} as Parameters<typeof api.consultation>[0]);
+    await api.analyze({} as Parameters<typeof api.analyze>[0]);
+    await api.locations("Synthetic Town");
+    await api.context({} as Parameters<typeof api.context>[0], "2026-12-03T00:00:00Z");
+    await api.dashboardInsights({} as Parameters<typeof api.dashboardInsights>[0], "2026-12-03T00:00:00Z");
+    await api.forgetConsultations(["synthetic-id"]);
+    const sent = headersOf(fetch);
+    expect(sent.filter(([, headers]) => headers[PREVIEW_HEADER] === TOKEN).map(([url]) => url)).toEqual(["/api/v1/consultation", "/api/v1/analyze"]);
+    for (const [, headers] of sent) expect(JSON.stringify(headers).includes(TOKEN)).toBe(PREVIEW_HEADER in headers);
   });
 });

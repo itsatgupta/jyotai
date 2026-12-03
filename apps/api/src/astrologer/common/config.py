@@ -49,6 +49,18 @@ class Settings(BaseSettings):
     )
     explainer_model: str = Field(default="claude-haiku-5-5", validation_alias="EXPLAINER_MODEL")
     explainer_api_key: SecretStr | None = Field(default=None, validation_alias="EXPLAINER_API_KEY")
+    # NEXT-EXPLAIN-PREVIEW: with EXPLAINER_ENABLED off, a request whose X-JyotAI-Preview header
+    # equals this token (constant-time compare) still gets the explainer, and the token opens
+    # GET /health/explainer.  At least 32 URL-safe characters (A-Z a-z 0-9 . _ ~ -); otherwise
+    # preview stays off (logged once, never the value).  Never logged or returned.
+    explainer_preview_token: SecretStr | None = Field(
+        default=None, validation_alias="EXPLAINER_PREVIEW_TOKEN"
+    )
+    # Real model calls per UTC day (cache hits do not count); at the cap the explainer makes no
+    # model call until the next UTC day and answers come without an explanation.  Process-local.
+    explainer_daily_call_cap: int = Field(
+        default=500, ge=0, validation_alias="EXPLAINER_DAILY_CALL_CAP"
+    )
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

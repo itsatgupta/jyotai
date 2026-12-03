@@ -48,8 +48,9 @@ export function writeConsent(storage: WriteStorage | undefined = globalThis.loca
   catch { /* Storage may be unavailable; consent then lasts for this page only. */ }
 }
 
-// Every key JyotAI writes starts with "jyotai-"; these three are the ones in use.
-export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY];
+// Every key JyotAI writes starts with "jyotai-"; these four are the ones in use
+// (NEXT-EXPLAIN-PREVIEW: the owner's preview token, lib/preview.ts).
+export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY, "jyotai-explainer-preview"];
 
 /** Remove every JyotAI key from the given storages; returns the keys removed. */
 export function clearLocalData(storages: readonly (ClearableStorage | undefined)[] = [safeStorage("localStorage"), safeStorage("sessionStorage")]): string[] {

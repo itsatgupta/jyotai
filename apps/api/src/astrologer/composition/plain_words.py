@@ -58,6 +58,7 @@ from astrologer.composition.children_guard import (
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.composition.explainer_usage import ExplainerUsage
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
     CompositionProviderRequest,
@@ -892,6 +893,11 @@ def _reference_rejection(
         return "provisional_item_outside_provisional_paragraph"
     if paragraph.topic == "term" and not any(item.kind == "gloss" for item in cited):
         return "term_without_glossary_entry"
+    # NEXT-EXPLAIN-PREVIEW (owner-approved, 2026-12-03): a "rule" paragraph cites a reviewed
+    # rule.  Gate run 2 showed answer sentences and the glossary's definition of a reviewed
+    # rule presented as "the reviewed rule the answer quotes" where the answer shows none.
+    if paragraph.topic == "rule" and not any(item.kind == "rule" for item in cited):
+        return "rule_without_rule_reference"
     return _placement_rejection(_segments(text), items)
 
 
@@ -978,12 +984,17 @@ def terms_used(items: Sequence[PacketItem], glossary: Glossary) -> tuple[str, ..
 
 # --- the explainer --------------------------------------------------------------------------
 
-PROMPT_VERSION: Final = "plain-words-prompt-v4"
+PROMPT_VERSION: Final = "plain-words-prompt-v5"
 # NEXT-EXPLAIN-03: the model reads references and roles (never the rendered text), plus the
 # admitted text of the rules the answer shows and the glossary entries it uses.  v4 (after gate
 # run 1, 8% accepted): paragraph count, colons before sentence references, one-word lead-ins
 # before facts, no number words, short fresh plain-word sentences, never echo a role's words,
-# and a worked example.  The validator is unchanged.
+# and a worked example.  v5 (NEXT-EXPLAIN-PREVIEW, after reading the gate-run-2 samples): the
+# worked example's rule sentence ("In plain words, it is a statement about this placement,
+# given as context.", copied into about 15 of 20 samples) and its term lead-ins ("Here is one
+# ... another", which invited "a third", "two more") are gone; no counting words; no technical
+# term without a glossary entry in the same paragraph; no "rule" paragraph without a listed
+# rule (validator v3 rejects one); one "term" paragraph at most.
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
@@ -996,16 +1007,20 @@ _INSTRUCTIONS: Final = "\n".join(
         "their fixed 'text'. You write only short connecting words and a few short plain-word "
         "sentences; the references carry everything else.",
         "Your own words never contain:",
-        "- a digit or any number word (one, two, nine, twelve, twenty-seven, hundred, twice): "
-        "never say how many of anything;",
+        "- a digit or any number word (two, nine, twelve, twenty-seven, hundred, twice);",
+        "- a counting word: never count or number the things you list. No 'one ... another "
+        "... a third', no 'one more', 'two more', 'both', 'a few', 'several', 'each of the', "
+        "'the last'. The step words 'First,', 'Next,', 'Then,' and 'Finally,' before a fact "
+        "are the only exception;",
         "- a month, a planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, "
         "Ketu), a sign name or a nakshatra name;",
         "- a house or lord ordinal such as 'tenth house', '7th house', 'seventh lord' or "
         "'lord of the fourth';",
         "- a technical term (Lagna, ascendant, rising sign, nakshatra, Vimshottari, Dasha, "
         "Mahadasha, Antardasha, kāraka, significator, dignity, D1, D9, Navamsa, vargottama, "
-        "retrograde, aspect, sidereal, Lahiri), except the one term a glossary reference in "
-        "the same paragraph defines;",
+        "retrograde, aspect, sidereal, Lahiri, or any other Jyotish word) unless a glossary "
+        "reference in the same paragraph defines that very term. A term with no glossary "
+        "entry in the packet is never used at all;",
         "- a life-area or meaning word (career, job, profession, wealth, money, income, "
         "marriage, spouse, children, education, learning, property, home, family, status, "
         "success, result, outcome, event, promotion, indicate, signify), except a word that "
@@ -1019,16 +1034,16 @@ _INSTRUCTIONS: Final = "\n".join(
         "as the whole sentence ('{fact:house10}.') or after a one-word lead-in and a comma "
         "('First, {fact:lagna}.', 'Next, {fact:ruler10}.', 'Then, {fact:lord10_in}.'). "
         "Never put other words before it: not 'The planet that rules it is {fact:ruler10}', "
-        "not 'Here is where it sits: {fact:planet_venus}'.",
+        "not 'Here is where it sits: {fact:planet_venus}', not 'Another step is "
+        "{fact:lord10_in}'.",
         "- A period reference renders a period with its own dates. Use it as a noun: 'The "
         "answer names {period:p1} and {period:p2}.' Two facts or periods in one sentence may "
         "be joined only by 'and' or 'or'.",
         "- An answer, rule, glossary or provisional reference renders one or more whole "
         "sentences. It starts its own sentence or comes right after a colon, and nothing "
-        "follows it in that sentence: 'Here is one term the answer uses: {gloss:d1}' "
-        "(never 'Another term used here is {gloss:d1}' and never '{gloss:lagna} and "
-        "{gloss:house}'). Any sentence of your own about it comes after it, as a new "
-        "sentence.",
+        "follows it in that sentence: 'The answer uses this term: {gloss:d1}' (never "
+        "'A term used here is {gloss:d1}' and never '{gloss:lagna} and {gloss:house}'). Any "
+        "sentence of your own about it comes after it, as a new sentence.",
         "- Use each reference at most once. Copy references exactly from the packet; never "
         "invent one. Put nothing else in braces.",
         'Return exactly one JSON object: {"paragraphs": [{"topic": ..., "text": ...}]} with '
@@ -1040,30 +1055,28 @@ _INSTRUCTIONS: Final = "\n".join(
         '2. "derivation": only if the packet lists periods: the Dasha facts (birth '
         "nakshatra, its lord, the first Mahadasha), one per sentence, then 'The answer names "
         "...' with the period references joined by 'and'.",
-        '3. "term": one paragraph with up to three glossary references whose '
-        "answer_uses_term is true, each after a lead-in ending with a colon, each optionally "
-        "followed by one sentence of at most fifteen fresh words on what the term is for.",
-        '4. "rule": only if rules are listed: each rule reference after a lead-in ending with '
-        "a colon, then one sentence of at most twenty words saying what kind of statement it "
-        "is, using only words its text uses. Never present an answer sentence as a rule.",
+        '3. "term": at most one paragraph, with up to three glossary references whose '
+        "answer_uses_term is true, each after its own short lead-in ending with a colon (vary "
+        "the lead-ins and never count them), each optionally followed by one sentence of at "
+        "most fifteen fresh words on what the term is for.",
+        '4. "rule": only if the packet lists rules (the "rules" group). Put each rule '
+        "reference after a lead-in ending with a colon. Then say in one or two short "
+        "sentences of your own what that rule's text says, in simpler words, using only words "
+        "its text uses, adding nothing and never reusing five words in a row. If the packet "
+        'lists no rules, write no "rule" paragraph: an answer sentence or a glossary entry is '
+        "never a rule.",
         '5. "no_date_or_ranking": a lead-in, {gloss:no_date_or_ranking}, then each '
         "reference in no_date_paragraph_must_cite after its own lead-in ending with a colon.",
         '6. "provisional": only if provisional_items are listed: say that the item is '
         "provisional and not yet checked by the expert reviewer, then reference it after a "
         "colon, then {gloss:provisional} after a colon.",
-        "Example of the form (the references in a real packet differ):",
+        "The shape of the first paragraphs (the references in a real packet differ; write "
+        "your own words for every other paragraph):",
         '{"paragraphs": [{"topic": "derivation", "text": "Let us read the chart step by '
         "step. First, {fact:lagna}. Next, {fact:house10}. Then, {fact:ruler10}. Then, "
         '{fact:lord10}. Finally, {fact:lord10_in}."}, {"topic": "derivation", "text": "Now '
         "the periods. First, {fact:moon_nakshatra}. Next, {fact:nakshatra_lord}. Then, "
-        '{fact:first_mahadasha}. The answer names {period:p1} and {period:p2}."}, {"topic": '
-        '"term", "text": "Here is one term the answer uses: {gloss:mahadasha} Here is '
-        'another: {gloss:antardasha} Together they name the period and the sub-period."}, '
-        '{"topic": "rule", "text": "Here is the reviewed rule the answer quotes: {rule:r1} '
-        'In plain words, it is a statement about this placement, given as context."}, '
-        '{"topic": "no_date_or_ranking", "text": "Notice that the answer gives no date. Here '
-        "is why: {gloss:no_date_or_ranking} And here is the answer's own timing line: "
-        '{answer:t1}"}]}',
+        '{fact:first_mahadasha}. The answer names {period:p1} and {period:p2}."}, ...]}',
         "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
         "weak, favourable, better, worse, more, less, higher, lower, top, significant, "
         "certain, definitely, soon. Never compare or rank periods. Never mention remedies, "
@@ -1073,7 +1086,7 @@ _INSTRUCTIONS: Final = "\n".join(
 
 
 Outcome = Literal[
-    "accepted", "rejected", "invalid_schema", "timeout", "provider_failed", "cache_hit"
+    "accepted", "rejected", "invalid_schema", "timeout", "provider_failed", "cache_hit", "capped"
 ]
 
 
@@ -1124,13 +1137,17 @@ class _Cache:
 PLAIN_WORDS_CACHE: Final = _Cache(512)
 _POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="plain-words")
 DEFAULT_DEADLINE_SECONDS: Final = 12.0
-VALIDATOR_VERSION: Final = "plain-words-validator-v2"
+# v3 (NEXT-EXPLAIN-PREVIEW): + ``rule_without_rule_reference``; every v2 check unchanged.
+VALIDATOR_VERSION: Final = "plain-words-validator-v3"
 
 
 class PlainWordsExplainer:
     """Calls the model once per answer (cached by answer hash) and returns a validated
     explanation, or None.  Never raises: a timeout, a provider failure, invalid output or a
-    rejected paragraph all fall back silently to the deterministic answer (counted, logged)."""
+    rejected paragraph all fall back silently to the deterministic answer (counted, logged).
+
+    NEXT-EXPLAIN-PREVIEW: with ``usage``, every model call counts against the daily call cap
+    (cache hits do not); at the cap no call is sent and the answer has no explanation."""
 
     def __init__(
         self,
@@ -1141,8 +1158,10 @@ class PlainWordsExplainer:
         cache: _Cache | None = PLAIN_WORDS_CACHE,
         cache_namespace: str = "",
         observer: Callable[[PlainWordsTrace], None] | None = None,
+        usage: ExplainerUsage | None = None,
     ) -> None:
         self._transport = transport
+        self._usage = usage
         self._glossary = glossary or active_glossary()
         self._deadline_seconds = deadline_seconds
         self._cache = cache
@@ -1163,9 +1182,16 @@ class PlainWordsExplainer:
             hit, cached = self._cache.get(key)
             if hit:
                 PLAIN_WORDS_COUNTER.increment("cache_hit")
+                if self._usage is not None:
+                    self._usage.record_cache_hit()
                 explanation = cached.model_copy(update={"cached": True}) if cached else None
                 self._trace(packet, "cache_hit", None, None, None, 0, None, None, explanation)
                 return explanation
+        if self._usage is not None and not self._usage.try_start_call():
+            # The daily call cap: no model call, no explanation, the answer as it is.
+            PLAIN_WORDS_COUNTER.increment("skipped:daily_cap")
+            self._trace(packet, "capped", None, None, None, 0, None, None, None)
+            return None
         PLAIN_WORDS_COUNTER.increment("attempted")
         request = CompositionProviderRequest(
             system_instructions=_INSTRUCTIONS,
@@ -1174,17 +1200,21 @@ class PlainWordsExplainer:
         )
         started = time.monotonic()
         future = _POOL.submit(self._transport.complete, request)
+        if self._usage is not None:
+            future.add_done_callback(self._usage.record_completion)
         try:
             response = future.result(timeout=self._deadline_seconds)
         except FutureTimeout:
             future.cancel()
             latency = _elapsed_ms(started)
+            self._outcome("timeout")
             total = PLAIN_WORDS_COUNTER.increment("timeout")
             _LOGGER.warning("plain_words_timeout latency_ms=%d total=%d", latency, total)
             self._trace(packet, "timeout", None, None, None, latency, None, None, None)
             return None
         except Exception:  # noqa: BLE001 - any provider error falls back silently
             latency = _elapsed_ms(started)
+            self._outcome("provider_failed")
             total = PLAIN_WORDS_COUNTER.increment("provider_failed")
             _LOGGER.warning("plain_words_provider_failed latency_ms=%d total=%d", latency, total)
             self._trace(packet, "provider_failed", None, None, None, latency, None, None, None)
@@ -1194,6 +1224,7 @@ class PlainWordsExplainer:
         try:
             output = _Output.model_validate_json(response.output_json)
         except ValidationError:
+            self._outcome("invalid_schema")
             self._reject("invalid_schema", -1, response.model_id, latency)
             self._remember(key, None)
             self._trace(
@@ -1209,6 +1240,7 @@ class PlainWordsExplainer:
             return None
         rejection = validate_plain_words(output.paragraphs, packet, self._glossary)
         if rejection is not None:
+            self._outcome("rejected")
             self._reject(rejection.reason, rejection.paragraph, response.model_id, latency)
             self._remember(key, None)
             self._trace(
@@ -1223,6 +1255,7 @@ class PlainWordsExplainer:
             )
             return None
         PLAIN_WORDS_COUNTER.increment("accepted")
+        self._outcome("accepted")
         _LOGGER.info(
             "plain_words_accepted paragraphs=%d model_id=%s latency_ms=%d input_tokens=%s "
             "output_tokens=%s",
@@ -1251,6 +1284,10 @@ class PlainWordsExplainer:
             packet, "accepted", None, None, response.output_json, latency, *tokens, explanation
         )
         return explanation
+
+    def _outcome(self, outcome: Outcome) -> None:
+        if self._usage is not None:
+            self._usage.record_outcome(outcome)
 
     def _remember(self, key: str, value: PlainWordsExplanation | None) -> None:
         if self._cache is not None:

@@ -2,6 +2,8 @@
 
 import json
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +12,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from astrologer.api.analyze import router as analyze_router
 from astrologer.api.charts import router as charts_router
 from astrologer.api.context import router as context_router
+from astrologer.api.explainer import PREVIEW_HEADER, PreviewToken, price_model
+from astrologer.api.explainer import router as explainer_health_router
 from astrologer.api.health import router as health_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
@@ -17,6 +21,7 @@ from astrologer.api.timing import router as timing_router
 from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.common.config import Settings
 from astrologer.common.logging import configure_application_logging, content_free_traceback
+from astrologer.composition.explainer_usage import ExplainerUsage
 
 _LOGGER = logging.getLogger("astrologer.main")
 
@@ -72,12 +77,27 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     """Create the API application with explicit, environment-backed settings."""
     configure_application_logging()
     application_settings = settings or Settings()
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        yield
+        # NEXT-EXPLAIN-PREVIEW: the explainer's counts for the day so far (no user data).
+        application.state.explainer_usage.flush("shutdown")
+
     app = FastAPI(
         title=application_settings.app_name,
         version=application_settings.app_version,
         debug=application_settings.debug,
+        lifespan=lifespan,
     )
     app.state.settings = application_settings
+    # NEXT-EXPLAIN-PREVIEW: the owner's preview token (never logged) and the explainer's daily
+    # counts and call cap, one per process.
+    app.state.explainer_preview_token = PreviewToken(application_settings.explainer_preview_token)
+    app.state.explainer_usage = ExplainerUsage(
+        daily_call_cap=application_settings.explainer_daily_call_cap,
+        price_model=price_model(application_settings),
+    )
     # One Vimshottari engine for the whole app; see astrologer.api.dependencies.
     app.state.dasha_engine = VimshottariDashaEngine()
     app.add_middleware(ContentFreeErrorMiddleware)
@@ -87,9 +107,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=application_settings.cors_allowed_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type"],
+            allow_headers=["Content-Type", PREVIEW_HEADER],
         )
     app.include_router(health_router)
+    app.include_router(explainer_health_router)
     app.include_router(charts_router)
     app.include_router(context_router)
     app.include_router(timing_router)

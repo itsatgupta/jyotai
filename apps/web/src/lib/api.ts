@@ -1,4 +1,5 @@
 import type { AnalysisResult, AnalyzeRequest, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion } from "./contracts";
+import { previewHeaders } from "./preview";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -42,10 +43,10 @@ async function readError(response: Response, path: string): Promise<ApiError> {
   return new ApiError(errorMessage(payload, response.status, path), response.status);
 }
 
-async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+async function post<T>(path: string, body: unknown, signal?: AbortSignal, headers: Record<string, string> = {}): Promise<T> {
   const response = await fetch(`${baseUrl}${path}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...headers },
     body: JSON.stringify(body),
     ...(signal ? { signal } : {}),
   });
@@ -58,9 +59,11 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export const api = {
   context: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<Context>("/api/v1/context/snapshot", { birth_input, as_of }),
-  analyze: (request: AnalyzeRequest) => post<AnalysisResult>("/api/v1/analyze", request),
+  // NEXT-EXPLAIN-PREVIEW: only the two answer requests carry the owner's preview token, and
+  // only when this browser stored one (opened once with ?preview=<token>).
+  analyze: (request: AnalyzeRequest) => post<AnalysisResult>("/api/v1/analyze", request, undefined, previewHeaders()),
   consultation: (request: AnalyzeRequest & { consultation_id?: string; reference_turn_id?: string; claim_ids?: string[] }) =>
-    post<ConsultationResponse>("/api/v1/consultation", request),
+    post<ConsultationResponse>("/api/v1/consultation", request, undefined, previewHeaders()),
   dashboardInsights: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<DashboardInsightsResult>("/api/v1/insights/dashboard", { birth_input, as_of }),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
