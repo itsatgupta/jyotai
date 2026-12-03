@@ -347,7 +347,8 @@ def paraphrase_violation(text: str, rule: CatalogueRule) -> str | None:
     # No new meaning.
     statement_words = _words(statement)
     vocabulary = _meaning_vocabulary()
-    for word in _words(text):
+    # In text order, so the reason names the first such word (a set's order varies by run).
+    for word in sorted(_words(text), key=lambda found: (lowered.find(found), found)):
         if word in vocabulary and not _present(word, statement_words):
             return f"new_meaning:{word}"
     if _REVIEWED.search(text) and not _REVIEWED.search(statement):
