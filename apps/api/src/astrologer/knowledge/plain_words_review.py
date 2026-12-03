@@ -1,0 +1,509 @@
+"""NEXT-PLAINWORDS-01: the owner's review sheet for "In plain words", and recording its ticks.
+
+``--write PATH`` renders ``docs/review/plain-words-review.md``: every rule the app can show
+with its admitted text and its draft paraphrase side by side (Part A), every glossary entry
+(Part B, open item 29) and the deterministic panel's fixed texts (Part C), each with
+checkboxes for the owner.
+
+``--apply PATH --approved-on YYYY-MM-DD`` reads the ticked sheet back and records it:
+
+* Part A: "Approve as drafted" -> status ``OWNER_APPROVED`` with the date; "Approve with my
+  edit" -> the edited text (it must pass the same checks, else it is refused and named) with
+  ``edited: true``; "Reject" -> ``REJECTED``.  A block with no tick, or more than one, is left
+  as it is.  The corpus version goes up by one when anything changed.
+* Part B: when every entry is ticked "Approve", the glossary is recorded owner-approved
+  (``approvals.project_owner: approved`` with the date, both copies); its status stays
+  PROVISIONAL until the reviewer approves.  Otherwise nothing changes and the open entries
+  are listed.
+* Part C (panel texts) is recorded by hand in ``docs/LAUNCH_CHECKLIST.md``.
+
+Owner-only approval of astrology wording is labelled "owner-approved, not independently
+certified" (owner decision, 2026-12-02).
+"""
+
+import argparse
+import json
+import re
+import sys
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+from typing import Final
+
+from astrologer.application.plain_words_panel import (
+    DASHA_ORDER_SENTENCE,
+    DASHA_START_SENTENCE,
+    LAGNA_SENTENCE,
+    PROVISIONAL_LEAD,
+    RULE_LEAD,
+    RUNNING_SENTENCE,
+    TIMING_NOTES,
+    TIMING_RULE_LEAD,
+)
+from astrologer.knowledge.glossary import GLOSSARY_FILE, Glossary, active_glossary
+from astrologer.knowledge.plain_words_paraphrases import (
+    CORPUS_FILE,
+    OWNER_APPROVED_LABEL,
+    CatalogueRule,
+    OwnerApproval,
+    ParaphraseCorpus,
+    ParaphraseRecord,
+    active_paraphrase_corpus,
+    paraphrase_violation,
+    rule_catalogue,
+)
+
+API_DATA: Final = Path(__file__).resolve().parent / "data"
+REPO: Final = Path(__file__).resolve().parents[5]
+DOCS_GLOSSARY: Final = REPO / "docs" / "glossary" / GLOSSARY_FILE
+
+# The web panel's fixed texts (apps/web/src/components/PlainWords.tsx; a test keeps them equal).
+WEB_PANEL_LABEL: Final = (
+    "Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is "
+    "the source of truth."
+)
+WEB_GLOSSARY_NOTE_PROVISIONAL: Final = (
+    "Term explanations come from a provisional glossary, pending owner and expert review."
+)
+WEB_GLOSSARY_NOTE_OWNER: Final = (
+    "Term explanations are owner-approved, not independently certified."
+)
+
+_KIND_LABELS: Final = {
+    "reviewed": "reviewed rule",
+    "timing": "reviewed timing rule",
+    "provisional": "provisional rule",
+}
+_DOMAIN_LABELS: Final = {"travel": "Residence away from birthplace"}
+_MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5"}
+
+# Engineering's reading of the drafts (NEXT-PLAINWORDS-01, 2026-12-03): each passes every
+# automated check; these are the points a person should weigh.  Keyed by rule id.
+ENGINEERING_NOTES: Final[dict[str, str]] = {
+    "bphs.d1.house_lord.11.in_9_or_10.v1": (
+        "The admitted text calls the results 'favorable'; the draft drops the word (the "
+        "evaluative guard bars it in new prose), so it says 'a group of results'."
+    ),
+    "bphs.d1.house_lord.10.in_5_or_11.v1": (
+        "'Together these do not establish …' shifts the admitted 'do not by themselves "
+        "establish'; consider 'On their own, these do not establish …'."
+    ),
+    "bphs.d1.house_lord.10.in_6_or_12.v1": (
+        "'not by itself a career warning' stands for 'not by itself an adverse career "
+        "indication'; check that the sense is kept."
+    ),
+    "bphs.d1.house_lord.10.equals_9.v1": "Adds 'not a verdict' (a limit, not a reading).",
+    "bphs.d1.house_lord.10.equals_1.v1": (
+        "Calls the tenth house 'the career house' (the admitted text does not) and says "
+        "'greater comfort' for 'more comfort'."
+    ),
+    "bphs.d1.house_lord.10.equals_4.v1": (
+        "'As the text says, this does not establish …' attributes JyotAI's limit to the text; "
+        "the limit is JyotAI's, not the verse's."
+    ),
+    "bphs.d1.house_lord.10.equals_10.v1": (
+        "The admitted 'strong connection with profession' becomes 'links … with profession' "
+        "('strong' is barred in new prose)."
+    ),
+    "bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1": (
+        "Repeats the product name as 'JyotishAI' from the admitted text; the product is now "
+        "'JyotAI'."
+    ),
+    "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": (
+        "Drops the gloss \"(पुत्र; the text says 'son')\" and says 'wealth comes through "
+        "children'; check the wording."
+    ),
+}
+# Glossary entries the deterministic panel never shows, and why.
+GLOSSARY_NOTES: Final[dict[str, str]] = {
+    "calculated_fact": (
+        "Not shown by the deterministic panel: its last sentence ('The AI that writes this "
+        "explanation never calculates them; it only explains the facts shown above.') is "
+        "wrong for a panel no AI writes. Suggested change for the owner: 'The panel that "
+        "explains them never calculates them; it only explains the facts shown above.'"
+    ),
+    "no_date_or_ranking": (
+        "Not shown as a term by the deterministic panel: the panel's timing note (Part C) says "
+        "the same in each answer's own words."
+    ),
+}
+
+
+def panel_texts() -> list[tuple[str, str]]:
+    """Part C: the deterministic panel's fixed texts, for the owner's UX sign-off."""
+    texts = [
+        ("Panel label (under the heading 'In plain words')", WEB_PANEL_LABEL),
+        ("Glossary note while the glossary is not owner-approved", WEB_GLOSSARY_NOTE_PROVISIONAL),
+        ("Glossary note once the owner approves the glossary", WEB_GLOSSARY_NOTE_OWNER),
+        ("Walkthrough: the Lagna", LAGNA_SENTENCE),
+        ("Walkthrough: a house's sign", "Your {nth} house is {sign}."),
+        (
+            "Walkthrough: the sign's ruler (the house lord)",
+            "{Sign} is ruled by {planet}, so {planet} is your {nth} lord. (A planet that "
+            "already rules another house named above: '… is your {nth} lord as well.')",
+        ),
+        (
+            "Walkthrough: the lord's placement (given once per planet)",
+            "{Planet} is placed in {sign}, your {nth} house.",
+        ),
+        (
+            "Walkthrough: one kāraka",
+            "{Planet}, the kāraka JyotAI shows for {domain}, is placed in {sign}, your {nth} "
+            "house. (Already placed above as a lord: '{Planet} is also the kāraka JyotAI shows "
+            "for {domain}.')",
+        ),
+        (
+            "Walkthrough: several kārakas",
+            "The kārakas JyotAI shows for {domain} are {planets}. {Planet} is placed in {sign}, "
+            "your {nth} house.",
+        ),
+        ("Dasha walkthrough: the start", DASHA_START_SENTENCE),
+        ("Dasha walkthrough: the fixed order", DASHA_ORDER_SENTENCE),
+        ("Dasha walkthrough: running periods", RUNNING_SENTENCE),
+        (
+            "Dasha walkthrough: periods the answer names",
+            "Periods the answer names: {periods}. (When the running periods are among them: "
+            "'Other periods the answer names: …')",
+        ),
+        (
+            "Rule paraphrase line",
+            RULE_LEAD.replace("{label}", OWNER_APPROVED_LABEL),
+        ),
+        (
+            "Timing rule paraphrase line",
+            TIMING_RULE_LEAD.replace("{label}", OWNER_APPROVED_LABEL),
+        ),
+        (
+            "Provisional item paraphrase line (with the item's own badge)",
+            PROVISIONAL_LEAD.replace("{label}", OWNER_APPROVED_LABEL),
+        ),
+    ]
+    situations = {
+        "comparison": "Timing note: a comparison of two years",
+        "MATCH": "Timing note: Career, a reviewed timing rule matches",
+        "NO_MATCH": "Timing note: Career, no reviewed timing rule matches",
+        "UNKNOWN": "Timing note: Career, timing rules could not be checked",
+        "UNSUPPORTED": "Timing note: a timing question no reviewed method answers",
+        "natal": "Timing note: Career, a birth-chart (natal) answer",
+        "domain_periods": "Timing note: another area, the answer lists periods",
+        "domain_natal": "Timing note: another area, a birth-chart answer",
+    }
+    texts += [(situations[key], TIMING_NOTES[key]) for key in situations]
+    return texts
+
+
+def _cell(text: str) -> str:
+    return " ".join(text.split()).replace("|", "\\|")
+
+
+def _model_name(model_id: str) -> str:
+    return f"{_MODEL_NAMES.get(model_id, model_id)} (`{model_id}`)"
+
+
+def render(
+    corpus: ParaphraseCorpus,
+    glossary: Glossary,
+    catalogue: Sequence[CatalogueRule] | None = None,
+) -> str:
+    """The review sheet as Markdown."""
+    rules = tuple(catalogue if catalogue is not None else rule_catalogue())
+    records = {record.rule_id: record for record in corpus.records}
+    statuses = [record.status for record in corpus.records]
+    lines = [
+        '# "In plain words": owner review of paraphrases, glossary and panel texts',
+        "",
+        "Generated by `cd apps/api && uv run python -m astrologer.knowledge.plain_words_review "
+        "--write ../../docs/review/plain-words-review.md` (NEXT-PLAINWORDS-01). Edit only the "
+        "checkboxes and the `Edit:` / `Change:` lines; engineering records them with `--apply`.",
+        "",
+        f"- Paraphrase corpus `{corpus.release_id}`: {len(corpus.records)} records for "
+        f"{len(rules)} rules; {statuses.count('DRAFT')} DRAFT, "
+        f"{statuses.count('OWNER_APPROVED')} OWNER_APPROVED, "
+        f"{statuses.count('REJECTED')} REJECTED.",
+        f"- Glossary `{glossary.glossary_id}@{glossary.version}`: {len(glossary.entries)} "
+        f"entries, status {glossary.status}, project owner {glossary.approvals.project_owner}"
+        + (
+            f" ({glossary.approvals.project_owner_on.isoformat()})"
+            if glossary.approvals.project_owner_on
+            else ""
+        )
+        + f", reviewer {glossary.approvals.reviewer}.",
+        "- The panel shows a paraphrase only once it is approved here, labelled "
+        f'"{OWNER_APPROVED_LABEL}"; until then it shows nothing for that rule. The admitted '
+        "text is never changed: the answer quotes it as before, and the panel quotes it again "
+        "above the paraphrase. Promotion to 'reviewed' needs the independent reviewer (Pandit "
+        "Shastri).",
+        "",
+        "## How to review",
+        "",
+        "1. **Part A** (40 rules, about 1.5 to 3 hours): compare the admitted text (left) with "
+        "the draft (right). Tick exactly one box per rule: `Approve as drafted`; `Approve with "
+        "my edit` and write your text after `Edit:` on the same line (two to four sentences; "
+        "it must pass the same checks as the draft, or `--apply` names the check it failed); "
+        "or `Reject` (the panel then shows nothing for that rule; a new draft can be asked "
+        "for).",
+        "2. **Part B** (23 glossary entries, about 45 to 60 minutes; open item 29): tick "
+        "`Approve` or `Change requested` and write the change after `Change:`.",
+        "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or `Change "
+        "requested`.",
+        "4. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Part C in `docs/LAUNCH_CHECKLIST.md`.",
+        "",
+        "Every draft below already passed the automated checks: two to four sentences; no "
+        "number, date, planet, sign, nakshatra, house, technical term or Sanskrit word the "
+        "admitted text lacks; no interpretive or outcome word the admitted text lacks; every "
+        "limit kept ('by itself', each item of 'does not establish/guarantee', 'context', the "
+        "attribution to the text); the ranking, evaluative, certainty, banned-term, "
+        "children and domain wording guards; no fear-based wording. The checks cannot judge "
+        "sense; that is the owner's reading.",
+        "",
+        "## Engineering notes on the drafts",
+        "",
+    ]
+    for rule_id, note in ENGINEERING_NOTES.items():
+        lines.append(f"- `{rule_id}`: {note}")
+    lines += ["", f"## Part A. Rule paraphrases ({len(rules)})", ""]
+    for index, rule in enumerate(rules, 1):
+        record = records.get(rule.rule_id)
+        domain = _DOMAIN_LABELS.get(rule.domain, rule.domain.title())
+        lines += [
+            f"### A{index}. {domain} · {_KIND_LABELS[rule.kind]} · `{rule.rule_id}` "
+            f"({rule.rule_version})",
+            "",
+            "| Admitted text (unchanged in the answer) | Draft paraphrase |",
+            "| --- | --- |",
+            f"| {_cell(rule.statement)} | {_cell(record.text) if record else '(no draft)'} |",
+            "",
+        ]
+        if record is None:
+            lines += ["No draft yet.", ""]
+            continue
+        bound = record.statement_sha256 == rule.statement_sha256
+        drafted = record.drafted_by
+        meta = (
+            f"Source: {rule.reference}. Draft: {_model_name(drafted.model_id)}, prompt "
+            f"`{drafted.prompt_version}`, {drafted.drafted_on.isoformat()}, "
+            f"{drafted.attempts} attempt{'s' if drafted.attempts != 1 else ''}. Status: "
+            f"**{record.status}**"
+        )
+        if record.owner_approval is not None:
+            meta += (
+                f" ({record.owner_approval.approved_on.isoformat()}"
+                f"{', edited by the owner' if record.owner_approval.edited else ''})"
+            )
+        meta += (
+            f". Bound to the displayed statement (SHA-256 `{record.statement_sha256[:12]}…`)."
+            if bound
+            else ". **Stale: the statement changed since this draft; it cannot be shown.**"
+        )
+        lines += [meta, ""]
+        if record.status == "DRAFT":
+            lines += [
+                "- [ ] Approve as drafted",
+                "- [ ] Approve with my edit",
+                "- [ ] Reject",
+                "",
+                "Edit:",
+                "",
+            ]
+    lines += [f"## Part B. Glossary entries ({len(glossary.entries)}; open item 29)", ""]
+    for index, entry in enumerate(glossary.entries, 1):
+        lines += [
+            f"### B{index}. `{entry.id}` · {entry.term}",
+            "",
+            f"> {_cell(entry.text)}",
+            "",
+            f"Aliases: {', '.join(entry.aliases)}.",
+            "",
+        ]
+        if entry.id in GLOSSARY_NOTES:
+            lines += [f"Note: {GLOSSARY_NOTES[entry.id]}", ""]
+        if glossary.approvals.project_owner != "approved":
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    texts = panel_texts()
+    lines += [f"## Part C. Panel texts ({len(texts)}; UX sign-off)", ""]
+    lines += [
+        "Words in braces are filled from the chart, the Dasha engine or the answer. Each "
+        "domain answer shows: the walkthrough, the Dasha walkthrough, each rule whose "
+        "paraphrase is approved, at most three glossary entries (the domain's own terms "
+        "first), the timing note and, with the provisional toggle on, each provisional rule "
+        "whose paraphrase is approved.",
+        "",
+    ]
+    for index, (title, text) in enumerate(texts, 1):
+        lines += [
+            f"### C{index}. {title}",
+            "",
+            f"> {_cell(text)}",
+            "",
+            "- [ ] Approve",
+            "- [ ] Change requested",
+            "",
+            "Change:",
+            "",
+        ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# --- applying the owner's ticks ----------------------------------------------------------------
+
+_RULE_HEADING: Final = re.compile(r"^### A\d+\. .*?`(?P<rule_id>[^`]+)`", re.M)
+_ENTRY_HEADING: Final = re.compile(r"^### B\d+\. `(?P<entry_id>[^`]+)`", re.M)
+_TICK: Final = re.compile(r"^- \[[xX]\] (?P<choice>.+?)\s*$", re.M)
+_EDIT: Final = re.compile(r"^Edit:[ \t]*(?P<text>.*)$", re.M)
+
+
+@dataclass(frozen=True)
+class Outcome:
+    approved: tuple[str, ...]
+    edited: tuple[str, ...]
+    rejected: tuple[str, ...]
+    refused: tuple[tuple[str, str], ...]
+    unticked: tuple[str, ...]
+    glossary_approved: bool
+    glossary_open: tuple[str, ...]
+
+
+def _blocks(text: str, heading: re.Pattern[str], key: str) -> dict[str, str]:
+    matches = list(heading.finditer(text))
+    blocks: dict[str, str] = {}
+    for index, match in enumerate(matches):
+        end = matches[index + 1].start() if index + 1 < len(matches) else len(text)
+        part = text[match.end() : end]
+        blocks[match.group(key)] = part.split("\n## ", 1)[0]
+    return blocks
+
+
+def apply_review(
+    sheet: str,
+    corpus: ParaphraseCorpus,
+    glossary: Glossary,
+    approved_on: date,
+    catalogue: Sequence[CatalogueRule] | None = None,
+) -> tuple[ParaphraseCorpus, Glossary, Outcome]:
+    """The corpus and glossary with the sheet's ticks recorded, and what happened."""
+    rules = {rule.rule_id: rule for rule in (catalogue or rule_catalogue())}
+    records = {record.rule_id: record for record in corpus.records}
+    approved: list[str] = []
+    edited: list[str] = []
+    rejected: list[str] = []
+    unticked: list[str] = []
+    refused: list[tuple[str, str]] = []
+    for rule_id, block in _blocks(sheet, _RULE_HEADING, "rule_id").items():
+        record = records.get(rule_id)
+        if record is None or record.status != "DRAFT":
+            continue
+        choices = [match.group("choice") for match in _TICK.finditer(block)]
+        if len(choices) != 1:
+            unticked.append(rule_id)
+            continue
+        choice = choices[0]
+        if choice.startswith("Reject"):
+            records[rule_id] = record.model_copy(update={"status": "REJECTED"})
+            rejected.append(rule_id)
+            continue
+        text = record.text
+        is_edit = choice.startswith("Approve with my edit")
+        if is_edit:
+            match = _EDIT.search(block)
+            text = " ".join((match.group("text") if match else "").split())
+            if not text:
+                refused.append((rule_id, "edit_missing"))
+                continue
+        rule = rules.get(rule_id)
+        problem = (
+            "unknown_rule"
+            if rule is None
+            else "stale_binding"
+            if rule.statement_sha256 != record.statement_sha256
+            else paraphrase_violation(text, rule)
+        )
+        if problem is not None:
+            refused.append((rule_id, problem))
+            continue
+        records[rule_id] = ParaphraseRecord.model_validate(
+            {
+                **record.model_dump(),
+                "text": text,
+                "status": "OWNER_APPROVED",
+                "owner_approval": OwnerApproval(approved_on=approved_on, edited=is_edit),
+            }
+        )
+        (edited if is_edit else approved).append(rule_id)
+    changed = bool(approved or edited or rejected)
+    updated = corpus
+    if changed:
+        version = f"v{int(corpus.version.removeprefix('v')) + 1}"
+        updated = ParaphraseCorpus.model_validate(
+            {
+                **corpus.model_dump(),
+                "version": version,
+                "records": [records[record.rule_id].model_dump() for record in corpus.records],
+            }
+        )
+    entry_blocks = _blocks(sheet, _ENTRY_HEADING, "entry_id")
+    open_entries = tuple(
+        entry.id
+        for entry in glossary.entries
+        if [match.group("choice") for match in _TICK.finditer(entry_blocks.get(entry.id, ""))]
+        != ["Approve"]
+    )
+    glossary_approved = glossary.approvals.project_owner != "approved" and not open_entries
+    new_glossary = glossary
+    if glossary_approved:
+        new_glossary = Glossary.model_validate(
+            {
+                **glossary.model_dump(),
+                "approvals": {
+                    **glossary.approvals.model_dump(),
+                    "project_owner": "approved",
+                    "project_owner_on": approved_on,
+                },
+            }
+        )
+    return (
+        updated,
+        new_glossary,
+        Outcome(
+            approved=tuple(approved),
+            edited=tuple(edited),
+            rejected=tuple(rejected),
+            refused=tuple(refused),
+            unticked=tuple(unticked),
+            glossary_approved=glossary_approved,
+            glossary_open=open_entries if glossary.approvals.project_owner != "approved" else (),
+        ),
+    )
+
+
+def _write_json(path: Path, value: object) -> None:
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Owner review sheet for 'In plain words'.")
+    parser.add_argument("--write", type=Path, help="render the review sheet to this path")
+    parser.add_argument("--apply", type=Path, help="record the ticks of this review sheet")
+    parser.add_argument("--approved-on", type=date.fromisoformat, help="the approval date")
+    args = parser.parse_args(argv)
+    corpus = active_paraphrase_corpus()
+    glossary = active_glossary()
+    if args.apply is not None:
+        if args.approved_on is None:
+            parser.error("--apply needs --approved-on YYYY-MM-DD")
+        corpus, glossary, outcome = apply_review(
+            args.apply.read_text(), corpus, glossary, args.approved_on
+        )
+        _write_json(API_DATA / CORPUS_FILE, corpus.model_dump(mode="json"))
+        if outcome.glossary_approved:
+            for path in (API_DATA / GLOSSARY_FILE, DOCS_GLOSSARY):
+                _write_json(path, glossary.model_dump(mode="json", exclude_none=True))
+        print(json.dumps(outcome.__dict__, indent=2, default=list))
+    if args.write is not None:
+        args.write.write_text(render(corpus, glossary))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

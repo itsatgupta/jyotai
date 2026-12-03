@@ -61,6 +61,10 @@ class Settings(BaseSettings):
     explainer_daily_call_cap: int = Field(
         default=500, ge=0, validation_alias="EXPLAINER_DAILY_CALL_CAP"
     )
+    # NEXT-PLAINWORDS-01: the deterministic "In plain words" panel (fixed templates, approved
+    # paraphrases, no language model) under every domain answer, for everyone.  Off by
+    # default; with it off, only a request carrying the preview token gets the panel.
+    plain_words_enabled: bool = Field(default=False, validation_alias="PLAIN_WORDS_ENABLED")
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

@@ -1,15 +1,22 @@
-"""NEXT-EXPLAIN-PREVIEW: who gets the "In plain words" explainer, and its health endpoint.
+"""Who gets "In plain words", and its health endpoint.
 
-* ``EXPLAINER_ENABLED=true``: the explainer runs for every request ("on").
-* ``EXPLAINER_ENABLED=false`` with ``EXPLAINER_PREVIEW_TOKEN`` set: it runs only for a request
-  whose ``X-JyotAI-Preview`` header equals the token ("preview", the owner's preview).  Every
-  other request is served exactly as with the explainer off.
-* ``EXPLAINER_ENABLED=false`` and no token: fully off.
+NEXT-PLAINWORDS-01: two sources of the panel.
+
+* The **deterministic panel** (fixed templates and owner-approved paraphrases, no language
+  model): for every request with ``PLAIN_WORDS_ENABLED=true``; with it off, only for a request
+  whose ``X-JyotAI-Preview`` header equals ``EXPLAINER_PREVIEW_TOKEN`` (the owner's preview).
+* The **live language-model explainer** (NEXT-EXPLAIN-01 to NEXT-EXPLAIN-PREVIEW-02): only for
+  a request carrying the preview token **and** ``X-JyotAI-Preview-Explainer: llm``.  It is never
+  served to anyone else: ``EXPLAINER_ENABLED`` no longer opens it to everyone (a ``true`` value
+  is ignored and logged once at start-up).  Retiring it: docs/HANDOVER.md, "Explainer switches".
+
+Every other request is served exactly as before, with no ``plain_words`` field.
 
 The token is compared in constant time (``hmac.compare_digest``) and is never logged,
 returned or put in an error.  ``GET /health/explainer`` answers only a request carrying the
-token (anything else gets the same 404 as an unknown path) with today's counts and the mode:
-off, preview, on, or capped (the daily call cap is reached).
+token (anything else gets the same 404 as an unknown path) with today's live-model counts and
+mode (off, preview, or capped: the daily call cap is reached) and the deterministic panel's
+mode (off, preview or on), template version and number of approved paraphrases.
 """
 
 import hmac
@@ -20,18 +27,25 @@ from typing import Annotated, Final, Literal
 from fastapi import APIRouter, Header, HTTPException, Request, Response, status
 from pydantic import BaseModel, SecretStr
 
+from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.common.config import Settings
 from astrologer.composition.explainer_usage import ExplainerUsage
+from astrologer.composition.models import DETERMINISTIC_TEMPLATE_VERSION
 from astrologer.composition.plain_words import PACKET_VERSION, PROMPT_VERSION, VALIDATOR_VERSION
 
 PREVIEW_HEADER: Final = "X-JyotAI-Preview"
+# NEXT-PLAINWORDS-01: with the preview token, "llm" asks for the live model instead of the
+# deterministic panel (any other value, or none, gets the deterministic panel).
+PREVIEW_EXPLAINER_HEADER: Final = "X-JyotAI-Preview-Explainer"
+LLM_CHOICE: Final = "llm"
 MIN_PREVIEW_TOKEN_LENGTH: Final = 32
 # URL-safe ("unreserved") characters only: the web app is opened with ?preview=<token>.
 _TOKEN_SHAPE: Final = re.compile(r"[A-Za-z0-9._~-]{32,256}")
 _LOGGER = logging.getLogger(__name__)
 
-ExplainerAccess = Literal["on", "preview"]
-ExplainerMode = Literal["off", "preview", "on", "capped"]
+PlainWordsSource = Literal["panel", "llm"]
+ExplainerMode = Literal["off", "preview", "capped"]
+PlainWordsMode = Literal["off", "preview", "on"]
 
 
 class PreviewToken:
@@ -69,15 +83,17 @@ class PreviewToken:
         return f"PreviewToken(configured={self.configured})"
 
 
-def explainer_access(
-    settings: Settings, token: PreviewToken, presented: str | None
-) -> ExplainerAccess | None:
-    """Whether this request gets the explainer: "on" for everyone, "preview" for a request
-    carrying the preview token, else None (the deterministic answer alone)."""
-    if settings.explainer_enabled:
-        return "on"
-    if token.matches(presented):
-        return "preview"
+def plain_words_source(
+    settings: Settings, token: PreviewToken, presented: str | None, choice: str | None = None
+) -> PlainWordsSource | None:
+    """Which "In plain words" this request gets: "llm" (the live model) only with the preview
+    token and the explicit LLM choice; "panel" (deterministic) for everyone when
+    PLAIN_WORDS_ENABLED is on, else only with the preview token; None otherwise."""
+    previewing = token.matches(presented)
+    if previewing and choice == LLM_CHOICE:
+        return "llm"
+    if settings.plain_words_enabled or previewing:
+        return "panel"
     return None
 
 
@@ -87,15 +103,18 @@ def explainer_available(settings: Settings) -> bool:
 
 
 def explainer_mode(settings: Settings, token: PreviewToken, usage: ExplainerUsage) -> ExplainerMode:
-    if not explainer_available(settings):
+    """The live model's mode: "preview" (token holders who ask for it), "capped" (the daily
+    call cap is reached) or "off" (no token, or the provider cannot run)."""
+    if not explainer_available(settings) or not token.configured:
         return "off"
-    if settings.explainer_enabled:
-        mode: ExplainerMode = "on"
-    elif token.configured:
-        mode = "preview"
-    else:
-        return "off"
-    return "capped" if usage.capped() else mode
+    return "capped" if usage.capped() else "preview"
+
+
+def plain_words_mode(settings: Settings, token: PreviewToken) -> PlainWordsMode:
+    """The deterministic panel's mode: "on" (everyone), "preview" (token holders) or "off"."""
+    if settings.plain_words_enabled:
+        return "on"
+    return "preview" if token.configured else "off"
 
 
 def price_model(settings: Settings) -> str:
@@ -131,6 +150,12 @@ class ExplainerHealth(BaseModel):
     # NEXT-EXPLAIN-PREVIEW-02: today's rejection reason codes and model-call latency.
     rejection_reasons: dict[str, int]
     model_latency_ms: dict[str, int] | None
+    # NEXT-PLAINWORDS-01: the deterministic panel.
+    panel_enabled: bool
+    panel_mode: PlainWordsMode
+    panel_template_version: str
+    paraphrase_corpus: str
+    paraphrases_approved: int
 
 
 router = APIRouter(tags=["health"])
@@ -150,6 +175,7 @@ def explainer_health(
     usage: ExplainerUsage = request.app.state.explainer_usage
     response.headers["Cache-Control"] = "no-store"
     counts = usage.snapshot()
+    panel: PlainWordsPanel = request.app.state.plain_words_panel
     model = (
         settings.explainer_model
         if settings.explainer_provider == "anthropic"
@@ -165,5 +191,10 @@ def explainer_health(
             "prompt_version": PROMPT_VERSION,
             "validator_version": VALIDATOR_VERSION,
             "packet_version": PACKET_VERSION,
+            "panel_enabled": settings.plain_words_enabled,
+            "panel_mode": plain_words_mode(settings, token),
+            "panel_template_version": DETERMINISTIC_TEMPLATE_VERSION,
+            "paraphrase_corpus": panel.corpus.release_id,
+            "paraphrases_approved": panel.approved_count,
         }
     )

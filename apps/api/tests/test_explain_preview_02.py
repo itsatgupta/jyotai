@@ -217,7 +217,11 @@ def test_health_explainer_reports_reasons_and_latency(monkeypatch: pytest.Monkey
     monkeypatch.setattr(analyze_api, "_transport", lambda _settings: Counting())
     settings = Settings(_env_file=None, explainer_preview_token=SecretStr(token))  # type: ignore[call-arg]
     client = TestClient(create_app(settings))
-    body = client.post("/api/v1/analyze", json=_body(), headers={"X-JyotAI-Preview": token})
+    body = client.post(
+        "/api/v1/analyze",
+        json=_body(),
+        headers={"X-JyotAI-Preview": token, "X-JyotAI-Preview-Explainer": "llm"},
+    )
     assert body.status_code == 200 and "plain_words" not in body.text
     health = client.get("/health/explainer", headers={"X-JyotAI-Preview": token}).json()
     assert health["rejection_reasons"] == {"counting_wording": 1}

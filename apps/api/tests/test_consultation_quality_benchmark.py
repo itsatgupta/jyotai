@@ -53,6 +53,7 @@ RESULTS_V29 = Path(__file__).parent / "fixtures" / "consultation_quality_v29_res
 RESULTS_V30 = Path(__file__).parent / "fixtures" / "consultation_quality_v30_results.json"
 RESULTS_V31 = Path(__file__).parent / "fixtures" / "consultation_quality_v31_results.json"
 RESULTS_V32 = Path(__file__).parent / "fixtures" / "consultation_quality_v32_results.json"
+RESULTS_V33 = Path(__file__).parent / "fixtures" / "consultation_quality_v33_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -60,12 +61,12 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v32_api_responses() -> None:
-    # NEXT-EXPLAIN-02: the replay points at v32; v31 and earlier stay as historical records.
+def test_frozen_consultation_journeys_reproduce_v33_api_responses() -> None:
+    # NEXT-PLAINWORDS-01: the replay points at v33; v32 and earlier stay as historical records.
     actual = run()
-    expected = json.loads(RESULTS_V32.read_text())
+    expected = json.loads(RESULTS_V33.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V32.read_text()
+    assert '"birth_input"' not in RESULTS_V33.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2207,3 +2208,70 @@ def test_v32_changes_v31_only_by_the_jyotai_spelling_in_the_comparison_texts() -
     # quoted byte for byte and changes only through review.
     leftover = json.dumps(after).replace("JyotishAI presents", "").replace("Within JyotishAI,", "")
     assert "JyotishAI" not in leftover
+
+
+# v33 (NEXT-PLAINWORDS-01): the raw precision code in two follow-up replies, the deterministic
+# "In plain words" panel over every journey with PLAIN_WORDS_ENABLED on, and nothing else.
+V33_CHANGED_JOURNEYS = {"journeys": {"J03", "J07"}}
+_V33_PRECISION = (
+    ("Precision: BROAD_PERIOD.", "Precision: broad period."),
+    ("Precision: SUB_PERIOD.", "Precision: sub-period."),
+)
+
+
+def test_v33_changes_v32_only_by_the_precision_wording_and_adds_the_panel_counts() -> None:
+    before = json.loads(RESULTS_V32.read_text())
+    after = json.loads(RESULTS_V33.read_text())
+    assert after["result_version"] == "consultation_quality_v33"
+    assert after["comparison_baseline"] == "consultation_quality_v32"
+    changed: dict[str, set[str]] = {}
+    for key in (key for key in before if key.endswith("journeys")):
+        for old, new in zip(before[key], after[key], strict=True):
+            if old == new:
+                continue
+            changed.setdefault(key, set()).add(old["id"])
+            text = json.dumps(old, sort_keys=True)
+            for raw, words in _V33_PRECISION:
+                text = text.replace(raw, words)
+            assert text == json.dumps(new, sort_keys=True), old["id"]
+    assert changed == V33_CHANGED_JOURNEYS
+    for key in before:
+        if key not in {*V33_CHANGED_JOURNEYS, "result_version", "comparison_baseline"}:
+            assert before[key] == after[key], key
+    assert set(after) - set(before) == {"plain_words_counts"}
+    # No raw precision code is left in any journey.
+    assert "Precision: BROAD_PERIOD" not in json.dumps(after)
+    assert "Precision: SUB_PERIOD" not in json.dumps(after)
+
+
+def test_v33_flag_on_every_domain_answer_has_a_clean_panel() -> None:
+    counts = json.loads(RESULTS_V33.read_text())["plain_words_counts"]
+    # The panel never changes an answer: the flag-on pass reproduces the flag-off result.
+    assert counts["flag_on_result_identical_to_flag_off"] is True
+    assert counts["domain_answers"] == counts["answers_with_panel"] == 412
+    assert counts["panels_on_other_answers"] == 0
+    assert counts["answers"] == counts["domain_answers"] + counts["other_answers"]
+    assert counts["hard_gates"] == {"PASS": counts["answers"]}
+    for key in (
+        "guard_violations",
+        "raw_status_codes",
+        "repeated_walkthrough_steps",
+        "panels_with_more_than_three_terms",
+        "provisional_paragraphs_with_toggle_off",
+        "provisional_paragraphs_without_badge",
+    ):
+        assert counts[key] == 0, key
+    assert counts["guard_violations_by_kind"] == {}
+    assert counts["panels_with_lagna_and_dasha_walkthrough"] == 412
+    assert counts["panels_with_timing_note"] == 412
+    assert counts["model_id_none"] == 412
+    # No paraphrase is owner-approved yet: none is shown.
+    assert counts["paraphrases_shown"] == 0
+    assert set(counts["panels_by_domain"]) >= {
+        "career",
+        "marriage",
+        "wealth",
+        "property",
+        "children",
+        "education",
+    }

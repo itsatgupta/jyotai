@@ -1235,7 +1235,8 @@ class ConsultationService:
                     "(end exclusive). The requested-date intersection is "
                     f"{window.effective_start.isoformat()} to {window.effective_end.isoformat()} "
                     f"(end exclusive). Approved interpretation: {window.reviewed_statement} "
-                    f"Condition: {window.why_this_period_applies} Precision: {window.precision}. "
+                    f"Condition: {window.why_this_period_applies} "
+                    f"Precision: {_precision(window.precision)}. "
                     "This does not establish an event or exact date."
                 ),
                 claims=(claim,),
@@ -1530,7 +1531,7 @@ class ConsultationService:
                     f"{matched_window.effective_end.isoformat()} (end exclusive); "
                     f"the complete source period is {matched_window.source_start.isoformat()} "
                     f"to {matched_window.source_end.isoformat()} (end exclusive). "
-                    f"Precision: {matched_window.precision}. "
+                    f"Precision: {_precision(matched_window.precision)}. "
                     "This does not establish an event date or promotion."
                 )
             else:
@@ -1574,3 +1575,9 @@ class ConsultationService:
             "Please ask which placement, Dasha, limitation, or approved claim you want explained.",
             "clarification",
         )
+
+
+def _precision(precision: str) -> str:
+    """NEXT-PLAINWORDS-01: a timing window's precision in words, as the answer's timing
+    section already says it ("broad period" / "sub-period"); never the raw code."""
+    return "broad period" if precision == "BROAD_PERIOD" else "sub-period"

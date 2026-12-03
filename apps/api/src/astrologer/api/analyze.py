@@ -6,7 +6,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from astrologer.api.dependencies import DashaEngineDependency
-from astrologer.api.explainer import PREVIEW_HEADER, PreviewToken, explainer_access
+from astrologer.api.explainer import (
+    PREVIEW_EXPLAINER_HEADER,
+    PREVIEW_HEADER,
+    PreviewToken,
+    plain_words_source,
+)
 from astrologer.api.timing import get_career_timing_analysis_service
 from astrologer.application.analyze import (
     DeterministicAnalysisRequest,
@@ -76,15 +81,19 @@ def get_ask_jyotai_service(
     )
     if settings.llm_enabled:
         composer = SeniorAstrologerComposer(_transport(settings))
-    # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
-    # NEXT-EXPLAIN-PREVIEW: with the flag off, a request carrying the preview token (the
-    # owner's preview) still gets it; every other request is served exactly as before.
+    # NEXT-PLAINWORDS-01: "In plain words" is the deterministic panel for everyone with
+    # PLAIN_WORDS_ENABLED (off in production), else only for the owner's preview token; the
+    # live language-model explainer (NEXT-EXPLAIN-01) only for the token with the explicit
+    # LLM choice.  Every other request is served exactly as before.
     token: PreviewToken = request.app.state.explainer_preview_token
-    access = explainer_access(settings, token, request.headers.get(PREVIEW_HEADER))
+    source = plain_words_source(
+        settings,
+        token,
+        request.headers.get(PREVIEW_HEADER),
+        request.headers.get(PREVIEW_EXPLAINER_HEADER),
+    )
     explainer = (
-        _explainer(settings, usage=request.app.state.explainer_usage)
-        if access is not None
-        else None
+        _explainer(settings, usage=request.app.state.explainer_usage) if source == "llm" else None
     )
     return AskJyotAIService(
         analysis_service,
@@ -92,6 +101,7 @@ def get_ask_jyotai_service(
         composer,
         get_career_timing_analysis_service(dasha_engine),
         explainer=explainer,
+        plain_words_panel=request.app.state.plain_words_panel if source == "panel" else None,
     )
 
 

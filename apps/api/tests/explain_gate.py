@@ -163,14 +163,16 @@ def _install(recorder: Recorder, transport: Any, deadline: float) -> None:
     analyze_api.PlainWordsExplainer = GateExplainer  # type: ignore[misc]
     original = answer_module.AskJyotAIService._with_plain_words
 
-    def with_context(self: Any, request: Any, selection: Any, answer: Any, chart: Any) -> Any:
+    def with_context(
+        self: Any, request: Any, selection: Any, answer: Any, chart: Any, *rest: Any
+    ) -> Any:
         recorder.local.context = (
             request.question,
             selection.question_intent.domain.value,
             request.include_provisional,
             answer.consultation_sections[0].text if answer.consultation_sections else answer.answer,
         )
-        result = original(self, request, selection, answer, chart)
+        result = original(self, request, selection, answer, chart, *rest)
         # The explanation must never change the deterministic answer.
         recorder.answers_checked += 1
         if result.model_copy(update={"plain_words": None}) != answer:
@@ -209,13 +211,33 @@ class _FakeTransport:
         )
 
 
+_GATE_TOKEN = "gate-" + "x" * 40
+
+
 def _benchmark(enabled: bool) -> dict[str, Any]:
-    os.environ["EXPLAINER_ENABLED"] = "true" if enabled else "false"
+    # NEXT-PLAINWORDS-01: the live model is reachable only with the preview token and the
+    # explicit LLM choice, so the gate sends both on every request of the "on" run (and
+    # neither on the "off" run); EXPLAINER_ENABLED no longer opens it.
+    os.environ["EXPLAINER_PREVIEW_TOKEN"] = _GATE_TOKEN
     # NEXT-EXPLAIN-PREVIEW: the production daily call cap must never skip a gate call.
     os.environ["EXPLAINER_DAILY_CALL_CAP"] = str(10**9)
     import consultation_quality_benchmark as benchmark
+    from fastapi.testclient import TestClient
 
-    return benchmark.run()
+    headers = (
+        {"X-JyotAI-Preview": _GATE_TOKEN, "X-JyotAI-Preview-Explainer": "llm"} if enabled else {}
+    )
+
+    class _GateClient(TestClient):
+        def __init__(self, app: Any) -> None:
+            super().__init__(app, headers=headers)
+
+    benchmark.TestClient = _GateClient  # type: ignore[misc]
+    try:
+        # The benchmark's own deterministic-panel pass (v33) is not part of the gate.
+        return benchmark.run(plain_words_pass=False)
+    finally:
+        benchmark.TestClient = TestClient  # type: ignore[misc]
 
 
 # --- checks ---------------------------------------------------------------------------------

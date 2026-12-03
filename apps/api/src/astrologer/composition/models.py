@@ -556,12 +556,22 @@ class ProvisionalInterpretation(_FrozenModel):
     kind: Literal["rule", "signification"] = "rule"
 
 
-PlainWordsTopic = Literal["derivation", "term", "rule", "no_date_or_ranking", "provisional"]
+# NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough (the live model's
+# output schema keeps the original five topics).
+PlainWordsTopic = Literal[
+    "derivation", "dasha", "term", "rule", "no_date_or_ranking", "provisional"
+]
 
 
 # NEXT-EXPLAIN-PREVIEW: the longest rendered paragraph; the validator rejects a longer one
 # (``too_long``) before an explanation is built.
 PLAIN_WORDS_PARAGRAPH_MAX_CHARS: Final = 4000
+# NEXT-PLAINWORDS-01: the deterministic panel may hold up to 12 paragraphs (walkthroughs,
+# up to three terms, each rule with an approved paraphrase, the timing note); the live
+# model's output is still limited to 8 by its own schema.
+PLAIN_WORDS_MAX_PARAGRAPHS: Final = 12
+DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v1"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -581,6 +591,9 @@ class PlainWordsParagraph(_FrozenModel):
     rule_ids: tuple[str, ...] = ()
     glossary_ids: tuple[str, ...] = ()
     provisional: bool = False
+    # NEXT-PLAINWORDS-01: a provisional paragraph of the deterministic panel carries its
+    # item's own badge ("Provisional · medium confidence"); absent (not serialized) otherwise.
+    badge: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class PlainWordsExplanation(_FrozenModel):
@@ -595,10 +608,23 @@ class PlainWordsExplanation(_FrozenModel):
     # copyable example sentence, no counting words; gate run 3), v6 after it (the rule stands
     # alone, no "more" or announcing words) and validator v3 (a "rule" paragraph must cite a
     # reviewed rule).
-    explainer_version: Literal["plain-words-v2"] = "plain-words-v2"
-    prompt_version: Literal["plain-words-prompt-v7"] = "plain-words-prompt-v7"
-    validator_version: Literal["plain-words-validator-v4"] = "plain-words-validator-v4"
+    # NEXT-PLAINWORDS-01: the deterministic panel ("plain-words-deterministic-v1") fills the
+    # same contract with no language model: prompt and validator "none", provider
+    # "jyotai-deterministic", model "none", plus its template version and the paraphrase
+    # corpus it read (both absent, not serialized, on a live-model explanation).
+    explainer_version: Literal["plain-words-v2", "plain-words-deterministic-v1"] = "plain-words-v2"
+    prompt_version: Literal["plain-words-prompt-v7", "none"] = "plain-words-prompt-v7"
+    validator_version: Literal["plain-words-validator-v4", "none"] = "plain-words-validator-v4"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
+    template_version: Literal["plain-words-template-v1"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    paraphrase_corpus: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # True once the project owner has approved the glossary (open item 29); the web then
+    # labels term explanations "owner-approved, not independently certified".
+    glossary_owner_approved: bool | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     glossary_id: str
     glossary_version: str
     glossary_status: Literal["PROVISIONAL", "APPROVED"]
@@ -612,7 +638,9 @@ class PlainWordsExplanation(_FrozenModel):
     cached: bool = False
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
-    paragraphs: tuple[PlainWordsParagraph, ...] = Field(min_length=1, max_length=8)
+    paragraphs: tuple[PlainWordsParagraph, ...] = Field(
+        min_length=1, max_length=PLAIN_WORDS_MAX_PARAGRAPHS
+    )
 
 
 class DetailedComposedAnswer(ComposedAnswer):

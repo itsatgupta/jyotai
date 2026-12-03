@@ -66,7 +66,6 @@ from astrologer.composition.models import (
     LanguageModelTransport,
     PlainWordsExplanation,
     PlainWordsParagraph,
-    PlainWordsTopic,
 )
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.composition.wealth_guard import wealth_wording_violation
@@ -198,10 +197,14 @@ class PlainWordsPacket(_Frozen):
 # --- the model's output ---------------------------------------------------------------------
 
 
+# The live model's topics (NEXT-PLAINWORDS-01 added "dasha" for the deterministic panel only).
+_ModelTopic = Literal["derivation", "term", "rule", "no_date_or_ranking", "provisional"]
+
+
 class _ParagraphOutput(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
-    topic: PlainWordsTopic
+    topic: _ModelTopic
     text: str = Field(min_length=1, max_length=1200)
 
 

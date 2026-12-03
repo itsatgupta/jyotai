@@ -8,6 +8,7 @@ an identical copy beside this module (a test fails when they differ).
 """
 
 import json
+from datetime import date
 from functools import cache
 from importlib import resources
 from typing import Final, Literal
@@ -25,6 +26,16 @@ class _Frozen(BaseModel):
 class GlossaryApprovals(_Frozen):
     project_owner: Literal["pending", "approved"]
     reviewer: Literal["pending", "approved"]
+    # NEXT-PLAINWORDS-01: the date the owner approved every entry (open item 29); recorded by
+    # ``python -m astrologer.knowledge.plain_words_review --apply`` together with
+    # ``project_owner: approved``.  The status stays PROVISIONAL until the reviewer approves.
+    project_owner_on: date | None = None
+
+    @model_validator(mode="after")
+    def _owner_date_with_owner_approval(self) -> "GlossaryApprovals":
+        if (self.project_owner == "approved") != (self.project_owner_on is not None):
+            raise ValueError("the owner's approval date is recorded with the owner's approval")
+        return self
 
 
 class GlossaryEntry(_Frozen):

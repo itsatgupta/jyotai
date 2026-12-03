@@ -16,7 +16,12 @@ from test_explain_01 import CAREER, _body
 
 import astrologer.api.analyze as analyze_api
 import astrologer.api.explainer as explainer_api
-from astrologer.api.explainer import PREVIEW_HEADER, PreviewToken, explainer_access
+from astrologer.api.explainer import (
+    PREVIEW_EXPLAINER_HEADER,
+    PREVIEW_HEADER,
+    PreviewToken,
+    plain_words_source,
+)
 from astrologer.application.consultation import ConsultationStore
 from astrologer.common.config import Settings
 from astrologer.composition.explainer_usage import ExplainerUsage
@@ -216,6 +221,9 @@ def _settings(**values: Any) -> Settings:
     return Settings(_env_file=None, llm_enabled=False, **values)  # type: ignore[call-arg]
 
 
+LLM = {PREVIEW_EXPLAINER_HEADER: "llm"}
+
+
 def _client(
     monkeypatch: pytest.MonkeyPatch, transport: _RefTransport | None = None, **values: Any
 ) -> TestClient:
@@ -227,7 +235,9 @@ def _client(
 def _analyze(
     client: TestClient, question: str = CAREER, header: str | None = None
 ) -> dict[str, Any]:
-    headers = {PREVIEW_HEADER: header} if header is not None else {}
+    # NEXT-PLAINWORDS-01: the live model needs the token and the explicit LLM choice (the
+    # token alone gets the deterministic panel).
+    headers = {PREVIEW_HEADER: header, **LLM} if header is not None else {}
     response = client.post("/api/v1/analyze", json=_body(question), headers=headers)
     assert response.status_code == 200
     body = response.json()
@@ -257,7 +267,7 @@ def test_flag_off_with_the_preview_header_runs_the_explainer(
     assert explanation["validator_version"] == "plain-words-validator-v4"
     # The consultation endpoint, too.
     response = client.post(
-        "/api/v1/consultation", json=_body(MARRIAGE), headers={PREVIEW_HEADER: TOKEN}
+        "/api/v1/consultation", json=_body(MARRIAGE), headers={PREVIEW_HEADER: TOKEN, **LLM}
     )
     assert response.status_code == 200
     assert fake.calls == 2
@@ -285,7 +295,7 @@ def test_without_the_right_header_answers_are_exactly_as_with_the_explainer_off(
     response = preview.post(
         "/api/v1/consultation",
         json=_body(),
-        headers={PREVIEW_HEADER: header} if header is not None else {},
+        headers={PREVIEW_HEADER: header, **LLM} if header is not None else {},
     )
     assert "plain_words" not in response.text
     assert fake.calls == 0
@@ -316,21 +326,34 @@ def test_a_token_of_the_wrong_shape_leaves_preview_off_and_is_never_logged(
     assert bad not in caplog.text
 
 
-def test_flag_on_runs_the_explainer_for_everyone(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_explainer_enabled_no_longer_opens_the_live_model_to_everyone(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # NEXT-PLAINWORDS-01: the live model is reachable only with the preview token and the
+    # explicit LLM choice; EXPLAINER_ENABLED=true is ignored (and logged once at start-up).
+    caplog.set_level(logging.WARNING)
     fake = _RefTransport()
     client = _client(monkeypatch, fake, explainer_enabled=True)
-    assert "plain_words" in _analyze(client)["answers"][0]
-    assert fake.calls == 1
+    assert "explainer_enabled_ignored llm=preview_only" in caplog.text
+    assert "plain_words" not in json.dumps(_analyze(client))
+    assert fake.calls == 0
 
 
 def test_access_decision() -> None:
     token = PreviewToken(SecretStr(TOKEN))
     off = _settings()
-    on = _settings(explainer_enabled=True)
-    assert explainer_access(on, token, None) == "on"
-    assert explainer_access(off, token, TOKEN) == "preview"
-    assert explainer_access(off, token, OTHER) is None
-    assert explainer_access(off, PreviewToken(None), TOKEN) is None
+    llm_flag = _settings(explainer_enabled=True)
+    panel_on = _settings(plain_words_enabled=True)
+    assert plain_words_source(llm_flag, token, None) is None
+    assert plain_words_source(off, token, None) is None
+    assert plain_words_source(off, token, TOKEN) == "panel"
+    assert plain_words_source(off, token, TOKEN, "llm") == "llm"
+    assert plain_words_source(off, token, TOKEN, "LLM") == "panel"
+    assert plain_words_source(off, token, OTHER, "llm") is None
+    assert plain_words_source(panel_on, token, None) == "panel"
+    assert plain_words_source(panel_on, token, OTHER, "llm") == "panel"
+    assert plain_words_source(panel_on, PreviewToken(None), TOKEN, "llm") == "panel"
+    assert plain_words_source(off, PreviewToken(None), TOKEN, "llm") is None
 
 
 def test_the_token_is_compared_in_constant_time(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -360,7 +383,9 @@ def test_the_token_is_never_logged_or_returned(
     bodies.append(client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).text)
     bodies.append(client.get("/health/explainer", headers={PREVIEW_HEADER: OTHER}).text)
     bodies.append(
-        client.post("/api/v1/consultation", json=_body(), headers={PREVIEW_HEADER: TOKEN}).text
+        client.post(
+            "/api/v1/consultation", json=_body(), headers={PREVIEW_HEADER: TOKEN, **LLM}
+        ).text
     )
     assert fake.calls >= 1
     assert all(TOKEN not in body and OTHER not in body for body in bodies)
@@ -378,11 +403,14 @@ def test_cors_allows_the_preview_header(monkeypatch: pytest.MonkeyPatch) -> None
         headers={
             "Origin": "https://jyotai.example",
             "Access-Control-Request-Method": "POST",
-            "Access-Control-Request-Headers": "content-type,x-jyotai-preview",
+            "Access-Control-Request-Headers": (
+                "content-type,x-jyotai-preview,x-jyotai-preview-explainer"
+            ),
         },
     )
     assert response.status_code == 200
-    assert "x-jyotai-preview" in response.headers["access-control-allow-headers"].lower()
+    allowed = response.headers["access-control-allow-headers"].lower()
+    assert "x-jyotai-preview" in allowed and "x-jyotai-preview-explainer" in allowed
 
 
 # --- daily call cap and the daily line ----------------------------------------------------------
@@ -588,7 +616,7 @@ def test_health_explainer_shows_todays_counts_and_mode(monkeypatch: pytest.Monke
     ("values", "mode"),
     [
         ({}, "preview"),
-        ({"explainer_enabled": True}, "on"),
+        ({"explainer_enabled": True}, "preview"),  # NEXT-PLAINWORDS-01: no "on" any more
         ({"explainer_daily_call_cap": 0}, "capped"),
         ({"explainer_provider": "anthropic"}, "off"),  # no EXPLAINER_API_KEY: cannot run
         ({"explainer_provider": "anthropic", "explainer_api_key": SecretStr("sk-test")}, "preview"),

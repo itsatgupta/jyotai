@@ -92,7 +92,18 @@ output is discarded as a whole; the deterministic detailed answer remains the fa
 `CORS_ALLOWED_ORIGINS` is an optional JSON array of exact frontend origins. Leave it empty for
 local Vite proxy development; do not configure wildcard production origins.
 
-`EXPLAINER_ENABLED` (default `false`; **off in production**) turns on the "In plain words"
+`PLAIN_WORDS_ENABLED` (default `false`; **off in production**; NEXT-PLAINWORDS-01) shows the
+deterministic "In plain words" panel under every domain answer: fixed texts built from the
+answer (walkthroughs, at most three glossary entries, a timing note) and the rule paraphrases the
+owner approved (`knowledge/data/jyotish-plain-words-paraphrases.json`); no language model, nothing
+sent to any provider. With it off, a request carrying the preview token (below) gets the panel.
+Owner review sheet: `docs/review/plain-words-review.md` (`python -m
+astrologer.knowledge.plain_words_review --write/--apply`); offline drafting:
+`tests/plain_words_draft.py`.
+
+`EXPLAINER_ENABLED` (default `false`) **is ignored since NEXT-PLAINWORDS-01**: the live
+language-model explainer below runs only for a request carrying the preview token and
+`X-JyotAI-Preview-Explainer: llm`. Before that it turned on the "In plain words"
 explainer under each domain answer (NEXT-EXPLAIN-01). It is separate from `LLM_ENABLED` and
 uses the same `LLM_*` transport settings. The model reads only the structured answer, the
 calculated derivation steps and the provisional glossary (`docs/glossary/jyotish-glossary.v1.json`);
@@ -107,9 +118,9 @@ NEXT-EXPLAIN-PREVIEW adds three more (steps to switch on, preview and switch off
 - `EXPLAINER_API_KEY` (server only, never logged): the Anthropic key, used with
   `EXPLAINER_PROVIDER=anthropic` (the default provider is the `LLM_*` transport).
 - `EXPLAINER_PREVIEW_TOKEN` (server only, never logged; 32–256 characters from A–Z a–z 0–9 . _ ~ -):
-  with `EXPLAINER_ENABLED` off, a request whose `X-JyotAI-Preview` header equals it still gets the
-  explainer (the owner's preview; the web app sends the header after being opened once with
-  `?preview=<token>`). It also opens `GET /health/explainer` (mode and today's counts; 404
+  a request whose `X-JyotAI-Preview` header equals it gets the deterministic panel, and with
+  `X-JyotAI-Preview-Explainer: llm` as well the live explainer (the owner's preview; the web app
+  sends the headers after being opened once with `?preview=<token>`, plus `&explainer=llm`). It also opens `GET /health/explainer` (mode and today's counts; 404
   without it). Every other request is served exactly as with the explainer off.
 - `EXPLAINER_DAILY_CALL_CAP` (default 500; 0 sends nothing): real model calls per UTC day, cache
   hits not counted, per process. At the cap the explainer sends nothing until the next UTC day
