@@ -182,7 +182,8 @@ export type ProvisionalInterpretation = {
 
 /** NEXT-EXPLAIN-01: one validated "In plain words" paragraph and the ids it explains. */
 export type PlainWordsParagraph = {
-  topic: "derivation" | "term" | "rule" | "no_date_or_ranking" | "provisional";
+  /** NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough. */
+  topic: "derivation" | "dasha" | "term" | "rule" | "no_date_or_ranking" | "provisional";
   text: string;
   cites: string[];
   evidence_item_ids: string[];
@@ -190,6 +191,8 @@ export type PlainWordsParagraph = {
   rule_ids: string[];
   glossary_ids: string[];
   provisional: boolean;
+  /** NEXT-PLAINWORDS-01: a provisional paragraph's own badge ("Provisional · medium confidence"). */
+  badge?: string;
 };
 
 /** NEXT-EXPLAIN-01: an AI explanation of the deterministic answer (present only when the
@@ -197,7 +200,12 @@ export type PlainWordsParagraph = {
  * ("facts by reference"): every fact in a paragraph's text was rendered by the server from the
  * answer; `cites` are the references the model wrote (e.g. "fact:lord10"). */
 export type PlainWordsExplanation = {
-  explainer_version: "plain-words-v2";
+  /** NEXT-PLAINWORDS-01: "plain-words-deterministic-v1" is the panel written from fixed texts and
+   * owner-approved paraphrases, with no language model (model_id "none"). */
+  explainer_version: "plain-words-v2" | "plain-words-deterministic-v1";
+  template_version?: string;
+  paraphrase_corpus?: string;
+  glossary_owner_approved?: boolean;
   prompt_version: string;
   validator_version: string;
   packet_version: string;

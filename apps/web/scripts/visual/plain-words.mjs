@@ -1,5 +1,7 @@
 // NEXT-EXPLAIN-01. Usage (local API with the explainer on behind a fake transport, plus Vite):
 //   node scripts/visual/plain-words.mjs [baseUrl]
+// NEXT-PLAINWORDS-01: run it against a local API with PLAIN_WORDS_ENABLED=true (the
+// deterministic panel; no model needed); it now also opens a Wealth and a Children answer.
 // Checks that no page is wider than the viewport at 360, 390 and 430 px, light and dark: the
 // landing page, every chart-room tab, and the consultation view with a Children answer and
 // (NEXT-EDUCATION-01) an Education answer (provisional toggle on). For each view it compares the document's scrollWidth with the
@@ -67,7 +69,7 @@ for (const width of widths) {
     await page.goto(base); await page.waitForLoadState("networkidle");
     await makeProfile(page);
     await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-    for (const [question, open] of [["How is my career in 2027?", false], ["How is my career in 2027?", true], ["When will I get married?", true]]) {
+    for (const [question, open] of [["How is my career in 2027?", false], ["How is my career in 2027?", true], ["When will I get married?", true], ["What does my chart say about wealth?", true], ["When will I have children?", true]]) {
       await page.locator("#question").fill(question); await page.locator("#question").press("Enter");
       await page.locator(".plain-words").last().waitFor({ timeout: 30000 });
       const panel = page.locator(".plain-words").last();
