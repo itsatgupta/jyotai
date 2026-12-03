@@ -55,7 +55,7 @@ Fewer accepted explanations than planned for: property, toggle off: 1 of 2; prop
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -108,7 +108,7 @@ Reviewer notes:
    - `{answer:a8}` → With the D1 tenth-house lord in the fourth house, this is contextual evidence for career matters. This placement connects karma or profession with property, homeland, the institutional environment, public position, ed…
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -154,7 +154,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -215,7 +215,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:t1}` → Timing status: NO_MATCH. No reviewed Career timing window is currently established from the active governed timing corpus.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -271,7 +271,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:a19}` → These are calculated periods; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -334,7 +334,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:a19}` → These are calculated periods; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -388,7 +388,7 @@ Reviewer notes:
    - `{prov:v1}` → Provisional signification: your D1 7th house, Virgo, whose lord is Mercury. The text lists the spouse (जाया) among the matters judged from the 7th house.
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -435,7 +435,7 @@ Reviewer notes:
    - `{prov:v2}` → Provisional signification: Venus, placed in your D1 10th house. The text names Venus the kāraka (significator) of the spouse (कलत्र).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -493,7 +493,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -537,7 +537,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -616,7 +616,7 @@ Reviewer notes:
    - `{prov:v5}` → Provisional signification: Jupiter, placed in your D1 4th house. The text names Jupiter a kāraka (significator) of wealth (धन).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -663,7 +663,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -714,7 +714,7 @@ Reviewer notes:
    - `{answer:a2}` → Supporting: Your D1 fifth-house lord is placed in the eleventh house. Calculated fact (sign dignity): your 5th lord, Moon, is in none of its own, exaltation or debilitation signs. With the D1 fifth-house lord in the e…
    - `{answer:a7}` → These are calculated chart facts; they do not predict whether or when children will come, how many, or any medical matter.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -760,7 +760,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -813,7 +813,7 @@ Reviewer notes:
    - `{prov:v2}` → Provisional signification: Jupiter, placed in your D1 9th house. The text names Jupiter a kāraka (significator) of children (पुत्र; the text says 'son').
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -860,7 +860,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -897,7 +897,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:a6}` → These are calculated chart facts; they do not predict exam results, marks, ranks or admissions, and they do not choose a subject for you.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -953,6 +953,6 @@ Reviewer notes:
    - `{prov:v3}` → Provisional signification: Mercury, placed in your D1 10th house. The text names Mercury a kāraka (significator) of learning (विद्या).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---

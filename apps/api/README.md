@@ -101,6 +101,21 @@ the input, new interpretation, ranking, certainty or guard violation, and logs
 `plain_words_rejected reason=… total=N`. Guarded paths (health, distress, children hard guards,
 out-of-scope replies) never call it. The real-model gate (open item 7) applies before enabling it.
 
+NEXT-EXPLAIN-PREVIEW adds three more (steps to switch on, preview and switch off:
+`docs/HANDOVER.md`, "Explainer switches"):
+
+- `EXPLAINER_API_KEY` (server only, never logged): the Anthropic key, used with
+  `EXPLAINER_PROVIDER=anthropic` (the default provider is the `LLM_*` transport).
+- `EXPLAINER_PREVIEW_TOKEN` (server only, never logged; 32–256 characters from A–Z a–z 0–9 . _ ~ -):
+  with `EXPLAINER_ENABLED` off, a request whose `X-JyotAI-Preview` header equals it still gets the
+  explainer (the owner's preview; the web app sends the header after being opened once with
+  `?preview=<token>`). It also opens `GET /health/explainer` (mode and today's counts; 404
+  without it). Every other request is served exactly as with the explainer off.
+- `EXPLAINER_DAILY_CALL_CAP` (default 500; 0 sends nothing): real model calls per UTC day, cache
+  hits not counted, per process. At the cap the explainer sends nothing until the next UTC day
+  and answers come without an explanation. One `explainer_daily …` log line per day (and at
+  shutdown) with the counts and the estimated cost, no user data.
+
 `CONSULTATION_FINGERPRINT_KEY` (server only, at least 32 characters, e.g. `openssl rand -hex
 32`) keys the consultation store's birth-details fingerprint (HMAC-SHA256). It is never logged.
 Unset, each process uses a random key and logs `consultation_fingerprint_key_unset` (the store

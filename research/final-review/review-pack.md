@@ -18,6 +18,8 @@ A rule marked **Wording: held** has a located verse whose domain clause is fear-
 
 Ticking a box admits nothing by itself: engineering records your decision and runs the existing admission flow with your review record.
 
+**Who decides what** (owner decision, 2026-12-02): the project owner (Atul) signs off the "In plain words" explainer samples, its glossary, wording, UX and feature enablement; each such sign-off is recorded as "owner-approved" with a date. Only your decision in this pack promotes a rule or term to REVIEWED. Astrology content approved by the owner alone is labelled "owner-approved, not independently certified", never REVIEWED.
+
 **Provisional significations** (after the rules) are single graha or house terms drafted for one domain, e.g. Marriage or Wealth. Each carries domain tags: an answer shows only the terms tagged for the asked domain. The reviewed signification terms already in the app are tagged Career (reviewed) only, so a Marriage answer shows none of them. Approving a provisional term tags it for its domain as reviewed.
 
 ## Summary

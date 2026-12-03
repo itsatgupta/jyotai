@@ -58,7 +58,7 @@ Fewer accepted explanations than planned for: career, toggle off: 2 of 3; wealth
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -117,7 +117,7 @@ Reviewer notes:
    - `{answer:a25}` → These are reviewed themes and calculated periods for 2029, not a prediction of specific events.
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -161,7 +161,7 @@ Reviewer notes:
    - `{answer:a2}` → The reviewed Career evidence gives contextual placement themes, but does not rank personal career strengths.
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -235,7 +235,7 @@ Reviewer notes:
    - `{answer:a17}` → Running: Mercury Mahadasha / Venus Antardasha: 5 Sep 2027 to 6 Jul 2030 (continues past the window).
    - `{answer:a18}` → These are calculated periods; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -296,7 +296,7 @@ Reviewer notes:
 
    - `{answer:a11}` → These are calculated chart facts; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -352,7 +352,7 @@ Reviewer notes:
    - `{prov:v1}` → Provisional signification: your D1 7th house, Virgo, whose lord is Mercury. The text lists the spouse (जाया) among the matters judged from the 7th house.
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -414,7 +414,7 @@ Reviewer notes:
    - `{answer:a13}` → Timing rules for marriage: none reviewed yet.
    - `{answer:a14}` → These are calculated periods; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -465,7 +465,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -508,7 +508,7 @@ Reviewer notes:
 
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -564,7 +564,7 @@ Reviewer notes:
    - `{prov:v1}` → Provisional signification: your D1 4th house, Gemini, whose lord is Mercury. The text lists the house or home (गृह) among the matters judged from the 4th house.
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -615,7 +615,7 @@ Reviewer notes:
    - `{answer:a2}` → In 2028, the Mahadasha and Antardasha periods of your 5th lord, Venus, and of Jupiter are listed below.
    - `{answer:a13}` → These are calculated periods and chart facts; they do not predict whether or when children will come, how many, or any medical matter.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -665,6 +665,6 @@ Reviewer notes:
    - `{prov:v1}` → Your D1 fifth-house lord is placed in the ninth house. With the D1 fifth-house lord in the ninth house, the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when …
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---

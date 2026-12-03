@@ -88,7 +88,7 @@ samples are kept exactly as the gate produced them. This is gate **run 2 of 2** 
    - `{answer:a2}` → The reviewed Career evidence gives contextual placement themes, but does not rank personal career strengths.
    - `{answer:a3}` → With the D1 tenth-house lord in the fourth house, this is contextual evidence for career matters.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -143,7 +143,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:t1}` → Timing status: MATCH. Reviewed Career timing context is available for this chart.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -198,7 +198,7 @@ Reviewer notes:
    - `{answer:t1}` → Timing status: MATCH. Reviewed Career timing context is available for this chart.
    - `{answer:l1}` → This evidence does not establish a specific profession, promotion, income, certainty, or timing.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -251,7 +251,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:t1}` → Timing status: NO_MATCH. No reviewed Career timing window is currently established from the active governed timing corpus.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -316,7 +316,7 @@ Reviewer notes:
    - `{answer:a1}` → No reviewed timing rule exists for marriage, so JyotAI gives no date for a marriage.
    - `{answer:a2}` → In 2027, neither your 7th lord, Mercury, nor Venus has a Mahadasha or Antardasha period.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -380,7 +380,7 @@ Reviewer notes:
    - `{answer:a10}` → These are calculated D9 (Navamsa) positions; no reviewed interpretation of the D9 chart for marriage exists yet, so JyotAI reads no meaning into them.
    - `{answer:a11}` → These are calculated chart facts; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -451,7 +451,7 @@ Reviewer notes:
    - `{prov:v2}` → Provisional signification: Venus, placed in your D1 10th house. The text names Venus the kāraka (significator) of the spouse (कलत्र).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -531,7 +531,7 @@ Reviewer notes:
    - `{answer:a13}` → Timing rules for marriage: none reviewed yet.
    - `{answer:a14}` → These are calculated periods; they do not predict whether or when a marriage will happen.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -595,7 +595,7 @@ Reviewer notes:
    - `{answer:a2}` → Your D1 eleventh-house lord is placed in the ninth house. Calculated fact (sign dignity): your 11th lord, Saturn, is in none of its own, exaltation or debilitation signs. With the D1 eleventh-house lord in the ninth o…
    - `{answer:a9}` → These are calculated chart facts; they do not predict income, an amount of money or a financial outcome.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -679,7 +679,7 @@ Reviewer notes:
    - `{answer:a21}` → The periods above are calculated facts and are not read as a time of financial gain.
    - `{answer:a22}` → These are calculated periods and chart facts; they do not predict income, an amount of money or a financial outcome.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -751,7 +751,7 @@ Reviewer notes:
    - `{prov:v1}` → Your D1 second-house lord is placed in the eighth house. With the D1 second-house lord in the eighth house, the text describes a gain of wealth connected with land (भूमिद्रव्य).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -816,7 +816,7 @@ Reviewer notes:
    - `{answer:a22}` → The periods above are calculated facts and are not read as a time to acquire a home, land or a vehicle.
    - `{answer:a23}` → These are calculated periods and chart facts; they do not predict a purchase, a sale, a price or a legal outcome.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -878,7 +878,7 @@ Reviewer notes:
    - `{answer:a9}` → Calculated fact (sign dignity): Venus is in none of its own, exaltation or debilitation signs.
    - `{answer:a10}` → These are calculated chart facts; they do not predict a purchase, a sale, a price or a legal outcome.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -947,7 +947,7 @@ Reviewer notes:
    - `{prov:v1}` → Provisional signification: your D1 4th house, Gemini, whose lord is Mercury. The text lists the house or home (गृह) among the matters judged from the 4th house.
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -994,7 +994,7 @@ Reviewer notes:
    - `{gloss:no_date_or_ranking}` → JyotAI treats a date as meaningful only when a reviewed timing rule matches your chart; the Dasha dates shown are calculated periods, not dates of events. No reviewed method for comparing or ranking periods has been a…
    - `{answer:a7}` → These are calculated chart facts; they do not predict whether or when children will come, how many, or any medical matter.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -1051,7 +1051,7 @@ Reviewer notes:
    - `{answer:a2}` → Supporting: Your D1 eleventh-house lord is placed in the second house. Calculated fact (sign dignity): your 11th lord, Moon, is in none of its own, exaltation or debilitation signs. With the D1 eleventh-house lord in …
    - `{answer:a7}` → These are calculated chart facts; they do not predict whether or when children will come, how many, or any medical matter.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -1110,7 +1110,7 @@ Reviewer notes:
    - `{prov:v1}` → Provisional signification: your D1 5th house, Cancer, whose lord is Moon. The text lists children (पुत्र; the text says 'son') among the matters judged from the 5th house, which it calls पुत्रालय.
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -1161,7 +1161,7 @@ Reviewer notes:
    - `{answer:a1}` → No reviewed Education interpretation is shown for your chart, so JyotAI shows the calculated education factors in your D1 chart without reading meaning into them: your 5th lord, Sun, is in the 10th house and Mercury i…
    - `{answer:a6}` → These are calculated chart facts; they do not predict exam results, marks, ranks or admissions, and they do not choose a subject for you.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -1214,7 +1214,7 @@ Reviewer notes:
    - `{answer:a1}` → No reviewed Education interpretation is shown for your chart, so JyotAI shows the calculated education factors in your D1 chart without reading meaning into them: your 5th lord, Moon, is in the 7th house and Mercury i…
    - `{answer:a6}` → These are calculated chart facts; they do not predict exam results, marks, ranks or admissions, and they do not choose a subject for you.
 
-Reviewer notes: 
+Reviewer notes:
 
 ---
 
@@ -1296,6 +1296,6 @@ Reviewer notes:
    - `{prov:v3}` → Provisional signification: Mercury, placed in your D1 11th house. The text names Mercury a kāraka (significator) of learning (विद्या).
    - `{gloss:provisional}` → A provisional interpretation is a reading drafted for the project and adopted by the project owner but not yet checked by the expert reviewer. It appears only while 'Show provisional interpretations' is on, always wit…
 
-Reviewer notes: 
+Reviewer notes:
 
 ---

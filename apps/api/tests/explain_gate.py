@@ -599,7 +599,7 @@ def _samples(calls: list[Call], summary: dict[str, Any], path: Path) -> int:
                 short = text if len(text) <= 220 else text[:217] + "…"
                 lines.append(f"   - `{{{cite}}}` → {short}")
             lines.append("")
-        lines += ["Reviewer notes: ", "", "---", ""]
+        lines += ["Reviewer notes:", "", "---", ""]
     path.write_text("\n".join(lines))
     return len(chosen)
 
