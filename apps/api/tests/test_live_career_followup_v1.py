@@ -1,6 +1,7 @@
 """Versioned synthetic regression for the observed live Career consultation."""
 
 import json
+import re
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -95,7 +96,14 @@ def test_live_sequence_separates_natal_claim_timing_limit_and_dasha_facts(
     assert "calculated Vimshottari periods" in (dasha.reply or "")
     assert "source MD" in (dasha.reply or "") and "source AD" in (dasha.reply or "")
     assert "local overlap" in (dasha.reply or "")
-    assert "+05:30" in (dasha.reply or "")
+    # NEXT-PLAINWORDS-02: each bound is a date in its own zone ("local overlap 1 Jan 2027 to
+    # …"), never an ISO timestamp; the local-zone date is checked in test_plain_words_02.py.
+    assert re.search(
+        r"local overlap \d{1,2} [A-Z][a-z]{2} \d{4} to \d{1,2} [A-Z][a-z]{2} \d{4} "
+        r"\(end exclusive\)",
+        dasha.reply or "",
+    )
+    assert not re.search(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}", dasha.reply or "")
     assert "No reviewed Career timing rule matched 2027" in (dasha.reply or "")
     assert (dasha.reply or "").count("Antardasha: source MD") >= 1
     assert not dasha.resolved_claim_ids

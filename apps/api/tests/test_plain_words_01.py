@@ -97,9 +97,24 @@ def _text(paragraphs: list[dict[str, Any]], topic: str) -> str:
     return " ".join(p["text"] for p in paragraphs if p["topic"] == topic)
 
 
-def _approved(rule_id: str, text: str | None = None) -> ParaphraseCorpus:
-    """The packaged corpus with one record owner-approved (test fixture only)."""
+def _all_drafts() -> ParaphraseCorpus:
+    """The packaged corpus with every record back to DRAFT (test fixture only; the owner's
+    approvals of NEXT-PLAINWORDS-02 are pinned in ``test_plain_words_02.py``)."""
     corpus = active_paraphrase_corpus()
+    return ParaphraseCorpus.model_validate(
+        {
+            **corpus.model_dump(),
+            "records": [
+                {**record.model_dump(), "status": "DRAFT", "owner_approval": None}
+                for record in corpus.records
+            ],
+        }
+    )
+
+
+def _approved(rule_id: str, text: str | None = None) -> ParaphraseCorpus:
+    """The packaged corpus with exactly one record owner-approved (test fixture only)."""
+    corpus = _all_drafts()
     records = []
     for record in corpus.records:
         if record.rule_id == rule_id:
@@ -152,19 +167,27 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
     assert "provisional.bphs.d1.house_lord.7.equals_7.marriage.v1" not in ids
 
 
-def test_every_rule_has_one_draft_that_binds_and_passes_every_check() -> None:
+def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
+    # NEXT-PLAINWORDS-02: the owner approved 34 records (pinned in test_plain_words_02.py);
+    # every record, approved or still a draft, binds to its rule and passes every check.
     corpus = active_paraphrase_corpus()
     rules = rule_catalogue()
     assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
     for record in corpus.records:
-        assert record.status == "DRAFT"
-        assert record.owner_approval is None and record.label is None
+        assert record.status in {"DRAFT", "OWNER_APPROVED"}
+        if record.status == "DRAFT":
+            assert record.owner_approval is None and record.label is None
+        else:
+            assert record.owner_approval is not None and record.label == OWNER_APPROVED_LABEL
         assert record.drafted_by.model_id == "claude-haiku-5-5"
         assert record_problem(record, rules) is None, record.rule_id
         sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", record.text)
         assert 2 <= len(sentences) <= 4, record.rule_id
     # Drafts are never shown.
-    assert approved_paraphrases(corpus) == {}
+    assert approved_paraphrases(_all_drafts()) == {}
+    assert {record.rule_id for record in approved_paraphrases(corpus).values()} == {
+        record.rule_id for record in corpus.records if record.status == "OWNER_APPROVED"
+    }
 
 
 GOOD = "bphs.d1.house_lord.10.in_5_or_11.v1"
@@ -276,7 +299,7 @@ def test_approved_records_are_shown_only_when_bound_and_clean(
 
 
 def test_an_approved_record_needs_the_owner_approval_and_only_then() -> None:
-    record = active_paraphrase_corpus().records[0]
+    record = _all_drafts().records[0]
     with pytest.raises(ValueError, match="OWNER_APPROVED"):
         ParaphraseRecord.model_validate({**record.model_dump(), "status": "OWNER_APPROVED"})
     with pytest.raises(ValueError, match="OWNER_APPROVED"):
@@ -415,7 +438,7 @@ def test_guarded_and_one_line_answers_get_no_panel() -> None:
 
 
 def test_no_paraphrase_is_shown_while_every_record_is_a_draft() -> None:
-    (answer,) = _answers(_client(plain_words_enabled=True), DOMAIN_QUESTIONS["wealth"])
+    (answer,) = _answers(_client_with(_all_drafts()), DOMAIN_QUESTIONS["wealth"])
     assert answer["evidence"]  # the reviewed 11th-lord rule is shown
     assert not [p for p in _panel(answer) if p["topic"] == "rule"]
 
@@ -432,7 +455,7 @@ def test_an_owner_approved_paraphrase_follows_the_admitted_text_with_its_label()
         f"({OWNER_APPROVED_LABEL}): {record.text}"
     )
     assert rule["rule_ids"] == [f"{rule_id}@v1"]
-    assert answer["plain_words"]["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v1"
+    assert answer["plain_words"]["paraphrase_corpus"] == corpus.release_id
 
 
 def test_a_provisional_paraphrase_shows_only_with_the_toggle_and_its_badge() -> None:
@@ -486,8 +509,9 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
     assert health["panel_template_version"] == "plain-words-template-v1"
-    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v1"
-    assert health["paraphrases_approved"] == 0
+    # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2).
+    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v2"
+    assert health["paraphrases_approved"] == 34
     on = _client(explainer_preview_token=SecretStr(TOKEN), plain_words_enabled=True)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["panel_mode"] == (
         "on"
@@ -537,7 +561,9 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
         draft = " ".join(corpus[rule.rule_id].text.split())
         row = f"| {' '.join(rule.statement.split())} | {draft} |"
         assert row in sheet, rule.rule_id
-    assert sheet.count("- [ ] Approve as drafted") == 40
+    # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02: 6 of 40).
+    drafts = sum(record.status == "DRAFT" for record in corpus.values())
+    assert sheet.count("- [ ] Approve as drafted") == drafts == 6
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet
     assert sheet.count("### B") == 23
@@ -558,7 +584,7 @@ def _tick(sheet: str, rule_id: str, choice: str, edit: str = "") -> str:
 
 
 def test_apply_records_approvals_edits_and_rejections() -> None:
-    corpus, glossary = active_paraphrase_corpus(), active_glossary()
+    corpus, glossary = _all_drafts(), active_glossary()
     sheet = render(corpus, glossary)
     edit_rule = "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1"
     edit = (
@@ -576,7 +602,7 @@ def test_apply_records_approvals_edits_and_rejections() -> None:
     assert outcome.edited == (edit_rule,)
     assert outcome.rejected == (CHILDREN,)
     assert outcome.refused == ((bad_rule, "new_meaning:will"),)
-    assert updated.version == "v2"
+    assert updated.version == f"v{int(corpus.version.removeprefix('v')) + 1}"
     records = {record.rule_id: record for record in updated.records}
     assert records[GOOD].status == "OWNER_APPROVED"
     assert records[GOOD].owner_approval == OwnerApproval(approved_on=date(2026, 12, 5))

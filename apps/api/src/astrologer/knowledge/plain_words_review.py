@@ -78,50 +78,48 @@ _KIND_LABELS: Final = {
 _DOMAIN_LABELS: Final = {"travel": "Residence away from birthplace"}
 _MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5"}
 
-# Engineering's reading of the drafts (NEXT-PLAINWORDS-01, 2026-12-03): each passes every
-# automated check; these are the points a person should weigh.  Keyed by rule id.
+# Engineering's notes on the records still open (NEXT-PLAINWORDS-02, 2026-12-03): the owner's
+# Part A edits that ``--apply`` refused, the check each failed and the smallest change that
+# passes every check (tested, not applied).  The owner's ticked sheet is kept as
+# ``docs/review/plain-words-review.owner-2026-12-03.md``.  Keyed by rule id.  (The
+# NEXT-PLAINWORDS-01 reading notes on the drafts the owner has since decided are in git.)
+_REFUSED: Final = "The owner's edit of 2026-12-03 was refused by `--apply`"
 ENGINEERING_NOTES: Final[dict[str, str]] = {
-    "bphs.d1.house_lord.11.in_9_or_10.v1": (
-        "The admitted text calls the results 'favorable'; the draft drops the word (the "
-        "evaluative guard bars it in new prose), so it says 'a group of results'."
+    "bphs.d1.house_lord.10.equals_9.v1": (
+        f"{_REFUSED}: `evaluative_wording:good` ('good companions or friends'; the evaluative "
+        "guard bars 'good' in new prose, though the admitted text has it). Smallest fix: "
+        "'family support, companions or friends, maternal devotion and worship'."
     ),
-    "bphs.d1.house_lord.10.in_5_or_11.v1": (
-        "'Together these do not establish …' shifts the admitted 'do not by themselves "
-        "establish'; consider 'On their own, these do not establish …'."
+    "bphs.d1.house_lord.5.in_11.children.v1": (
+        f"{_REFUSED}: `domain_wording:guarantee` (the Children wording guard bars 'guarantee' "
+        "in new prose, though the admitted text says 'does not guarantee children'). Smallest "
+        "fix: 'It does not establish children or their number, or give timing.'"
     ),
-    "bphs.d1.house_lord.10.in_6_or_12.v1": (
-        "'not by itself a career warning' stands for 'not by itself an adverse career "
-        "indication'; check that the sense is kept."
+    "bphs.d1.house_lord.11.in_2_or_5.children.v1": (
+        f"{_REFUSED}: `domain_wording:guarantee` (as for the fifth lord in the eleventh). "
+        "Smallest fix: 'It does not establish children or timing.' (the draft's wording)."
     ),
-    "bphs.d1.house_lord.10.equals_9.v1": "Adds 'not a verdict' (a limit, not a reading).",
     "bphs.d1.house_lord.10.equals_1.v1": (
-        "Calls the tenth house 'the career house' (the admitted text does not) and says "
-        "'greater comfort' for 'more comfort'."
+        f"{_REFUSED}: `ranking_wording:more` ('more comfort later in life'; the ranking guard "
+        "bars 'more' in new prose, though the admitted text has it). Smallest fix: 'greater "
+        "comfort later in life' (the draft's word) or 'comfort later in life'."
     ),
-    "bphs.d1.house_lord.10.equals_4.v1": (
-        "'As the text says, this does not establish …' attributes JyotAI's limit to the text; "
-        "the limit is JyotAI's, not the verse's."
-    ),
-    "bphs.d1.house_lord.10.equals_10.v1": (
-        "The admitted 'strong connection with profession' becomes 'links … with profession' "
-        "('strong' is barred in new prose)."
-    ),
-    "bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1": (
-        "Repeats the product name as 'JyotishAI' from the admitted text; the product is now "
-        "'JyotAI'."
+    "provisional.bphs.d1.house_lord.2.equals_10.wealth.v1": (
+        f"{_REFUSED}: `sentence_count` (one sentence; a paraphrase has two to four). Smallest "
+        "fix: add a second sentence, e.g. 'This is what the text says.'"
     ),
     "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": (
-        "Drops the gloss \"(पुत्र; the text says 'son')\" and says 'wealth comes through "
-        "children'; check the wording."
+        f"{_REFUSED}: `sentence_count` (one sentence). Smallest fix: add a second sentence, "
+        "e.g. 'This is what the text says.'"
     ),
 }
 # Glossary entries the deterministic panel never shows, and why.
 GLOSSARY_NOTES: Final[dict[str, str]] = {
     "calculated_fact": (
-        "Not shown by the deterministic panel: its last sentence ('The AI that writes this "
-        "explanation never calculates them; it only explains the facts shown above.') is "
-        "wrong for a panel no AI writes. Suggested change for the owner: 'The panel that "
-        "explains them never calculates them; it only explains the facts shown above.'"
+        "Reworded in glossary v2 (2026-12-03, on the owner's instruction): its last sentence "
+        "read 'The AI that writes this explanation never calculates them; it only explains the "
+        "facts shown above.', wrong for a panel no AI writes. Pending the owner's approval, "
+        "like every entry. Still not shown by the deterministic panel."
     ),
     "no_date_or_ranking": (
         "Not shown as a term by the deterministic panel: the panel's timing note (Part C) says "
@@ -237,8 +235,9 @@ def render(
         "",
         "## How to review",
         "",
-        "1. **Part A** (40 rules, about 1.5 to 3 hours): compare the admitted text (left) with "
-        "the draft (right). Tick exactly one box per rule: `Approve as drafted`; `Approve with "
+        f"1. **Part A** ({statuses.count('DRAFT')} of {len(rules)} rules still open; about "
+        "two to five minutes each): compare the admitted text (left) with the draft (right). "
+        "Tick exactly one box per open rule: `Approve as drafted`; `Approve with "
         "my edit` and write your text after `Edit:` on the same line (two to four sentences; "
         "it must pass the same checks as the draft, or `--apply` names the check it failed); "
         "or `Reject` (the panel then shows nothing for that rule; a new draft can be asked "
@@ -271,7 +270,8 @@ def render(
             f"### A{index}. {domain} · {_KIND_LABELS[rule.kind]} · `{rule.rule_id}` "
             f"({rule.rule_version})",
             "",
-            "| Admitted text (unchanged in the answer) | Draft paraphrase |",
+            "| Admitted text (unchanged in the answer) | "
+            f"{'Paraphrase' if record and record.status != 'DRAFT' else 'Draft paraphrase'} |",
             "| --- | --- |",
             f"| {_cell(rule.statement)} | {_cell(record.text) if record else '(no draft)'} |",
             "",

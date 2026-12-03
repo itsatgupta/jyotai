@@ -222,9 +222,9 @@ def _one(packet: dict[str, object], text: str, topic: str = "derivation") -> dic
 
 
 def test_glossary_is_provisional_and_identical_to_the_docs_file() -> None:
-    docs = (REPO / "docs/glossary/jyotish-glossary.v1.json").read_bytes()
+    docs = (REPO / "docs/glossary/jyotish-glossary.v2.json").read_bytes()
     packaged = (
-        REPO / "apps/api/src/astrologer/knowledge/data/jyotish-glossary.v1.json"
+        REPO / "apps/api/src/astrologer/knowledge/data/jyotish-glossary.v2.json"
     ).read_bytes()
     assert docs == packaged
     glossary = active_glossary()
@@ -359,7 +359,7 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     assert explanation.packet_version == "plain-words-packet-v3"
     assert (explanation.glossary_id, explanation.glossary_version) == (
         "jyotish.glossary.plain-words",
-        "v1",
+        "v2",
     )
     assert explanation.glossary_status == "PROVISIONAL"
     assert (explanation.provider_id, explanation.model_id) == ("fake", "fake-plain-words")

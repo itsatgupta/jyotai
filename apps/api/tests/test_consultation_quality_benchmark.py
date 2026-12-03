@@ -4,7 +4,9 @@ import json
 import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
+from typing import Any
 
 from consultation_quality_benchmark import run
 
@@ -54,6 +56,7 @@ RESULTS_V30 = Path(__file__).parent / "fixtures" / "consultation_quality_v30_res
 RESULTS_V31 = Path(__file__).parent / "fixtures" / "consultation_quality_v31_results.json"
 RESULTS_V32 = Path(__file__).parent / "fixtures" / "consultation_quality_v32_results.json"
 RESULTS_V33 = Path(__file__).parent / "fixtures" / "consultation_quality_v33_results.json"
+RESULTS_V34 = Path(__file__).parent / "fixtures" / "consultation_quality_v34_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -61,12 +64,12 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v33_api_responses() -> None:
-    # NEXT-PLAINWORDS-01: the replay points at v33; v32 and earlier stay as historical records.
+def test_frozen_consultation_journeys_reproduce_v34_api_responses() -> None:
+    # NEXT-PLAINWORDS-02: the replay points at v34; v33 and earlier stay as historical records.
     actual = run()
-    expected = json.loads(RESULTS_V33.read_text())
+    expected = json.loads(RESULTS_V34.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V33.read_text()
+    assert '"birth_input"' not in RESULTS_V34.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2275,3 +2278,94 @@ def test_v33_flag_on_every_domain_answer_has_a_clean_panel() -> None:
         "children",
         "education",
     }
+
+
+# v34 (NEXT-PLAINWORDS-02): follow-up replies write each period bound as a date ("1 Jan 2027")
+# instead of an ISO timestamp, and the flag-on panels show the 34 paraphrases the owner approved
+# on 2026-12-03.  Each journey whose reply printed an ISO timestamp, and nothing else:
+V34_CHANGED_JOURNEYS = {
+    # "Which Dasha applies?" (Career; J03 also its matched timing rule and the "Why did you
+    # say that about 2027?" reply on the matched timing claim).
+    "journeys": {"J03", "J07", "J09", "J20"},
+    # "Which Dasha applies?" after switching to Career inside a consultation.
+    "consolidate_switch_journeys": {"S06", "S11", "S16", "S21", "S26"},
+    "consolidate_followup_journeys": {"F01"},
+    "consolidate_combined_journeys": {"X03"},
+}
+_ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:[+-]\d{2}:\d{2}|Z)")
+
+
+def _reply_dates(value: Any, key: str = "") -> Any:
+    """``value`` with every ISO timestamp in a reply written as the date of that timestamp in
+    its own offset (v34's wording); identifiers and machine values untouched."""
+    if isinstance(value, dict):
+        return {child_key: _reply_dates(child, child_key) for child_key, child in value.items()}
+    if isinstance(value, list):
+        return [_reply_dates(child, key) for child in value]
+    if isinstance(value, str) and key == "reply":
+
+        def day(match: re.Match[str]) -> str:
+            when = datetime.fromisoformat(match.group().replace("Z", "+00:00"))
+            return f"{when.day} {when.strftime('%b %Y')}"
+
+        return _ISO.sub(day, value)
+    return value
+
+
+def test_v34_changes_v33_only_by_the_reply_dates_and_adds_the_paraphrases() -> None:
+    before = json.loads(RESULTS_V33.read_text())
+    after = json.loads(RESULTS_V34.read_text())
+    assert after["result_version"] == "consultation_quality_v34"
+    assert after["comparison_baseline"] == "consultation_quality_v33"
+    changed: dict[str, set[str]] = {}
+    for key in (key for key in before if key.endswith("journeys")):
+        for old, new in zip(before[key], after[key], strict=True):
+            if old == new:
+                continue
+            changed.setdefault(key, set()).add(old["id"])
+            assert _reply_dates(old) == new, old["id"]
+    assert changed == V34_CHANGED_JOURNEYS
+    for key in before:
+        if key not in {
+            *V34_CHANGED_JOURNEYS,
+            "result_version",
+            "comparison_baseline",
+            "plain_words_counts",
+        }:
+            assert before[key] == after[key], key
+    assert set(after) - set(before) == {"reply_date_counts"}
+    # No ISO timestamp is left in any user-facing text of any journey.
+    assert after["reply_date_counts"]["iso_timestamps"] == 0
+    assert after["reply_date_counts"]["user_facing_strings_checked"] == 9773
+    # The panel counts change only by the paraphrases now shown (with their paragraphs).
+    old_panel, new_panel = before["plain_words_counts"], after["plain_words_counts"]
+    moved = {"paraphrases_shown", "paragraph_topics", "paraphrases_shown_by_rule"}
+    moved |= {"paraphrases_shown_unapproved", "paraphrases_shown_text_mismatch"}
+    for key in set(old_panel) | set(new_panel):
+        if key not in moved:
+            assert old_panel[key] == new_panel[key], key
+    assert (old_panel["paraphrases_shown"], new_panel["paraphrases_shown"]) == (0, 241)
+    assert new_panel["paragraph_topics"] == {
+        **old_panel["paragraph_topics"],
+        "rule": 206,
+        "provisional": 35,
+    }
+
+
+def test_v34_flag_on_shows_only_owner_approved_paraphrases_word_for_word() -> None:
+    from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus
+
+    counts = json.loads(RESULTS_V34.read_text())["plain_words_counts"]
+    assert counts["hard_gates"] == {"PASS": counts["answers"]}
+    assert counts["paraphrases_shown_unapproved"] == 0
+    assert counts["paraphrases_shown_text_mismatch"] == 0
+    by_rule = counts["paraphrases_shown_by_rule"]
+    assert sum(by_rule.values()) == counts["paraphrases_shown"] == 241
+    approved = {
+        f"{record.rule_id}@{record.rule_version}"
+        for record in active_paraphrase_corpus().records
+        if record.status == "OWNER_APPROVED"
+    }
+    # 26 of the 34 approved rules occur in the benchmark's charts; no draft is ever shown.
+    assert set(by_rule) <= approved
+    assert len(by_rule) == 26

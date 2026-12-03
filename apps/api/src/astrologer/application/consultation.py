@@ -776,16 +776,16 @@ class ConsultationService:
                 )
                 segments.append(
                     f"{major.lord.title()} Mahadasha, {minor.lord.title()} Antardasha: "
-                    f"source MD {major.start.isoformat()} to {major.end.isoformat()} UTC; "
-                    f"local source MD {major.start.astimezone(zone).isoformat()} to "
-                    f"{major.end.astimezone(zone).isoformat()}; "
-                    f"source AD {minor.start.isoformat()} to {minor.end.isoformat()} UTC; "
-                    f"local source AD {minor.start.astimezone(zone).isoformat()} to "
-                    f"{minor.end.astimezone(zone).isoformat()}; "
-                    f"overlap with {year} {overlap_start.isoformat()} to "
-                    f"{overlap_end.isoformat()} UTC (end exclusive); "
-                    f"local overlap {overlap_start.astimezone(zone).isoformat()} to "
-                    f"{overlap_end.astimezone(zone).isoformat()} (end exclusive)."
+                    f"source MD {_day(major.start)} to {_day(major.end)} UTC; "
+                    f"local source MD {_day(major.start.astimezone(zone))} to "
+                    f"{_day(major.end.astimezone(zone))}; "
+                    f"source AD {_day(minor.start)} to {_day(minor.end)} UTC; "
+                    f"local source AD {_day(minor.start.astimezone(zone))} to "
+                    f"{_day(minor.end.astimezone(zone))}; "
+                    f"overlap with {year} {_day(overlap_start)} to "
+                    f"{_day(overlap_end)} UTC (end exclusive); "
+                    f"local overlap {_day(overlap_start.astimezone(zone))} to "
+                    f"{_day(overlap_end.astimezone(zone))} (end exclusive)."
                 )
         if not segments:
             return self._reply(
@@ -806,9 +806,9 @@ class ConsultationService:
         elif timing.status == "MATCH":
             interpretation = texts.match_prefix + " ".join(
                 f"{window.source.dasha_scope}: {window.reviewed_statement} "
-                f"Source period {window.source_start.isoformat()} to "
-                f"{window.source_end.isoformat()} UTC; requested intersection "
-                f"{window.effective_start.isoformat()} to {window.effective_end.isoformat()} UTC "
+                f"Source period {_day(window.source_start)} to "
+                f"{_day(window.source_end)} UTC; requested intersection "
+                f"{_day(window.effective_start)} to {_day(window.effective_end)} UTC "
                 "(end exclusive)."
                 for window in timing.windows
             )
@@ -1231,9 +1231,9 @@ class ConsultationService:
                 anchor,
                 (
                     f"Calculated period: {window.source.dasha_scope} ({dasha_label}), "
-                    f"{window.source_start.isoformat()} to {window.source_end.isoformat()} "
+                    f"{_day(window.source_start)} to {_day(window.source_end)} "
                     "(end exclusive). The requested-date intersection is "
-                    f"{window.effective_start.isoformat()} to {window.effective_end.isoformat()} "
+                    f"{_day(window.effective_start)} to {_day(window.effective_end)} "
                     f"(end exclusive). Approved interpretation: {window.reviewed_statement} "
                     f"Condition: {window.why_this_period_applies} "
                     f"Precision: {_precision(window.precision)}. "
@@ -1527,10 +1527,10 @@ class ConsultationService:
                 reply = (
                     f"{claim.permitted_wording} The condition matched because "
                     f"{matched_window.why_this_period_applies} The authorized intersection is "
-                    f"{matched_window.effective_start.isoformat()} to "
-                    f"{matched_window.effective_end.isoformat()} (end exclusive); "
-                    f"the complete source period is {matched_window.source_start.isoformat()} "
-                    f"to {matched_window.source_end.isoformat()} (end exclusive). "
+                    f"{_day(matched_window.effective_start)} to "
+                    f"{_day(matched_window.effective_end)} (end exclusive); "
+                    f"the complete source period is {_day(matched_window.source_start)} "
+                    f"to {_day(matched_window.source_end)} (end exclusive). "
                     f"Precision: {_precision(matched_window.precision)}. "
                     "This does not establish an event date or promotion."
                 )
@@ -1575,6 +1575,13 @@ class ConsultationService:
             "Please ask which placement, Dasha, limitation, or approved claim you want explained.",
             "clarification",
         )
+
+
+def _day(value: datetime) -> str:
+    """NEXT-PLAINWORDS-02: a period bound in a follow-up reply as a date ("1 Jan 2027"), in
+    the value's own zone (a UTC bound gives its UTC date, a local one its local date); the
+    reply never prints an ISO timestamp.  The calculated bounds themselves are unchanged."""
+    return f"{value.day} {value.strftime('%b %Y')}"
 
 
 def _precision(precision: str) -> str:

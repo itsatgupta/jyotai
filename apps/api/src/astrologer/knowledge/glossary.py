@@ -1,10 +1,12 @@
-"""NEXT-EXPLAIN-01: the fixed plain-words glossary (``jyotish.glossary.plain-words@v1``).
+"""NEXT-EXPLAIN-01: the fixed plain-words glossary (``jyotish.glossary.plain-words@v2``).
 
 The "In plain words" explainer may explain a term only from this glossary.  Every entry
 describes JyotAI's calculation method or a display convention; none interprets a planet,
 house or sign.  The whole glossary is PROVISIONAL until the project owner and the reviewer
-approve it.  The canonical file is ``docs/glossary/jyotish-glossary.v1.json``; the API ships
-an identical copy beside this module (a test fails when they differ).
+approve it.  The canonical file is ``docs/glossary/jyotish-glossary.v2.json``; the API ships
+an identical copy beside this module (a test fails when they differ).  v2 (NEXT-PLAINWORDS-02,
+2026-12-03, owner instruction) rewords the last sentence of ``calculated_fact`` only; v1 stays
+unchanged in ``docs/glossary/jyotish-glossary.v1.json``.
 """
 
 import json
@@ -15,7 +17,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-GLOSSARY_FILE: Final = "jyotish-glossary.v1.json"
+GLOSSARY_FILE: Final = "jyotish-glossary.v2.json"
 GLOSSARY_CITE_PREFIX: Final = "G:"
 
 

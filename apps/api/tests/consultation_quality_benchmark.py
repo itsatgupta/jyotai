@@ -579,6 +579,8 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         responses: list[dict[str, Any]] = []
         flag_on = _run_pass(plain_words=True, recorder=responses)
         result["plain_words_counts"] = _plain_words_counts(responses, unchanged=flag_on == result)
+    # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
+    result["reply_date_counts"] = _reply_date_counts(result)
     return result
 
 
@@ -820,8 +822,16 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v33",
-        "comparison_baseline": "consultation_quality_v32",
+        "result_version": "consultation_quality_v34",
+        "comparison_baseline": "consultation_quality_v33",
+        # v34 (NEXT-PLAINWORDS-02): follow-up replies write each period bound as a date ("1 Jan
+        # 2027"), never an ISO timestamp ("2027-01-01T00:00:00+00:00"): the "Which Dasha
+        # applies?" Career reply, its matched timing rule, "Which Dasha supports it?" and the
+        # "Why …?" reply on a matched timing claim.  Every journey whose reply showed one changes
+        # by that only; nothing else changes.  New ``reply_date_counts`` (0 ISO timestamps in any
+        # user-facing text).  ``plain_words_counts`` (flag on) now shows the 34 paraphrases the
+        # owner approved on 2026-12-03, listed per rule, each owner-approved and equal to its
+        # record.
         # v33 (NEXT-PLAINWORDS-01): with PLAIN_WORDS_ENABLED off every v32 journey and count is
         # identical except the two follow-up replies that showed a raw precision code ("Precision:
         # BROAD_PERIOD." is now "Precision: broad period.", the wording the answer's own timing
@@ -3321,8 +3331,22 @@ def _panel_guard_violations(paragraphs: list[dict[str, Any]], domain: str) -> li
 
 
 def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dict[str, Any]:
-    """v33: the deterministic panel over every answer of every journey, flag on."""
-    counts: Counter[str] = Counter()
+    """v33: the deterministic panel over every answer of every journey, flag on.  v34: each
+    paraphrase shown, by rule, must be owner-approved and equal to its record."""
+    from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus
+
+    approved = {
+        f"{record.rule_id}@{record.rule_version}": record
+        for record in active_paraphrase_corpus().records
+        if record.status == "OWNER_APPROVED"
+    }
+    paraphrases: Counter[str] = Counter()
+    counts: Counter[str] = Counter(
+        {
+            "paraphrases_shown_unapproved": 0,
+            "paraphrases_shown_text_mismatch": 0,
+        }
+    )
     by_domain: Counter[str] = Counter()
     topics: Counter[str] = Counter()
     violations: Counter[str] = Counter()
@@ -3350,6 +3374,7 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 topics[paragraph["topic"]] += 1
             text = " ".join(p["text"] for p in paragraphs)
             raw = _RAW_CODE.findall(text)
+            bad_paraphrases = 0
             repeats = repeated_steps(paragraphs)
             guard = _panel_guard_violations(paragraphs, domain)
             for bad in guard:
@@ -3367,6 +3392,19 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 not p.get("badge") for p in provisional
             )
             counts["paraphrases_shown"] += sum("In plain words (" in p["text"] for p in paragraphs)
+            for paragraph in paragraphs:
+                shown = _shown_paraphrase(paragraph)
+                if shown is None:
+                    continue
+                rule_ids, text = shown
+                for rule_id in rule_ids:
+                    paraphrases[rule_id] += 1
+                    record = approved.get(rule_id)
+                    counts["paraphrases_shown_unapproved"] += record is None
+                    counts["paraphrases_shown_text_mismatch"] += (
+                        record is not None and record.text != text
+                    )
+                    bad_paraphrases += record is None or record.text != text
             counts["panels_with_lagna_and_dasha_walkthrough"] += {"derivation", "dasha"} <= {
                 p["topic"] for p in paragraphs
             }
@@ -3382,15 +3420,67 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 and len(terms) <= 3
                 and panel["model_id"] == "none"
                 and not (provisional and not request.get("include_provisional"))
+                and not bad_paraphrases
             )
             gates["PASS" if ok else "FAIL"] += 1
     return {
         **dict(sorted(counts.items())),
         "flag_on_result_identical_to_flag_off": unchanged,
         "panels_by_domain": dict(sorted(by_domain.items())),
+        "paraphrases_shown_by_rule": dict(sorted(paraphrases.items())),
         "paragraph_topics": dict(sorted(topics.items())),
         "guard_violations_by_kind": dict(sorted(violations.items())),
         "hard_gates": dict(sorted(gates.items())),
+    }
+
+
+_PARAPHRASE_LABEL = "In plain words (owner-approved, not independently certified): "
+
+
+def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None:
+    """v34: the rule ids and the paraphrase text a rule or provisional paragraph shows, or
+    None for any other paragraph."""
+    if (
+        paragraph["topic"] not in {"rule", "provisional"}
+        or _PARAPHRASE_LABEL not in (paragraph["text"])
+    ):
+        return None
+    return list(paragraph.get("rule_ids") or []), paragraph["text"].split(_PARAPHRASE_LABEL, 1)[1]
+
+
+# --- v34 (NEXT-PLAINWORDS-02) ---------------------------------------------------------------
+
+_ISO_TIMESTAMP = re.compile(r"\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
+# Keys whose values are identifiers or machine values, never shown as text.
+_MACHINE_KEYS = re.compile(r"(?:_ids?|_start|_end|^start|^end|^instant)$")
+
+
+def _reply_date_counts(result: dict[str, Any]) -> dict[str, Any]:
+    """v34: every string a user reads (prose: it has a space; not an identifier or a machine
+    value) in every journey; none may contain an ISO timestamp."""
+    strings = 0
+    found: Counter[str] = Counter()
+
+    def walk(value: Any, key: str, group: str) -> None:
+        nonlocal strings
+        if isinstance(value, dict):
+            for child_key, child in value.items():
+                walk(child, child_key, group)
+        elif isinstance(value, list):
+            for child in value:
+                walk(child, key, group)
+        elif isinstance(value, str) and " " in value and not _MACHINE_KEYS.search(key):
+            strings += 1
+            if _ISO_TIMESTAMP.search(value):
+                found[f"{group}:{key}"] += 1
+
+    for group, rows in result.items():
+        if group.endswith("journeys"):
+            walk(rows, group, group)
+    return {
+        "user_facing_strings_checked": strings,
+        "iso_timestamps": sum(found.values()),
+        "iso_timestamps_by_field": dict(sorted(found.items())),
     }
 
 
