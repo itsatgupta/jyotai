@@ -66,6 +66,13 @@ logs and Geoapify). None of those holds birth date, time, name or question text.
   only those requests send the row-10 payload to Anthropic. Every other visitor's request sends
   nothing to Anthropic. The in-app notice does not name Anthropic yet, so the preview is for the
   owner with synthetic births only; public enablement still waits for the notice change above.
+  **NEXT-PLAINWORDS-01 (2026-12-03):** "In plain words" now has a deterministic form, built in
+  the app from the answer with fixed texts and owner-approved paraphrases (`PLAIN_WORDS_ENABLED`,
+  off; the preview token gets it): **no provider receives anything for it**, so turning it on for
+  everyone needs no change to the notice. The preview token reaches Anthropic only when the
+  owner's browser also asks for the live model (`?explainer=llm`); `EXPLAINER_ENABLED` no longer
+  opens the live model to anyone. The 40 paraphrases were drafted offline by Anthropic's model
+  from the admitted rule statements alone (no chart, no birth data, no question).
 - Render, Vercel and Geoapify retention periods and their processing terms (rows 6–9).
 - Whether IP addresses in provider logs (rows 6–8) need a retention statement from JyotAI.
 - Grievance contact, data fiduciary identity, children's data (DPDP s.9), and consent records.

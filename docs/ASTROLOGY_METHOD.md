@@ -1267,6 +1267,77 @@ Presentation only, no doctrine; packet v3 unchanged.
   per-paragraph glossary cap allows two term paragraphs of three entries each; the timing line
   renders the status code.
 
+#### NEXT-PLAINWORDS-01: the deterministic panel and pre-approved paraphrases
+
+Presentation and governance only, no doctrine. Design: `docs/review/pre-approved-plain-words.md`.
+
+- **Panel** (`application/plain_words_panel.py`, `plain-words-deterministic-v1`, template
+  `plain-words-template-v1`): no language model at runtime; fills the same
+  `PlainWordsExplanation` contract (`model_id` `none`, provider `jyotai-deterministic`, prompt and
+  validator `none`, plus `template_version`, `paraphrase_corpus`, `glossary_owner_approved`, and a
+  `badge` on provisional paragraphs; none of these is serialized on a live-model explanation).
+  Every domain answer the explainer would have explained gets one (same eligibility:
+  guarded parts, out-of-scope and one-line replies and held answers get none). Paragraphs, in
+  order: (1) **walkthrough**: the Lagna ("the sign rising in the east at your birth"), then for
+  each domain house and each house whose lord the answer names: the house's sign, its ruler ("so
+  Jupiter is your 10th lord"), the lord's placement; then the domain's kārakas the answer names
+  ("Venus, the kāraka JyotAI shows for marriage"; the kāraka's meaning, a provisional
+  signification, is not stated). Each step once: the Lagna is never restated as the 1st house, a
+  house's sign is stated once (a placement "in Leo, your 6th house" states it), a planet that
+  rules two of the houses or is also the kāraka is placed once ("… your 11th lord as well",
+  "Jupiter is also the kāraka …"); (2) **Dasha walkthrough**: the Moon's birth nakshatra and its
+  lord, the first Mahadasha, the fixed Vimshottari order, the Antardasha order rule, the Mahadasha
+  and Antardasha running on the answer's date (from the Dasha engine, local dates as in the
+  Dasha context section), then the other periods the answer names, with their own dates;
+  (3) **rules**: each reviewed or timing rule the answer shows whose paraphrase the owner approved:
+  the admitted text quoted, then "In plain words (owner-approved, not independently certified):
+  …"; nothing for a rule without one; (4) **terms**: at most three glossary entries, the domain's
+  own first (house lord; kāraka; D9 and vargottama for Marriage), then terms the answer itself
+  uses (Mahadasha, Antardasha, Reviewed rule only when a rule is shown, Sign dignity, …), then
+  terms only the walkthrough uses; `calculated_fact` (its text names "the AI that writes this
+  explanation") and `no_date_or_ranking` (said by the timing note) are never shown; (5) **timing
+  note**: fixed plain sentences per situation (comparison, Career MATCH / NO_MATCH / UNKNOWN /
+  UNSUPPORTED, Career natal, other domain with or without periods); never a status code;
+  (6) **provisional** (toggle on only): each provisional rule the answer shows with an approved
+  paraphrase, with the item's own badge. Up to 12 paragraphs (the live model's output stays at 8).
+- **Paraphrase corpus** `jyotish.plain-words.paraphrases` (`knowledge/plain_words_paraphrases.py`,
+  JSON beside it): one record per rule the app can show (`rule_catalogue()`: 24 reviewed natal,
+  2 reviewed timing, 14 provisional with shown wording = 40; withheld and held wording excluded),
+  bound to the displayed statement by SHA-256 with rule id and version; status `DRAFT`,
+  `OWNER_APPROVED` (with the owner's date, `edited` when the owner rewrote it) or `REJECTED`. Only
+  an owner-approved record that still binds and passes `paraphrase_violation` is shown (refused
+  ones are logged with rule id and reason only). Checks: two to four sentences, at most 700
+  characters; no number, date, planet, sign, nakshatra, house, technical term or Sanskrit word the
+  statement lacks (a house whose lord the statement names may be named; "9th"/"D1" only when the
+  statement writes them); no word of the explainer's meaning vocabulary the statement lacks; no
+  "reviewed" unless the statement says it; every limit kept ("by itself", each negated
+  establish/guarantee/say/provide/assess with every item it lists — "scores" may be kept as
+  "marks"/"grades", the ranking guard bars the word —, "context", the attribution to the text); no
+  "neither … not"; the ranking, evaluative, certainty, banned-term, uncited-source, children and
+  domain guards (own domain strictly, others unless the statement has the word); no fear-based
+  wording.
+- **Drafting** (offline only, `apps/api/tests/plain_words_draft.py`, prompt
+  `plain-words-paraphrase-prompt-v2`): Claude Haiku 5.5, effort medium, no thinking, the statement
+  and its limits as the only input (no chart, no birth data, no question); a failed check is sent
+  back by name, at most 4 (then 6) attempts. 2026-12-03: 40 of 40 drafted (91 model calls,
+  $0.017), every draft passing every check, all `DRAFT`.
+- **Owner review** (`docs/review/plain-words-review.md`, rendered by
+  `python -m astrologer.knowledge.plain_words_review --write`): Part A, each rule's admitted text
+  and draft side by side with Approve / Approve with my edit / Reject; Part B, the 23 glossary
+  entries (item 29); Part C, the panel's fixed texts (UX). `--apply <sheet> --approved-on <date>`
+  records Part A (corpus version +1) and, when every entry is approved, Part B
+  (`approvals.project_owner: approved`, `project_owner_on`; status stays PROVISIONAL until the
+  reviewer approves).
+- **Switches**: `PLAIN_WORDS_ENABLED` (default off) shows the panel to everyone; with it off, the
+  preview token alone gets the panel. The live model is reachable only with the token and
+  `X-JyotAI-Preview-Explainer: llm` (web: `?explainer=llm`); `EXPLAINER_ENABLED=true` is ignored
+  and logged (`explainer_enabled_ignored llm=preview_only`). `/health/explainer` adds
+  `panel_enabled`, `panel_mode`, `panel_template_version`, `paraphrase_corpus`,
+  `paraphrases_approved`. No provider is involved in the panel: nothing leaves the app.
+- **Answer text**: the two consultation follow-up replies that printed a timing window's raw
+  precision code ("Precision: BROAD_PERIOD.") now say "Precision: broad period." / "sub-period"
+  (the wording the answer's timing section already used); benchmark v33 (J03, J07).
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
