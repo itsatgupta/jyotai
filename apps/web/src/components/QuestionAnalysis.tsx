@@ -301,10 +301,15 @@ function DashaContextFacts({ section }: { section: ConsultationSection | undefin
 
 type ReplyPeriod = { mahadasha: string; antardasha: string; start: string; end: string };
 
+// NEXT-PLAINWORDS-02: the API writes each period bound as a date ("1 Jan 2027"); an API
+// before it wrote an ISO instant, still read here so either side can be rolled back alone.
+const REPLY_BOUND = String.raw`(\d{4}-\d{2}-\d{2}T[^\s]+|\d{1,2} [A-Z][a-z]{2} \d{4})`;
+const DASHA_REPLY_PERIOD = new RegExp(String.raw`([A-Z][a-z]+) Mahadasha, ([A-Z][a-z]+) Antardasha:[\s\S]*?local overlap ${REPLY_BOUND} to ${REPLY_BOUND} \(end exclusive\)\.`, "g");
+
 function parseDashaReply(reply: string): { intro: string; periods: ReplyPeriod[]; conclusion: string } | null {
   if (!reply.includes("calculated Vimshottari periods are:")) return null;
-  const matches = [...reply.matchAll(/([A-Z][a-z]+) Mahadasha, ([A-Z][a-z]+) Antardasha:[\s\S]*?local overlap (\d{4}-\d{2}-\d{2}T[^\s]+) to (\d{4}-\d{2}-\d{2}T[^\s]+) \(end exclusive\)\./g)];
-  if (!matches.length || matches.some((item) => !formatLocalInstant(item[3]) || !formatLocalInstant(item[4]))) return null;
+  const matches = [...reply.matchAll(DASHA_REPLY_PERIOD)];
+  if (!matches.length || matches.some((item) => !formatReplyBound(item[3]) || !formatReplyBound(item[4]))) return null;
   const first = matches[0];
   const last = matches.at(-1)!;
   return {
@@ -312,6 +317,12 @@ function parseDashaReply(reply: string): { intro: string; periods: ReplyPeriod[]
     periods: matches.map((item) => ({ mahadasha: item[1], antardasha: item[2], start: item[3], end: item[4] })),
     conclusion: reply.slice(last.index + last[0].length).trim(),
   };
+}
+
+/** A period bound as the API wrote it: a date is shown as written; an ISO instant (an older
+ * API) as its local date and time. */
+function formatReplyBound(value: string): string | null {
+  return /^\d{1,2} [A-Z][a-z]{2} \d{4}$/.test(value) ? value : formatLocalInstant(value);
 }
 
 function formatLocalInstant(value: string): string | null {
@@ -326,7 +337,7 @@ function FollowUpReply({ reply, sections = [] }: { reply: string | null; section
   const dasha = parseDashaReply(reply);
   const context = sections.find((section) => section.kind === "dasha_context");
   const conclusion = dasha && context ? dasha.conclusion.replace(context.text, "").trim() : dasha?.conclusion;
-  if (dasha) return <div className="reply-periods"><p>{dasha.intro}</p><div className="reply-period-grid">{dasha.periods.map((period, index) => <article className="reply-period" key={`${period.start}-${period.end}`}><span className="eyebrow">Period {index + 1} · requested range overlap</span><h4>{period.mahadasha} Mahadasha</h4><strong>{period.antardasha} Antardasha</strong><p>{formatLocalInstant(period.start)} → {formatLocalInstant(period.end)} <span>(end exclusive)</span></p></article>)}</div>{context && <section className="consultation-section consultation-dasha_context"><h4>{DASHA_CONTEXT_HEADING}</h4><p>{context.text}</p></section>}{conclusion && <p className="reply-limitation">{conclusion}</p>}<details className="reply-evidence"><summary>View exact Dasha response and UTC precision</summary><p>{reply}</p><DashaContextFacts section={context} /></details></div>;
+  if (dasha) return <div className="reply-periods"><p>{dasha.intro}</p><div className="reply-period-grid">{dasha.periods.map((period, index) => <article className="reply-period" key={`${period.start}-${period.end}`}><span className="eyebrow">Period {index + 1} · requested range overlap</span><h4>{period.mahadasha} Mahadasha</h4><strong>{period.antardasha} Antardasha</strong><p>{formatReplyBound(period.start)} → {formatReplyBound(period.end)} <span>(end exclusive)</span></p></article>)}</div>{context && <section className="consultation-section consultation-dasha_context"><h4>{DASHA_CONTEXT_HEADING}</h4><p>{context.text}</p></section>}{conclusion && <p className="reply-limitation">{conclusion}</p>}<details className="reply-evidence"><summary>View the full Dasha response</summary><p>{reply}</p><DashaContextFacts section={context} /></details></div>;
   const visible = reply.replace(/(\d{2}:\d{2}:\d{2})\.\d+(?=Z|[+-]\d{2}:\d{2})/g, "$1");
   const why = sections.find((section) => section.kind === "why");
   return <><p>{visible}</p>{(visible !== reply || why?.synthesis_links?.length) && <details className="reply-evidence"><summary>{why?.synthesis_links?.length ? "View synthesis citations" : "View exact response"}</summary>{visible !== reply && <p>{reply}</p>}<SynthesisCitations section={why} /></details>}</>;
