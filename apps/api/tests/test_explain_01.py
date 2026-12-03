@@ -628,18 +628,25 @@ def test_flag_on_consultation_carries_the_explanation() -> None:
     assert [p["topic"] for p in explanation["paragraphs"]][0] == "derivation"
 
 
-def test_settings_build_the_explainer_only_when_enabled() -> None:
+def test_settings_build_the_explainer_only_for_the_preview_llm_choice() -> None:
+    # NEXT-PLAINWORDS-01: EXPLAINER_ENABLED no longer builds the live model for everyone; only
+    # a request with the preview token and "X-JyotAI-Preview-Explainer: llm" gets it.
     from starlette.requests import Request
 
     from astrologer.api.analyze import get_analysis_service
     from astrologer.astrology.dasha import VimshottariDashaEngine
 
     engine = VimshottariDashaEngine()
+    token = "t" * 43
+    llm = [(b"x-jyotai-preview", token.encode()), (b"x-jyotai-preview-explainer", b"llm")]
     for enabled in (False, True):
-        app = create_app(Settings(_env_file=None, explainer_enabled=enabled))  # type: ignore[call-arg]
-        request = Request({"type": "http", "app": app, "headers": []})
-        service = get_ask_jyotai_service(request, get_analysis_service(engine), engine)
-        assert (service._explainer is not None) is enabled
+        for headers, expected in (([], False), (llm, True), (llm[:1], False)):
+            app = create_app(
+                Settings(_env_file=None, explainer_enabled=enabled, explainer_preview_token=token)  # type: ignore[call-arg]
+            )
+            request = Request({"type": "http", "app": app, "headers": headers})
+            service = get_ask_jyotai_service(request, get_analysis_service(engine), engine)
+            assert (service._explainer is not None) is expected
 
 
 # --- provider: cache by answer hash, overall deadline, model id and latency (B.5) -----------

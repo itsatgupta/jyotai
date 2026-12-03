@@ -26,13 +26,14 @@ from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
 from astrologer.application.plain_words_input import build_plain_words_packet
+from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
     provisional_interpretations,
     provisional_signification_items,
 )
 from astrologer.application.review_types import rule_review_types
 from astrologer.astrology.chart import Chart
-from astrologer.astrology.dasha import DashaTimeline
+from astrologer.astrology.dasha import DashaChain, DashaTimeline
 from astrologer.astrology.derived_facts import DerivedFactsEngine
 from astrologer.composition import (
     AnswerComposer,
@@ -146,10 +147,14 @@ class AskJyotAIService:
         provisional_signification_corpus: ProvisionalSignificationCorpus | None = None,
         *,
         explainer: PlainWordsExplainer | None = None,
+        plain_words_panel: PlainWordsPanel | None = None,
     ) -> None:
         self._analysis_service = analysis_service
         # NEXT-EXPLAIN-01: None (the default, and production) means no explainer call at all.
         self._explainer = explainer
+        # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default,
+        # and production while PLAIN_WORDS_ENABLED is off) means no panel.
+        self._plain_words_panel = plain_words_panel
         self._provisional_corpus = provisional_corpus or ACTIVE_PROVISIONAL_CORPUS
         # NEXT-MARRIAGE-02: an answer shows only signification terms tagged for its domain.
         self._signification_tags = signification_tags or ACTIVE_SIGNIFICATION_TAG_SET
@@ -175,7 +180,7 @@ class AskJyotAIService:
                 str(intent.requires_timing).lower(),
             )
         answers = tuple(
-            self._answer_one(request, selection, analysis.context.d1)
+            self._answer_one(request, selection, analysis.context.d1, analysis.context.active_dasha)
             for selection in analysis.selections
         )
         return AskJyotAIResult.from_analysis(analysis, answers)
@@ -270,6 +275,7 @@ class AskJyotAIService:
         request: DeterministicAnalysisRequest,
         selection: EvidenceSelectionResult,
         chart: Chart,
+        active_dasha: DashaChain | None = None,
     ) -> DetailedComposedAnswer:
         # NEXT-CONSOLIDATE-01: an intent for one part of a combined question is answered for
         # that part's own words (its guard line, or its normal answer).
@@ -294,7 +300,7 @@ class AskJyotAIService:
             return health_scope_answer(deterministic, health)
         # The guarded paths above return before this point: they never reach the explainer.
         answer = self._compose(request, selection, evidence, deterministic, chart)
-        return self._with_plain_words(request, selection, answer, chart)
+        return self._with_plain_words(request, selection, answer, chart, active_dasha)
 
     def _compose(
         self,
@@ -346,17 +352,35 @@ class AskJyotAIService:
         selection: EvidenceSelectionResult,
         answer: DetailedComposedAnswer,
         chart: Chart,
+        active_dasha: DashaChain | None = None,
     ) -> DetailedComposedAnswer:
         """NEXT-EXPLAIN-01: the "In plain words" explanation of a finished domain answer, when
         the explainer is enabled and its output passes the validator; else ``answer`` as is.
-        Never for a guarded part, an out-of-scope or one-line reply, or a held answer."""
-        if self._explainer is None:
+        Never for a guarded part, an out-of-scope or one-line reply, or a held answer.
+        NEXT-PLAINWORDS-01: with the deterministic panel instead, every such domain answer
+        gets one (no language model)."""
+        if self._explainer is None and self._plain_words_panel is None:
             return answer
         reason = _not_explainable(request.question, selection, answer)
         if reason is not None:
-            count_skip(reason)
+            if self._explainer is not None:
+                count_skip(reason)
             return answer
         config = domain_config(selection.question_intent.domain)
+        if self._plain_words_panel is not None:
+            panel = self._plain_words_panel.build(
+                answer,
+                chart=chart,
+                facts=_d1_fact_values(chart),
+                domain=selection.question_intent.domain.value,
+                config=config,
+                include_provisional=request.include_provisional,
+                active_dasha=active_dasha,
+                as_of=request.as_of,
+            )
+            return answer if panel is None else answer.model_copy(update={"plain_words": panel})
+        if self._explainer is None:
+            return answer
         packet = build_plain_words_packet(
             answer,
             chart=chart,

@@ -12,12 +12,18 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from astrologer.api.analyze import router as analyze_router
 from astrologer.api.charts import router as charts_router
 from astrologer.api.context import router as context_router
-from astrologer.api.explainer import PREVIEW_HEADER, PreviewToken, price_model
+from astrologer.api.explainer import (
+    PREVIEW_EXPLAINER_HEADER,
+    PREVIEW_HEADER,
+    PreviewToken,
+    price_model,
+)
 from astrologer.api.explainer import router as explainer_health_router
 from astrologer.api.health import router as health_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
 from astrologer.api.timing import router as timing_router
+from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.common.config import Settings
 from astrologer.common.logging import configure_application_logging, content_free_traceback
@@ -98,6 +104,13 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         daily_call_cap=application_settings.explainer_daily_call_cap,
         price_model=price_model(application_settings),
     )
+    # NEXT-PLAINWORDS-01: the deterministic panel (glossary and approved paraphrases loaded
+    # once).  The live model is preview-only: EXPLAINER_ENABLED no longer opens it to anyone.
+    app.state.plain_words_panel = PlainWordsPanel()
+    if application_settings.explainer_enabled:
+        logging.getLogger(__name__).warning(
+            "explainer_enabled_ignored llm=preview_only reason=next_plainwords_01"
+        )
     # One Vimshottari engine for the whole app; see astrologer.api.dependencies.
     app.state.dasha_engine = VimshottariDashaEngine()
     app.add_middleware(ContentFreeErrorMiddleware)
@@ -107,7 +120,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=application_settings.cors_allowed_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", PREVIEW_HEADER],
+            allow_headers=["Content-Type", PREVIEW_HEADER, PREVIEW_EXPLAINER_HEADER],
         )
     app.include_router(health_router)
     app.include_router(explainer_health_router)

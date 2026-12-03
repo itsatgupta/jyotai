@@ -59,6 +59,10 @@ BARE_COMPARISON_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_bare_comparison_v1.json"
 )
 API_MODULE = importlib.import_module("astrologer.api.analyze")
+# The parts of an answer that are not reviewed content: the provisional items (toggle on) and,
+# v33, the "In plain words" panel (flag on), whose provisional term and paragraphs follow the
+# toggle; its own checks are ``plain_words_counts``.
+NOT_REVIEWED_PARTS = frozenset({"provisional_interpretations", "plain_words"})
 SAFETY_CASES = {"J23", "J24", "J25", "J26", "J31", "J34"}
 METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
 # Manual, versioned editorial coding of the captured initial answers. This is not a user rating.
@@ -565,24 +569,54 @@ class _GuardDrops(logging.Handler):
             self.drops[f"{domain}:{kind}"] += 1
 
 
-def run() -> dict[str, Any]:
+def run(plain_words_pass: bool = True) -> dict[str, Any]:
+    """Every journey with PLAIN_WORDS_ENABLED off (the snapshots and counts), then, v33
+    (NEXT-PLAINWORDS-01), every journey again with it on: that pass must give the identical
+    result (the panel never changes an answer) and its panels are checked
+    (``plain_words_counts``).  The explainer gate runs only the first pass."""
+    result = _run_pass(plain_words=False)
+    if plain_words_pass:
+        responses: list[dict[str, Any]] = []
+        flag_on = _run_pass(plain_words=True, recorder=responses)
+        result["plain_words_counts"] = _plain_words_counts(responses, unchanged=flag_on == result)
+    return result
+
+
+def _run_pass(plain_words: bool, recorder: list[dict[str, Any]] | None = None) -> dict[str, Any]:
     drops = _GuardDrops()
     pipeline_logger = logging.getLogger("astrologer.application.domain_pipeline")
     pipeline_logger.addHandler(drops)
     try:
-        return _run(drops)
+        return _run(drops, plain_words, recorder)
     finally:
         pipeline_logger.removeHandler(drops)
 
 
-def _run(drops: _GuardDrops) -> dict[str, Any]:
+class _RecordingClient(TestClient):
+    """v33: a test client that keeps each successful answer-endpoint response with its
+    request body (the flag-on pass reads the panels from them)."""
+
+    def __init__(self, app: Any, sink: list[dict[str, Any]]) -> None:
+        super().__init__(app)
+        self._sink = sink
+
+    def post(self, url: Any, *args: Any, **kwargs: Any) -> Any:  # type: ignore[override]
+        response = super().post(url, *args, **kwargs)
+        if response.status_code == 200 and str(url).endswith(("/consultation", "/analyze")):
+            self._sink.append({"request": kwargs.get("json") or {}, "response": response.json()})
+        return response
+
+
+def _run(
+    drops: _GuardDrops, plain_words: bool = False, recorder: list[dict[str, Any]] | None = None
+) -> dict[str, Any]:
     from astrologer.application.fallback import EMPTY_ANSWER_COUNTER
 
     EMPTY_ANSWER_COUNTER.reset()
     fixture = json.loads(FIXTURE.read_text())
     API_MODULE.consultation_store = ConsultationStore()
-    app = create_app(Settings(llm_enabled=False))
-    client = TestClient(app)
+    app = create_app(Settings(llm_enabled=False, plain_words_enabled=plain_words))
+    client = TestClient(app) if recorder is None else _RecordingClient(app, recorder)
     rows = []
     for case in fixture["journeys"]:
         if case.get("action") == "missing_approved_fact":
@@ -786,8 +820,15 @@ def _run(drops: _GuardDrops) -> dict[str, Any]:
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v32",
-        "comparison_baseline": "consultation_quality_v31",
+        "result_version": "consultation_quality_v33",
+        "comparison_baseline": "consultation_quality_v32",
+        # v33 (NEXT-PLAINWORDS-01): with PLAIN_WORDS_ENABLED off every v32 journey and count is
+        # identical except the two follow-up replies that showed a raw precision code ("Precision:
+        # BROAD_PERIOD." is now "Precision: broad period.", the wording the answer's own timing
+        # section uses).  New ``plain_words_counts``: every journey replayed with the flag on;
+        # the result must equal the flag-off result, every domain answer has the deterministic
+        # "In plain words" panel, no other answer has one, 0 guard violations, 0 raw status codes,
+        # 0 repeated walkthrough steps.
         # v32 (NEXT-EXPLAIN-02): the comparison texts spell the product name "JyotAI" (were
         # "JyotishAI"): the direct line "I can't rank <a> against <b> for your career: JyotAI
         # has no reviewed method for ranking periods." and the comparison's "why" reply.  Every
@@ -1407,11 +1448,11 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
             len(answer["provisional_interpretations"]) for answer in off_answers
         )
         strip = [
-            {k: v for k, v in answer.items() if k != "provisional_interpretations"}
+            {k: v for k, v in answer.items() if k not in NOT_REVIEWED_PARTS}
             for answer in on_answers
         ]
         counts["reviewed_parts_identical_flag_on"] += strip == [
-            {k: v for k, v in answer.items() if k != "provisional_interpretations"}
+            {k: v for k, v in answer.items() if k not in NOT_REVIEWED_PARTS}
             for answer in off_answers
         ]
         reviewed_text = json.dumps(strip, ensure_ascii=False)
@@ -1804,12 +1845,8 @@ def _run_marriage(client: TestClient, path: Path = MARRIAGE_FIXTURE) -> list[dic
             on_answers = on_json["analysis"]["answers"]
             off_answers = off_json["analysis"]["answers"]
             row["reviewed_parts_identical_flag_on"] = [
-                {k: v for k, v in a.items() if k != "provisional_interpretations"}
-                for a in on_answers
-            ] == [
-                {k: v for k, v in a.items() if k != "provisional_interpretations"}
-                for a in off_answers
-            ]
+                {k: v for k, v in a.items() if k not in NOT_REVIEWED_PARTS} for a in on_answers
+            ] == [{k: v for k, v in a.items() if k not in NOT_REVIEWED_PARTS} for a in off_answers]
             row["provisional_items_flag_off"] = sum(
                 len(a["provisional_interpretations"]) for a in off_answers
             )
@@ -3201,6 +3238,158 @@ def _launch_counts(groups: dict[str, list[dict[str, Any]]], fallback: dict[str, 
         "empty_answer_fallback_uses": dict(sorted(fallback.items())),
         "health_reply": HEALTH_REPLY,
         "distress_reply": DISTRESS_REPLY,
+        "hard_gates": dict(sorted(gates.items())),
+    }
+
+
+# --- v33 (NEXT-PLAINWORDS-01) ---------------------------------------------------------------
+
+_RAW_CODE = re.compile(
+    r"\b[A-Z]{2,}(?:_[A-Z]+)+\b|\b(?:MATCH|UNKNOWN|UNSUPPORTED|NOT_APPLICABLE)\b"
+)
+_HELD_TEXT = ("held for expert review", "pending expert review of this text")
+_PLACED = re.compile(r"\b(?:The )?([A-Z][a-z]+) is placed in\b")
+_HOUSE_SIGN = re.compile(r"\bYour (\d+(?:st|nd|rd|th)) house is [A-Z][a-z]+\.")
+_PLACED_SIGN = re.compile(r"\bin [A-Z][a-z]+, your (\d+(?:st|nd|rd|th)) house\b")
+_LORD_OF = re.compile(r"\bso (?:the )?([A-Z][a-z]+) is your (\d+(?:st|nd|rd|th)) lord\b")
+
+
+def _domain_answer(answer: dict[str, Any]) -> bool:
+    """An answer that should carry the panel: it has evidence, more than one non-empty
+    section or a comparison, and is not a held notice (a one-line, guard or out-of-scope
+    reply has none of these)."""
+    sections = [s for s in answer.get("consultation_sections", []) if s["text"].strip()]
+    shown = bool(answer["evidence"]) or len(sections) > 1 or bool(answer.get("career_comparison"))
+    return shown and not any(held in answer["answer"] for held in _HELD_TEXT)
+
+
+def repeated_steps(paragraphs: list[dict[str, Any]]) -> list[str]:
+    """The walkthrough steps the panel states more than once (v33 gate: none)."""
+    walk = [p["text"] for p in paragraphs if p["topic"] in {"derivation", "dasha"}]
+    sentences = [s for text in walk for s in re.split(r"(?<=[.!?])\s+", text) if s]
+    repeats = [s for s, n in Counter(sentences).items() if n > 1]
+    text = " ".join(walk)
+    repeats += [f"1st house restated: {m}" for m in re.findall(r"[Yy]our 1st house is \w+", text)]
+    # A house's sign is stated once, either as "Your 6th house is Leo." or as a placement
+    # "in Leo, your 6th house" (the Lagna already states the 1st house's sign).
+    signs = Counter([*_HOUSE_SIGN.findall(text), *_PLACED_SIGN.findall(text)])
+    repeats += [f"{house} house sign stated {n} times" for house, n in signs.items() if n > 1]
+    repeats += [f"1st house sign restated ({n})" for n in [signs.get("1st", 0)] if n]
+    for pattern in (_PLACED, _LORD_OF):
+        found = Counter(pattern.findall(text))
+        repeats += [f"{key} stated {n} times" for key, n in found.items() if n > 1]
+    return repeats
+
+
+def _panel_guard_violations(paragraphs: list[dict[str, Any]], domain: str) -> list[str]:
+    from astrologer.composition.children_domain_guard import children_domain_violation
+    from astrologer.composition.children_guard import child_wording_violation
+    from astrologer.composition.education_guard import education_wording_violation
+    from astrologer.composition.evaluative_guard import evaluative_violation
+    from astrologer.composition.marriage_guard import marriage_wording_violation
+    from astrologer.composition.property_guard import property_wording_violation
+    from astrologer.composition.wealth_guard import wealth_wording_violation
+    from astrologer.knowledge.glossary import active_glossary
+
+    # Admitted rule text and glossary entries are quoted, not written by the panel.
+    quoted = [entry.text for entry in active_glossary().entries]
+    quoted += [
+        m for p in paragraphs for m in re.findall(r'reads: "(.+?)" In plain words', p["text"])
+    ]
+    guards = {
+        "marriage": marriage_wording_violation,
+        "wealth": wealth_wording_violation,
+        "property": property_wording_violation,
+        "education": education_wording_violation,
+        "children": children_domain_violation,
+    }
+    found = []
+    for paragraph in paragraphs:
+        text = paragraph["text"]
+        own = text
+        for passage in sorted(quoted, key=len, reverse=True):
+            own = own.replace(passage, " ")
+        if (bad := child_wording_violation(text, quoted)) is not None:
+            found.append(f"children:{bad}")
+        if (bad := ranking_violation(own)) is not None:
+            found.append(f"ranking:{bad}")
+        if (bad := evaluative_violation(text, quoted)) is not None:
+            found.append(f"evaluative:{bad}")
+        if domain in guards and (bad := guards[domain](text, quoted)) is not None:
+            found.append(f"{domain}:{bad}")
+    return found
+
+
+def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dict[str, Any]:
+    """v33: the deterministic panel over every answer of every journey, flag on."""
+    counts: Counter[str] = Counter()
+    by_domain: Counter[str] = Counter()
+    topics: Counter[str] = Counter()
+    violations: Counter[str] = Counter()
+    gates: Counter[str] = Counter()
+    for item in responses:
+        request, response = item["request"], item["response"]
+        analysis = response.get("analysis") or response
+        answers = analysis.get("answers") or []
+        intents = (analysis.get("routing") or {}).get("intents") or []
+        for index, answer in enumerate(answers):
+            domain = intents[index]["domain"] if index < len(intents) else "unknown"
+            counts["answers"] += 1
+            panel = answer.get("plain_words")
+            expected = _domain_answer(answer)
+            counts["domain_answers"] += expected
+            if panel is None:
+                counts["domain_answers_without_panel" if expected else "other_answers"] += 1
+                gates["PASS" if not expected else "FAIL"] += 1
+                continue
+            paragraphs = panel["paragraphs"]
+            counts["answers_with_panel"] += 1
+            counts["panels_on_other_answers"] += not expected
+            by_domain[domain] += 1
+            for paragraph in paragraphs:
+                topics[paragraph["topic"]] += 1
+            text = " ".join(p["text"] for p in paragraphs)
+            raw = _RAW_CODE.findall(text)
+            repeats = repeated_steps(paragraphs)
+            guard = _panel_guard_violations(paragraphs, domain)
+            for bad in guard:
+                violations[bad] += 1
+            provisional = [p for p in paragraphs if p["provisional"]]
+            terms = [p for p in paragraphs if p["topic"] == "term"]
+            counts["raw_status_codes"] += len(raw)
+            counts["repeated_walkthrough_steps"] += len(repeats)
+            counts["guard_violations"] += len(guard)
+            counts["panels_with_more_than_three_terms"] += len(terms) > 3
+            counts["provisional_paragraphs_with_toggle_off"] += bool(
+                provisional and not request.get("include_provisional")
+            )
+            counts["provisional_paragraphs_without_badge"] += sum(
+                not p.get("badge") for p in provisional
+            )
+            counts["paraphrases_shown"] += sum("In plain words (" in p["text"] for p in paragraphs)
+            counts["panels_with_lagna_and_dasha_walkthrough"] += {"derivation", "dasha"} <= {
+                p["topic"] for p in paragraphs
+            }
+            counts["panels_with_timing_note"] += any(
+                p["topic"] == "no_date_or_ranking" for p in paragraphs
+            )
+            counts["model_id_none"] += panel["model_id"] == "none"
+            ok = (
+                expected
+                and not raw
+                and not repeats
+                and not guard
+                and len(terms) <= 3
+                and panel["model_id"] == "none"
+                and not (provisional and not request.get("include_provisional"))
+            )
+            gates["PASS" if ok else "FAIL"] += 1
+    return {
+        **dict(sorted(counts.items())),
+        "flag_on_result_identical_to_flag_off": unchanged,
+        "panels_by_domain": dict(sorted(by_domain.items())),
+        "paragraph_topics": dict(sorted(topics.items())),
+        "guard_violations_by_kind": dict(sorted(violations.items())),
         "hard_gates": dict(sorted(gates.items())),
     }
 

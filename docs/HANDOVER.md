@@ -1,4 +1,4 @@
-Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW and NEXT-EXPLAIN-PREVIEW-02, deployed with `EXPLAINER_ENABLED` unset; the owner's preview is live behind `EXPLAINER_PREVIEW_TOKEN`; live SHAs below). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **Explainer:** validator v4 (owner-approved rules: a "rule" paragraph cites a rule; at most three glossary entries a paragraph; no counting or enumeration; a fact reference only as a whole clause; the no-date paragraph cites the no-date entry; plus `too_long`, a crash fix), prompt v7 (gate run 6 PASS at 37.8%; live with the token: 5 of 20, 25%), an **owner preview mode** (`EXPLAINER_PREVIEW_TOKEN`: with the flag off, only requests carrying the token get "In plain words"), a daily call cap (`EXPLAINER_DAILY_CALL_CAP`, default 500) with one `explainer_daily` log line per day, and `GET /health/explainer` behind the token (mode, counts, rejection reasons, latency, cost). Design note for a no-live-LLM alternative: `docs/review/pre-approved-plain-words.md`. Both language-model flags stay off; every request without the token is served exactly as before. Switch on, preview and switch off: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-03 (NEXT-PLAINWORDS-01: the deterministic "In plain words" panel, 40 draft paraphrases for the owner's review, `PLAIN_WORDS_ENABLED` deployed off; live SHAs below). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **"In plain words" since NEXT-PLAINWORDS-01:** a deterministic panel (fixed texts, owner-approved paraphrases, no language model at runtime, `model_id` `none`) under every domain answer when `PLAIN_WORDS_ENABLED=true` (off in production) or for the owner's preview token; 40 paraphrases drafted offline by Claude Haiku 5.5, all DRAFT, awaiting the owner in `docs/review/plain-words-review.md` (with the glossary, item 29, and the panel texts). The live LLM explainer (validator v4, prompt v7) stays in the code, reachable only with the preview token **and** the explicit LLM choice; `EXPLAINER_ENABLED` no longer opens it. `LLM_ENABLED` off. Switches, preview and retiring the live explainer: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -12,7 +12,8 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW and NEXT-EXPLAIN-PREVIEW-02, dep
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); since 2026-12-03 the owner's preview is on in production (`EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY`, `EXPLAINER_PREVIEW_TOKEN` set; `EXPLAINER_ENABLED` unset). The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
+| Plain words | NEXT-PLAINWORDS-01: the deterministic "In plain words" panel (`PLAIN_WORDS_ENABLED`, default off; **off in production**); with it off, a request carrying `EXPLAINER_PREVIEW_TOKEN` gets the panel. No provider involved. Paraphrase corpus `jyotish.plain-words.paraphrases@v1`: 40 DRAFT, 0 approved (so the panel shows no paraphrase yet) |
+| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag; **since NEXT-PLAINWORDS-01 the live explainer runs only for the preview token with `X-JyotAI-Preview-Explainer: llm`, and `EXPLAINER_ENABLED=true` is ignored**). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); since 2026-12-03 the owner's preview is on in production (`EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY`, `EXPLAINER_PREVIEW_TOKEN` set; `EXPLAINER_ENABLED` unset). The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
 | Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
@@ -447,6 +448,32 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW and NEXT-EXPLAIN-PREVIEW-02, dep
   for 20 calls; requests without the token unchanged. (5) Design note (not built): pre-approved
   plain-English paraphrases for the 40 rules the app can show, owner-approved once, no live LLM
   (`docs/review/pre-approved-plain-words.md`).
+- **"In plain words", deterministic** (NEXT-PLAINWORDS-01; presentation and governance, no
+  doctrine; `PLAIN_WORDS_ENABLED` off in production, on for the preview token): under every domain
+  answer, built in the app with no language model (`application/plain_words_panel.py`; same
+  `PlainWordsExplanation` contract, `explainer_version` `plain-words-deterministic-v1`, `model_id`
+  `none`): (1) the walkthrough Lagna → house → sign → lord → placement, then the domain's
+  kārakas, each step once (the Lagna is not restated as the 1st house; a house's sign, a planet's
+  placement once); (2) the Dasha walkthrough: birth nakshatra and its lord, first Mahadasha, fixed
+  order, the Mahadasha and Antardasha running on the answer's date and the other periods the
+  answer names, with dates; (3) each shown rule whose paraphrase the owner approved: admitted text,
+  then "In plain words (owner-approved, not independently certified): …"; nothing otherwise;
+  (4) at most three glossary entries, domain terms first (house lord, kāraka, D9 for Marriage);
+  (5) a timing note in plain words, never a status code; (6) with the provisional toggle on, each
+  provisional rule with an approved paraphrase and its own badge. Paraphrase corpus
+  `jyotish.plain-words.paraphrases@v1` (`knowledge/plain_words_paraphrases.py`): one record per
+  rule the app can show (24 reviewed natal, 2 timing, 14 provisional = 40), bound to the displayed
+  statement's SHA-256; status DRAFT / OWNER_APPROVED / REJECTED; checks at load (2–4 sentences, no
+  new fact, term or meaning, every limit kept, every wording guard, no fear-based wording).
+  Drafted offline by Claude Haiku 5.5 (`apps/api/tests/plain_words_draft.py`, prompt
+  `plain-words-paraphrase-prompt-v2`, 2026-12-03: 40/40, 91 calls, $0.017). Owner review sheet
+  `docs/review/plain-words-review.md` (Part A rules side by side, Part B the 23 glossary entries,
+  Part C the panel texts), recorded with `uv run python -m astrologer.knowledge.plain_words_review
+  --apply <sheet> --approved-on <date>`. Web: label "Prepared by JyotAI from the answer above with
+  fixed texts, without AI; …", provisional paragraphs with their own badge; `?explainer=llm`
+  (with the token) asks for the live model instead, `?explainer=panel` switches back. Raw status
+  code fixed in the answer text: two follow-up replies said "Precision: BROAD_PERIOD." (now "broad
+  period"; benchmark v33). Method: `docs/ASTROLOGY_METHOD.md` "NEXT-PLAINWORDS-01".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -497,8 +524,9 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **Public enablement needs** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
-| 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): **owner sign-off** of each entry (owner decision, 2026-12-02: owner only). Record it as "owner-approved" with a date (`approvals.project_owner` = `approved`; `status` stays PROVISIONAL: the loader allows APPROVED only with the reviewer's approval too, unchanged), shown as "owner-approved, not independently certified" (the panel's glossary note then needs the owner's wording) | Atul |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **NEXT-PLAINWORDS-01:** the deterministic panel replaces the live model for public use (L12); the live model stays preview-only (token + LLM choice) and can be retired ("Explainer switches"). For the live model, **public enablement would need** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
+| 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): **owner sign-off** of each entry (sheet: `docs/review/plain-words-review.md`, Part B; `--apply` records `approvals.project_owner: approved` and `project_owner_on` once every entry is approved; `calculated_fact` flagged: its text names "the AI that writes this explanation", not shown by the deterministic panel) (owner decision, 2026-12-02: owner only). Record it as "owner-approved" with a date (`approvals.project_owner` = `approved`; `status` stays PROVISIONAL: the loader allows APPROVED only with the reviewer's approval too, unchanged), shown as "owner-approved, not independently certified" (the panel's glossary note then needs the owner's wording) | Atul |
+| 30 | Paraphrases and panel texts (NEXT-PLAINWORDS-01): **owner sign-off** of the 40 draft paraphrases (Part A of `docs/review/plain-words-review.md`; engineering's reading notes at its top) and of the panel's fixed texts (Part C); then `--apply` and, with item 29, `PLAIN_WORDS_ENABLED=true` for everyone (no privacy-notice change: no provider). Promotion of a paraphrase to "reviewed" needs the reviewer and is not built | Atul (sign-off), engineering (apply, enable) |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
 | 10 | Part 2 (optional): polarity X11, dimensions X12, X14, X15 → ranking/promotion | Reviewer |
@@ -515,44 +543,53 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next explainer step (after gate run 6 and the live preview)
+## Next "In plain words" step (after NEXT-PLAINWORDS-01)
 
-Gate run 6 (prompt v7, validator v4; `docs/review/explain-gate-results.json`,
-`docs/review/explain-samples.md` with engineering findings at the top) passes every automated
-condition at 37.8% acceptance (target 80%); the live preview accepted 5 of 20 (25%; Career 4 of 4,
-Wealth 1 of 2, none for Marriage, Property, Children or Education). Seven validator versions and
-seven prompts in, acceptance has stayed under 40% and each reading of the samples found a new
-class of defect. Open, for the owner:
+The owner decided the approach in NEXT-PLAINWORDS-01: the deterministic panel for public use, the
+live LLM preview-only. Open, for the owner:
 
-1. **Decide the approach.** The design note `docs/review/pre-approved-plain-words.md` proposes
-   pre-approved paraphrases for the 40 rules the app can show (about 1.5 to 3 hours of the
-   owner's review), a deterministic panel for every answer and no live LLM; the live LLM stays an
-   owner-only preview or is retired.
-2. If the live LLM continues: findings in the run-6 samples (generic term choice; "One reading …"
-   citing two items; a long "no date" paragraph re-listing answer sentences; no Property answer
-   accepted) and from the live check (an explanation can still hold two term paragraphs of three
-   entries each: the per-paragraph limit does not cap the total; the timing line renders the
-   status code, e.g. "Timing status: NO_MATCH."). Each further check needs the owner's go-ahead.
-   Rerun the gate after any change: `cd apps/api && env -u EXPLAINER_API_KEY caffeinate -i uv run
-   python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12
-   --env-file ../../.env` (the key only from the git-ignored repo-root `.env`; this shell exports
-   its own copy, hence `env -u`).
-3. Public enablement either way: `docs/LAUNCH_CHECKLIST.md` item 7 (owner sign-off on the samples
-   or the paraphrases, the glossary, and for the live LLM the privacy notice naming Anthropic).
+1. **Review `docs/review/plain-words-review.md`** (about 1.5 to 3 hours for Part A, 45 to 60
+   minutes for Part B): tick Approve / Approve with my edit / Reject per rule, Approve / Change
+   requested per glossary entry and per panel text. Engineering's reading notes on nine drafts are
+   at the top of the sheet (e.g. a draft that attributes JyotAI's limit to the text, one that
+   repeats the old "JyotishAI" spelling from its admitted text).
+2. Hand the sheet back with the approval date; engineering runs `cd apps/api && uv run python -m
+   astrologer.knowledge.plain_words_review --apply ../../docs/review/plain-words-review.md
+   --approved-on <date>` then `--write` the same path, reruns the tests and records Part C in
+   `docs/LAUNCH_CHECKLIST.md`.
+3. Turn the panel on for everyone (L12): `PLAIN_WORDS_ENABLED=true` on Render. **No privacy-notice
+   change is needed**: no provider is involved. Earlier, the panel is already useful without
+   paraphrases (walkthroughs, terms, timing note) once Parts B and C are approved.
+4. Decide whether to retire the live LLM explainer (below).
 
-## Explainer switches (NEXT-EXPLAIN-PREVIEW)
+## Explainer switches (NEXT-EXPLAIN-PREVIEW, NEXT-PLAINWORDS-01)
 
-Four settings on Render (service `jyotai-api`, Environment), plus the provider. None is in the
-repo; the key and the token are never logged or returned.
+Settings on Render (service `jyotai-api`, Environment). None is in the repo; the key and the token
+are never logged or returned.
 
 | Variable | Meaning |
 | --- | --- |
-| `EXPLAINER_ENABLED` | `true`: "In plain words" for everyone. `false` or unset (production): only the owner's preview, if a token is set |
+| `PLAIN_WORDS_ENABLED` | NEXT-PLAINWORDS-01. `true`: the **deterministic** "In plain words" panel under every domain answer, for everyone (no language model, nothing sent to any provider). `false` or unset (production): only requests carrying the preview token get it |
+| `EXPLAINER_ENABLED` | **Ignored since NEXT-PLAINWORDS-01** (a `true` value logs `explainer_enabled_ignored llm=preview_only` once at start-up): the live LLM explainer is never served to everyone. Leave it unset |
 | `EXPLAINER_API_KEY` | The Anthropic API key the explainer uses (with `EXPLAINER_PROVIDER=anthropic`, which must also be set; the default provider is the `LLM_*` transport). Without it the explainer cannot run (`/health/explainer` mode `off`) |
-| `EXPLAINER_PREVIEW_TOKEN` | The owner's preview token: 32–256 characters from A–Z a–z 0–9 . _ ~ - (e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`, 43 characters). Wrong shape: preview stays off and the log says `explainer_preview_token_invalid preview=off` once |
+| `EXPLAINER_PREVIEW_TOKEN` | The owner's preview token (since NEXT-PLAINWORDS-01: the token alone gets the deterministic panel; with `X-JyotAI-Preview-Explainer: llm` as well, the live model): 32–256 characters from A–Z a–z 0–9 . _ ~ - (e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`, 43 characters). Wrong shape: preview stays off and the log says `explainer_preview_token_invalid preview=off` once |
 | `EXPLAINER_DAILY_CALL_CAP` | Real model calls per UTC day before the explainer stops until the next UTC day (default 500; 0 sends nothing). Cache hits do not count. Per process: a restart starts the count again, so also set a spend limit on the Anthropic account |
 
-**Preview (owner only, `EXPLAINER_ENABLED` off).**
+**Deterministic panel, preview (owner only, `PLAIN_WORDS_ENABLED` off; NEXT-PLAINWORDS-01).**
+Keep `EXPLAINER_PREVIEW_TOKEN` set; open the web app once as `https://<web app>/?preview=<token>`.
+Every domain answer in that browser carries the panel (label "Prepared by JyotAI from the answer
+above with fixed texts, without AI; …"). Check: `curl -s -H "X-JyotAI-Preview: <token>"
+https://jyotai-api-2x0m.onrender.com/health/explainer` shows `"panel_mode": "preview"` and
+`"paraphrases_approved"`.
+
+**Deterministic panel for everyone** (after the owner's sign-offs, `LAUNCH_CHECKLIST.md` L12): set
+`PLAIN_WORDS_ENABLED=true`. **No privacy-notice change**: no provider is involved. Check: an
+answer without the header carries `plain_words` with `model_id` `none`; `/health/explainer`
+`"panel_mode": "on"`. Off again: unset it.
+
+**Live LLM preview (owner only).** As below, and open the web app once with
+`?preview=<token>&explainer=llm` (badge "Preview: In plain words (live AI)"); `?explainer=panel`
+switches back to the deterministic panel.
 1. On Render set `EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY=<key>` and
    `EXPLAINER_PREVIEW_TOKEN=<token>`; leave `EXPLAINER_ENABLED` unset or `false`. Save (Render
    redeploys).
@@ -566,13 +603,28 @@ repo; the key and the token are never logged or returned.
    Change the token: set a new value on Render; browsers with the old one stop getting
    explanations; open `?preview=<new token>` again.
 
-**On for everyone** (only after the sign-offs and the privacy notice, `LAUNCH_CHECKLIST.md`
-item 7): keep the provider and key, set `EXPLAINER_ENABLED=true`. The token may stay (it opens
-`/health/explainer`). Check: an answer without the header carries `plain_words` where accepted;
-`/health/explainer` mode `on`.
+**Live LLM for everyone:** no longer possible (NEXT-PLAINWORDS-01); it would need a code change,
+the sign-offs of item 7 and the privacy notice naming Anthropic.
 
-**Fully off:** `EXPLAINER_ENABLED=false` (or unset) and delete `EXPLAINER_PREVIEW_TOKEN`. The key
-may stay; nothing calls it. Check: no `plain_words` in any answer; `/health/explainer` is 404.
+**Fully off:** unset `PLAIN_WORDS_ENABLED` and delete `EXPLAINER_PREVIEW_TOKEN`. The key may stay;
+nothing calls it. Check: no `plain_words` in any answer; `/health/explainer` is 404.
+
+**Retiring the live LLM explainer** (owner decision; nothing else depends on it):
+1. On Render delete `EXPLAINER_API_KEY`, `EXPLAINER_PROVIDER`, `EXPLAINER_DAILY_CALL_CAP` and
+   `EXPLAINER_ENABLED` (keep `EXPLAINER_PREVIEW_TOKEN` while the panel is previewed). The live
+   model then cannot run (`/health/explainer` `"mode": "off"`); the deterministic panel is
+   unaffected.
+2. Code (one task, its own benchmark check): remove `api/analyze.py` `_explainer` and the `"llm"`
+   branch of `api/explainer.plain_words_source`; `composition/plain_words.py` from
+   `PlainWordsExplainer` down (keep the packet types, `lord_houses`, the vocabulary and the
+   guards the panel and the paraphrase checks import, ideally moved to a small module first),
+   `composition/anthropic_messages.py` only if `tests/plain_words_draft.py` gets its own
+   transport, `composition/explainer_usage.py`, the health fields for model calls,
+   `tests/explain_gate.py`, `tests/explain_samples_recheck.py`, `tests/test_explain_preview*.py`
+   and the model-path tests in `tests/test_explain_0[1-3].py`; web `?explainer=llm` in
+   `lib/preview.ts` and the AI label in `components/PlainWords.tsx`.
+3. Docs: `DATA_INVENTORY.md` row 10a and the notice flag fall away; keep the gate results in
+   `docs/review/` as history.
 
 **Watch:** `/health/explainer` (mode, today's `model_calls`, `cache_hits`, `accepted`, `rejected`,
 `skipped_at_cap`, `estimated_cost_usd`, `rejection_reasons`, `model_latency_ms`; counts restart at
@@ -606,7 +658,20 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
    apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v32** (NEXT-EXPLAIN-02): every v31 journey and count is identical except the
+   Current **v33** (NEXT-PLAINWORDS-01): with `PLAIN_WORDS_ENABLED` off every v32 journey and
+   count is identical except **J03 and J07**, whose follow-up replies printed a timing window's raw
+   precision code ("Precision: BROAD_PERIOD." → "Precision: broad period."; each changed by that
+   wording only, `test_v33_changes_v32_only_by_the_precision_wording_and_adds_the_panel_counts`).
+   `run()` now replays every journey a second time with `PLAIN_WORDS_ENABLED` on (through a
+   recording client): that result must equal the flag-off result (`NOT_REVIEWED_PARTS` leaves
+   `plain_words` out of the toggle comparisons, as it does `provisional_interpretations`), and the
+   new `plain_words_counts` checks every answer: 562 answers, 412 domain answers, **412 panels
+   (one per domain answer, 0 on other answers)**, 0 guard violations, 0 raw status codes, 0
+   repeated walkthrough steps, 0 panels with more than three terms, 0 provisional paragraphs with
+   the toggle off, 412 with the walkthroughs and the timing note, 0 paraphrases shown (none
+   approved); hard gates 562/562 PASS. The explainer gate runs only the first pass
+   (`run(plain_words_pass=False)`) and sends the preview token with the LLM choice.
+   Before it, **v32** (NEXT-EXPLAIN-02): every v31 journey and count is identical except the
    product name in the comparison texts ("JyotAI has no reviewed method for ranking periods",
    was "JyotishAI"): the direct line and the comparison's "why" reply, in journeys B01–B08,
    C01–C04, J10, J28 and J33, each changed by that word only
@@ -733,6 +798,22 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (after NEXT-PLAINWORDS-01, local)
+
+- Backend: **2223 passed** (+55: `tests/test_plain_words_01.py` 53 — catalogue, corpus binding
+  and checks, each rejection kind, the panel per domain, no repeated steps on three synthetic
+  charts, terms, timing notes, guarded answers, approved rule / timing / provisional paraphrases
+  with a fixture corpus, switches, health, contract, review sheet and `--apply`; benchmark v33 +2;
+  the explainer tests adapted to the preview-only live model). Ruff clean (240 files), mypy clean
+  (149 source files). Explainer gate `--fake` wiring check through the new route: 412
+  explanations, 968 answers checked, 0 changed, PASS.
+- Frontend: **332 passed** (+5: the deterministic label, badges, owner-approved glossary note,
+  the `?explainer=` choice); lint and build clean.
+- Local browser checks: flags off, contrast audit 0/2,814 below AA (Chromium 159.0.8154.6),
+  overflow 72/72 (0 overflow); `PLAIN_WORDS_ENABLED=true`, `scripts/visual/plain-words.mjs`
+  (Career closed and open, Marriage, Wealth, Children, at 360/390/430 px light and dark): 30/30
+  views without overflow, 216 panel text elements, 0 below AA (lowest 6.98:1).
 
 ## Test baselines (after NEXT-EXPLAIN-PREVIEW-02, local)
 

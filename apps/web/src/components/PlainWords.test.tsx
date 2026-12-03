@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PLAIN_WORDS_GLOSSARY_NOTE, PLAIN_WORDS_HEADING, PLAIN_WORDS_LABEL, PlainWords } from "./PlainWords";
+import { PLAIN_WORDS_GLOSSARY_NOTE, PLAIN_WORDS_GLOSSARY_OWNER_NOTE, PLAIN_WORDS_HEADING, PLAIN_WORDS_LABEL, PLAIN_WORDS_PANEL_LABEL, PlainWords } from "./PlainWords";
 import { QuestionAnalysis } from "./QuestionAnalysis";
 import type { AnalysisResult, PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
 
@@ -76,5 +76,42 @@ describe("In plain words (NEXT-EXPLAIN-01)", () => {
     expect(screen.getByText(deterministic).compareDocumentPosition(panel as Node) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     panel?.remove();
     expect(article?.innerHTML).toBe(without);
+  });
+});
+
+describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
+  const panel: PlainWordsExplanation = {
+    ...explanation,
+    explainer_version: "plain-words-deterministic-v1", prompt_version: "none", validator_version: "none", packet_version: "plain-words-packet-v3",
+    template_version: "plain-words-template-v1", paraphrase_corpus: "jyotish.plain-words.paraphrases@v1", glossary_owner_approved: false,
+    provider_id: "jyotai-deterministic", model_id: "none",
+    paragraphs: [
+      paragraph("derivation", "Your Lagna, the sign rising in the east at your birth, is Gemini."),
+      paragraph("dasha", "Your Dasha periods start from the Moon."),
+      { ...paragraph("provisional", "The provisional item above reads: \"…\"", true), badge: "Provisional · medium confidence" },
+    ],
+  };
+
+  it("says no AI wrote it and keeps the glossary note while the glossary is not owner-approved", () => {
+    render(<PlainWords explanation={panel} />);
+    const details = document.querySelector("details.plain-words");
+    expect(PLAIN_WORDS_PANEL_LABEL).toBe("Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is the source of truth.");
+    expect(details).toHaveTextContent(PLAIN_WORDS_PANEL_LABEL);
+    expect(details).not.toHaveTextContent(PLAIN_WORDS_LABEL);
+    expect(details).toHaveTextContent(PLAIN_WORDS_GLOSSARY_NOTE);
+    expect(details?.querySelector('[data-topic="dasha"]')).toHaveTextContent("start from the Moon");
+  });
+
+  it("shows each provisional paragraph with its own badge, only with the toggle on", () => {
+    const { rerender } = render(<PlainWords explanation={panel} />);
+    expect(document.querySelector(".plain-words-provisional")).toBeNull();
+    rerender(<PlainWords explanation={panel} showProvisional />);
+    expect(document.querySelector(".plain-words-provisional .provisional-badge")).toHaveTextContent("Provisional · medium confidence");
+  });
+
+  it("labels term explanations owner-approved once the owner approved the glossary", () => {
+    render(<PlainWords explanation={{ ...panel, glossary_owner_approved: true }} />);
+    expect(PLAIN_WORDS_GLOSSARY_OWNER_NOTE).toBe("Term explanations are owner-approved, not independently certified.");
+    expect(document.querySelector(".plain-words-note")).toHaveTextContent(PLAIN_WORDS_GLOSSARY_OWNER_NOTE);
   });
 });

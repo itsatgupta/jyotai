@@ -1,7 +1,13 @@
 # Design note: pre-approved plain-English paraphrases for "In plain words"
 
-Status: **design only, not built** (NEXT-EXPLAIN-PREVIEW-02, 2026-12-03). No doctrine; a
-presentation and governance proposal for the owner's decision.
+Status: **built in NEXT-PLAINWORDS-01** (2026-12-03), deployed with `PLAIN_WORDS_ENABLED` off; the
+40 paraphrases are drafts awaiting the owner's review in `docs/review/plain-words-review.md`.
+Method as built: `docs/ASTROLOGY_METHOD.md`, "NEXT-PLAINWORDS-01". Written as a design note
+(NEXT-EXPLAIN-PREVIEW-02, 2026-12-03); no doctrine; a presentation and governance proposal for
+the owner's decision. Differences from this note as built: the walkthrough is friendly prose
+(not "First, … Next, …"), the Dasha walkthrough also names the periods running on the answer's
+date, paraphrases are two to four sentences, and the companion corpus is
+`jyotish.plain-words.paraphrases` keyed by rule id and statement SHA-256.
 
 ## The idea
 

@@ -510,9 +510,20 @@ def _explainer_for(**settings: Any) -> Any:
     from astrologer.astrology.dasha import VimshottariDashaEngine
     from astrologer.main import create_app
 
+    # NEXT-PLAINWORDS-01: the live model is built only for the preview token with the explicit
+    # LLM choice; ``preview=False`` sends neither header.
+    preview = settings.pop("preview", True)
+    token = "t" * 43
     engine = VimshottariDashaEngine()
-    app = create_app(Settings(_env_file=None, **settings))  # type: ignore[call-arg]
-    request = Request({"type": "http", "app": app, "headers": []})
+    app = create_app(
+        Settings(_env_file=None, explainer_preview_token=token, **settings)  # type: ignore[call-arg]
+    )
+    headers = (
+        [(b"x-jyotai-preview", token.encode()), (b"x-jyotai-preview-explainer", b"llm")]
+        if preview
+        else []
+    )
+    request = Request({"type": "http", "app": app, "headers": headers})
     return get_ask_jyotai_service(request, get_analysis_service(engine), engine)._explainer
 
 
@@ -524,7 +535,7 @@ def test_explainer_provider_settings_default_to_the_llm_transport(
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     assert (settings.explainer_provider, settings.explainer_model) == ("llm", "claude-haiku-5-5")
     assert settings.explainer_api_key is None
-    assert _explainer_for(explainer_enabled=False) is None
+    assert _explainer_for(preview=False) is None
 
 
 def test_the_anthropic_explainer_reads_its_key_from_the_environment(
@@ -534,7 +545,7 @@ def test_the_anthropic_explainer_reads_its_key_from_the_environment(
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     assert settings.explainer_api_key is not None
     assert "sk-test-from-env" not in repr(settings) and "sk-test-from-env" not in str(settings)
-    explainer = _explainer_for(explainer_enabled=True, explainer_provider="anthropic")
+    explainer = _explainer_for(explainer_provider="anthropic")
     assert isinstance(explainer._transport, AnthropicMessagesTransport)
     assert explainer._namespace == "anthropic:claude-haiku-5-5"
     assert explainer._deadline_seconds == 12.0
@@ -544,5 +555,5 @@ def test_without_its_key_the_anthropic_explainer_stays_off(
     monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
 ) -> None:
     monkeypatch.delenv("EXPLAINER_API_KEY", raising=False)
-    assert _explainer_for(explainer_enabled=True, explainer_provider="anthropic") is None
+    assert _explainer_for(explainer_provider="anthropic") is None
     assert "explainer_api_key_unset provider=anthropic explainer=off" in caplog.text
