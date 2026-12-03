@@ -1,4 +1,4 @@
-Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW, deployed with `EXPLAINER_ENABLED` off; live SHAs below). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **Explainer:** validator v3 (owner-approved: a "rule" paragraph must cite a rule; the 8 mislabelled gate-run-2 samples are now rejected; plus `too_long`, a crash fix), prompt v6 (v5 measured 9.6% in gate run 3; v6 37.3% in run 4; run 5 on the shipped code: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), an **owner preview mode** (`EXPLAINER_PREVIEW_TOKEN`: with the flag off, only requests carrying the token get "In plain words"), a daily call cap (`EXPLAINER_DAILY_CALL_CAP`, default 500) with one `explainer_daily` log line per day, and `GET /health/explainer` behind the token. Both language-model flags stay off; every request without the token is served exactly as before. Switch on, preview and switch off: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW and NEXT-EXPLAIN-PREVIEW-02, deployed with `EXPLAINER_ENABLED` unset; the owner's preview is live behind `EXPLAINER_PREVIEW_TOKEN`; live SHAs below). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **Explainer:** validator v4 (owner-approved rules: a "rule" paragraph cites a rule; at most three glossary entries a paragraph; no counting or enumeration; a fact reference only as a whole clause; the no-date paragraph cites the no-date entry; plus `too_long`, a crash fix), prompt v7 (gate run 6 PASS at 37.8%; live with the token: 5 of 20, 25%), an **owner preview mode** (`EXPLAINER_PREVIEW_TOKEN`: with the flag off, only requests carrying the token get "In plain words"), a daily call cap (`EXPLAINER_DAILY_CALL_CAP`, default 500) with one `explainer_daily` log line per day, and `GET /health/explainer` behind the token (mode, counts, rejection reasons, latency, cost). Design note for a no-live-LLM alternative: `docs/review/pre-approved-plain-words.md`. Both language-model flags stay off; every request without the token is served exactly as before. Switch on, preview and switch off: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -7,12 +7,12 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW, deployed with `EXPLAINER_ENABLE
 | Item | Value |
 | --- | --- |
 | Repo | `itsatgupta/jyotai`, branch `main` |
-| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `f6b6eda`, the NEXT-EXPLAIN-03 merge; this merge adds docs only). **Render** `/health`: `f6b6eda` (`git log --first-parent -1 --format=%h -- apps/api` = `f6b6eda`). Verified 2026-12-03: Render `/health` = `f6b6eda3d9f3a1e561e6c9e1289f5f698f5e706a`; GitHub deployment 8233985669 (Vercel, Production) success at `f6b6eda`; live API (synthetic 1960-04-01 12:00 UTC): 10 questions (Career year and comparison, Marriage, Wealth, Property, Children, Education, Health, distress, child sex), toggle off and on, 20 answers, every `model_id` `none` and no `plain_words` field in any response (both flags off; checklist L3), `/analyze` likewise; both comparison responses say "JyotAI has no reviewed method for ranking periods". **Rollback target: Vercel and Render `cceec37`** (the NEXT-EXPLAIN-02 merge; was `832df13`). Never roll the web app back past `c312eee` alone: earlier web apps call the removed GET search, which returns 410. |
-| Verified at the start of NEXT-EXPLAIN-03 (2026-12-02) | `origin/main` = `e5d8ed1` (the NEXT-EXPLAIN-02 handover merge); Render `/health` = `cceec37` (the last `apps/api` commit) |
+| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `ab9b051`, the NEXT-EXPLAIN-PREVIEW-02 merge; this merge adds docs only). **Render** `/health`: `ab9b051` (`git log --first-parent -1 --format=%h -- apps/api` = `ab9b051`). Verified 2026-12-03: Render `/health` = `ab9b051bfe60810c80d27da08ff60c86e37721e9`; GitHub deployment 8248642631 (Vercel, Production) success at `ab9b051`. Render settings (owner, 2026-12-03): `EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY` and `EXPLAINER_PREVIEW_TOKEN` set, `EXPLAINER_ENABLED` unset, `LLM_ENABLED` off. Live API (synthetic 1960-04-01 12:00 UTC): **without the token** 10 questions over the six domains, toggle off and on, `/consultation` and `/analyze`: 40 answers, every `model_id` `none`, no `plain_words` field; `/health/explainer` 404. **With the token**: the same 10 questions, toggle off and on, `/consultation`: 20 model calls, 5 explanations accepted (25%: Career 4 of 4, Wealth 1 of 2, none for Marriage, Property, Children, Education), rejections `fact_reference_inside_sentence` 5, `uncited_term` 4, `counting_wording` 2, `ranking_wording` 2, `rule_without_rule_reference` 1, `literal_number` 1; model latency p50 2.3 s, p95 3.2 s (n = 20); $0.0163 for the 20 calls; `/health/explainer` mode `preview`, prompt v7, validator v4. Earlier the same day: `68e134d` (NEXT-EXPLAIN-PREVIEW) live with no token set: 40 answers, every `model_id` `none`, no `plain_words`, `/health/explainer` 404. **Rollback target: Vercel and Render `68e134d`** (validator v3, prompt v6, same switches; was `cceec37`, then `f6b6eda`: rolling back to `f6b6eda` or earlier turns the preview off, since it has no preview mode). Never roll the web app back past `c312eee` alone: earlier web apps call the removed GET search, which returns 410. |
+| Verified at the start of NEXT-EXPLAIN-PREVIEW (2026-12-03) | `origin/main` = `cc2b131` (the NEXT-EXPLAIN-03 handover merge); Render `/health` = `f6b6eda` |
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); no explainer key is needed on Render while the flag is off and no preview token is set. The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
+| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); since 2026-12-03 the owner's preview is on in production (`EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY`, `EXPLAINER_PREVIEW_TOKEN` set; `EXPLAINER_ENABLED` unset). The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
 | Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
@@ -427,6 +427,26 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW, deployed with `EXPLAINER_ENABLE
   data; counts are process-local (a restart starts at zero). (6) `GET /health/explainer`: 404
   without the token; with it, mode (`off`, `preview`, `on`, `capped`), provider, model, versions
   and today's counts and cost. Method: `docs/ASTROLOGY_METHOD.md` "NEXT-EXPLAIN-PREVIEW".
+- **"In plain words": validator v4, prompt v7, preview live** (NEXT-EXPLAIN-PREVIEW-02; no
+  doctrine): (1) validator `plain-words-validator-v4`, the four rules the owner approved after gate
+  run 5: `too_many_glossary_entries` (more than three glossary references in any paragraph),
+  `counting_wording` (first/second/…/another/last/both/several/few, and next/then/finally except
+  as the step word before a fact at a sentence start), `fact_reference_inside_sentence` (a fact
+  reference only at a sentence start, after one step word "First,"/"Next,"/"Then,"/"Finally," or
+  after "and"/"or" following a fact or period; "Also, {fact:…}" and "Here, {fact:…}" are
+  rejected too) and `no_date_without_no_date_entry`. Stored samples re-checked
+  (`tests/explain_samples_recheck.py`): gate run 2's 20 samples, all 20 now rejected
+  (`docs/review/explain-samples-recheck.md`: counting 15, fact placement 5 by first paragraph);
+  gate run 5's 18, 16 rejected (`docs/review/explain-gate-run5-recheck.md`: glossary dumps 13,
+  fact placement 2, counting 1), 2 still accepted. (2) Prompt `plain-words-prompt-v7` states those
+  four limits as hard rules (v6 under v4 would have accepted about 4%, projected from the run-5
+  samples). Gate run 6: PASS, 37.8% (71 of 188), mean explanation about 2,560 characters (run 5:
+  3,600); samples and findings `docs/review/explain-samples.md`. (3) `/health/explainer` also
+  shows today's `rejection_reasons` and `model_latency_ms` (n, p50, p95, max). (4) Production,
+  owner's preview (2026-12-03, `ab9b051`): 5 of 20 accepted (25%), p50 2.3 s, p95 3.2 s, $0.0163
+  for 20 calls; requests without the token unchanged. (5) Design note (not built): pre-approved
+  plain-English paraphrases for the 40 rules the app can show, owner-approved once, no live LLM
+  (`docs/review/pre-approved-plain-words.md`).
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -477,7 +497,7 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. **Public enablement needs** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **Public enablement needs** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
 | 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): **owner sign-off** of each entry (owner decision, 2026-12-02: owner only). Record it as "owner-approved" with a date (`approvals.project_owner` = `approved`; `status` stays PROVISIONAL: the loader allows APPROVED only with the reviewer's approval too, unchanged), shown as "owner-approved, not independently certified" (the panel's glossary note then needs the owner's wording) | Atul |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
@@ -495,21 +515,30 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next explainer step (after gate run 5)
+## Next explainer step (after gate run 6 and the live preview)
 
-Gate run 5 (prompt v6, validator v3, the shipped code; `docs/review/explain-gate-results.json`,
+Gate run 6 (prompt v7, validator v4; `docs/review/explain-gate-results.json`,
 `docs/review/explain-samples.md` with engineering findings at the top) passes every automated
-condition at 38.8% acceptance (target 80%). Reading its 18 samples: the mislabelled rule
-paragraphs and the copied rule sentence are gone; still open, each a validator rule that needs
-the owner's go-ahead: (1) a term paragraph cites at most three glossary entries (15 of 18 cite
-five to fifteen, about 3,600 characters per explanation); (2) "first/second/third/another/last"
-as list counters; (3) a fact reference only at a sentence start, after one step word or after
-"and"/"or" (Sample 16: "Another step is Mercury is in …"); (4) a "no_date_or_ranking" paragraph
-cites `{gloss:no_date_or_ranking}`. Then rerun the gate: `cd apps/api && env -u EXPLAINER_API_KEY
-caffeinate -i uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5
---deadline 12 --env-file ../../.env` (the key only from the git-ignored repo-root `.env`; this
-shell exports its own copy, hence `env -u`). The owner can meanwhile judge live explanations in
-the preview. Public enablement: `docs/LAUNCH_CHECKLIST.md` item 7.
+condition at 37.8% acceptance (target 80%); the live preview accepted 5 of 20 (25%; Career 4 of 4,
+Wealth 1 of 2, none for Marriage, Property, Children or Education). Seven validator versions and
+seven prompts in, acceptance has stayed under 40% and each reading of the samples found a new
+class of defect. Open, for the owner:
+
+1. **Decide the approach.** The design note `docs/review/pre-approved-plain-words.md` proposes
+   pre-approved paraphrases for the 40 rules the app can show (about 1.5 to 3 hours of the
+   owner's review), a deterministic panel for every answer and no live LLM; the live LLM stays an
+   owner-only preview or is retired.
+2. If the live LLM continues: findings in the run-6 samples (generic term choice; "One reading …"
+   citing two items; a long "no date" paragraph re-listing answer sentences; no Property answer
+   accepted) and from the live check (an explanation can still hold two term paragraphs of three
+   entries each: the per-paragraph limit does not cap the total; the timing line renders the
+   status code, e.g. "Timing status: NO_MATCH."). Each further check needs the owner's go-ahead.
+   Rerun the gate after any change: `cd apps/api && env -u EXPLAINER_API_KEY caffeinate -i uv run
+   python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5 --deadline 12
+   --env-file ../../.env` (the key only from the git-ignored repo-root `.env`; this shell exports
+   its own copy, hence `env -u`).
+3. Public enablement either way: `docs/LAUNCH_CHECKLIST.md` item 7 (owner sign-off on the samples
+   or the paraphrases, the glossary, and for the live LLM the privacy notice naming Anthropic).
 
 ## Explainer switches (NEXT-EXPLAIN-PREVIEW)
 
@@ -546,7 +575,8 @@ item 7): keep the provider and key, set `EXPLAINER_ENABLED=true`. The token may 
 may stay; nothing calls it. Check: no `plain_words` in any answer; `/health/explainer` is 404.
 
 **Watch:** `/health/explainer` (mode, today's `model_calls`, `cache_hits`, `accepted`, `rejected`,
-`skipped_at_cap`, `estimated_cost_usd`); Render's log line `explainer_daily …` once per day (and
+`skipped_at_cap`, `estimated_cost_usd`, `rejection_reasons`, `model_latency_ms`; counts restart at
+every deploy or Render restart); Render's log line `explainer_daily …` once per day (and
 at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 ## Governance (non-negotiable)
@@ -703,6 +733,17 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (after NEXT-EXPLAIN-PREVIEW-02, local)
+
+- Backend: **2168 passed** after NEXT-EXPLAIN-PREVIEW-02 (`test_explain_preview_02.py` +30: the four
+  v4 rules through the real pipeline, accepted and rejected forms, gate-run-5 Sample 16, health
+  rejection reasons and latency; `test_explain_preview.py` +2: glossary dump, `too_long` via long
+  answer sentences, prompt v7 text; `test_explain_01/02/03` fixtures rewritten to the approved forms:
+  "Next, {fact:…}" for "Counting on from there, {fact:…}", "Then, {fact:…}" for "Its lord starts the
+  count: {fact:…}", "One term to know." for "One term first."). Ruff clean (235 files), mypy clean
+  (146 source files). Same count with this shell's exported `EXPLAINER_API_KEY`.
+- Frontend: **327 passed** (no web change); lint and build clean.
 
 ## Test baselines (after NEXT-EXPLAIN-PREVIEW, local)
 

@@ -1235,6 +1235,38 @@ Presentation, governance and operations only, no doctrine; packet v3 unchanged.
   `lib/api.test.ts` (header on the two answer requests only), `App.preview.test.tsx` (badge,
   stripped URL, header, Delete my data).
 
+#### NEXT-EXPLAIN-PREVIEW-02: validator v4, prompt v7, the preview live
+
+Presentation only, no doctrine; packet v3 unchanged.
+
+- **Validator `plain-words-validator-v4`** (four rules the owner approved after gate run 5, each
+  with tests through the real pipeline in `tests/test_explain_preview_02.py`):
+  `too_many_glossary_entries` (a paragraph citing more than three glossary entries; any topic),
+  `counting_wording` (in the model's own words: first … twelfth, firstly/secondly/thirdly/lastly,
+  last, another, both, several, few, and next/then/finally; "First,", "Next,", "Then,",
+  "Finally," are allowed only as the lead-in of a fact reference at a sentence start),
+  `fact_reference_inside_sentence` (a fact reference stands at a sentence start, after a
+  sentence-kind reference, after one step word and a comma at a sentence start, or after
+  ",? and|or" directly following a fact or period; anything else, e.g. "Another step is {fact:…}",
+  "Also, {fact:…}", "Here, {fact:…}" or a colon, is rejected) and `no_date_without_no_date_entry`
+  (a "no_date_or_ranking" paragraph cites `{gloss:no_date_or_ranking}`, which every packet holds).
+  Stored samples re-checked with `tests/explain_samples_recheck.py` (now reads which prompt and
+  validator produced a samples file): gate run 2's 20, all rejected; gate run 5's 18, 16 rejected
+  (13 for glossary dumps), 2 still accepted.
+- **Prompt `plain-words-prompt-v7`**: the four limits as hard rules (at most three glossary
+  references, the three a newcomer most needs; no counting or ordering words outside the step
+  words before facts; the three places a fact reference may stand, with rejected examples; the
+  no-date entry always cited, no other answer sentences there; provisional items not numbered)
+  and a closing line that a broken rule drops the whole explanation. Gate run 6: PASS, 37.8%
+  accepted (71 of 188), p50 2.4 s, p95 3.1 s, $0.153 for the run.
+- **`/health/explainer`** also returns `rejection_reasons` (today's reason codes) and
+  `model_latency_ms` (n, p50, p95, max over today's model calls, nearest rank, at most 20,000 kept).
+- **Live, owner's preview** (Render `ab9b051`, synthetic 1960-04-01 12:00 UTC, 10 questions over
+  the six domains, toggle off and on): 20 model calls, 5 accepted (Career 4 of 4, Wealth 1 of 2),
+  p50 2.3 s, p95 3.2 s, $0.0163; without the token every answer unchanged. Known limits: the
+  per-paragraph glossary cap allows two term paragraphs of three entries each; the timing line
+  renders the status code.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
