@@ -128,6 +128,9 @@ class ExplainerHealth(BaseModel):
     estimated_cost_usd: float
     unpriced_calls: int
     price_model: str
+    # NEXT-EXPLAIN-PREVIEW-02: today's rejection reason codes and model-call latency.
+    rejection_reasons: dict[str, int]
+    model_latency_ms: dict[str, int] | None
 
 
 router = APIRouter(tags=["health"])

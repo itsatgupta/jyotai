@@ -1301,14 +1301,14 @@ class PlainWordsExplainer:
         except FutureTimeout:
             future.cancel()
             latency = _elapsed_ms(started)
-            self._outcome("timeout")
+            self._outcome("timeout", latency_ms=latency)
             total = PLAIN_WORDS_COUNTER.increment("timeout")
             _LOGGER.warning("plain_words_timeout latency_ms=%d total=%d", latency, total)
             self._trace(packet, "timeout", None, None, None, latency, None, None, None)
             return None
         except Exception:  # noqa: BLE001 - any provider error falls back silently
             latency = _elapsed_ms(started)
-            self._outcome("provider_failed")
+            self._outcome("provider_failed", latency_ms=latency)
             total = PLAIN_WORDS_COUNTER.increment("provider_failed")
             _LOGGER.warning("plain_words_provider_failed latency_ms=%d total=%d", latency, total)
             self._trace(packet, "provider_failed", None, None, None, latency, None, None, None)
@@ -1318,7 +1318,7 @@ class PlainWordsExplainer:
         try:
             output = _Output.model_validate_json(response.output_json)
         except ValidationError:
-            self._outcome("invalid_schema")
+            self._outcome("invalid_schema", "invalid_schema", latency)
             self._reject("invalid_schema", -1, response.model_id, latency)
             self._remember(key, None)
             self._trace(
@@ -1334,7 +1334,7 @@ class PlainWordsExplainer:
             return None
         rejection = validate_plain_words(output.paragraphs, packet, self._glossary)
         if rejection is not None:
-            self._outcome("rejected")
+            self._outcome("rejected", rejection.reason, latency)
             self._reject(rejection.reason, rejection.paragraph, response.model_id, latency)
             self._remember(key, None)
             self._trace(
@@ -1366,7 +1366,7 @@ class PlainWordsExplainer:
         except Exception:  # noqa: BLE001 - never raise: the answer is shown without one
             # NEXT-EXPLAIN-PREVIEW (gate run 4): an accepted output that cannot be built into
             # an explanation falls back silently, like any rejection.
-            self._outcome("rejected")
+            self._outcome("rejected", "explanation_not_built", latency)
             self._reject("explanation_not_built", -1, response.model_id, latency)
             self._remember(key, None)
             self._trace(
@@ -1381,7 +1381,7 @@ class PlainWordsExplainer:
             )
             return None
         PLAIN_WORDS_COUNTER.increment("accepted")
-        self._outcome("accepted")
+        self._outcome("accepted", latency_ms=latency)
         _LOGGER.info(
             "plain_words_accepted paragraphs=%d model_id=%s latency_ms=%d input_tokens=%s "
             "output_tokens=%s",
@@ -1397,9 +1397,11 @@ class PlainWordsExplainer:
         )
         return explanation
 
-    def _outcome(self, outcome: Outcome) -> None:
+    def _outcome(
+        self, outcome: Outcome, reason: str | None = None, latency_ms: int | None = None
+    ) -> None:
         if self._usage is not None:
-            self._usage.record_outcome(outcome)
+            self._usage.record_outcome(outcome, reason=reason, latency_ms=latency_ms)
 
     def _remember(self, key: str, value: PlainWordsExplanation | None) -> None:
         if self._cache is not None:

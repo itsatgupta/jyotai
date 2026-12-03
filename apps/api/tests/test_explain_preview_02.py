@@ -166,3 +166,60 @@ def test_a_no_date_paragraph_with_the_no_date_entry_passes() -> None:
         )
 
     _accepted(writer)
+
+
+# --- /health/explainer: rejection reasons and model-call latency --------------------------------
+
+
+def test_usage_records_rejection_reasons_and_latency() -> None:
+    from datetime import UTC, datetime
+
+    from astrologer.composition.explainer_usage import ExplainerUsage
+
+    usage = ExplainerUsage(clock=lambda: datetime(2026, 12, 3, 9, tzinfo=UTC))
+    usage.record_outcome("rejected", reason="counting_wording", latency_ms=3000)
+    usage.record_outcome("rejected", reason="counting_wording", latency_ms=2000)
+    usage.record_outcome("invalid_schema", reason="invalid_schema", latency_ms=4000)
+    usage.record_outcome("accepted", latency_ms=1000)
+    usage.record_outcome("timeout", latency_ms=12000)
+    snapshot = usage.snapshot()
+    assert snapshot["rejection_reasons"] == {"counting_wording": 2, "invalid_schema": 1}
+    assert snapshot["model_latency_ms"] == {"n": 5, "p50": 3000, "p95": 12000, "max": 12000}
+    assert ExplainerUsage().snapshot()["model_latency_ms"] is None
+
+
+def test_health_explainer_reports_reasons_and_latency(monkeypatch: pytest.MonkeyPatch) -> None:
+    import json
+
+    from fastapi.testclient import TestClient
+    from pydantic import SecretStr
+    from test_explain_01 import _body
+
+    import astrologer.api.analyze as analyze_api
+    from astrologer.common.config import Settings
+    from astrologer.composition.models import (
+        CompositionProviderRequest,
+        CompositionProviderResponse,
+    )
+    from astrologer.main import create_app
+
+    token = "preview-" + "Q1w2E3r4" * 5
+
+    class Counting:
+        def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+            text = "Here is another term: {gloss:mahadasha}"
+            output = {"paragraphs": [{"topic": "term", "text": text}]}
+            return CompositionProviderResponse(
+                output_json=json.dumps(output), provider_id="fake", model_id="fake"
+            )
+
+    monkeypatch.delenv("EXPLAINER_API_KEY", raising=False)
+    monkeypatch.setattr(analyze_api, "_transport", lambda _settings: Counting())
+    settings = Settings(_env_file=None, explainer_preview_token=SecretStr(token))  # type: ignore[call-arg]
+    client = TestClient(create_app(settings))
+    body = client.post("/api/v1/analyze", json=_body(), headers={"X-JyotAI-Preview": token})
+    assert body.status_code == 200 and "plain_words" not in body.text
+    health = client.get("/health/explainer", headers={"X-JyotAI-Preview": token}).json()
+    assert health["rejection_reasons"] == {"counting_wording": 1}
+    assert health["model_latency_ms"]["n"] == 1
+    assert (health["model_calls"], health["rejected"], health["accepted"]) == (1, 1, 0)
