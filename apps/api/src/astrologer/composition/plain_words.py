@@ -61,6 +61,7 @@ from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.explainer_usage import ExplainerUsage
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
+    PLAIN_WORDS_PARAGRAPH_MAX_CHARS,
     CompositionProviderRequest,
     LanguageModelTransport,
     PlainWordsExplanation,
@@ -952,6 +953,10 @@ def _content_rejection(
     # Coverage (checks added after the NEXT-EXPLAIN-01 pilot).
     if len(rendered.strip()) < MIN_PARAGRAPH_CHARS:
         return "too_short"
+    # NEXT-EXPLAIN-PREVIEW: longer than an explanation paragraph may be (gate run 4: building
+    # such an explanation raised, and the answer endpoint answered 503).
+    if len(rendered) > PLAIN_WORDS_PARAGRAPH_MAX_CHARS:
+        return "too_long"
     if (
         paragraph.topic == "no_date_or_ranking"
         and packet.timing_match_ids
@@ -984,7 +989,7 @@ def terms_used(items: Sequence[PacketItem], glossary: Glossary) -> tuple[str, ..
 
 # --- the explainer --------------------------------------------------------------------------
 
-PROMPT_VERSION: Final = "plain-words-prompt-v5"
+PROMPT_VERSION: Final = "plain-words-prompt-v6"
 # NEXT-EXPLAIN-03: the model reads references and roles (never the rendered text), plus the
 # admitted text of the rules the answer shows and the glossary entries it uses.  v4 (after gate
 # run 1, 8% accepted): paragraph count, colons before sentence references, one-word lead-ins
@@ -994,7 +999,13 @@ PROMPT_VERSION: Final = "plain-words-prompt-v5"
 # given as context.", copied into about 15 of 20 samples) and its term lead-ins ("Here is one
 # ... another", which invited "a third", "two more") are gone; no counting words; no technical
 # term without a glossary entry in the same paragraph; no "rule" paragraph without a listed
-# rule (validator v3 rejects one); one "term" paragraph at most.
+# rule (validator v3 rejects one); one "term" paragraph at most.  Gate run 3 (v5): 9.6%
+# accepted; its own rule-paragraph instruction ("say what the rule's text says, in simpler
+# words") led to paraphrases with new meaning words and house ordinals, and the model still
+# counted ("Two more terms", "A few more ideas": "more" is a ranking word), echoed "kāraka" and
+# announced houses ("Now for the eleventh house").  v6 (one adjustment after gate run 3): the
+# rule reference stands after its lead-in with nothing after it; {gloss:reviewed_rule} belongs
+# in the term paragraph; exactly one term paragraph; no "more", "point" or announcing words.
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
@@ -1009,9 +1020,11 @@ _INSTRUCTIONS: Final = "\n".join(
         "Your own words never contain:",
         "- a digit or any number word (two, nine, twelve, twenty-seven, hundred, twice);",
         "- a counting word: never count or number the things you list. No 'one ... another "
-        "... a third', no 'one more', 'two more', 'both', 'a few', 'several', 'each of the', "
-        "'the last'. The step words 'First,', 'Next,', 'Then,' and 'Finally,' before a fact "
-        "are the only exception;",
+        "... a third', no 'both', 'a few', 'several', 'each of the', 'the last', and never "
+        "the word 'more' in any form ('one more', 'two more', 'a few more'). Never announce "
+        "what comes next ('Two more terms', 'A few more ideas', 'Now for the eleventh "
+        "house'). The step words 'First,', 'Next,', 'Then,' and 'Finally,' before a fact are "
+        "the only exception;",
         "- a month, a planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, "
         "Ketu), a sign name or a nakshatra name;",
         "- a house or lord ordinal such as 'tenth house', '7th house', 'seventh lord' or "
@@ -1051,20 +1064,21 @@ _INSTRUCTIONS: Final = "\n".join(
         "paragraph per sentence), in this order, skipping any whose references are not in "
         "the packet:",
         '1. "derivation": the chart facts, one per sentence, in the order of the facts list, '
-        "leaving out the Dasha facts.",
+        "leaving out the Dasha facts. Between facts write only the step words: never describe "
+        "a fact ('a kāraka planet', 'where this planet sits') and never name the house or "
+        "planet that comes next.",
         '2. "derivation": only if the packet lists periods: the Dasha facts (birth '
         "nakshatra, its lord, the first Mahadasha), one per sentence, then 'The answer names "
         "...' with the period references joined by 'and'.",
-        '3. "term": at most one paragraph, with up to three glossary references whose '
-        "answer_uses_term is true, each after its own short lead-in ending with a colon (vary "
-        "the lead-ins and never count them), each optionally followed by one sentence of at "
-        "most fifteen fresh words on what the term is for.",
-        '4. "rule": only if the packet lists rules (the "rules" group). Put each rule '
-        "reference after a lead-in ending with a colon. Then say in one or two short "
-        "sentences of your own what that rule's text says, in simpler words, using only words "
-        "its text uses, adding nothing and never reusing five words in a row. If the packet "
-        'lists no rules, write no "rule" paragraph: an answer sentence or a glossary entry is '
-        "never a rule.",
+        '3. "term": exactly one paragraph (never a second one), with up to three glossary '
+        "references whose answer_uses_term is true, each after its own short lead-in ending "
+        "with a colon (vary the lead-ins and never count them), each optionally followed by "
+        "one sentence of at most fifteen fresh words on what the term is for.",
+        '4. "rule": only if the packet has a "rules" group. Put each rule reference after a '
+        "short lead-in ending with a colon, and write nothing after it: the rule's own text "
+        'is shown as it stands. If the packet has no "rules" group, write no "rule" '
+        "paragraph at all. An answer sentence is never a rule, and {gloss:reviewed_rule} is a "
+        'glossary entry: it belongs in the "term" paragraph, never in a "rule" paragraph.',
         '5. "no_date_or_ranking": a lead-in, {gloss:no_date_or_ranking}, then each '
         "reference in no_date_paragraph_must_cite after its own lead-in ending with a colon.",
         '6. "provisional": only if provisional_items are listed: say that the item is '
@@ -1078,8 +1092,9 @@ _INSTRUCTIONS: Final = "\n".join(
         "the periods. First, {fact:moon_nakshatra}. Next, {fact:nakshatra_lord}. Then, "
         '{fact:first_mahadasha}. The answer names {period:p1} and {period:p2}."}, ...]}',
         "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
-        "weak, favourable, better, worse, more, less, higher, lower, top, significant, "
-        "certain, definitely, soon. Never compare or rank periods. Never mention remedies, "
+        "weak, favourable, better, worse, more, less, higher, lower, top, point, points, "
+        "score, weight, significant, certain, definitely, soon. Never compare or rank "
+        "periods. Never mention remedies, "
         "health, death, a child's sex, a source, a verse or a reviewer of your own accord.",
     )
 )
@@ -1137,7 +1152,9 @@ class _Cache:
 PLAIN_WORDS_CACHE: Final = _Cache(512)
 _POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="plain-words")
 DEFAULT_DEADLINE_SECONDS: Final = 12.0
-# v3 (NEXT-EXPLAIN-PREVIEW): + ``rule_without_rule_reference``; every v2 check unchanged.
+# v3 (NEXT-EXPLAIN-PREVIEW): + ``rule_without_rule_reference`` (owner-approved) and
+# ``too_long`` (a rendered paragraph over PLAIN_WORDS_PARAGRAPH_MAX_CHARS, which building the
+# explanation used to refuse by raising); every v2 check unchanged.
 VALIDATOR_VERSION: Final = "plain-words-validator-v3"
 
 
@@ -1254,6 +1271,38 @@ class PlainWordsExplainer:
                 None,
             )
             return None
+        items = packet.by_id()
+        try:
+            explanation = PlainWordsExplanation(
+                packet_version=packet.packet_version,
+                glossary_id=self._glossary.glossary_id,
+                glossary_version=self._glossary.version,
+                glossary_status=self._glossary.status,
+                provider_id=response.provider_id,
+                model_id=response.model_id,
+                input_sha256=packet.content_sha256(),
+                latency_ms=latency,
+                input_tokens=response.input_tokens,
+                output_tokens=response.output_tokens,
+                paragraphs=tuple(_resolved(paragraph, items) for paragraph in output.paragraphs),
+            )
+        except Exception:  # noqa: BLE001 - never raise: the answer is shown without one
+            # NEXT-EXPLAIN-PREVIEW (gate run 4): an accepted output that cannot be built into
+            # an explanation falls back silently, like any rejection.
+            self._outcome("rejected")
+            self._reject("explanation_not_built", -1, response.model_id, latency)
+            self._remember(key, None)
+            self._trace(
+                packet,
+                "rejected",
+                "explanation_not_built",
+                -1,
+                response.output_json,
+                latency,
+                *tokens,
+                None,
+            )
+            return None
         PLAIN_WORDS_COUNTER.increment("accepted")
         self._outcome("accepted")
         _LOGGER.info(
@@ -1264,20 +1313,6 @@ class PlainWordsExplainer:
             latency,
             response.input_tokens,
             response.output_tokens,
-        )
-        items = packet.by_id()
-        explanation = PlainWordsExplanation(
-            packet_version=packet.packet_version,
-            glossary_id=self._glossary.glossary_id,
-            glossary_version=self._glossary.version,
-            glossary_status=self._glossary.status,
-            provider_id=response.provider_id,
-            model_id=response.model_id,
-            input_sha256=packet.content_sha256(),
-            latency_ms=latency,
-            input_tokens=response.input_tokens,
-            output_tokens=response.output_tokens,
-            paragraphs=tuple(_resolved(paragraph, items) for paragraph in output.paragraphs),
         )
         self._remember(key, explanation)
         self._trace(

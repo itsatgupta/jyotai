@@ -128,15 +128,15 @@ def test_the_rule_check_applies_to_rule_paragraphs_only() -> None:
     assert rejection is None or rejection.reason != "rule_without_rule_reference"
 
 
-def test_versions_record_validator_v3_and_prompt_v5() -> None:
+def test_versions_record_validator_v3_and_prompt_v6() -> None:
     assert VALIDATOR_VERSION == "plain-words-validator-v3"
-    assert PROMPT_VERSION == "plain-words-prompt-v5"
+    assert PROMPT_VERSION == "plain-words-prompt-v6"
 
 
-# --- prompt v5 --------------------------------------------------------------------------------
+# --- prompt v5 and v6 ----------------------------------------------------------------------
 
 
-def test_prompt_v5_has_no_copyable_rule_or_counting_example() -> None:
+def test_the_prompt_has_no_copyable_rule_or_counting_example() -> None:
     lowered = _INSTRUCTIONS.lower()
     # The sentence about 15 of 20 gate samples copied, and the counting lead-ins.
     assert "in plain words, it is a statement about this placement" not in lowered
@@ -146,16 +146,29 @@ def test_prompt_v5_has_no_copyable_rule_or_counting_example() -> None:
     assert "together they" not in lowered
 
 
-def test_prompt_v5_rules_out_counting_numbers_and_terms_without_a_glossary_entry() -> None:
+def test_the_prompt_rules_out_counting_numbers_and_terms_without_a_glossary_entry() -> None:
     lowered = _INSTRUCTIONS.lower()
     assert "never count" in lowered
-    for counting in ("'one more'", "'two more'", "'both'", "'several'", "a third"):
+    for counting in ("'one more'", "'two more'", "'both'", "'several'", "a third", "'more'"):
         assert counting in lowered
     assert "number word" in lowered
     assert "a term with no glossary entry in the packet is never used" in lowered
     assert 'write no "rule" paragraph' in lowered
-    assert "at most one paragraph" in lowered
+    assert "exactly one paragraph (never a second one)" in lowered
     assert "never echo a role" in lowered
+
+
+def test_v6_the_rule_stands_alone_and_nothing_is_announced() -> None:
+    # Gate run 3 (v5): asked to restate the rule "in simpler words", the model added meaning
+    # words and house ordinals; it also wrote "Two more terms" and "Now for the eleventh house".
+    lowered = _INSTRUCTIONS.lower()
+    assert "in simpler words" not in lowered
+    assert "write nothing after it" in lowered
+    assert (
+        '{gloss:reviewed_rule} is a glossary entry: it belongs in the "term" paragraph' in lowered
+    )
+    assert "never announce what comes next" in lowered
+    assert "point, points" in lowered
 
 
 # --- preview access -----------------------------------------------------------------------------
@@ -229,7 +242,7 @@ def test_flag_off_with_the_preview_header_runs_the_explainer(
     body = _analyze(client, header=TOKEN)
     assert fake.calls == 1
     explanation = body["answers"][0]["plain_words"]
-    assert explanation["prompt_version"] == "plain-words-prompt-v5"
+    assert explanation["prompt_version"] == "plain-words-prompt-v6"
     assert explanation["validator_version"] == "plain-words-validator-v3"
     # The consultation endpoint, too.
     response = client.post(
@@ -552,7 +565,7 @@ def test_health_explainer_shows_todays_counts_and_mode(monkeypatch: pytest.Monke
     assert (health["input_tokens"], health["output_tokens"]) == (5_000, 500)
     assert health["daily_call_cap"] == 500
     assert health["date_utc"] == datetime.now(UTC).date().isoformat()
-    assert health["prompt_version"] == "plain-words-prompt-v5"
+    assert health["prompt_version"] == "plain-words-prompt-v6"
     assert health["validator_version"] == "plain-words-validator-v3"
     # No user data: no question, birth detail or answer text.
     text = response.text
@@ -588,3 +601,70 @@ def test_health_explainer_mode(
 def test_the_plain_health_endpoint_is_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     client = _client(monkeypatch, explainer_preview_token=SecretStr(TOKEN))
     assert set(client.get("/health").json()) == {"status", "commit"}
+
+
+# --- an over-long rendered paragraph (gate run 4) ------------------------------------------------
+
+
+def _long_glossary_packet() -> PlainWordsPacket:
+    glossary = active_glossary()
+    # Every entry: thirteen or more long ones in one paragraph render past 4,000 characters
+    # (gate run 4's term paragraphs cited ten and more).
+    entries = sorted(glossary.entries, key=lambda entry: len(entry.text), reverse=True)
+    items = [
+        PacketItem(id=f"gloss:{entry.id}", kind="gloss", text=entry.text, provider_text=entry.text)
+        for entry in entries
+    ]
+    items.append(PacketItem(id="answer:a1", kind="answer", text="Your answer's first sentence."))
+    return PlainWordsPacket(domain="career", items=tuple(items))
+
+
+def _long_term_paragraph(packet: PlainWordsPacket) -> str:
+    refs = [item.reference for item in packet.items if item.kind == "gloss"]
+    return " ".join(f"The answer uses this term: {ref}" for ref in refs)
+
+
+def test_a_rendered_paragraph_over_the_limit_is_rejected_not_raised() -> None:
+    packet = _long_glossary_packet()
+    paragraph = _ParagraphOutput(topic="term", text=_long_term_paragraph(packet))
+    from astrologer.composition.plain_words import render
+
+    rendered, _pieces = render(paragraph.text, packet.by_id())
+    assert len(rendered) > 4000
+    rejection = validate_plain_words([paragraph], packet, active_glossary())
+    assert rejection is not None and rejection.reason == "too_long"
+
+
+class _Writes:
+    def __init__(self, output: dict[str, object]) -> None:
+        self.output = output
+
+    def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+        return CompositionProviderResponse(
+            output_json=json.dumps(self.output), provider_id="fake", model_id="fake"
+        )
+
+
+def test_the_explainer_never_raises_when_the_explanation_cannot_be_built(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    # Gate run 4: four accepted outputs whose rendering broke a field limit of the explanation
+    # model raised out of the explainer, and the answer endpoints answered 503.  Any failure
+    # while building an accepted explanation now falls back to the answer alone.
+    import astrologer.composition.plain_words as plain_words
+
+    packet = _long_glossary_packet()
+    output = {"paragraphs": [{"topic": "term", "text": "The answer uses this term: {gloss:d1}"}]}
+    monkeypatch.setattr(plain_words, "validate_plain_words", lambda *_args: None)
+
+    def broken(*_args: object, **_kwargs: object) -> object:
+        raise ValueError("synthetic build failure")
+
+    monkeypatch.setattr(plain_words, "PlainWordsExplanation", broken)
+    usage = ExplainerUsage(clock=_Clock(DAY))
+    explainer = PlainWordsExplainer(_Writes(output), cache=None, usage=usage)  # type: ignore[arg-type]
+    assert explainer.explain(packet) is None
+    snapshot = usage.snapshot()
+    assert (snapshot["accepted"], snapshot["rejected"]) == (0, 1)
+    assert PLAIN_WORDS_COUNTER.snapshot().get("rejected:explanation_not_built") == 1
+    assert "plain_words_accepted" not in caplog.text

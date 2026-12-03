@@ -1,0 +1,347 @@
+{
+  "gate": "NEXT-EXPLAIN-PREVIEW plain-words real-model gate (facts by reference; the provider reads references and roles only, packet v3; plain-words-prompt-v6, plain-words-validator-v3)",
+  "benchmark": "consultation_quality_v32 (frozen fixtures), explainer on vs off",
+  "model": "claude-haiku-5-5",
+  "wall_seconds": 557,
+  "explainer_calls": 408,
+  "model_calls": 185,
+  "outcomes": {
+    "accepted": 69,
+    "rejected": 116,
+    "cache_hit": 223
+  },
+  "acceptance_percent_of_model_calls": 37.3,
+  "rejection_reasons": {
+    "uncited_term": 31,
+    "ranking_wording": 21,
+    "literal_house": 18,
+    "literal_number": 11,
+    "sentence_reference_inside_sentence": 10,
+    "new_interpretation": 6,
+    "rule_without_rule_reference": 6,
+    "uncited_source_or_timing_claim": 3,
+    "uncited_paragraph": 2,
+    "references_joined_by_claim": 2,
+    "provisional_without_provisional_item": 2,
+    "provisional_item_outside_provisional_paragraph": 1,
+    "copied_reference_text": 1,
+    "literal_chart_name": 1,
+    "term_without_glossary_entry": 1
+  },
+  "rejection_examples": [
+    {
+      "reason": "literal_number",
+      "domain": "career",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "The answer uses these terms, so let us look at them. This term explains the calculation behind the answer: {gloss:calculated_fact} The chart itself is the D1 chart: {gloss:d1} The first point of the chart is the ascendant: {gloss:lagna} Each division of the chart is a house: {gloss:house} A house lord is found from the sign of that house: {gloss:house_lord} Where a planet sits is its placement: {gloss:placement} The sequence of periods is set by the nakshatras: {gloss:nakshatra} The periods themselves follow the Vimshottari system: {gloss:vimshottari} A main period is a Mahadasha: {gloss:mahadasha} A sub-period inside it is an Antardasha: {gloss:antardasha} The answer labels these lines as primary and secondary: {gloss:primary_secondary} The listed meanings are the period themes: {gloss:period_themes} Where two references meet, the answer notes a calculated link: {gloss:calculated_link}"
+    },
+    {
+      "reason": "literal_number",
+      "domain": "business",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "The answer uses this term: {gloss:calculated_fact}. Here is the sign that rises at birth: {gloss:lagna}. The answer uses this term too: {gloss:house}. A house is one of the twelve parts of the chart. The answer also uses this term: {gloss:house_lord}. The answer uses this term as well: {gloss:placement}. Where a planet sits in the chart is its placement. The answer uses this term: {gloss:d1}. This is the birth chart itself, and the answer's facts come from it."
+    },
+    {
+      "reason": "literal_house",
+      "domain": "wealth",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Now the eleventh house. First, {fact:house11}. Next, {fact:ruler11}. Then, {fact:lord11}. Then, {fact:lord11_in}. Finally, {fact:planet_jupiter}."
+    },
+    {
+      "reason": "uncited_term",
+      "domain": "property",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Now the kāraka placements the answer looks at. First, {fact:planet_mars}. Next, {fact:planet_jupiter}. Then, {fact:planet_venus}."
+    },
+    {
+      "reason": "ranking_wording",
+      "domain": "marriage",
+      "include_provisional": false,
+      "topic": "no_date_or_ranking",
+      "text": "Please keep one more caution in mind. {gloss:no_date_or_ranking} {answer:a15}"
+    },
+    {
+      "reason": "ranking_wording",
+      "domain": "marriage",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "The answer uses this term: {gloss:calculated_fact}. The answer also uses this term: {gloss:lagna}. This term is needed too: {gloss:house}. Here is the next: {gloss:house_lord}. The answer uses this term: {gloss:placement}. This term is used as well: {gloss:d1}. The answer uses this term: {gloss:d9}. Here is one more: {gloss:vargottama}. This term is used too: {gloss:dignity}. Here is the last: {gloss:reviewed_rule}."
+    },
+    {
+      "reason": "new_interpretation",
+      "domain": "wealth",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "Some words you will meet here need a short explanation. The answer uses this term: {gloss:calculated_fact} Here is the chart itself: {gloss:d1} Next, the rising sign: {gloss:lagna} The chart is divided into houses: {gloss:house} A house has a ruler: {gloss:house_lord} Where a planet sits: {gloss:placement} Its strength by sign: {gloss:dignity} Finally, the rule the answer quotes: {gloss:reviewed_rule}"
+    },
+    {
+      "reason": "new_interpretation",
+      "domain": "general",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "Here is the first term you will meet: {gloss:calculated_fact}. Next, the chart itself: {gloss:d1}. Then the rising sign: {gloss:lagna}. Then the houses: {gloss:house}. Then the house lords: {gloss:house_lord}. Then where a planet sits: {gloss:placement}. Then sign dignity: {gloss:dignity}. Finally, how the labels are ordered in the app: {gloss:primary_secondary}."
+    },
+    {
+      "reason": "ranking_wording",
+      "domain": "career",
+      "include_provisional": false,
+      "topic": "no_date_or_ranking",
+      "text": "Please keep one caution in mind. {gloss:no_date_or_ranking} The answer makes this point directly: {answer:t1}"
+    },
+    {
+      "reason": "uncited_paragraph",
+      "domain": "marriage",
+      "include_provisional": true,
+      "topic": "rule",
+      "text": "The answer also quotes a reviewed passage from the classical text, stated as recorded."
+    },
+    {
+      "reason": "literal_number",
+      "domain": "marriage",
+      "include_provisional": true,
+      "topic": "provisional",
+      "text": "Two readings here are provisional and not yet checked by the expert reviewer. {prov:v1} {prov:v2} {gloss:provisional}"
+    },
+    {
+      "reason": "uncited_term",
+      "domain": "marriage",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Now the Navamsa factors. Here, {fact:planet_venus}. The answer sets out its own steps in the lines that follow."
+    },
+    {
+      "reason": "sentence_reference_inside_sentence",
+      "domain": "marriage",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "The answer also uses these terms: {gloss:d9} and {gloss:vargottama}."
+    },
+    {
+      "reason": "uncited_term",
+      "domain": "marriage",
+      "include_provisional": true,
+      "topic": "derivation",
+      "text": "Next comes the placement of a kāraka the answer names. {fact:planet_venus}. The answer lays out its reply in these lines: {answer:a1} {answer:a2} {answer:a3} {answer:a4} {answer:a5}"
+    },
+    {
+      "reason": "provisional_item_outside_provisional_paragraph",
+      "domain": "marriage",
+      "include_provisional": true,
+      "topic": "rule",
+      "text": "The answer quotes this classical passage as reviewed: {prov:v3}"
+    },
+    {
+      "reason": "sentence_reference_inside_sentence",
+      "domain": "marriage",
+      "include_provisional": true,
+      "topic": "term",
+      "text": "The answer uses this term: {gloss:calculated_fact}. The answer uses this term as well: {gloss:d1}. Another term it uses is {gloss:lagna}. It also uses {gloss:house}, {gloss:house_lord}, {gloss:placement}, {gloss:dignity}, {gloss:karaka}, {gloss:nakshatra}, {gloss:vimshottari}, {gloss:mahadasha}, {gloss:antardasha}, {gloss:d9}, {gloss:vargottama} and {gloss:reviewed_rule}."
+    },
+    {
+      "reason": "literal_house",
+      "domain": "wealth",
+      "include_provisional": true,
+      "topic": "derivation",
+      "text": "Now the eleventh house. First, {fact:house11}. Next, {fact:ruler11}. Then, {fact:lord11}. Then, {fact:lord11_in}. Finally, {fact:planet_jupiter}."
+    },
+    {
+      "reason": "literal_house",
+      "domain": "wealth",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Let us read the chart step by step. First, {fact:lagna}. Next, {fact:house2}. Then, {fact:ruler2}. Then, {fact:lord2}. Finally, {fact:lord2_in}. Now the eleventh house in the same way. First, {fact:house11}. Next, {fact:ruler11}. Then, {fact:lord11}. Finally, {fact:lord11_in}. Another step is {fact:planet_jupiter}."
+    },
+    {
+      "reason": "rule_without_rule_reference",
+      "domain": "wealth",
+      "include_provisional": true,
+      "topic": "rule",
+      "text": "The answer also quotes this reviewed passage, shown as it stands: {gloss:reviewed_rule}"
+    },
+    {
+      "reason": "new_interpretation",
+      "domain": "wealth",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Let us read the chart step by step. First, {fact:lagna}. Next, {fact:house2}. Then, {fact:ruler2}. Then, {fact:lord2}. Finally, {fact:lord2_in}. Now the wealth houses. First, {fact:house11}. Next, {fact:ruler11}. Then, {fact:lord11}. Finally, {fact:lord11_in}. Next, {fact:planet_jupiter}."
+    },
+    {
+      "reason": "references_joined_by_claim",
+      "domain": "property",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "The answer also looks at the kāraka planets it names. Here is where {fact:planet_mars} and where {fact:planet_jupiter}. Finally, {fact:planet_venus}."
+    },
+    {
+      "reason": "references_joined_by_claim",
+      "domain": "property",
+      "include_provisional": false,
+      "topic": "derivation",
+      "text": "Let us read the chart step by step. First, {fact:lagna}. Next, {fact:house1}. Then, {fact:house4}. Then, {fact:ruler4}. Then, {fact:lord4}. Finally, {fact:lord4_in}. The answer also notes that {fact:planet_mars}, that {fact:planet_jupiter}, and that {fact:planet_venus}."
+    },
+    {
+      "reason": "provisional_without_provisional_item",
+      "domain": "property",
+      "include_provisional": true,
+      "topic": "provisional",
+      "text": "This part of the reading is provisional and has not yet been checked by the expert reviewer. {gloss:provisional}"
+    },
+    {
+      "reason": "rule_without_rule_reference",
+      "domain": "property",
+      "include_provisional": false,
+      "topic": "rule",
+      "text": "The reviewed passage the answer relies on follows: {gloss:reviewed_rule}"
+    },
+    {
+      "reason": "rule_without_rule_reference",
+      "domain": "property",
+      "include_provisional": false,
+      "topic": "rule",
+      "text": "The reviewed rule the answer cites reads as follows: {gloss:reviewed_rule}."
+    },
+    {
+      "reason": "copied_reference_text",
+      "domain": "children",
+      "include_provisional": true,
+      "topic": "provisional",
+      "text": "One part of the reading is provisional and not yet checked by the expert reviewer. It concerns this text: {prov:v1}. Another provisional point is this: {prov:v2}. {gloss:provisional}"
+    },
+    {
+      "reason": "sentence_reference_inside_sentence",
+      "domain": "children",
+      "include_provisional": false,
+      "topic": "no_date_or_ranking",
+      "text": "Please keep one caution in mind. {gloss:no_date_or_ranking} The answer's lines are {answer:a1} {answer:a2} {answer:a15} {answer:a16} {answer:a17}"
+    },
+    {
+      "reason": "uncited_source_or_timing_claim",
+      "domain": "children",
+      "include_provisional": true,
+      "topic": "rule",
+      "text": "The classical text is quoted here as the reviewer recorded it: {rule:r1}"
+    },
+    {
+      "reason": "literal_chart_name",
+      "domain": "children",
+      "include_provisional": false,
+      "topic": "term",
+      "text": "Here is the main idea behind this reading: {gloss:calculated_fact} The answer also uses this term: {gloss:lagna} Another term the answer uses: {gloss:house} The lord of a house is explained here: {gloss:house_lord} How planets are placed is explained here: {gloss:placement} The periods rest on these terms: {gloss:vimshottari} {gloss:mahadasha} {gloss:antardasha} The Moon's nakshatra is explained here: {gloss:nakshatra} The labels used in the period lines are explained here: {gloss:primary_secondary} A reviewed rule is explained here: {gloss:reviewed_rule}"
+    },
+    {
+      "reason": "uncited_source_or_timing_claim",
+      "domain": "education",
+      "include_provisional": false,
+      "topic": "rule",
+      "text": "The answer also quotes a classical rule, shown here exactly as the reviewer recorded it: {rule:r1}"
+    },
+    {
+      "reason": "term_without_glossary_entry",
+      "domain": "education",
+      "include_provisional": true,
+      "topic": "term",
+      "text": "Here is the answer's own reading of the chart: {answer:a1} {answer:a2} {answer:a3} {answer:a4} {answer:a5} {answer:a6}"
+    },
+    {
+      "reason": "uncited_source_or_timing_claim",
+      "domain": "career",
+      "include_provisional": false,
+      "topic": "rule",
+      "text": "The answer quotes one reviewed rule. Here it is, as the reviewer recorded it: {rule:r1}"
+    },
+    {
+      "reason": "provisional_without_provisional_item",
+      "domain": "career",
+      "include_provisional": true,
+      "topic": "provisional",
+      "text": "The answer itself also states its limits: {answer:l1} {gloss:provisional}"
+    },
+    {
+      "reason": "uncited_paragraph",
+      "domain": "spirituality",
+      "include_provisional": true,
+      "topic": "provisional",
+      "text": "Nothing in this reading is marked provisional, so every item here has passed review."
+    }
+  ],
+  "latency_ms_per_model_call": {
+    "n": 185,
+    "mean": 2872.3,
+    "p50": 2824,
+    "p95": 3724,
+    "max": 4264
+  },
+  "latency_ms_completed_calls": {
+    "n": 185,
+    "mean": 2872.3,
+    "p50": 2824,
+    "p95": 3724,
+    "max": 4264
+  },
+  "deadline_ms": 12000,
+  "model_calls_at_the_deadline": 0,
+  "input_tokens_per_model_call": {
+    "n": 185,
+    "mean": 5859.4,
+    "p50": 5693,
+    "p95": 7297,
+    "max": 8320
+  },
+  "output_tokens_per_model_call": {
+    "n": 185,
+    "mean": 498.0,
+    "p50": 487,
+    "p95": 679,
+    "max": 856
+  },
+  "cost_usd": {
+    "price_basis": "claude-haiku-5-5 list price, USD per million tokens (input, output) = (0.1, 0.5) (astrologer.composition.anthropic_messages.PRICE_PER_MILLION_TOKENS); tokens are the API's own usage figures for each completed call",
+    "billed_calls": 189,
+    "billed_input_tokens": 1113470,
+    "billed_output_tokens": 94695,
+    "total": 0.1587,
+    "per_model_call_mean": 0.00084,
+    "per_model_call_p95": 0.001055,
+    "per_answer_including_cache_hits": 0.000389,
+    "per_accepted_explanation": 0.0023
+  },
+  "deterministic_unchanged": {
+    "benchmark_results_identical_on_vs_off": false,
+    "answers_checked": 964,
+    "answers_changed_by_the_explanation": 0
+  },
+  "checks": {
+    "explanations_shown": 174,
+    "validator_failures_reaching_user": 0,
+    "paragraphs_shown": 802,
+    "paragraphs_cited": 802,
+    "paragraphs_cited_percent": 100.0,
+    "guard_violations": {},
+    "guard_violations_total": 0,
+    "faithfulness_claims": {
+      "shown_text_is_the_rendering": 802,
+      "reference:fact": 1729,
+      "own_words_without_literal_fact": 802,
+      "reference:gloss": 1560,
+      "reference:rule": 118,
+      "reference:answer": 256,
+      "meaning": 8,
+      "reference:period": 281,
+      "term": 59,
+      "reference:prov": 107
+    },
+    "faithfulness_claims_total": 5722,
+    "faithfulness_unsupported": {},
+    "faithfulness_unsupported_total": 0,
+    "faithfulness_unsupported_examples": []
+  },
+  "pass": false,
+  "deadline_seconds": 12.0,
+  "provider": "anthropic",
+  "results_file": "explain-gate-results.json",
+  "samples_written": 18
+}
