@@ -1149,6 +1149,92 @@ down a birth date and time.
   synthetic births, 12 different packets, 1 payload); `answer_uses_term` and the "no date"
   citation agree with the unchanged validator.
 
+#### NEXT-EXPLAIN-PREVIEW: validator v3, prompts v5 and v6, owner preview, daily call cap
+
+Presentation, governance and operations only, no doctrine; packet v3 unchanged.
+
+- **Validator `plain-words-validator-v3`** (owner-approved addition, 2026-12-03): a paragraph
+  with topic "rule" must cite at least one `{rule:…}` item, else `rule_without_rule_reference`
+  (mirrors `term_without_glossary_entry`). Also `too_long`: a rendered paragraph over 4,000
+  characters (`PLAIN_WORDS_PARAGRAPH_MAX_CHARS`, the explanation model's own limit; gate run 4
+  showed that building such an explanation raised and the answer endpoint answered 503, so this
+  turns a crash into a counted rejection and accepts nothing new). And whatever else fails while
+  an accepted output is built into an explanation now falls back silently
+  (`rejected:explanation_not_built`): the explainer never raises. Every v2 check is unchanged.
+  The 20 gate-run-2 samples
+  re-checked (`tests/explain_samples_recheck.py`, report `docs/review/explain-samples-recheck.md`;
+  packets rebuilt from the frozen benchmark, each verified by re-rendering the stored model text
+  to the stored paragraph): 20 of 20 matched, the 8 with a mislabelled "reviewed rule" paragraph
+  (samples 5, 6, 7, 12, 13, 14, 18, 19: an answer sentence or `{gloss:reviewed_rule}` presented as
+  the rule) now rejected by this rule alone, every other paragraph of all 20 still passing.
+- **Prompt `plain-words-prompt-v5`** (gate run 3): the worked example keeps only the two derivation
+  paragraphs (their shape was accepted); the rule sentence about 15 of 20 samples copied ("In
+  plain words, it is a statement about this placement, given as context.") and the counting
+  term lead-ins ("Here is one … Here is another", which led to "a third", "two more") are gone.
+  New: no counting words ("one … another … a third", "one more", "two more", "both", "a few",
+  "several", "each of the", "the last"; the step words "First,", "Next,", "Then,", "Finally,"
+  before a fact remain allowed), no technical term unless a glossary reference in the same
+  paragraph defines it and never one without a glossary entry, at most one "term" paragraph, and
+  no "rule" paragraph when the packet lists no rule (the rule paragraph: each rule after a lead-in,
+  then one or two short sentences in the model's own words saying what the rule's text says,
+  using only its words). Gate run 3: 9.6% accepted (18 of 188); that restatement instruction led
+  to paraphrases with new meaning words and house ordinals, and the model still counted ("Two
+  more terms", "A few more ideas"; "more" is a ranking word), echoed "kāraka" and announced
+  houses ("Now for the eleventh house").
+- **Prompt `plain-words-prompt-v6`** (one adjustment after gate run 3, the shipped prompt): the
+  rule reference stands after its lead-in with nothing after it (the rule's admitted text is
+  shown as it stands); `{gloss:reviewed_rule}` belongs in the term paragraph, never a rule
+  paragraph; exactly one term paragraph; never "more" in any form, "point(s)", "score" or
+  "weight"; never announce what comes next; between derivation facts only the step words. Gate
+  run 4: 37.3% accepted (69 of 185) but "deterministic unchanged" failed through the crash above;
+  gate run 5 on the fixed code: PASS, 38.8% accepted (73 of 188), 968 answers unchanged. Files: `docs/review/explain-gate-results.json` and
+  `explain-samples.md` (run 5), `explain-gate-run3-*` (v5), `explain-gate-run4-*` (v6 before the
+  fix), `explain-gate-run2-*` (v4). The answer-hash cache key includes the prompt and validator
+  versions, so no earlier outcome is reused.
+- **Owner preview** (`api/explainer.py`): with `EXPLAINER_ENABLED` off, a request whose
+  `X-JyotAI-Preview` header equals `EXPLAINER_PREVIEW_TOKEN` (32–256 URL-safe characters;
+  `hmac.compare_digest` on bytes; never logged or returned; a token of the wrong shape leaves
+  preview off and logs `explainer_preview_token_invalid preview=off` once, without the value)
+  gets the explainer. Every other request builds no explainer at all, exactly as before. The web
+  app (`lib/preview.ts`) stores the token when opened with `?preview=<token>` (removed from the
+  address bar at once by `history.replaceState`), sends it only on `/analyze` and
+  `/consultation`, shows a fixed "Preview: In plain words" badge, and "Delete my data" clears it
+  with every other `jyotai-` key. CORS allows the header.
+- **Daily call cap** (`composition/explainer_usage.py`, `EXPLAINER_DAILY_CALL_CAP`, default 500,
+  0 sends nothing): a model call is counted when it is sent (whatever its outcome); cache hits are
+  counted apart and never against the cap. At the cap the explainer sends nothing until the next
+  UTC day, the answer is returned exactly as with the explainer off, and
+  `explainer_daily_cap_reached date=… cap=…` is logged once that day; an explanation already in
+  the answer-hash cache is still shown (it costs nothing). Tokens come from the provider's own
+  usage on every completed call (also after the deadline: a done-callback), priced at the list
+  price of `EXPLAINER_MODEL` (`anthropic_messages.PRICE_PER_MILLION_TOKENS`; another provider is
+  counted as unpriced). One line per day, `explainer_daily date=… model_calls=… cache_hits=…
+  accepted=… rejected=… timeouts=… provider_failures=… skipped_at_cap=… input_tokens=…
+  output_tokens=… estimated_cost_usd=… price_model=… cap=… reason=day_end|shutdown`: written at
+  the first explainer activity of a new UTC day (for the day before) and at shutdown (the day so
+  far); no user data; no line for a day without explainer activity. Counts are process-local:
+  a restart (deploy, Render spin-down) starts them at zero, so the cap bounds calls per process
+  and day; a spend limit in the Anthropic Console is the hard backstop.
+- **`GET /health/explainer`**: only with the preview token (anything else gets the same 404 as
+  an unknown path; `Cache-Control: no-store`): mode (`off`: the explainer cannot run, i.e. the
+  Anthropic provider without its key; with no token set the endpoint itself is hidden;
+  `preview`; `on`; `capped`), provider, model, prompt,
+  validator and packet versions, and today's counts (the fields above plus `date_utc`,
+  `counted_since_utc`, `daily_call_cap`, `unpriced_calls`). No question, birth detail or answer
+  text.
+- **Tests** `tests/test_explain_preview.py` (56): the eight mislabelled rule paragraphs rejected,
+  a rule paragraph citing a rule accepted; an over-long paragraph rejected (`too_long`) and an
+  accepted output that cannot be built never raising; prompt v5/v6 text; preview with the right header on both
+  answer endpoints; without it (none, empty, another token, one character short or long, other
+  case, leading space, non-ASCII) the response equals the one from an app with no token and the
+  model is never called; the header does nothing when no token is configured; malformed tokens;
+  flag on for everyone; constant-time compare on bytes; the token in no log line or response;
+  CORS preflight; cap, cap 0, cache hits not counted, the capped answer equal to the flag-off
+  answer; cost from provider usage; one line per day and at shutdown; the health endpoint hidden
+  without the token, its counts, modes and absence of user data. Web: `lib/preview.test.ts`,
+  `lib/api.test.ts` (header on the two answer requests only), `App.preview.test.tsx` (badge,
+  stripped URL, header, Delete my data).
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:

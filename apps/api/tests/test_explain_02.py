@@ -512,11 +512,15 @@ def _explainer_for(**settings: Any) -> Any:
 
     engine = VimshottariDashaEngine()
     app = create_app(Settings(_env_file=None, **settings))  # type: ignore[call-arg]
-    request = Request({"type": "http", "app": app})
+    request = Request({"type": "http", "app": app, "headers": []})
     return get_ask_jyotai_service(request, get_analysis_service(engine), engine)._explainer
 
 
-def test_explainer_provider_settings_default_to_the_llm_transport() -> None:
+def test_explainer_provider_settings_default_to_the_llm_transport(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Hermetic: a developer shell may export the key (NEXT-EXPLAIN-PREVIEW).
+    monkeypatch.delenv("EXPLAINER_API_KEY", raising=False)
     settings = Settings(_env_file=None)  # type: ignore[call-arg]
     assert (settings.explainer_provider, settings.explainer_model) == ("llm", "claude-haiku-5-5")
     assert settings.explainer_api_key is None

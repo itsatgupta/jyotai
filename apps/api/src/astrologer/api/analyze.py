@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from astrologer.api.dependencies import DashaEngineDependency
+from astrologer.api.explainer import PREVIEW_HEADER, PreviewToken, explainer_access
 from astrologer.api.timing import get_career_timing_analysis_service
 from astrologer.application.analyze import (
     DeterministicAnalysisRequest,
@@ -41,6 +42,7 @@ from astrologer.composition import (
     SeniorAstrologerComposer,
 )
 from astrologer.composition.anthropic_messages import AnthropicMessagesTransport
+from astrologer.composition.explainer_usage import ExplainerUsage
 from astrologer.composition.models import LanguageModelTransport
 from astrologer.composition.plain_words import PlainWordsExplainer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
@@ -75,7 +77,15 @@ def get_ask_jyotai_service(
     if settings.llm_enabled:
         composer = SeniorAstrologerComposer(_transport(settings))
     # NEXT-EXPLAIN-01: the "In plain words" explainer has its own flag (off in production).
-    explainer = _explainer(settings) if settings.explainer_enabled else None
+    # NEXT-EXPLAIN-PREVIEW: with the flag off, a request carrying the preview token (the
+    # owner's preview) still gets it; every other request is served exactly as before.
+    token: PreviewToken = request.app.state.explainer_preview_token
+    access = explainer_access(settings, token, request.headers.get(PREVIEW_HEADER))
+    explainer = (
+        _explainer(settings, usage=request.app.state.explainer_usage)
+        if access is not None
+        else None
+    )
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
@@ -85,9 +95,12 @@ def get_ask_jyotai_service(
     )
 
 
-def _explainer(settings: Settings) -> PlainWordsExplainer | None:
+def _explainer(
+    settings: Settings, usage: ExplainerUsage | None = None
+) -> PlainWordsExplainer | None:
     """NEXT-EXPLAIN-02: the explainer on its configured provider (EXPLAINER_PROVIDER), or
-    None (no explanation, the deterministic answer alone) when its key is missing."""
+    None (no explanation, the deterministic answer alone) when its key is missing.
+    NEXT-EXPLAIN-PREVIEW: ``usage`` counts its model calls against the daily call cap."""
     if settings.explainer_provider == "anthropic":
         if settings.explainer_api_key is None:
             logger.warning("explainer_api_key_unset provider=anthropic explainer=off")
@@ -105,6 +118,7 @@ def _explainer(settings: Settings) -> PlainWordsExplainer | None:
         transport,
         deadline_seconds=settings.explainer_timeout_seconds,
         cache_namespace=namespace,
+        usage=usage,
     )
 
 

@@ -10,6 +10,8 @@ import type { AnalysisResult, BirthInput, ConsultationMessage, Context } from ".
 import { titleCase } from "./lib/format";
 import { readShowProvisional, writeShowProvisional } from "./lib/provisional";
 import { DELETE_LABEL, DISCLAIMER_SHORT, clearLocalData, readConsent, writeConsent } from "./lib/privacy";
+import { capturePreviewToken } from "./lib/preview";
+import { PreviewBadge } from "./components/PreviewBadge";
 import { About } from "./components/About";
 import type { DeleteOutcome } from "./components/About";
 import { ConsentNotice } from "./components/ConsentNotice";
@@ -24,6 +26,9 @@ export default function App() {
   });
   // NEXT-PROVISIONAL-01: "Show provisional interpretations (beta)", off by default, per browser.
   const [showProvisional, setShowProvisional] = useState(() => readShowProvisional());
+  // NEXT-EXPLAIN-PREVIEW: the owner's preview of "In plain words" (opened once with
+  // ?preview=<token>; the token is then sent only as a header, see lib/preview.ts).
+  const [previewActive, setPreviewActive] = useState(() => capturePreviewToken());
   const [context, setContext] = useState<Context | null>(null);
   const [birth, setBirth] = useState<BirthInput | null>(null);
   const [asOf, setAsOf] = useState("");
@@ -66,7 +71,7 @@ export default function App() {
     consultationGeneration.current += 1;
     const ids = [...issuedConsultations.current];
     issuedConsultations.current.clear();
-    setContext(null); setBirth(null); setAsOf(""); setAnalysis(null); setMessages([]); setConsultationId(null); setSessionExpired(false); setQuestionError(""); setError(""); setLoading(null); setWorkspaceTab("Overview"); setConsultationView(false); setShowProvisional(false); setTheme("light"); setConsented(false); setDeletions((count) => count + 1);
+    setContext(null); setBirth(null); setAsOf(""); setAnalysis(null); setMessages([]); setConsultationId(null); setSessionExpired(false); setQuestionError(""); setError(""); setLoading(null); setWorkspaceTab("Overview"); setConsultationView(false); setShowProvisional(false); setPreviewActive(false); setTheme("light"); setConsented(false); setDeletions((count) => count + 1);
     clearLocalData();
     if (!ids.length) return "deleted";
     try { await api.forgetConsultations(ids); return "deleted"; }
@@ -100,6 +105,7 @@ export default function App() {
         {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
         {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>Edit birth details</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}`} context={context} active={workspaceTab} onActiveChange={setWorkspaceTab} /><GovernedInsights key={`insights:${profileKey}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} /></div>}
         </div>
+        {previewActive && <PreviewBadge />}
         <footer className="preview-footer"><span>✦ JyotishAI</span><p>Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations</p><p className="footer-disclaimer">{DISCLAIMER_SHORT}</p><nav className="footer-links" aria-label="About and privacy"><a href="#about" onClick={() => setAboutView(true)}>About, privacy and disclaimer</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{DELETE_LABEL}</a></nav></footer>
       </div>
     </div>

@@ -1,4 +1,4 @@
-Last refreshed 2026-12-03 (NEXT-EXPLAIN-03, deployed with both language-model flags off, live SHAs below: the explainer's provider payload carries references with their type and role, the admitted rule texts the answer shows and the glossary entries it uses, never dates, placements or the Lagna; packet v3, prompt v4, validator unchanged). **The explainer's gate of record ran on Claude Haiku 5.5** (full v32 benchmark, toggle off and on, two runs): every automated pass condition met in both runs (0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, 968 answers unchanged), but only 35.6% of model calls accepted after one prompt adjustment (run 1: 8.0%; target 80%), and reading the 20 samples found 8 with a mislabelled "reviewed rule" paragraph: **not ready for sign-off** (section "Next explainer step"). Both language-model flags stay off in production. Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-03 (NEXT-EXPLAIN-PREVIEW, deployed with `EXPLAINER_ENABLED` off; live SHAs below). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **Explainer:** validator v3 (owner-approved: a "rule" paragraph must cite a rule; the 8 mislabelled gate-run-2 samples are now rejected; plus `too_long`, a crash fix), prompt v6 (v5 measured 9.6% in gate run 3; v6 37.3% in run 4; run 5 on the shipped code: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), an **owner preview mode** (`EXPLAINER_PREVIEW_TOKEN`: with the flag off, only requests carrying the token get "In plain words"), a daily call cap (`EXPLAINER_DAILY_CALL_CAP`, default 500) with one `explainer_daily` log line per day, and `GET /health/explainer` behind the token. Both language-model flags stay off; every request without the token is served exactly as before. Switch on, preview and switch off: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -12,7 +12,7 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-03, deployed with both language-model fl
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); no explainer key is needed on Render while the flag is off. The gate below covers both. |
+| LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); no explainer key is needed on Render while the flag is off and no preview token is set. The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
 | Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
 ## Current capabilities
@@ -395,6 +395,38 @@ Last refreshed 2026-12-03 (NEXT-EXPLAIN-03, deployed with both language-model fl
   shows no rule (the validator does not require a "rule" paragraph to cite a rule); the rule
   paragraph's plain-words sentence is mostly the prompt example verbatim; one clause used as an
   object; long renderings (about 3,700 characters).
+- **"In plain words": owner preview, call cap, validator v3, prompt v6** (NEXT-EXPLAIN-PREVIEW;
+  governance and operations, no doctrine; explainer still OFF for everyone): (1) governance as
+  above (owner sign-off; REVIEWED only through the reviewer); recorded here, in
+  `docs/LAUNCH_CHECKLIST.md` (items 7, 29) and in the review-pack instructions
+  (`research/final-review/review-pack.md`, "Who decides what"; the gate's samples header).
+  (2) Validator `plain-words-validator-v3`: `rule_without_rule_reference` (owner-approved): the 20
+  gate-run-2 samples re-checked with packets rebuilt from the frozen benchmark
+  (`tests/explain_samples_recheck.py`, `docs/review/explain-samples-recheck.md`): 20/20 matched,
+  samples 5, 6, 7, 12, 13, 14, 18, 19 now rejected by this rule alone, the other 12 still
+  accepted. Also `too_long` (a rendered paragraph over 4,000 characters) and a fallback when an
+  accepted output cannot be built into an explanation (`rejected:explanation_not_built`): gate run
+  4 found that this raised and the answer endpoints answered 503 (a crash since NEXT-EXPLAIN-01,
+  reached only now; never in production, where the explainer is off). (3) Prompt v5 (the copied
+  rule sentence and counting lead-ins gone; no counting words, numbers or technical terms without
+  a glossary entry): gate run 3, 9.6% accepted, mostly from v5's own "say the rule in simpler
+  words" instruction; prompt v6 (one adjustment: the rule stands alone after its lead-in,
+  `{gloss:reviewed_rule}` only in the term paragraph, one term paragraph, no "more"/"point"/
+  announcing words): gate run 4, 37.3%; run 5 on the shipped code: PASS, 38.8% accepted (73 of 188), 968 answers unchanged. (4) Owner
+  preview (`api/explainer.py`): with `EXPLAINER_ENABLED` off, a request whose `X-JyotAI-Preview`
+  header equals `EXPLAINER_PREVIEW_TOKEN` (32–256 URL-safe characters, `hmac.compare_digest`,
+  never logged) gets the explainer; every other request builds no explainer, exactly as before
+  (tested against an app with no token). Web (`lib/preview.ts`): opened once with
+  `?preview=<token>` the browser stores it (parameter removed from the address bar at once),
+  sends it only on `/analyze` and `/consultation`, shows a fixed "Preview: In plain words" badge;
+  "Delete my data" clears it. CORS allows the header. (5) Cost control
+  (`composition/explainer_usage.py`): `EXPLAINER_DAILY_CALL_CAP` real model calls per UTC day
+  (cache hits not counted); at the cap no call is sent until the next UTC day and the answer is
+  the flag-off answer; one `explainer_daily date=… model_calls=… cache_hits=… accepted=…
+  rejected=… … estimated_cost_usd=… reason=day_end|shutdown` line per day and at shutdown, no user
+  data; counts are process-local (a restart starts at zero). (6) `GET /health/explainer`: 404
+  without the token; with it, mode (`off`, `preview`, `on`, `capped`), provider, model, versions
+  and today's counts and cost. Method: `docs/ASTROLOGY_METHOD.md` "NEXT-EXPLAIN-PREVIEW".
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -445,8 +477,8 @@ web now shows follow-up chips after a combined answer).
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
-| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. Not ready for sign-off: next a validator rule (a "rule" paragraph must cite a rule; owner go-ahead), prompt v5 and a fresh gate run ("Next explainer step"). Enabling in production then needs owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29) and `EXPLAINER_API_KEY` set on Render | Engineering (run), Atul (key; sign-off) and reviewer (sign-off) |
-| 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): owner and reviewer approval of each entry (then `status` APPROVED with both approvals; the loader refuses APPROVED otherwise) | Atul, reviewer |
+| 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. **Public enablement needs** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
+| 29 | Glossary `jyotish.glossary.plain-words@v1` (`docs/glossary/jyotish-glossary.v1.json`, 23 entries, PROVISIONAL, AI-drafted): **owner sign-off** of each entry (owner decision, 2026-12-02: owner only). Record it as "owner-approved" with a date (`approvals.project_owner` = `approved`; `status` stays PROVISIONAL: the loader allows APPROVED only with the reviewer's approval too, unchanged), shown as "owner-approved, not independently certified" (the panel's glossary note then needs the owner's wording) | Atul |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
 | 10 | Part 2 (optional): polarity X11, dimensions X12, X14, X15 → ranking/promotion | Reviewer |
@@ -463,43 +495,75 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next explainer step: after the gate of record (NEXT-EXPLAIN-03)
+## Next explainer step (after gate run 5)
 
-The gate of record ran on Claude Haiku 5.5 on 2026-12-02 (results above, under "Current
-capabilities"; files `docs/review/explain-gate-results.json`, `docs/review/explain-samples.md`,
-run 1 as `explain-gate-run1-*`). The automated pass conditions hold; acceptance (35.6%) and the
-samples do not yet support turning the explainer on. What remains before `EXPLAINER_ENABLED` could
-be turned on:
+Gate run 5 (prompt v6, validator v3, the shipped code; `docs/review/explain-gate-results.json`,
+`docs/review/explain-samples.md` with engineering findings at the top) passes every automated
+condition at 38.8% acceptance (target 80%). Reading its 18 samples: the mislabelled rule
+paragraphs and the copied rule sentence are gone; still open, each a validator rule that needs
+the owner's go-ahead: (1) a term paragraph cites at most three glossary entries (15 of 18 cite
+five to fifteen, about 3,600 characters per explanation); (2) "first/second/third/another/last"
+as list counters; (3) a fact reference only at a sentence start, after one step word or after
+"and"/"or" (Sample 16: "Another step is Mercury is in …"); (4) a "no_date_or_ranking" paragraph
+cites `{gloss:no_date_or_ranking}`. Then rerun the gate: `cd apps/api && env -u EXPLAINER_API_KEY
+caffeinate -i uv run python tests/explain_gate.py --provider anthropic --model claude-haiku-5-5
+--deadline 12 --env-file ../../.env` (the key only from the git-ignored repo-root `.env`; this
+shell exports its own copy, hence `env -u`). The owner can meanwhile judge live explanations in
+the preview. Public enablement: `docs/LAUNCH_CHECKLIST.md` item 7.
 
-1. **Owner:** go-ahead for one validator rule: a "rule" paragraph must cite a `{rule:…}` item
-   (mirrors `term_without_glossary_entry`; would have rejected the 8 mislabelled samples). This
-   task changed no validator rule, as instructed.
-2. **Engineering:** that rule, then prompt v5: no copyable example sentence for the rule
-   paragraph, no counting lead-ins ("one … another … a third"), skip the rule paragraph when no
-   rule is listed, one "term" paragraph at most, never "kāraka" unless the cited text has it. Then
-   rerun the gate: `cd apps/api && caffeinate -i uv run python tests/explain_gate.py --provider
-   anthropic --model claude-haiku-5-5 --deadline 12 --env-file ../../.env` (the key is in the
-   git-ignored repo-root `.env`; `--env-file` reads only `EXPLAINER_API_KEY`, never printed). Pass:
-   0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations; target
-   80% accepted; then read the 20 samples before handing them over.
-3. **Owner and reviewer:** sign off the samples and the glossary (open items 7 and 29); the
-   lawyer: the Anthropic line in the privacy notice (`DATA_INVENTORY.md` row 10a: "the rule texts
-   shown in your answer, which can reveal which chart placements apply; no birth details").
-4. Only then, and only by owner decision: on Render set `EXPLAINER_PROVIDER=anthropic`,
-   `EXPLAINER_API_KEY`, and the new consent version with the Anthropic line, then
-   `EXPLAINER_ENABLED=true`. Until then it stays off.
+## Explainer switches (NEXT-EXPLAIN-PREVIEW)
+
+Four settings on Render (service `jyotai-api`, Environment), plus the provider. None is in the
+repo; the key and the token are never logged or returned.
+
+| Variable | Meaning |
+| --- | --- |
+| `EXPLAINER_ENABLED` | `true`: "In plain words" for everyone. `false` or unset (production): only the owner's preview, if a token is set |
+| `EXPLAINER_API_KEY` | The Anthropic API key the explainer uses (with `EXPLAINER_PROVIDER=anthropic`, which must also be set; the default provider is the `LLM_*` transport). Without it the explainer cannot run (`/health/explainer` mode `off`) |
+| `EXPLAINER_PREVIEW_TOKEN` | The owner's preview token: 32–256 characters from A–Z a–z 0–9 . _ ~ - (e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`, 43 characters). Wrong shape: preview stays off and the log says `explainer_preview_token_invalid preview=off` once |
+| `EXPLAINER_DAILY_CALL_CAP` | Real model calls per UTC day before the explainer stops until the next UTC day (default 500; 0 sends nothing). Cache hits do not count. Per process: a restart starts the count again, so also set a spend limit on the Anthropic account |
+
+**Preview (owner only, `EXPLAINER_ENABLED` off).**
+1. On Render set `EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY=<key>` and
+   `EXPLAINER_PREVIEW_TOKEN=<token>`; leave `EXPLAINER_ENABLED` unset or `false`. Save (Render
+   redeploys).
+2. Check: `curl -s -H "X-JyotAI-Preview: <token>" https://jyotai-api-2x0m.onrender.com/health/explainer`
+   shows `"mode": "preview"` and `"provider": "anthropic"`; without the header it is 404.
+3. Open the web app once as `https://<web app>/?preview=<token>`: the address bar drops the
+   parameter and a "Preview: In plain words" badge appears; answers in that browser carry the
+   panel when the validator accepts the explanation. Use synthetic births: the in-app notice does
+   not name Anthropic yet.
+4. Every other visitor is unaffected. Stop the preview in a browser: About, "Delete my data".
+   Change the token: set a new value on Render; browsers with the old one stop getting
+   explanations; open `?preview=<new token>` again.
+
+**On for everyone** (only after the sign-offs and the privacy notice, `LAUNCH_CHECKLIST.md`
+item 7): keep the provider and key, set `EXPLAINER_ENABLED=true`. The token may stay (it opens
+`/health/explainer`). Check: an answer without the header carries `plain_words` where accepted;
+`/health/explainer` mode `on`.
+
+**Fully off:** `EXPLAINER_ENABLED=false` (or unset) and delete `EXPLAINER_PREVIEW_TOKEN`. The key
+may stay; nothing calls it. Check: no `plain_words` in any answer; `/health/explainer` is 404.
+
+**Watch:** `/health/explainer` (mode, today's `model_calls`, `cache_hits`, `accepted`, `rejected`,
+`skipped_at_cap`, `estimated_cost_usd`); Render's log line `explainer_daily …` once per day (and
+at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 ## Governance (non-negotiable)
 
 - The LLM never calculates. Admitted text is quoted byte for byte; rewording needs approved `display_text`.
 - No scores, weighted sums, rankings or verdicts. UNKNOWN is never FALSE; absence is not negative evidence.
 - New doctrine only through independent human review plus a record; `knowledge/reviewer_guard.py` rejects AI/pre-review.
+- **Sign-off (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the
+  glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date.
+  Promotion to REVIEWED still needs the independent reviewer (Pandit Shastri); owner-only approval
+  of astrology content is labelled "owner-approved, not independently certified".
 - CALC-02 is **NO-GO** for numerical certification; CALC-03 is a general expert confirmation only.
 - **Gate:** `LLM_ENABLED` stays off until `composition/comparison_guard.py` and `composition/evaluative_guard.py` pass
   against a real model on the full benchmark (so far tested with fake transports only). `EXPLAINER_ENABLED`
-  (NEXT-EXPLAIN-01) stays off under the same gate; its validator has now run against the real
-  model (NEXT-EXPLAIN-03 gate of record: automated conditions met, acceptance and samples not yet
-  sufficient, see "Next explainer step").
+  (NEXT-EXPLAIN-01) stays off under the same gate; its validator has run against the real
+  model (NEXT-EXPLAIN-03, NEXT-EXPLAIN-PREVIEW gate runs). Since NEXT-EXPLAIN-PREVIEW it runs in
+  production only for the owner's preview token; public enablement: `LAUNCH_CHECKLIST.md` item 7.
 
 ## Procedure
 
@@ -519,6 +583,8 @@ be turned on:
    (`test_v32_changes_v31_only_by_the_jyotai_spelling_in_the_comparison_texts`). The reviewed
    timing statements keep their admitted "JyotishAI" wording (changes only through review).
    The explainer stays off in the benchmark (no answer gains a field).
+   NEXT-EXPLAIN-PREVIEW changes no journey (no v33): with no preview token and the flag off no
+   explainer is built, so no answer gains a field; the frozen v32 replay passes unchanged.
    NEXT-EXPLAIN-03 changes no journey (no v33): the explainer is off in the benchmark and the
    payload is not part of any answer; the frozen v32 replay passes unchanged.
    NEXT-EXPLAIN-01 changes no journey (no v32): with `EXPLAINER_ENABLED` off no answer gains a
@@ -637,6 +703,12 @@ be turned on:
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (after NEXT-EXPLAIN-PREVIEW, local)
+
+- Backend: **2136 passed** after NEXT-EXPLAIN-PREVIEW (`test_explain_preview.py` +56: validator v3 incl. the 8 mislabelled rule paragraphs and `too_long`, the never-raise fallback, prompt v5/v6 text, preview access on both answer endpoints and exact flag-off responses without the token, malformed tokens, constant-time compare, the token in no log or response, CORS, daily cap and cache hits, cost, the daily and shutdown lines, `/health/explainer`; `test_explain_01/02` updated for the versions and the request scope; one settings test made hermetic: this shell exports `EXPLAINER_API_KEY`, so run the suite with `env -u EXPLAINER_API_KEY -u ANTHROPIC_API_KEY` or rely on the hermetic test). Ruff clean (234 files), mypy clean (146 source files). Gate `--fake` wiring check: 412 explainer calls, 188 model calls, PASS, 968 answers unchanged.
+- Frontend: **327 passed** (+5 `lib/preview.test.ts`, +2 `lib/api.test.ts`, +5 `App.preview.test.tsx`, +3 token checks of the new files); lint and build clean.
+- Local browser checks (flags off): contrast audit 0/2,814 below AA, overflow 72/72 (0 overflow). Preview path (local API with a test token and a fake transport): "In plain words" panel 18/18 views without overflow, 60 panel text elements, 0 below AA (lowest 6.98:1); the badge 6/6 (360/390/430 px, light and dark; inside the viewport; 5.34:1 light, 8.45:1 dark; token gone from the address bar).
 
 ## Test baselines (after NEXT-EXPLAIN-03, local)
 

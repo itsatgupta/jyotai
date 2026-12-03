@@ -357,8 +357,8 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     explanation = answer.plain_words
     assert explanation is not None
     assert explanation.explainer_version == "plain-words-v2"
-    assert explanation.prompt_version == "plain-words-prompt-v4"
-    assert explanation.validator_version == "plain-words-validator-v2"
+    assert explanation.prompt_version == "plain-words-prompt-v6"
+    assert explanation.validator_version == "plain-words-validator-v3"
     assert explanation.packet_version == "plain-words-packet-v3"
     assert (explanation.glossary_id, explanation.glossary_version) == (
         "jyotish.glossary.plain-words",
@@ -640,7 +640,7 @@ def test_settings_build_the_explainer_only_when_enabled() -> None:
     engine = VimshottariDashaEngine()
     for enabled in (False, True):
         app = create_app(Settings(_env_file=None, explainer_enabled=enabled))  # type: ignore[call-arg]
-        request = Request({"type": "http", "app": app})
+        request = Request({"type": "http", "app": app, "headers": []})
         service = get_ask_jyotai_service(request, get_analysis_service(engine), engine)
         assert (service._explainer is not None) is enabled
 

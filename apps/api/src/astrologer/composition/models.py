@@ -5,7 +5,7 @@ source text.  A transport implementation receives only ``CompositionProviderRequ
 """
 
 from datetime import date, datetime
-from typing import Literal, Protocol
+from typing import Final, Literal, Protocol
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -559,6 +559,11 @@ class ProvisionalInterpretation(_FrozenModel):
 PlainWordsTopic = Literal["derivation", "term", "rule", "no_date_or_ranking", "provisional"]
 
 
+# NEXT-EXPLAIN-PREVIEW: the longest rendered paragraph; the validator rejects a longer one
+# (``too_long``) before an explanation is built.
+PLAIN_WORDS_PARAGRAPH_MAX_CHARS: Final = 4000
+
+
 class PlainWordsParagraph(_FrozenModel):
     """NEXT-EXPLAIN-01: one validated "In plain words" paragraph and what it explains.
 
@@ -569,7 +574,7 @@ class PlainWordsParagraph(_FrozenModel):
     rule ids and glossary entry ids."""
 
     topic: PlainWordsTopic
-    text: str = Field(min_length=1, max_length=4000)
+    text: str = Field(min_length=1, max_length=PLAIN_WORDS_PARAGRAPH_MAX_CHARS)
     cites: tuple[str, ...] = Field(min_length=1)
     evidence_item_ids: tuple[str, ...] = ()
     fact_ids: tuple[str, ...] = ()
@@ -586,10 +591,13 @@ class PlainWordsExplanation(_FrozenModel):
     # NEXT-EXPLAIN-02: v2 is "facts by reference" (the model writes references, the app
     # renders every fact from the answer).  NEXT-EXPLAIN-03: packet v3 sends the provider only
     # references with their type and role (no rendered text); prompt v3 follows from it, v4
-    # after gate run 1; the validator is unchanged (v2).
+    # after gate run 1; the validator is unchanged (v2).  NEXT-EXPLAIN-PREVIEW: prompt v5 (no
+    # copyable example sentence, no counting words; gate run 3), v6 after it (the rule stands
+    # alone, no "more" or announcing words) and validator v3 (a "rule" paragraph must cite a
+    # reviewed rule).
     explainer_version: Literal["plain-words-v2"] = "plain-words-v2"
-    prompt_version: Literal["plain-words-prompt-v4"] = "plain-words-prompt-v4"
-    validator_version: Literal["plain-words-validator-v2"] = "plain-words-validator-v2"
+    prompt_version: Literal["plain-words-prompt-v6"] = "plain-words-prompt-v6"
+    validator_version: Literal["plain-words-validator-v3"] = "plain-words-validator-v3"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
     glossary_id: str
     glossary_version: str

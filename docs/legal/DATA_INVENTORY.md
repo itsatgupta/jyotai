@@ -1,6 +1,6 @@
 # Data inventory: birth details and questions
 
-**Engineering inventory, 2026-11-29 (NEXT-LAUNCH-02; row 5 updated in NEXT-EXPLAIN-01; row 10 in NEXT-EXPLAIN-02; rows 10 and 10a in NEXT-EXPLAIN-03, 2026-12-02). Groundwork for the owner's lawyer under
+**Engineering inventory, 2026-11-29 (NEXT-LAUNCH-02; row 5 updated in NEXT-EXPLAIN-01; row 10 in NEXT-EXPLAIN-02; rows 10 and 10a in NEXT-EXPLAIN-03, 2026-12-02; owner preview flag in NEXT-EXPLAIN-PREVIEW, 2026-12-03). Groundwork for the owner's lawyer under
 India's Digital Personal Data Protection Act 2023; not legal advice.** It lists every place
 JyotAI sends, stores, logs or caches a person's birth details (date, time, place, coordinates,
 timezone, optional name) or question text. Verified from the code on this date; rows marked
@@ -60,6 +60,12 @@ logs and Geoapify). None of those holds birth date, time, name or question text.
   answer's shape the payload reflects, row 10a) need a mention as personal data, and the
   cross-border transfer position. (The earlier question whether exact Dasha dates with the Lagna
   and nakshatra are personal data no longer arises for this recipient: none is sent.)
+  **NEXT-EXPLAIN-PREVIEW (2026-12-03):** an owner-only preview exists. With `EXPLAINER_ENABLED`
+  off, the explainer runs only for a request carrying the owner's preview token
+  (`EXPLAINER_PREVIEW_TOKEN`, sent by a browser the owner opened once with `?preview=<token>`);
+  only those requests send the row-10 payload to Anthropic. Every other visitor's request sends
+  nothing to Anthropic. The in-app notice does not name Anthropic yet, so the preview is for the
+  owner with synthetic births only; public enablement still waits for the notice change above.
 - Render, Vercel and Geoapify retention periods and their processing terms (rows 6–9).
 - Whether IP addresses in provider logs (rows 6–8) need a retention statement from JyotAI.
 - Grievance contact, data fiduciary identity, children's data (DPDP s.9), and consent records.
