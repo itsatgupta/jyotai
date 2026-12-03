@@ -106,7 +106,7 @@ language-model explainer below runs only for a request carrying the preview toke
 `X-JyotAI-Preview-Explainer: llm`. Before that it turned on the "In plain words"
 explainer under each domain answer (NEXT-EXPLAIN-01). It is separate from `LLM_ENABLED` and
 uses the same `LLM_*` transport settings. The model reads only the structured answer, the
-calculated derivation steps and the provisional glossary (`docs/glossary/jyotish-glossary.v1.json`);
+calculated derivation steps and the provisional glossary (`docs/glossary/jyotish-glossary.v2.json`);
 a validator rejects the whole explanation on any uncited claim, number, date or pairing not in
 the input, new interpretation, ranking, certainty or guard violation, and logs
 `plain_words_rejected reason=… total=N`. Guarded paths (health, distress, children hard guards,

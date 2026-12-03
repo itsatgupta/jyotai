@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.plain-words.paraphrases",
-  "version": "v1",
+  "version": "v3",
   "language": "en",
   "note": "Plain-English paraphrases of the rules JyotAI can show, one per rule, bound to the displayed statement by SHA-256 (NEXT-PLAINWORDS-01). Drafted offline by a language model; the 'In plain words' panel shows one only once the project owner has approved it (status OWNER_APPROVED, labelled 'owner-approved, not independently certified'). DRAFT and REJECTED records are never shown. The admitted rule text is never changed.",
   "records": [
@@ -11,14 +11,18 @@
       "domain": "general",
       "statement_sha256": "d83cad041f8e07b763787b8cace57cac27e61ef0f9ecca07141c54b0596e2774",
       "text": "In the chosen edition of the Brihat Parashara Hora Shastra, the text links the 11th-house lord being placed in the 9th or 10th house to a group of results it describes. This is recorded only as context in a birth chart, not as evidence by itself. It does not establish probability, timing, magnitude or certainty, and it does not say every stated result must happen.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.in_5_or_11.v1",
@@ -26,15 +30,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "a23035a5e3f85e099be9100fc9ccbe362e065d1af1ff2acfc168c260bda4c966",
-      "text": "When the tenth-house lord sits in the fifth or eleventh house, this is context for career matters, not proof on its own. The fifth house links work or karma with intelligence, creativity, counsel, decision-making and merit, and the eleventh house links it with gains, fulfilment and networks. Together these do not establish a specific profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "text": "When the tenth-house lord sits in the fifth or eleventh house, this is context for career matters, not proof on its own. The fifth house links work or karma with intelligence, creativity, counsel, decision-making and merit, and the eleventh house links it with gains, fulfilment and networks. On their own, these do not establish a specific profession, promotion, income, or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.in_6_or_12.v1",
@@ -43,14 +51,18 @@
       "domain": "career",
       "statement_sha256": "5db4c39552a337429232329a1c181a370b8383c23f682b56b0d4bfce88ca7219",
       "text": "When the D1 tenth-house lord is in the sixth or twelfth house, this is context for career matters, not by itself a career warning. In the sixth house it can show up as service or employment, competition, disputes, subordinate settings, overcoming opposition, or problem-solving work. In the twelfth house it can show up as foreign connections, institutions, hospitals or large organizations, remote or behind-the-scenes work, putting in effort, or work away from your birthplace. These do not on their own establish a specific profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_9.v1",
@@ -58,15 +70,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "4453cd52f9adbf15f2288456e1814e102987e07165d3d0bc407366906c6527e7",
-      "text": "This is context for career questions, not a verdict. The text links a career to dharma by placing the 10th-house lord in the 9th house. It connects this to learning, mentors, institutions, father or guru influences, travel, ethical or advisory roles, family support, friends, maternal devotion and worship. By itself, this does not establish a specific profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "text": "This is context for career matters, read as a link between dharma and karma. With the tenth-house lord in the ninth house, the text connects career with dharma, learning, mentors, institutions, father or guru influences, travel or foreign connections, and ethical or advisory roles. It also links the placement with family support, companions or friends, maternal devotion and worship. By itself, this does not establish a specific profession, promotion, income, or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 3
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_1.wealth.v1",
@@ -75,14 +91,18 @@
       "domain": "wealth",
       "statement_sha256": "c9920c99f8d9fa44a7721994c33963db6c8dba82313cdc5ca0caf0ec589b7670",
       "text": "The passage links the lord of the eleventh house placed in the first house of the D1 chart with material prosperity. This is context only: it does not establish the amount, timing, or certainty of financial outcomes.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_2_or_5.wealth.v1",
@@ -90,15 +110,19 @@
       "kind": "reviewed",
       "domain": "wealth",
       "statement_sha256": "0dd84d8575bc243136f7f40ddac9840bccfae777f2ec9f7572ecf48234739254",
-      "text": "The text says that when the lord of the eleventh house in your main birth chart sits in the second or fifth house, it is linked with many comforts and wide material resources. This is context only, as the passage describes it. It does not establish income, timing, or certainty.",
-      "status": "DRAFT",
+      "text": "When the eleventh-house lord sits in the second or fifth house, the passage links this with many comforts and wide material resources. This is context only; it does not establish income, timing, or certainty.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_9_or_10.wealth.v1",
@@ -107,14 +131,18 @@
       "domain": "wealth",
       "statement_sha256": "29552f035946d430354e0602bc222dd7d90795da10fe0c7c744abd8d1a2660fc",
       "text": "The text says that when the lord of the eleventh house sits in the ninth or tenth house of the D1 chart, the passage links this placement with wealth. This is context only, and it does not establish income level, timing, or certainty.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.5.in_11.wealth.v1",
@@ -123,14 +151,18 @@
       "domain": "wealth",
       "statement_sha256": "85d964381e9f060a32dec2da87fc048fbb041cee8aad50bfd33d785e69992b4d",
       "text": "This passage says that when the fifth-house lord sits in the eleventh house in your D1 chart, the text associates this with being endowed with wealth. It also covers broader themes that are not about wealth, and this wealth reading does not assess those. It is context only and does not establish the amount, timing, certainty, or career outcomes.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.4.in_1_or_7.education.v1",
@@ -139,14 +171,18 @@
       "domain": "education",
       "statement_sha256": "79f8cc5a4d855237d3d34bf15dc031a37f72a38941c429105bdb9b1197d41185",
       "text": "When the lord of the fourth house sits in the first or seventh house, the chart is linked to breadth of learning and familiarity with several fields of knowledge. This is static natal context; it does not establish educational results or timing.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.5.in_11.education.v1",
@@ -155,14 +191,18 @@
       "domain": "education",
       "statement_sha256": "2fddea0446dd9f00b53f123eae3af5349cc832ead542444d1749133d3894cd14",
       "text": "When the fifth-house lord sits in the eleventh house, the chart is linked with scholarship, authorship, and skill. This is context only; it does not establish educational outcomes or timing.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_11.education.v1",
@@ -171,14 +211,18 @@
       "domain": "education",
       "statement_sha256": "38d215072aa3b3cc0d4b51441b6e2d3ec4752887f6e69230e4e90a1d100ee94f",
       "text": "When the lord of the eleventh house sits in the eleventh house, the chart is linked to scholarship and wider learning or intellectual achievement. This is fixed birth-chart context only; it does not establish timing, marks, grades, exam results, or future academic achievement.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 3
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.6.in_9.business.v1",
@@ -187,14 +231,18 @@
       "domain": "business",
       "statement_sha256": "6f9238cfffb6ec4e417abad822da3366c43b3d9dae00dbec015fdc8cd8caf7bf",
       "text": "When the sixth-house lord of the D1 chart sits in the ninth house, the text links this placement to a secondary commercial or trade-related indication. It mentions selling goods such as wood or stone, and trade in general. The text does not establish business success, profit, loss, livelihood, self-employment, timing, or certainty.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.5.in_11.children.v1",
@@ -202,15 +250,19 @@
       "kind": "reviewed",
       "domain": "children",
       "statement_sha256": "28036f03c2793a0865493d68135c3b13ed4e9cb8a404ce2985605a89c76a0e02",
-      "text": "The text says that when the lord of the fifth house in the main chart (D1) sits in the eleventh house, this is context about children and progeny. The passage also links that placement to scholarship, authorship, skill and wealth. It does not establish children, does not establish their number, and does not provide timing.",
-      "status": "DRAFT",
+      "text": "When the fifth-house lord sits in the eleventh house of the D1 chart, this is context about children and progeny. The passage also links the placement with scholarship, authorship, skill and wealth. It does not establish children or their number, or give timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 3
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_2_or_5.children.v1",
@@ -218,15 +270,19 @@
       "kind": "reviewed",
       "domain": "children",
       "statement_sha256": "867bb716a4b41c7921ea45912798a87a6750c0b27f30b3803425d7b5fd0226b3",
-      "text": "When the planet ruling the eleventh house sits in the second or fifth house, the text gives this as context linked to children. The passage also mentions comforts, dharmic orientation and broader attainments. It does not establish children or timing.",
-      "status": "DRAFT",
+      "text": "When the eleventh-house lord sits in the second or fifth house, this is context linked to children. The passage also mentions comforts, dharmic orientation and broader attainments. It does not establish children or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 4
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.in_4_or_10.spirituality.v1",
@@ -235,14 +291,18 @@
       "domain": "spirituality",
       "statement_sha256": "58110ed6a14f3098be32af8756f08682476a33ab581cacc513e4e799356f2a21",
       "text": "This is context only, not proof. The text links the lord of the tenth house in the main chart, when placed in the fourth or tenth house, with worship and with truthful, principled conduct. It does not establish religious identity, moral standing, timing, or certainty.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_9.spirituality.v1",
@@ -251,14 +311,18 @@
       "domain": "spirituality",
       "statement_sha256": "3dadc9a42e066c67e6950997918ff080f692875ca15debc35b64d20c9f86c239",
       "text": "This is context only, not proof. The passage links the tenth-house lord being placed in the ninth house with worship-oriented practice. It does not establish a religious identity, family outcomes, timing, or certainty.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_2_or_5.spirituality.v1",
@@ -267,14 +331,18 @@
       "domain": "spirituality",
       "statement_sha256": "e149d1b8679ed730baee6e620a81e4e1a8141c8b1ed8513b81a77e8f0c043619",
       "text": "This is context only, not proof. The text says the eleventh-house lord placed in the second or fifth house is linked with being religious. It does not establish a religious identity, children-related outcomes, comfort, timing, or certainty.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.11.in_9_or_10.spirituality.v1",
@@ -282,15 +350,19 @@
       "kind": "reviewed",
       "domain": "spirituality",
       "statement_sha256": "4ed35c31697e83f1ce21b03977f52a01923371ed26a7fc1f6a7474caf26f138c",
-      "text": "This is context only, not a firm conclusion about dharmic orientation. The passage links the eleventh-house lord placed in the ninth or tenth house to one's own dharma and truthfulness. The text does not show moral superiority, wealth, status, timing, or certainty.",
-      "status": "DRAFT",
+      "text": "This is context only for dharmic orientation. The passage links the eleventh-house lord placed in the ninth or tenth house with one's own dharma and truthfulness. It does not establish moral superiority, wealth, status, timing, or certainty.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.6.in_2_or_10.travel.v1",
@@ -299,14 +371,18 @@
       "domain": "travel",
       "statement_sha256": "1ba368a0e6c7e4666ba71199a27ae526d5fd5fcdd1628859f3d0ed41c991f8d5",
       "text": "This is context about travel or living away from your native place. The passage says that when the lord of the sixth house in the D1 chart sits in the second or tenth house, the native is comfortable in a foreign place. This is contextual evidence only. It does not establish relocation, timing, permanent settlement, immigration, visa, citizenship or a specific destination.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_9.friends.v1",
@@ -315,14 +391,18 @@
       "domain": "friends",
       "statement_sha256": "c42453bd702679d718e1a9590c927f4f1a6e633c96d6e86645b5440bf0997a10",
       "text": "This is context from the chart, not a firm reading. The passage says that when the lord of the tenth house sits in the ninth house, it is linked to friendships or helpful companions. It does not guarantee the number, loyalty, duration, or outcome of those friendships, does not establish popularity or social standing, and does not provide timing.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_1.v1",
@@ -330,15 +410,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "1a02d6344ff2b56f4b3051d8752f3de50461516e579679fd589ef896ee17d1fe",
-      "text": "In your chart, the tenth-house lord (the planet that rules the career house) sits in the first house. The text calls this context only for career matters. It links the placement to poetic or literary ability, greater comfort later in life, and wealth that grows over time. On its own, this does not establish a profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "text": "With the tenth-house lord in the first house, this is context for career matters. The text links the placement with poetic or literary ability, greater comfort later in life, and wealth that grows over time. On its own, this does not establish a profession, promotion, income, or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 3
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_4.v1",
@@ -346,15 +430,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "e81650c8a8742149aac5c43c9ef3d14a030fdc79a01bed5ddb5a1f280a535b64",
-      "text": "The tenth-house lord of the main chart placed in the fourth house is context for career matters, not proof on its own. The text links this placement to work and property, homeland, institutions, public standing, education and administration, depending on the rest of the chart. It also associates it with knowledge, comfort, courage, devotion, and truth-oriented qualities. As the text says, this does not establish a specific profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "text": "With the tenth-house lord in the fourth house, this is context for career matters, not proof on its own. The placement links work with property, homeland, institutions, public position, education or administration, depending on the rest of the chart. The text also associates it with knowledge, comfort, courage, devotion or worship, and truth-oriented qualities. On its own, this does not establish a specific profession, promotion, income, or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.equals_10.v1",
@@ -362,15 +450,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "4ee85bba5be4f5c89d5f0e439474b9ddecd8aa33d431188df236cb2d7205b0e5",
-      "text": "The text treats this placement, with the tenth-house lord in the tenth house in the D1 chart, as context only for career matters. It links the placement with profession, status and public activity, and also with knowledge, comfort, courage, devotion or worship, and dharmic, truth-oriented qualities. By itself, this does not establish a specific profession, promotion, income or timing.",
-      "status": "DRAFT",
+      "text": "With the tenth-house lord in the tenth house, this is context for career matters. The placement is closely linked with profession, status and public activity, and the text also links it with knowledge, comfort, courage, devotion or worship, and dharmic, truth-oriented qualities. By itself, this does not establish a specific profession, promotion, income or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.d1.house_lord.10.in_2_or_3.v1",
@@ -378,15 +470,19 @@
       "kind": "reviewed",
       "domain": "career",
       "statement_sha256": "a39ad26a9978fed99071d491dc4b6ae9afb32dbdee4d58bd948a005128eaae15",
-      "text": "When the tenth-house lord of the D1 chart sits in the second or third house, the text treats this as context for career matters. It links this placement to a principled, virtuous and well-spoken character, and to truthfulness and dharma. On their own, these broader life themes do not establish a profession, promotion, income, or timing.",
-      "status": "DRAFT",
+      "text": "With the tenth-house lord in the second or third house, this is context for career matters. The text links the placement with a principled, virtuous and well-spoken nature, and with truthfulness and dharma. On their own, these broader life themes do not establish a profession, promotion, income, or timing.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "bphs.timing.vimshottari.career.10th_lord.in_4.md.v1",
@@ -395,14 +491,18 @@
       "domain": "career",
       "statement_sha256": "4cb0ec7e373918a261278e0ff99296c2cf91e75b24fd705f19543ac857d66872",
       "text": "The reviewed BPHS passage says that when the tenth-house lord sits in the fourth house in the D1 chart, that lord's Dasha is described as rājya-pradāyinī, meaning it is linked with authority, position, office or status-related results. This depends on the overall strength and condition of the tenth lord and the chart. The text does not guarantee employment, promotion, office, authority, income, a government role, or any specific event or date.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1",
@@ -410,15 +510,19 @@
       "kind": "timing",
       "domain": "career",
       "statement_sha256": "1a3cd5c25eb55356c040dc75f0b52b00f1b8772e275b2f5d51a36dbf033eef51",
-      "text": "During a Moon Mahadasha and Venus Antardasha, when Venus in the natal D1 chart is in its own sign or its sign of exaltation, the reviewed text describes gain connected with authority, position or status. JyotishAI shows the full Moon/Venus Antardasha period only as context for timing related to career and status. It does not guarantee employment, promotion, office, authority, a government role, income, a salary change or any specific event.",
-      "status": "DRAFT",
+      "text": "During a Moon Mahadasha and Venus Antardasha, when Venus in the natal D1 chart is in its own sign or its sign of exaltation, the reviewed text describes gain connected with authority, position or status. The app shows the full Moon/Venus Antardasha period only as context for timing related to career and status. It does not guarantee employment, promotion, office, authority, a government role, income, a salary change or any specific event.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_1.wealth.v1",
@@ -427,14 +531,18 @@
       "domain": "wealth",
       "statement_sha256": "245d065b7f8c7c8b3ce9e5e511d8a06c6976383a4e60a37a67f8e6aa550f1e58",
       "text": "The text says that when the lord of the second house in the D1 chart sits in the first house, the person is described as wealthy (धनवान्). This is what the text states, as a description.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_10.wealth.v1",
@@ -442,15 +550,19 @@
       "kind": "provisional",
       "domain": "wealth",
       "statement_sha256": "98b4c9b9901f0744a8814145eb83fb7a8346010e1c38233e6837b75d521cebe7",
-      "text": "This passage links a placement to wealth. It says that when the lord of the second house in the main birth chart (D1) sits in the tenth house, that is associated with wealth (धन). The reading comes from the text itself.",
-      "status": "DRAFT",
+      "text": "With the second-house lord in the tenth house, the text links the placement with wealth (धन). This is what the text says.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_11.wealth.v1",
@@ -459,14 +571,18 @@
       "domain": "wealth",
       "statement_sha256": "16eb82165fadff427b4cfe0a63dcbca106041c5853da1cd412c622aae7aa1fdf",
       "text": "This rule says that when the lord of the second house in the main chart (D1) sits in the eleventh house, the text describes the person as wealthy and enterprising. The description is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_2.wealth.v1",
@@ -475,14 +591,18 @@
       "domain": "wealth",
       "statement_sha256": "ced7058385c095107cf17b2165dde1bb38ea9dad657696d458c6c25464673cf9",
       "text": "This rule says that when the lord of the second house in the main chart (D1) sits in the second house, the text describes the person as wealthy (धनवान्). This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1",
@@ -490,15 +610,19 @@
       "kind": "provisional",
       "domain": "wealth",
       "statement_sha256": "7bfc52f2896897c972bdad44f55bd9db3c2110a2467439602b727d1b65df1c88",
-      "text": "The text says that when the lord of the second house in the D1 chart is placed in the fifth house, wealth comes through children. This is what the text says.",
-      "status": "DRAFT",
+      "text": "With the second-house lord in the fifth house, the text describes wealth coming through children. This is what the text says.",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 4
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": true
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1",
@@ -507,14 +631,18 @@
       "domain": "wealth",
       "statement_sha256": "93d4b6b30049f343ec5766751eefa64bb252a99fe9cdda158141652164a87af2",
       "text": "The text says that when the lord of the second house is placed in the eighth house, a gain of wealth connected with land (भूमिद्रव्य) is described. This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1",
@@ -523,14 +651,18 @@
       "domain": "wealth",
       "statement_sha256": "50c2cd90404c7c83a9bac0bb4039038e17c3e27aa4217aadd47c704af6ab2607",
       "text": "This rule says that when the lord of the second house in the main chart (D1) sits in the ninth house, the text describes the person as wealthy (धनवान्) and enterprising (उद्यमी). This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.4.equals_2.property.v1",
@@ -539,14 +671,18 @@
       "domain": "property",
       "statement_sha256": "a5e10a0c8492323b6344ba84663a50156c7a77b7e9848837edd9613db936802f",
       "text": "When the lord of the fourth house sits in the second house in the D1 chart, the text says the person is endowed with all kinds of possessions (सर्वसम्पद्युत). This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.5.equals_10.children.v1",
@@ -555,14 +691,18 @@
       "domain": "children",
       "statement_sha256": "011dedafce79a279f0e4d1a71d3726149915d70d7dc21f7371a0a8fac775cec8",
       "text": "With the fifth-house lord placed in the tenth house in the D1 chart, the text compares the children to a king. It does not say whether, when or how many children there will be.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.5.equals_4.education.v1",
@@ -571,14 +711,18 @@
       "domain": "education",
       "statement_sha256": "664eaab93c2448fdd949e7e5e7a2f1e5d732c6096d9fb8e5a05ad28336528ca1",
       "text": "The text links this placement, with the fifth-house lord in the fourth house, to intelligence (सुबुद्धि) and to a role as an adviser or teacher (सचिव, गुरु). The same passage also names lasting comfort from the mother and prosperity (लक्ष्मी). This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1",
@@ -587,14 +731,18 @@
       "domain": "spirituality",
       "statement_sha256": "e5172c8c932305756d53e79e33d9b17b97a740d96e9607ce63627675bfb9b9e1",
       "text": "The text links this placement, the fifth-house lord sitting in the seventh house, with following all dharmas (सर्वधर्मसमन्वित), single-minded devotion (भक्ति) and being held in honour (मानी). This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.5.equals_9.children.v1",
@@ -603,14 +751,18 @@
       "domain": "children",
       "statement_sha256": "943e9811b67bc79fa14d914940ac8e18ab907f7991d064cebbf430bf983de3e6",
       "text": "When the D1 fifth-house lord sits in the ninth house, the text compares children to a king. It does not say whether, when or how many children there will be.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 3
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1",
@@ -619,14 +771,18 @@
       "domain": "marriage",
       "statement_sha256": "a1f6ada8274980db63aa4fb0fdc59d884ef9dd921a486c729475517810550ebe",
       "text": "This text says that when the lord of the seventh house in the D1 chart is placed in the twelfth house, the spouse is described as beautiful (चारु). This is what the text says, not a fixed fact about any particular person.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 1
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     },
     {
       "rule_id": "provisional.bphs.d1.house_lord.7.equals_5.wealth.v1",
@@ -635,14 +791,18 @@
       "domain": "wealth",
       "statement_sha256": "e6ccfd5239012aace2bd45b5fb02fe86ea8a589c9989702ca16c38ebb6283b8e",
       "text": "The text links this placement, with the seventh-house lord sitting in the fifth house, to having wealth of every kind (सर्वधनाधिप), being held in honour (मानी), having many qualities, and staying cheerful. This is what the text says.",
-      "status": "DRAFT",
+      "status": "OWNER_APPROVED",
       "drafted_by": {
         "model_id": "claude-haiku-5-5",
         "prompt_version": "plain-words-paraphrase-prompt-v2",
         "drafted_on": "2026-12-03",
         "attempts": 2
       },
-      "owner_approval": null
+      "owner_approval": {
+        "approved_by": "project owner",
+        "approved_on": "2026-12-03",
+        "edited": false
+      }
     }
   ]
 }

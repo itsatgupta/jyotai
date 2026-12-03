@@ -91,9 +91,10 @@ _GENERIC_TERMS: Final = (
     "d1",
     "sidereal_lahiri",
 )
-# Never chosen: "calculated_fact" speaks of "the AI that writes this explanation" (wrong for
-# this panel; flagged for the owner in docs/review/plain-words-review.md) and
-# "no_date_or_ranking" is said by the timing note itself.
+# Never chosen: "calculated_fact" (until glossary v2 it spoke of "the AI that writes this
+# explanation"; reworded on the owner's instruction, NEXT-PLAINWORDS-02, and kept out of the
+# panel until the owner approves the glossary and decides) and "no_date_or_ranking" (said by the
+# timing note itself).
 _NOT_IN_PANEL: Final = frozenset({"calculated_fact", "no_date_or_ranking"})
 
 # How a domain is named in the timing note.

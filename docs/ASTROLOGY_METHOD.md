@@ -943,7 +943,8 @@ item 7, applies before turning it on). English only.
   a guarded part of a combined question, an answer with held text, a one-line answer
   (`answer._not_explainable`; each skip counted as `skipped:<reason>`). The empty-answer
   fallback clears it.
-- **Glossary** `docs/glossary/jyotish-glossary.v1.json` (`jyotish.glossary.plain-words@v1`, 23
+- **Glossary** `docs/glossary/jyotish-glossary.v1.json` (`jyotish.glossary.plain-words@v1`; since
+  NEXT-PLAINWORDS-02 `…v2.json`, `@v2`, which rewords one sentence of `calculated_fact`; 23
   entries: calculated fact, sidereal/Lahiri, D1, Lagna, house, house lord, placement, aspect,
   sign dignity, kāraka, nakshatra/pada, Vimshottari, Mahadasha, Antardasha, primary/secondary,
   Period themes, calculated link, D9, vargottama, retrograde, reviewed rule, why no date or
@@ -1294,8 +1295,9 @@ Presentation and governance only, no doctrine. Design: `docs/review/pre-approved
   …"; nothing for a rule without one; (4) **terms**: at most three glossary entries, the domain's
   own first (house lord; kāraka; D9 and vargottama for Marriage), then terms the answer itself
   uses (Mahadasha, Antardasha, Reviewed rule only when a rule is shown, Sign dignity, …), then
-  terms only the walkthrough uses; `calculated_fact` (its text names "the AI that writes this
-  explanation") and `no_date_or_ranking` (said by the timing note) are never shown; (5) **timing
+  terms only the walkthrough uses; `calculated_fact` (its v1 text named "the AI that writes this
+  explanation"; reworded in v2, still pending the owner) and `no_date_or_ranking` (said by the
+  timing note) are never shown; (5) **timing
   note**: fixed plain sentences per situation (comparison, Career MATCH / NO_MATCH / UNKNOWN /
   UNSUPPORTED, Career natal, other domain with or without periods); never a status code;
   (6) **provisional** (toggle on only): each provisional rule the answer shows with an approved
@@ -1337,6 +1339,54 @@ Presentation and governance only, no doctrine. Design: `docs/review/pre-approved
 - **Answer text**: the two consultation follow-up replies that printed a timing window's raw
   precision code ("Precision: BROAD_PERIOD.") now say "Precision: broad period." / "sub-period"
   (the wording the answer's timing section already used); benchmark v33 (J03, J07).
+
+#### NEXT-PLAINWORDS-02 (owner's Part A, glossary v2, dates in follow-up replies)
+
+Presentation and governance only; no doctrine, no calculation changed.
+
+- **Owner's Part A** (Atul, 2026-12-03, "owner-approved, not independently certified"), recorded
+  with `--apply ../../docs/review/plain-words-review.owner-2026-12-03.md --approved-on
+  2026-12-03` (the handed-back sheet is kept beside the re-rendered one): 27 drafts approved as
+  written, 7 approved with the owner's edit (A2, A6, A18, A22, A23, A24, A26; A26 is the draft
+  with "JyotishAI" replaced by "The app"), so 34 of 40 `OWNER_APPROVED`, corpus
+  `jyotish.plain-words.paraphrases@v2`. Six owner edits failed a check and were not applied; they
+  stay `DRAFT` (the panel shows nothing for them): A4 `evaluative_wording:good`, A13 and A14
+  `domain_wording:guarantee` (Children guard), A21 `ranking_wording:more`, A28 and A31
+  `sentence_count` (one sentence). The smallest passing change for each is in the sheet's notes
+  (tested, not applied). No guard was changed.
+- **Part A, round 2** (the owner's written instruction, Atul, 2026-12-03, "owner-approved, not
+  independently certified"): the six recorded as owner edits with `--apply
+  ../../docs/review/plain-words-review.owner-2026-12-03-round2.md --approved-on 2026-12-03` (the
+  sheet ticked by engineering from the instruction, kept beside the others): A4 with engineering's
+  fix ("family support, companions or friends, …"); A21 "greater comfort later in life"; A28 and
+  A31 the owner's text plus "This is what the text says."; A13 and A14 the owner's text with
+  engineering's fix for the last sentence ("It does not establish children or their number, or give
+  timing." / "It does not establish children or timing."), because the owner's ending ("It does not
+  say whether there will be children, how many, or when." / "… whether there will be children or
+  when.") failed `new_meaning:will` (and without "will" it drops the admitted "number" / "timing"
+  limit); the owner's instruction was to use the fix in that case. 0 refused. Corpus
+  `jyotish.plain-words.paraphrases@v3`: **40 of 40 `OWNER_APPROVED`**. No guard was changed.
+  Benchmark v35: every journey identical to v34; only the flag-on panel counts move (269
+  paraphrases shown over 30 rules, was 241 over 26: A13, A14, A21 and A31 occur in the benchmark's
+  charts, A4 and A28 do not; 0 unapproved, 0 differing from their record).
+- **Glossary v2** (`docs/glossary/jyotish-glossary.v2.json`, `@v2`; v1 kept unchanged): the last
+  sentence of `calculated_fact` reads "The panel that explains them never calculates them; it only
+  explains the facts shown above." (was "The AI that writes this explanation never calculates
+  them; …"), on the owner's instruction; every other entry identical. The version is new because
+  each explanation records the glossary version it used. Pending the owner like every entry
+  (Part B); still not shown by the panel. Part C pending.
+- **Dates in follow-up replies**: every period bound a consultation reply prints is a date in the
+  bound's own zone ("1 Jan 2027"; a UTC bound its UTC date, a local bound its local date), never
+  an ISO timestamp ("2027-01-01T00:00:00+00:00"): "Which Dasha applies?" (Career: source MD/AD,
+  local source MD/AD, overlap with the year, local overlap), its matched timing rule (source
+  period, requested intersection), "Which Dasha supports it?" (calculated period, requested-date
+  intersection) and "Why …?" on a matched timing claim (authorized intersection, complete source
+  period). Wording around the dates ("UTC", "(end exclusive)") unchanged; the calculated bounds and
+  every identifier (segment ids, timing references) unchanged. The web's period cards read the
+  date form (and still the ISO form, so the web or the API can be rolled back alone); the
+  disclosure under them is now "View the full Dasha response" (was "… and UTC precision").
+  Benchmark v34: 11 journeys change by that only (J03, J07, J09, J20, S06, S11, S16, S21, S26,
+  F01, X03); `reply_date_counts`: 0 ISO timestamps in 9,773 user-facing strings.
 
 ### Task 10 deterministic context composition
 

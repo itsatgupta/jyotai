@@ -317,7 +317,7 @@ describe("QuestionAnalysis Career timing", () => {
     expect(onAnalyze).toHaveBeenCalledWith("Explain claim career-timing-status", "Explain the 2027 Career timing limitation", { reference_turn_id: "first", claim_ids: ["career-timing-status"] });
   });
 
-  it("shows Dasha follow-up transitions without microseconds and retains the exact reply", () => {
+  it("still reads an older API's ISO bounds without microseconds and retains the exact reply", () => {
     const reply = "For 2027, the calculated Vimshottari periods are: Saturn Mahadasha, Sun Antardasha: source MD 2016-09-18T13:31:45.502436+00:00 to 2035-09-19T07:31:45.502436+00:00 UTC; local overlap 2027-01-01T00:00:00+00:00 to 2027-08-22T22:04:45.502436+00:00 (end exclusive). Saturn Mahadasha, Moon Antardasha: source MD 2016-09-18T13:31:45.502436+00:00 to 2035-09-19T07:31:45.502436+00:00 UTC; local overlap 2027-08-22T22:04:45.502436+00:00 to 2028-01-01T00:00:00+00:00 (end exclusive). No reviewed Career timing rule matched 2027. These calculated periods alone do not establish a promotion.";
     const response = { state: { consultation_id: "one", turn_id: "reply", domain: "career", intent: null, claim_ids: [], evidence_item_ids: [], timing_references: [], manifest_id: "production", manifest_version: "v1", methodology_version: "v1", timing_release_id: "timing", timing_release_version: "v1", limitation: true }, analysis: null, reply, status: "answered" as const, source_references: [], resolved_claim_ids: [], resolved_evidence_item_ids: [], resolved_timing_references: [] };
     render(<QuestionAnalysis result={null} messages={[{ question: "Which Dasha applies?", response }]} onAnalyze={vi.fn()} loading={false} error="" />);
@@ -325,7 +325,20 @@ describe("QuestionAnalysis Career timing", () => {
     expect(document.querySelector(".reply-period-grid")).toHaveTextContent("Aug 22, 2027, 22:04 UTC+00:00");
     expect(document.querySelector(".reply-period-grid")).not.toHaveTextContent(".502436");
     expect(document.querySelector(".reply-limitation")).toHaveTextContent("No reviewed Career timing rule matched 2027");
-    expect(screen.getByText("View exact Dasha response and UTC precision").closest("details")).toHaveTextContent(".502436");
+    expect(screen.getByText("View the full Dasha response").closest("details")).toHaveTextContent(".502436");
+  });
+
+  it("shows the API's day-month-year period bounds as written (NEXT-PLAINWORDS-02)", () => {
+    const reply = "For 2027, the calculated Vimshottari periods are: Jupiter Mahadasha, Moon Antardasha: source MD 18 Mar 2015 to 18 Mar 2031 UTC; local source MD 18 Mar 2015 to 18 Mar 2031; source AD 17 Jul 2026 to 16 Nov 2027 UTC; local source AD 17 Jul 2026 to 16 Nov 2027; overlap with 2027 1 Jan 2027 to 16 Nov 2027 UTC (end exclusive); local overlap 1 Jan 2027 to 16 Nov 2027 (end exclusive). Jupiter Mahadasha, Mars Antardasha: source MD 18 Mar 2015 to 18 Mar 2031 UTC; local source MD 18 Mar 2015 to 18 Mar 2031; source AD 16 Nov 2027 to 22 Oct 2028 UTC; local source AD 16 Nov 2027 to 22 Oct 2028; overlap with 2027 16 Nov 2027 to 1 Jan 2028 UTC (end exclusive); local overlap 16 Nov 2027 to 1 Jan 2028 (end exclusive). No reviewed Career timing rule matched 2027. These calculated periods alone do not establish a promotion.";
+    const response = { state: { consultation_id: "one", turn_id: "reply", domain: "career", intent: null, claim_ids: [], evidence_item_ids: [], timing_references: [], manifest_id: "production", manifest_version: "v1", methodology_version: "v1", timing_release_id: "timing", timing_release_version: "v1", limitation: true }, analysis: null, reply, status: "answered" as const, source_references: [], resolved_claim_ids: [], resolved_evidence_item_ids: [], resolved_timing_references: [] };
+    render(<QuestionAnalysis result={null} messages={[{ question: "Which Dasha applies?", response }]} onAnalyze={vi.fn()} loading={false} error="" />);
+    const periods = document.querySelectorAll(".reply-period");
+    expect(periods).toHaveLength(2);
+    expect(periods[0]).toHaveTextContent("1 Jan 2027 → 16 Nov 2027 (end exclusive)");
+    expect(periods[1]).toHaveTextContent("16 Nov 2027 → 1 Jan 2028 (end exclusive)");
+    expect(document.querySelector(".reply-period-grid")).not.toHaveTextContent(/\d{4}-\d{2}-\d{2}T/);
+    expect(document.querySelector(".reply-limitation")).toHaveTextContent("No reviewed Career timing rule matched 2027");
+    expect(screen.getByText("View the full Dasha response").closest("details")).toHaveTextContent("source MD 18 Mar 2015 to 18 Mar 2031 UTC");
   });
 
   it("distinguishes full and partial unsupported ranges", () => {

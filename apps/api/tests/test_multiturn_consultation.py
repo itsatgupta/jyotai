@@ -13,6 +13,7 @@ from astrologer.application.consultation import (
     ConsultationRequest,
     ConsultationService,
     ConsultationStore,
+    _day,
 )
 from astrologer.application.context import DeterministicAstrologyContextService
 from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
@@ -111,8 +112,15 @@ def test_dasha_followup_preserves_complete_and_intersected_periods(
     assert window.source.dasha_scope in (reply.reply or "")
     assert window.mahadasha_lord is not None
     assert f"{window.mahadasha_lord.title()} Mahadasha" in (reply.reply or "")
-    assert window.source_start.isoformat() in (reply.reply or "")
-    assert window.effective_start.isoformat() in (reply.reply or "")
+    # NEXT-PLAINWORDS-02: the complete and the intersected period, each as a date.
+    assert f"Source period {_day(window.source_start)} to {_day(window.source_end)} UTC" in (
+        reply.reply or ""
+    )
+    assert (
+        f"requested intersection {_day(window.effective_start)} to {_day(window.effective_end)}"
+        in (reply.reply or "")
+    )
+    assert window.source_start.isoformat() not in (reply.reply or "")
     assert "exact date" in (reply.reply or "")
 
 
