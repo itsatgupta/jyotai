@@ -128,9 +128,9 @@ def test_the_rule_check_applies_to_rule_paragraphs_only() -> None:
     assert rejection is None or rejection.reason != "rule_without_rule_reference"
 
 
-def test_versions_record_validator_v3_and_prompt_v6() -> None:
-    assert VALIDATOR_VERSION == "plain-words-validator-v3"
-    assert PROMPT_VERSION == "plain-words-prompt-v6"
+def test_versions_record_validator_v4_and_prompt_v7() -> None:
+    assert VALIDATOR_VERSION == "plain-words-validator-v4"
+    assert PROMPT_VERSION == "plain-words-prompt-v7"
 
 
 # --- prompt v5 and v6 ----------------------------------------------------------------------
@@ -148,8 +148,8 @@ def test_the_prompt_has_no_copyable_rule_or_counting_example() -> None:
 
 def test_the_prompt_rules_out_counting_numbers_and_terms_without_a_glossary_entry() -> None:
     lowered = _INSTRUCTIONS.lower()
-    assert "never count" in lowered
-    for counting in ("'one more'", "'two more'", "'both'", "'several'", "a third", "'more'"):
+    assert "counting or ordering word" in lowered
+    for counting in ("'one more'", "'two more'", "'both'", "'several'", "'another'", "'more'"):
         assert counting in lowered
     assert "number word" in lowered
     assert "a term with no glossary entry in the packet is never used" in lowered
@@ -169,6 +169,17 @@ def test_v6_the_rule_stands_alone_and_nothing_is_announced() -> None:
     )
     assert "never announce what comes next" in lowered
     assert "point, points" in lowered
+
+
+def test_v7_states_the_validator_v4_limits() -> None:
+    lowered = _INSTRUCTIONS.lower()
+    assert "at most three glossary references" in lowered
+    assert "four or more and the whole explanation is rejected" in lowered
+    assert "never before any other reference" in lowered
+    assert "not 'also, {fact:lagna}'" in lowered and "not after a colon" in lowered
+    assert "always cite {gloss:no_date_or_ranking}" in lowered
+    assert "without numbering them" in lowered
+    assert "drops the whole explanation if any paragraph breaks one" in lowered
 
 
 # --- preview access -----------------------------------------------------------------------------
@@ -242,8 +253,8 @@ def test_flag_off_with_the_preview_header_runs_the_explainer(
     body = _analyze(client, header=TOKEN)
     assert fake.calls == 1
     explanation = body["answers"][0]["plain_words"]
-    assert explanation["prompt_version"] == "plain-words-prompt-v6"
-    assert explanation["validator_version"] == "plain-words-validator-v3"
+    assert explanation["prompt_version"] == "plain-words-prompt-v7"
+    assert explanation["validator_version"] == "plain-words-validator-v4"
     # The consultation endpoint, too.
     response = client.post(
         "/api/v1/consultation", json=_body(MARRIAGE), headers={PREVIEW_HEADER: TOKEN}
@@ -565,8 +576,8 @@ def test_health_explainer_shows_todays_counts_and_mode(monkeypatch: pytest.Monke
     assert (health["input_tokens"], health["output_tokens"]) == (5_000, 500)
     assert health["daily_call_cap"] == 500
     assert health["date_utc"] == datetime.now(UTC).date().isoformat()
-    assert health["prompt_version"] == "plain-words-prompt-v6"
-    assert health["validator_version"] == "plain-words-validator-v3"
+    assert health["prompt_version"] == "plain-words-prompt-v7"
+    assert health["validator_version"] == "plain-words-validator-v4"
     # No user data: no question, birth detail or answer text.
     text = response.text
     for value in (CAREER, "1960-04-01", "Synthetic", "28.6", "plain_words", "answer"):
@@ -625,14 +636,32 @@ def _long_term_paragraph(packet: PlainWordsPacket) -> str:
 
 
 def test_a_rendered_paragraph_over_the_limit_is_rejected_not_raised() -> None:
-    packet = _long_glossary_packet()
-    paragraph = _ParagraphOutput(topic="term", text=_long_term_paragraph(packet))
+    # Since validator v4 a glossary dump is rejected first (too_many_glossary_entries); a
+    # paragraph can still render past the limit through long answer sentences.
+    long_sentence = "This is a long synthetic answer sentence about the chart. " * 25
+    packet = PlainWordsPacket(
+        domain="career",
+        items=tuple(
+            PacketItem(id=f"answer:a{n}", kind="answer", text=long_sentence.strip())
+            for n in (1, 2, 3)
+        ),
+    )
+    paragraph = _ParagraphOutput(
+        topic="derivation", text="The answer says this. {answer:a1} {answer:a2} {answer:a3}"
+    )
     from astrologer.composition.plain_words import render
 
     rendered, _pieces = render(paragraph.text, packet.by_id())
     assert len(rendered) > 4000
     rejection = validate_plain_words([paragraph], packet, active_glossary())
     assert rejection is not None and rejection.reason == "too_long"
+
+
+def test_a_glossary_dump_is_rejected() -> None:
+    packet = _long_glossary_packet()
+    paragraph = _ParagraphOutput(topic="term", text=_long_term_paragraph(packet))
+    rejection = validate_plain_words([paragraph], packet, active_glossary())
+    assert rejection is not None and rejection.reason == "too_many_glossary_entries"
 
 
 class _Writes:

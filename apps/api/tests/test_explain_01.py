@@ -139,16 +139,13 @@ def _faithful(packet: dict[str, object]) -> dict[str, object]:
             "topic": "derivation",
             "text": (
                 "Let us begin where every chart begins, with the Lagna. {fact:lagna}, and "
-                "{fact:house1}. Counting on from there, {fact:house10}. {fact:ruler10}, and "
+                "{fact:house1}. Next, {fact:house10}. {fact:ruler10}, and "
                 "{fact:lord10}. {fact:lord10_in}."
             ),
         },
         {
             "topic": "derivation",
-            "text": (
-                "{fact:moon_nakshatra}. Its lord starts the count: {fact:first_mahadasha}. "
-                f"{direct}"
-            ),
+            "text": (f"{{fact:moon_nakshatra}}. Then, {{fact:first_mahadasha}}. {direct}"),
         },
         {
             "topic": "term",
@@ -170,7 +167,7 @@ def _faithful(packet: dict[str, object]) -> dict[str, object]:
 
 def _term_only(packet: dict[str, object]) -> dict[str, object]:
     """A domain-agnostic explanation: one glossary term."""
-    return {"paragraphs": [{"topic": "term", "text": "One term first. {gloss:house_lord}"}]}
+    return {"paragraphs": [{"topic": "term", "text": "One term to know. {gloss:house_lord}"}]}
 
 
 def _service(writer: Writer = _faithful) -> tuple[AskJyotAIService, _Fake]:
@@ -357,8 +354,8 @@ def test_a_faithful_explanation_is_accepted_with_versions_and_resolved_ids() -> 
     explanation = answer.plain_words
     assert explanation is not None
     assert explanation.explainer_version == "plain-words-v2"
-    assert explanation.prompt_version == "plain-words-prompt-v6"
-    assert explanation.validator_version == "plain-words-validator-v3"
+    assert explanation.prompt_version == "plain-words-prompt-v7"
+    assert explanation.validator_version == "plain-words-validator-v4"
     assert explanation.packet_version == "plain-words-packet-v3"
     assert (explanation.glossary_id, explanation.glossary_version) == (
         "jyotish.glossary.plain-words",

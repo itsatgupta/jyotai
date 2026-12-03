@@ -764,6 +764,25 @@ def render(text: str, items: Mapping[str, PacketItem]) -> tuple[str, tuple[str, 
 # states every relation between facts, so the model lists facts and never links them.
 _JOIN_WORDS: Final = frozenset({"and", "or", "also"})
 _BOUNDARY: Final = re.compile(r"[.!?;]")
+# NEXT-EXPLAIN-PREVIEW-02 (owner-approved, 2026-12-03): a fact reference renders a whole clause,
+# so it starts its sentence, follows one step word at a sentence start, or follows "and"/"or"
+# right after another fact or period (gate run 5, Sample 16: "Another step is Mercury is in …").
+_STEP_LEAD_IN: Final = re.compile(r"(?:^|[.!?]\s+)\s*(?:First|Next|Then|Finally),\s*$", re.I)
+_STEP_WORD_AT_END: Final = re.compile(r"(?:First|Next|Then|Finally),\s*$", re.I)
+_SENTENCE_END: Final = re.compile(r"[.!?]\s*$")
+_FACT_JOIN: Final = re.compile(r"\s*,?\s*(?:and|or)\s+", re.I)
+
+
+def _fact_reference_placed(before: str, previous: "PacketItem | None") -> bool:
+    if not before.strip():
+        return previous is None or previous.kind in SENTENCE_KINDS
+    if _SENTENCE_END.search(before) or _STEP_LEAD_IN.search(before):
+        return True
+    return (
+        previous is not None
+        and previous.kind in CLAUSE_KINDS
+        and _FACT_JOIN.fullmatch(before) is not None
+    )
 
 
 def _placement_rejection(
@@ -796,8 +815,37 @@ def _placement_rejection(
             and not _words(before) <= _JOIN_WORDS
         ):
             return "references_joined_by_claim"
+        elif item.kind == "fact" and not _fact_reference_placed(before, previous):
+            return "fact_reference_inside_sentence"
         previous = item
     return None
+
+
+# NEXT-EXPLAIN-PREVIEW-02 (owner-approved, 2026-12-03): no counting or enumeration in the model's
+# own words ("Here is the first term … Here is another …", "Last, the answer uses:", "The
+# second is this").  The step words "First,", "Next,", "Then," and "Finally," are allowed only as
+# the lead-in of a fact reference at a sentence start (the derivation's steps).
+_COUNTING_RE: Final = re.compile(
+    rf"\b(?:{'|'.join(_ORDINAL_WORDS)}|firstly|secondly|thirdly|lastly|last|another|both|"
+    r"several|few|next|then|finally)\b",
+    re.I,
+)
+
+
+def _counting_word(segments: Sequence[_Segment], items: Mapping[str, PacketItem]) -> str | None:
+    """The first counting or enumeration word in the model's own words, else None."""
+    own: list[str] = []
+    for segment in segments:
+        text = segment.text
+        if (
+            segment.reference is not None
+            and items[segment.reference].kind == "fact"
+            and _STEP_LEAD_IN.search(text) is not None
+        ):
+            text = _STEP_WORD_AT_END.sub("", text)  # the allowed step word itself
+        own.append(text)
+    match = _COUNTING_RE.search(" ".join(own))
+    return match.group() if match else None
 
 
 _COPY_WORDS: Final = 8
@@ -831,6 +879,8 @@ class Rejection:
 
 
 MIN_PARAGRAPH_CHARS: Final = 40
+MAX_GLOSSARY_PER_PARAGRAPH: Final = 3
+NO_DATE_ENTRY: Final = "gloss:no_date_or_ranking"
 
 
 def validate_plain_words(
@@ -899,6 +949,13 @@ def _reference_rejection(
     # rule presented as "the reviewed rule the answer quotes" where the answer shows none.
     if paragraph.topic == "rule" and not any(item.kind == "rule" for item in cited):
         return "rule_without_rule_reference"
+    # NEXT-EXPLAIN-PREVIEW-02 (owner-approved, 2026-12-03): no glossary dump (gate run 5: 15 of
+    # 18 term paragraphs cited five to fifteen entries), and the "no date" paragraph cites the
+    # no-date entry (Sample 18 listed the answer's sentences instead).
+    if sum(item.kind == "gloss" for item in cited) > MAX_GLOSSARY_PER_PARAGRAPH:
+        return "too_many_glossary_entries"
+    if paragraph.topic == "no_date_or_ranking" and NO_DATE_ENTRY not in found:
+        return "no_date_without_no_date_entry"
     return _placement_rejection(_segments(text), items)
 
 
@@ -941,6 +998,8 @@ def _content_rejection(
         return "children_wording"
     if ranking_violation(own) is not None:
         return "ranking_wording"
+    if _counting_word(_segments(paragraph.text), items) is not None:
+        return "counting_wording"
     if evaluative_violation(rendered, pieces) is not None:
         return "evaluative_wording"
     for sentence in _sentences([own]):
@@ -989,7 +1048,7 @@ def terms_used(items: Sequence[PacketItem], glossary: Glossary) -> tuple[str, ..
 
 # --- the explainer --------------------------------------------------------------------------
 
-PROMPT_VERSION: Final = "plain-words-prompt-v6"
+PROMPT_VERSION: Final = "plain-words-prompt-v7"
 # NEXT-EXPLAIN-03: the model reads references and roles (never the rendered text), plus the
 # admitted text of the rules the answer shows and the glossary entries it uses.  v4 (after gate
 # run 1, 8% accepted): paragraph count, colons before sentence references, one-word lead-ins
@@ -1006,6 +1065,10 @@ PROMPT_VERSION: Final = "plain-words-prompt-v6"
 # announced houses ("Now for the eleventh house").  v6 (one adjustment after gate run 3): the
 # rule reference stands after its lead-in with nothing after it; {gloss:reviewed_rule} belongs
 # in the term paragraph; exactly one term paragraph; no "more", "point" or announcing words.
+# v7 (NEXT-EXPLAIN-PREVIEW-02): states validator v4's four rules as hard limits (at most three
+# glossary entries, chosen for this answer; no counting or ordering words except the step word
+# before a fact; where a fact reference may stand; the no-date entry always in its paragraph)
+# and says a broken rule drops the whole explanation.
 _INSTRUCTIONS: Final = "\n".join(
     (
         "You are a patient, warm senior Vedic astrologer teaching a newcomer how to read the "
@@ -1019,12 +1082,12 @@ _INSTRUCTIONS: Final = "\n".join(
         "sentences; the references carry everything else.",
         "Your own words never contain:",
         "- a digit or any number word (two, nine, twelve, twenty-seven, hundred, twice);",
-        "- a counting word: never count or number the things you list. No 'one ... another "
-        "... a third', no 'both', 'a few', 'several', 'each of the', 'the last', and never "
-        "the word 'more' in any form ('one more', 'two more', 'a few more'). Never announce "
-        "what comes next ('Two more terms', 'A few more ideas', 'Now for the eleventh "
-        "house'). The step words 'First,', 'Next,', 'Then,' and 'Finally,' before a fact are "
-        "the only exception;",
+        "- a counting or ordering word: no 'first', 'second', 'third', 'another', 'last', "
+        "'both', 'a few', 'several', 'each of the', and never 'more' in any form ('one more', "
+        "'two more'). 'First,', 'Next,', 'Then,' and 'Finally,' are allowed only directly "
+        "before a fact reference at the start of a sentence (the derivation steps), never "
+        "before any other reference ('Next, the answer uses: {gloss:d1}' is rejected). Never "
+        "announce what comes next ('Two more terms', 'Now for the eleventh house');"
         "- a month, a planet name (Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, "
         "Ketu), a sign name or a nakshatra name;",
         "- a house or lord ordinal such as 'tenth house', '7th house', 'seventh lord' or "
@@ -1043,12 +1106,14 @@ _INSTRUCTIONS: Final = "\n".join(
         "echo a role. Never reuse five or more words in a row from any text: put the "
         "reference instead. Say 'this house', 'this planet', 'this period' or 'this step'.",
         "How references fit into sentences:",
-        "- A fact reference renders a whole clause with its own subject and verb. Write it "
-        "as the whole sentence ('{fact:house10}.') or after a one-word lead-in and a comma "
-        "('First, {fact:lagna}.', 'Next, {fact:ruler10}.', 'Then, {fact:lord10_in}.'). "
-        "Never put other words before it: not 'The planet that rules it is {fact:ruler10}', "
-        "not 'Here is where it sits: {fact:planet_venus}', not 'Another step is "
-        "{fact:lord10_in}'.",
+        "- A fact reference renders a whole clause with its own subject and verb. It may "
+        "stand only (a) at the start of a sentence ('{fact:house10}.'), (b) right after one "
+        "step word and a comma at the start of a sentence ('First, {fact:lagna}.', 'Next, "
+        "{fact:ruler10}.', 'Then, {fact:lord10_in}.', 'Finally, {fact:lord10}.'), or (c) right "
+        "after 'and' or 'or' that follows another fact ('{fact:ruler10}, and {fact:lord10}.'). "
+        "No other words before it: not 'Also, {fact:lagna}', not 'Here, {fact:lagna}', not "
+        "'The planet that rules it is {fact:ruler10}', not after a colon, not 'Another step "
+        "is {fact:lord10_in}'.",
         "- A period reference renders a period with its own dates. Use it as a noun: 'The "
         "answer names {period:p1} and {period:p2}.' Two facts or periods in one sentence may "
         "be joined only by 'and' or 'or'.",
@@ -1070,20 +1135,25 @@ _INSTRUCTIONS: Final = "\n".join(
         '2. "derivation": only if the packet lists periods: the Dasha facts (birth '
         "nakshatra, its lord, the first Mahadasha), one per sentence, then 'The answer names "
         "...' with the period references joined by 'and'.",
-        '3. "term": exactly one paragraph (never a second one), with up to three glossary '
-        "references whose answer_uses_term is true, each after its own short lead-in ending "
-        "with a colon (vary the lead-ins and never count them), each optionally followed by "
-        "one sentence of at most fifteen fresh words on what the term is for.",
+        '3. "term": exactly one paragraph (never a second one) with at most three glossary '
+        "references whose answer_uses_term is true; four or more and the whole explanation is "
+        "rejected. Choose the three terms a newcomer most needs for this answer and leave the "
+        "rest out. Put each after its own short lead-in ending with a colon that neither "
+        "counts nor orders ('The answer uses this term:', 'It also uses this term:', 'This "
+        "term appears too:'), each optionally followed by one sentence of at most fifteen "
+        "fresh words on what the term is for.",
         '4. "rule": only if the packet has a "rules" group. Put each rule reference after a '
         "short lead-in ending with a colon, and write nothing after it: the rule's own text "
         'is shown as it stands. If the packet has no "rules" group, write no "rule" '
         "paragraph at all. An answer sentence is never a rule, and {gloss:reviewed_rule} is a "
         'glossary entry: it belongs in the "term" paragraph, never in a "rule" paragraph.',
-        '5. "no_date_or_ranking": a lead-in, {gloss:no_date_or_ranking}, then each '
-        "reference in no_date_paragraph_must_cite after its own lead-in ending with a colon.",
+        '5. "no_date_or_ranking": always cite {gloss:no_date_or_ranking} (without it the '
+        "paragraph is rejected): a short lead-in, {gloss:no_date_or_ranking}, then each "
+        "reference in no_date_paragraph_must_cite after its own lead-in ending with a colon. "
+        "List no other answer sentences here.",
         '6. "provisional": only if provisional_items are listed: say that the item is '
-        "provisional and not yet checked by the expert reviewer, then reference it after a "
-        "colon, then {gloss:provisional} after a colon.",
+        "provisional and not yet checked by the expert reviewer, then reference each item "
+        "after a colon without numbering them, then {gloss:provisional} after a colon.",
         "The shape of the first paragraphs (the references in a real packet differ; write "
         "your own words for every other paragraph):",
         '{"paragraphs": [{"topic": "derivation", "text": "Let us read the chart step by '
@@ -1091,6 +1161,8 @@ _INSTRUCTIONS: Final = "\n".join(
         '{fact:lord10}. Finally, {fact:lord10_in}."}, {"topic": "derivation", "text": "Now '
         "the periods. First, {fact:moon_nakshatra}. Next, {fact:nakshatra_lord}. Then, "
         '{fact:first_mahadasha}. The answer names {period:p1} and {period:p2}."}, ...]}',
+        "The app checks every rule above and drops the whole explanation if any paragraph "
+        "breaks one.",
         "Never write: will, likely, expect, predict, prediction, promise, good, bad, strong, "
         "weak, favourable, better, worse, more, less, higher, lower, top, point, points, "
         "score, weight, significant, certain, definitely, soon. Never compare or rank "
@@ -1154,8 +1226,13 @@ _POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="plain-words
 DEFAULT_DEADLINE_SECONDS: Final = 12.0
 # v3 (NEXT-EXPLAIN-PREVIEW): + ``rule_without_rule_reference`` (owner-approved) and
 # ``too_long`` (a rendered paragraph over PLAIN_WORDS_PARAGRAPH_MAX_CHARS, which building the
-# explanation used to refuse by raising); every v2 check unchanged.
-VALIDATOR_VERSION: Final = "plain-words-validator-v3"
+# explanation used to refuse by raising); every v2 check unchanged.  v4
+# (NEXT-EXPLAIN-PREVIEW-02, owner-approved after gate run 5): + ``too_many_glossary_entries`` (more
+# than three glossary references in a paragraph), ``counting_wording`` (first/second/…/another/
+# last/both/several/few, and next/then/finally except as a step word before a fact),
+# ``fact_reference_inside_sentence`` (a fact reference only at a sentence start, after one step
+# word or after "and"/"or" following a fact or period) and ``no_date_without_no_date_entry``.
+VALIDATOR_VERSION: Final = "plain-words-validator-v4"
 
 
 class PlainWordsExplainer:

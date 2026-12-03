@@ -300,7 +300,7 @@ def test_the_app_still_renders_the_facts_the_provider_never_saw() -> None:
     def writer(packet: dict[str, object]) -> dict[str, object]:
         period = _by_text(packet, "periods", "the Mercury Mahadasha")["ref"]
         return _one(
-            packet, f"First, {{fact:lagna}}. Then {{fact:lord10_in}}. The answer names {period}."
+            packet, f"First, {{fact:lagna}}. Then, {{fact:lord10_in}}. The answer names {period}."
         )
 
     service, fake = _service(writer)
@@ -311,7 +311,7 @@ def test_the_app_still_renders_the_facts_the_provider_never_saw() -> None:
     for value in ("Virgo", "Aquarius", "6th house", "11 Apr 2024", "11 Apr 2041"):
         assert value in shown and value not in payload
     assert shown == (
-        "First, your Lagna is Virgo. Then your 10th lord is in Aquarius, your 6th house. The "
+        "First, your Lagna is Virgo. Then, your 10th lord is in Aquarius, your 6th house. The "
         "answer names the Mercury Mahadasha (11 Apr 2024 to 11 Apr 2041)."
     )
 

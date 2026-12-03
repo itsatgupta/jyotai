@@ -164,10 +164,10 @@ def test_rejected_paragraphs_drop_the_whole_explanation(case: str) -> None:
 @pytest.mark.parametrize(
     "text",
     [
-        "{fact:lagna}. Counting on, {fact:house10}.",
+        "{fact:lagna}. Next, {fact:house10}.",
         "{fact:ruler10}, and {fact:lord10}.",
         "{fact:house10} or {fact:house1}.",
-        "First comes the Lagna: {gloss:lagna}",
+        "Here is the Lagna: {gloss:lagna}",
         "Here is the step. {fact:lagna}.",
     ],
 )
