@@ -596,8 +596,8 @@ class PlainWordsExplanation(_FrozenModel):
     # alone, no "more" or announcing words) and validator v3 (a "rule" paragraph must cite a
     # reviewed rule).
     explainer_version: Literal["plain-words-v2"] = "plain-words-v2"
-    prompt_version: Literal["plain-words-prompt-v6"] = "plain-words-prompt-v6"
-    validator_version: Literal["plain-words-validator-v3"] = "plain-words-validator-v3"
+    prompt_version: Literal["plain-words-prompt-v7"] = "plain-words-prompt-v7"
+    validator_version: Literal["plain-words-validator-v4"] = "plain-words-validator-v4"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
     glossary_id: str
     glossary_version: str

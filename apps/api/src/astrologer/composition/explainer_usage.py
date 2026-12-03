@@ -17,6 +17,7 @@ starts them again at zero, so the cap bounds calls per process and day.
 """
 
 import logging
+from collections import Counter
 from collections.abc import Callable
 from concurrent.futures import Future
 from dataclasses import asdict, dataclass, field
@@ -29,6 +30,20 @@ from astrologer.composition.models import CompositionProviderResponse
 
 _LOGGER = logging.getLogger(__name__)
 DEFAULT_DAILY_CALL_CAP: Final = 500
+_MAX_LATENCIES: Final = 20_000
+
+
+def _distribution(values: list[int]) -> dict[str, int] | None:
+    """n, p50, p95 and max of the day's model-call latencies (nearest rank)."""
+    if not values:
+        return None
+    ordered = sorted(values)
+    return {
+        "n": len(ordered),
+        "p50": ordered[len(ordered) // 2],
+        "p95": ordered[min(len(ordered) - 1, int(len(ordered) * 0.95))],
+        "max": ordered[-1],
+    }
 
 
 def utc_now() -> datetime:
@@ -52,6 +67,9 @@ class DailyUsage:
     output_tokens: int = 0
     estimated_cost_usd: float = 0.0
     unpriced_calls: int = 0
+    # NEXT-EXPLAIN-PREVIEW-02: rejection reason codes and model-call latencies (no user data).
+    rejection_reasons: Counter[str] = field(default_factory=Counter)
+    _latencies_ms: list[int] = field(default_factory=list, repr=False)
     _cap_logged: bool = field(default=False, repr=False)
 
     def active(self) -> bool:
@@ -100,11 +118,17 @@ class ExplainerUsage:
         with self._lock:
             self._roll().cache_hits += 1
 
-    def record_outcome(self, outcome: str) -> None:
+    def record_outcome(
+        self, outcome: str, *, reason: str | None = None, latency_ms: int | None = None
+    ) -> None:
         """A model call's outcome: accepted, rejected or invalid_schema (both rejected),
-        timeout, provider_failed."""
+        timeout, provider_failed; with the rejection reason code and the call's latency."""
         with self._lock:
             day = self._roll()
+            if reason is not None and outcome in {"rejected", "invalid_schema"}:
+                day.rejection_reasons[reason] += 1
+            if latency_ms is not None and len(day._latencies_ms) < _MAX_LATENCIES:
+                day._latencies_ms.append(latency_ms)
             if outcome == "accepted":
                 day.accepted += 1
             elif outcome in {"rejected", "invalid_schema"}:
@@ -142,6 +166,8 @@ class ExplainerUsage:
         with self._lock:
             day = self._roll()
             values = {key: value for key, value in asdict(day).items() if not key.startswith("_")}
+            values["rejection_reasons"] = dict(day.rejection_reasons.most_common())
+            values["model_latency_ms"] = _distribution(day._latencies_ms)
         values["date_utc"] = day.date_utc.isoformat()
         values["counted_since_utc"] = day.counted_since_utc.isoformat(timespec="seconds")
         values["estimated_cost_usd"] = round(day.estimated_cost_usd, 6)
