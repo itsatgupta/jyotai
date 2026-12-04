@@ -122,13 +122,12 @@ DASHA_ORDER_SENTENCE: Final = (
 RUNNING_SENTENCE: Final = (
     "On {date}, the date of this answer, {mahadasha} is running, and inside it {antardasha}."
 )
-RULE_LEAD: Final = 'The reviewed rule above reads: "{statement}" In plain words ({label}): {text}'
-TIMING_RULE_LEAD: Final = (
-    'The reviewed timing rule above reads: "{statement}" In plain words ({label}): {text}'
-)
-PROVISIONAL_LEAD: Final = (
-    'The provisional item above reads: "{statement}" In plain words ({label}): {text}'
-)
+# Part C, C14-C16 (owner's change, 2026-12-04): the paraphrase line no longer quotes the
+# statement, which the answer shows just above (template v2; v1 read 'The reviewed rule above
+# reads: "{statement}" In plain words ({label}): {text}').
+RULE_LEAD: Final = "In plain words, the reviewed rule above means ({label}): {text}"
+TIMING_RULE_LEAD: Final = "In plain words, the reviewed timing rule above means ({label}): {text}"
+PROVISIONAL_LEAD: Final = "In plain words, the provisional item above means ({label}): {text}"
 TIMING_NOTES: Final[Mapping[str, str]] = {
     "comparison": (
         "JyotAI has no reviewed method for ranking periods, so the two years are set side by "

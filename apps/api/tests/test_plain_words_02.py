@@ -176,13 +176,20 @@ def test_the_owner_s_round_2_endings_for_a13_and_a14_fail_so_the_fix_was_used() 
         assert "`new_meaning:will`" in ENGINEERING_NOTES[rule.rule_id], number
 
 
+def pending_glossary() -> Glossary:
+    """The active glossary as it stood before the owner's approval of 2026-12-04."""
+    data = active_glossary().model_dump()
+    approvals = {**data["approvals"], "project_owner": "pending", "project_owner_on": None}
+    return Glossary.model_validate({**data, "approvals": approvals})
+
+
 def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     corpus = _all_drafts()
     active = active_paraphrase_corpus()
     # Round 1: the owner's ticked sheet.
-    round1, glossary, outcome = apply_review(
-        OWNER_SHEET.read_text(), corpus, active_glossary(), APPROVED_ON
-    )
+    # The glossary as it stood on 2026-12-03 (pending; the owner approved it on 2026-12-04).
+    pending = pending_glossary()
+    round1, glossary, outcome = apply_review(OWNER_SHEET.read_text(), corpus, pending, APPROVED_ON)
     assert set(outcome.approved) == _ids(AS_DRAFTED)
     assert set(outcome.edited) == _ids(EDITED)
     assert dict(outcome.refused) == {
@@ -196,29 +203,31 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
             assert record.status == "DRAFT" and record.owner_approval is None
         else:
             assert record == recorded[record.rule_id], record.rule_id
-    assert not outcome.glossary_approved and glossary == active_glossary()
+    assert not outcome.glossary_approved and glossary == pending
     assert len(outcome.glossary_open) == 23
     # Round 2: the six, from the owner's written instruction.
-    round2, glossary, outcome = apply_review(
-        ROUND2_SHEET.read_text(), round1, active_glossary(), APPROVED_ON
-    )
+    round2, glossary, outcome = apply_review(ROUND2_SHEET.read_text(), round1, pending, APPROVED_ON)
     assert outcome.approved == outcome.rejected == outcome.refused == outcome.unticked == ()
     assert set(outcome.edited) == _ids(set(REFUSED))
     assert round2.release_id == active.release_id == "jyotish.plain-words.paraphrases@v3"
     assert round2.records == active.records
-    # Parts B and C stay open for the owner.
-    assert not outcome.glossary_approved and glossary == active_glossary()
+    # Parts B and C stayed open for the owner (recorded on 2026-12-04, test_astro_view_01).
+    assert not outcome.glossary_approved and glossary == pending
     assert len(outcome.glossary_open) == 23
 
 
 # --- Part B: glossary v2 --------------------------------------------------------------------
 
 
-def test_glossary_v2_rewords_only_calculated_fact_and_stays_pending() -> None:
+def test_glossary_v2_rewords_only_calculated_fact() -> None:
     glossary = active_glossary()
     assert GLOSSARY_FILE == "jyotish-glossary.v2.json"
     assert (glossary.version, glossary.status) == ("v2", "PROVISIONAL")
-    assert glossary.approvals.project_owner == glossary.approvals.reviewer == "pending"
+    # NEXT-ASTRO-VIEW-01: owner-approved on 2026-12-04; the reviewer's approval is still pending.
+    assert (glossary.approvals.project_owner, glossary.approvals.reviewer) == (
+        "approved",
+        "pending",
+    )
     v1 = Glossary.model_validate_json(
         (REPO / "docs" / "glossary" / "jyotish-glossary.v1.json").read_text()
     )
@@ -238,9 +247,9 @@ def test_glossary_v2_rewords_only_calculated_fact_and_stays_pending() -> None:
         "The panel that explains them never calculates",
     )
     assert "AI" not in new_text.replace("JyotAI", "")
-    # Still kept out of the deterministic panel, and the sheet says why and that it is pending.
+    # Still kept out of the deterministic panel, and the sheet says why and that it is approved.
     assert "calculated_fact" in _NOT_IN_PANEL
-    assert "Pending the owner's approval" in GLOSSARY_NOTES["calculated_fact"]
+    assert "Owner-approved in this v2 wording" in GLOSSARY_NOTES["calculated_fact"]
 
 
 # --- the panel with the approved corpus -----------------------------------------------------
@@ -291,7 +300,9 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
         for r in active_paraphrase_corpus().records
         if r.rule_id == "bphs.d1.house_lord.11.in_9_or_10.wealth.v1"
     )
-    assert rule["text"].endswith(f"In plain words ({OWNER_APPROVED_LABEL}): {record.text}")
+    assert rule["text"] == (
+        f"In plain words, the reviewed rule above means ({OWNER_APPROVED_LABEL}): {record.text}"
+    )
     # The flag off: no panel, the answer unchanged.
     (off,) = _ask(_client(), "What does my chart say about wealth?", _birth())["analysis"][
         "answers"

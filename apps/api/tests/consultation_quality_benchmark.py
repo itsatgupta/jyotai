@@ -3395,7 +3395,9 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
             counts["provisional_paragraphs_without_badge"] += sum(
                 not p.get("badge") for p in provisional
             )
-            counts["paraphrases_shown"] += sum("In plain words (" in p["text"] for p in paragraphs)
+            counts["paraphrases_shown"] += sum(
+                _PARAPHRASE_LINE.search(p["text"]) is not None for p in paragraphs
+            )
             for paragraph in paragraphs:
                 shown = _shown_paraphrase(paragraph)
                 if shown is None:
@@ -3438,18 +3440,22 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
     }
 
 
-_PARAPHRASE_LABEL = "In plain words (owner-approved, not independently certified): "
+# The paraphrase line: template v1 ('… In plain words (owner-approved, …): <text>') and, since
+# NEXT-ASTRO-VIEW-01 (Part C, C14-C16), template v2 ('In plain words, the reviewed rule above
+# means (owner-approved, …): <text>'; also "reviewed timing rule" and "provisional item").
+_PARAPHRASE_LINE = re.compile(
+    r"In plain words(?:, the (?:reviewed rule|reviewed timing rule|provisional item) above "
+    r"means)? \(owner-approved, not independently certified\): "
+)
 
 
 def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None:
     """v34: the rule ids and the paraphrase text a rule or provisional paragraph shows, or
     None for any other paragraph."""
-    if (
-        paragraph["topic"] not in {"rule", "provisional"}
-        or _PARAPHRASE_LABEL not in (paragraph["text"])
-    ):
+    match = _PARAPHRASE_LINE.search(paragraph["text"])
+    if paragraph["topic"] not in {"rule", "provisional"} or match is None:
         return None
-    return list(paragraph.get("rule_ids") or []), paragraph["text"].split(_PARAPHRASE_LABEL, 1)[1]
+    return list(paragraph.get("rule_ids") or []), paragraph["text"][match.end() :]
 
 
 # --- v34 (NEXT-PLAINWORDS-02) ---------------------------------------------------------------

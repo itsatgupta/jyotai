@@ -5,10 +5,11 @@
   "language": "en",
   "drafted_by": "AI agent (NEXT-EXPLAIN-01), from JyotAI's documented method (docs/ASTROLOGY_METHOD.md)",
   "approvals": {
-    "project_owner": "pending",
-    "reviewer": "pending"
+    "project_owner": "approved",
+    "reviewer": "pending",
+    "project_owner_on": "2026-12-04"
   },
-  "note": "Plain-language definitions the 'In plain words' explainer may use, and nothing else. They describe JyotAI's calculation method and display conventions only; they carry no interpretation of any planet, house or sign. PROVISIONAL until the project owner and the reviewer approve each entry. The API ships an identical copy (apps/api/src/astrologer/knowledge/data/jyotish-glossary.v2.json); a test fails when the two differ. v2 (2026-12-03, NEXT-PLAINWORDS-02, owner instruction): the last sentence of calculated_fact no longer names 'the AI that writes this explanation'; every other entry is as in v1 (docs/glossary/jyotish-glossary.v1.json, kept unchanged).",
+  "note": "Plain-language definitions the 'In plain words' explainer may use, and nothing else. They describe JyotAI's calculation method and display conventions only; they carry no interpretation of any planet, house or sign. PROVISIONAL until the project owner and the reviewer approve each entry. The API ships an identical copy (apps/api/src/astrologer/knowledge/data/jyotish-glossary.v2.json); a test fails when the two differ. v2 (2026-12-03, NEXT-PLAINWORDS-02, owner instruction): the last sentence of calculated_fact no longer names 'the AI that writes this explanation'; every other entry is as in v1 (docs/glossary/jyotish-glossary.v1.json, kept unchanged). Owner-approved 2026-12-04 (NEXT-ASTRO-VIEW-01; every entry as written, B1 in its v2 wording), 'owner-approved, not independently certified'; the status stays PROVISIONAL until the reviewer approves.",
   "entries": [
     {
       "id": "calculated_fact",

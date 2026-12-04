@@ -32,3 +32,14 @@ describe("phone layout guards", () => {
     expect(phone).toMatch(/\.consultation-toolbar \{[^}]*flex-wrap: wrap/);
   });
 });
+
+// NEXT-ASTRO-VIEW-01: the owner's preview badge was fixed in a corner and covered the "In plain
+// words" panel's text on phones (360/390/430 px). Below the sidebar breakpoint it is in the flow.
+describe("preview badge on phones", () => {
+  it("is not fixed over the content at phone widths", () => {
+    const css = readFileSync(join(srcDir, "components", "PreviewBadge.css"), "utf8");
+    const phone = css.match(/@media \(max-width: (\d+)px\) \{([^@]*)\}\s*$/);
+    expect(Number(phone?.[1])).toBeGreaterThanOrEqual(430);
+    expect(phone?.[2]).toMatch(/\.preview-mode-badge \{[^}]*position: static/);
+  });
+});

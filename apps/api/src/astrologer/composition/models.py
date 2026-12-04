@@ -571,7 +571,9 @@ PLAIN_WORDS_PARAGRAPH_MAX_CHARS: Final = 4000
 # model's output is still limited to 8 by its own schema.
 PLAIN_WORDS_MAX_PARAGRAPHS: Final = 12
 DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
-DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v1"
+# v2 (NEXT-ASTRO-VIEW-01, owner's Part C change, 2026-12-04): the paraphrase lines no longer
+# quote the statement the answer shows just above.
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v2"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -616,7 +618,7 @@ class PlainWordsExplanation(_FrozenModel):
     prompt_version: Literal["plain-words-prompt-v7", "none"] = "plain-words-prompt-v7"
     validator_version: Literal["plain-words-validator-v4", "none"] = "plain-words-validator-v4"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
-    template_version: Literal["plain-words-template-v1"] | None = Field(
+    template_version: Literal["plain-words-template-v1", "plain-words-template-v2"] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
     paraphrase_corpus: str | None = Field(default=None, exclude_if=lambda value: value is None)

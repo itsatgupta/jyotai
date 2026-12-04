@@ -229,7 +229,10 @@ def test_glossary_is_provisional_and_identical_to_the_docs_file() -> None:
     assert docs == packaged
     glossary = active_glossary()
     assert glossary.status == "PROVISIONAL"
-    assert glossary.approvals.project_owner == glossary.approvals.reviewer == "pending"
+    # NEXT-ASTRO-VIEW-01: owner-approved on 2026-12-04 (open item 29); the reviewer is pending.
+    assert glossary.approvals.project_owner == "approved"
+    assert str(glossary.approvals.project_owner_on) == "2026-12-04"
+    assert glossary.approvals.reviewer == "pending"
     required = {
         "mahadasha",
         "antardasha",
