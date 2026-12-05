@@ -1,6 +1,6 @@
 # JyotAI privacy notice
 
-> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01; explainer provider line NEXT-EXPLAIN-02, narrowed NEXT-EXPLAIN-03; Astrologer's view line NEXT-ASTRO-VIEW-01). Not legal advice and not yet in force.**
+> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01; explainer provider line NEXT-EXPLAIN-02, narrowed NEXT-EXPLAIN-03; Astrologer's view line NEXT-ASTRO-VIEW-01, narrowed 2026-12-05). Not legal advice and not yet in force.**
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`) for the
 > owner's lawyer to check against India's Digital Personal Data Protection Act 2023. Bracketed
 > items `[…]` are for the owner and lawyer to complete. The app shows a short form of this
@@ -48,17 +48,19 @@ do not use it for advertising or profiling.
   behalf and keep standard request logs (time, page, IP address). [Processing terms; location.]
 - **No language-model provider** receives your data: the AI writing layer is switched off.
   [If it is turned on later, this notice must be updated first.]
-- [DRAFT, FOR THE LAWYER (NEXT-ASTRO-VIEW-01, 2026-12-05; replaces the NEXT-EXPLAIN-02/03 line),
-  not shown in the app while the Astrologer's view is off for visitors:] **Anthropic** (the AI
-  service that writes and checks the optional "Astrologer's view"): text derived from your chart
-  that your answer shows: your rising sign (Lagna), your houses with their signs and lords and
-  where those lords are placed, your Moon's nakshatra, your Dasha periods with their dates, and
-  the rule texts in your answer. No birth details (no date, time or place of birth, no name) and
-  never your question. Sent only when the Astrologer's view is on for you. [Anthropic's retention,
-  training-use and processing terms; location of processing and cross-border transfer. Whether
-  Dasha dates with your rising sign and nakshatra count as personal data (they can narrow down a
-  birth date). The view is off for visitors: when it is turned on, this line replaces the line
-  above and the app asks every browser to agree again.]
+- [DRAFT, FOR THE LAWYER (NEXT-ASTRO-VIEW-01, 2026-12-05; replaces the NEXT-EXPLAIN-02/03 line;
+  narrowed the same day: no chart value is sent), not shown in the app while the Astrologer's
+  view is off for visitors:] **Anthropic** (the AI service that writes and checks the optional
+  "Astrologer's view"): the fixed explanation texts of your answer with every value from your
+  chart (your rising sign, house signs and lords, where planets are placed, your nakshatra, your
+  Dasha periods and every date) replaced by a placeholder, and the rule texts your answer shows,
+  which can reveal which chart placements apply. No birth details (no date, time or place of
+  birth, no name), no value from your chart and never your question; JyotAI fills in your chart's
+  values itself after the text has been checked. Sent only when the Astrologer's view is on for
+  you. [Anthropic's retention, training-use and processing terms; location of processing and
+  cross-border transfer. Whether rule texts that reveal which placements apply count as personal
+  data. The view is off for visitors: when it is turned on, this line replaces the line above
+  and the app asks every browser to agree again.]
 
 No one else receives your data. We use no analytics, advertising or tracking tools and no
 cookies.
