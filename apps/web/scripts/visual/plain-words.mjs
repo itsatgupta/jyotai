@@ -61,6 +61,9 @@ async function measure(page, label) {
 const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const results = []; let worst = 99; let checked = 0; let failures = 0;
+// NEXT-ASTRO-VIEW-01: opened with ?preview=<token>, the preview badge must never cover panel text
+// (it was fixed in a corner and covered it on phones; below 820 px it is now in the page's flow).
+const badges = { views: 0, fixed: 0, overlaps: 0 };
 for (const width of widths) {
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -76,6 +79,22 @@ for (const width of widths) {
       if (open) await panel.locator("summary").click();
       await panel.scrollIntoViewIfNeeded();
       results.push({ tag: `${width}px ${theme}`, ...(await measure(page, `${question} panel ${open ? "open" : "closed"}`)) });
+      const badge = await page.evaluate(() => {
+        const element = document.querySelector(".preview-mode-badge");
+        if (!element) return null;
+        const r = element.getBoundingClientRect();
+        // Only text that is shown: a closed panel's paragraphs keep layout boxes in Chromium.
+        const hits = [...document.querySelectorAll(".plain-words p, .plain-words summary")].filter((node) => {
+          if (!node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+          const q = node.getBoundingClientRect();
+          return q.width > 0 && !(q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom);
+        }).length;
+        return { fixed: getComputedStyle(element).position === "fixed", hits };
+      });
+      if (badge) {
+        badges.views += 1; badges.fixed += badge.fixed; badges.overlaps += badge.hits;
+        if (badge.hits) console.log(`BADGE OVERLAP ${width}px ${theme} ${question}: ${badge.hits} panel element(s)`);
+      }
       if (open) {
         const ratios = await panel.evaluate((root) => {
           // Normalise any CSS colour (including color(srgb …) from color-mix) through a canvas.
@@ -98,4 +117,5 @@ for (const width of widths) {
 await browser.close();
 for (const r of results) console.log(`${r.overflow ? "OVERFLOW" : "ok      "} ${r.tag.padEnd(12)} ${r.view} (scrollWidth ${r.scrollWidth} / ${r.width})${r.offenders?.length ? " " + r.offenders.join(", ") : ""}`);
 console.log(`${results.length} overflow checks, ${results.filter((r) => r.overflow).length} overflow; contrast: ${checked} panel text elements, ${failures} below AA, lowest ${worst.toFixed(2)}:1`);
-process.exit(results.some((r) => r.overflow) || failures ? 1 : 0);
+console.log(`preview badge: ${badges.views} views with the badge, ${badges.fixed} fixed, ${badges.overlaps} overlaps with panel text`);
+process.exit(results.some((r) => r.overflow) || failures || badges.overlaps ? 1 : 0);
