@@ -82,6 +82,9 @@ class CompositionProviderResponse(_FrozenModel):
     # NEXT-EXPLAIN-01: token usage when the provider reports it (for cost accounting).
     input_tokens: int | None = Field(default=None, ge=0)
     output_tokens: int | None = Field(default=None, ge=0)
+    # NEXT-ASTRO-VIEW-01: prompt-cache tokens (Anthropic reports them apart from input_tokens).
+    cache_creation_input_tokens: int | None = Field(default=None, ge=0)
+    cache_read_input_tokens: int | None = Field(default=None, ge=0)
 
 
 class LanguageModelTransport(Protocol):
@@ -645,6 +648,51 @@ class PlainWordsExplanation(_FrozenModel):
     )
 
 
+# NEXT-ASTRO-VIEW-01: the "Astrologer's view".  A language model (the writer) explains the
+# deterministic panel in a senior astrologer's voice; every planet, sign, house, date, period and
+# number in it was rendered by the app from a reference; deterministic checks and a second model
+# call (the judge) accepted every sentence.  Any failure drops the whole view.
+ASTRO_VIEW_VERSION: Final = "astro-view-v1"
+ASTRO_VIEW_PARAGRAPH_MAX_CHARS: Final = 1500
+ASTRO_VIEW_MIN_PARAGRAPHS: Final = 3
+ASTRO_VIEW_MAX_PARAGRAPHS: Final = 6
+
+
+class AstroViewParagraph(_FrozenModel):
+    """One accepted paragraph, as the reader sees it: ``text`` is rendered by the app (every
+    reference replaced by the answer's own text); ``cites`` are the references the writer used
+    (``fact:lord10_in``, ``period:p2``, ``name:house10``, ``rule:r1``)."""
+
+    text: str = Field(min_length=1, max_length=ASTRO_VIEW_PARAGRAPH_MAX_CHARS)
+    cites: tuple[str, ...] = ()
+
+
+class AstrologersView(_FrozenModel):
+    """NEXT-ASTRO-VIEW-01: an AI-written explanation of the deterministic panel, shown only
+    when every deterministic check and the judge accepted it.  It explains; it is never part
+    of the answer, and the evidence stays the source of truth."""
+
+    view_version: Literal["astro-view-v1"] = ASTRO_VIEW_VERSION
+    input_version: str
+    writer_prompt_version: str
+    judge_prompt_version: str
+    checks_version: str
+    provider_id: str
+    writer_model: str
+    judge_model: str
+    input_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    # True when the input held provisional items (the web shows the view only while the
+    # provisional toggle is on).
+    mentions_provisional: bool = False
+    # The two calls that produced it (a cached view keeps them and sets ``cached``).
+    writer_latency_ms: int = Field(ge=0)
+    judge_latency_ms: int = Field(ge=0)
+    cached: bool = False
+    paragraphs: tuple[AstroViewParagraph, ...] = Field(
+        min_length=ASTRO_VIEW_MIN_PARAGRAPHS, max_length=ASTRO_VIEW_MAX_PARAGRAPHS
+    )
+
+
 class DetailedComposedAnswer(ComposedAnswer):
     """Ask-only deterministic explanation; dashboard keeps ``ComposedAnswer`` concise."""
 
@@ -666,4 +714,12 @@ class DetailedComposedAnswer(ComposedAnswer):
     # serialized only when present, so every other response is unchanged.
     plain_words: PlainWordsExplanation | None = Field(
         default=None, exclude_if=lambda value: value is None
+    )
+    # NEXT-ASTRO-VIEW-01 (owner decision, 2026-12-05: the answer never waits for the view):
+    # present only with the view on (ASTRO_VIEW_ENABLED or the preview token) when a view may
+    # come; a single-use handle the web exchanges for the view at ``POST /api/v1/astro-view``
+    # after the answer is shown.  Serialized only when present, so every other response is
+    # unchanged.
+    astro_view_ticket: str | None = Field(
+        default=None, pattern=r"^[A-Za-z0-9_-]{32}$", exclude_if=lambda value: value is None
     )

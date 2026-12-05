@@ -1,0 +1,9 @@
+/* NEXT-ASTRO-VIEW-01: the Astrologer's view, under the "In plain words" panel and visibly apart
+   from the deterministic answer (same surface as the panel; colours are tokens only). */
+.astro-view { margin-top: .75rem; padding: .8rem 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+.astro-view > h4 { margin: 0; font-weight: 700; color: var(--ui-text); }
+.astro-view-label { margin: .4rem 0 .8rem; font-size: .82rem; color: var(--ui-muted); }
+.astro-view-paragraph { margin: 0 0 .7rem; color: var(--ui-text); line-height: 1.6; overflow-wrap: anywhere; }
+.astro-view-paragraph:last-child { margin-bottom: 0; }
+/* Owner decision, 2026-12-05: the small state while the view is written after the answer. */
+.astro-view-pending { margin: .75rem 0 0; font-size: .82rem; color: var(--ui-muted); }

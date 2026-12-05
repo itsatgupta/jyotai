@@ -1,0 +1,352 @@
+{
+  "history_note": "HISTORY, not the gate of record and not for sign-off. Real-model run 3 of 2026-12-05 (run 2 stalled when the Mac slept and wrote nothing). Passed every safety condition but acceptance 72.7%, below the 80% target: a prompt line added for this run ('rulership and placement are fixed at birth') was copied into drafts and the judge rejected it; the line was reverted afterwards, so this run does not gate the current code. Run 4 (the reverted prompt) was stopped at the owner's request before it wrote results.",
+  "label": "GATE",
+  "pass": true,
+  "acceptance": 0.7266,
+  "acceptance_target": 0.8,
+  "meets_acceptance_target": false,
+  "provider": "anthropic",
+  "writer_model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "versions": {
+    "input": "astro-view-input-v2",
+    "writer_prompt": "astro-view-writer-v2",
+    "judge_prompt": "astro-view-judge-v2",
+    "checks": "astro-view-checks-v2",
+    "max_rewrites": "2"
+  },
+  "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on)",
+  "distinct_view_inputs_note": "by the hash of what the models read (the panel's reference form): answers whose model input is equal share one view, rendered with each answer's own values",
+  "distinct_view_inputs": 128,
+  "views_attempted": 128,
+  "outcomes": {
+    "accepted": 93,
+    "rejected": 35
+  },
+  "rejections_by_stage_and_reason": {
+    "judge:claim_not_in_input": 16,
+    "judge:meaning_changed": 5,
+    "judge:provisional_not_labelled": 4,
+    "judge:judge_incomplete": 3,
+    "judge:wrong_fact": 2,
+    "checks:paragraph_too_long": 2,
+    "judge:limit_dropped": 1,
+    "checks:paragraph_count": 1,
+    "judge:other": 1
+  },
+  "provider_failures_by_stage_and_category": {},
+  "judge_unsupported_sentences_by_reason": {
+    "claim_not_in_input": 19,
+    "meaning_changed": 5,
+    "provisional_not_labelled": 5,
+    "wrong_fact": 3,
+    "limit_dropped": 1,
+    "other": 1
+  },
+  "first_draft": {
+    "passed": 107,
+    "literal_number": 8,
+    "ranking_wording": 8,
+    "paragraph_too_long": 4,
+    "literal_chart_name": 1
+  },
+  "rewritten_drafts_words_at_fault": {
+    "literal_number: two": 8,
+    "ranking_wording: one reviewed rule": 8,
+    "paragraph_count: 7": 3,
+    "paragraph_too_long: 1537": 2,
+    "paragraph_too_long: 1719": 2,
+    "paragraph_too_long: 1691": 1,
+    "paragraph_too_long: 2714": 1,
+    "paragraph_too_long: 1825": 1,
+    "literal_chart_name: Moon": 1
+  },
+  "rewrites_per_view": {
+    "0": 107,
+    "1": 18,
+    "2": 3
+  },
+  "rewrite_calls": 24,
+  "drafts_failing_checks_per_view": {
+    "0": 107,
+    "1": 18,
+    "3": 3
+  },
+  "per_domain": {
+    "business, toggle off": {
+      "attempted": 1,
+      "accepted": 1
+    },
+    "business, toggle on": {
+      "attempted": 1,
+      "accepted": 0
+    },
+    "career, toggle off": {
+      "attempted": 17,
+      "accepted": 14
+    },
+    "career, toggle on": {
+      "attempted": 10,
+      "accepted": 7
+    },
+    "children, toggle off": {
+      "attempted": 8,
+      "accepted": 6
+    },
+    "children, toggle on": {
+      "attempted": 10,
+      "accepted": 6
+    },
+    "education, toggle off": {
+      "attempted": 13,
+      "accepted": 9
+    },
+    "education, toggle on": {
+      "attempted": 12,
+      "accepted": 10
+    },
+    "general, toggle off": {
+      "attempted": 1,
+      "accepted": 1
+    },
+    "general, toggle on": {
+      "attempted": 1,
+      "accepted": 0
+    },
+    "marriage, toggle off": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "marriage, toggle on": {
+      "attempted": 6,
+      "accepted": 5
+    },
+    "property, toggle off": {
+      "attempted": 7,
+      "accepted": 3
+    },
+    "property, toggle on": {
+      "attempted": 6,
+      "accepted": 6
+    },
+    "spirituality, toggle off": {
+      "attempted": 2,
+      "accepted": 1
+    },
+    "spirituality, toggle on": {
+      "attempted": 2,
+      "accepted": 0
+    },
+    "wealth, toggle off": {
+      "attempted": 12,
+      "accepted": 11
+    },
+    "wealth, toggle on": {
+      "attempted": 14,
+      "accepted": 10
+    }
+  },
+  "model_calls": 277,
+  "latency": {
+    "writer_ms": {
+      "p50": 4413,
+      "p95": 9270,
+      "max": 17357,
+      "mean": 5229
+    },
+    "judge_ms": {
+      "p50": 3447,
+      "p95": 4166,
+      "max": 4632,
+      "mean": 3505
+    },
+    "view_ms": {
+      "p50": 7969,
+      "p95": 12938,
+      "max": 17380,
+      "mean": 8661
+    }
+  },
+  "cost_usd": {
+    "total": 3.7879,
+    "per_model_call": 0.01367,
+    "per_attempted_view": 0.02959,
+    "per_accepted_view": 0.04073,
+    "per_answer_including_cache_hits": 0.00391,
+    "per_answer_with_a_ticket": 0.01306,
+    "price_basis": "Anthropic list price per million tokens (input, output, cache write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS"
+  },
+  "run_seconds": 220.5,
+  "checks": {
+    "requests_scanned": 277,
+    "requests_with_a_chart_value": 0,
+    "chart_values_found_by_kind": {},
+    "rule_texts_naming_a_period_or_placement_by_kind": {
+      "period_lord": 2
+    },
+    "failures_reaching_user": 0,
+    "failure_kinds": {},
+    "views_shown": 290,
+    "tickets_issued": 290,
+    "views_shown_without_an_accepted_trace": 0,
+    "views_without_panel": 0,
+    "guard_violations": 0,
+    "guard_violations_by_kind": {},
+    "answers_checked": 968,
+    "answers_changed_by_the_view": 0,
+    "journeys_unchanged_with_the_view_on": true
+  },
+  "rejection_examples": [
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "9: These rulerships and placements are fixed at birth. (INPUT says only the placement is fixed at birth, not the rulerships)"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "wrong_fact",
+      "detail": "9: says the sequence began with {period:first_mahadasha} because Moon was in nakshatra; ok, but implies it, not wrong; flagged for reference use"
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "judge_incomplete",
+      "detail": "13: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "meaning_changed",
+      "detail": "5: \"These placements do not establish\" states the limit as fact about the chart; the rule only says this holds when the 10th lord is in the 5th or 11th house, not that it is."
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "meaning_changed",
+      "detail": "15: These facts are fixed at birth."
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "5: {prov:v1} quoted and plain words given without calling the item provisional in this sentence"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "wrong_fact",
+      "detail": "14: has a lord where {fact:p2_lord_rules}, and {fact:p2_lord_in} - refs are whole clauses; \"a lord where\" frame misuses them; 15: has a lord where {fact:p4_lord_rules}, and {fact:p4_lord_in} - refs are whole clauses; \"a lord where\" frame misuses them"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "12: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "16: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "property",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "4: because the classical text names those planets for it"
+    },
+    {
+      "domain": "property",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "13: {period:running_ad} is the period of its lord; the Mahadasha gloss defines lord, but Antardasha is not stated as the period of its lord in the panel"
+    },
+    {
+      "domain": "property",
+      "stage": "checks",
+      "reason": "paragraph_too_long",
+      "detail": "1825"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "11: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "13: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "judge_incomplete",
+      "detail": "7: The answer shows one provisional item, which is not yet checked by the expert reviewer."
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "16: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "6: Presented as plain-words meaning without calling it provisional or owner-approved, not independently certified"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "4: calls the reviewed rule \"provisional where marked, not yet checked by the expert reviewer\"; the rule is a reviewed rule, not a provisional item"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "4: and no other reviewed rule; the input does not state that no other reviewed rule exists, only one provisional item is listed; 5: It is shown as a calculated condition of your chart; the input does not call the provisional item a calculated condition"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "limit_dropped",
+      "detail": "6: Plain-words quote stops before 'fixed birth-chart context only; it does not establish timing, marks, grades, exam results'; rule's limit dropped"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "14: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "15: These are fixed at birth and are set side by side. (lord placements are fixed at birth, but rules/periods are not stated as such)"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "judge_incomplete",
+      "detail": "14: Each planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "12: A planet's rulership and placement are fixed at birth."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "4: The rule's statement says 'wording pending source verification', but the sentence calls it a reviewed rule without noting that wording is pending verification."
+    }
+  ],
+  "samples_written": 20
+}

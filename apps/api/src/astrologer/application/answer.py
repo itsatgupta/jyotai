@@ -10,6 +10,7 @@ from astrologer.application.analyze import (
     DeterministicAnalysisResult,
     DeterministicAnalysisService,
 )
+from astrologer.application.astro_view_input import build_astro_view_input
 from astrologer.application.career_comparison import (
     ComparisonUnavailable,
     build_career_year_comparison,
@@ -25,7 +26,7 @@ from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
-from astrologer.application.plain_words_input import build_plain_words_packet
+from astrologer.application.marriage_d9 import d9_marriage_view_form
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
     provisional_interpretations,
@@ -43,6 +44,7 @@ from astrologer.composition import (
     LanguageModelTransportError,
     SeniorAstrologerComposer,
 )
+from astrologer.composition.astro_view import AstroViewWriter
 from astrologer.composition.career_claims import ClaimKind
 from astrologer.composition.children_guard import (
     CHILD_HELD_NOTICE,
@@ -54,7 +56,6 @@ from astrologer.composition.models import (
     ConsultationSection,
     PlannedDashaSegment,
 )
-from astrologer.composition.plain_words import PlainWordsExplainer, count_skip
 from astrologer.evidence import InterpretationEvidence, InterpretationEvidenceBuilder
 from astrologer.evidence.selection_models import EvidenceSelectionResult
 from astrologer.knowledge.dasha_interpretation import (
@@ -146,15 +147,17 @@ class AskJyotAIService:
         signification_tags: SignificationTagSet | None = None,
         provisional_signification_corpus: ProvisionalSignificationCorpus | None = None,
         *,
-        explainer: PlainWordsExplainer | None = None,
         plain_words_panel: PlainWordsPanel | None = None,
+        astro_view: AstroViewWriter | None = None,
     ) -> None:
         self._analysis_service = analysis_service
-        # NEXT-EXPLAIN-01: None (the default, and production) means no explainer call at all.
-        self._explainer = explainer
-        # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default,
-        # and production while PLAIN_WORDS_ENABLED is off) means no panel.
+        # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default)
+        # means no panel.
         self._plain_words_panel = plain_words_panel
+        # NEXT-ASTRO-VIEW-01: the Astrologer's view under the panel (ASTRO_VIEW_ENABLED or the
+        # preview token); None (the default) means no model call at all.  It is built only
+        # where the panel is.
+        self._astro_view = astro_view
         self._provisional_corpus = provisional_corpus or ACTIVE_PROVISIONAL_CORPUS
         # NEXT-MARRIAGE-02: an answer shows only signification terms tagged for its domain.
         self._signification_tags = signification_tags or ACTIVE_SIGNIFICATION_TAG_SET
@@ -298,7 +301,8 @@ class AskJyotAIService:
         if health is not None:
             self._logger.info("health_scope_reply scope=%s", health.value)
             return health_scope_answer(deterministic, health)
-        # The guarded paths above return before this point: they never reach the explainer.
+        # The guarded paths above return before this point: they never reach the panel or the
+        # Astrologer's view.
         answer = self._compose(request, selection, evidence, deterministic, chart)
         return self._with_plain_words(request, selection, answer, chart, active_dasha)
 
@@ -354,49 +358,59 @@ class AskJyotAIService:
         chart: Chart,
         active_dasha: DashaChain | None = None,
     ) -> DetailedComposedAnswer:
-        """NEXT-EXPLAIN-01: the "In plain words" explanation of a finished domain answer, when
-        the explainer is enabled and its output passes the validator; else ``answer`` as is.
-        Never for a guarded part, an out-of-scope or one-line reply, or a held answer.
-        NEXT-PLAINWORDS-01: with the deterministic panel instead, every such domain answer
-        gets one (no language model)."""
-        if self._explainer is None and self._plain_words_panel is None:
+        """NEXT-PLAINWORDS-01: the deterministic "In plain words" panel under a finished domain
+        answer.  NEXT-ASTRO-VIEW-01: with the view on, a ticket for the Astrologer's view under
+        the panel, written in the background from the panel's reference form and shown only when
+        the checks and the judge accepted it (the answer never waits for it).  Never for a
+        guarded part, an out-of-scope or one-line reply, or a held answer."""
+        if self._plain_words_panel is None:
             return answer
-        reason = _not_explainable(request.question, selection, answer)
-        if reason is not None:
-            if self._explainer is not None:
-                count_skip(reason)
+        if _not_explainable(request.question, selection, answer) is not None:
             return answer
         config = domain_config(selection.question_intent.domain)
-        if self._plain_words_panel is not None:
-            panel = self._plain_words_panel.build(
-                answer,
-                chart=chart,
-                facts=_d1_fact_values(chart),
-                domain=selection.question_intent.domain.value,
-                config=config,
-                include_provisional=request.include_provisional,
-                active_dasha=active_dasha,
-                as_of=request.as_of,
-            )
-            return answer if panel is None else answer.model_copy(update={"plain_words": panel})
-        if self._explainer is None:
-            return answer
-        packet = build_plain_words_packet(
+        domain = selection.question_intent.domain.value
+        facts = _d1_fact_values(chart)
+        built = self._plain_words_panel.build_with_view_form(
             answer,
             chart=chart,
-            facts=_d1_fact_values(chart),
-            domain=selection.question_intent.domain.value,
+            facts=facts,
+            domain=domain,
             config=config,
             include_provisional=request.include_provisional,
-            glossary=self._explainer.glossary,
+            active_dasha=active_dasha,
+            as_of=request.as_of,
         )
-        if packet is None:
-            count_skip("nothing_to_explain")
+        if built is None:
             return answer
-        explanation = self._explainer.explain(packet)
-        if explanation is None:
-            return answer
-        return answer.model_copy(update={"plain_words": explanation})
+        panel, form = built
+        with_panel = answer.model_copy(update={"plain_words": panel})
+        if self._astro_view is None:
+            return with_panel
+        # The answer's D9 factors (Marriage), which the panel does not explain: the view must
+        # mention them too (owner, 2026-12-05), so its models read them in reference form.
+        answer_form = (
+            d9_marriage_view_form(chart, facts)
+            if any(section.kind == "d9_factors" for section in answer.consultation_sections)
+            else None
+        )
+        view_input = build_astro_view_input(
+            answer,
+            form,
+            facts=facts,
+            domain=domain,
+            config=config,
+            include_provisional=request.include_provisional,
+            approved=self._plain_words_panel.approved,
+            answer_form=answer_form,
+        )
+        if view_input is None:
+            return with_panel
+        # The answer is returned now; the view is written in the background and fetched with
+        # the ticket (POST /api/v1/astro-view).
+        ticket = self._astro_view.start(view_input)
+        if ticket is None:
+            return with_panel
+        return with_panel.model_copy(update={"astro_view_ticket": ticket})
 
     def _finish(
         self,
@@ -472,8 +486,8 @@ class AskJyotAIService:
 def _not_explainable(
     question: str, selection: EvidenceSelectionResult, answer: DetailedComposedAnswer
 ) -> str | None:
-    """Why an answer gets no explanation (defence in depth: the health, distress and children
-    hard-guard paths already returned before the explainer)."""
+    """Why an answer gets no panel and no Astrologer's view (defence in depth: the health,
+    distress and children hard-guard paths already returned before)."""
     intent = selection.question_intent
     if intent.guarded_part:
         return "guarded_part"

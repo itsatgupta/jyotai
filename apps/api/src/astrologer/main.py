@@ -13,12 +13,13 @@ from astrologer.api.analyze import router as analyze_router
 from astrologer.api.charts import router as charts_router
 from astrologer.api.context import router as context_router
 from astrologer.api.explainer import (
-    PREVIEW_EXPLAINER_HEADER,
     PREVIEW_HEADER,
     PreviewToken,
-    price_model,
+    astro_view_available,
+    build_astro_view,
 )
 from astrologer.api.explainer import router as explainer_health_router
+from astrologer.api.explainer import view_router as astro_view_router
 from astrologer.api.health import router as health_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
@@ -87,7 +88,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         yield
-        # NEXT-EXPLAIN-PREVIEW: the explainer's counts for the day so far (no user data).
+        # NEXT-ASTRO-VIEW-01: the Astrologer's view's counts for the day so far (no user data).
         application.state.explainer_usage.flush("shutdown")
 
     app = FastAPI(
@@ -97,20 +98,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = application_settings
-    # NEXT-EXPLAIN-PREVIEW: the owner's preview token (never logged) and the explainer's daily
-    # counts and call cap, one per process.
+    # NEXT-EXPLAIN-PREVIEW: the owner's preview token (never logged); NEXT-ASTRO-VIEW-01: the
+    # Astrologer's view's daily counts and call cap, one per process.
     app.state.explainer_preview_token = PreviewToken(application_settings.explainer_preview_token)
     app.state.explainer_usage = ExplainerUsage(
         daily_call_cap=application_settings.explainer_daily_call_cap,
-        price_model=price_model(application_settings),
     )
     # NEXT-PLAINWORDS-01: the deterministic panel (glossary and approved paraphrases loaded
-    # once).  The live model is preview-only: EXPLAINER_ENABLED no longer opens it to anyone.
+    # once).  NEXT-ASTRO-VIEW-01: the Astrologer's view (writer and judge built once; None when
+    # its provider cannot run).  The retired live explainer's EXPLAINER_ENABLED opens nothing.
     app.state.plain_words_panel = PlainWordsPanel()
+    app.state.astro_view = build_astro_view(application_settings, app.state.explainer_usage)
+    startup_logger = logging.getLogger(__name__)
     if application_settings.explainer_enabled:
-        logging.getLogger(__name__).warning(
-            "explainer_enabled_ignored llm=preview_only reason=next_plainwords_01"
-        )
+        startup_logger.warning("explainer_enabled_ignored reason=live_explainer_retired")
+    if application_settings.astro_view_enabled and not astro_view_available(application_settings):
+        startup_logger.warning("astro_view_unavailable reason=provider_key_unset view=off")
+    if application_settings.astro_view_enabled and not application_settings.plain_words_enabled:
+        startup_logger.warning("astro_view_enabled_without_panel view=preview_only")
     # One Vimshottari engine for the whole app; see astrologer.api.dependencies.
     app.state.dasha_engine = VimshottariDashaEngine()
     app.add_middleware(ContentFreeErrorMiddleware)
@@ -120,10 +125,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             allow_origins=application_settings.cors_allowed_origins,
             allow_credentials=False,
             allow_methods=["GET", "POST"],
-            allow_headers=["Content-Type", PREVIEW_HEADER, PREVIEW_EXPLAINER_HEADER],
+            allow_headers=["Content-Type", PREVIEW_HEADER],
         )
     app.include_router(health_router)
     app.include_router(explainer_health_router)
+    app.include_router(astro_view_router)
     app.include_router(charts_router)
     app.include_router(context_router)
     app.include_router(timing_router)

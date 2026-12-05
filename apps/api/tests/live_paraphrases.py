@@ -3,7 +3,8 @@
 NEXT-PLAINWORDS-02 wrote this as a one-off; NEXT-ASTRO-VIEW-01 keeps it here.  With the preview
 token, nine synthetic charts (toggle on) must show each paraphrase exactly as its owner-approved
 record, under the paraphrase line of panel template v2 ("In plain words, the reviewed rule above
-means (owner-approved, not independently certified): …"); without the token, no panel.
+means (owner-approved, not independently certified): …"); without the token, the panel only when
+``/health/explainer`` says ``panel_mode`` is ``on`` (NEXT-ASTRO-VIEW-01: read, not assumed off).
 
 The token is read only from ``--env-file`` (key ``EXPLAINER_PREVIEW_TOKEN``) and is never
 printed; nothing else from the file is read into this process.  No language-model call is made.
@@ -96,10 +97,11 @@ def main() -> int:
         health = client.get(f"{args.api}/health/explainer", headers=preview).json()
         keys = ("panel_mode", "panel_template_version", "paraphrase_corpus", "paraphrases_approved")
         print("health:", {key: health.get(key) for key in keys})
+        panel_on = health.get("panel_mode") == "on"
         for domain, day, question in CHARTS:
             for answer in _answers(client, args.api, day, question, {}):
-                if "plain_words" in answer:
-                    problems.append(f"{domain}: panel without the token")
+                if ("plain_words" in answer) != panel_on:
+                    problems.append(f"{domain}: panel without the token differs from panel_mode")
             seen: list[str] = []
             for answer in _answers(client, args.api, day, question, preview):
                 panel = answer.get("plain_words")

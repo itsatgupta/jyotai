@@ -1,0 +1,43 @@
+import { useEffect, useState } from "react";
+import "./AstrologersView.css";
+import { loadAstroView } from "../lib/astroView";
+import type { AstrologersView as AstrologersViewContract } from "../lib/contracts";
+
+// NEXT-ASTRO-VIEW-01: fixed wording from the owner's brief; a backend test keeps it equal to the
+// API's copy. The section sits under the "In plain words" panel.
+export const ASTRO_VIEW_HEADING = "Astrologer's view";
+export const ASTRO_VIEW_LABEL = "Written by AI from the evidence above; the evidence is the source of truth.";
+// Owner decision, 2026-12-05: a small state while the view is written after the answer appears.
+export const ASTRO_VIEW_PENDING = "Preparing the astrologer's view…";
+
+/** NEXT-ASTRO-VIEW-01: the AI-written explanation of the panel, shown only when the API sent one
+ * (every deterministic check and the judge accepted it). A view written with provisional items
+ * shows only while the provisional toggle is on. It never changes the answer. */
+export function AstrologersView({ view, showProvisional = false }: { view?: AstrologersViewContract | null; showProvisional?: boolean }) {
+  if (!view || !view.paragraphs.length) return null;
+  if (view.mentions_provisional && !showProvisional) return null;
+  return <section className="astro-view" aria-labelledby={`astro-view-${view.input_sha256.slice(0, 12)}`} data-writer={view.writer_model} data-judge={view.judge_model}>
+    <h4 id={`astro-view-${view.input_sha256.slice(0, 12)}`}>{ASTRO_VIEW_HEADING}</h4>
+    <p className="astro-view-label">{ASTRO_VIEW_LABEL}</p>
+    {view.paragraphs.map((paragraph, index) => <p className="astro-view-paragraph" key={index} data-cites={paragraph.cites.join(" ")}>{paragraph.text}</p>)}
+  </section>;
+}
+
+type Load = (ticket: string) => Promise<AstrologersViewContract | null>;
+type State = { ticket: string; view: AstrologersViewContract | null; done: boolean };
+
+/** Owner decision, 2026-12-05: the answer and the panel are shown at once; the view loads after
+ * them from the answer's ticket, with a small "Preparing…" line, and quietly shows nothing if it
+ * fails or is rejected. */
+export function AstrologersViewLoader({ ticket, showProvisional = false, load = loadAstroView }: { ticket?: string; showProvisional?: boolean; load?: Load }) {
+  const [state, setState] = useState<State | null>(null);
+  useEffect(() => {
+    if (!ticket) return;
+    let live = true;
+    load(ticket).then((view) => { if (live) setState({ ticket, view, done: true }); }, () => { if (live) setState({ ticket, view: null, done: true }); });
+    return () => { live = false; };
+  }, [ticket, load]);
+  if (!ticket) return null;
+  if (!state || state.ticket !== ticket || !state.done) return <p className="astro-view-pending" role="status">{ASTRO_VIEW_PENDING}</p>;
+  return <AstrologersView view={state.view} showProvisional={showProvisional} />;
+}

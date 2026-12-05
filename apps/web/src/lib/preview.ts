@@ -5,20 +5,18 @@
 // clears it with every other jyotai- key. Without a stored token nothing changes.
 
 //
-// NEXT-PLAINWORDS-01: the token alone now gets the deterministic panel (fixed texts, no AI).
-// Opening the app with ?explainer=llm (with or without ?preview=) also stores the choice of the
-// live AI explainer, sent as X-JyotAI-Preview-Explainer: llm next to the token; ?explainer=panel
-// (or any other value) clears it. "Delete my data" clears the choice too (a jyotai- key).
+// NEXT-PLAINWORDS-01: the token gets the deterministic panel (fixed texts, no AI). NEXT-ASTRO-
+// VIEW-01: and the Astrologer's view under it (written by AI, checked and judged on the server).
+// The retired live-explainer choice (?explainer=llm) is ignored: the parameter is removed from the
+// address bar and any choice an earlier version stored is cleared.
 
 export const PREVIEW_STORAGE_KEY = "jyotai-explainer-preview";
+/** The retired live-explainer choice's key (cleared when seen). */
 export const PREVIEW_CHOICE_STORAGE_KEY = "jyotai-explainer-preview-choice";
 export const PREVIEW_HEADER = "X-JyotAI-Preview";
-export const PREVIEW_EXPLAINER_HEADER = "X-JyotAI-Preview-Explainer";
 export const PREVIEW_QUERY_PARAM = "preview";
 export const PREVIEW_EXPLAINER_PARAM = "explainer";
-export const PREVIEW_LLM_CHOICE = "llm";
-export const PREVIEW_BADGE_LABEL = "Preview: In plain words";
-export const PREVIEW_BADGE_LLM_LABEL = "Preview: In plain words (live AI)";
+export const PREVIEW_BADGE_LABEL = "Preview: In plain words and Astrologer's view";
 
 // The server's rule: 32 to 256 URL-safe characters.
 const TOKEN_SHAPE = /^[A-Za-z0-9._~-]{32,256}$/;
@@ -35,15 +33,8 @@ export function readPreviewToken(storage: ReadStorage | undefined = safeLocalSto
   } catch { return null; }
 }
 
-/** Whether this browser asked for the live AI explainer instead of the deterministic panel. */
-export function readPreviewChoice(storage: ReadStorage | undefined = safeLocalStorage()): boolean {
-  try { return storage?.getItem(PREVIEW_CHOICE_STORAGE_KEY) === PREVIEW_LLM_CHOICE; }
-  catch { return false; }
-}
-
-/** Reads ?preview=<token> (and ?explainer=) once: stores a well-formed token and the explainer
- * choice, always removes both parameters from the address bar, and returns whether a preview
- * token is stored in this browser. */
+/** Reads ?preview=<token> once: stores a well-formed token, always removes it (and the retired
+ * ?explainer=) from the address bar, and returns whether a preview token is stored here. */
 export function capturePreviewToken(
   location: UrlLocation = window.location,
   history: UrlHistory = window.history,
@@ -62,21 +53,15 @@ export function capturePreviewToken(
     try { storage?.setItem(PREVIEW_STORAGE_KEY, value); }
     catch { /* Storage may be unavailable; preview then stays off. */ }
   }
-  if (choice !== null) {
-    try {
-      if (choice === PREVIEW_LLM_CHOICE) storage?.setItem(PREVIEW_CHOICE_STORAGE_KEY, PREVIEW_LLM_CHOICE);
-      else storage?.removeItem?.(PREVIEW_CHOICE_STORAGE_KEY);
-    } catch { /* Storage may be unavailable; the deterministic panel is the default. */ }
-  }
+  try { storage?.removeItem?.(PREVIEW_CHOICE_STORAGE_KEY); }
+  catch { /* Storage may be unavailable; nothing reads the retired choice. */ }
   return readPreviewToken(storage) !== null;
 }
 
-/** The headers for the answer requests (analyze, consultation), or none: the token, and the
- * live-AI choice only next to a token. */
+/** The headers for the answer requests (analyze, consultation): the token, or none. */
 export function previewHeaders(storage: ReadStorage | undefined = safeLocalStorage()): Record<string, string> {
   const token = readPreviewToken(storage);
-  if (!token) return {};
-  return readPreviewChoice(storage) ? { [PREVIEW_HEADER]: token, [PREVIEW_EXPLAINER_HEADER]: PREVIEW_LLM_CHOICE } : { [PREVIEW_HEADER]: token };
+  return token ? { [PREVIEW_HEADER]: token } : {};
 }
 
 function safeLocalStorage(): Storage | undefined {

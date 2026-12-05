@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { PLAIN_WORDS_GLOSSARY_NOTE, PLAIN_WORDS_GLOSSARY_OWNER_NOTE, PLAIN_WORDS_HEADING, PLAIN_WORDS_LABEL, PLAIN_WORDS_PANEL_LABEL, PlainWords } from "./PlainWords";
+import { PLAIN_WORDS_GLOSSARY_NOTE, PLAIN_WORDS_GLOSSARY_OWNER_NOTE, PLAIN_WORDS_HEADING, PLAIN_WORDS_PANEL_LABEL, PlainWords } from "./PlainWords";
 import { QuestionAnalysis } from "./QuestionAnalysis";
 import type { AnalysisResult, PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
 
@@ -42,8 +42,10 @@ describe("In plain words (NEXT-EXPLAIN-01)", () => {
     expect(panel).not.toBeNull();
     expect(panel).not.toHaveAttribute("open");
     expect(screen.getByText(PLAIN_WORDS_HEADING).tagName).toBe("SUMMARY");
-    expect(PLAIN_WORDS_LABEL).toBe("Explained by AI from the evidence above; the evidence is the source of truth.");
-    expect(panel).toHaveTextContent(PLAIN_WORDS_LABEL);
+    // NEXT-ASTRO-VIEW-01: the live AI explainer is retired; the panel always carries the
+    // deterministic label (the AI-written text is the separate Astrologer's view).
+    expect(panel).toHaveTextContent(PLAIN_WORDS_PANEL_LABEL);
+    expect(panel).not.toHaveTextContent("Explained by AI");
     expect(panel).toHaveTextContent(PLAIN_WORDS_GLOSSARY_NOTE);
     expect(panel).toHaveTextContent("Your Lagna is Virgo");
   });
@@ -97,7 +99,7 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
     const details = document.querySelector("details.plain-words");
     expect(PLAIN_WORDS_PANEL_LABEL).toBe("Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is the source of truth.");
     expect(details).toHaveTextContent(PLAIN_WORDS_PANEL_LABEL);
-    expect(details).not.toHaveTextContent(PLAIN_WORDS_LABEL);
+    expect(details).not.toHaveTextContent("Explained by AI");
     expect(details).toHaveTextContent(PLAIN_WORDS_GLOSSARY_NOTE);
     expect(details?.querySelector('[data-topic="dasha"]')).toHaveTextContent("start from the Moon");
   });

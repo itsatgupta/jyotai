@@ -6,6 +6,7 @@ import { QuestionAnalysis } from "./components/QuestionAnalysis";
 import { Workspace } from "./components/Workspace";
 import type { WorkspaceTab } from "./components/Workspace";
 import { ApiError, api } from "./lib/api";
+import { clearAstroViews } from "./lib/astroView";
 import type { AnalysisResult, BirthInput, ConsultationMessage, Context } from "./lib/contracts";
 import { titleCase } from "./lib/format";
 import { readShowProvisional, writeShowProvisional } from "./lib/provisional";
@@ -71,6 +72,7 @@ export default function App() {
     consultationGeneration.current += 1;
     const ids = [...issuedConsultations.current];
     issuedConsultations.current.clear();
+    clearAstroViews();
     setContext(null); setBirth(null); setAsOf(""); setAnalysis(null); setMessages([]); setConsultationId(null); setSessionExpired(false); setQuestionError(""); setError(""); setLoading(null); setWorkspaceTab("Overview"); setConsultationView(false); setShowProvisional(false); setPreviewActive(false); setTheme("light"); setConsented(false); setDeletions((count) => count + 1);
     clearLocalData();
     if (!ids.length) return "deleted";

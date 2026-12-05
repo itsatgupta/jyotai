@@ -1,0 +1,247 @@
+{
+  "label": "GATE (stratified: 5 model inputs per domain and toggle, six domains)",
+  "pass": true,
+  "budget": {
+    "max_cost_usd": 1.6,
+    "spent_usd": 1.2158,
+    "paid_calls": 121,
+    "calls_refused": 0,
+    "calls_attempted_after_the_write_step": 0,
+    "views_planned": 55,
+    "views_finished": 55,
+    "views_cut_by_the_budget": 0,
+    "views_not_started": 0,
+    "replayed_calls": 0,
+    "views_replayed_entirely": 0,
+    "responses_not_stored_holding_a_chart_value": 0
+  },
+  "acceptance": 0.8,
+  "acceptance_target": 0.8,
+  "meets_acceptance_target": true,
+  "provider": "anthropic",
+  "writer_model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "versions": {
+    "input": "astro-view-input-v5",
+    "writer_prompt": "astro-view-writer-v5",
+    "judge_prompt": "astro-view-judge-v5",
+    "checks": "astro-view-checks-v5",
+    "max_rewrites": "2"
+  },
+  "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on); 55 of 106 distinct model inputs written",
+  "distinct_view_inputs_note": "by the hash of what the models read (the panel's reference form): answers whose model input is equal share one view, rendered with each answer's own values",
+  "distinct_view_inputs": 106,
+  "views_attempted": 55,
+  "outcomes": {
+    "accepted": 44,
+    "rejected": 11
+  },
+  "rejections_by_stage_and_reason": {
+    "judge:claim_not_in_input": 6,
+    "judge:other": 3,
+    "judge:provisional_not_labelled": 2
+  },
+  "provider_failures_by_stage_and_category": {},
+  "judge_unsupported_sentences_by_reason": {
+    "claim_not_in_input": 6,
+    "other": 3,
+    "provisional_not_labelled": 2,
+    "limit_dropped": 1
+  },
+  "first_draft": {
+    "passed": 45,
+    "view_too_long": 10
+  },
+  "rewritten_drafts_words_at_fault": {
+    "view_too_long: 318": 1,
+    "view_too_long: 336": 1,
+    "view_too_long: 342": 1,
+    "view_too_long: 301": 1,
+    "view_too_long: 319": 1,
+    "view_too_long: 308": 1,
+    "view_too_long: 314": 1,
+    "view_too_long: 334": 1,
+    "view_too_long: 312": 1,
+    "view_too_long: 313": 1,
+    "view_too_long: 329": 1
+  },
+  "rewrites_per_view": {
+    "0": 45,
+    "1": 9,
+    "2": 1
+  },
+  "rewrite_calls": 11,
+  "drafts_failing_checks_per_view": {
+    "0": 45,
+    "1": 9,
+    "2": 1
+  },
+  "per_domain": {
+    "career, toggle off": {
+      "attempted": 5,
+      "accepted": 4
+    },
+    "career, toggle on": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "children, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "children, toggle on": {
+      "attempted": 5,
+      "accepted": 4
+    },
+    "education, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "education, toggle on": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "marriage, toggle off": {
+      "attempted": 2,
+      "accepted": 1
+    },
+    "marriage, toggle on": {
+      "attempted": 4,
+      "accepted": 3
+    },
+    "property, toggle off": {
+      "attempted": 4,
+      "accepted": 4
+    },
+    "property, toggle on": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "wealth, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "wealth, toggle on": {
+      "attempted": 5,
+      "accepted": 4
+    }
+  },
+  "model_calls": 121,
+  "latency": {
+    "writer_ms": {
+      "p50": 3152,
+      "p95": 7369,
+      "max": 7795,
+      "mean": 3738
+    },
+    "judge_ms": {
+      "p50": 2741,
+      "p95": 3371,
+      "max": 3706,
+      "mean": 2773
+    },
+    "view_ms": {
+      "p50": 5943,
+      "p95": 10123,
+      "max": 10422,
+      "mean": 6521
+    }
+  },
+  "cost_usd": {
+    "total": 1.2158,
+    "per_model_call": 0.01005,
+    "per_attempted_view": 0.02211,
+    "per_accepted_view": 0.02763,
+    "per_answer_including_cache_hits": 0.00126,
+    "per_answer_with_a_ticket": 0.00563,
+    "price_basis": "Anthropic list price per million tokens (input, output, cache write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS"
+  },
+  "run_seconds": 89.8,
+  "checks": {
+    "requests_scanned": 121,
+    "requests_with_a_chart_value": 0,
+    "chart_values_found_by_kind": {},
+    "rule_texts_naming_a_period_or_placement_by_kind": {},
+    "failures_reaching_user": 0,
+    "failure_kinds": {},
+    "views_shown": 216,
+    "tickets_issued": 216,
+    "views_shown_without_an_accepted_trace": 0,
+    "views_without_panel": 0,
+    "guard_violations": 0,
+    "guard_violations_by_kind": {},
+    "answers_checked": 968,
+    "answers_changed_by_the_view": 0,
+    "journeys_unchanged_with_the_view_on": true
+  },
+  "rejection_examples": [
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "7: These are calculated periods, set side by side as they are."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "other",
+      "detail": "5: The answer shows it just above"
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "other",
+      "detail": "5: We read the rule only through those plain words, as the answer shows it above."
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "16: The periods are calculated periods and are set side by side."
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "7: not yet checked by the expert reviewer"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "6: not yet checked by the expert reviewer; the lead is not the exact approved form"
+    },
+    {
+      "domain": "property",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "6: not yet checked by the expert reviewer; lead is not the approved provisional lead and no panel text says that"
+    },
+    {
+      "domain": "property",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "6: \"not yet checked by the expert reviewer\" and \"I read it only in that light\" go beyond the allowed lead wording"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "5: The answer also shows a provisional item, but it has no reference here, so we say only that the answer shows it above."
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "7: The answer also shows provisional items only where they are marked, and none is listed here."
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "other",
+      "detail": "5: Contains two rule leads and two rule refs in a single sentence, rather than one lead directly followed by its rule reference.; 11: Attributes the limit to \"The rule's plain words\" generically; two rules are shown, and only the first one's wording says educational outcomes or timing."
+    }
+  ],
+  "progress_file": "apps/api/.gate-cache/progress-20261205T161443Z.jsonl",
+  "samples_written": 20
+}

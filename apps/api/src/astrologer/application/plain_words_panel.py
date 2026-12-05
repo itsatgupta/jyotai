@@ -24,17 +24,29 @@ explains, from code and fixed templates only, what the answer already contains:
 Every value (sign, planet, house, nakshatra, date) comes from the calculated chart, the Dasha
 engine or the finished answer; nothing is interpreted.  The panel fills the same
 ``PlainWordsExplanation`` contract as the live explainer, with model "none".
+
+NEXT-ASTRO-VIEW-01 (owner decision, 2026-12-05): :meth:`PlainWordsPanel.build_with_view_form`
+also returns the panel as the Astrologer's view's models read it (:class:`PanelViewForm`): the
+walkthroughs with every chart value (the Lagna sign, house signs, house lords, placements, the
+kārakas' placements, the birth nakshatra and its lord, the first Mahadasha, the answer's date
+and every period with its dates) replaced by its reference id (``{fact:lagna_sign}``), each with
+a fixed, value-free role; the app keeps the values and renders them.  The reference form never
+says what the values imply either: each sentence about a house lord or a kāraka has one fixed
+shape (no "as well", no placement left out because it was stated before), and it covers only the
+houses the app reads for the area (houses the answer names only through a lord stay out).  The
+panel the reader sees is unchanged.
 """
 
 import hashlib
 import re
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_input import build_plain_words_packet
-from astrologer.astrology.chart import Chart
+from astrologer.astrology.chart import Chart, ChartPlanet
 from astrologer.astrology.dasha import DashaChain, DashaLord, lord_for_nakshatra
 from astrologer.composition.models import (
     DETERMINISTIC_EXPLAINER_VERSION,
@@ -196,18 +208,72 @@ def _join(items: Sequence[str]) -> str:
     return "; ".join(items[:-1]) + "; and " + items[-1]
 
 
+@dataclass(frozen=True)
+class PanelValue:
+    """NEXT-ASTRO-VIEW-01: one chart value of the panel.  The view's models see ``id`` and
+    ``role`` only (a role holds no value: no sign, planet, nakshatra, house position, date or
+    digit); the app renders ``text`` in its place.  ``form``: how the reference reads."""
+
+    id: str
+    role: str
+    text: str
+    form: str = "noun phrase"
+
+    @property
+    def ref(self) -> str:
+        return "{" + self.id + "}"
+
+
+@dataclass(frozen=True)
+class PanelViewParagraph:
+    topic: str
+    text: str
+    provisional: bool = False
+
+
+@dataclass(frozen=True)
+class PanelViewForm:
+    """The panel as the Astrologer's view's models read it: each paragraph the reader sees,
+    with every chart value replaced by its reference id, and the values (kept in the app)."""
+
+    paragraphs: tuple[PanelViewParagraph, ...]
+    values: tuple[PanelValue, ...]
+
+
+@dataclass
 class _Paragraph:
-    """Sentences and their citations, collected while a paragraph is written."""
+    """Sentences and their citations, collected while a paragraph is written, and the
+    paragraph's reference form for the Astrologer's view (``views``; a fixed sentence reads the
+    same in both)."""
 
-    def __init__(self) -> None:
-        self.sentences: list[str] = []
-        self.cites: list[str] = []
-        self.fact_ids: list[str] = []
+    sentences: list[str] = field(default_factory=list)
+    cites: list[str] = field(default_factory=list)
+    fact_ids: list[str] = field(default_factory=list)
+    views: list[str] = field(default_factory=list)
+    values: dict[str, PanelValue] = field(default_factory=dict)
 
-    def add(self, sentence: str, cites: Sequence[str] = (), fact_ids: Sequence[str] = ()) -> None:
+    def add(
+        self,
+        sentence: str,
+        cites: Sequence[str] = (),
+        fact_ids: Sequence[str] = (),
+        *,
+        view: str | None = None,
+        values: Sequence[PanelValue] = (),
+    ) -> None:
+        """Add a sentence the reader sees; ``view`` is its reference form ("" leaves it out of
+        the view form; None: the sentence holds no chart value and reads the same)."""
         self.sentences.append(sentence)
         self.cites.extend(cites)
         self.fact_ids.extend(fact_ids)
+        self.view(sentence if view is None else view, values)
+
+    def view(self, sentence: str, values: Sequence[PanelValue] = ()) -> None:
+        """Add a sentence to the reference form only."""
+        if sentence:
+            self.views.append(sentence)
+            for value in values:
+                self.values.setdefault(value.id, value)
 
     def build(self, topic: str) -> PlainWordsParagraph:
         return PlainWordsParagraph.model_validate(
@@ -218,6 +284,30 @@ class _Paragraph:
                 "fact_ids": tuple(dict.fromkeys(self.fact_ids)),
             }
         )
+
+    def view_form(self, topic: str) -> PanelViewParagraph:
+        return PanelViewParagraph(topic=topic, text=" ".join(self.views))
+
+
+_NTH_WORDS: Final = (
+    "first",
+    "second",
+    "third",
+    "fourth",
+    "fifth",
+    "sixth",
+    "seventh",
+    "eighth",
+    "ninth",
+    "tenth",
+    "eleventh",
+    "twelfth",
+)
+
+
+def _nth_word(number: int) -> str:
+    """A house ordinal in words, for roles (a role holds no digit)."""
+    return _NTH_WORDS[number - 1]
 
 
 class PlainWordsPanel:
@@ -242,6 +332,12 @@ class PlainWordsPanel:
     def approved_count(self) -> int:
         return len(self._approved)
 
+    @property
+    def approved(self) -> Mapping[str, ParaphraseRecord]:
+        """The owner-approved paraphrases by statement SHA-256 (NEXT-ASTRO-VIEW-01: the
+        Astrologer's view reads them too)."""
+        return self._approved
+
     def build(
         self,
         answer: DetailedComposedAnswer,
@@ -256,6 +352,31 @@ class PlainWordsPanel:
     ) -> PlainWordsExplanation | None:
         """The panel for a finished domain answer, or None when the answer has nothing to
         explain (no sentence at all)."""
+        built = self.build_with_view_form(
+            answer,
+            chart=chart,
+            facts=facts,
+            domain=domain,
+            config=config,
+            include_provisional=include_provisional,
+            active_dasha=active_dasha,
+            as_of=as_of,
+        )
+        return None if built is None else built[0]
+
+    def build_with_view_form(
+        self,
+        answer: DetailedComposedAnswer,
+        *,
+        chart: Chart,
+        facts: Mapping[str, object],
+        domain: str,
+        config: DomainConfig | None,
+        include_provisional: bool,
+        active_dasha: DashaChain | None,
+        as_of: datetime,
+    ) -> tuple[PlainWordsExplanation, PanelViewForm] | None:
+        """The panel (as :meth:`build`) and its reference form for the Astrologer's view."""
         packet = build_plain_words_packet(
             answer,
             chart=chart,
@@ -268,9 +389,13 @@ class PlainWordsPanel:
         if packet is None:
             return None
         answer_text = " ".join(item.text for item in packet.items if item.kind != "gloss")
-        derivation = _derivation(chart, facts, config, answer_text, domain)
-        dasha = _dasha(chart, packet, active_dasha, as_of)
-        paragraphs = [derivation, *([dasha] if dasha is not None else [])]
+        derivation_parts = _derivation(chart, facts, config, answer_text, domain)
+        dasha_parts = _dasha(chart, packet, active_dasha, as_of)
+        walkthroughs = [
+            ("derivation", derivation_parts),
+            *([("dasha", dasha_parts)] if dasha_parts is not None else []),
+        ]
+        paragraphs = [parts.build(topic) for topic, parts in walkthroughs]
         paragraphs += self._rules(answer)
         shown_text = " ".join(
             (
@@ -306,7 +431,22 @@ class PlainWordsPanel:
                 )
             ).encode()
         ).hexdigest()
-        return PlainWordsExplanation(
+        # The reference form: the walkthroughs with their values as references; every other
+        # paragraph (rule paraphrases, terms, the timing note, provisional items) is fixed or
+        # owner-approved text and reads the same.
+        values: dict[str, PanelValue] = {}
+        forms = []
+        for topic, parts in walkthroughs:
+            forms.append(parts.view_form(topic))
+            values.update(parts.values)
+        forms += [
+            PanelViewParagraph(
+                topic=paragraph.topic, text=paragraph.text, provisional=paragraph.provisional
+            )
+            for paragraph in paragraphs[len(walkthroughs) :]
+        ]
+        view_form = PanelViewForm(paragraphs=tuple(forms), values=tuple(values.values()))
+        explanation = PlainWordsExplanation(
             explainer_version=DETERMINISTIC_EXPLAINER_VERSION,
             prompt_version="none",
             validator_version="none",
@@ -323,6 +463,7 @@ class PlainWordsPanel:
             latency_ms=0,
             paragraphs=tuple(paragraphs),
         )
+        return explanation, view_form
 
     def _approved_for(self, statement: str) -> ParaphraseRecord | None:
         return self._approved.get(statement_sha256(statement))
@@ -402,24 +543,41 @@ def _rule_paragraph(
     )
 
 
+def _place(planet: ChartPlanet) -> str:
+    """ "Sagittarius, your 7th house" (the reference form's placement value, always whole)."""
+    return f"{_title(planet.sign.value)}, your {_ordinal(planet.house_number)} house"
+
+
 def _derivation(
     chart: Chart,
     facts: Mapping[str, object],
     config: DomainConfig | None,
     answer_text: str,
     domain: str,
-) -> PlainWordsParagraph:
+) -> _Paragraph:
     """Lagna -> house -> sign -> lord -> placement, each step once: a house's sign is stated
     once (the Lagna is the 1st house's; a placement "in Leo, your 6th house" states the 6th
     house's sign too), a planet's placement once, and a planet that rules two of the houses,
-    or is also the kāraka, is not placed again."""
+    or is also the kāraka, is not placed again.
+
+    The reference form (NEXT-ASTRO-VIEW-01) covers the houses the app reads for the area and the
+    kārakas, each sentence in one fixed shape whatever the chart: the lord's and each kāraka's
+    placement always, never "as well" or "also"."""
     planets = {planet.body.value: planet for planet in chart.planets}
     paragraph = _Paragraph()
     lagna = _title(chart.ascendant.sign.value)
-    paragraph.add(LAGNA_SENTENCE.format(lagna=lagna), ("fact:lagna",), ("jyotish.d1.house.1.sign",))
+    lagna_value = PanelValue("fact:lagna_sign", "the sign of your Lagna (the rising sign)", lagna)
+    paragraph.add(
+        LAGNA_SENTENCE.format(lagna=lagna),
+        ("fact:lagna",),
+        ("jyotish.d1.house.1.sign",),
+        view=LAGNA_SENTENCE.format(lagna=lagna_value.ref),
+        values=(lagna_value,),
+    )
     known: dict[int, str] = {1: lagna}  # house -> its sign, once stated
     placed: set[str] = set()
     lords: set[str] = set()
+    area = set(config.houses if config else ())
 
     def placement(planet: str) -> str:
         where = planets[planet]
@@ -437,12 +595,33 @@ def _derivation(
         if not isinstance(sign, str) or not isinstance(lord, str) or lord not in planets:
             continue
         nth = _ordinal(number)
+        word = _nth_word(number)
+        in_view = number in area
+        sign_value = (
+            lagna_value
+            if number == 1
+            else PanelValue(
+                f"fact:house{number}_sign", f"the sign of your {word} house", _title(sign)
+            )
+        )
+        lord_value = PanelValue(
+            f"fact:lord{number}_planet",
+            f"the planet that rules the sign of your {word} house, so it is your {word} lord",
+            _planet(lord),
+        )
+        place_value = PanelValue(
+            f"fact:lord{number}_place",
+            f"where your {word} lord is placed: its sign and its house",
+            _place(planets[lord]),
+        )
         if number not in known:
             known[number] = _title(sign)
             paragraph.add(
                 f"Your {nth} house is {_title(sign)}.",
                 (f"fact:house{number}",),
                 (f"jyotish.d1.house.{number}.sign",),
+                view=f"Your {nth} house is {sign_value.ref}." if in_view else "",
+                values=(sign_value,),
             )
         also = " as well" if lord in lords else ""
         paragraph.add(
@@ -450,6 +629,13 @@ def _derivation(
             f"lord{also}.",
             (f"fact:ruler{number}", f"fact:lord{number}"),
             (f"jyotish.d1.house.{number}.lord",),
+            view=(
+                f"{sign_value.ref} is ruled by {lord_value.ref}, so {lord_value.ref} is your "
+                f"{nth} lord."
+                if in_view
+                else ""
+            ),
+            values=(sign_value, lord_value),
         )
         lords.add(lord)
         if lord not in placed:
@@ -457,38 +643,67 @@ def _derivation(
                 f"{_capital(_planet(lord))} is placed in {placement(lord)}.",
                 (f"fact:lord{number}_in",),
                 (f"jyotish.d1.planet.{lord}.placement_house",),
+                view="",
             )
+        if in_view:
+            paragraph.view(f"{lord_value.ref} is placed in {place_value.ref}.", (place_value,))
     karakas = [
         karaka
         for karaka in (config.karakas if config else ())
         if karaka in planets and re.search(rf"\b{karaka}\b", answer_text, re.I)
     ]
+    name = {
+        karaka: PanelValue(f"name:{karaka}", _planet(karaka), _planet(karaka)) for karaka in karakas
+    }
+    where = {
+        karaka: PanelValue(
+            f"fact:karaka_{karaka}_place",
+            f"where {_planet(karaka)}, a kāraka JyotAI shows for {domain}, is placed: its sign "
+            "and its house",
+            _place(planets[karaka]),
+        )
+        for karaka in karakas
+    }
     if len(karakas) == 1:
         (karaka,) = karakas
-        name = _capital(_planet(karaka))
         sentence = (
-            f"{name} is also the kāraka JyotAI shows for {domain}."
+            f"{_capital(_planet(karaka))} is also the kāraka JyotAI shows for {domain}."
             if karaka in placed
-            else f"{name}, the kāraka JyotAI shows for {domain}, is placed in {placement(karaka)}."
+            else f"{_capital(_planet(karaka))}, the kāraka JyotAI shows for {domain}, is placed "
+            f"in {placement(karaka)}."
         )
         paragraph.add(
             sentence,
             (f"fact:planet_{karaka}",),
             (f"jyotish.d1.planet.{karaka}.placement_house",),
+            view=f"{name[karaka].ref}, the kāraka JyotAI shows for {domain}, is placed in "
+            f"{where[karaka].ref}.",
+            values=(where[karaka],),
         )
     elif karakas:
         names = [_planet(karaka) for karaka in karakas]
         listed = ", ".join(names[:-1]) + " and " + names[-1]
-        paragraph.add(f"The kārakas JyotAI shows for {domain} are {listed}.")
+        refs = [name[karaka].ref for karaka in karakas]
+        paragraph.add(
+            f"The kārakas JyotAI shows for {domain} are {listed}.",
+            view=f"The kārakas JyotAI shows for {domain} are "
+            + ", ".join(refs[:-1])
+            + " and "
+            + refs[-1]
+            + ".",
+        )
         for karaka in karakas:
-            if karaka in placed:
-                continue
-            paragraph.add(
-                f"{_capital(_planet(karaka))} is placed in {placement(karaka)}.",
-                (f"fact:planet_{karaka}",),
-                (f"jyotish.d1.planet.{karaka}.placement_house",),
+            if karaka not in placed:
+                paragraph.add(
+                    f"{_capital(_planet(karaka))} is placed in {placement(karaka)}.",
+                    (f"fact:planet_{karaka}",),
+                    (f"jyotish.d1.planet.{karaka}.placement_house",),
+                    view="",
+                )
+            paragraph.view(
+                f"{name[karaka].ref} is placed in {where[karaka].ref}.", (where[karaka],)
             )
-    return paragraph.build("derivation")
+    return paragraph
 
 
 # "the Venus Antardasha in the Mercury Mahadasha (5 Sep 2027 to 6 Jul 2030)", "the Jupiter
@@ -508,7 +723,7 @@ def _period_key(phrase: str) -> tuple[str, str, str] | None:
 
 def _dasha(
     chart: Chart, packet: PlainWordsPacket, active_dasha: DashaChain | None, as_of: datetime
-) -> PlainWordsParagraph | None:
+) -> _Paragraph | None:
     """The birth nakshatra and its lord, the first Mahadasha, the fixed order, the periods
     running on the answer's date and the other periods the answer names, with dates."""
     moon = next((planet for planet in chart.planets if planet.body.value == "moon"), None)
@@ -517,11 +732,28 @@ def _dasha(
     nakshatra = moon.nakshatra.nakshatra
     first = lord_for_nakshatra(nakshatra).value
     paragraph = _Paragraph()
+    star = PanelValue(
+        "fact:birth_nakshatra",
+        "the name of the nakshatra the Moon was in at your birth",
+        _title(nakshatra.value),
+    )
+    star_lord = PanelValue(
+        "fact:birth_nakshatra_lord", "the planet that rules your birth nakshatra", _planet(first)
+    )
+    first_period = PanelValue(
+        "period:first_mahadasha",
+        "the Mahadasha your Vimshottari sequence began with (without dates)",
+        f"the {_title(first)} Mahadasha",
+    )
     paragraph.add(
         DASHA_START_SENTENCE.format(
             nakshatra=_title(nakshatra.value), lord=_planet(first), first=_title(first)
         ),
         ("fact:moon_nakshatra", "fact:nakshatra_lord", "fact:first_mahadasha"),
+        view=DASHA_START_SENTENCE.replace("the {first} Mahadasha", "{first}").format(
+            nakshatra=star.ref, lord=star_lord.ref, first=first_period.ref
+        ),
+        values=(star, star_lord, first_period),
     )
     paragraph.add(DASHA_ORDER_SENTENCE, ("fact:mahadasha_order",))
     running: set[tuple[str, str, str]] = set()
@@ -535,13 +767,27 @@ def _dasha(
             running.add((lord.value, kind, _date(local_start)))
             return f"the {_title(lord.value)} {kind} ({_date(local_start)} to {_date(local_end)})"
 
+        date = PanelValue("name:answer_date", "the date of this answer", _date(as_of))
+        running_md = PanelValue(
+            "period:running_md",
+            "the Mahadasha running on the date of this answer, with its dates",
+            phrase(mahadasha.lord, "Mahadasha", mahadasha.start, mahadasha.end),
+        )
+        running_ad = PanelValue(
+            "period:running_ad",
+            "the Antardasha running on the date of this answer, inside that Mahadasha, with its "
+            "dates",
+            phrase(antardasha.lord, "Antardasha", antardasha.start, antardasha.end),
+        )
         paragraph.add(
             RUNNING_SENTENCE.format(
-                date=_date(as_of),
-                mahadasha=phrase(mahadasha.lord, "Mahadasha", mahadasha.start, mahadasha.end),
-                antardasha=phrase(antardasha.lord, "Antardasha", antardasha.start, antardasha.end),
+                date=date.text, mahadasha=running_md.text, antardasha=running_ad.text
             ),
             ("fact:running_mahadasha", "fact:running_antardasha"),
+            view=RUNNING_SENTENCE.format(
+                date=date.ref, mahadasha=running_md.ref, antardasha=running_ad.ref
+            ),
+            values=(date, running_md, running_ad),
         )
     named = [item for item in packet.items if item.kind == "period"]
     others = [item for item in named if _period_key(item.text) not in running]
@@ -551,11 +797,25 @@ def _dasha(
             if len(others) < len(named)
             else ("Periods the answer names")
         )
+        values = [PanelValue(item.id, _period_value_role(item.text), item.text) for item in others]
         paragraph.add(
             f"{lead}: {_join([item.text for item in others])}.",
             tuple(item.id for item in others),
+            view=f"{lead}: {_join([value.ref for value in values])}.",
+            values=values,
         )
-    return paragraph.build("dasha")
+    return paragraph
+
+
+def _period_value_role(phrase: str) -> str:
+    """A period's type only (no lord, no date)."""
+    if "Mahadasha and Antardasha" in phrase:
+        return "a Mahadasha and its own Antardasha the answer names, with their dates"
+    if "Antardasha" in phrase and "Mahadasha" in phrase:
+        return "an Antardasha the answer names and the Mahadasha it falls in, with its dates"
+    if "Antardasha" in phrase:
+        return "an Antardasha the answer names, with its dates"
+    return "a Mahadasha the answer names, with its dates"
 
 
 def _timing_note(

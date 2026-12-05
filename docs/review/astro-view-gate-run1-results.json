@@ -1,0 +1,295 @@
+{
+  "history_note": "HISTORY, not the gate of record and not for sign-off. Real-model run 1 of 2026-12-05 (full v35 benchmark, Claude Sonnet 5.5 writer and judge). Passed every safety condition, acceptance 88.3%, but its samples showed two defects of the code then (a sub-period described by its Mahadasha's lord; 'Your the 10th house'), both fixed afterwards; the code has changed since, so this run does not gate it.",
+  "label": "GATE",
+  "pass": true,
+  "acceptance": 0.8828,
+  "acceptance_target": 0.8,
+  "meets_acceptance_target": true,
+  "provider": "anthropic",
+  "writer_model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "versions": {
+    "input": "astro-view-input-v2",
+    "writer_prompt": "astro-view-writer-v2",
+    "judge_prompt": "astro-view-judge-v2",
+    "checks": "astro-view-checks-v2",
+    "max_rewrites": "2"
+  },
+  "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on)",
+  "distinct_view_inputs_note": "by the hash of what the models read (the panel's reference form): answers whose model input is equal share one view, rendered with each answer's own values",
+  "distinct_view_inputs": 128,
+  "views_attempted": 128,
+  "outcomes": {
+    "accepted": 113,
+    "rejected": 15
+  },
+  "rejections_by_stage_and_reason": {
+    "judge:claim_not_in_input": 6,
+    "judge:provisional_not_labelled": 5,
+    "checks:paragraph_too_long": 3,
+    "judge:limit_dropped": 1
+  },
+  "provider_failures_by_stage_and_category": {},
+  "judge_unsupported_sentences_by_reason": {
+    "claim_not_in_input": 7,
+    "provisional_not_labelled": 5,
+    "limit_dropped": 1
+  },
+  "first_draft": {
+    "passed": 104,
+    "literal_number": 9,
+    "ranking_wording": 8,
+    "literal_house": 3,
+    "paragraph_too_long": 3,
+    "certainty_wording": 1
+  },
+  "rewritten_drafts_words_at_fault": {
+    "literal_number: two": 8,
+    "ranking_wording: one reviewed rule": 8,
+    "paragraph_too_long: 1895": 2,
+    "paragraph_count: 8": 2,
+    "paragraph_count: 7": 2,
+    "literal_house: sixth-house lord": 1,
+    "literal_house: tenth-house lord": 1,
+    "paragraph_too_long: 1669": 1,
+    "paragraph_too_long: 1894": 1,
+    "paragraph_too_long: 1890": 1,
+    "literal_number: Two": 1,
+    "literal_house: fifth lord": 1,
+    "paragraph_too_long: 1538": 1,
+    "literal_house: lord of the eleventh": 1,
+    "paragraph_too_long: 1664": 1,
+    "certainty_wording: Neither establishes income level, amount, timing or certainty.": 1,
+    "literal_house: eleventh lord": 1
+  },
+  "rewrites_per_view": {
+    "0": 104,
+    "1": 17,
+    "2": 4,
+    "3": 3
+  },
+  "rewrites_per_view_corrected": {
+    "0": 104,
+    "1": 17,
+    "2": 7
+  },
+  "rewrite_calls": 31,
+  "rewrites_note": "'rewrites_per_view' as first written counted drafts that failed the checks (3 = three failed drafts, i.e. two rewrites and a rejection); corrected afterwards: at most two rewrites.",
+  "per_domain": {
+    "business, toggle off": {
+      "attempted": 1,
+      "accepted": 1
+    },
+    "business, toggle on": {
+      "attempted": 1,
+      "accepted": 0
+    },
+    "career, toggle off": {
+      "attempted": 17,
+      "accepted": 17
+    },
+    "career, toggle on": {
+      "attempted": 10,
+      "accepted": 9
+    },
+    "children, toggle off": {
+      "attempted": 8,
+      "accepted": 7
+    },
+    "children, toggle on": {
+      "attempted": 10,
+      "accepted": 9
+    },
+    "education, toggle off": {
+      "attempted": 13,
+      "accepted": 13
+    },
+    "education, toggle on": {
+      "attempted": 12,
+      "accepted": 11
+    },
+    "general, toggle off": {
+      "attempted": 1,
+      "accepted": 1
+    },
+    "general, toggle on": {
+      "attempted": 1,
+      "accepted": 0
+    },
+    "marriage, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "marriage, toggle on": {
+      "attempted": 6,
+      "accepted": 5
+    },
+    "property, toggle off": {
+      "attempted": 7,
+      "accepted": 6
+    },
+    "property, toggle on": {
+      "attempted": 6,
+      "accepted": 5
+    },
+    "spirituality, toggle off": {
+      "attempted": 2,
+      "accepted": 2
+    },
+    "spirituality, toggle on": {
+      "attempted": 2,
+      "accepted": 0
+    },
+    "wealth, toggle off": {
+      "attempted": 12,
+      "accepted": 11
+    },
+    "wealth, toggle on": {
+      "attempted": 14,
+      "accepted": 11
+    }
+  },
+  "model_calls": 284,
+  "latency": {
+    "writer_ms": {
+      "p50": 4311,
+      "p95": 13652,
+      "max": 18208,
+      "mean": 5444
+    },
+    "judge_ms": {
+      "p50": 3502,
+      "p95": 4020,
+      "max": 4613,
+      "mean": 3516
+    },
+    "view_ms": {
+      "p50": 7938,
+      "p95": 15547,
+      "max": 20133,
+      "mean": 8885
+    }
+  },
+  "cost_usd": {
+    "total": 3.7605,
+    "per_model_call": 0.01324,
+    "per_attempted_view": 0.02938,
+    "per_accepted_view": 0.03328,
+    "per_answer_including_cache_hits": 0.00388,
+    "per_answer_with_a_ticket": 0.0099,
+    "price_basis": "Anthropic list price per million tokens (input, output, cache write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS"
+  },
+  "run_seconds": 220.8,
+  "checks": {
+    "requests_scanned": 284,
+    "requests_with_a_chart_value": 0,
+    "chart_values_found_by_kind": {},
+    "rule_texts_naming_a_period_or_placement_by_kind": {
+      "period_lord": 2
+    },
+    "failures_reaching_user": 0,
+    "failure_kinds": {},
+    "views_shown": 380,
+    "tickets_issued": 380,
+    "views_shown_without_an_accepted_trace": 0,
+    "views_without_panel": 0,
+    "guard_violations": 0,
+    "guard_violations_by_kind": {},
+    "answers_checked": 968,
+    "answers_changed_by_the_view": 0,
+    "journeys_unchanged_with_the_view_on": true
+  },
+  "rejection_examples": [
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "5: calls it 'a reading drafted for the project and adopted by the project owner'; the INPUT shows it only as provisional item, not a drafted reading or its status"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "8: it applies only when its condition is met"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "limit_dropped",
+      "detail": "8: links this placement with wealth, as context only - drops the limit 'does not establish income level, timing, or certainty'"
+    },
+    {
+      "domain": "property",
+      "stage": "checks",
+      "reason": "paragraph_too_long",
+      "detail": "1895"
+    },
+    {
+      "domain": "property",
+      "stage": "checks",
+      "reason": "paragraph_too_long",
+      "detail": "1890"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "8: states provisional items are included and any provisional reading is unchecked, but no provisional item is shown in the INPUT"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "5: \"what you see is only what was calculated: the sign, the lord and the placements above\" - not stated; panel also shows dasha info"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "4: from Brihat Parashara Hora Shastra"
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "4: The rule is shown as a reviewed rule (wording pending source verification); the input does not say it is provisional or unchecked by the expert reviewer."
+    },
+    {
+      "domain": "wealth",
+      "stage": "checks",
+      "reason": "paragraph_too_long",
+      "detail": "1664"
+    },
+    {
+      "domain": "business",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "2: the answer looks at {name:house6} and {name:house9} for the question about business; 3: so {name:lord6} is read together with where it sits"
+    },
+    {
+      "domain": "general",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "1: the answer does not read from one house"
+    },
+    {
+      "domain": "spirituality",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "2: spirituality here is read through the 9th, 10th and 11th houses and their lords; panel only mentions these via the two rules"
+    },
+    {
+      "domain": "spirituality",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "3: The answer looks at the 10th lord and 5th lord together with houses the rules name"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "11: {prov:v1} This is what the text says. -- the sentence states the provisional rule without calling it provisional"
+    }
+  ],
+  "samples_written": 20
+}

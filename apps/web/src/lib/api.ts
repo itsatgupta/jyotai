@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion } from "./contracts";
 import { previewHeaders } from "./preview";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -64,6 +64,10 @@ export const api = {
   analyze: (request: AnalyzeRequest) => post<AnalysisResult>("/api/v1/analyze", request, undefined, previewHeaders()),
   consultation: (request: AnalyzeRequest & { consultation_id?: string; reference_turn_id?: string; claim_ids?: string[] }) =>
     post<ConsultationResponse>("/api/v1/consultation", request, undefined, previewHeaders()),
+  // NEXT-ASTRO-VIEW-01: the Astrologer's view for an answer's ticket, after the answer is shown
+  // (the ticket travels in the body; the server answers it only for the flag or the token).
+  astroView: (ticket: string) =>
+    post<AstroViewResponse>("/api/v1/astro-view", { ticket }, undefined, previewHeaders()),
   dashboardInsights: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<DashboardInsightsResult>("/api/v1/insights/dashboard", { birth_input, as_of }),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.

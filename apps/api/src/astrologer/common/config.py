@@ -33,31 +33,44 @@ class Settings(BaseSettings):
     llm_provider: Literal["local", "openai_compatible"] = Field(
         default="local", validation_alias="LLM_PROVIDER"
     )
-    # NEXT-EXPLAIN-01: the "In plain words" explainer under each domain answer.  Separate
-    # from LLM_ENABLED (the narrative composer); uses the same LLM_* transport settings.
-    # Production: OFF (the real-model gate, open item 7, covers it too).
+    # NEXT-EXPLAIN-01: the retired live "In plain words" explainer's switch.  Ignored since
+    # NEXT-PLAINWORDS-01 (a true value is logged once at start-up); its code was retired in
+    # NEXT-ASTRO-VIEW-01.  Leave it unset.
     explainer_enabled: bool = Field(default=False, validation_alias="EXPLAINER_ENABLED")
-    # Overall deadline for one explainer call; past it the answer is shown without one.
-    explainer_timeout_seconds: float = Field(
-        default=12.0, gt=0, le=120, validation_alias="EXPLAINER_TIMEOUT_SECONDS"
-    )
-    # NEXT-EXPLAIN-02: the explainer's provider.  "llm" (the default) uses the LLM_* transport
-    # above; "anthropic" uses the Anthropic Messages API (official SDK) with EXPLAINER_MODEL
-    # and the key in EXPLAINER_API_KEY (never logged).  The narrative composer is unaffected.
+    # NEXT-ASTRO-VIEW-01: the "Astrologer's view" (a language model writes a short explanation
+    # from the deterministic panel; a second call judges it; any failure drops it).  Off by
+    # default; with it off, only a request carrying the preview token gets it.  It sits under
+    # the panel, so it is built only where the panel is shown (PLAIN_WORDS_ENABLED or the token).
+    astro_view_enabled: bool = Field(default=False, validation_alias="ASTRO_VIEW_ENABLED")
+    # The provider of the Astrologer's view: "anthropic" (the default since NEXT-ASTRO-VIEW-01;
+    # Anthropic Messages API, official SDK, key in EXPLAINER_API_KEY, never logged; without the
+    # key nothing is called) or "llm" (the LLM_* OpenAI-compatible transport, one model for
+    # writer and judge, only when set explicitly).  The narrative composer is unaffected.
     explainer_provider: Literal["llm", "anthropic"] = Field(
-        default="llm", validation_alias="EXPLAINER_PROVIDER"
+        default="anthropic", validation_alias="EXPLAINER_PROVIDER"
     )
-    explainer_model: str = Field(default="claude-haiku-5-5", validation_alias="EXPLAINER_MODEL")
+    # The writer's and the judge's models (owner's choice, NEXT-ASTRO-VIEW-01: Claude Sonnet
+    # 5.5 for both; NEXT-EXPLAIN-02 to -PREVIEW-02 used Claude Haiku 5.5 for the old explainer).
+    explainer_model: str = Field(default="claude-sonnet-5-5", validation_alias="EXPLAINER_MODEL")
+    explainer_judge_model: str = Field(
+        default="claude-sonnet-5-5", validation_alias="EXPLAINER_JUDGE_MODEL"
+    )
     explainer_api_key: SecretStr | None = Field(default=None, validation_alias="EXPLAINER_API_KEY")
-    # NEXT-EXPLAIN-PREVIEW: with EXPLAINER_ENABLED off, a request whose X-JyotAI-Preview header
-    # equals this token (constant-time compare) still gets the explainer, and the token opens
-    # GET /health/explainer.  At least 32 URL-safe characters (A-Z a-z 0-9 . _ ~ -); otherwise
-    # preview stays off (logged once, never the value).  Never logged or returned.
+    # Overall deadline for one view (writer and judge together); past it the answer is shown
+    # with the panel and without the view.
+    astro_view_timeout_seconds: float = Field(
+        default=45.0, gt=0, le=120, validation_alias="ASTRO_VIEW_TIMEOUT_SECONDS"
+    )
+    # NEXT-EXPLAIN-PREVIEW: a request whose X-JyotAI-Preview header equals this token
+    # (constant-time compare) gets the deterministic panel and the Astrologer's view with both
+    # flags off, and the token opens GET /health/explainer.  At least 32 URL-safe characters
+    # (A-Z a-z 0-9 . _ ~ -); otherwise preview stays off (logged once, never the value).
     explainer_preview_token: SecretStr | None = Field(
         default=None, validation_alias="EXPLAINER_PREVIEW_TOKEN"
     )
-    # Real model calls per UTC day (cache hits do not count); at the cap the explainer makes no
-    # model call until the next UTC day and answers come without an explanation.  Process-local.
+    # Real model calls per UTC day (writer and judge calls each count; cache hits do not); at
+    # the cap no model call is made until the next UTC day and answers come without the view.
+    # Process-local.
     explainer_daily_call_cap: int = Field(
         default=500, ge=0, validation_alias="EXPLAINER_DAILY_CALL_CAP"
     )

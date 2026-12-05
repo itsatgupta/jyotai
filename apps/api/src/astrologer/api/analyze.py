@@ -7,10 +7,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 
 from astrologer.api.dependencies import DashaEngineDependency
 from astrologer.api.explainer import (
-    PREVIEW_EXPLAINER_HEADER,
     PREVIEW_HEADER,
     PreviewToken,
-    plain_words_source,
+    astro_view_for,
+    panel_for,
 )
 from astrologer.api.timing import get_career_timing_analysis_service
 from astrologer.application.analyze import (
@@ -46,10 +46,6 @@ from astrologer.composition import (
     OpenAICompatibleTransport,
     SeniorAstrologerComposer,
 )
-from astrologer.composition.anthropic_messages import AnthropicMessagesTransport
-from astrologer.composition.explainer_usage import ExplainerUsage
-from astrologer.composition.models import LanguageModelTransport
-from astrologer.composition.plain_words import PlainWordsExplainer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
@@ -82,53 +78,20 @@ def get_ask_jyotai_service(
     if settings.llm_enabled:
         composer = SeniorAstrologerComposer(_transport(settings))
     # NEXT-PLAINWORDS-01: "In plain words" is the deterministic panel for everyone with
-    # PLAIN_WORDS_ENABLED (off in production), else only for the owner's preview token; the
-    # live language-model explainer (NEXT-EXPLAIN-01) only for the token with the explicit
-    # LLM choice.  Every other request is served exactly as before.
+    # PLAIN_WORDS_ENABLED, else only for the owner's preview token.  NEXT-ASTRO-VIEW-01: the
+    # Astrologer's view under it with ASTRO_VIEW_ENABLED, else only for the token (and only
+    # where its provider can run).  Every other request is served exactly as before.
     token: PreviewToken = request.app.state.explainer_preview_token
-    source = plain_words_source(
-        settings,
-        token,
-        request.headers.get(PREVIEW_HEADER),
-        request.headers.get(PREVIEW_EXPLAINER_HEADER),
-    )
-    explainer = (
-        _explainer(settings, usage=request.app.state.explainer_usage) if source == "llm" else None
-    )
+    presented = request.headers.get(PREVIEW_HEADER)
+    panel = panel_for(settings, token, presented)
+    view = request.app.state.astro_view if astro_view_for(settings, token, presented) else None
     return AskJyotAIService(
         analysis_service,
         InterpretationEvidenceBuilder(),
         composer,
         get_career_timing_analysis_service(dasha_engine),
-        explainer=explainer,
-        plain_words_panel=request.app.state.plain_words_panel if source == "panel" else None,
-    )
-
-
-def _explainer(
-    settings: Settings, usage: ExplainerUsage | None = None
-) -> PlainWordsExplainer | None:
-    """NEXT-EXPLAIN-02: the explainer on its configured provider (EXPLAINER_PROVIDER), or
-    None (no explanation, the deterministic answer alone) when its key is missing.
-    NEXT-EXPLAIN-PREVIEW: ``usage`` counts its model calls against the daily call cap."""
-    if settings.explainer_provider == "anthropic":
-        if settings.explainer_api_key is None:
-            logger.warning("explainer_api_key_unset provider=anthropic explainer=off")
-            return None
-        transport: LanguageModelTransport = AnthropicMessagesTransport(
-            api_key=settings.explainer_api_key,
-            model=settings.explainer_model,
-            timeout_seconds=settings.explainer_timeout_seconds,
-        )
-        namespace = f"anthropic:{settings.explainer_model}"
-    else:
-        transport = _transport(settings)
-        namespace = f"{settings.llm_provider}:{settings.llm_model}"
-    return PlainWordsExplainer(
-        transport,
-        deadline_seconds=settings.explainer_timeout_seconds,
-        cache_namespace=namespace,
-        usage=usage,
+        plain_words_panel=request.app.state.plain_words_panel if panel else None,
+        astro_view=view,
     )
 
 
@@ -150,7 +113,8 @@ def analyze(
     """Return deterministic analysis plus only validated governed compositions.
 
     NEXT-EXPLAIN-01: a plain ``def`` (FastAPI runs it in its threadpool), so a slow
-    language-model call never blocks the event loop and with it every other request."""
+    language-model call (the Astrologer's view) never blocks the event loop and with it every
+    other request."""
     try:
         # NEXT-LAUNCH-01: an answer the guards left empty gets the fixed fallback line.
         return with_answer_fallback(service.answer(request), "analyze")
