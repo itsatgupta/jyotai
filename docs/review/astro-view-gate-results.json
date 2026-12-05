@@ -3,29 +3,29 @@
   "pass": true,
   "budget": {
     "max_cost_usd": 2.5,
-    "spent_usd": 1.5206,
-    "paid_calls": 168,
+    "spent_usd": 1.3581,
+    "paid_calls": 134,
     "calls_refused": 0,
     "calls_attempted_after_the_write_step": 0,
     "views_planned": 55,
     "views_finished": 55,
     "views_cut_by_the_budget": 0,
     "views_not_started": 0,
-    "replayed_calls": 1,
+    "replayed_calls": 0,
     "views_replayed_entirely": 0,
     "responses_not_stored_holding_a_chart_value": 0
   },
-  "acceptance": 0.2364,
+  "acceptance": 0.6909,
   "acceptance_target": 0.8,
   "meets_acceptance_target": false,
   "provider": "anthropic",
   "writer_model": "claude-sonnet-5-5",
   "judge_model": "claude-sonnet-5-5",
   "versions": {
-    "input": "astro-view-input-v3",
-    "writer_prompt": "astro-view-writer-v3",
-    "judge_prompt": "astro-view-judge-v3",
-    "checks": "astro-view-checks-v3",
+    "input": "astro-view-input-v4",
+    "writer_prompt": "astro-view-writer-v4",
+    "judge_prompt": "astro-view-judge-v4",
+    "checks": "astro-view-checks-v4",
     "max_rewrites": "2"
   },
   "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on); 55 of 106 distinct model inputs written",
@@ -33,147 +33,150 @@
   "distinct_view_inputs": 106,
   "views_attempted": 55,
   "outcomes": {
-    "rejected": 42,
-    "accepted": 13
+    "accepted": 38,
+    "rejected": 17
   },
   "rejections_by_stage_and_reason": {
-    "checks:paragraph_count": 30,
-    "judge:claim_not_in_input": 5,
-    "checks:paragraph_too_short": 2,
-    "checks:unknown_reference": 1,
-    "judge:meaning_changed": 1,
-    "checks:ranking_wording": 1,
-    "judge:judge_incomplete": 1,
-    "checks:view_too_long": 1
+    "judge:claim_not_in_input": 12,
+    "judge:meaning_changed": 2,
+    "judge:advice_or_remedy": 1,
+    "judge:certainty": 1,
+    "judge:provisional_not_labelled": 1
   },
   "provider_failures_by_stage_and_category": {},
   "judge_unsupported_sentences_by_reason": {
-    "claim_not_in_input": 6,
-    "meaning_changed": 1
+    "claim_not_in_input": 12,
+    "meaning_changed": 2,
+    "advice_or_remedy": 1,
+    "certainty": 1,
+    "provisional_not_labelled": 1
   },
   "first_draft": {
-    "paragraph_count": 39,
-    "paragraph_too_short": 13,
-    "new_meaning": 2,
-    "passed": 1
+    "passed": 33,
+    "view_too_long": 17,
+    "new_meaning": 3,
+    "ranking_wording": 2
   },
   "rewritten_drafts_words_at_fault": {
-    "paragraph_count: 7": 53,
-    "new_meaning: promise": 25,
-    "paragraph_count: 9": 14,
-    "paragraph_too_short: 43": 11,
-    "paragraph_too_short: 48": 11,
-    "paragraph_count: 8": 5,
     "ranking_wording: more": 3,
-    "view_too_long: 302": 2,
-    "view_too_long: 319": 1,
-    "unknown_reference: prov:p1": 1,
-    "view_too_long: 307": 1,
+    "view_too_long: 321": 3,
+    "view_too_long: 325": 2,
+    "view_too_long: 309": 2,
+    "new_meaning: will": 2,
+    "view_too_long: 314": 1,
+    "view_too_long: 318": 1,
     "new_meaning: outcome": 1,
-    "provisional_not_labelled: ": 1
+    "view_too_long: 336": 1,
+    "view_too_long: 354": 1,
+    "view_too_long: 302": 1,
+    "view_too_long: 333": 1,
+    "view_too_long: 306": 1,
+    "view_too_long: 342": 1,
+    "view_too_long: 308": 1,
+    "view_too_long: 316": 1,
+    "view_too_long: 310": 1
   },
   "rewrites_per_view": {
-    "0": 1,
-    "1": 14,
-    "2": 40
+    "0": 33,
+    "1": 20,
+    "2": 2
   },
-  "rewrite_calls": 94,
+  "rewrite_calls": 24,
   "drafts_failing_checks_per_view": {
-    "0": 1,
-    "1": 14,
-    "2": 5,
-    "3": 35
+    "0": 33,
+    "1": 20,
+    "2": 2
   },
   "per_domain": {
     "career, toggle off": {
       "attempted": 5,
-      "accepted": 2
+      "accepted": 4
     },
     "career, toggle on": {
       "attempted": 5,
-      "accepted": 1
+      "accepted": 4
     },
     "children, toggle off": {
       "attempted": 5,
-      "accepted": 3
+      "accepted": 4
     },
     "children, toggle on": {
       "attempted": 5,
-      "accepted": 2
+      "accepted": 4
     },
     "education, toggle off": {
       "attempted": 5,
-      "accepted": 0
+      "accepted": 4
     },
     "education, toggle on": {
       "attempted": 5,
-      "accepted": 0
+      "accepted": 4
     },
     "marriage, toggle off": {
       "attempted": 2,
-      "accepted": 1
+      "accepted": 2
     },
     "marriage, toggle on": {
       "attempted": 4,
-      "accepted": 0
+      "accepted": 1
     },
     "property, toggle off": {
       "attempted": 4,
-      "accepted": 3
+      "accepted": 2
     },
     "property, toggle on": {
       "attempted": 5,
-      "accepted": 0
+      "accepted": 3
     },
     "wealth, toggle off": {
       "attempted": 5,
-      "accepted": 1
+      "accepted": 3
     },
     "wealth, toggle on": {
       "attempted": 5,
-      "accepted": 0
+      "accepted": 3
     }
   },
-  "model_calls": 169,
+  "model_calls": 134,
   "latency": {
     "writer_ms": {
-      "p50": 9393,
-      "p95": 12523,
-      "max": 15708,
-      "mean": 9049
+      "p50": 3705,
+      "p95": 8180,
+      "max": 12216,
+      "mean": 5008
     },
     "judge_ms": {
-      "p50": 3324,
-      "p95": 3688,
-      "max": 3688,
-      "mean": 3223
+      "p50": 3015,
+      "p95": 4535,
+      "max": 5048,
+      "mean": 3156
     },
     "view_ms": {
-      "p50": 9711,
-      "p95": 14241,
-      "max": 15717,
-      "mean": 10255
+      "p50": 7095,
+      "p95": 12733,
+      "max": 15168,
+      "mean": 8176
     }
   },
   "cost_usd": {
-    "total": 1.5206,
-    "per_model_call": 0.009,
-    "per_attempted_view": 0.02765,
-    "per_accepted_view": 0.11697,
-    "per_answer_including_cache_hits": 0.00157,
-    "per_answer_with_a_ticket": 0.02172,
+    "total": 1.3581,
+    "per_model_call": 0.01014,
+    "per_attempted_view": 0.02469,
+    "per_accepted_view": 0.03574,
+    "per_answer_including_cache_hits": 0.0014,
+    "per_answer_with_a_ticket": 0.00818,
     "price_basis": "Anthropic list price per million tokens (input, output, cache write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS"
   },
-  "run_seconds": 129.4,
+  "run_seconds": 106.9,
   "checks": {
-    "requests_scanned": 169,
+    "requests_scanned": 134,
     "requests_with_a_chart_value": 0,
     "chart_values_found_by_kind": {},
     "rule_texts_naming_a_period_or_placement_by_kind": {},
     "failures_reaching_user": 0,
     "failure_kinds": {},
-    "views_shown": 70,
-    "tickets_issued": 70,
+    "views_shown": 166,
+    "tickets_issued": 166,
     "views_shown_without_an_accepted_trace": 0,
     "views_without_panel": 0,
     "guard_violations": 0,
@@ -185,155 +188,107 @@
   "rejection_examples": [
     {
       "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
+      "stage": "judge",
+      "reason": "advice_or_remedy",
+      "detail": "10: to be read together with the rest of your chart"
     },
     {
       "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "9"
-    },
-    {
-      "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "9"
-    },
-    {
-      "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "career",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "9"
-    },
-    {
-      "domain": "career",
-      "stage": "checks",
-      "reason": "unknown_reference",
-      "detail": "prov:p1"
+      "stage": "judge",
+      "reason": "certainty",
+      "detail": "10: so nothing here stands as proof"
     },
     {
       "domain": "marriage",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "7: This is why it appears here"
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "13: given as context for your question"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "6: This is why the answer shows a reviewed rule; implies the rule is shown because of these placements"
+    },
+    {
+      "domain": "marriage",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "10: The provisional item is context, not proof."
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "10: Take this as context only."
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "7: This is why we read it with care; in plain words, it says this: {prov:v1} - rule rendered without calling it provisional and the 'why' claim is not in INPUT"
+    },
+    {
+      "domain": "property",
       "stage": "judge",
       "reason": "meaning_changed",
-      "detail": "12: the placements above are calculated facts that give context for the question"
+      "detail": "12: the placements we looked at are calculated facts that give context for your question"
     },
     {
-      "domain": "marriage",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "marriage",
-      "stage": "checks",
-      "reason": "paragraph_too_short",
-      "detail": "48"
-    },
-    {
-      "domain": "marriage",
+      "domain": "wealth",
       "stage": "judge",
       "reason": "claim_not_in_input",
-      "detail": "6: This is why the answer shows it"
-    },
-    {
-      "domain": "marriage",
-      "stage": "judge",
-      "reason": "claim_not_in_input",
-      "detail": "7: \"This is why the answer shows it\" adds a rationale for showing the item that the input does not state."
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "ranking_wording",
-      "detail": "more"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "9"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "9"
-    },
-    {
-      "domain": "wealth",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
+      "detail": "11: The provisional item is context, not proof."
     },
     {
       "domain": "property",
       "stage": "judge",
       "reason": "claim_not_in_input",
-      "detail": "11: concludes placements and periods are 'the calculated context for your question'; no rule's plain words or timing note says this"
+      "detail": "12: the placements above are calculated facts that give context for your question"
     },
     {
       "domain": "property",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "9: the placements above are calculated facts that give context for your question"
     },
     {
       "domain": "property",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "10: The provisional item is context, not proof."
     },
     {
-      "domain": "property",
-      "stage": "checks",
-      "reason": "paragraph_count",
-      "detail": "7"
+      "domain": "children",
+      "stage": "judge",
+      "reason": "meaning_changed",
+      "detail": "9: give context for children and nothing beyond that — the rule also mentions comforts, dharmic orientation and broader attainments"
+    },
+    {
+      "domain": "children",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "6: This is why the answer shows a reviewed rule"
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "5: \"This is why the answer shows a reviewed rule\" implies the chart facts are the reason for the rule; the input states no such link."
+    },
+    {
+      "domain": "education",
+      "stage": "judge",
+      "reason": "claim_not_in_input",
+      "detail": "10: It is context, not proof."
     }
   ],
-  "progress_file": "apps/api/.gate-cache/progress-20261205T134600Z.jsonl",
-  "samples_written": 13
+  "progress_file": "apps/api/.gate-cache/progress-20261205T143210Z.jsonl",
+  "samples_written": 20
 }
