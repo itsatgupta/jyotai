@@ -1,4 +1,4 @@
-Last refreshed 2026-12-03 (NEXT-PLAINWORDS-02, **deployed**: live SHA `bcc20ec`; the owner's Part A complete in two rounds, **40 of 40 paraphrases owner-approved** (corpus `@v3`); glossary v2 (`calculated_fact` reworded, pending); follow-up replies print dates, not ISO timestamps; "View the full Dasha response" (owner-approved wording); benchmark v35; `PLAIN_WORDS_ENABLED` still off). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **"In plain words" since NEXT-PLAINWORDS-01:** a deterministic panel (fixed texts, owner-approved paraphrases, no language model at runtime, `model_id` `none`) under every domain answer when `PLAIN_WORDS_ENABLED=true` (off in production) or for the owner's preview token; 40 paraphrases drafted offline by Claude Haiku 5.5; since NEXT-PLAINWORDS-02 all 40 are owner-approved (2026-12-03, "owner-approved, not independently certified"); the glossary (item 29, Part B) and the panel texts (Part C) still await the owner in `docs/review/plain-words-review.md`. The live LLM explainer (validator v4, prompt v7) stays in the code, reachable only with the preview token **and** the explicit LLM choice; `EXPLAINER_ENABLED` no longer opens it. `LLM_ENABLED` off. Switches, preview and retiring the live explainer: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-05 (NEXT-ASTRO-VIEW-01 Part A, **deployed**: live SHA `91ef62f`; the owner's sign-off of 2026-12-04, "owner-approved, not independently certified": **the glossary** (Part B, all 23 entries, B1 in its v2 wording; open item 29 closed) and **the panel texts** (Part C: C1–C13 and C17–C24 as written; C14–C16 changed so the paraphrase line no longer quotes the statement the answer shows just above, panel template v2); the preview badge no longer covers panel text on phones; benchmark v35 unchanged; **`PLAIN_WORDS_ENABLED` found ON in production** right after the deploy (2026-12-05: `/health/explainer` `panel_enabled` true, `panel_mode` `on`; answers without the token carry the deterministic panel, `model_id` `none`). It was set on Render outside this task (when is not known here: the last check of it, NEXT-PLAINWORDS-02 on 2026-12-03, found it unset); every sign-off it needs is now recorded and live (L12), so it may stay on; to turn it off, unset it. NEXT-ASTRO-VIEW-01 Part B, the "Astrologer's view", is in progress on branch `next-astro-view-01` and not deployed. Before it, NEXT-PLAINWORDS-02 (live `bcc20ec`/`b76d512`): Part A complete, **40 of 40 paraphrases owner-approved** (corpus `@v3`); follow-up replies print dates, not ISO timestamps; "View the full Dasha response"). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **"In plain words" since NEXT-PLAINWORDS-01:** a deterministic panel (fixed texts, owner-approved paraphrases, no language model at runtime, `model_id` `none`) under every domain answer when `PLAIN_WORDS_ENABLED=true` (on in production, found 2026-12-05) or for the owner's preview token; 40 paraphrases drafted offline by Claude Haiku 5.5; since NEXT-PLAINWORDS-02 all 40 are owner-approved (2026-12-03, "owner-approved, not independently certified"); since NEXT-ASTRO-VIEW-01 Part A the glossary (Part B) and the panel texts (Part C) are owner-approved too (2026-12-04), so nothing in `docs/review/plain-words-review.md` is open. The live LLM explainer (validator v4, prompt v7) stays in the code, reachable only with the preview token **and** the explicit LLM choice; `EXPLAINER_ENABLED` no longer opens it. `LLM_ENABLED` off. Switches, preview and retiring the live explainer: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -7,12 +7,12 @@ Last refreshed 2026-12-03 (NEXT-PLAINWORDS-02, **deployed**: live SHA `bcc20ec`;
 | Item | Value |
 | --- | --- |
 | Repo | `itsatgupta/jyotai`, branch `main` |
-| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `bcc20ec`, the NEXT-PLAINWORDS-02 merge; this merge adds docs only). **Render** `/health`: `bcc20ec` (`git log --first-parent -1 --format=%h -- apps/api` = `bcc20ec`). Verified 2026-12-03: Render `/health` = `bcc20ec090b3eada5296894e905411e157601f5a`; GitHub deployment 8256092256 (Vercel, Production) success at `bcc20ec` (the handover merge's own deployment is checked the same way). Render settings unchanged by this task: `EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY` and `EXPLAINER_PREVIEW_TOKEN` set, `EXPLAINER_ENABLED` unset, **`PLAIN_WORDS_ENABLED` unset (off)**, `LLM_ENABLED` off. Live API **without the token** (synthetic 1960-04-01 12:00 UTC): one question per domain (Career, Marriage, Wealth, Property, Children, Education) on `/consultation` toggle off, toggle on and `/analyze`: 18 answers, every `model_id` `none`, no `plain_words`; `/health/explainer` 404. **With the token: pending** (the agent may not read the token from `.env`; the owner runs `cd apps/api && uv run python tests/plain_words_live_check.py --env-file ../../.env`, which prints `/health/explainer` (expected `paraphrase_corpus` `@v3`, `paraphrases_approved` 40, `panel_enabled` false, `model_calls` 0) and each domain's panel, `PROBLEMS: none`). **Rollback target: Vercel and Render `959e802`** (NEXT-PLAINWORDS-01; the token's panel then shows no paraphrase: corpus `@v1`, 0 approved; the web's period cards read both date forms, so either side can roll back alone). Never roll the web app back past `c312eee` alone: earlier web apps call the removed GET search, which returns 410. |
-| Verified before the NEXT-PLAINWORDS-02 deploy (2026-12-03) | `origin/main` = local `main` = `4ee3e27` (the NEXT-PLAINWORDS-01 handover merge), an ancestor of `next-plainwords-02`; Render `959e802`, the token's panel with no paraphrase (corpus `@v1`, 0 approved). Earlier (NEXT-EXPLAIN-PREVIEW-02 live): Render `ab9b051`; the token got the live LLM (5 of 20 accepted) |
+| Live SHA | **Vercel** `githubCommitSha`: `origin/main` HEAD, i.e. this handover merge (web and API code `91ef62f`, the NEXT-ASTRO-VIEW-01 Part A merge; this merge adds docs only). **Render** `/health`: `91ef62f` (`git log --first-parent -1 --format=%h -- apps/api` = `91ef62f`). Verified 2026-12-05: Render `/health` = `91ef62f655b59503e2872a850aecbb9944675a91`; GitHub deployment 8304982703 (Vercel, Production) success at `91ef62f` (the handover merge's own deployment is checked the same way). Render settings (none changed by this task): `EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY` and `EXPLAINER_PREVIEW_TOKEN` set, `EXPLAINER_ENABLED` unset, **`PLAIN_WORDS_ENABLED=true` (found on 2026-12-05, see above)**, `LLM_ENABLED` off. Live API **without the token** (synthetic 1960-04-01 12:00 UTC, `/consultation`, six domains, toggle off and on: 12 answers): every `model_id` `none`, provider `deterministic-detailed-answer-builder`, every answer carries the deterministic panel (`plain-words-deterministic-v1`, panel `model_id` `none`, template v2, `glossary_owner_approved` true), no rule or provisional paragraph quotes its statement; `/health/explainer` 404. **With the token** (read only from `--env-file`, never printed): `tests/plain_words_live_check.py`: `/health/explainer` `mode` preview, `panel_mode` on, `panel_template_version` `plain-words-template-v2`, corpus `@v3`, 40 approved, `model_calls` 0, one panel per domain; `tests/live_paraphrases.py`: nine synthetic charts show A4, A7, A9, A10, A13, A14, A21, A28, A31, A34, A39, A40, each equal to its record under the v2 line (all six round-2 paraphrases among them). Both scripts also list "panel without the token" for every chart: they assume the flag is off (fixed on the Part B branch to read `panel_mode`). **Rollback target: Vercel and Render `b76d512`** (NEXT-PLAINWORDS-02, code `bcc20ec`: the panel's paraphrase line then quotes the statement again (template v1) and the glossary shows as pending, and with `PLAIN_WORDS_ENABLED` on everyone would see that: unset it first if that is not wanted; the web change is CSS only, so either side can roll back alone). Never roll the web app back past `c312eee` alone: earlier web apps call the removed GET search, which returns 410. |
+| Verified before the NEXT-ASTRO-VIEW-01 Part A deploy (2026-12-05) | `origin/main` = local `main` = `b76d512` (the NEXT-PLAINWORDS-02 handover merge), an ancestor of `next-astro-view-01-part-a`; Render `/health` `b76d512` (Render also built that docs-only merge; its `apps/api` tree is identical to `bcc20ec`); Vercel production deployment 8258021421 at `b76d512`. Earlier (NEXT-PLAINWORDS-02 live): Render `bcc20ec`, the token's panel with 40 owner-approved paraphrases |
 | Backend | Render, `https://jyotai-api-2x0m.onrender.com`; `GET /health` → `{"status":"ok","commit":"<sha>"}` |
 | Frontend | Vercel (Vite/React, `apps/web`); `VITE_API_BASE_URL` set at build time |
 | Method | Vedic, sidereal, **Lahiri**, Whole Sign from D1 Lagna, true nodes, **Vimshottari** (365.25-day year). Never change silently. |
-| Plain words | NEXT-PLAINWORDS-01: the deterministic "In plain words" panel (`PLAIN_WORDS_ENABLED`, default off; **off in production**); with it off, a request carrying `EXPLAINER_PREVIEW_TOKEN` gets the panel. No provider involved. Paraphrase corpus `jyotish.plain-words.paraphrases@v3` (live since NEXT-PLAINWORDS-02, `bcc20ec`): **40 of 40 OWNER_APPROVED** (2026-12-03, "owner-approved, not independently certified"); glossary `@v2` (pending the owner). The token's panel shows the approved paraphrase under each rule that applies; `/health/explainer` reports `paraphrases_approved` 40 |
+| Plain words | NEXT-PLAINWORDS-01: the deterministic "In plain words" panel (`PLAIN_WORDS_ENABLED`, default off; **on in production, found 2026-12-05**); with it off, a request carrying `EXPLAINER_PREVIEW_TOKEN` gets the panel. No provider involved. Paraphrase corpus `jyotish.plain-words.paraphrases@v3`: **40 of 40 OWNER_APPROVED** (2026-12-03). Glossary `@v2`: **owner-approved 2026-12-04** (`approvals.project_owner` approved, status PROVISIONAL until the reviewer approves; the panel's glossary note reads "Term explanations are owner-approved, not independently certified."). Panel texts (Part C): owner-approved 2026-12-04, panel template `plain-words-template-v2` (the paraphrase line reads "In plain words, the reviewed rule above means (owner-approved, not independently certified): …", likewise for timing rules and provisional items). **Every sign-off L12 needs is done, and `PLAIN_WORDS_ENABLED` is already on in production** (found 2026-12-05 after the deploy; set outside this task) ("Explainer switches") |
 | LLM | Optional narrative layer (`LLM_ENABLED`) and, since NEXT-EXPLAIN-01, the "In plain words" explainer (`EXPLAINER_ENABLED`, separate flag; **since NEXT-PLAINWORDS-01 the live explainer runs only for the preview token with `X-JyotAI-Preview-Explainer: llm`, and `EXPLAINER_ENABLED=true` is ignored**). Explainer provider since NEXT-EXPLAIN-02: `EXPLAINER_PROVIDER` (`llm` = the `LLM_*` transport, the default; `anthropic` = Claude via the Anthropic Messages API, `EXPLAINER_MODEL` default `claude-haiku-5-5`, key `EXPLAINER_API_KEY`, never logged; owner's model choice 2026-12-02: Claude Haiku 5.5). **Production: both flags OFF** (`LLM_ENABLED` found on 2026-11-23, switched off the same day); since 2026-12-03 the owner's preview is on in production (`EXPLAINER_PROVIDER=anthropic`, `EXPLAINER_API_KEY`, `EXPLAINER_PREVIEW_TOKEN` set; `EXPLAINER_ENABLED` unset). The gate below covers both. Since NEXT-EXPLAIN-PREVIEW: `EXPLAINER_PREVIEW_TOKEN` (owner preview with the flag off), `EXPLAINER_DAILY_CALL_CAP` (default 500), `GET /health/explainer` (token only); steps in "Explainer switches". |
 | Server secret | `CONSULTATION_FINGERPRINT_KEY` (NEXT-EXPLAIN-01; ≥ 32 characters, never logged): **set on Render by the owner** (owner's statement, 2026-12-02). Not verifiable from here: the value is never logged or returned. The live API started at `832df13`, so the key is either unset or ≥ 32 characters (a shorter key stops the API at start-up, `api/analyze.py`); Render's logs settle it: no `consultation_fingerprint_key_unset` line after a deploy. Unset, each process uses a random key and logs that line (follow-ups still work; the store is process-local) |
 
@@ -502,6 +502,25 @@ Last refreshed 2026-12-03 (NEXT-PLAINWORDS-02, **deployed**: live SHA `bcc20ec`;
   Corpus `@v3`, **40 of 40 OWNER_APPROVED**; Part A complete. Benchmark v35. Panel screenshots
   with the preview token: `docs/design/screenshots/next-plainwords-02/`. Method:
   `docs/ASTROLOGY_METHOD.md` "NEXT-PLAINWORDS-02".
+- **"In plain words": the owner's Parts B and C** (NEXT-ASTRO-VIEW-01 Part A; governance and presentation, no
+  doctrine; `PLAIN_WORDS_ENABLED` still off): (1) the owner's sign-off (Atul, 2026-12-04, "owner-approved, not
+  independently certified"), handed back as `docs/review/plain-words-review.owner-2026-12-04.md` (ticked by
+  engineering from the owner's written instruction) and recorded with `--apply --approved-on 2026-12-04`: Part B,
+  all 23 glossary entries (B1 `calculated_fact` in its v2 wording): glossary `@v2` `approvals.project_owner`
+  approved, `project_owner_on` 2026-12-04, status PROVISIONAL (the reviewer has not approved), both copies identical
+  (open item 29 closed; `calculated_fact` is still not shown by the panel: it describes the panel itself); Part C,
+  C1–C13 and C17–C24 as written, C14–C16 changed: "In plain words, the reviewed rule above means (owner-approved, not
+  independently certified): {text}" (likewise "the reviewed timing rule above", "the provisional item above"), so the
+  statement the answer shows just above is no longer quoted again (panel template `plain-words-template-v2`;
+  `plain_words_review.PANEL_TEXTS_APPROVED_ON`). No check failed. Corpus unchanged (`@v3`, 40 of 40). The sheet,
+  re-rendered, has nothing left to tick. (2) The panel's glossary note now reads "Term explanations are
+  owner-approved, not independently certified." (3) The owner's preview badge sits in the page's flow below 820 px
+  (it was fixed in a corner and covered panel text on phones); `scripts/visual/plain-words.mjs` now fails when the
+  badge meets any shown panel text (against the old CSS: 19 overlaps in 17 of 30 views). (4) The benchmark's
+  paraphrase detector reads both template lines; the frozen v35 replay passes unchanged (its counts are identical; it
+  stores counts, not panel text), so no v36. (5) `apps/api/tests/live_paraphrases.py` (the NEXT-PLAINWORDS-02
+  one-off, kept): with the preview token from `--env-file`, nine synthetic charts must show each paraphrase exactly as
+  its record under the template-v2 line; never prints the token. Tests `tests/test_plain_words_03.py`.
 - **Tone rule** (NEXT-TONE-01, NEXT-CLEANUP-01): at most one template non-prediction sentence per answer, at the end.
   Admitted/approved text is not counted and is never reworded. Guard: `tests/test_tone.py`.
 
@@ -553,8 +572,8 @@ web now shows follow-up chips after a combined answer).
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
 | 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **NEXT-PLAINWORDS-01:** the deterministic panel replaces the live model for public use (L12); the live model stays preview-only (token + LLM choice) and can be retired ("Explainer switches"). For the live model, **public enablement would need** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
-| 29 | Glossary `jyotish.glossary.plain-words@v2` (`docs/glossary/jyotish-glossary.v2.json` since NEXT-PLAINWORDS-02; 23 entries, PROVISIONAL, AI-drafted): **owner sign-off** of each entry (sheet: `docs/review/plain-words-review.md`, Part B; `--apply` records `approvals.project_owner: approved` and `project_owner_on` once every entry is approved; `calculated_fact` reworded in v2 on the owner's instruction, 2026-12-03, no longer naming "the AI that writes this explanation"; pending like every entry; not shown by the deterministic panel) (owner decision, 2026-12-02: owner only). Record it as "owner-approved" with a date (`approvals.project_owner` = `approved`; `status` stays PROVISIONAL: the loader allows APPROVED only with the reviewer's approval too, unchanged), shown as "owner-approved, not independently certified" (the panel's glossary note then needs the owner's wording) | Atul |
-| 30 | Paraphrases and panel texts (NEXT-PLAINWORDS-01): **owner sign-off** of the 40 draft paraphrases (Part A of `docs/review/plain-words-review.md`) and of the panel's fixed texts (Part C). **NEXT-PLAINWORDS-02: Part A complete, 40 of 40 owner-approved (2026-12-03, two rounds; corpus `@v3`, deployed)**; Part C pending; then, with item 29, `PLAIN_WORDS_ENABLED=true` for everyone (no privacy-notice change: no provider). Promotion of a paraphrase to "reviewed" needs the reviewer and is not built | Atul (sign-off), engineering (apply, enable) |
+| 29 | **Closed** (NEXT-ASTRO-VIEW-01 Part A): the glossary `jyotish.glossary.plain-words@v2` (23 entries) is owner-approved, 2026-12-04, "owner-approved, not independently certified" (`approvals.project_owner` approved with the date; `status` stays PROVISIONAL until the reviewer approves; the panel's note reads "Term explanations are owner-approved, not independently certified."). Reviewer approval of the glossary is not built and not required for launch | — |
+| 30 | Paraphrases and panel texts (NEXT-PLAINWORDS-01): **owner sign-off complete**: Part A 40 of 40 (2026-12-03, NEXT-PLAINWORDS-02), Part C (2026-12-04, NEXT-ASTRO-VIEW-01 Part A; C14–C16 changed). What remains is the owner's switch: `PLAIN_WORDS_ENABLED=true` on Render (L12; no privacy-notice change: no provider). Promotion of a paraphrase to "reviewed" needs the reviewer and is not built | Atul (Render setting) |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
 | 9 | Test-user feedback (`USER_RATING_PENDING` in the benchmark) | Atul |
 | 10 | Part 2 (optional): polarity X11, dimensions X12, X14, X15 → ranking/promotion | Reviewer |
@@ -571,22 +590,21 @@ web now shows follow-up chips after a combined answer).
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; wording, if any, for held v.38, v.41), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
-## Next "In plain words" step (after NEXT-PLAINWORDS-02)
+## Next "In plain words" step (after NEXT-ASTRO-VIEW-01 Part A)
 
-The owner decided the approach in NEXT-PLAINWORDS-01: the deterministic panel for public use, the
-live LLM preview-only. Part A is complete: 40 of 40 paraphrases owner-approved (2026-12-03) and
-live for the preview token. Open, for the owner:
+Every sign-off the panel needs is done (Part A 2026-12-03; Parts B and C 2026-12-04), and the
+code that holds them is live (`91ef62f`). Open, for the owner:
 
-1. **Finish `docs/review/plain-words-review.md`**: Part B, the 23 glossary entries (45 to 60
-   minutes; `calculated_fact` is already reworded); Part C, the panel texts (24).
-2. Hand the sheet back with the approval date; engineering runs `cd apps/api && uv run python -m
-   astrologer.knowledge.plain_words_review --apply ../../docs/review/plain-words-review.md
-   --approved-on <date>` then `--write` the same path, reruns the tests and records Part C in
-   `docs/LAUNCH_CHECKLIST.md`.
-3. Deploy that (owner approval), then turn the panel on for everyone (L12):
-   `PLAIN_WORDS_ENABLED=true` on Render. **No privacy-notice change is needed**: no provider is
-   involved.
-4. Decide whether to retire the live LLM explainer (below).
+1. **The panel is already on for everyone (L12):** `PLAIN_WORDS_ENABLED=true` was found on Render
+   right after the Part A deploy (2026-12-05), set outside this task. Every sign-off it needs is
+   recorded and live (`91ef62f`), and **no privacy-notice change is needed**: no provider is
+   involved. Owner: confirm it is meant to be on. Check (any browser, no token): a domain answer
+   shows "In plain words" with the label "Prepared by JyotAI from the answer above with fixed
+   texts, without AI; …"; `curl -s -H "X-JyotAI-Preview: <token>"
+   https://jyotai-api-2x0m.onrender.com/health/explainer` shows `"panel_mode": "on"`. Off: unset
+   it on Render (service `jyotai-api`, Environment) and save.
+2. NEXT-ASTRO-VIEW-01 Part B (the "Astrologer's view", replacing the retired live explainer) is in
+   progress on `next-astro-view-01`; it ships with `ASTRO_VIEW_ENABLED` off.
 
 ## Explainer switches (NEXT-EXPLAIN-PREVIEW, NEXT-PLAINWORDS-01)
 
@@ -608,8 +626,8 @@ above with fixed texts, without AI; …"). Check: `curl -s -H "X-JyotAI-Preview:
 https://jyotai-api-2x0m.onrender.com/health/explainer` shows `"panel_mode": "preview"` and
 `"paraphrases_approved"`.
 
-**Deterministic panel for everyone** (after the owner's sign-offs, `LAUNCH_CHECKLIST.md` L12): set
-`PLAIN_WORDS_ENABLED=true`. **No privacy-notice change**: no provider is involved. Check: an
+**Deterministic panel for everyone** (`LAUNCH_CHECKLIST.md` L12; every sign-off done, 2026-12-04; live
+code `91ef62f`): set `PLAIN_WORDS_ENABLED=true`. **No privacy-notice change**: no provider is involved. Check: an
 answer without the header carries `plain_words` with `model_id` `none`; `/health/explainer`
 `"panel_mode": "on"`. Off again: unset it.
 
@@ -680,10 +698,15 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
    `cd apps/web && npm test && npm run lint && npm run build`; `git diff --check`.
 3. Show `git diff --cached --name-only` before every commit; stage paths explicitly. Conventional Commits; merge
    `--no-ff` as `Merge NEXT-<TASK>: …`.
-4. Push/deploy only with owner approval. Vercel redeploys every push; **Render skips docs-only commits**.
+4. Push/deploy only with owner approval. Vercel redeploys every push. Render usually skips docs-only commits but
+   not always (it built the docs-only `b76d512`); either way its `apps/api` tree must equal the last `apps/api`
+   commit on main.
 5. Verify: Render `/health` commit = the last `apps/api` commit on main, `git log --first-parent -1 --format=%h --
-   apps/api` (compare the short SHA); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
+   apps/api` (compare the short SHA), or a later docs-only commit with an identical tree (`git diff --quiet <render>
+   <last apps/api commit> -- apps/api`); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
+   NEXT-ASTRO-VIEW-01 Part A changes no journey and no count (no v36): the panel's paraphrase line
+   changed (template v2), and the benchmark's detector reads both lines; the frozen v35 replay passes.
    Current **v35** (NEXT-PLAINWORDS-02, round 2): every v34 journey and count is identical except
    the flag-on paraphrase counts: 269 paraphrases shown (227 rule, 42 provisional paragraphs) over
    30 rules (was 241 over 26; A13, A14, A21, A31 occur in the benchmark's charts, A4 and A28 do
@@ -839,6 +862,19 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (after NEXT-ASTRO-VIEW-01 Part A, local, at `5b1c21f` + the visual check `6856680`)
+
+- Backend: **2241 passed** (+5 `tests/test_plain_words_03.py`: the owner's sheet ticks, `--apply` from the pending
+  glossary reproduces the recorded glossary and changes no paraphrase, the three changed lines, the re-rendered sheet,
+  the live panel without the quote and with the glossary marked approved; the NEXT-PLAINWORDS-01/02 tests keep the
+  pending glossary of 2026-12-03 as history). Benchmark: frozen v35 replay unchanged. Ruff clean (244 files), format
+  clean, mypy clean (149 source files). `git diff --check` clean.
+- Frontend: **334 passed** (+1 badge guard in `src/theme/layout.test.ts`); lint and build clean.
+- Local browser checks (Chromium 159.0.8154.6, flags off): contrast audit **0/2,851** below AA; overflow **72/72**
+  (0 overflow). With a local preview token (`scripts/visual/plain-words.mjs "…/?preview=<token>"`): 30/30 views
+  without overflow, 222 panel text elements, 0 below AA (lowest 6.98:1); preview badge in 30 views, 0 fixed, **0
+  overlaps** with shown panel text (the previous CSS: 30 fixed, 19 overlaps).
 
 ## Test baselines (after NEXT-PLAINWORDS-02 round 2, local)
 
