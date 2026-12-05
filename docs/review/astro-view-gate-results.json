@@ -1,0 +1,197 @@
+{
+  "label": "GATE (stratified: 5 model inputs per domain and toggle, six domains)",
+  "pass": false,
+  "budget": {
+    "max_cost_usd": 2.5,
+    "spent_usd": 1.015,
+    "paid_calls": 70,
+    "calls_refused": 0,
+    "calls_attempted_after_the_write_step": 0,
+    "views_planned": 60,
+    "views_finished": 60,
+    "views_cut_by_the_budget": 0,
+    "views_not_started": 0,
+    "replayed_calls": 0,
+    "views_replayed_entirely": 0,
+    "responses_not_stored_holding_a_chart_value": 0
+  },
+  "acceptance": 0.4833,
+  "acceptance_target": 0.8,
+  "meets_acceptance_target": false,
+  "provider": "anthropic",
+  "writer_model": "claude-sonnet-5-5",
+  "judge_model": "claude-sonnet-5-5",
+  "versions": {
+    "input": "astro-view-input-v2",
+    "writer_prompt": "astro-view-writer-v2",
+    "judge_prompt": "astro-view-judge-v2",
+    "checks": "astro-view-checks-v2",
+    "max_rewrites": "2"
+  },
+  "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on); 60 of 128 distinct model inputs written",
+  "distinct_view_inputs_note": "by the hash of what the models read (the panel's reference form): answers whose model input is equal share one view, rendered with each answer's own values",
+  "distinct_view_inputs": 128,
+  "views_attempted": 60,
+  "outcomes": {
+    "accepted": 29,
+    "rejected": 4,
+    "provider_failed": 27
+  },
+  "rejections_by_stage_and_reason": {
+    "judge:provisional_not_labelled": 3,
+    "judge:meaning_changed": 1
+  },
+  "provider_failures_by_stage_and_category": {
+    "writer:provider_http:400": 26,
+    "judge:provider_http:400": 1
+  },
+  "judge_unsupported_sentences_by_reason": {
+    "provisional_not_labelled": 3,
+    "meaning_changed": 1
+  },
+  "first_draft": {
+    "passed": 31,
+    "literal_number": 2,
+    "paragraph_count": 1
+  },
+  "rewritten_drafts_words_at_fault": {
+    "literal_number: Two": 1,
+    "literal_number: two": 1,
+    "paragraph_count: 7": 1
+  },
+  "rewrites_per_view": {
+    "0": 31,
+    "1": 3
+  },
+  "rewrite_calls": 3,
+  "drafts_failing_checks_per_view": {
+    "0": 31,
+    "1": 3
+  },
+  "per_domain": {
+    "career, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "career, toggle on": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "children, toggle off": {
+      "attempted": 5,
+      "accepted": 0
+    },
+    "children, toggle on": {
+      "attempted": 5,
+      "accepted": 0
+    },
+    "education, toggle off": {
+      "attempted": 5,
+      "accepted": 0
+    },
+    "education, toggle on": {
+      "attempted": 5,
+      "accepted": 0
+    },
+    "marriage, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "marriage, toggle on": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "property, toggle off": {
+      "attempted": 5,
+      "accepted": 3
+    },
+    "property, toggle on": {
+      "attempted": 5,
+      "accepted": 0
+    },
+    "wealth, toggle off": {
+      "attempted": 5,
+      "accepted": 5
+    },
+    "wealth, toggle on": {
+      "attempted": 5,
+      "accepted": 3
+    }
+  },
+  "model_calls": 70,
+  "latency": {
+    "writer_ms": {
+      "p50": 4227,
+      "p95": 8594,
+      "max": 9167,
+      "mean": 4668
+    },
+    "judge_ms": {
+      "p50": 3501,
+      "p95": 4302,
+      "max": 4674,
+      "mean": 3492
+    },
+    "view_ms": {
+      "p50": 6897,
+      "p95": 9759,
+      "max": 13211,
+      "mean": 4737
+    }
+  },
+  "cost_usd": {
+    "total": 1.015,
+    "per_model_call": 0.0145,
+    "per_attempted_view": 0.01692,
+    "per_accepted_view": 0.035,
+    "per_answer_including_cache_hits": 0.00105,
+    "per_answer_with_a_ticket": 0.00725,
+    "price_basis": "Anthropic list price per million tokens (input, output, cache write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS"
+  },
+  "run_seconds": 75.9,
+  "checks": {
+    "requests_scanned": 97,
+    "requests_with_a_chart_value": 0,
+    "chart_values_found_by_kind": {},
+    "rule_texts_naming_a_period_or_placement_by_kind": {},
+    "failures_reaching_user": 0,
+    "failure_kinds": {},
+    "views_shown": 140,
+    "tickets_issued": 140,
+    "views_shown_without_an_accepted_trace": 0,
+    "views_without_panel": 0,
+    "guard_violations": 0,
+    "guard_violations_by_kind": {},
+    "answers_checked": 968,
+    "answers_changed_by_the_view": 0,
+    "journeys_unchanged_with_the_view_on": true
+  },
+  "rejection_examples": [
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "4: The rule is called both reviewed and provisional; the input labels it a reviewed rule with wording pending source verification, not an unreviewed provisional interpretation."
+    },
+    {
+      "domain": "career",
+      "stage": "judge",
+      "reason": "meaning_changed",
+      "detail": "5: describes the timing rule as how the Dasha 'is spoken of' and drops the limits that it does not guarantee any specific event or date"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "5: \"The approved texts give a provisional item\" presents it as approved texts, not clearly provisional-not-reviewed; also draft wording about expert review not stated for this item"
+    },
+    {
+      "domain": "wealth",
+      "stage": "judge",
+      "reason": "provisional_not_labelled",
+      "detail": "9: Presents {prov:v1} with no mention that it is provisional; the provisional label sits in the previous sentence."
+    }
+  ],
+  "progress_file": "apps/api/.gate-cache/progress-20261205T130618Z.jsonl",
+  "samples_written": 13
+}
