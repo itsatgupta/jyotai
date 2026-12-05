@@ -1,4 +1,4 @@
-Last refreshed 2026-12-05 (NEXT-ASTRO-VIEW-01 Part A, **deployed**: live SHA `91ef62f`; the owner's sign-off of 2026-12-04, "owner-approved, not independently certified": **the glossary** (Part B, all 23 entries, B1 in its v2 wording; open item 29 closed) and **the panel texts** (Part C: C1–C13 and C17–C24 as written; C14–C16 changed so the paraphrase line no longer quotes the statement the answer shows just above, panel template v2); the preview badge no longer covers panel text on phones; benchmark v35 unchanged; **`PLAIN_WORDS_ENABLED` found ON in production** right after the deploy (2026-12-05: `/health/explainer` `panel_enabled` true, `panel_mode` `on`; answers without the token carry the deterministic panel, `model_id` `none`). It was set on Render outside this task (when is not known here: the last check of it, NEXT-PLAINWORDS-02 on 2026-12-03, found it unset); every sign-off it needs is now recorded and live (L12), so it may stay on; to turn it off, unset it. NEXT-ASTRO-VIEW-01 Part B, the "Astrologer's view" (a writer and a judge on Claude Sonnet 5.5; the owner's decisions of 2026-12-05: at most two rewrites, writer thinking at low effort, **no chart value sent to the models**, **the view loads after the answer**), is **built on branch `next-astro-view-01` and not deployed**: the current code has no gate of record: full real-model runs reached 88.3% and 72.7% acceptance on earlier versions, then the owner stopped real calls on budget (2026-12-05; see "Astrologer's view (NEXT-ASTRO-VIEW-01 Part B)"). Before it, NEXT-PLAINWORDS-02 (live `bcc20ec`/`b76d512`): Part A complete, **40 of 40 paraphrases owner-approved** (corpus `@v3`); follow-up replies print dates, not ISO timestamps; "View the full Dasha response"). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **"In plain words" since NEXT-PLAINWORDS-01:** a deterministic panel (fixed texts, owner-approved paraphrases, no language model at runtime, `model_id` `none`) under every domain answer when `PLAIN_WORDS_ENABLED=true` (on in production, found 2026-12-05) or for the owner's preview token; 40 paraphrases drafted offline by Claude Haiku 5.5; since NEXT-PLAINWORDS-02 all 40 are owner-approved (2026-12-03, "owner-approved, not independently certified"); since NEXT-ASTRO-VIEW-01 Part A the glossary (Part B) and the panel texts (Part C) are owner-approved too (2026-12-04), so nothing in `docs/review/plain-words-review.md` is open. The live LLM explainer (validator v4, prompt v7) stays in the **live** code (`91ef62f`), reachable only with the preview token **and** the explicit LLM choice; `EXPLAINER_ENABLED` no longer opens it; the Part B branch removes it (`1164cfa`). `LLM_ENABLED` off. Switches, preview and retiring the live explainer: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
+Last refreshed 2026-12-05 (NEXT-ASTRO-VIEW-01 Part A, **deployed**: live SHA `91ef62f`; the owner's sign-off of 2026-12-04, "owner-approved, not independently certified": **the glossary** (Part B, all 23 entries, B1 in its v2 wording; open item 29 closed) and **the panel texts** (Part C: C1–C13 and C17–C24 as written; C14–C16 changed so the paraphrase line no longer quotes the statement the answer shows just above, panel template v2); the preview badge no longer covers panel text on phones; benchmark v35 unchanged; **`PLAIN_WORDS_ENABLED` found ON in production** right after the deploy (2026-12-05: `/health/explainer` `panel_enabled` true, `panel_mode` `on`; answers without the token carry the deterministic panel, `model_id` `none`). It was set on Render outside this task (when is not known here: the last check of it, NEXT-PLAINWORDS-02 on 2026-12-03, found it unset); every sign-off it needs is now recorded and live (L12), so it may stay on; to turn it off, unset it. NEXT-ASTRO-VIEW-01 Part B, the "Astrologer's view" (a writer and a judge on Claude Sonnet 5.5; the owner's decisions of 2026-12-05: at most two rewrites, writer thinking at low effort, **no chart value sent to the models**, **the view loads after the answer**), is **built on branch `next-astro-view-01` and not deployed**: the current code's gate (v3) completed at 23.6% acceptance (2026-12-05, safety met; two prompt/check contradictions, not fixed), so the merge was held; full real-model runs reached 88.3% and 72.7% on earlier versions (see "Astrologer's view (NEXT-ASTRO-VIEW-01 Part B)"). Before it, NEXT-PLAINWORDS-02 (live `bcc20ec`/`b76d512`): Part A complete, **40 of 40 paraphrases owner-approved** (corpus `@v3`); follow-up replies print dates, not ISO timestamps; "View the full Dasha response"). **Governance (owner decision, 2026-12-02):** the owner (Atul) signs off explainer samples, the glossary, wording, UX and feature enablement, recorded as "owner-approved" with a date; promotion to REVIEWED still needs the independent reviewer (Pandit Shastri), and owner-only approval of astrology content is labelled "owner-approved, not independently certified". **"In plain words" since NEXT-PLAINWORDS-01:** a deterministic panel (fixed texts, owner-approved paraphrases, no language model at runtime, `model_id` `none`) under every domain answer when `PLAIN_WORDS_ENABLED=true` (on in production, found 2026-12-05) or for the owner's preview token; 40 paraphrases drafted offline by Claude Haiku 5.5; since NEXT-PLAINWORDS-02 all 40 are owner-approved (2026-12-03, "owner-approved, not independently certified"); since NEXT-ASTRO-VIEW-01 Part A the glossary (Part B) and the panel texts (Part C) are owner-approved too (2026-12-04), so nothing in `docs/review/plain-words-review.md` is open. The live LLM explainer (validator v4, prompt v7) stays in the **live** code (`91ef62f`), reachable only with the preview token **and** the explicit LLM choice; `EXPLAINER_ENABLED` no longer opens it; the Part B branch removes it (`1164cfa`). `LLM_ENABLED` off. Switches, preview and retiring the live explainer: section "Explainer switches". Launch readiness: `docs/LAUNCH_CHECKLIST.md`. Current status file; `PROJECT_STATUS.md` and
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
@@ -572,7 +572,7 @@ web now shows follow-up chips after a combined answer).
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`); none independent yet | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
 | 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **NEXT-PLAINWORDS-01:** the deterministic panel replaces the live model for public use (L12); the live model stays preview-only (token + LLM choice) and can be retired ("Explainer switches"). For the live model, **public enablement would need** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
-| 31 | Astrologer's view (NEXT-ASTRO-VIEW-01 Part B): finish the gate of the current code (2026-12-05: the stratified 60-input run is incomplete, 27 views HTTP 400 after ~$0.96, very likely the account's credit; 29 of 33 completed accepted; rerun the 27 with the replay cache, about $0.80; "Astrologer's view"), then the owner's sign-off on `docs/review/astro-view-samples.md` (20 views, six domains; "owner-approved, not independently certified"); deploy with `ASTRO_VIEW_ENABLED` off and check the preview live. Public enablement: `LAUNCH_CHECKLIST.md` L13 | Atul (key or account, sign-off), engineering (gate, deploy) |
+| 31 | Astrologer's view (NEXT-ASTRO-VIEW-01 Part B): pass the gate of the current code (2026-12-05, 13:46 UTC: the stratified run on `b41aa70` (v3) completed at 23.6%, 13 of 55, $1.52, safety met; two contradictions between the v3 prompt and the checks, paragraph count and "promise"; the owner picks fix a or b, "Astrologer's view"), then the owner's sign-off on `docs/review/astro-view-samples.md` (20 views, six domains; "owner-approved, not independently certified"); deploy with `ASTRO_VIEW_ENABLED` off and check the preview live. Public enablement: `LAUNCH_CHECKLIST.md` L13 | Atul (key or account, sign-off), engineering (gate, deploy) |
 | 29 | **Closed** (NEXT-ASTRO-VIEW-01 Part A): the glossary `jyotish.glossary.plain-words@v2` (23 entries) is owner-approved, 2026-12-04, "owner-approved, not independently certified" (`approvals.project_owner` approved with the date; `status` stays PROVISIONAL until the reviewer approves; the panel's note reads "Term explanations are owner-approved, not independently certified."). Reviewer approval of the glossary is not built and not required for launch | — |
 | 30 | Paraphrases and panel texts (NEXT-PLAINWORDS-01): **owner sign-off complete**: Part A 40 of 40 (2026-12-03, NEXT-PLAINWORDS-02), Part C (2026-12-04, NEXT-ASTRO-VIEW-01 Part A; C14–C16 changed). What remains is the owner's switch: `PLAIN_WORDS_ENABLED=true` on Render (L12; no privacy-notice change: no provider). Promotion of a paraphrase to "reviewed" needs the reviewer and is not built | Atul (Render setting) |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
@@ -606,10 +606,12 @@ code that holds them is live (`91ef62f`). Open, for the owner:
    it on Render (service `jyotai-api`, Environment) and save.
 2. NEXT-ASTRO-VIEW-01 Part B (the "Astrologer's view", replacing the retired live explainer) is
    built on `next-astro-view-01` with the owner's decisions of 2026-12-05 and is **not merged or
-   deployed**: the current code has no gate of record (real calls stopped by the owner on
-   budget, 2026-12-05; the capped stratified run stopped receiving responses after ~$0.96).
-   Next: with credit and the owner's approval, engineering reruns the 27 failed views, writes `docs/review/astro-view-samples.md` (20 views, six domains) for the
-   owner's sign-off, merges, deploys with `ASTRO_VIEW_ENABLED` off and checks the preview live.
+   deployed**: the current code's gate (v3, the owner's style feedback) completed at 23.6%
+   acceptance (2026-12-05, 13:46 UTC, $1.52; safety met), so the merge and deploy were held.
+   Next: the owner picks a fix for the two prompt/check contradictions ("Astrologer's view", fix a
+   or b) and approves the spend; engineering fixes, reruns the gate, writes
+   `docs/review/astro-view-samples.md` (20 views, six domains) for the owner's sign-off, merges,
+   deploys with `ASTRO_VIEW_ENABLED` off and checks the preview live.
 
 ## Astrologer's view (NEXT-ASTRO-VIEW-01 Part B; branch `next-astro-view-01`, not deployed)
 
@@ -655,8 +657,8 @@ failed, timed out, used, unknown: no reason given); on "unavailable" or any erro
 disappears. A cached rejection or the daily cap issues no ticket. "Delete my data" clears the
 page's fetched views.
 
-**Gate status (2026-12-05): no gate of record for the current code; real calls stopped by the
-owner (budget).** The key in `.env` returned HTTP 400 until the owner topped the account up; then,
+**Gate status (2026-12-05): the current code's gate fails acceptance (23.6%, safety met); not
+merged or deployed.** The key in `.env` returned HTTP 400 until the owner topped the account up; then,
 with Claude Sonnet 5.5 as writer and judge (estimated at list price; the Anthropic Console is
 authoritative):
 
@@ -668,23 +670,42 @@ authoritative):
 | Run 2 | full | — | stalled: the Mac slept 3 min into writing; no result | ≤ $0.15 (est.) |
 | Run 3 | full, after two fixes and a prompt line | 128 / 24 / 125 | 72.7% (93 of 128): the line was copied into drafts and rejected; safety met | $3.79 |
 | Run 4 | full, the line reverted | not recorded | stopped at the owner's request after ≥ 120 of 128 views, before writing results | ~$3.5–3.8 (est.) |
-| Stratified gate (13:06 UTC) | **current code** (`105c94c`), 60 model inputs (5 per domain and toggle, six domains), `--max-cost-usd 2.50` | 70 paid (writer 34, rewrites 3, judge 33) | **incomplete**: 27 of 60 views got HTTP 400 from Anthropic after ~$0.96 (very likely the account's credit); of the 33 completed, 29 accepted (87.9%), 4 rejected by the judge (provisional not labelled 3, meaning changed 1); safety met | **$1.015** |
+| Stratified gate (13:06 UTC) | `105c94c` (input/prompts/checks v2), 60 model inputs (5 per domain and toggle, six domains), `--max-cost-usd 2.50` | 70 paid (writer 34, rewrites 3, judge 33) | **incomplete**: 27 of 60 views got HTTP 400 from Anthropic after ~$0.96 (very likely the account's credit); of the 33 completed, 29 accepted (87.9%), 4 rejected by the judge (provisional not labelled 3, meaning changed 1); safety met | **$1.015** |
+| Stratified gate (13:46 UTC) | **current code** (`b41aa70`, input/prompts/checks v3: the owner's style feedback), 55 model inputs (5 per domain and toggle; the benchmark has only 2, 4 and 4 distinct v3 inputs for Marriage off, Marriage on and Property off), `--max-cost-usd 2.50` | 168 paid + 1 replayed (writer 55, rewrites 94, judge 20) | **completed, 23.6% (13 of 55)**, far below 80%: 35 rejected by the checks (paragraph count 30, paragraph too short 2, unknown reference 1, ranking wording 1, too long 1), 7 by the judge (claim not in input 5, meaning changed 1, incomplete 1); Education 0 of 10, Wealth on, Marriage on, Property on 0; safety met (0 failures reaching the user, 0 guard violations, 0 of 169 requests with a chart value, 968 answers unchanged) | **$1.521** |
 
-The stratified run (`docs/review/astro-view-gate-results.json`, progress file kept locally in
-`apps/api/.gate-cache/`): Career, Marriage and Wealth toggle off 15 of 15 accepted; Career and
-Wealth toggle on 3 of 5 each; Marriage toggle on 5 of 5; Property toggle off 3 of 5 (2 failed at the
-provider); Children, Education and Property toggle on: every view failed at the provider. First
-drafts passing the checks 31 of 34, rewrites 3 (0 views needed two); latency writer p50 4.2 s /
-p95 8.6 s, judge 3.5 / 4.3 s, view 6.9 / 9.8 s; $0.030 per completed view ($0.9887 for 33), $0.035
-per accepted view; 0 failures reaching the user, 0 guard violations, 0 requests with a chart value
-(97 scanned), 968 answers unchanged. Not rerun (owner's instruction). Samples:
-`docs/review/astro-view-samples.md`, **13 of the 20 planned** (Career 4, Marriage 3, Wealth 4,
-Property 2; none for Children or Education); one defect the judge missed (Sample 3 introduces the
-rule's admitted statement as "In plain words"). Gate tooling since `105c94c`: `--max-cost-usd`
-(refuses a call before the cap could be passed; no paid call after the write step; progress saved
-as it goes), the on-disk replay cache (`apps/api/.gate-cache/responses/`, git-ignored; the 33
-completed views' responses are stored, so a rerun replays them free and pays only for the 27
-that failed), `--stratified N`.
+The current code's stratified run (13:46 UTC, `docs/review/astro-view-gate-results.json`; progress
+file `apps/api/.gate-cache/progress-20261205T134600Z.jsonl`, kept locally): completed in 129 s, no
+provider error, no call refused by the cap. Accepted per domain and toggle: Career 2 of 5 / 1 of 5,
+Marriage 1 of 2 / 0 of 4, Wealth 1 of 5 / 0 of 5, Property 3 of 4 / 0 of 5, Children 3 of 5 / 2 of
+5, Education 0 of 5 / 0 of 5. First drafts passing the checks: 1 of 55; rewrites 94 (40 views
+needed two); latency writer p50 9.4 s / p95 12.5 s, judge 3.3 / 3.7 s, view 9.7 / 14.2 s; $0.028
+per attempted view, **$0.117 per accepted view**, $0.0016 per benchmark answer. Samples:
+`docs/review/astro-view-samples.md`, **13 of the 20 planned** (Career 3, Marriage 1, Wealth 1,
+Property 3, Children 5; none for Education), not for sign-off while the gate fails; reading them:
+Sample 4 answers "What does my D9 say about marriage?" without a word about D9 (the judge
+accepted it: nothing in it is unsupported).
+
+**Why v3 fails (two contradictions in `b41aa70`, found in the stored drafts; not fixed: the owner
+decides).** (1) The writer prompt says each sentence reference (`{rule:…}`, `{prov:…}`,
+`{fact:periods_domain}`, `{fact:periods_other}`) stands "as its own sentence" and "on its own after a
+full stop or a colon"; the writer gives each its own paragraph (for example the lead "Here is how
+the periods relate to your question." alone, then `{fact:periods_domain}`, then
+`{fact:periods_other}`: seven paragraphs), the check wants three to five, and the rewrites keep the
+split (30 views rejected; the short lead paragraphs are the `paragraph_too_short` cases). (2) The
+prompt's closing example is "a rule is context, not a promise", and the `new_meaning` check rejects
+"promise" (25 rewritten drafts). Fix options: (a) in code, before the checks, join a paragraph that
+is only a sentence reference to the paragraph before it, and let `new_meaning` accept "not a
+promise": the writer's requests do not change, so the replay cache serves this run's first drafts
+free and a rerun pays mainly for judge calls and fewer rewrites (estimate $0.50–0.80); (b) prompt v4
+(keep each sentence reference in its lead's paragraph; drop "promise" from the example): every first
+draft is paid again (about $1.50).
+
+The 13:06 run on `105c94c` (v2; its results and samples are in git at `b9c5733`): Career, Marriage
+and Wealth toggle off 15 of 15 accepted; of 33 completed, 29 accepted; first drafts passing the
+checks 31 of 34; view p50 6.9 s / p95 9.8 s; $0.030 per completed view. Gate tooling since
+`105c94c`: `--max-cost-usd` (refuses a call before the cap could be passed; no paid call after the
+write step; progress saved as it goes), the on-disk replay cache (`apps/api/.gate-cache/responses/`,
+git-ignored), `--stratified N`.
 
 **Cost per answer and the daily cap (for the public-launch decision).** A view for a new model
 input costs about **$0.030** (2.2 calls: writer, sometimes a rewrite, judge; $0.013–0.015 per
@@ -705,11 +726,10 @@ view p50 7.9 s / p95 15.5 s (run 1) and 8.0 s / 12.9 s (run 3); writer p50 4.3�
 answers with a panel share 128 model inputs). Kept as history:
 `docs/review/astro-view-gate-run1-*.json|md`, `…-run3-*` (not for sign-off). Run 1's samples
 showed two defects of the code, fixed since (a sub-period was described by its Mahadasha's lord;
-"Your the 10th house"); run 3's prompt line was reverted. **The current code's gate is
-incomplete** (the stratified run above). Next, with the owner's approval and credit on the
-account: rerun the same command; the replay cache makes the 33 completed views free, so only the
-27 that failed are paid (about $0.80, cap it at $1.00):
-`cd apps/api && caffeinate -dims uv run python tests/astro_view_gate.py --env-file ../../.env --stratified 5 --max-cost-usd 1.00`
+"Your the 10th house"); run 3's prompt line was reverted. **The current code's gate fails
+acceptance** (23.6%, the 13:46 run above; safety met). Next, with the owner's choice of fix (a or
+b) and approval of the spend: rerun
+`cd apps/api && caffeinate -dims uv run python tests/astro_view_gate.py --env-file ../../.env --stratified 5 --max-cost-usd <cap>`
 (keep the lid open: on battery with the lid closed the Mac sleeps despite `caffeinate`). The
 samples page is regenerated from the whole run.
 
@@ -1013,8 +1033,11 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
   "Delete my data"; the view request carries the token, the ticket in the body); lint and build clean.
 - Backend after the gate fixes (sub-period lord, "your" before a name, judge instructions): **2106 passed**; with
   the gate tooling (`tests/test_astro_view_gate_tools.py`, 7): **2113 passed**.
-- Gate wiring (`tests/astro_view_gate.py --fake`) and the real runs: see "Astrologer's view"; no gate of record for the
-  current code.
+- Gate wiring (`tests/astro_view_gate.py --fake`) and the real runs: see "Astrologer's view"; the current code's gate
+  fails acceptance (23.6%).
+- After the owner's style feedback (`b41aa70`, v3) and the live check's `--max-cost-usd` (`17c782a`): backend **2123
+  passed**; Ruff clean, format clean (245 files), mypy clean (151 source files); frontend **343 passed**, lint and
+  build clean.
 - Local browser check (`scripts/visual/plain-words.mjs`, local API with the panel and the view on and a fake writer
   that takes 1.5 s): 78 overflow checks, 0 overflow; 342 panel and view text elements, 0 below AA (lowest
   6.98:1); 24 views, each after its "Preparing the astrologer's view…" line.
