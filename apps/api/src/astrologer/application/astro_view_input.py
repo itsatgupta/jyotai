@@ -406,12 +406,14 @@ def build_astro_view_input(
     for planet in PLANETS:
         if any(value == planet for kind, value in entities if kind == "P"):
             refs.add(f"name:{planet}", "noun phrase", _planet(planet), shown=True)
-    # A name the answer's parts use in reference form ("{name:house7}", "{name:venus}").
+    # A name the answer's parts use in reference form ("{name:venus}", "{name:d9_lord7}": "the D9
+    # 7th lord", "{name:d1_lord7}": "the D1 7th lord").
     for match in _NAME_REF.finditer(parts_text):
         name = match.group(1)
-        numbered = re.fullmatch(r"(house|lord)(\d+)", name)
+        numbered = re.fullmatch(r"(?:(d1|d9)_)?(house|lord)(\d+)", name)
         if numbered is not None:
-            text = f"the {_ordinal(int(numbered.group(2)))} {numbered.group(1)}"
+            chart = f"{numbered.group(1).upper()} " if numbered.group(1) else ""
+            text = f"the {chart}{_ordinal(int(numbered.group(3)))} {numbered.group(2)}"
         elif name in PLANETS:
             text = _planet(name)
         else:

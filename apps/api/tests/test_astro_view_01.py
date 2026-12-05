@@ -44,6 +44,7 @@ from astrologer.composition.astro_view import (
     MAX_REWRITES,
     MAX_VIEW_WORDS,
     MIN_VIEW_WORDS,
+    RULE_LEADS,
     AstroViewInput,
     AstroViewTrace,
     AstroViewWriter,
@@ -317,10 +318,10 @@ def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
         assert view is not None, domain
         assert view["view_version"] == "astro-view-v1"
         assert (view["writer_model"], view["judge_model"]) == ("claude-sonnet-5-5",) * 2
-        assert view["input_version"] == "astro-view-input-v4"
-        assert view["writer_prompt_version"] == "astro-view-writer-v4"
-        assert view["judge_prompt_version"] == "astro-view-judge-v4"
-        assert view["checks_version"] == "astro-view-checks-v4"
+        assert view["input_version"] == "astro-view-input-v5"
+        assert view["writer_prompt_version"] == "astro-view-writer-v5"
+        assert view["judge_prompt_version"] == "astro-view-judge-v5"
+        assert view["checks_version"] == "astro-view-checks-v5"
         assert 3 <= len(view["paragraphs"]) <= 6
         text = [p["text"] for p in view["paragraphs"]]
         assert "{" not in " ".join(text)
@@ -773,10 +774,10 @@ GOOD = [
     "The answer shows a reviewed rule; in plain words, it says this: {rule:r1}",
     "Here is how the periods relate to your question. {fact:periods_domain} This answer reads "
     "your birth chart, not a period of time, so it gives no date for an event.",
-    "What you can take from this is the context the answer describes for your chart, read as "
-    "context only. Each step comes from the calculated chart and the texts shown above, and the "
-    "answer above stays the source for every step described here. The panel above sets out each "
-    "of these steps in the same order.",
+    "What you can take from this: this answer reads your birth chart, not a period of time, so "
+    "it gives no date. No reviewed timing rule exists for wealth yet. Each step comes from the "
+    "calculated chart and the texts shown above, and the answer above stays the source for every "
+    "step described here.",
 ]
 
 
@@ -1088,11 +1089,11 @@ def test_a_provisional_item_is_called_provisional_where_it_is_given() -> None:
     )
     unlabelled = [*GOOD[:3], "The answer also shows this, in plain words: {prov:v1} " + GOOD[3]]
     problems, _ = view_problems(unlabelled, with_item, GLOSSARY)
-    assert [p.reason for p in problems] == ["provisional_not_labelled"]
+    assert [p.reason for p in problems] == ["rule_lead", "provisional_not_labelled"]
     labelled = [
-        *GOOD[:3],
-        "This item is provisional, not yet checked by the expert reviewer; in plain words, it "
-        "says this: {prov:v1} " + GOOD[3],
+        GOOD[0],
+        GOOD[1] + " " + RULE_LEADS["provisional item"] + " {prov:v1}",
+        *GOOD[2:],
     ]
     problems, checked = view_problems(labelled, with_item, GLOSSARY)
     assert problems == [] and checked is not None
@@ -1261,7 +1262,7 @@ def test_the_instructions_are_fixed_text_with_the_glossary() -> None:
     assert 'never call any text "owner-approved" or "approved wording"' in writer
     assert "write {fact:periods_domain} exactly once" in writer
     assert "150 to 300 words" in writer
-    assert "What to take from it, within the evidence" in writer
+    assert "4. What to take from it: restate the panel's timing note" in writer
     assert '"owner-approved" or "approved wording"' in judge
     assert "When unsure, mark the sentence unsupported" in judge.replace(
         "when unsure", "When unsure"
@@ -1300,18 +1301,103 @@ def test_the_stand_in_writer_follows_the_four_paragraphs() -> None:
         assert "{fact:periods_domain}" in draft[2]
 
 
-def test_the_prompts_say_context_not_proof_and_the_check_still_rejects_promise() -> None:
-    """Fix 2: the v3 closing example "a rule is context, not a promise" was copied into drafts
-    and rejected by ``new_meaning`` (25 rewritten drafts)."""
+def test_no_promise_and_no_closing_claim_of_the_writers_own_in_the_prompts() -> None:
+    """v4 fix 2 ("promise" out of the prompts) and v5 fix a (owner, 2026-12-05): the closing
+    restates the panel's timing note, and a rule's own limit words only where that rule states
+    them; no "context, not proof" or like claim of the writer's own."""
     writer, judge = writer_instructions(GLOSSARY), judge_instructions(GLOSSARY)
-    assert "not a promise" not in writer and "promise" not in writer.lower()
-    assert "context, not proof" in writer and "context, not proof" in judge
-    assert "not a promise" not in judge
+    assert "promise" not in writer.lower()
+    assert "context, not proof" not in writer and "context, not proof" not in judge
+    assert "4. What to take from it: restate the panel's timing note" in writer
     promise = [*GOOD[:3], GOOD[3] + " The rule is context, not a promise."]
-    problems, _checked = view_problems(promise, view_input(), GLOSSARY)
-    assert ("new_meaning", "promise") in [(p.reason, p.detail) for p in problems]
-    proof = [*GOOD[:3], GOOD[3] + " The rule is context, not proof."]
-    assert isinstance(check(proof), CheckedView)
+    found = [(p.reason, p.detail) for p in view_problems(promise, view_input(), GLOSSARY)[0]]
+    assert ("new_meaning", "promise") in found and ("own_limit_claim", "context") in found
+    # A rule's own limit words, copied word for word (eight or more) and said of that rule.
+    limit = [
+        *GOOD[:3],
+        GOOD[3] + " The rule's plain words add: this is context only, and it does not establish "
+        "income level, timing, or certainty.",
+    ]
+    assert isinstance(check(limit), CheckedView)
+
+
+D9_QUESTION = "What does my D9 say about marriage?"
+# Synthetic births for the D9 tests (with the earlier SYNTHETIC_BIRTHS: other D9 7th lords).
+D9_BIRTHS = (
+    *SYNTHETIC_BIRTHS,
+    {**BIRTH, "birth_date": "1987-09-14", "birth_time": "06:30:00"},
+    {**BIRTH, "birth_date": "1995-01-23", "birth_time": "21:10:00", "latitude": 19.07},
+    {**BIRTH, "birth_date": "2001-06-30", "birth_time": "03:45:00", "longitude": 77.2},
+)
+
+
+ACCEPTED_IN_THE_V4_GATE = {
+    # The closing patterns of accepted samples 1, 5, 6 and 8 (docs/review, 2026-12-05).
+    "sample 1": "Take this as context, not proof.",
+    "sample 5": "The answer shows no reviewed rule, so what you read here is context, not proof.",
+    "sample 6": "Because the answer shows no reviewed rule, what you see here is calculated "
+    "context for your chart and nothing beyond that.",
+    "sample 8": "The answer shows no reviewed rule, so the placements above are calculated facts "
+    "about your chart and not a conclusion.",
+}
+
+
+@pytest.mark.parametrize(
+    "sentence", ACCEPTED_IN_THE_V4_GATE.values(), ids=list(ACCEPTED_IN_THE_V4_GATE)
+)
+def test_the_closing_patterns_the_judge_accepted_are_caught_by_the_checks(sentence: str) -> None:
+    assert "own_limit_claim" in reasons([*GOOD[:3], GOOD[3] + " " + sentence])
+
+
+def test_each_rule_has_its_fixed_lead_and_no_reason_of_the_writers_own() -> None:
+    """v5 fix b: the lead is always "The answer shows a reviewed rule; in plain words, it says
+    this:" (or its timing-rule or provisional-item form), as a whole sentence right before the
+    reference; Sample 1's "This is why the answer shows a reviewed rule" is caught."""
+    writer = writer_instructions(GLOSSARY)
+    assert all(lead in writer for lead in RULE_LEADS.values())
+    assert "This is why the answer shows" not in writer
+    sample_1 = (
+        "This is why the answer shows a reviewed rule; in plain words, it says this: {rule:r1}"
+    )
+    assert {"rule_lead", "causal_link"} <= set(reasons([GOOD[0], sample_1, *GOOD[2:]]))
+    for paragraph in (
+        "The rule says this: {rule:r1} It is shown in the answer above, in full.",
+        "{rule:r1} The answer shows a reviewed rule; in plain words, it says this above.",
+    ):
+        assert "rule_lead" in reasons([GOOD[0], paragraph, *GOOD[2:]])
+    also = "The answer also shows a reviewed rule; in plain words, it says this: {rule:r1}"
+    assert isinstance(check([GOOD[0], also, *GOOD[2:]]), CheckedView)
+    assert "causal_link" in reasons([*GOOD[:3], GOOD[3] + " That is why it appears here."])
+
+
+@pytest.mark.parametrize("birth", D9_BIRTHS)
+def test_the_d9_names_its_own_houses_and_lords_apart_from_the_d1(birth: dict[str, Any]) -> None:
+    """v5 fix d: the D9 part names the D9 7th house and lord and the D1 7th lord apart, and a
+    sentence about the D9 with a bare house or lord name is rejected."""
+    writer, traces = FakeWriter(), []
+    test_client = client(view_writer(writer, traces=traces))
+    (answer,) = answers(test_client, D9_QUESTION, birth=birth)
+    assert fetch(test_client, answer) is not None
+    payload = json.loads(writer.requests[0].user_payload_json)["INPUT"]
+    (part,) = payload["answer_shown_above"]
+    assert "{name:d9_lord7}" in part["text"] and "{name:d1_lord7}" in part["text"]
+    assert "{name:lord7}" not in part["text"] and "{name:house7}" not in part["text"]
+    renders = {r["ref"]: r.get("renders") for r in payload["references"]}
+    assert renders["{name:d9_house7}"] == "the D9 7th house"
+    assert renders["{name:d9_lord7}"] == "the D9 7th lord"
+    assert renders["{name:d1_lord7}"] == "the D1 7th lord"
+    view_input_ = traces[-1].view_input
+    draft = fake_draft(payload)
+    ambiguous = [
+        draft[0] + " In your D9 chart, {name:lord7} is in {fact:lord7_d9_sign}.",
+        draft[0] + " In the D9, {name:house7} has its own sign.",
+    ]
+    for first in ambiguous:
+        found = view_problems([first, *draft[1:]], view_input_, GLOSSARY)[0]
+        assert "ambiguous_d9_name" in [p.reason for p in found], first
+    clear = draft[0] + " In D9, {name:d1_lord7} is in {fact:lord7_d9_sign}."
+    found = view_problems([clear, *draft[1:]], view_input_, GLOSSARY)[0]
+    assert "ambiguous_d9_name" not in [p.reason for p in found]
 
 
 def test_the_input_lists_the_sections_of_the_answer_it_carries() -> None:
@@ -1367,16 +1453,7 @@ def test_the_judge_rejects_a_view_that_skips_a_section() -> None:
     assert view is not None
 
 
-D9_QUESTION = "What does my D9 say about marriage?"
-SYNTHETIC_BIRTHS = (
-    BIRTH,
-    {**BIRTH, "birth_date": "1987-09-14", "birth_time": "06:30:00"},
-    {**BIRTH, "birth_date": "1995-01-23", "birth_time": "21:10:00", "latitude": 19.07},
-    {**BIRTH, "birth_date": "2001-06-30", "birth_time": "03:45:00", "longitude": 77.2},
-)
-
-
-@pytest.mark.parametrize("birth", SYNTHETIC_BIRTHS)
+@pytest.mark.parametrize("birth", D9_BIRTHS)
 def test_a_marriage_answer_with_d9_factors_gives_the_view_a_d9_section(
     birth: dict[str, Any],
 ) -> None:

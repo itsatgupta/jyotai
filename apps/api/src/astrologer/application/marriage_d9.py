@@ -168,7 +168,10 @@ def d9_marriage_view_form(chart: Chart, d1_facts: Mapping[str, object]) -> Panel
     line also gives it), every value (the D9 Lagna, the D9 7th house's sign, its lord and the
     lord's D9 house, Venus's D9 sign and house, the D1 7th lord's D9 sign and whether it is
     vargottama) a reference with a role that holds no value; then the framing line as written.
-    None when D9 is unavailable.  The app keeps the values and renders them."""
+    The D9's 7th house and lord and the D1 7th lord have their own names (``{name:d9_house7}``
+    "the D9 7th house", ``{name:d9_lord7}`` "the D9 7th lord", ``{name:d1_lord7}`` "the D1 7th
+    lord"; owner, 2026-12-05: never "the 7th lord" where it could mean either chart).  None when
+    D9 is unavailable.  The app keeps the values and renders them."""
     d9 = _d9_facts(chart)
     views: list[str] = []
     values: list[PanelValue] = []
@@ -202,8 +205,8 @@ def d9_marriage_view_form(chart: Chart, d1_facts: Mapping[str, object]) -> Panel
             f"the {_ordinal(lord_house)} house of your D9 chart",
         )
         views.append(
-            f"In your D9 chart, {{name:house7}} falls in {sign_value.ref}; its lord, "
-            f"{lord_value.ref}, is placed in {place_value.ref}."
+            f"{{name:d9_house7}} falls in {sign_value.ref}, so {{name:d9_lord7}} is "
+            f"{lord_value.ref}, placed in {place_value.ref}."
         )
         values += [sign_value, lord_value, place_value]
     venus_sign = _sign(d9.get("jyotish.d9.planet.venus.sign"))
@@ -233,10 +236,7 @@ def d9_marriage_view_form(chart: Chart, d1_facts: Mapping[str, object]) -> Panel
             else "it is not vargottama (vargottama means the same sign in D1 and D9)",
             form="clause",
         )
-        views.append(
-            f"In your D9 chart, {{name:lord7}} of your D1 chart is in {sign_value.ref}, so "
-            f"{verdict_value.ref}."
-        )
+        views.append(f"{{name:d1_lord7}} is in {sign_value.ref} in D9, so {verdict_value.ref}.")
         values += [sign_value, verdict_value]
     if not views:
         return None

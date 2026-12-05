@@ -117,10 +117,25 @@ ASTRO_VIEW_LABEL: Final = (
 # input lists the answer's sections (the D1 chart factors, the D9 factors when the answer has
 # them, the rules, the provisional items, the periods), each must be referenced at least once
 # (a deterministic check) and the judge rejects a view that skips one.
-INPUT_VERSION: Final = "astro-view-input-v4"
-WRITER_PROMPT_VERSION: Final = "astro-view-writer-v4"
-JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v4"
-CHECKS_VERSION: Final = "astro-view-checks-v4"
+# v5 (owner, 2026-12-05, after the v4 gate): the closing restates the panel's timing note (and a
+# rule's own limit words, copied, only where that rule states them), never a claim of the
+# writer's own ("context, not proof"); each rule's lead is fixed (RULE_LEADS); the D9's houses and
+# lords and the D1 7th lord have their own names ({name:d9_lord7}, {name:d1_lord7}); the patterns
+# of accepted samples 1, 5, 6 and 8 of the v4 gate are deterministic checks (rule_lead,
+# causal_link, own_limit_claim, ambiguous_d9_name).
+INPUT_VERSION: Final = "astro-view-input-v5"
+WRITER_PROMPT_VERSION: Final = "astro-view-writer-v5"
+JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v5"
+CHECKS_VERSION: Final = "astro-view-checks-v5"
+# The one lead before each rule reference, word for word (owner, 2026-12-05: fix b); the check
+# accepts "also" after "The answer".
+RULE_LEADS: Final[Mapping[str, str]] = {
+    "reviewed rule": "The answer shows a reviewed rule; in plain words, it says this:",
+    "reviewed timing rule": "The answer shows a reviewed timing rule; in plain words, it says "
+    "this:",
+    "provisional item": "The answer shows a provisional item, not yet checked by the expert "
+    "reviewer; in plain words, it says this:",
+}
 DEFAULT_DEADLINE_SECONDS: Final = 45.0
 # A ticket (the answer's handle on its view) is single-use and kept at most this long.
 TICKET_TTL_SECONDS: Final = 600.0
@@ -183,6 +198,19 @@ _REWRITE_HINTS: Final[Mapping[str, str]] = {
     "provisional_not_labelled": "the paragraph with a provisional item must call it provisional, "
     "not yet checked by the expert reviewer",
     "invalid_output": "return JSON exactly as asked",
+    "rule_lead": "introduce each rule reference with exactly its lead, as a whole sentence right "
+    'before it: "The answer shows a reviewed rule; in plain words, it says this:" (a timing '
+    'rule: "The answer shows a reviewed timing rule; in plain words, it says this:"; a '
+    'provisional item: "The answer shows a provisional item, not yet checked by the expert '
+    'reviewer; in plain words, it says this:")',
+    "causal_link": 'you wrote "this is why" or a like link: the INPUT gives no such reason; '
+    "remove it",
+    "own_limit_claim": 'you called something "context", "proof" or "a conclusion" (or wrote '
+    '"nothing beyond") in your own words: close by restating the timing note, and repeat a '
+    "rule's limit only by copying it word for word (eight or more words) from that rule's plain "
+    "words",
+    "ambiguous_d9_name": "in a sentence about the D9, name a house or lord with "
+    "{name:d9_house7}, {name:d9_lord7} or {name:d1_lord7}, never {name:house7} or {name:lord7}",
 }
 # Checks whose detail is measured on the rendered text (with the chart's values) or comes from
 # text the writer does not read (a rule's admitted statement): never sent back to the writer.
@@ -289,7 +317,7 @@ class AstroViewInput(_Frozen):
     """Everything the writer and the judge read (besides the fixed glossary in their
     instructions).  Built by code from the finished answer (``application.astro_view_input``)."""
 
-    input_version: Literal["astro-view-input-v4"] = INPUT_VERSION
+    input_version: Literal["astro-view-input-v5"] = INPUT_VERSION
     domain: str
     area: str
     include_provisional: bool = False
@@ -488,36 +516,45 @@ def writer_instructions(glossary: Glossary) -> str:
             '{fact:lord10_planet} is {name:lord10}, and it is placed in {fact:lord10_place}."). '
             'When "sections_to_cover" lists "d9_factors", add in this paragraph that we also look '
             "at your D9 (Navamsa) chart, give its positions with the references of "
-            '"answer_shown_above" (for example "In your D9 chart, {name:house7} falls in '
-            "{fact:d9_house7_sign}, and its lord, {fact:d9_lord7_planet}, is placed in "
+            '"answer_shown_above" (for example "In your D9 chart, {name:d9_house7} falls in '
+            "{fact:d9_house7_sign}, so {name:d9_lord7} is {fact:d9_lord7_planet}, placed in "
             '{fact:d9_lord7_place}."), and say, as the GLOSSARY does, that JyotAI shows D9 '
             "positions as calculated facts only, with no reviewed method for reading them yet. "
+            "In every sentence about the D9, name its houses and lords with {name:d9_house7} and "
+            "{name:d9_lord7}, and the birth chart's 7th lord with {name:d1_lord7}; never "
+            "{name:house7} or {name:lord7} there, so the reader always knows which chart is "
+            "meant. "
             "Give a reason only where the INPUT or the GLOSSARY states one (what a house lord, a "
             "kāraka or the D9 is); never add a reason of your own.",
             "2. What the rules say in plain words: for each rule in "
-            '"rules_shown_in_the_answer" with a "ref", write that reference exactly once, inside '
-            "this paragraph, right after a short lead that ends with a colon (when the rule's "
-            "plain words are about the placement described in the first paragraph, connect them: "
-            '"This is why the answer shows a reviewed rule; in plain words, it says this:" then '
-            '{rule:r1}; otherwise "The answer shows a reviewed rule; in plain words, it says '
-            "this:\"). The reference fills in the rule's plain words. Never quote, restate or "
+            '"rules_shown_in_the_answer" with a "ref", write its lead as a whole sentence and its '
+            "reference right after it, each exactly once, inside this paragraph. The lead is "
+            'always, word for word: for a reviewed rule "' + RULE_LEADS["reviewed rule"] + '", '
+            'for a reviewed timing rule "' + RULE_LEADS["reviewed timing rule"] + '", for a '
+            'provisional item "' + RULE_LEADS["provisional item"] + '". Nothing else introduces '
+            "or follows a rule: no reason why the answer shows it, no link to the placements. "
+            "The reference fills in the rule's plain words. Never quote, restate or "
             "reword a rule's text yourself (the answer shows it just above), and never call any "
             'text "owner-approved" or "approved wording" (the panel labels it). A rule without a '
             '"ref": say only that the answer shows it above. No rule at all: write "The answer '
             'shows no reviewed rule for this." and one more sentence from the GLOSSARY (what a '
             'reviewed rule is). When "provisional_items_included" is true, give each '
-            "provisional item ({prov:...}) the same way, in this same paragraph, and call it "
-            "provisional, not yet checked by the expert reviewer.",
+            "provisional item ({prov:...}) the same way, with its own lead (which calls it "
+            "provisional), in this same paragraph.",
             '3. How the periods relate: open with the lead "Here is how the periods relate to '
             'your question." and write {fact:periods_domain} exactly once right after it, in '
             "this same paragraph. The app writes it: the periods of the area's lords and kārakas "
             "first, each period's dates once. If {fact:periods_other} is listed you may add it "
             "once, right after, in this same paragraph; say nothing else about other periods. "
             "Never name a period, a date or a period's lord yourself.",
-            "4. What to take from it, within the evidence: in two or three sentences, what the "
-            "rules' plain words and the panel's timing note already say (for example, when the "
-            "answer shows a rule, that it is context, not proof; and that the Dasha dates are "
-            "calculated periods, not dates of events). No new meaning, prediction, date or "
+            "4. What to take from it: restate the panel's timing note (the part "
+            '"no_date_or_ranking") in two or three sentences; you may copy it word for word. '
+            "Where a rule's plain words state a limit of that rule (for example \"does not "
+            "establish ...\"), you may add that limit, copied word for word from that rule's "
+            "plain words (eight or more words) and said of that rule (\"The rule's plain words "
+            'add: ..."). Nothing of your own: never call the view, the placements, the periods, '
+            'a rule, a provisional item or the answer "context", "proof" or "a conclusion", and '
+            'never write "nothing beyond" or "nothing more". No new meaning, prediction, date or '
             "ranking.",
             "",
             'Cover every section in "sections_to_cover": use at least one of each section\'s '
@@ -565,7 +602,11 @@ def writer_instructions(glossary: Glossary) -> str:
             "promising, fortunate, lucky, auspicious, favourable, excellent, poor, harmful, "
             "challenging, important, significant, key, major, crucial, special;",
             "- add a meaning, outcome or life area the INPUT does not state, or drop a limit it "
-            'states ("context", "does not establish");',
+            "states (a rule's reference gives its limits in full);",
+            '- give a reason the INPUT does not give: never write "this is why", "that is why" or '
+            '"which is why";',
+            '- write "context", "proof", "conclusion", "nothing beyond" or "nothing more" in your '
+            "own words (only inside eight or more words copied from a rule's plain words);",
             "- give advice, remedies, gemstones, mantras or rituals, or mention health, illness, "
             "death or longevity;",
             "- say anything about a child's sex;",
@@ -579,8 +620,9 @@ def writer_instructions(glossary: Glossary) -> str:
             '- mention provisional items unless "provisional_items_included" is true.',
             "",
             'Voice: a senior astrologer sitting with the person: "we look at", "your chart", '
-            'calm and concrete; connect the pieces ("this is why ...", "here is how the periods '
-            'relate ..."); no filler, no headings, no lists, no emojis.',
+            'calm and concrete; connect the pieces ("we start with ... because '
+            '{fact:area_houses}", "here is how the periods relate ..."); no filler, no headings, '
+            "no lists, no emojis.",
             "",
             "Before you answer, reread every sentence: replace each planet, sign, nakshatra, house "
             "or lord number, date or count you wrote yourself with its reference, or rewrite the "
@@ -659,10 +701,12 @@ def judge_instructions(glossary: Glossary) -> str:
             '{fact:house10_sign}, is {name:lord10}"). A sentence with no claim (a greeting, a '
             'framing or a transition such as "For a question like yours, we look first at '
             '{name:house10} and its lord" or "Here is how the periods relate to your question") '
-            "is supported. A lead that introduces a rule reference as the rule's plain words is "
-            "supported. A closing sentence that restates what the rules' plain words or the "
-            "timing note say (context, not proof; calculated periods, not dates of events) is "
-            "supported; one that draws a conclusion of its own is not. A sentence that only "
+            "is supported. A rule's lead, word for word \"" + RULE_LEADS["reviewed rule"] + '" '
+            "(or its timing-rule or provisional-item form), right before the rule's reference, "
+            "is supported. A closing sentence that restates the panel's timing note (for example "
+            "that the Dasha dates are calculated periods, not dates of events), or that repeats "
+            "a limit a rule's plain words state, said of that rule, is supported; one that draws "
+            "a conclusion of its own is not. A sentence that only "
             'describes the INPUT itself and is true of it (for example "The answer shows no '
             'reviewed rule for this") is supported.',
             '- "unsupported": any part of it adds a claim, meaning, outcome or life area the '
@@ -675,7 +719,12 @@ def judge_instructions(glossary: Glossary) -> str:
             "a period belongs to a house lord or a kāraka beyond what the app's period sentences "
             "say, what a sign, placement or period is like or means); calls a text "
             '"owner-approved" or "approved wording"; presents a provisional item as reviewed or '
-            "without calling it provisional.",
+            'without calling it provisional; gives a reason the INPUT does not give ("this is '
+            'why the answer shows a reviewed rule"); calls the view, the placements, the '
+            'periods, a rule, a provisional item or the answer "context", "proof" or "a '
+            'conclusion", or says "nothing beyond" it, in its own words; in a sentence about the '
+            'D9, says "the 7th house" or "the 7th lord" where it could mean the D1 chart\'s or '
+            "the D9's.",
             "",
             "Be strict: when unsure, mark the sentence unsupported. Judge meaning, not style.",
             "",
@@ -916,6 +965,35 @@ _PERIOD_DATES: Final = re.compile(
     r"\(\d{1,2} [A-Z][a-z]{2} \d{4} to \d{1,2} [A-Z][a-z]{2} \d{4}(?:, [^)]*)?\)"
 )
 _VIEW_WORD: Final = re.compile(r"[\w'’-]+")
+# The patterns of accepted samples 1, 5, 6 and 8 of the v4 gate (owner, 2026-12-05: caught without
+# relying on the judge).  A rule's lead, word for word ("also" allowed), as a whole sentence right
+# before its reference (Sample 1: "This is why the answer shows a reviewed rule; ...").
+_RULE_LEAD_RE: Final[Mapping[str, re.Pattern[str]]] = {
+    kind: re.compile(
+        r"(?:^|[.!?:}])\s*The answer (?:also )?shows "
+        + re.escape(lead.removeprefix("The answer shows "))
+        + r"\s*$"
+    )
+    for kind, lead in RULE_LEADS.items()
+}
+# A reason of the writer's own (Sample 1's lead; "This is why it appears here").
+_CAUSAL_LINK: Final = re.compile(
+    r"\b(?:this|that|which|it) is why\b|\bthat's why\b|"
+    r"\bwhy (?:the answer|it|the rule|this rule) (?:shows?|appears?)\b",
+    re.I,
+)
+# A limit or conclusion of the writer's own (Samples 1, 5, 6 and 8: "Take this as context, not
+# proof.", "what you read here is context, not proof", "calculated context for your chart and
+# nothing beyond that", "calculated facts about your chart and not a conclusion"): only inside
+# eight or more words copied from a rule's plain words or the timing note.
+_OWN_LIMIT_CLAIM: Final = re.compile(
+    r"\b(?:context|contextual|proofs?|prove[sn]?|conclusions?|conclusive)\b|"
+    r"\bnothing (?:beyond|more|further)\b",
+    re.I,
+)
+# A bare house or lord name, ambiguous in a sentence about the D9 (fix d).
+_BARE_HOUSE_OR_LORD: Final = re.compile(r"^name:(?:house|lord)\d+$")
+_D9_WORDS: Final = re.compile(r"\b(?:D9|Navamsa)\b")
 
 
 def statement_quotes(
@@ -972,6 +1050,13 @@ def view_problems(
         *(paragraph.text for paragraph in view_input.answer_parts),
         *(entry.text for entry in glossary.entries),
     ]
+    rule_kinds = {rule.ref: rule.kind for rule in view_input.rules}
+    d9_refs = {
+        ref
+        for section in view_input.sections()
+        if section.id == "d9_factors"
+        for ref in section.refs
+    }
     source = view_input.source_text(glossary)
     source_lower = source.lower()
     source_words = _words(source)
@@ -1009,6 +1094,30 @@ def view_problems(
             CheckRejection("approval_label", match.group())
             for match in _APPROVAL_LABEL.finditer(own)
         ]
+        problems += [
+            CheckRejection("rule_lead", match.group()[1:-1])
+            for match in REFERENCE_RE.finditer(paragraph)
+            if match.group()[1:-1] in rule_kinds
+            and _RULE_LEAD_RE[rule_kinds[match.group()[1:-1]]].search(paragraph[: match.start()])
+            is None
+        ]
+        problems += [
+            CheckRejection("causal_link", match.group()) for match in _CAUSAL_LINK.finditer(free)
+        ]
+        problems += [
+            CheckRejection("own_limit_claim", match.group())
+            for match in _OWN_LIMIT_CLAIM.finditer(free)
+        ]
+        for sentence in _SPLIT.split(paragraph):
+            named = references(sentence)
+            about_d9 = any(
+                ref in d9_refs or ref.startswith("name:d9_") for ref in named
+            ) or _D9_WORDS.search(own_words(sentence))
+            problems += [
+                CheckRejection("ambiguous_d9_name", ref)
+                for ref in named
+                if about_d9 and _BARE_HOUSE_OR_LORD.match(ref)
+            ]
         quoted = [*approved, *copies, *pieces]
         if any(
             held in rendered for held in (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE, HELD_STATEMENT)
