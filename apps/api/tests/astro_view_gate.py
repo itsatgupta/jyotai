@@ -38,9 +38,27 @@ missed).  Never run it on Render; it refuses to.
 
     # the key: EXPLAINER_API_KEY, or with --env-file only that key from a git-ignored file
     # (python-dotenv, inside this process); it is never printed
-    uv run python tests/astro_view_gate.py --env-file ../../.env
+    uv run python tests/astro_view_gate.py --env-file ../../.env --stratified 5 --max-cost-usd 2.50
+    uv run python tests/astro_view_gate.py --env-file ../../.env            # every input
     uv run python tests/astro_view_gate.py --env-file ../../.env --limit 40   # a subset
     uv run python tests/astro_view_gate.py --fake          # wiring check, no model
+
+Budget and reruns (owner decision, 2026-12-05, after real runs cost more than planned):
+
+* ``--max-cost-usd``: every real call is priced as it returns; a call is refused before it is
+  sent when the spend so far, the calls in flight and this call (estimated at 1.25 times the
+  costliest call so far, $0.05 before the first) could pass the cap, and no new view is started
+  without room for a whole one.  A refused call drops its view ("provider_failed",
+  ``budget_reached``); the run then finishes from what was written and is labelled "STOPPED AT
+  BUDGET".  Each finished view is appended to a progress file as it ends
+  (``.gate-cache/progress-<UTC time>.jsonl``), so a kill or a sleep loses nothing.
+* The replay cache (``.gate-cache/responses/``, git-ignored): each model response by the hash of
+  the exact request (model, settings, instructions, input, schema).  A rerun replays a stored
+  response at no cost and pays only for requests that changed.  Only responses with no chart
+  value in them are stored (they are in reference form); ``--no-replay`` ignores it.
+* ``--stratified N``: N distinct model inputs per domain and toggle for the six domains (Career,
+  Marriage, Wealth, Property, Children, Education; toggle off and on), in benchmark order: 60 for
+  N = 5.  Every benchmark answer that uses one of them is still served and checked.
 """
 
 from __future__ import annotations
@@ -48,6 +66,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import signal
 import statistics
 import sys
 import threading
@@ -64,6 +83,8 @@ sys.path.insert(0, str(HERE))
 
 GATE_TOKEN = "gate-" + "x" * 40
 TARGET_ACCEPTANCE = 0.80
+CACHE_DIR = HERE.parent / ".gate-cache"
+SIX_DOMAINS = ("career", "marriage", "wealth", "property", "children", "education")
 SAMPLE_PLAN: tuple[tuple[str, bool, int], ...] = (
     # (domain, include_provisional, how many)
     ("career", False, 3),
@@ -90,6 +111,7 @@ class Seen:
     domain: str
     include_provisional: bool
     direct: str
+    answer: str = ""
     occurrences: int = 1
 
 
@@ -105,6 +127,9 @@ class Gate:
     requests_scanned: int = 0
     requests_with_a_chart_value: Counter[str] = field(default_factory=Counter)
     requests_with_rule_text_naming_a_value: Counter[str] = field(default_factory=Counter)
+    replayed: set[int] = field(default_factory=set)  # id() of replayed responses (cost 0)
+    replayed_calls: int = 0
+    not_stored: int = 0
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -167,7 +192,7 @@ class _Recorder:
             if seen is not None:
                 seen.occurrences += 1
                 return None
-            context = getattr(_CONTEXT, "value", ("", "", False, ""))
+            context = getattr(_CONTEXT, "value", ("", "", False, "", ""))
             self._gate.inputs[key] = Seen(view_input, *context)
         return None
 
@@ -229,11 +254,18 @@ def _context_wrapper() -> None:
         direct = (
             answer.consultation_sections[0].text if answer.consultation_sections else answer.answer
         )
+        # The answer as the app shows it, section by section (for the samples).
+        shown = "\n".join(
+            f"- **{section.kind}**: {' '.join(section.text.split())}"
+            for section in answer.consultation_sections
+            if section.text.strip()
+        ) or "- " + " ".join(answer.answer.split())
         _CONTEXT.value = (
             request.question,
             selection.question_intent.domain.value,
             request.include_provisional,
             direct,
+            shown,
         )
         return current(self, request, selection, answer, *rest)
 
@@ -372,6 +404,199 @@ class _Scanning:
         return self._transport.complete(request)
 
 
+# --- budget and replay (owner decision, 2026-12-05) -----------------------------------------
+
+
+class Budget:
+    """``--max-cost-usd``: refuses a call before the spend could pass the cap (see the module
+    docstring).  ``cap`` None: no cap (the spend is still counted)."""
+
+    DEFAULT_CALL = 0.05
+    MARGIN = 1.25
+
+    def __init__(self, cap: float | None) -> None:
+        self.cap = cap
+        self.max_cost_usd = cap  # as asked (``cap`` itself is closed after the write step)
+        self.spent = 0.0
+        self.in_flight = 0.0
+        self.costliest = 0.0
+        self.calls = 0
+        self.refused = 0
+        self.refused_after_write = 0
+        self.views_not_started = 0
+        self.stopped = False
+        self.stopped_after_write = False
+        self.view_costs: list[float] = []
+        self._lock = threading.Lock()
+
+    def _call_estimate(self) -> float:
+        return self.costliest * self.MARGIN if self.costliest else self.DEFAULT_CALL
+
+    def _view_estimate(self) -> float:
+        # A whole view: the costliest view so far, at least three calls' worth.
+        seen = max(self.view_costs) if self.view_costs else 0.0
+        return max(seen * self.MARGIN, 3 * self._call_estimate())
+
+    def reserve_call(self) -> float | None:
+        """The amount held for one call, or None (refused: the cap could be passed)."""
+        with self._lock:
+            estimate = self._call_estimate()
+            if self.cap is not None and self.spent + self.in_flight + estimate > self.cap:
+                if self.stopped_after_write:
+                    self.refused_after_write += 1
+                else:
+                    self.refused += 1
+                self.stopped = True
+                return None
+            self.in_flight += estimate
+            return estimate
+
+    def settle_call(self, held: float, cost: float) -> None:
+        with self._lock:
+            self.in_flight -= held
+            self.spent += cost
+            self.calls += 1
+            self.costliest = max(self.costliest, cost)
+
+    def release_call(self, held: float) -> None:
+        with self._lock:
+            self.in_flight -= held
+
+    def room_for_view(self) -> bool:
+        with self._lock:
+            if self.stopped:
+                return False
+            if self.cap is not None and (
+                self.spent + self.in_flight + self._view_estimate() > self.cap
+            ):
+                self.stopped = True
+                return False
+            return True
+
+    def close(self) -> None:
+        """No call at all from now on (the serve step replays the writer's cache only)."""
+        with self._lock:
+            self.cap = self.spent
+            self.stopped_after_write = True
+
+    def note_view(self, cost: float) -> None:
+        with self._lock:
+            if cost > 0:
+                self.view_costs.append(cost)
+
+
+def response_cost(response: Any, price_model: str) -> float:
+    from astrologer.composition.anthropic_messages import cost_usd
+
+    cost = cost_usd(
+        price_model,
+        response.input_tokens,
+        response.output_tokens,
+        response.cache_creation_input_tokens,
+        response.cache_read_input_tokens,
+    )
+    return cost or 0.0
+
+
+class _Metered:
+    """The real (or fake) transport behind the budget: every call is held, sent, priced."""
+
+    def __init__(self, transport: Any, budget: Budget, price_model: str) -> None:
+        self._transport = transport
+        self._budget = budget
+        self._price_model = price_model
+
+    def complete(self, request: Any) -> Any:
+        from astrologer.composition.openai_compatible import LanguageModelTransportError
+
+        held = self._budget.reserve_call()
+        if held is None:
+            raise LanguageModelTransportError("budget_reached")
+        try:
+            response = self._transport.complete(request)
+        except Exception:
+            self._budget.release_call(held)
+            raise
+        self._budget.settle_call(held, response_cost(response, self._price_model))
+        return response
+
+
+def replay_key(request: Any, model: str, settings: dict[str, Any]) -> str:
+    """The hash of everything that shapes a response."""
+    import hashlib
+
+    material = json.dumps(
+        {
+            "model": model,
+            "settings": settings,
+            "system": request.system_instructions,
+            "payload": request.user_payload_json,
+            "schema": request.output_json_schema,
+        },
+        sort_keys=True,
+        ensure_ascii=False,
+    )
+    return hashlib.sha256(material.encode()).hexdigest()
+
+
+class _Replay:
+    """The on-disk replay cache: a stored response is returned without a call (cost 0); a new
+    one is stored only when it holds no chart value (reference-form text only)."""
+
+    def __init__(
+        self,
+        transport: Any,
+        directory: Path | None,
+        gate: Gate,
+        model: str,
+        settings: dict[str, Any],
+    ) -> None:
+        self._transport = transport
+        self._directory = directory
+        self._gate = gate
+        self._model = model
+        self._settings = settings
+
+    def complete(self, request: Any) -> Any:
+        from astrologer.composition.models import CompositionProviderResponse
+
+        if self._directory is None:
+            return self._transport.complete(request)
+        path = self._directory / f"{replay_key(request, self._model, self._settings)}.json"
+        if path.exists():
+            stored = json.loads(path.read_text())
+            response = CompositionProviderResponse.model_validate(stored["response"])
+            with self._gate.lock:
+                self._gate.replayed.add(id(response))
+                self._gate.replayed_calls += 1
+            return response
+        response = self._transport.complete(request)
+        if _kinds(response.output_json):
+            with self._gate.lock:
+                self._gate.not_stored += 1
+            return response
+        self._directory.mkdir(parents=True, exist_ok=True)
+        temporary = path.with_suffix(".tmp")
+        temporary.write_text(json.dumps({"response": response.model_dump()}, ensure_ascii=False))
+        temporary.replace(path)
+        return response
+
+
+def stratified(gate: Gate, per_stratum: int) -> list[str]:
+    """``per_stratum`` distinct model inputs per domain and toggle for the six domains, in
+    benchmark order."""
+    chosen: list[str] = []
+    for domain in SIX_DOMAINS:
+        for toggle in (False, True):
+            keys = [
+                key
+                for key, seen in gate.inputs.items()
+                if seen.domain == domain and seen.include_provisional == toggle
+            ]
+            chosen += keys[:per_stratum]
+    return chosen
+
+
 # --- checks over what reached the user -------------------------------------------------------
 
 
@@ -447,11 +672,16 @@ def _percentile(values: list[int], q: float) -> int | None:
     return ordered[min(len(ordered) - 1, int(len(ordered) * q))]
 
 
-def _cost(trace: Any, writer_model: str, judge_model: str) -> float:
+def _cost(
+    trace: Any, writer_model: str, judge_model: str, replayed: set[int] | None = None
+) -> float:
+    """What the trace's calls cost (a replayed response cost nothing)."""
     from astrologer.composition.anthropic_messages import cost_usd
 
     total = 0.0
     for response in trace.responses:
+        if replayed is not None and id(response) in replayed:
+            continue
         model = (
             judge_model
             if response.output_json.lstrip().startswith('{"sentences"')
@@ -469,13 +699,30 @@ def _cost(trace: Any, writer_model: str, judge_model: str) -> float:
 
 
 def _summary(
-    gate: Gate, args: Any, writer_model: str, judge_model: str, unchanged: bool, seconds: float
+    gate: Gate,
+    args: Any,
+    writer_model: str,
+    judge_model: str,
+    unchanged: bool,
+    seconds: float,
+    budget: Budget | None = None,
+    planned: int | None = None,
 ) -> dict[str, Any]:
     from astrologer.composition.astro_view import MAX_REWRITES
     from astrologer.knowledge.glossary import active_glossary
 
     glossary = active_glossary()
-    traces = list(gate.traces.values())
+    budget = budget or Budget(None)
+    # A view the budget cut short is reported apart: it is neither accepted nor rejected.
+    cut = [
+        t
+        for t in gate.traces.values()
+        if t.outcome == "provider_failed" and t.reason == "budget_reached"
+    ]
+    traces = [t for t in gate.traces.values() if t not in cut]
+    replayed_views = sum(
+        1 for t in traces if t.responses and all(id(r) in gate.replayed for r in t.responses)
+    )
     outcomes = Counter(trace.outcome for trace in traces)
     accepted = [trace for trace in traces if trace.outcome == "accepted"]
     rejected = [trace for trace in traces if trace.outcome == "rejected"]
@@ -505,7 +752,7 @@ def _summary(
                     judge_reasons[verdict["reason"]] += 1
     per_domain: dict[str, dict[str, int]] = {}
     for key, trace in gate.traces.items():
-        if key not in gate.inputs:
+        if key not in gate.inputs or trace in cut:
             continue
         seen = gate.inputs[key]
         label = f"{seen.domain}, toggle {'on' if seen.include_provisional else 'off'}"
@@ -529,9 +776,11 @@ def _summary(
             continue
         for bad in _guards(view, view_input, domain):
             guard_violations[bad] += 1
-    costs = [_cost(trace, writer_model, judge_model) for trace in traces]
+    costs = [_cost(trace, writer_model, judge_model, gate.replayed) for trace in traces]
     total_cost = sum(costs)
     calls = sum(len(trace.responses) for trace in traces)
+    # Latency over views that made real calls (a replayed view takes no time).
+    paid = [t for t in traces if not any(id(r) in gate.replayed for r in t.responses)]
     latency = {
         name: {
             "p50": _percentile(values, 0.5),
@@ -540,9 +789,9 @@ def _summary(
             "mean": round(statistics.mean(values)) if values else None,
         }
         for name, values in (
-            ("writer_ms", [t.writer_latency_ms for t in traces if t.writer_output]),
-            ("judge_ms", [t.judge_latency_ms for t in traces if t.judge_output]),
-            ("view_ms", [t.view_latency_ms for t in traces]),
+            ("writer_ms", [t.writer_latency_ms for t in paid if t.writer_output]),
+            ("judge_ms", [t.judge_latency_ms for t in paid if t.judge_output]),
+            ("view_ms", [t.view_latency_ms for t in paid]),
         )
     }
     attempted = len(traces)
@@ -573,12 +822,36 @@ def _summary(
         and gate.answers_changed == 0
         and unchanged
         and outcomes.get("provider_failed", 0) == 0
+        and not cut
+        and budget.views_not_started == 0
     )
+    if args.fake or args.limit:
+        label = "SUBSET OR WIRING CHECK, NOT THE GATE"
+    elif getattr(args, "stratified", 0):
+        label = (
+            f"GATE (stratified: {args.stratified} model inputs per domain and toggle, six domains)"
+        )
+    else:
+        label = "GATE"
+    if cut or budget.views_not_started:
+        label = "STOPPED AT BUDGET: " + label
     return {
-        "label": "GATE"
-        if not args.fake and not args.limit
-        else "SUBSET OR WIRING CHECK, NOT THE GATE",
+        "label": label,
         "pass": passed,
+        "budget": {
+            "max_cost_usd": budget.max_cost_usd,
+            "spent_usd": round(budget.spent, 4),
+            "paid_calls": budget.calls,
+            "calls_refused": budget.refused,
+            "calls_attempted_after_the_write_step": budget.refused_after_write,
+            "views_planned": planned,
+            "views_finished": len(traces),
+            "views_cut_by_the_budget": len(cut),
+            "views_not_started": budget.views_not_started,
+            "replayed_calls": gate.replayed_calls,
+            "views_replayed_entirely": replayed_views,
+            "responses_not_stored_holding_a_chart_value": gate.not_stored,
+        },
         "acceptance": round(len(accepted) / attempted, 4) if attempted else None,
         "acceptance_target": TARGET_ACCEPTANCE,
         "meets_acceptance_target": bool(attempted)
@@ -587,7 +860,12 @@ def _summary(
         "writer_model": writer_model,
         "judge_model": judge_model,
         "versions": _versions(),
-        "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on)",
+        "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on)"
+        + (
+            f"; {planned} of {len(gate.inputs)} distinct model inputs written"
+            if planned is not None and planned != len(gate.inputs)
+            else ""
+        ),
         "distinct_view_inputs_note": "by the hash of what the models read (the panel's "
         "reference form): answers whose model input is equal share one view, rendered with "
         "each answer's own values",
@@ -679,7 +957,7 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
         "# The Astrologer's view: 20 sample answers for the owner's sign-off",
         "",
         "Generated by `apps/api/tests/astro_view_gate.py` (NEXT-ASTRO-VIEW-01) over the frozen "
-        "benchmark (synthetic births only). Writer "
+        f"benchmark (synthetic births only; {summary['label']}). Writer "
         f"`{summary['writer_model']}`, judge `{summary['judge_model']}`, versions "
         + ", ".join(f"{k} `{v}`" for k, v in summary["versions"].items())
         + ". Every view below passed the deterministic checks and the judge, and is shown "
@@ -715,10 +993,9 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
             f"## Sample {number}: {seen.domain.title()}, provisional toggle {toggle}",
             "",
             f'- Question (synthetic benchmark journey): "{seen.question}"',
-            f"- Deterministic answer, first line: {' '.join(seen.direct.split())[:400]}",
             f"- Writer {trace.writer_latency_ms / 1000:.1f} s"
             + (
-                f" ({len(trace.draft_rejections)} rewrite(s): "
+                f" ({min(len(trace.draft_rejections), 2)} rewrite(s): "
                 + ", ".join(reason for reason, _d in trace.draft_rejections)
                 + ")"
                 if trace.draft_rejections
@@ -726,7 +1003,11 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
             )
             + f", judge {trace.judge_latency_ms / 1000:.1f} s",
             "",
-            "**Astrologer's view** (as shown):",
+            "**The answer** (deterministic, as the app shows it, section by section):",
+            "",
+            seen.answer or f"- {' '.join(seen.direct.split())}",
+            "",
+            "**Astrologer's view** (as shown under the answer and its panel):",
             "",
         ]
         lines += [f"> {paragraph.text}\n>" for paragraph in view.paragraphs]
@@ -769,6 +1050,18 @@ def main() -> int:
         "--out", type=Path, default=REPO / "docs/review/astro-view-gate-results.json"
     )
     parser.add_argument("--samples", type=Path, default=REPO / "docs/review/astro-view-samples.md")
+    parser.add_argument(
+        "--max-cost-usd", type=float, default=None, help="refuse any call that could pass this"
+    )
+    parser.add_argument(
+        "--stratified", type=int, default=0, help="N model inputs per domain and toggle"
+    )
+    parser.add_argument("--no-replay", action="store_true", help="ignore the replay cache")
+    parser.add_argument(
+        "--price-fake-as",
+        default=None,
+        help="with --fake: price the fake calls as this model (to try --max-cost-usd)",
+    )
     args = parser.parse_args()
     if os.environ.get("RENDER") or os.environ.get("APP_ENVIRONMENT", "").lower() == "production":
         print("refusing to run: never run the gate in production or on Render", file=sys.stderr)
@@ -823,14 +1116,75 @@ def main() -> int:
             cache_system=True,
         )
 
+    budget = Budget(args.max_cost_usd)
+    progress = CACHE_DIR / time.strftime("progress-%Y%m%dT%H%M%SZ.jsonl", time.gmtime())
+    progress.parent.mkdir(parents=True, exist_ok=True)
+    price_model = args.price_fake_as if args.fake else writer_model
+
     def record(trace: Any) -> None:
         if trace.outcome in {"accepted", "rejected", "timeout", "provider_failed"}:
+            key = trace.view_input.payload_sha256()
+            cost = _cost(
+                trace, price_model or writer_model, price_model or judge_model, gate.replayed
+            )
+            budget.note_view(cost)
+            seen = gate.inputs.get(key)
+            line = {
+                "key": key,
+                "domain": seen.domain if seen else None,
+                "toggle": seen.include_provisional if seen else None,
+                "outcome": trace.outcome,
+                "stage": trace.stage,
+                "reason": trace.reason,
+                "calls": len(trace.responses),
+                "replayed_calls": sum(id(r) in gate.replayed for r in trace.responses),
+                "rewrites": min(len(trace.draft_rejections), 2),
+                "writer_ms": trace.writer_latency_ms,
+                "judge_ms": trace.judge_latency_ms,
+                "view_ms": trace.view_latency_ms,
+                "cost_usd": round(cost, 5),
+                "spent_usd_so_far": round(budget.spent, 4),
+            }
             with gate.lock:
-                gate.traces[trace.view_input.payload_sha256()] = trace
+                gate.traces[key] = trace
+                # Saved as it goes: a kill or a sleep loses nothing.
+                with progress.open("a") as handle:
+                    handle.write(json.dumps(line) + "\n")
 
+    replay_dir = None
+    if not args.no_replay:
+        replay_dir = CACHE_DIR / ("responses-fake" if args.fake else "responses")
+    writer_settings = {
+        "max_output_tokens": WRITER_MAX_OUTPUT_TOKENS,
+        "thinking": "adaptive",
+        "effort": "low",
+    }
+    judge_settings = {
+        "max_output_tokens": JUDGE_MAX_OUTPUT_TOKENS,
+        "thinking": "off",
+        "effort": "low",
+    }
     real = AstroViewWriter(
-        _Scanning(writer_t, gate),
-        _Scanning(judge_t, gate),
+        _Scanning(
+            _Replay(
+                _Metered(writer_t, budget, price_model or writer_model),
+                replay_dir,
+                gate,
+                writer_model,
+                writer_settings,
+            ),
+            gate,
+        ),
+        _Scanning(
+            _Replay(
+                _Metered(judge_t, budget, price_model or judge_model),
+                replay_dir,
+                gate,
+                judge_model,
+                judge_settings,
+            ),
+            gate,
+        ),
         provider_id="fake" if args.fake else "anthropic",
         writer_model=writer_model,
         judge_model=judge_model,
@@ -844,20 +1198,60 @@ def main() -> int:
     _context_wrapper()
     _benchmark(True)
     keys = list(gate.inputs)
+    if args.stratified:
+        keys = stratified(gate, args.stratified)
     if args.limit:
         keys = keys[: args.limit]
-    print(f"collected {len(gate.inputs)} distinct view inputs; writing {len(keys)}", flush=True)
-    # 2. write (concurrently; fills the cache)
+    print(
+        f"collected {len(gate.inputs)} distinct view inputs; writing {len(keys)}"
+        + (f" within ${args.max_cost_usd:.2f}" if args.max_cost_usd is not None else "")
+        + f"; progress: {progress}",
+        flush=True,
+    )
+    # 2. write (concurrently; fills the cache).  No view starts without room for a whole one.
     done = 0
-    with ThreadPoolExecutor(max_workers=args.workers) as pool:
-        for _ in pool.map(lambda key: real.view(gate.inputs[key].view_input), keys):
+
+    def write(key: str) -> None:
+        if not budget.room_for_view():
+            with gate.lock:
+                budget.views_not_started += 1
+            return
+        real.view(gate.inputs[key].view_input)
+
+    def stop(_signum: int, _frame: Any) -> None:
+        raise KeyboardInterrupt
+
+    signal.signal(signal.SIGTERM, stop)
+    pool = ThreadPoolExecutor(max_workers=args.workers)
+    try:
+        for _ in pool.map(write, keys):
             done += 1
-            if done % 20 == 0:
-                print(f"  {done}/{len(keys)} views", flush=True)
-    # 3. serve from the cache (each ticket exchanged for its view), then both flags off
+            if done % 10 == 0:
+                print(
+                    f"  {done}/{len(keys)} views, spent ${budget.spent:.2f}"
+                    + (" (budget reached)" if budget.stopped else ""),
+                    flush=True,
+                )
+    except KeyboardInterrupt:
+        # No new view starts; queued ones are cancelled; running ones finish and are saved.
+        budget.stopped = True
+        print("interrupted: summarising what was written", flush=True)
+        pool.shutdown(wait=True, cancel_futures=True)
+    finally:
+        pool.shutdown(wait=True)
+    # 3. serve from the cache (each ticket exchanged for its view), then both flags off; inputs
+    # that were not written never call a model now.
     gate.answers_checked = gate.answers_changed = gate.tickets_issued = 0
     gate.shown.clear()
-    wanted = set(keys) if args.limit else None
+    # Only outcomes the writer cached (accepted or rejected) are served; nothing is attempted
+    # again, and from here no paid call is allowed at all.
+    budget.close()
+    written = {
+        key
+        for key in keys
+        if key in gate.traces and gate.traces[key].outcome in {"accepted", "rejected"}
+    }
+    wanted = written
     _install(gate, lambda: _Serving(real, wanted), "serve")
     on = _benchmark(True)
     off = _benchmark(False)
@@ -865,9 +1259,17 @@ def main() -> int:
         off, sort_keys=True, default=str
     )
     seconds = time.monotonic() - started
-    summary = _summary(gate, args, writer_model, judge_model, unchanged, seconds)
+    summary = _summary(
+        gate, args, writer_model, judge_model, unchanged, seconds, budget, planned=len(keys)
+    )
+    summary["progress_file"] = str(progress.relative_to(REPO))
     if not args.fake and not args.limit:
         summary["samples_written"] = _samples(gate, summary, args.samples)
+    elif args.fake and args.stratified:
+        # The wiring check of the samples page (fake views), next to the real path.
+        summary["samples_written"] = _samples(
+            gate, summary, args.samples.with_name(args.samples.stem + "-fake.md")
+        )
     out = (
         args.out
         if not (args.fake or args.limit)
@@ -883,7 +1285,7 @@ def main() -> int:
         )
     )
     print(json.dumps(summary["checks"], indent=2))
-    print(f"written: {out}")
+    print(f"written: {out}; spent ${budget.spent:.4f} on {budget.calls} paid calls")
     return 0 if summary["pass"] else 1
 
 

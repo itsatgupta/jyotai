@@ -43,3 +43,6 @@ jyotai-marriage-pack-research.txt
 
 # Local agent experiments with their own credentials (HANDOVER): never stage
 google-adk/
+
+# NEXT-ASTRO-VIEW-01: the gate runner's replay cache and progress files (apps/api/tests/astro_view_gate.py)
+.gate-cache/
