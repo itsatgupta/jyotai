@@ -11,10 +11,15 @@ preview token: no ticket ever and the view endpoint 404 (the view stays off for 
 ``EXPLAINER_PREVIEW_TOKEN``, never printed): one answer per domain carries the deterministic panel
 and, when the view can run, the Astrologer's view, printed verbatim.  ``--no-view`` skips the
 view (no model call is then made: the token's requests still call the model, so this is the way
-to check the panel alone while the provider is unavailable).
+to check the panel alone while the provider is unavailable).  ``--max-cost-usd`` caps what the
+token's views may cost: before each domain's answer (the view starts with it) the API's own
+estimate (``/health/explainer`` ``estimated_cost_usd``, read with the token) is read, and the
+domain is skipped when the spend so far plus the next view (1.25 times the costliest so far, $0.05
+before the first) could pass the cap.  A restart of the API (its count starts again) is
+counted from zero.
 
     cd apps/api && uv run python tests/plain_words_live_check.py --env-file ../../.env \\
-        --api https://jyotai-api-2x0m.onrender.com
+        --api https://jyotai-api-2x0m.onrender.com --max-cost-usd 0.20
 """
 
 import argparse
@@ -67,6 +72,42 @@ HEALTH_KEYS: Final = (
 )
 
 
+WORD: Final = re.compile(r"[\w'’-]+")
+
+
+class _Spend:
+    """The token's view spend, from the API's own estimate (``/health/explainer``)."""
+
+    def __init__(
+        self, client: httpx.Client, api: str, headers: dict[str, str], cap: float | None
+    ) -> None:
+        self._client, self._api, self._headers, self._cap = client, api, headers, cap
+        self.spent = 0.0
+        self._last = self._read()
+        self._costliest = 0.0
+
+    def _read(self) -> float:
+        health = self._client.get(f"{self._api}/health/explainer", headers=self._headers)
+        return float(health.json().get("estimated_cost_usd") or 0.0)
+
+    def settle(self) -> None:
+        """Count what the API spent since the last reading (a restart counts from zero).  The
+        view's writer and judge finish before its ticket returns, so the reading after a fetch
+        holds that view's calls."""
+        now = self._read()
+        delta = now - self._last if now >= self._last else now
+        self._costliest = max(self._costliest, delta)
+        self.spent += delta
+        self._last = now
+
+    def room(self) -> bool:
+        if self._cap is None:
+            return True
+        self.settle()
+        estimate = self._costliest * 1.25 if self._costliest else 0.05
+        return self.spent + estimate <= self._cap
+
+
 def _answers(client: httpx.Client, api: str, question: str, headers: dict[str, str]) -> Any:
     response = client.post(
         f"{api}/api/v1/consultation",
@@ -82,6 +123,9 @@ def main() -> int:
     parser.add_argument("--env-file", type=Path, required=True)
     parser.add_argument("--api", default="https://jyotai-api-2x0m.onrender.com")
     parser.add_argument("--no-view", action="store_true", help="do not ask for the view")
+    parser.add_argument(
+        "--max-cost-usd", type=float, default=None, help="skip a view that could pass this"
+    )
     args = parser.parse_args()
     from dotenv import dotenv_values
 
@@ -128,7 +172,12 @@ def main() -> int:
             print("\nPROBLEMS: " + ("; ".join(problems) if problems else "none"))
             return 1 if problems else 0
         views = 0
+        spend = _Spend(client, args.api, headers, args.max_cost_usd)
         for domain, question in QUESTIONS.items():
+            if not spend.room():
+                print(f"\n## {domain}: skipped (the next view could pass ${args.max_cost_usd:.2f})")
+                problems.append(f"{domain}: not checked (budget)")
+                continue
             started = time.monotonic()
             (answer,) = _answers(client, args.api, question, headers)
             answered = time.monotonic()
@@ -168,7 +217,12 @@ def main() -> int:
                 print(f"  {paragraph['text']}")
                 if "{" in paragraph["text"]:
                     problems.append(f"{domain}: an unrendered reference in the view")
+            words = sum(len(WORD.findall(p["text"])) for p in view["paragraphs"])
+            print(f"({words} words; versions {view['input_version']}, {view['checks_version']})")
+            spend.settle()
+        spend.settle()
         print(f"\nviews shown with the token: {views} of {len(QUESTIONS)}")
+        print(f"estimated spend on the token's views: ${spend.spent:.4f}")
     print("\nPROBLEMS: " + ("; ".join(problems) if problems else "none"))
     return 1 if problems else 0
 
