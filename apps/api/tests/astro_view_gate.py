@@ -275,6 +275,64 @@ def _context_wrapper() -> None:
 # --- the fake transport (wiring check) ------------------------------------------------------
 
 
+def fake_draft(payload: dict[str, Any]) -> list[str]:
+    """A view written from the references alone (no model): the opening facts, each rule
+    through its reference, the period sentences, and a close; padded with fixed sentences to
+    about 150 words of its own and the rules' plain words (the wiring check's writer)."""
+    refs = {r["ref"]: r for r in payload["references"]}
+    facts = [
+        ref
+        for ref, item in refs.items()
+        if ref.startswith("{fact:")
+        and not ref.startswith("{fact:periods_")
+        and item["reads_as"] == "noun phrase"
+    ][:4]
+    opening = "Let me walk you through how this answer was read from your chart."
+    if "{fact:area_houses}" in refs:
+        opening += " We start where the method starts, because {fact:area_houses}."
+    opening += " " + " ".join(f"Here is {ref}." for ref in facts)
+    rules = []
+    words = 0
+    for rule in payload["rules_shown_in_the_answer"]:
+        if rule["ref"] is None:
+            continue
+        words += len(rule["owner_approved_plain_words"].split())
+        if rule["kind"] == "provisional item":
+            rules.append(
+                "This item is provisional, not yet checked by the expert reviewer; in plain "
+                f"words, it says this: {rule['ref']}"
+            )
+        else:
+            rules.append(
+                f"The answer shows a reviewed rule; in plain words, it says this: {rule['ref']}"
+            )
+    middle = " ".join(rules) or (
+        "The answer shows no reviewed rule for this, so what you read above is the calculation "
+        "alone."
+    )
+    periods = " ".join(
+        ref for ref in ("{fact:periods_domain}", "{fact:periods_other}") if ref in refs
+    )
+    closing = [
+        "The panel above sets out each of these steps in the same order.",
+        "Each step comes from the calculated chart and the texts shown above.",
+        "You can read every step again in the panel at your own pace.",
+        "Nothing here adds to the answer; it walks through how the answer was read.",
+        "The answer above stays the source for every step described here.",
+    ]
+    own = len(" ".join((opening, middle)).split()) + words
+    body = [opening, middle]
+    if periods:
+        body.append("Here is how the periods relate to your question. " + periods)
+    close = ["The Dasha dates shown are calculated periods, not dates of events."]
+    for sentence in closing:
+        if own >= 140:
+            break
+        close.append(sentence)
+        own += len(sentence.split())
+    return [*body, " ".join(close)]
+
+
 class _FakeWriter:
     """Writes a view from the references alone (no model)."""
 
@@ -282,20 +340,8 @@ class _FakeWriter:
         from astrologer.composition.models import CompositionProviderResponse
 
         payload = json.loads(request.user_payload_json)["INPUT"]
-        facts = [
-            r["ref"]
-            for r in payload["references"]
-            if r["ref"].startswith("{fact:") and r["reads_as"] == "clause"
-        ][:4]
-        text = [
-            "Let me walk you through how this answer was read. "
-            + " ".join(f"Here, {ref}." for ref in facts),
-            "The answer shows no reviewed rule for this, so what you see above is calculation.",
-            "The Dasha dates shown are calculated periods, not dates of events, and no reviewed "
-            "method for comparing or ranking periods has been approved.",
-        ]
         return CompositionProviderResponse(
-            output_json=json.dumps({"paragraphs": text}),
+            output_json=json.dumps({"paragraphs": fake_draft(payload)}),
             provider_id="fake",
             model_id="fake-writer",
             input_tokens=len(request.user_payload_json) // 4,
@@ -356,18 +402,16 @@ def _kinds(text: str) -> list[str]:
 
 def chart_values(payload_json: str) -> tuple[list[str], list[str]]:
     """The kinds of chart value in a request outside the rule texts, and those inside a rule's
-    admitted statement or its owner-approved plain words (sent by the owner's decision of
-    2026-12-02; a rule that names a period or a placement shows which one applies: the
-    lawyer's flag).  The writer's own echoed draft is left out."""
+    owner-approved plain words (sent by the owner's decision of 2026-12-02; a rule that names a
+    period or a placement shows which one applies: the lawyer's flag; since input v3 the admitted
+    statement is not sent).  The writer's own echoed draft is left out."""
     from astrologer.composition.astro_view import approved_copies, own_words
 
     payload = json.loads(payload_json)
     payload.pop("YOUR_DRAFT", None)
     payload.pop("PROBLEMS", None)
     rules = payload.get("INPUT", {}).get("rules_shown_in_the_answer", [])
-    approved = [r["statement"] for r in rules] + [
-        r["owner_approved_plain_words"] for r in rules if r["owner_approved_plain_words"]
-    ]
+    approved = [r["owner_approved_plain_words"] for r in rules if r["owner_approved_plain_words"]]
     # The judge's draft is the writer's own words: scanned without the passages it copied from
     # an approved text (a rule's statement or paraphrase), which count with the rule texts.
     draft = payload.pop("DRAFT", None)
@@ -953,6 +997,31 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
             used_questions.add((seen.question, provisional))
             chosen.append((seen, trace))
             taken += 1
+    # A stratum with fewer accepted views than planned (some have fewer distinct model inputs):
+    # the rest of the twenty come from the strata least represented so far, so every domain and
+    # both toggles stay covered.
+    target = sum(count for _domain, _provisional, count in SAMPLE_PLAN)
+    spare = [
+        (gate.inputs[key], trace)
+        for key, trace in gate.traces.items()
+        if trace.outcome == "accepted"
+        and gate.inputs[key].domain in SIX_DOMAINS
+        and all(trace is not taken_trace for _seen, taken_trace in chosen)
+    ]
+    while len(chosen) < target and spare:
+        counts = Counter((seen.domain, seen.include_provisional) for seen, _trace in chosen)
+        spare.sort(
+            key=lambda item: (
+                counts[(item[0].domain, item[0].include_provisional)],
+                (item[0].question, item[0].include_provisional) in used_questions,
+                item[0].question,
+            )
+        )
+        seen, trace = spare.pop(0)
+        used_questions.add((seen.question, seen.include_provisional))
+        chosen.append((seen, trace))
+    order = {(domain, provisional): i for i, (domain, provisional, _c) in enumerate(SAMPLE_PLAN)}
+    chosen.sort(key=lambda item: order.get((item[0].domain, item[0].include_provisional), 99))
     lines = [
         f"# The Astrologer's view: {len(chosen)} sample answers for the owner's sign-off",
         "",
@@ -960,7 +1029,12 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
         f"benchmark (synthetic births only; {summary['label']}). Writer "
         f"`{summary['writer_model']}`, judge `{summary['judge_model']}`, versions "
         + ", ".join(f"{k} `{v}`" for k, v in summary["versions"].items())
-        + ". Every view below passed the deterministic checks and the judge, and is shown "
+        + ". Style (owner's feedback of 2026-12-05): each rule only through its owner-approved "
+        "plain words (never the admitted statement, which the answer shows); each period's dates "
+        "once and a Mahadasha in its own Antardasha said once; the periods of the area's lords "
+        "and kārakas first (a sentence written by the app), other periods in one short sentence; "
+        "a senior astrologer's voice; 150 to 300 words. Every view below passed the "
+        "deterministic checks and the judge, and is shown "
         'exactly as the app shows it under the "In plain words" panel (loaded after the answer, '
         'with "Preparing the astrologer\'s view…" while it is written), labelled "Written by AI '
         'from the evidence above; the evidence is the source of truth." Under each: what the '
@@ -983,6 +1057,8 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
         "`astro-view-gate-results.json`.",
         "",
     ]
+    from astrologer.composition.astro_view import view_words
+
     for number, (seen, trace) in enumerate(chosen, 1):
         view = trace.view
         refs = trace.view_input.by_id()
@@ -1001,7 +1077,8 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
                 if trace.draft_rejections
                 else ""
             )
-            + f", judge {trace.judge_latency_ms / 1000:.1f} s",
+            + f", judge {trace.judge_latency_ms / 1000:.1f} s"
+            + f"; {view_words([p.text for p in view.paragraphs])} words as shown",
             "",
             "**The answer** (deterministic, as the app shows it, section by section):",
             "",

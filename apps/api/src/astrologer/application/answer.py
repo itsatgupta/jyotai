@@ -388,7 +388,6 @@ class AskJyotAIService:
         view_input = build_astro_view_input(
             answer,
             form,
-            chart=chart,
             facts=facts,
             domain=domain,
             config=config,

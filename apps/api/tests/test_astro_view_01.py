@@ -7,10 +7,12 @@ input, usage and health, with fake transports (no model).  The real-model gate i
 import json
 import logging
 import re
+import sys
 import threading
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx2
@@ -26,6 +28,7 @@ from astrologer.api.explainer import (
     build_astro_view,
     panel_for,
 )
+from astrologer.application.astro_view_input import PERIODS_DOMAIN_ROLE
 from astrologer.application.consultation import ConsultationStore
 from astrologer.common.config import Settings
 from astrologer.composition.anthropic_messages import (
@@ -37,6 +40,8 @@ from astrologer.composition.astro_view import (
     ASTRO_VIEW_HEADING,
     ASTRO_VIEW_LABEL,
     MAX_REWRITES,
+    MAX_VIEW_WORDS,
+    MIN_VIEW_WORDS,
     AstroViewInput,
     AstroViewTrace,
     AstroViewWriter,
@@ -50,6 +55,8 @@ from astrologer.composition.astro_view import (
     judge_instructions,
     render,
     split_sentences,
+    view_problems,
+    view_words,
     writer_instructions,
 )
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
@@ -62,6 +69,10 @@ from astrologer.composition.openai_compatible import LanguageModelTransportError
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.provisional import HELD_STATEMENT
 from astrologer.main import create_app
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from astro_view_gate import fake_draft  # noqa: E402
 
 TOKEN = "preview-" + "k" * 40
 BIRTH = {
@@ -87,17 +98,9 @@ Draft = Callable[[dict[str, Any]], list[str]]
 
 
 def faithful(payload: dict[str, Any]) -> list[str]:
-    """A draft that passes every check: references and plain connecting words."""
-    refs = [item["ref"] for item in payload["INPUT"]["references"]]
-    facts = [ref for ref in refs if ref.startswith("{fact:")][:3]
-    return [
-        "Let me walk you through how this answer was read from your chart. "
-        + " ".join(f"Here, {ref}." for ref in facts),
-        "The answer above quotes its rules exactly as recorded, and the panel above explains "
-        "them in plain words.",
-        "The Dasha dates shown are calculated periods, not dates of events, and no reviewed "
-        "method for comparing or ranking periods has been approved.",
-    ]
+    """A draft that passes every check: references and plain connecting words (the gate's
+    wiring-check writer: each rule through its reference, the period sentences, a close)."""
+    return fake_draft(payload["INPUT"])
 
 
 class FakeWriter:
@@ -303,12 +306,14 @@ def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
         assert view is not None, domain
         assert view["view_version"] == "astro-view-v1"
         assert (view["writer_model"], view["judge_model"]) == ("claude-sonnet-5-5",) * 2
-        assert view["input_version"] == "astro-view-input-v2"
-        assert view["writer_prompt_version"] == "astro-view-writer-v2"
-        assert view["judge_prompt_version"] == "astro-view-judge-v2"
-        assert view["checks_version"] == "astro-view-checks-v2"
+        assert view["input_version"] == "astro-view-input-v3"
+        assert view["writer_prompt_version"] == "astro-view-writer-v3"
+        assert view["judge_prompt_version"] == "astro-view-judge-v3"
+        assert view["checks_version"] == "astro-view-checks-v3"
         assert 3 <= len(view["paragraphs"]) <= 6
-        assert "{" not in " ".join(p["text"] for p in view["paragraphs"])
+        text = [p["text"] for p in view["paragraphs"]]
+        assert "{" not in " ".join(text)
+        assert MIN_VIEW_WORDS <= view_words(text) <= MAX_VIEW_WORDS
     assert len(writer.requests) == len(judge.requests) == len(QUESTIONS)
 
 
@@ -385,14 +390,15 @@ def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
     writer = FakeWriter()
     test_client = client(view_writer(writer))
     (answer,) = answers(test_client, QUESTIONS["wealth"])
-    fetch(test_client, answer)
+    view = fetch(test_client, answer)
     payload = json.loads(writer.requests[0].user_payload_json)["INPUT"]
     assert payload["area"] == "wealth"
     assert payload["provisional_items_included"] is False
-    # The panel in its reference form: the same paragraphs, every chart value an id.
+    # The panel's parts in reference form, every chart value an id; the Dasha walkthrough is
+    # left out (its periods come as the app's two period sentences).
     shown = answer["plain_words"]["paragraphs"]
     sent = payload["panel_shown_above"]
-    assert [p["part"] for p in sent] == [p["topic"] for p in shown]
+    assert [p["part"] for p in sent] == [p["topic"] for p in shown if p["topic"] != "dasha"]
     derivation = sent[0]["text"]
     assert derivation.startswith(
         "Your Lagna, the sign rising in the east at your birth, is {fact:lagna_sign}; your "
@@ -402,16 +408,23 @@ def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
         "{fact:lord2_place}."
     )
     assert "{name:jupiter}, the kāraka JyotAI shows for wealth, is placed in " in derivation
-    assert (
-        "On {name:answer_date}, the date of this answer, {period:running_md} is running"
-        in (sent[1]["text"])
-    )
+    assert "{period:" not in json.dumps(payload) and "{name:answer_date}" not in json.dumps(payload)
     # Every other paragraph (terms, rule paraphrases, the timing note) is fixed text.
-    assert [p["text"] for p in sent[2:]] == [p["text"] for p in shown[2:]]
+    others = [p["text"] for p in shown if p["topic"] not in {"derivation", "dasha"}]
+    assert [p["text"] for p in sent[1:]] == others
+    # The rule: its owner-approved plain words, never the admitted statement (owner,
+    # 2026-12-05: the answer shows the statement; the view never quotes it).
     (rule,) = payload["rules_shown_in_the_answer"]
-    assert rule["statement"] == answer["evidence"][0]["reviewed_statement"]
+    statement = answer["evidence"][0]["reviewed_statement"]
+    assert "statement" not in rule and statement not in json.dumps(payload, ensure_ascii=False)
     assert rule["owner_approved_plain_words"].startswith("The text says that when the lord")
+    assert rule["ref"] == "{rule:r1}"
     refs = {item["ref"]: item for item in payload["references"]}
+    assert refs["{rule:r1}"] == {
+        "ref": "{rule:r1}",
+        "reads_as": "sentence",
+        "stands_for": "the owner-approved plain words of this reviewed rule, in full",
+    }
     assert refs["{fact:area_houses}"]["renders"] == (
         "JyotAI reads wealth from your 2nd and 11th houses and their lords"
     )
@@ -421,21 +434,41 @@ def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
         "reads_as": "noun phrase",
         "stands_for": "where your eleventh lord is placed: its sign and its house",
     }
-    assert refs["{fact:running_md_lord_rules}"]["reads_as"] == "clause"
-    assert "renders" not in refs["{period:running_md}"]
-    assert refs["{name:answer_date}"]["stands_for"] == "the date of this answer"
+    # The periods: two sentences the app writes, with fixed roles (no value, no relation).
+    assert refs["{fact:periods_domain}"] == {
+        "ref": "{fact:periods_domain}",
+        "reads_as": "sentence",
+        "stands_for": PERIODS_DOMAIN_ROLE,
+    }
+    assert refs["{fact:periods_other}"]["reads_as"] == "sentence"
+    assert "renders" not in refs["{fact:periods_other}"]
     # A name holds no chart value: its words.
     assert refs["{name:house11}"]["renders"] == "the 11th house"
     assert refs["{name:lord2}"]["renders"] == "the 2nd lord"
-    assert refs["{name:moon}"]["renders"] == "the Moon"
-    assert refs["{rule:r1}"] == {
-        "ref": "{rule:r1}",
-        "reads_as": "sentence",
-        "stands_for": "quotes this reviewed rule's statement in full",
-    }
     # The glossary is in the fixed instructions, not in the input.
     assert "GLOSSARY" in writer.requests[0].system_instructions
     assert "glossary" not in payload
+    # The view shows the rule's plain words and never the statement.
+    assert view is not None
+    text = " ".join(p["text"] for p in view["paragraphs"])
+    assert rule["owner_approved_plain_words"] in text and statement not in text
+
+
+def test_a_rule_without_plain_words_has_no_reference_and_is_never_quoted() -> None:
+    """A rule whose plain words the owner has not approved: the models get its kind only (no
+    statement, no reference); a view says only that the answer shows it."""
+    writer = FakeWriter()
+    test_client = client(view_writer(writer))
+    (answer,) = answers(test_client, QUESTIONS["career"])
+    view = fetch(test_client, answer)
+    payload = json.loads(writer.requests[0].user_payload_json)["INPUT"]
+    (rule,) = payload["rules_shown_in_the_answer"]
+    assert rule == {"ref": None, "kind": "reviewed rule", "owner_approved_plain_words": None}
+    statement = answer["evidence"][0]["reviewed_statement"]
+    assert statement not in json.dumps(payload, ensure_ascii=False)
+    assert not [r for r in payload["references"] if r["ref"].startswith("{rule:")]
+    assert view is not None
+    assert statement not in " ".join(p["text"] for p in view["paragraphs"])
 
 
 # Synthetic births only (AGENTS.md): different Lagnas, nakshatras and Dasha periods.
@@ -489,21 +522,10 @@ def test_no_chart_value_reaches_a_model() -> None:
     three synthetic births, the six domains, toggle off and on."""
     traces: list[AstroViewTrace] = []
 
-    def cite_everything(payload: dict[str, Any]) -> list[str]:
-        refs = payload["INPUT"]["references"]
-        values = [r["ref"] for r in refs if "stands_for" in r and r["reads_as"] != "sentence"]
-        return [
-            "Let me walk you through how this answer was read from your chart. "
-            + " ".join(f"Here is {ref}." for ref in values[:6]),
-            "Then come these: " + ", ".join(values[6:]) + ".",
-            "The Dasha dates shown are calculated periods, not dates of events, and no reviewed "
-            "method for comparing or ranking periods has been approved.",
-        ]
-
     def literal(_payload: dict[str, Any]) -> list[str]:
         return ["Your chart has two houses and Gemini here, as the panel above shows.", "x", "y"]
 
-    writer = FakeWriter(literal, cite_everything)
+    writer = FakeWriter(literal, faithful)
     judge = FakeJudge()
     test_client = client(view_writer(writer, judge, traces=traces))
     for birth in SYNTHETIC_BIRTHS:
@@ -538,8 +560,14 @@ def test_no_chart_value_reaches_a_model() -> None:
         if not reference.shown
         and reference.kind not in {"rule", "prov"}
         and not bare_planet.match(reference.text)
+    } | {
+        value
+        for view_input in inputs
+        for value in view_input.held_values
+        if not bare_planet.match(value)
     }
     assert any("Mahadasha (" in text for text in hidden)
+    assert any(re.fullmatch(r"\d{1,2} [A-Z][a-z]{2} \d{4}", text) for text in hidden)
     for request in sent:
         # The writer's own first draft is echoed back in the rewrite request; it is the
         # writer's text, not the chart's.
@@ -630,6 +658,10 @@ STATEMENT = (
     "associates this placement with wealth. This is contextual natal evidence only; it does not "
     "establish income level, timing, or certainty."
 )
+PERIODS = (
+    "The answer names a period of Mars, your 11th lord: the Mars Antardasha (5 Sep 2027 to 6 Jul "
+    "2030)."
+)
 
 
 def view_input(
@@ -701,18 +733,18 @@ def view_input(
             ),
             ViewReference(id="name:mars", kind="name", form="noun phrase", text="Mars", shown=True),
             ViewReference(
-                id="period:p1",
-                kind="period",
-                form="noun phrase",
-                text="the Venus Antardasha (5 Sep 2027 to 6 Jul 2030)",
-                role="an Antardasha the answer names, with its dates",
+                id="fact:periods_domain",
+                kind="fact",
+                form="sentence",
+                text=PERIODS,
+                role=PERIODS_DOMAIN_ROLE,
             ),
             ViewReference(
                 id="rule:r1",
                 kind="rule",
                 form="sentence",
-                text=STATEMENT,
-                role="quotes this reviewed rule's statement in full",
+                text=PARAPHRASE,
+                role="the owner-approved plain words of this reviewed rule, in full",
             ),
         ),
         timing_note="This answer reads your birth chart, not a period of time, so it gives no "
@@ -720,12 +752,20 @@ def view_input(
     )
 
 
+# A view the checks accept: about 200 words as the reader sees it (150 to 300), each rule and
+# the area's period sentence once, the owner's four parts (what we look at and why, the rule in
+# its plain words, the periods, what to take from it).
 GOOD = [
-    "Let me walk you through how this answer was read from your chart, step by step. "
-    "Your houses are counted from your Lagna, {fact:lagna_sign}, and {name:lord11} is placed in "
-    "{fact:lord11_place}.",
-    "{rule:r1} In the owner-approved plain words, this is context only for the reading above.",
-    "This answer reads your birth chart, not a period of time, so it gives no date for an event.",
+    "Let me walk you through how this answer was read from your chart, step by step. We start "
+    "with {name:house11} and its lord. Your houses are counted from your Lagna, "
+    "{fact:lagna_sign}, and {name:lord11} is placed in {fact:lord11_place}.",
+    "The answer shows a reviewed rule; in plain words, it says this: {rule:r1}",
+    "Here is how the periods relate to your question. {fact:periods_domain} This answer reads "
+    "your birth chart, not a period of time, so it gives no date for an event.",
+    "What you can take from this is the context the answer describes for your chart, read as "
+    "context only. Each step comes from the calculated chart and the texts shown above, and the "
+    "answer above stays the source for every step described here. The panel above sets out each "
+    "of these steps in the same order.",
 ]
 
 
@@ -740,8 +780,17 @@ def test_a_faithful_draft_passes_and_renders_every_reference() -> None:
         "Your houses are counted from your Lagna, Gemini, and the 11th lord is placed in "
         "Aquarius, your 9th house."
     )
-    assert result.paragraphs[1].startswith(STATEMENT + " In the owner-approved")
-    assert result.cites[0] == ("fact:lagna_sign", "name:lord11", "fact:lord11_place")
+    # The rule reference renders the owner-approved plain words, never the admitted statement.
+    assert result.paragraphs[1].endswith("it says this: " + PARAPHRASE)
+    assert STATEMENT not in " ".join(result.paragraphs)
+    assert PERIODS in result.paragraphs[2]
+    assert result.cites[0] == (
+        "name:house11",
+        "fact:lagna_sign",
+        "name:lord11",
+        "fact:lord11_place",
+    )
+    assert MIN_VIEW_WORDS <= view_words(result.paragraphs) <= MAX_VIEW_WORDS
 
 
 def test_a_reference_without_a_role_cannot_hide_its_value() -> None:
@@ -786,7 +835,7 @@ def test_render_capitalises_at_a_sentence_start_and_drops_a_doubled_full_stop() 
     text, pieces = render(
         "{fact:lord11_planet} rules it. {rule:r1}. Then {name:mars} rules it.", refs
     )
-    assert text.startswith("Mars rules it. With the D1")
+    assert text.startswith("Mars rules it. The text says that")
     assert "certainty.. " not in text and text.endswith("Then Mars rules it.")
     assert pieces[0] == "Mars"
     # "your {name:house11}" reads "your 11th house".
@@ -846,7 +895,8 @@ def test_a_literal_fact_outside_a_reference_is_rejected(
 
 def test_divisional_chart_names_are_terms_not_numbers() -> None:
     draft = [
-        "The D1 is the birth chart itself, and the D9 is shown as calculated facts only.",
+        "The D1 is the birth chart itself, and the D9 is shown as calculated facts only. "
+        + GOOD[0],
         *GOOD[1:],
     ]
     assert isinstance(check(draft), CheckedView)
@@ -857,9 +907,9 @@ def test_approved_wording_of_eight_words_or_more_keeps_its_own_words() -> None:
         "Put simply, when the lord of the eleventh house sits in the ninth or tenth house, the "
         "passage links this placement with wealth."
     )
-    assert isinstance(check([GOOD[0], copied, GOOD[2]]), CheckedView)
+    assert isinstance(check([*GOOD[:3], copied + " " + GOOD[3]]), CheckedView)
     short = "Put simply, the lord of the eleventh house sits there for the reading in your chart."
-    assert check([GOOD[0], short, GOOD[2]]) == CheckRejection(
+    assert check([*GOOD[:3], short + " " + GOOD[3]]) == CheckRejection(
         "literal_house", "lord of the eleventh"
     )
 
@@ -937,11 +987,271 @@ def test_shape_and_references_are_checked(paragraphs: list[str], reason: str) ->
     assert isinstance(result, CheckRejection) and result.reason == reason
 
 
+# --- the owner's style feedback of 2026-12-05 ---------------------------------------------------
+
+
+def reasons(paragraphs: list[str], **options: Any) -> list[str]:
+    problems, _checked = view_problems(paragraphs, view_input(**options), GLOSSARY)
+    return [problem.reason for problem in problems]
+
+
+def test_a_view_quoting_an_admitted_statement_or_calling_it_approved_is_rejected() -> None:
+    """The Sample 3 defect: the rule's admitted statement introduced as "In plain words" and
+    called "owner-approved wording".  The view presents a rule only through its plain words."""
+    sample_3 = (
+        "The reviewed rule went through JyotAI's human review. In plain words: "
+        + STATEMENT
+        + " In the owner-approved wording, on its own this is context only."
+    )
+    found = reasons([GOOD[0], sample_3, *GOOD[2:]])
+    assert "quotes_statement" in found and "approval_label" in found
+    # Quoting the statement alone (no label) is rejected too ...
+    quote = (
+        "The answer quotes the text: the selected BPHS passage associates this placement with "
+        "wealth."
+    )
+    problems, _ = view_problems([GOOD[0], GOOD[1] + " " + quote, *GOOD[2:]], view_input(), GLOSSARY)
+    assert [p.detail for p in problems if p.reason == "quotes_statement"] == [
+        "the selected BPHS passage associates this placement with wealth"
+    ]
+    # ... and so is the label alone, in any spelling.
+    for label in ("owner-approved", "owner approved", "approved wording", "approved plain words"):
+        words = f"These are the {label} lines for your chart, shown in the panel above."
+        assert "approval_label" in reasons([*GOOD[:3], words + " " + GOOD[3]]), label
+    # Words a statement shares with the plain words are the plain words', not a quote.
+    shared = "Here too, it does not establish income level, timing, or certainty, as above."
+    assert "quotes_statement" not in reasons([*GOOD[:3], shared + " " + GOOD[3]])
+
+
+def test_each_rule_and_the_period_sentence_are_used_exactly_once() -> None:
+    without_rule = [
+        GOOD[0],
+        "The answer shows a reviewed rule, set out in the panel above.",
+        *GOOD[2:],
+    ]
+    assert reasons(without_rule) == ["missing_reference"]
+    twice = [GOOD[0], GOOD[1] + " Once more: {rule:r1}", *GOOD[2:]]
+    assert "reference_repeated" in reasons(twice)
+    no_periods = [*GOOD[:2], GOOD[2].replace("{fact:periods_domain} ", ""), GOOD[3]]
+    assert reasons(no_periods) == ["missing_reference"]
+    periods_twice = [*GOOD[:3], GOOD[3] + " Again: {fact:periods_domain}"]
+    found = reasons(periods_twice)
+    assert "reference_repeated" in found and "dates_repeated" in found
+
+
+def test_a_view_is_150_to_300_words_as_the_reader_sees_it() -> None:
+    short = [GOOD[0], GOOD[1], "Here is how the periods relate to it. {fact:periods_domain}"]
+    assert reasons(short) == ["view_too_short"]
+    filler = (
+        " The panel above sets out each of these steps in the same order, one after another, "
+        "and the answer above stays the source for every step described here."
+    )
+    long = [GOOD[0] + filler * 3, GOOD[1], GOOD[2] + filler * 3, GOOD[3] + filler * 2]
+    assert reasons(long) == ["view_too_long"]
+    # The count is of the rendered view: a long value counts with its own words.
+    result = check(GOOD)
+    assert isinstance(result, CheckedView)
+    assert view_words(result.paragraphs) > view_words(GOOD)
+
+
+def test_a_provisional_item_is_called_provisional_where_it_is_given() -> None:
+    provisional = view_input(provisional=True)
+    item = ViewRule(
+        ref="prov:v1",
+        kind="provisional item",
+        statement="A provisional statement here.",
+        plain_words=PARAPHRASE.replace("The text says", "This provisional reading says"),
+    )
+    reference = ViewReference(
+        id="prov:v1",
+        kind="prov",
+        form="sentence",
+        text=item.plain_words or "",
+        role="the owner-approved plain words of this provisional item, in full",
+    )
+    with_item = provisional.model_copy(
+        update={
+            "rules": (*provisional.rules, item),
+            "references": (*provisional.references, reference),
+        }
+    )
+    unlabelled = [*GOOD[:3], "The answer also shows this, in plain words: {prov:v1} " + GOOD[3]]
+    problems, _ = view_problems(unlabelled, with_item, GLOSSARY)
+    assert [p.reason for p in problems] == ["provisional_not_labelled"]
+    labelled = [
+        *GOOD[:3],
+        "This item is provisional, not yet checked by the expert reviewer; in plain words, it "
+        "says this: {prov:v1} " + GOOD[3],
+    ]
+    problems, checked = view_problems(labelled, with_item, GLOSSARY)
+    assert problems == [] and checked is not None
+
+
+def _sentences_for(values: dict[str, str], domain: str = "career") -> tuple[str | None, ...]:
+    from astrologer.application.astro_view_input import _period_sentences, _Roles
+
+    houses = {"career": (10,), "property": (4,), "marriage": (7,)}[domain]
+    karakas = {"career": [], "property": ["mars", "jupiter", "venus"], "marriage": ["venus"]}
+    config = type("Config", (), {"houses": houses})()
+    lords = {"career": "jupiter", "property": "mercury", "marriage": "mercury"}
+    facts = {f"jyotish.d1.house.{houses[0]}.lord": lords[domain]}
+    roles = _Roles(facts, config, karakas[domain], domain)  # type: ignore[arg-type]
+    return _period_sentences(values, roles)
+
+
+DATE = {"name:answer_date": "1 Jan 2026"}
+
+
+def test_the_area_periods_come_first_each_with_its_dates_once() -> None:
+    domain, other = _sentences_for(
+        {
+            **DATE,
+            "period:running_md": "the Jupiter Mahadasha (18 Mar 2015 to 18 Mar 2031)",
+            "period:running_ad": "the Sun Antardasha (28 Sep 2025 to 17 Jul 2026)",
+            "period:p2": "the Moon Antardasha (17 Jul 2026 to 16 Nov 2027)",
+            "period:p3": "the Mars Antardasha (16 Nov 2027 to 22 Oct 2028)",
+        }
+    )
+    assert domain == (
+        "On 1 Jan 2026, the date of this answer, the Jupiter Mahadasha (18 Mar 2015 to 18 Mar "
+        "2031) is running, and Jupiter is your 10th lord."
+    )
+    # The other periods: one short sentence, no dates.
+    assert other == (
+        "Also running, inside the Jupiter Mahadasha, is the Sun Antardasha; the answer also "
+        "names the Moon Antardasha and the Mars Antardasha."
+    )
+
+
+def test_a_mahadasha_in_its_own_antardasha_is_said_once() -> None:
+    domain, other = _sentences_for(
+        {
+            **DATE,
+            "period:running_md": "the Jupiter Mahadasha (18 Mar 2015 to 18 Mar 2031)",
+            "period:running_ad": "the Jupiter Antardasha (18 Mar 2015 to 6 May 2017)",
+        }
+    )
+    assert domain == (
+        "On 1 Jan 2026, the date of this answer, the Jupiter Mahadasha (18 Mar 2015 to 18 Mar "
+        "2031) is running in its own Antardasha (18 Mar 2015 to 6 May 2017), and Jupiter is your "
+        "10th lord."
+    )
+    assert other is None
+    # Named the same way by the answer: "the Mars Antardasha in the Mars Mahadasha".
+    domain, _ = _sentences_for(
+        {
+            **DATE,
+            "period:running_md": "the Sun Mahadasha (4 Aug 2023 to 3 Aug 2029)",
+            "period:running_ad": "the Venus Antardasha (21 Aug 2025 to 9 Jun 2026)",
+            "period:p2": "the Mars Antardasha in the Mars Mahadasha (4 Aug 2039 to 31 Dec 2039)",
+            "period:p3": "the Mars Mahadasha / Mars Antardasha (4 Aug 2039 to 31 Dec 2039)",
+        },
+        "property",
+    )
+    assert domain is not None
+    assert "the Mars Mahadasha's own Antardasha (4 Aug 2039 to 31 Dec 2039)" in domain
+    # The same period named twice under two names is given once.
+    assert domain.count("(4 Aug 2039 to 31 Dec 2039)") == 1
+
+
+def test_named_periods_of_the_area_list_two_with_dates_then_point_to_the_rest() -> None:
+    domain, other = _sentences_for(
+        {
+            **DATE,
+            "period:running_md": "the Sun Mahadasha (4 Aug 2023 to 3 Aug 2029)",
+            "period:running_ad": "the Jupiter Antardasha (21 Aug 2025 to 9 Jun 2026)",
+            "period:p2": "the Mercury (your 4th lord) Antardasha in the Sun Mahadasha (22 May 2027 "
+            "to 28 Mar 2028)",
+            "period:p3": "the Venus Antardasha in the Sun Mahadasha (3 Aug 2028 to 3 Aug 2029)",
+            "period:p4": "the Mars Antardasha in the Moon Mahadasha (3 Jun 2030 to 2 Jan 2031)",
+        },
+        "property",
+    )
+    assert domain == (
+        "On 1 Jan 2026, the date of this answer, the Jupiter Antardasha (21 Aug 2025 to 9 Jun "
+        "2026) is running inside the Sun Mahadasha, and Jupiter is a kāraka JyotAI shows for "
+        "property. The answer names periods of Mercury, your 4th lord, and of Mars and Venus, "
+        "kārakas JyotAI shows for property: the Mercury Antardasha in the Sun Mahadasha (22 May "
+        "2027 to 28 Mar 2028) and the Venus Antardasha in the Sun Mahadasha (3 Aug 2028 to 3 Aug "
+        "2029), with further ones listed above with their dates."
+    )
+    assert other is None
+
+
+def test_when_no_period_belongs_to_the_area_the_sentence_says_so() -> None:
+    domain, other = _sentences_for(
+        {
+            **DATE,
+            "period:running_md": "the Jupiter Mahadasha (18 Mar 2015 to 18 Mar 2031)",
+            "period:running_ad": "the Sun Antardasha (28 Sep 2025 to 17 Jul 2026)",
+        },
+        "marriage",
+    )
+    assert domain == (
+        "None of the periods running on the date of this answer or named in it belongs to "
+        "Mercury, your 7th lord, or to Venus, the kāraka JyotAI shows for marriage."
+    )
+    assert other == (
+        "On 1 Jan 2026, the date of this answer, the Jupiter Mahadasha is running, and inside it "
+        "the Sun Antardasha."
+    )
+
+
+def test_period_sentences_over_synthetic_births_give_each_period_once() -> None:
+    """Three synthetic births, the six domains, toggle off and on: in each input the period
+    sentences give each period's dates once and never say a period's lord twice."""
+    traces: list[AstroViewTrace] = []
+    test_client = client(view_writer(FakeWriter(), FakeJudge(), traces=traces))
+    for birth in SYNTHETIC_BIRTHS:
+        for question in QUESTIONS.values():
+            for provisional in (False, True):
+                body = {
+                    "birth_input": birth,
+                    "question": question,
+                    "as_of": "2026-12-05T00:00:00+00:00",
+                    "include_provisional": provisional,
+                }
+                response = test_client.post(
+                    "/api/v1/consultation", json=body, headers={PREVIEW_HEADER: TOKEN}
+                )
+                for answer in response.json()["analysis"]["answers"]:
+                    fetch(test_client, answer)
+    inputs = [trace.view_input for trace in traces]
+    assert inputs
+    same_lord = re.compile(
+        r"the (Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu) "
+        r"(?:Antardasha in the \1 Mahadasha|Mahadasha / \1 Antardasha)"
+    )
+    spans = re.compile(r"\(\d{1,2} [A-Z][a-z]{2} \d{4} to [^)]*\)")
+    for view_input in inputs:
+        refs = view_input.by_id()
+        text = " ".join(
+            refs[key].text for key in ("fact:periods_domain", "fact:periods_other") if key in refs
+        )
+        found = spans.findall(text)
+        assert len(found) == len(set(found)), text
+        assert same_lord.search(text) is None, text
+        assert "fact:periods_other" not in refs or not spans.search(refs["fact:periods_other"].text)
+    # Every accepted view as the reader sees it: 150 to 300 words.
+    for trace in traces:
+        if trace.view is not None:
+            words = view_words([p.text for p in trace.view.paragraphs])
+            assert MIN_VIEW_WORDS <= words <= MAX_VIEW_WORDS
+
+
 def test_the_instructions_are_fixed_text_with_the_glossary() -> None:
     writer, judge = writer_instructions(GLOSSARY), judge_instructions(GLOSSARY)
     for text in (writer, judge):
         assert all(entry.text in text for entry in GLOSSARY.entries)
     assert "Facts by reference (strict)" in writer and "{name:house10}" in writer
+    # The owner's style feedback of 2026-12-05, in the writer's fixed instructions.
+    assert "a senior Vedic astrologer sitting with a person" in writer
+    assert "Never quote, restate or reword a rule's text yourself" in writer
+    assert 'never call any text "owner-approved" or "approved wording"' in writer
+    assert "write {fact:periods_domain} exactly once" in writer
+    assert "150 to 300 words" in writer
+    assert "Close with what the person can take from this, within the evidence" in writer
+    assert '"owner-approved" or "approved wording"' in judge
     assert "When unsure, mark the sentence unsupported" in judge.replace(
         "when unsure", "When unsure"
     )
@@ -960,6 +1270,7 @@ def test_the_judge_accepting_every_sentence_builds_the_view() -> None:
     view, traces = run_view(FakeWriter(lambda _p: GOOD), FakeJudge())
     assert view is not None and traces[-1].outcome == "accepted"
     assert [p.cites for p in view.paragraphs][0] == (
+        "name:house11",
         "fact:lagna_sign",
         "name:lord11",
         "fact:lord11_place",
@@ -1084,7 +1395,7 @@ def test_rejections_are_logged_by_reason_only(caplog: pytest.LogCaptureFixture) 
         run_view(FakeWriter(lambda _p: GOOD), FakeJudge(unsupported=1))
         run_view(FakeWriter(lambda _p: GOOD), FakeJudge())
     assert "astro_view_rejected reason=judge:claim_not_in_input" in caplog.text
-    assert "astro_view_accepted paragraphs=3" in caplog.text
+    assert "astro_view_accepted paragraphs=4" in caplog.text
     for text in (STATEMENT, PARAPHRASE, "Gemini", "Aquarius", "walk you through"):
         assert text not in caplog.text
 
@@ -1379,8 +1690,6 @@ def test_transport_errors_carry_a_category_only() -> None:
 
 
 def test_the_web_section_carries_the_briefed_heading_and_label() -> None:
-    from pathlib import Path
-
     web = (
         Path(__file__).resolve().parents[3] / "apps/web/src/components/AstrologersView.tsx"
     ).read_text()

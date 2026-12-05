@@ -105,10 +105,13 @@ ASTRO_VIEW_LABEL: Final = (
     "Written by AI from the evidence above; the evidence is the source of truth."
 )
 # v2 (owner decision, 2026-12-05): the reference form; no chart value reaches a model.
-INPUT_VERSION: Final = "astro-view-input-v2"
-WRITER_PROMPT_VERSION: Final = "astro-view-writer-v2"
-JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v2"
-CHECKS_VERSION: Final = "astro-view-checks-v2"
+# v3 (owner's style feedback, 2026-12-05): rules only through their owner-approved plain words,
+# the periods as two sentences written by code (the area's first, each period's dates once), the
+# senior astrologer's voice, 150 to 300 words.
+INPUT_VERSION: Final = "astro-view-input-v3"
+WRITER_PROMPT_VERSION: Final = "astro-view-writer-v3"
+JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v3"
+CHECKS_VERSION: Final = "astro-view-checks-v3"
 DEFAULT_DEADLINE_SECONDS: Final = 45.0
 # A ticket (the answer's handle on its view) is single-use and kept at most this long.
 TICKET_TTL_SECONDS: Final = 600.0
@@ -116,7 +119,13 @@ MAX_TICKETS: Final = 2048
 TICKET_RE: Final = re.compile(r"^[A-Za-z0-9_-]{32}$")
 # A passage copied exactly from an owner-approved text keeps its own words from this length on.
 APPROVED_COPY_WORDS: Final = 8
+# A passage of this many words copied from a rule's admitted statement (and found in no approved
+# text) is a quote of the statement: the view never quotes one (owner, 2026-12-05).
+STATEMENT_QUOTE_WORDS: Final = 8
 MIN_PARAGRAPH_CHARS: Final = 60
+# The whole view, as the reader sees it (every reference filled in), in words (owner, 2026-12-05).
+MIN_VIEW_WORDS: Final = 150
+MAX_VIEW_WORDS: Final = 300
 # A draft that fails a deterministic check is rewritten (at most twice), told every problem and
 # the words at fault; the final draft must pass every check and then the judge.  A judge
 # rejection is final.
@@ -141,17 +150,38 @@ _REWRITE_HINTS: Final[Mapping[str, str]] = {
     "provisional_without_toggle": "provisional items are not included; do not mention them",
     "unknown_reference": "you used a reference that is not in the INPUT; use only listed ones",
     "malformed_reference": "a reference is malformed; write references exactly as listed",
-    "paragraph_count": "write three to six paragraphs",
+    "paragraph_count": "write three to five paragraphs",
     "paragraph_too_short": "a paragraph is too short; write two to four sentences each",
     "paragraph_too_long": "a paragraph is too long; keep each to two to four sentences",
-    "view_too_long": "the view is too long; keep it short",
+    "view_too_long": "with every reference filled in, the view is over 300 words; shorten your "
+    "own words and keep every rule reference and {fact:periods_domain}",
+    "view_too_short": "with every reference filled in, the view is under 150 words; add a "
+    "sentence or two from the INPUT (what a house lord or kāraka is, what the timing note "
+    "says), nothing new",
+    "quotes_statement": "you quoted a rule's admitted statement; the answer shows it already: "
+    "present each rule only through its {rule:...} or {prov:...} reference",
+    "approval_label": "you called something owner-approved or approved wording; never label "
+    "text as approved (the panel does that)",
+    "missing_reference": "write each rule reference and {fact:periods_domain} exactly once, each "
+    "as its own sentence",
+    "reference_repeated": "a sentence reference may be used only once",
+    "dates_repeated": "give each period's dates once: use each period sentence only once",
+    "provisional_not_labelled": "the paragraph with a provisional item must call it provisional, "
+    "not yet checked by the expert reviewer",
     "invalid_output": "return JSON exactly as asked",
 }
-MAX_VIEW_CHARS: Final = 5000
-# Checks whose detail is measured on the rendered text (with the chart's values): never sent
-# back to the writer.
+# Checks whose detail is measured on the rendered text (with the chart's values) or comes from
+# text the writer does not read (a rule's admitted statement): never sent back to the writer.
 _RENDERED_DETAILS: Final = frozenset(
-    {"paragraph_count", "paragraph_too_short", "paragraph_too_long", "view_too_long"}
+    {
+        "paragraph_count",
+        "paragraph_too_short",
+        "paragraph_too_long",
+        "view_too_long",
+        "view_too_short",
+        "quotes_statement",
+        "dates_repeated",
+    }
 )
 
 RefKind = Literal["fact", "period", "name", "rule", "prov"]
@@ -191,8 +221,10 @@ class ViewReference(_Frozen):
 
 
 class ViewRule(_Frozen):
-    """A rule the answer shows: its admitted statement and, when the owner approved one, its
-    plain words (labelled "owner-approved, not independently certified" in the panel)."""
+    """A rule the answer shows: its admitted statement (kept for the checks; never sent to a
+    model, and the view never quotes it) and, when the owner approved one, its plain words
+    (labelled "owner-approved, not independently certified" in the panel; its reference renders
+    them)."""
 
     ref: str = Field(pattern=r"^(rule|prov):[a-z0-9_]{1,40}$")
     kind: Literal["reviewed rule", "reviewed timing rule", "provisional item"]
@@ -210,7 +242,7 @@ class AstroViewInput(_Frozen):
     """Everything the writer and the judge read (besides the fixed glossary in their
     instructions).  Built by code from the finished answer (``application.astro_view_input``)."""
 
-    input_version: Literal["astro-view-input-v2"] = INPUT_VERSION
+    input_version: Literal["astro-view-input-v3"] = INPUT_VERSION
     domain: str
     area: str
     include_provisional: bool = False
@@ -219,50 +251,68 @@ class AstroViewInput(_Frozen):
     references: tuple[ViewReference, ...] = Field(min_length=1)
     # The panel's timing note for this answer (fixed, owner-approved text without chart values).
     timing_note: str = ""
+    # Chart values of the panel the models never read and no reference renders (the Dasha
+    # walkthrough's periods, dates and nakshatra): scanned for before a request is sent.
+    held_values: tuple[str, ...] = ()
 
     def by_id(self) -> dict[str, ViewReference]:
         return {reference.id: reference for reference in self.references}
 
     def approved_texts(self) -> tuple[str, ...]:
-        """Owner-approved and admitted texts with no chart value in them: a passage of
-        :data:`APPROVED_COPY_WORDS` or more words copied from one keeps its own words."""
-        texts = [rule.statement for rule in self.rules]
-        texts += [rule.plain_words for rule in self.rules if rule.plain_words]
+        """Owner-approved texts with no chart value in them (the plain words and the timing
+        note): a passage of :data:`APPROVED_COPY_WORDS` or more words copied from one keeps its
+        own words.  Never a rule's admitted statement: the view does not quote one."""
+        texts = [rule.plain_words for rule in self.rules if rule.plain_words]
         if self.timing_note:
             texts.append(self.timing_note)
         return tuple(texts)
 
+    def statements(self) -> tuple[str, ...]:
+        """The admitted statements of the rules the answer shows (never sent to a model)."""
+        return tuple(rule.statement for rule in self.rules)
+
+    def required_references(self) -> tuple[str, ...]:
+        """The references a view must use exactly once: each rule's (its plain words) and the
+        area's period sentence."""
+        return tuple(
+            reference.id
+            for reference in self.references
+            if reference.kind in {"rule", "prov"} or reference.id == "fact:periods_domain"
+        )
+
     def source_text(self, glossary: Glossary) -> str:
         """All the text the view may draw on (for the meaning-word and source checks)."""
         parts = [self.area, *(paragraph.text for paragraph in self.panel)]
-        parts += [rule.statement for rule in self.rules]
         parts += [rule.plain_words for rule in self.rules if rule.plain_words]
         parts += [reference.text for reference in self.references]
         parts += [reference.role for reference in self.references]
         parts += [entry.text for entry in glossary.entries]
         return " ".join(parts)
 
-    def hidden_texts(self) -> tuple[str, ...]:
-        """The chart values: the text of every reference the models do not read."""
-        return tuple(reference.text for reference in self.references if not reference.shown)
-
     def values_in(self, text: str) -> tuple[str, ...]:
-        """The chart values found in ``text`` (a request about to be sent).  A rule's statement
-        is the rule's own text, and a bare planet name (the 10th lord's, say) is also a fixed
-        word of the panel; both are left out."""
-        return tuple(
+        """The chart values found in ``text`` (a request about to be sent): the text of each
+        reference the models do not read, and each held value.  A rule's plain words are the
+        rule's own text, a period sentence holds values checked one by one (the held values), and
+        a bare planet name (the 10th lord's, say) is also a fixed word of the panel; these are
+        left out."""
+        values = [
             reference.text
             for reference in self.references
-            if not reference.shown
-            and reference.kind not in {"rule", "prov"}
-            and _BARE_PLANET.fullmatch(reference.text) is None
-            and re.search(rf"(?<!\w){re.escape(reference.text)}(?!\w)", text) is not None
+            if not reference.shown and reference.kind not in {"rule", "prov"}
+        ]
+        return tuple(
+            value
+            for value in dict.fromkeys((*values, *self.held_values))
+            if _BARE_PLANET.fullmatch(value) is None
+            and re.search(rf"(?<!\w){re.escape(value)}(?!\w)", text) is not None
         )
 
     def payload(self) -> dict[str, object]:
-        """What the models read (the glossary is in their fixed instructions): the panel in
-        reference form, the rules, and each reference with its text only when it is a name or
-        the app's method (``renders``), else with its role (``stands_for``).  No chart value."""
+        """What the models read (the glossary is in their fixed instructions): the panel's
+        parts in reference form, the rules (their plain words, never the admitted statement),
+        and each reference with its text only when it is a name or the app's method
+        (``renders``), else with its role (``stands_for``).  No chart value."""
+        refs = self.by_id()
         return {
             "area": self.area,
             "provisional_items_included": self.include_provisional,
@@ -273,9 +323,8 @@ class AstroViewInput(_Frozen):
             ],
             "rules_shown_in_the_answer": [
                 {
-                    "ref": "{" + rule.ref + "}",
+                    "ref": "{" + rule.ref + "}" if rule.ref in refs else None,
                     "kind": rule.kind,
-                    "statement": rule.statement,
                     "owner_approved_plain_words": rule.plain_words,
                 }
                 for rule in self.rules
@@ -318,66 +367,86 @@ def writer_instructions(glossary: Glossary) -> str:
     """The writer's fixed instructions (the same text for every answer: prompt-cached)."""
     return "\n".join(
         (
-            "You are a patient senior Vedic astrologer. A newcomer has just received a "
-            'consultation answer from JyotAI and, under it, a fixed "In plain words" panel. '
-            'You write a short "Astrologer\'s view" that explains, warmly and plainly, how '
-            "that answer was reached. You explain; you never add to the answer.",
+            "You are a senior Vedic astrologer sitting with a person who has just received a "
+            'consultation answer from JyotAI and, under it, a fixed "In plain words" panel. You '
+            'write a short "Astrologer\'s view": in your own calm, plain voice you tell them what '
+            "we look at for this question and why, how the pieces of the answer connect, and "
+            "what they can take from it. You explain; you never add to the answer.",
             "",
-            "You never see the reader's chart. In the INPUT every chart value (the signs, the "
-            "planets that are house lords, where planets are placed, the birth nakshatra, the "
-            "Dasha periods and every date) is a reference such as {fact:lagna_sign} or "
-            '{period:running_md}; its "stands_for" says what it is. After your text is checked, '
-            "the app puts the reader's value in place of each reference. So write every sentence "
-            "so that it is true and reads well whatever the value is. Never guess, describe or "
-            "judge a value: never say what a sign, placement, planet or period is like, whether "
-            "two references are the same planet, sign or period, or that a period's lord is a "
-            "house lord or a kāraka, unless the INPUT states it.",
+            "You never see the person's chart. In the INPUT every chart value (the signs, the "
+            "planets that are house lords, where planets are placed, the Dasha periods and every "
+            "date) is a reference such as {fact:lagna_sign} or {fact:periods_domain}; its "
+            '"stands_for" says what it is. After your text is checked, the app puts the person\'s '
+            "value in place of each reference. So write every sentence so that it is true and "
+            "reads well whatever the value is. Never guess, describe or judge a value: never say "
+            "what a sign, placement, planet or period is like, whether two references are the "
+            "same planet or sign, or which period belongs to which lord (the app's period "
+            "sentences say that).",
             "",
-            "Use only the INPUT (the panel shown above the view, the rules the answer shows with "
-            "their owner-approved plain words, and the references) and the GLOSSARY below. "
+            "Use only the INPUT (the parts of the panel shown above, the rules the answer shows "
+            "with their owner-approved plain words, and the references) and the GLOSSARY below. "
             "Nothing else: no outside astrology knowledge, no other texts, no general meanings "
             "of planets, signs or houses that the INPUT and the GLOSSARY do not state.",
             "",
-            "Write three to five short paragraphs of two to four sentences each, in this order, "
-            "as far as the INPUT allows:",
-            "1. What was looked at and why: the house the area is read from (only as "
-            "{fact:area_houses} states it; without that reference, do not say which house an "
-            "area is read from), the sign it falls in, its lord and where that lord is placed, "
-            "and the kāraka if the panel names one, each with the panel's own references (for "
-            'example "{name:house10} falls in {fact:house10_sign}, so {fact:lord10_planet} is '
-            '{name:lord10}; it is placed in {fact:lord10_place}."). Give a reason only where the '
-            "INPUT or the GLOSSARY states it (for example what a house lord or a kāraka is); "
-            "never add a reason of your own.",
-            "2. What the approved texts say about it: each rule the answer shows, in plain "
-            "words. You may reuse the owner-approved plain words and the rule's own wording. If "
-            "the answer shows no rule, say plainly that the answer shows no reviewed rule for "
-            "this, and explain only what was calculated.",
-            "3. How the periods relate to it: the Mahadasha and Antardasha running on the date "
-            "of the answer and the other periods the panel names, with the clauses the INPUT "
-            "lists for each period's lord (for example \"During {period:running_md}, "
-            '{fact:running_md_lord_rules}.").',
-            "4. Why there is no date or ranking: from the panel's timing note and the GLOSSARY.",
+            "Write three to five short paragraphs, in this order, as far as the INPUT allows:",
+            "1. Open with what we look at for this question and why: {fact:area_houses} (without "
+            "that reference, do not say which house an area is read from), the sign that house "
+            "falls in, its lord and where that lord is placed, and the kāraka if the panel names "
+            "one, each with the panel's own references (for example \"We start with "
+            "{name:house10} and its lord, because {fact:area_houses}. {name:house10} falls in "
+            "{fact:house10_sign}, so {fact:lord10_planet} is {name:lord10}, and it is placed in "
+            '{fact:lord10_place}."). Give a reason only where the INPUT or the GLOSSARY states '
+            "one (what a house lord or a kāraka is); never add a reason of your own.",
+            "2. The rules, each through its owner-approved plain words: for each rule in "
+            '"rules_shown_in_the_answer" with a "ref", write that reference exactly once, as its '
+            "own sentence, after a short lead (when the rule's plain words are about the "
+            'placement you have just described, connect them: "This is why the answer shows a '
+            'reviewed rule; in plain words, it says this:" then {rule:r1}; otherwise "The answer '
+            'shows a reviewed rule; in plain words, it says this:"). The reference fills in the '
+            "rule's plain words. Never quote, restate or "
+            "reword a rule's text yourself (the answer shows it just above), and never call any "
+            'text "owner-approved" or "approved wording" (the panel labels it). A rule without a '
+            '"ref": say only that the answer shows it above. No rule at all: write "The answer '
+            'shows no reviewed rule for this." When "provisional_items_included" is true, give '
+            "each provisional item ({prov:...}) the same way, in a paragraph that calls it "
+            "provisional, not yet checked by the expert reviewer.",
+            "3. How the periods relate: write {fact:periods_domain} exactly once, as its own "
+            'sentence, after a short lead such as "Here is how the periods relate to your '
+            "question.\" The app writes it: the periods of the area's lords and kārakas first, "
+            "each period's dates once. If {fact:periods_other} is listed you may add it once, as "
+            "its own sentence, right after; say nothing else about other periods. Never name a "
+            "period, a date or a period's lord yourself.",
+            "4. Close with what the person can take from this, within the evidence: in a "
+            "sentence or two, what the rules' plain words and the panel's timing note already "
+            "say (for example that a rule is context, not a promise, and that the Dasha dates "
+            "are calculated periods, not dates of events). No new meaning, prediction, date or "
+            "ranking.",
+            "",
+            "Length: 150 to 300 words in all as the person reads it, every reference filled in. "
+            "A rule reference fills in its whole plain words (you can count them in the INPUT); "
+            "{fact:periods_domain} fills in about twenty to ninety words and {fact:periods_other} "
+            "about ten to thirty-five; every other reference a few words. So your own words, "
+            "plus the plain words of the rules you cite, should come to about 140 to 190 words.",
             "",
             "Facts by reference (strict). Never write a planet, sign, nakshatra, house number, "
             "lord number, date, month, year or any other number yourself, in digits or in words "
             '("tenth house", "first lord", "two periods", "nine"). Write the reference '
             'instead, exactly as listed. Each reference reads as its "reads_as" says: a '
             '"noun phrase" stands where a noun stands ("{fact:lord10_planet} is placed in '
-            '{fact:lord10_place}"; "During {period:p1}, ..."; "{name:lord10} is read for ..."); a '
-            '"clause" is a whole clause ("Here, {fact:running_md_lord_in}." or "..., and '
-            '{fact:p1_lord_rules}."); a "sentence" reference ({rule:r1}) quotes the whole rule '
-            'and stands as its own sentence. A reference with "renders" shows the words the '
+            '{fact:lord10_place}"; "{name:lord10} is read for ..."); a "clause" is a whole clause '
+            '("For a question like yours, {fact:area_houses}."); a "sentence" reference '
+            "({rule:r1}, {fact:periods_domain}) is one or more whole sentences and stands on its "
+            'own after a full stop or a colon. A reference with "renders" shows the words the '
             "app will print. The one exception: a passage of eight or more words copied exactly "
-            "from an owner-approved plain-words text, a rule statement, the timing note or the "
-            "GLOSSARY keeps its own words.",
+            "from a rule's owner-approved plain words or the timing note keeps its own words.",
             "So, outside a reference, never write: Sun, Moon, Mars, Mercury, Jupiter, Venus, "
             'Saturn, Rahu, Ketu, any sign or nakshatra name, "1st" to "12th" or "first" to '
             '"twelfth" before house or lord, a month or a year, or a count ("one house", '
             '"two houses", "four periods"). Use {name:venus} for a planet, {name:house7} for a '
             'house, {name:lord7} for a lord, and name things instead of counting them ("these '
             'periods", not "four periods"). This holds for the fixed words of the panel and the '
-            'GLOSSARY too: write "your Dasha periods start from {name:moon}", "{name:rahu} and '
-            "{name:ketu} rule no sign\", never the planet's name.",
+            'GLOSSARY too: write "{name:rahu} and {name:ketu} rule no sign", never the '
+            "planet's name.",
             "",
             "Never:",
             "- predict, promise or time an event, or say something will happen;",
@@ -397,20 +466,21 @@ def writer_instructions(glossary: Glossary) -> str:
             "- say anything about a child's sex;",
             "- name a book, verse, reviewer or person the INPUT does not name;",
             "- comment on what the answer or the app does or does not do beyond the INPUT's own "
-            'words (no "nothing further is read into this", "this is where we start", "the '
-            'references do not link ..."); the one such sentence you may write, when it is true, '
-            'is "The answer shows no reviewed rule for this.";',
+            'words (no "nothing further is read into this", "the references do not link ..."); '
+            'the one such sentence you may write, when it is true, is "The answer shows no '
+            'reviewed rule for this.";',
             "- describe a calculated link or a shared planet or house unless the INPUT states it;",
             '- state certainty ("certainly", "definitely", "guaranteed");',
-            '- mention provisional items unless "provisional_items_included" is true; when you '
-            "do, call them provisional, not yet checked by the expert reviewer.",
+            '- mention provisional items unless "provisional_items_included" is true.',
             "",
-            'Voice: second person ("your chart"), calm and concrete, no filler, no headings, no '
-            "lists, no emojis.",
+            'Voice: a senior astrologer sitting with the person: "we look at", "your chart", '
+            'calm and concrete; connect the pieces ("this is why ...", "here is how the periods '
+            'relate ..."); no filler, no headings, no lists, no emojis.',
             "",
             "Before you answer, reread every sentence: replace each planet, sign, nakshatra, house "
             "or lord number, date or count you wrote yourself with its reference, or rewrite the "
-            "sentence without it; check that each reference is used for what it stands for; and "
+            "sentence without it; check that each rule reference and {fact:periods_domain} "
+            "appears exactly once and that no rule's text appears outside its reference; and "
             "remove any sentence the INPUT does not support. Return JSON: "
             '{"paragraphs": ["first paragraph", "second paragraph", "..."]}.',
             "",
@@ -453,19 +523,22 @@ def judge_instructions(glossary: Glossary) -> str:
     reasons = ", ".join(_JUDGE_REASONS)
     return "\n".join(
         (
-            'You check a draft "Astrologer\'s view" before a newcomer sees it. The draft '
-            "explains a deterministic astrology answer. Compare each numbered sentence of the "
-            "draft with the INPUT (the panel the reader sees, the rules the answer shows with "
-            "their owner-approved plain words, and the references) and the GLOSSARY below. "
-            "Nothing else counts as support, in particular not general astrology knowledge.",
+            'You check a draft "Astrologer\'s view" before the person sees it. The draft '
+            "explains a deterministic astrology answer in the voice of a senior astrologer "
+            "sitting with the person. Compare each numbered sentence of the draft with the INPUT "
+            "(the parts of the panel shown above, the rules the answer shows with their "
+            "owner-approved plain words, and the references) and the GLOSSARY below. Nothing "
+            "else counts as support, in particular not general astrology knowledge.",
             "",
             "The INPUT and the draft are in reference form: each {kind:id} stands for a value the "
-            'app fills in later from the reader\'s chart ("stands_for" says what it is) or for '
+            'app fills in later from the person\'s chart ("stands_for" says what it is) or for '
             'the words in its "renders". Neither you nor the writer sees the chart values; judge '
             "how each reference is used, not what its value might be. Every listed reference is "
-            "a fact the INPUT states, whether or not the panel uses it: a sentence that uses a "
-            'reference for what its "stands_for" says (for example "During {period:running_md}, '
-            '{fact:running_md_lord_rules}.") states that fact and is supported.',
+            "a fact the INPUT states: a sentence that uses a reference for what its "
+            '"stands_for" says states that fact and is supported. A rule reference ({rule:r1}, '
+            "{prov:v1}) fills in that rule's owner-approved plain words, exactly as given in "
+            '"rules_shown_in_the_answer"; {fact:periods_domain} and {fact:periods_other} are '
+            "sentences the app writes about the periods.",
             "",
             "For each sentence decide:",
             '- "supported": every claim in it is stated in the INPUT or the GLOSSARY, or '
@@ -474,20 +547,25 @@ def judge_instructions(glossary: Glossary) -> str:
             'says "{fact:house10_sign} is ruled by {fact:lord10_planet}, so {fact:lord10_planet} '
             'is your 10th lord" and the sentence says "{fact:lord10_planet}, the planet that rules '
             '{fact:house10_sign}, is {name:lord10}"). A sentence with no claim (a greeting, a '
-            'transition such as "Let me walk you through how this was read") is supported. A '
-            "sentence that only describes the INPUT itself and is true of it (for example "
-            '"The answer shows no reviewed rule for this", "The panel names no kāraka for this '
-            'area") is supported.',
+            'framing or a transition such as "For a question like yours, we look first at '
+            '{name:house10} and its lord" or "Here is how the periods relate to your question") '
+            "is supported. A lead that introduces a rule reference as the rule's plain words is "
+            "supported. A closing sentence that restates what the rules' plain words or the "
+            "timing note say (context, not a promise; calculated periods, not dates of events) is "
+            "supported; one that draws a conclusion of its own is not. A sentence that only "
+            'describes the INPUT itself and is true of it (for example "The answer shows no '
+            'reviewed rule for this") is supported.',
             '- "unsupported": any part of it adds a claim, meaning, outcome or life area the '
             'INPUT does not state; changes a meaning or drops a limit (for example "context" '
             'turned into a promise, "does not establish" left out where the sentence states '
             "what the text links); predicts or times an event; compares, ranks or weighs "
             "periods or indications; gives advice or a remedy; states certainty; uses a "
             "reference for something it does not stand for, or says something about a value "
-            "the INPUT does not state (that two references are the same planet or period, that "
-            "a period's lord is a house lord or a kāraka, what a sign, placement or period is "
-            "like or means); presents a provisional item as reviewed or without calling it "
-            "provisional.",
+            "the INPUT does not state (that two references are the same planet or sign, that "
+            "a period belongs to a house lord or a kāraka beyond what the app's period sentences "
+            "say, what a sign, placement or period is like or means); calls a text "
+            '"owner-approved" or "approved wording"; presents a provisional item as reviewed or '
+            "without calling it provisional.",
             "",
             "Be strict: when unsure, mark the sentence unsupported. Judge meaning, not style.",
             "",
@@ -705,16 +783,72 @@ def _without(text: str, passages: Sequence[str]) -> str:
     return text
 
 
+# The writer labelling text as approved (the Sample 3 defect: an admitted statement introduced
+# as "In plain words" and called "owner-approved wording"; owner, 2026-12-05).
+_APPROVAL_LABEL: Final = re.compile(
+    r"\bowner[-\s]+approved\b|\bapproved\s+(?:wording|words|plain\s+words|paraphrases?|texts?|"
+    r"versions?)\b",
+    re.I,
+)
+# A period's dates as the app renders them ("(18 Mar 2015 to 18 Mar 2031)").
+_PERIOD_DATES: Final = re.compile(
+    r"\(\d{1,2} [A-Z][a-z]{2} \d{4} to \d{1,2} [A-Z][a-z]{2} \d{4}(?:, [^)]*)?\)"
+)
+_VIEW_WORD: Final = re.compile(r"[\w'’-]+")
+
+
+def statement_quotes(
+    texts: Sequence[str], statements: Sequence[str], allowed: Sequence[str]
+) -> list[str]:
+    """Each passage of :data:`STATEMENT_QUOTE_WORDS` or more words in ``texts`` copied from an
+    admitted statement and found in none of the ``allowed`` texts (the plain words, the timing
+    note, the panel, the glossary): a quote of the statement."""
+    quoted = _grams(statements, STATEMENT_QUOTE_WORDS) - _grams(allowed, STATEMENT_QUOTE_WORDS)
+    found: list[str] = []
+    for text in texts:
+        tokens = list(_TOKEN.finditer(text))
+        words = [token.group().lower() for token in tokens]
+        start = 0
+        while start <= len(words) - STATEMENT_QUOTE_WORDS:
+            if tuple(words[start : start + STATEMENT_QUOTE_WORDS]) in quoted:
+                end = start + STATEMENT_QUOTE_WORDS
+                while (
+                    end < len(words)
+                    and tuple(words[end - STATEMENT_QUOTE_WORDS + 1 : end + 1]) in quoted
+                ):
+                    end += 1
+                found.append(text[tokens[start].start() : tokens[end - 1].end()])
+                start = end
+            else:
+                start += 1
+    return found
+
+
+def view_words(paragraphs: Sequence[str]) -> int:
+    """The number of words of a rendered view (as the reader sees it)."""
+    return sum(len(_VIEW_WORD.findall(text)) for text in paragraphs)
+
+
 def view_problems(
     paragraphs: Sequence[str], view_input: AstroViewInput, glossary: Glossary
 ) -> tuple[list[CheckRejection], CheckedView | None]:
     """Every problem the deterministic checks find in a draft, in check order (the first is the
     rejection reason; all of them go into a rewrite request), and the rendered view when there
-    is none."""
+    is none.  Each paragraph's checks come first, then the whole view's: each rule reference and
+    the area's period sentence used exactly once, a sentence reference never twice, a period's
+    dates never twice, and 150 to 300 words as the reader sees it."""
     if not ASTRO_VIEW_MIN_PARAGRAPHS <= len(paragraphs) <= ASTRO_VIEW_MAX_PARAGRAPHS:
         return [CheckRejection("paragraph_count", str(len(paragraphs)))], None
     refs = view_input.by_id()
     approved = view_input.approved_texts()
+    statements = view_input.statements()
+    # Text a view may share eight words with besides a statement: every approved text, the
+    # panel and the glossary (a statement's words found there are not a quote of it).
+    allowed = [
+        *approved,
+        *(paragraph.text for paragraph in view_input.panel),
+        *(entry.text for entry in glossary.entries),
+    ]
     source = view_input.source_text(glossary)
     source_lower = source.lower()
     source_words = _words(source)
@@ -722,16 +856,21 @@ def view_problems(
     problems: list[CheckRejection] = []
     rendered_all: list[str] = []
     cites_all: list[tuple[str, ...]] = []
+    cited_all: list[str] = []
+    complete = True
     for paragraph in paragraphs:
         own = own_words(paragraph)
         if "{" in own or "}" in own:
             problems.append(CheckRejection("malformed_reference"))
+            complete = False
             continue
         cited = [match.group()[1:-1] for match in REFERENCE_RE.finditer(paragraph)]
         unknown = [reference for reference in cited if reference not in refs]
         if unknown:
             problems += [CheckRejection("unknown_reference", reference) for reference in unknown]
+            complete = False
             continue
+        cited_all += cited
         rendered, pieces = render(paragraph, refs)
         if len(rendered) < MIN_PARAGRAPH_CHARS:
             problems.append(CheckRejection("paragraph_too_short", str(len(rendered))))
@@ -739,6 +878,14 @@ def view_problems(
             problems.append(CheckRejection("paragraph_too_long", str(len(rendered))))
         free, copies = approved_copies(own, approved)
         problems += [CheckRejection(*found) for found in literals_found(free)]
+        problems += [
+            CheckRejection("quotes_statement", passage)
+            for passage in statement_quotes([rendered], statements, allowed)
+        ]
+        problems += [
+            CheckRejection("approval_label", match.group())
+            for match in _APPROVAL_LABEL.finditer(own)
+        ]
         quoted = [*approved, *copies, *pieces]
         if any(
             held in rendered for held in (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE, HELD_STATEMENT)
@@ -779,10 +926,34 @@ def view_problems(
         ]
         if not view_input.include_provisional and re.search(r"\bprovisional\b", free, re.I):
             problems.append(CheckRejection("provisional_without_toggle"))
+        if any(ref.startswith("prov:") for ref in cited) and not re.search(
+            r"\bprovisional\b", free, re.I
+        ):
+            problems.append(CheckRejection("provisional_not_labelled"))
         rendered_all.append(rendered)
         cites_all.append(tuple(dict.fromkeys(cited)))
-    if not problems and sum(len(text) for text in rendered_all) > MAX_VIEW_CHARS:
-        problems.append(CheckRejection("view_too_long"))
+    # The whole view.
+    uses = {reference: cited_all.count(reference) for reference in dict.fromkeys(cited_all)}
+    if complete:
+        problems += [
+            CheckRejection("missing_reference", reference)
+            for reference in view_input.required_references()
+            if reference not in uses
+        ]
+    problems += [
+        CheckRejection("reference_repeated", reference)
+        for reference, count in uses.items()
+        if count > 1 and refs[reference].form == "sentence"
+    ]
+    dates = [match.group() for text in rendered_all for match in _PERIOD_DATES.finditer(text)]
+    if len(dates) != len(set(dates)):
+        problems.append(CheckRejection("dates_repeated"))
+    if complete:
+        words = view_words(rendered_all)
+        if words > MAX_VIEW_WORDS:
+            problems.append(CheckRejection("view_too_long", str(words)))
+        elif words < MIN_VIEW_WORDS:
+            problems.append(CheckRejection("view_too_short", str(words)))
     if problems:
         return problems, None
     return [], CheckedView(tuple(rendered_all), tuple(cites_all))

@@ -1,19 +1,24 @@
 """NEXT-ASTRO-VIEW-01: the input of the Astrologer's view, built by code from the finished answer.
 
-What the writer and the judge read (``composition.astro_view.AstroViewInput.payload``):
+What the writer and the judge read (``composition.astro_view.AstroViewInput.payload``; input v3,
+the owner's style feedback of 2026-12-05):
 
-* the deterministic panel the reader sees above the view, in its **reference form** (owner
-  decision, 2026-12-05): every chart value (the Lagna sign, house signs, house lords and their
-  placements, the kārakas' placements, the birth nakshatra and its lord, the first Mahadasha, the
-  answer's date and every Dasha period with its dates) replaced by its reference id
-  (``{fact:lagna_sign}``, ``{period:running_md}``); provisional paragraphs only with the toggle
-  on; and its timing note;
-* the rules the answer shows: each reviewed rule's admitted statement, each matched timing
-  rule's, and (toggle on) each provisional rule's, with the owner-approved plain words where the
-  owner approved them;
+* the parts of the deterministic panel the view explains, in their **reference form** (owner
+  decision, 2026-12-05): the derivation (the Lagna, the area's houses, their lords and where they
+  are placed, the kārakas) with every chart value replaced by its reference id
+  (``{fact:lagna_sign}``, ``{fact:lord10_place}``), the rule paraphrase paragraphs, the terms,
+  the timing note and (toggle on) the provisional paragraphs.  The Dasha walkthrough is left out:
+  the periods come as two sentences written by code (below);
+* the rules the answer shows (each reviewed rule, each matched timing rule and, toggle on, each
+  provisional rule), each with its **owner-approved plain words** and a reference that renders
+  them.  Never the admitted statement: the answer already shows it, and the view must not quote
+  it (owner, 2026-12-05);
 * the references: for each chart value its id, how it reads and a fixed role that holds no value
-  ("the sign of your Lagna (the rising sign)"); each period's lord's houses and placement as
-  clauses (``{fact:running_md_lord_rules}``, ``{fact:p1_lord_in}``), role only; and the names the
+  ("the sign of your Lagna (the rising sign)"); the two period sentences
+  (``{fact:periods_domain}``: the periods of the area's lords and kārakas, running on the
+  answer's date or named by the answer, each period's dates once and a Mahadasha in its own
+  Antardasha said once; ``{fact:periods_other}``: the other periods in one short sentence without
+  dates), role only, so no model learns which period belongs to which lord; and the names the
   input mentions with their text, which hold no chart value ("the 10th house", "the 10th lord",
   "Venus"), and the houses the app reads for the area.
 
@@ -28,7 +33,6 @@ from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_panel import PanelViewForm
-from astrologer.astrology.chart import Chart
 from astrologer.composition.astro_view import (
     AstroViewInput,
     ViewPanelParagraph,
@@ -58,6 +62,27 @@ _ANTARDASHA_LORD: Final = re.compile(
 _PERIOD_LORD: Final = re.compile(rf"^the ({_NAMES})\b")
 # A reference whose text the models may read: a name or the app's own method, never a value.
 _SHOWN_NAMES: Final = re.compile(r"^name:(house\d+|lord\d+|[a-z]+)$")
+# A period's text: its name, then its dates ("(18 Mar 2015 to 18 Mar 2031)", or "..., continuing
+# past the window)"); a named period may carry a note such as "(your 4th lord)".
+_PERIOD_DATES: Final = re.compile(
+    r"\s*(\(\d{1,2} [A-Z][a-z]{2} \d{4} to \d{1,2} [A-Z][a-z]{2} \d{4}(?:, [^)]*)?\))$"
+)
+_LORD_NOTE: Final = re.compile(r" \(your [^)]*\)")
+_OWN_ANTARDASHA_IN: Final = re.compile(rf"the ({_NAMES}) Antardasha in the \1 Mahadasha")
+_OWN_ANTARDASHA_SLASH: Final = re.compile(rf"the ({_NAMES}) Mahadasha / \1 Antardasha")
+_NAMED_PERIOD: Final = re.compile(r"^period:p\d+$")
+# Relevant periods the domain sentence lists with their dates (the rest: "with further ones").
+MAX_LISTED_PERIODS: Final = 2
+PERIODS_DOMAIN_ROLE: Final = (
+    "a whole sentence or two, written by the app: the periods running on the date of this "
+    "answer and those the answer names that belong to a lord of the houses JyotAI reads for the "
+    "area or to a kāraka it shows, each period's dates once, and which lord or kāraka each "
+    "belongs to (or that none of them does)"
+)
+PERIODS_OTHER_ROLE: Final = (
+    "one short sentence, written by the app: the other periods running on the date of this "
+    "answer or named by the answer, without dates"
+)
 
 
 def _held(text: str) -> bool:
@@ -101,11 +126,160 @@ class _References:
             )
 
 
+def _period_parts(text: str) -> tuple[str, str]:
+    """A period's name (without a "(your 4th lord)" note, a Mahadasha in its own Antardasha said
+    once) and its dates ("(18 Mar 2015 to 18 Mar 2031)", or "" when it has none)."""
+    match = _PERIOD_DATES.search(text)
+    name = text[: match.start()] if match else text
+    dates = match.group(1) if match else ""
+    name = _LORD_NOTE.sub("", name)
+    name = _OWN_ANTARDASHA_IN.sub(r"the \1 Mahadasha's own Antardasha", name)
+    name = _OWN_ANTARDASHA_SLASH.sub(r"the \1 Mahadasha and its own Antardasha", name)
+    return name, dates
+
+
+def _period_lord(text: str) -> str | None:
+    """A period's own lord: for a sub-period the Antardasha's planet."""
+    match = _ANTARDASHA_LORD.search(text) or _PERIOD_LORD.match(text)
+    return match.group(1).lower() if match is not None else None
+
+
+class _Roles:
+    """Which planets the area's periods are read for: the lords of the houses the app reads for
+    the area and the kārakas the panel shows, each with its role ("your 10th lord", "the kāraka
+    JyotAI shows for marriage")."""
+
+    def __init__(
+        self,
+        facts: Mapping[str, object],
+        config: DomainConfig | None,
+        karakas: Sequence[str],
+        domain: str,
+    ) -> None:
+        self.lords: dict[str, list[int]] = {}
+        for number in config.houses if config else ():
+            lord = facts.get(f"jyotish.d1.house.{number}.lord")
+            if isinstance(lord, str):
+                self.lords.setdefault(lord, []).append(number)
+        self.karakas = list(karakas)
+        self.domain = domain
+
+    def order(self) -> list[str]:
+        return list(dict.fromkeys((*self.lords, *self.karakas)))
+
+    def __contains__(self, planet: object) -> bool:
+        return planet in self.lords or planet in self.karakas
+
+    def _karaka_role(self, several: bool) -> str:
+        if len(self.karakas) == 1:
+            return f"the kāraka JyotAI shows for {self.domain}"
+        return f"{'kārakas' if several else 'a kāraka'} JyotAI shows for {self.domain}"
+
+    def role(self, planet: str) -> str:
+        parts = []
+        if planet in self.lords:
+            parts.append(f"your {_join([_ordinal(n) for n in self.lords[planet]])} lord")
+        if planet in self.karakas:
+            parts.append(self._karaka_role(several=False))
+        return " and ".join(parts)
+
+    def groups(self, planets: Sequence[str]) -> str:
+        """ "Mercury, your 4th lord, and of Venus and Jupiter, kārakas JyotAI shows for
+        property": the lords one by one, then the kārakas that are not lords together."""
+        lords = [p for p in planets if p in self.lords]
+        others = [p for p in planets if p not in self.lords]
+        parts = [f"{_planet(p)}, {self.role(p)}" for p in lords]
+        if others:
+            names = _join([_planet(p) for p in others])
+            parts.append(f"{names}, {self._karaka_role(several=len(others) > 1)}")
+        return ", and of ".join(parts)
+
+
+def _period_sentences(values: Mapping[str, object], roles: _Roles) -> tuple[str | None, str | None]:
+    """The two period sentences (code, not a model): the periods of the area's lords and
+    kārakas first, each period's dates once and a Mahadasha in its own Antardasha said once;
+    then the other periods in one short sentence without dates."""
+    texts = {key: str(value) for key, value in values.items()}
+    domain: list[str] = []
+    other_running = ""
+    md, ad = texts.get("period:running_md", ""), texts.get("period:running_ad", "")
+    date = texts.get("name:answer_date")
+    md_lord, ad_lord = _period_lord(md), _period_lord(ad)
+    if date and md_lord is not None and ad_lord is not None:
+        md_name, md_dates = _period_parts(md)
+        ad_name, ad_dates = _period_parts(ad)
+        lead = f"On {date}, the date of this answer, "
+        if md_lord == ad_lord:
+            running = f"{md_name} {md_dates} is running in its own Antardasha {ad_dates}"
+            if md_lord in roles:
+                domain.append(f"{lead}{running}, and {_planet(md_lord)} is {roles.role(md_lord)}.")
+            else:
+                other_running = f"{lead}{md_name} is running in its own Antardasha"
+        elif md_lord in roles and ad_lord in roles:
+            domain.append(
+                f"{lead}{md_name} {md_dates} is running, and inside it {ad_name} {ad_dates}; "
+                f"{_planet(md_lord)} is {roles.role(md_lord)}, and {_planet(ad_lord)} is "
+                f"{roles.role(ad_lord)}."
+            )
+        elif md_lord in roles:
+            domain.append(
+                f"{lead}{md_name} {md_dates} is running, and {_planet(md_lord)} is "
+                f"{roles.role(md_lord)}."
+            )
+            other_running = f"Also running, inside {md_name}, is {ad_name}"
+        elif ad_lord in roles:
+            domain.append(
+                f"{lead}{ad_name} {ad_dates} is running inside {md_name}, and "
+                f"{_planet(ad_lord)} is {roles.role(ad_lord)}."
+            )
+        else:
+            other_running = f"{lead}{md_name} is running, and inside it {ad_name}"
+    # A period the answer names twice under two names ("the Mars Antardasha in the Jupiter
+    # Mahadasha" and "the Jupiter Mahadasha / Mars Antardasha", the same dates) is given once.
+    named: list[str] = []
+    seen: set[tuple[str | None, str]] = set()
+    for key, text in texts.items():
+        period = (_period_lord(text), _period_parts(text)[1])
+        if _NAMED_PERIOD.match(key) and period not in seen:
+            seen.add(period)
+            named.append(text)
+    relevant = [text for text in named if _period_lord(text) in roles]
+    others = [text for text in named if _period_lord(text) not in roles]
+    if relevant:
+        lords = {_period_lord(text) for text in relevant}
+        planets = [planet for planet in roles.order() if planet in lords]
+        listed = [" ".join(_period_parts(text)).strip() for text in relevant]
+        shown = listed[:MAX_LISTED_PERIODS]
+        more = len(listed) > MAX_LISTED_PERIODS
+        domain.append(
+            f"The answer names {'periods' if len(listed) > 1 else 'a period'} of "
+            f"{roles.groups(planets)}: {_join(shown)}"
+            + (", with further ones listed above with their dates." if more else ".")
+        )
+    if not domain and roles.order() and (md or named):
+        domain.append(
+            "None of the periods running on the date of this answer or named in it belongs to "
+            f"{roles.groups(roles.order()).replace(', and of ', ', or to ')}."
+        )
+    other_named = ""
+    if others:
+        names = [_period_parts(text)[0] for text in others]
+        other_named = (
+            f"the answer also names {_join(names)}"
+            if len(names) <= MAX_LISTED_PERIODS
+            else "the answer also names other periods, listed above with their dates"
+        )
+    parts = [part for part in (other_running, other_named) if part]
+    other = "; ".join(parts) + "." if parts else None
+    if other is not None:
+        other = other[:1].upper() + other[1:]
+    return (" ".join(domain) or None), other
+
+
 def build_astro_view_input(
     answer: DetailedComposedAnswer,
     form: PanelViewForm,
     *,
-    chart: Chart,
     facts: Mapping[str, object],
     domain: str,
     config: DomainConfig | None,
@@ -122,17 +296,21 @@ def build_astro_view_input(
         if _held(statement):
             return
         record = approved.get(statement_sha256(statement))
+        plain_words = record.text if record is not None else None
         rules.append(
             ViewRule.model_validate(
-                {
-                    "ref": ref,
-                    "kind": kind,
-                    "statement": statement,
-                    "plain_words": record.text if record is not None else None,
-                }
+                {"ref": ref, "kind": kind, "statement": statement, "plain_words": plain_words}
             )
         )
-        refs.add(ref, "sentence", statement, role=f"quotes this {kind}'s statement in full")
+        # The reference renders the owner-approved plain words, never the admitted statement
+        # (the answer shows it just above; owner, 2026-12-05).  No plain words: no reference.
+        if plain_words is not None and not _held(plain_words):
+            refs.add(
+                ref,
+                "sentence",
+                plain_words,
+                role=f"the owner-approved plain words of this {kind}, in full",
+            )
 
     for index, evidence in enumerate(answer.evidence, 1):
         rule(f"rule:r{index}", "reviewed rule", evidence.reviewed_statement)
@@ -143,8 +321,26 @@ def build_astro_view_input(
         for index, provisional in enumerate(answer.provisional_interpretations, 1):
             if provisional.kind == "rule" and not provisional.wording_held:
                 rule(f"prov:v{index}", "provisional item", provisional.statement)
-    # The panel's chart values: the models read the id and the role only.
+    # The parts of the panel the view explains, in reference form: everything but the Dasha
+    # walkthrough (its periods come as the two sentences below).
+    panel_paragraphs = [
+        ViewPanelParagraph(
+            topic=paragraph.topic, text=paragraph.text, provisional=paragraph.provisional
+        )
+        for paragraph in form.paragraphs
+        if paragraph.topic != "dasha"
+        and (include_provisional or not paragraph.provisional)
+        and paragraph.text
+        and not _held(paragraph.text)
+    ]
+    panel_text = " ".join(paragraph.text for paragraph in panel_paragraphs)
+    # The chart values those parts use: the models read the id and the role only.  Every other
+    # value of the panel (the Dasha walkthrough's) is held back and scanned for (``held``).
+    held: list[str] = []
     for value in form.values:
+        if value.ref not in panel_text:
+            held.append(value.text)
+            continue
         refs.add(
             value.id,
             value.form,
@@ -162,62 +358,25 @@ def build_astro_view_input(
             + ("house and its lord" if len(read) == 1 else "houses and their lords"),
             shown=True,
         )
-    # Each period's lord: the houses it rules and where it is placed (code, not a model).
-    planets = {planet.body.value: planet for planet in chart.planets}
-    for value in form.values:
-        if not value.id.startswith("period:") or value.id == "period:first_mahadasha":
-            continue
-        match = _ANTARDASHA_LORD.search(value.text) or _PERIOD_LORD.match(value.text)
-        if match is None:
-            continue
-        lord = match.group(1).lower()
-        name = _planet(lord)
-        period = value.id.split(":", 1)[1]
-        ruled = [
-            number
-            for number in range(1, 13)
-            if facts.get(f"jyotish.d1.house.{number}.lord") == lord
-        ]
-        # Every period gets the same clauses, so their presence says nothing about the lord
-        # (Rahu and Ketu rule no sign: the glossary's "house lord" entry).
-        ruling = (
-            f"{name} rules your {_join([_ordinal(number) for number in ruled])} "
-            + ("house" if len(ruled) == 1 else "houses")
-            if ruled
-            else f"{name} rules no house here (Rahu and Ketu rule no sign)"
-        )
-        refs.add(
-            f"fact:{period}_lord_rules",
-            "clause",
-            ruling,
-            role=f"a whole clause naming the lord of {value.ref} (for a sub-period, the "
-            "Antardasha's planet) and the houses it rules",
-        )
-        placed = planets.get(lord)
-        if placed is not None:
-            where = f"{placed.sign.value.title()}, your {_ordinal(placed.house_number)} house"
-            refs.add(
-                f"fact:{period}_lord_in",
-                "clause",
-                f"{name} is placed in {where}",
-                role=f"a whole clause naming the lord of {value.ref} (for a sub-period, the "
-                "Antardasha's planet) and where it is placed (its sign and its house)",
-            )
-    # The panel the reader sees above the view, in reference form.
-    panel_paragraphs = [
-        ViewPanelParagraph(
-            topic=paragraph.topic, text=paragraph.text, provisional=paragraph.provisional
-        )
-        for paragraph in form.paragraphs
-        if (include_provisional or not paragraph.provisional)
-        and paragraph.text
-        and not _held(paragraph.text)
+    # The periods, as two sentences written by code: the area's lords and kārakas first.
+    karakas = [
+        value.id.removeprefix("fact:karaka_").removesuffix("_place")
+        for value in form.values
+        if value.id.startswith("fact:karaka_") and value.ref in panel_text
     ]
+    roles = _Roles(facts, config, karakas, domain)
+    periods_domain, periods_other = _period_sentences(
+        {value.id: value.text for value in form.values}, roles
+    )
+    if periods_domain is not None:
+        refs.add("fact:periods_domain", "sentence", periods_domain, role=PERIODS_DOMAIN_ROLE)
+    if periods_other is not None:
+        refs.add("fact:periods_other", "sentence", periods_other, role=PERIODS_OTHER_ROLE)
     timing_note = next((p.text for p in panel_paragraphs if p.topic == "no_date_or_ranking"), "")
     # Names of the houses, lords and planets the input mentions (none is a chart value: the
-    # texts scanned are the reference form, the rules and the app's own method).
+    # texts scanned are the reference form, the plain words and the app's own method).
     texts = [paragraph.text for paragraph in panel_paragraphs]
-    texts += [rule_.statement for rule_ in rules] + [r.plain_words or "" for r in rules]
+    texts += [r.plain_words or "" for r in rules]
     texts += [reference.text for reference in refs.items.values() if reference.shown]
     entities = {entity for text in texts for entity in _entities(text)}
     houses = sorted(
@@ -240,4 +399,5 @@ def build_astro_view_input(
         rules=tuple(rules),
         references=tuple(refs.items.values()),
         timing_note=timing_note,
+        held_values=tuple(dict.fromkeys(text for text in held if text)),
     )
