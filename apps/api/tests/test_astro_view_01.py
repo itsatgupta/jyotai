@@ -559,6 +559,24 @@ def test_no_chart_value_reaches_a_model() -> None:
     assert accepted and all("{" not in p.text for view in accepted for p in view.paragraphs)
 
 
+def test_a_sub_period_is_described_by_its_own_lord() -> None:
+    """ "the Jupiter Mahadasha / Moon Antardasha (...)" is the Moon's sub-period: its lord
+    clauses name the Moon, not the Mahadasha's planet."""
+    from astrologer.application import astro_view_input as module
+
+    texts = {
+        "the Mercury Mahadasha / Venus Antardasha (5 Sep 2027 to 6 Jul 2030)": "venus",
+        "the Venus Antardasha in the Mercury Mahadasha (5 Sep 2027 to 6 Jul 2030)": "venus",
+        "the Jupiter (your 7th lord) Antardasha in the Ketu Mahadasha (30 Mar 2045 to 6 Mar "
+        "2046)": "jupiter",
+        "the Saturn Mahadasha and Antardasha (1 Jan 2030 to 4 Jan 2033)": "saturn",
+        "the Mercury Mahadasha (11 Apr 2024 to 11 Apr 2041)": "mercury",
+    }
+    for text, lord in texts.items():
+        match = module._ANTARDASHA_LORD.search(text) or module._PERIOD_LORD.match(text)
+        assert match is not None and match.group(1).lower() == lord, text
+
+
 def test_provisional_items_only_with_the_toggle() -> None:
     writer = FakeWriter()
     test_client = client(view_writer(writer))
@@ -771,6 +789,10 @@ def test_render_capitalises_at_a_sentence_start_and_drops_a_doubled_full_stop() 
     assert text.startswith("Mars rules it. With the D1")
     assert "certainty.. " not in text and text.endswith("Then Mars rules it.")
     assert pieces[0] == "Mars"
+    # "your {name:house11}" reads "your 11th house".
+    assert render("Look at your {name:house11}. Your {name:house11} matters.", refs)[0] == (
+        "Look at your 11th house. Your 11th house matters."
+    )
     # The judge reads the draft as written: a sentence may start with a reference.
     assert split_sentences(["Here it is. {fact:lord11_planet} rules it."]) == [
         "Here it is.",

@@ -375,7 +375,9 @@ def writer_instructions(glossary: Glossary) -> str:
             '"twelfth" before house or lord, a month or a year, or a count ("one house", '
             '"two houses", "four periods"). Use {name:venus} for a planet, {name:house7} for a '
             'house, {name:lord7} for a lord, and name things instead of counting them ("these '
-            'periods", not "four periods").',
+            'periods", not "four periods"). This holds for the fixed words of the panel and the '
+            'GLOSSARY too: write "your Dasha periods start from {name:moon}", "{name:rahu} and '
+            "{name:ketu} rule no sign\", never the planet's name.",
             "",
             "Never:",
             "- predict, promise or time an event, or say something will happen;",
@@ -460,8 +462,10 @@ def judge_instructions(glossary: Glossary) -> str:
             "The INPUT and the draft are in reference form: each {kind:id} stands for a value the "
             'app fills in later from the reader\'s chart ("stands_for" says what it is) or for '
             'the words in its "renders". Neither you nor the writer sees the chart values; judge '
-            "how each reference is used, not what its value might be. A reference used for what "
-            "it stands for, in the way the panel uses it, is a stated fact.",
+            "how each reference is used, not what its value might be. Every listed reference is "
+            "a fact the INPUT states, whether or not the panel uses it: a sentence that uses a "
+            'reference for what its "stands_for" says (for example "During {period:running_md}, '
+            '{fact:running_md_lord_rules}.") states that fact and is supported.',
             "",
             "For each sentence decide:",
             '- "supported": every claim in it is stated in the INPUT or the GLOSSARY, or '
@@ -489,7 +493,8 @@ def judge_instructions(glossary: Glossary) -> str:
             "",
             'Return JSON: {"sentences": [{"n": 1, "verdict": "supported", "reason": '
             '"none", "problem": ""}, ...]} with exactly one entry per draft sentence, in '
-            'order. "reason" is one of: ' + reasons + ' ("none" only for a supported '
+            'order, numbered as the DRAFT numbers them ("SENTENCES" gives how many). "reason" '
+            "is one of: " + reasons + ' ("none" only for a supported '
             'sentence; "wrong_fact" for a reference used for what it does not stand for). '
             '"problem": for an unsupported sentence, the words at fault (at most twenty '
             'words); otherwise "".',
@@ -553,6 +558,7 @@ class _JudgeOutput(BaseModel):
 # --- rendering ------------------------------------------------------------------------------
 
 _SENTENCE_START: Final = re.compile(r"(?:^|[.!?][\"”)]?)\s*$")
+_YOUR: Final = re.compile(r"\b[Yy]our\s+$")
 # A sentence may start with a reference ("{fact:lord10_planet} is placed in ...").
 _SPLIT: Final = re.compile(r"(?<=[.!?])[\"”)]?\s+(?=[A-Z\"“({])")
 
@@ -578,6 +584,9 @@ def render(text: str, refs: Mapping[str, ViewReference]) -> tuple[str, tuple[str
         out.append(text[position : match.start()])
         reference = refs[match.group()[1:-1]]
         piece = reference.text
+        # "your {name:house10}" reads "your 10th house", not "your the 10th house".
+        if _YOUR.search("".join(out)) and piece.startswith("the "):
+            piece = piece[4:]
         if _SENTENCE_START.search("".join(out)):
             piece = piece[:1].upper() + piece[1:]
         out.append(piece)
@@ -1277,6 +1286,7 @@ class AstroViewWriter:
                     user_payload_json=json.dumps(
                         {
                             "INPUT": payload,
+                            "SENTENCES": len(sentences),
                             "DRAFT": [
                                 {"n": number, "sentence": sentence}
                                 for number, sentence in enumerate(sentences, 1)

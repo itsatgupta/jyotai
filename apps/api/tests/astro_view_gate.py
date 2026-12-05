@@ -327,14 +327,27 @@ def chart_values(payload_json: str) -> tuple[list[str], list[str]]:
     admitted statement or its owner-approved plain words (sent by the owner's decision of
     2026-12-02; a rule that names a period or a placement shows which one applies: the
     lawyer's flag).  The writer's own echoed draft is left out."""
+    from astrologer.composition.astro_view import approved_copies, own_words
+
     payload = json.loads(payload_json)
     payload.pop("YOUR_DRAFT", None)
     payload.pop("PROBLEMS", None)
-    text = json.dumps(payload, ensure_ascii=False)
     rules = payload.get("INPUT", {}).get("rules_shown_in_the_answer", [])
     approved = [r["statement"] for r in rules] + [
         r["owner_approved_plain_words"] for r in rules if r["owner_approved_plain_words"]
     ]
+    # The judge's draft is the writer's own words: scanned without the passages it copied from
+    # an approved text (a rule's statement or paraphrase), which count with the rule texts.
+    draft = payload.pop("DRAFT", None)
+    if draft is not None:
+        timing = payload.get("INPUT", {}).get("panel_shown_above", [])
+        note = [p["text"] for p in timing if p.get("part") == "no_date_or_ranking"]
+        for item in draft:
+            free, copies = approved_copies(own_words(item["sentence"]), [*approved, *note])
+            item["sentence"] = free
+            approved += copies
+        payload["DRAFT"] = draft
+    text = json.dumps(payload, ensure_ascii=False)
     outside = text
     for passage in sorted(
         {json.dumps(item, ensure_ascii=False)[1:-1] for item in approved}, key=len, reverse=True
@@ -458,6 +471,7 @@ def _cost(trace: Any, writer_model: str, judge_model: str) -> float:
 def _summary(
     gate: Gate, args: Any, writer_model: str, judge_model: str, unchanged: bool, seconds: float
 ) -> dict[str, Any]:
+    from astrologer.composition.astro_view import MAX_REWRITES
     from astrologer.knowledge.glossary import active_glossary
 
     glossary = active_glossary()
@@ -474,7 +488,15 @@ def _summary(
         for trace in traces
         if trace.writer_output is not None
     )
-    rewrites = Counter(len(trace.draft_rejections) for trace in traces if trace.writer_output)
+    # The words at fault in drafts that were rewritten (the writer's own words, no value).
+    draft_words = Counter(
+        f"{reason}: {detail}" for trace in traces for reason, detail in trace.draft_rejections
+    )
+    # A rewrite follows each failed draft but the last allowed one: rewrites = writer calls - 1.
+    rewrites = Counter(
+        min(len(trace.draft_rejections), MAX_REWRITES) for trace in traces if trace.writer_output
+    )
+    drafts_failing = Counter(len(trace.draft_rejections) for trace in traces if trace.writer_output)
     judge_reasons: Counter[str] = Counter()
     for trace in traces:
         if trace.judge_output:
@@ -576,7 +598,10 @@ def _summary(
         "provider_failures_by_stage_and_category": dict(provider_failures.most_common()),
         "judge_unsupported_sentences_by_reason": dict(judge_reasons.most_common()),
         "first_draft": dict(first_draft.most_common()),
+        "rewritten_drafts_words_at_fault": dict(draft_words.most_common(25)),
         "rewrites_per_view": {str(k): v for k, v in sorted(rewrites.items())},
+        "rewrite_calls": sum(k * v for k, v in rewrites.items()),
+        "drafts_failing_checks_per_view": {str(k): v for k, v in sorted(drafts_failing.items())},
         "per_domain": dict(sorted(per_domain.items())),
         "model_calls": calls,
         "latency": latency,

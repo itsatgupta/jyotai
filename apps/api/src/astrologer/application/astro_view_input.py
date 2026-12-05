@@ -48,9 +48,14 @@ _AREAS: Final[Mapping[str, str]] = {
     "travel": "residence away from the birthplace",
     "friends": "friendships",
 }
-# The lord a period phrase is named after: "the Venus Antardasha in the Mercury Mahadasha (...)"
-# is Venus's; "the Jupiter (your 7th lord) Antardasha" is Jupiter's.
-_PERIOD_LORD: Final = re.compile(rf"^the ({'|'.join(name.title() for name in PLANETS)})\b")
+# A period's own lord: for a sub-period the Antardasha's planet ("the Venus Antardasha in the
+# Mercury Mahadasha (...)" and "the Mercury Mahadasha / Venus Antardasha (...)" are Venus's; "the
+# Jupiter (your 7th lord) Antardasha" is Jupiter's); otherwise the Mahadasha's planet.
+_NAMES: Final = "|".join(name.title() for name in PLANETS)
+_ANTARDASHA_LORD: Final = re.compile(
+    rf"\b({_NAMES})(?: \([^)]*\))? (?:Mahadasha and )?Antardasha\b"
+)
+_PERIOD_LORD: Final = re.compile(rf"^the ({_NAMES})\b")
 # A reference whose text the models may read: a name or the app's own method, never a value.
 _SHOWN_NAMES: Final = re.compile(r"^name:(house\d+|lord\d+|[a-z]+)$")
 
@@ -162,7 +167,7 @@ def build_astro_view_input(
     for value in form.values:
         if not value.id.startswith("period:") or value.id == "period:first_mahadasha":
             continue
-        match = _PERIOD_LORD.match(value.text)
+        match = _ANTARDASHA_LORD.search(value.text) or _PERIOD_LORD.match(value.text)
         if match is None:
             continue
         lord = match.group(1).lower()
@@ -185,7 +190,8 @@ def build_astro_view_input(
             f"fact:{period}_lord_rules",
             "clause",
             ruling,
-            role=f"a whole clause naming the lord of {value.ref} and the houses it rules",
+            role=f"a whole clause naming the lord of {value.ref} (for a sub-period, the "
+            "Antardasha's planet) and the houses it rules",
         )
         placed = planets.get(lord)
         if placed is not None:
@@ -194,8 +200,8 @@ def build_astro_view_input(
                 f"fact:{period}_lord_in",
                 "clause",
                 f"{name} is placed in {where}",
-                role=f"a whole clause naming the lord of {value.ref} and where it is placed "
-                "(its sign and its house)",
+                role=f"a whole clause naming the lord of {value.ref} (for a sub-period, the "
+                "Antardasha's planet) and where it is placed (its sign and its house)",
             )
     # The panel the reader sees above the view, in reference form.
     panel_paragraphs = [
