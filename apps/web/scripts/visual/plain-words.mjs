@@ -64,6 +64,7 @@ const results = []; let worst = 99; let checked = 0; let failures = 0;
 // NEXT-ASTRO-VIEW-01: opened with ?preview=<token>, the preview badge must never cover panel text
 // (it was fixed in a corner and covered it on phones; below 820 px it is now in the page's flow).
 const badges = { views: 0, fixed: 0, overlaps: 0 };
+let astroViews = 0;
 for (const width of widths) {
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -84,7 +85,7 @@ for (const width of widths) {
         if (!element) return null;
         const r = element.getBoundingClientRect();
         // Only text that is shown: a closed panel's paragraphs keep layout boxes in Chromium.
-        const hits = [...document.querySelectorAll(".plain-words p, .plain-words summary")].filter((node) => {
+        const hits = [...document.querySelectorAll(".plain-words p, .plain-words summary, .astro-view p, .astro-view h4")].filter((node) => {
           if (!node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
           const q = node.getBoundingClientRect();
           return q.width > 0 && !(q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom);
@@ -95,19 +96,30 @@ for (const width of widths) {
         badges.views += 1; badges.fixed += badge.fixed; badges.overlaps += badge.hits;
         if (badge.hits) console.log(`BADGE OVERLAP ${width}px ${theme} ${question}: ${badge.hits} panel element(s)`);
       }
+      // NEXT-ASTRO-VIEW-01: the Astrologer's view under the panel (when the API sent one) is
+      // checked with the panel: its text joins the contrast check, and it must not overflow.
+      const view = page.locator(".astro-view").last();
+      if (open && (await view.count())) {
+        astroViews += 1;
+        await view.scrollIntoViewIfNeeded();
+        results.push({ tag: `${width}px ${theme}`, ...(await measure(page, `${question} Astrologer's view`)) });
+      }
       if (open) {
-        const ratios = await panel.evaluate((root) => {
+        const roots = (await view.count()) ? [panel, view] : [panel];
+        for (const root of roots) {
+        const ratios = await root.evaluate((root) => {
           // Normalise any CSS colour (including color(srgb …) from color-mix) through a canvas.
           const g2d = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
           const parse = (s) => { g2d.clearRect(0, 0, 1, 1); g2d.fillStyle = "#000"; g2d.fillStyle = s; g2d.fillRect(0, 0, 1, 1); const d = g2d.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
           const bg = (el) => { for (let n = el; n; n = n.parentElement) { const raw = getComputedStyle(n).backgroundColor; if (raw === "transparent" || raw === "rgba(0, 0, 0, 0)") continue; const c = parse(raw); if (c[3] > 0.99) return c.slice(0, 3); } return [255, 255, 255]; };
-          return [...root.querySelectorAll("summary, p, span")].filter((el) => el.textContent.trim() && el.getBoundingClientRect().width).map((el) => ({ fg: parse(getComputedStyle(el).color).slice(0, 3), bg: bg(el), size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight), text: el.textContent.trim().slice(0, 40) }));
+          return [...root.querySelectorAll("summary, p, span, h4")].filter((el) => el.textContent.trim() && el.getBoundingClientRect().width).map((el) => ({ fg: parse(getComputedStyle(el).color).slice(0, 3), bg: bg(el), size: parseFloat(getComputedStyle(el).fontSize), weight: Number(getComputedStyle(el).fontWeight), text: el.textContent.trim().slice(0, 40) }));
         });
         for (const r of ratios) {
           const [a, b] = [lum(r.fg), lum(r.bg)]; const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
           const large = r.size >= 24 || (r.size >= 18.66 && r.weight >= 700);
           checked += 1; worst = Math.min(worst, ratio);
           if (ratio < (large ? 3 : 4.5)) { failures += 1; console.log(`LOW ${width}px ${theme} ${ratio.toFixed(2)} "${r.text}"`); }
+        }
         }
       }
     }
@@ -118,4 +130,5 @@ await browser.close();
 for (const r of results) console.log(`${r.overflow ? "OVERFLOW" : "ok      "} ${r.tag.padEnd(12)} ${r.view} (scrollWidth ${r.scrollWidth} / ${r.width})${r.offenders?.length ? " " + r.offenders.join(", ") : ""}`);
 console.log(`${results.length} overflow checks, ${results.filter((r) => r.overflow).length} overflow; contrast: ${checked} panel text elements, ${failures} below AA, lowest ${worst.toFixed(2)}:1`);
 console.log(`preview badge: ${badges.views} views with the badge, ${badges.fixed} fixed, ${badges.overlaps} overlaps with panel text`);
+console.log(`Astrologer's view: ${astroViews} views checked (overflow and contrast with the panel)`);
 process.exit(results.some((r) => r.overflow) || failures || badges.overlaps ? 1 : 0);
