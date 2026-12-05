@@ -223,8 +223,10 @@ export type PlainWordsExplanation = {
  * planet, sign, house, date and number came from a reference); `cites` are the references used. */
 export type AstroViewParagraph = { text: string; cites: string[] };
 
-/** NEXT-ASTRO-VIEW-01: the AI-written explanation under the panel, present only when the view is
- * on (ASTRO_VIEW_ENABLED or the preview token) and every check and the judge accepted it. */
+/** NEXT-ASTRO-VIEW-01: the AI-written explanation under the panel, fetched after the answer is
+ * shown (POST /api/v1/astro-view with the answer's ticket) and sent only when every check and the
+ * judge accepted it. The writer and the judge never saw a chart value: the server put each value
+ * in place of its reference. */
 export type AstrologersView = {
   view_version: "astro-view-v1";
   input_version: string;
@@ -242,10 +244,16 @@ export type AstrologersView = {
   paragraphs: AstroViewParagraph[];
 };
 
+/** NEXT-ASTRO-VIEW-01: the view for a ticket, or "unavailable" (rejected, failed, timed out,
+ * used or unknown; no reason is given). */
+export type AstroViewResponse = { status: "ready"; view: AstrologersView } | { status: "unavailable" };
+
 export type DetailedComposedAnswer = ComposedAnswer & {
   rule_review_types?: RuleReviewType[];
   plain_words?: PlainWordsExplanation;
-  astrologers_view?: AstrologersView;
+  /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
+   * when a view may come; single-use, exchanged for the view after the answer is shown. */
+  astro_view_ticket?: string;
   provisional_interpretations?: ProvisionalInterpretation[];
   claim_ledger?: CareerClaimLedger | null;
   career_answer_plan?: CareerAnswerPlan | null;

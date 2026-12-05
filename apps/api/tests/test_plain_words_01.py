@@ -513,7 +513,7 @@ def test_the_preview_token_alone_gets_the_deterministic_panel() -> None:
     assert client.app.state.astro_view is None  # type: ignore[attr-defined]
     (answer,) = _answers(client, DOMAIN_QUESTIONS["wealth"], headers={PREVIEW_HEADER: TOKEN})
     assert answer["plain_words"]["explainer_version"] == "plain-words-deterministic-v1"
-    assert "astrologers_view" not in answer
+    assert "astro_view_ticket" not in answer
     # A wrong token gets nothing; the retired LLM choice without the token gets nothing.
     for headers in ({PREVIEW_HEADER: "q" * 43}, {"X-JyotAI-Preview-Explainer": "llm"}):
         (other,) = _answers(client, DOMAIN_QUESTIONS["wealth"], headers=headers)

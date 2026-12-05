@@ -1,9 +1,12 @@
 """NEXT-ASTRO-VIEW-01: the Astrologer's view (writer, deterministic checks, judge), its switches,
 input, usage and health, with fake transports (no model).  The real-model gate is
-``tests/astro_view_gate.py``."""
+``tests/astro_view_gate.py``.  Owner decisions of 2026-12-05: no chart value reaches a model
+(``test_no_chart_value_reaches_a_model``) and the answer never waits for the view (tickets,
+``POST /api/v1/astro-view``)."""
 
 import json
 import logging
+import re
 import threading
 import time
 from collections.abc import Callable
@@ -217,6 +220,28 @@ def answers(
     return result
 
 
+def fetch(
+    test_client: TestClient, answer: dict[str, Any], *, token: bool = True
+) -> dict[str, Any] | None:
+    """The view for an answer's ticket, as the web fetches it after the answer is shown."""
+    ticket = answer.get("astro_view_ticket")
+    if ticket is None:
+        return None
+    response = test_client.post(
+        "/api/v1/astro-view",
+        json={"ticket": ticket},
+        headers={PREVIEW_HEADER: TOKEN} if token else {},
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["cache-control"] == "no-store"
+    body: dict[str, Any] = response.json()
+    if body["status"] == "unavailable":
+        assert "view" not in body
+        return None
+    view: dict[str, Any] = body["view"]
+    return view
+
+
 # --- settings and switches ------------------------------------------------------------------
 
 
@@ -260,8 +285,11 @@ def test_without_the_token_and_with_the_flags_off_nothing_is_built_or_called() -
     test_client = client(view_writer(writer, judge))
     for question in QUESTIONS.values():
         for answer in answers(test_client, question, token=False):
-            assert "plain_words" not in answer and "astrologers_view" not in answer
+            assert "plain_words" not in answer and "astro_view_ticket" not in answer
     assert writer.requests == [] and judge.requests == []
+    # The view endpoint is as hidden as the health endpoint without the token or the flag.
+    hidden = test_client.post("/api/v1/astro-view", json={"ticket": "t" * 32})
+    assert hidden.status_code == 404
 
 
 def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
@@ -270,12 +298,15 @@ def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
     for domain, question in QUESTIONS.items():
         (answer,) = answers(test_client, question)
         assert answer["plain_words"]["model_id"] == "none", domain
-        view = answer["astrologers_view"]
+        assert "astrologers_view" not in answer
+        view = fetch(test_client, answer)
+        assert view is not None, domain
         assert view["view_version"] == "astro-view-v1"
         assert (view["writer_model"], view["judge_model"]) == ("claude-sonnet-5-5",) * 2
-        assert view["writer_prompt_version"] == "astro-view-writer-v1"
-        assert view["judge_prompt_version"] == "astro-view-judge-v1"
-        assert view["checks_version"] == "astro-view-checks-v1"
+        assert view["input_version"] == "astro-view-input-v2"
+        assert view["writer_prompt_version"] == "astro-view-writer-v2"
+        assert view["judge_prompt_version"] == "astro-view-judge-v2"
+        assert view["checks_version"] == "astro-view-checks-v2"
         assert 3 <= len(view["paragraphs"]) <= 6
         assert "{" not in " ".join(p["text"] for p in view["paragraphs"])
     assert len(writer.requests) == len(judge.requests) == len(QUESTIONS)
@@ -287,12 +318,12 @@ def test_the_flags_open_the_view_for_everyone_who_gets_the_panel(
     writer = FakeWriter()
     test_client = client(view_writer(writer), plain_words_enabled=True, astro_view_enabled=True)
     (answer,) = answers(test_client, QUESTIONS["wealth"], token=False)
-    assert "astrologers_view" in answer
+    assert fetch(test_client, answer, token=False) is not None
     with caplog.at_level(logging.WARNING):
         test_client = client(view_writer(FakeWriter()), astro_view_enabled=True)
     assert "astro_view_enabled_without_panel view=preview_only" in caplog.text
     (answer,) = answers(test_client, QUESTIONS["wealth"], token=False)
-    assert "plain_words" not in answer and "astrologers_view" not in answer
+    assert "plain_words" not in answer and "astro_view_ticket" not in answer
 
 
 def test_the_retired_live_explainer_switches_open_nothing(
@@ -305,7 +336,7 @@ def test_the_retired_live_explainer_switches_open_nothing(
     (answer,) = answers(
         test_client, QUESTIONS["wealth"], token=False, headers={"X-JyotAI-Preview-Explainer": "llm"}
     )
-    assert "plain_words" not in answer and "astrologers_view" not in answer
+    assert "plain_words" not in answer and "astro_view_ticket" not in answer
     assert writer.requests == []
 
 
@@ -352,12 +383,31 @@ def test_the_input_never_holds_the_question_birth_details_held_text_or_justifica
 
 def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
     writer = FakeWriter()
-    (answer,) = answers(client(view_writer(writer)), QUESTIONS["wealth"])
+    test_client = client(view_writer(writer))
+    (answer,) = answers(test_client, QUESTIONS["wealth"])
+    fetch(test_client, answer)
     payload = json.loads(writer.requests[0].user_payload_json)["INPUT"]
     assert payload["area"] == "wealth"
     assert payload["provisional_items_included"] is False
-    panel_texts = [p["text"] for p in answer["plain_words"]["paragraphs"]]
-    assert [p["text"] for p in payload["panel_shown_above"]] == panel_texts
+    # The panel in its reference form: the same paragraphs, every chart value an id.
+    shown = answer["plain_words"]["paragraphs"]
+    sent = payload["panel_shown_above"]
+    assert [p["part"] for p in sent] == [p["topic"] for p in shown]
+    derivation = sent[0]["text"]
+    assert derivation.startswith(
+        "Your Lagna, the sign rising in the east at your birth, is {fact:lagna_sign}; your "
+        "houses are counted from it, one whole sign per house. Your 2nd house is "
+        "{fact:house2_sign}. {fact:house2_sign} is ruled by {fact:lord2_planet}, so "
+        "{fact:lord2_planet} is your 2nd lord. {fact:lord2_planet} is placed in "
+        "{fact:lord2_place}."
+    )
+    assert "{name:jupiter}, the kāraka JyotAI shows for wealth, is placed in " in derivation
+    assert (
+        "On {name:answer_date}, the date of this answer, {period:running_md} is running"
+        in (sent[1]["text"])
+    )
+    # Every other paragraph (terms, rule paraphrases, the timing note) is fixed text.
+    assert [p["text"] for p in sent[2:]] == [p["text"] for p in shown[2:]]
     (rule,) = payload["rules_shown_in_the_answer"]
     assert rule["statement"] == answer["evidence"][0]["reviewed_statement"]
     assert rule["owner_approved_plain_words"].startswith("The text says that when the lord")
@@ -365,16 +415,148 @@ def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
     assert refs["{fact:area_houses}"]["renders"] == (
         "JyotAI reads wealth from your 2nd and 11th houses and their lords"
     )
-    assert refs["{fact:lord11_in}"]["reads_as"] == "clause"
-    assert refs["{period:running_md}"]["renders"].startswith("the Mercury Mahadasha (")
-    assert refs["{name:answer_date}"]["renders"] == "5 Dec 2026"
+    # A chart value: its role only.
+    assert refs["{fact:lord11_place}"] == {
+        "ref": "{fact:lord11_place}",
+        "reads_as": "noun phrase",
+        "stands_for": "where your eleventh lord is placed: its sign and its house",
+    }
+    assert refs["{fact:running_md_lord_rules}"]["reads_as"] == "clause"
+    assert "renders" not in refs["{period:running_md}"]
+    assert refs["{name:answer_date}"]["stands_for"] == "the date of this answer"
+    # A name holds no chart value: its words.
     assert refs["{name:house11}"]["renders"] == "the 11th house"
     assert refs["{name:lord2}"]["renders"] == "the 2nd lord"
     assert refs["{name:moon}"]["renders"] == "the Moon"
-    assert refs["{rule:r1}"]["reads_as"] == "sentence"
+    assert refs["{rule:r1}"] == {
+        "ref": "{rule:r1}",
+        "reads_as": "sentence",
+        "stands_for": "quotes this reviewed rule's statement in full",
+    }
     # The glossary is in the fixed instructions, not in the input.
     assert "GLOSSARY" in writer.requests[0].system_instructions
     assert "glossary" not in payload
+
+
+# Synthetic births only (AGENTS.md): different Lagnas, nakshatras and Dasha periods.
+SYNTHETIC_BIRTHS = (
+    BIRTH,
+    {
+        "birth_date": "1985-11-23",
+        "birth_time": "06:30:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6,
+        "longitude": 77.2,
+    },
+    {
+        "birth_date": "2001-07-15",
+        "birth_time": "22:10:00",
+        "timezone": "UTC",
+        "latitude": -33.9,
+        "longitude": 18.4,
+    },
+)
+_SIGNS = "Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces"
+_PLANETS = "Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu"
+_MONTHS = (
+    "January|February|March|April|May|June|July|August|September|October|November|December|"
+    "Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
+)
+NO_VALUE_PATTERNS = {
+    "sign name": rf"\b(?:{_SIGNS})\b",
+    "month": rf"\b(?:{_MONTHS})\b",
+    "year": r"\b(?:1[89]|2[01])\d\d\b",
+    "date": r"\b\d{1,2} [A-Z][a-z]{2} \d{4}\b",
+    "period lord": rf"\b(?:{_PLANETS}) (?:\([^)]*\) )?(?:Mahadasha|Antardasha)\b",
+    "placement": r"(?:placed in|is in) [A-Z]",
+    "house position": r"your \d{1,2}(?:st|nd|rd|th) house(?!s? and)",
+    "lord's planet": rf"\b(?:{_PLANETS}) (?:is your|rules)\b",
+    # A planet's degree (the D9 glossary entry's fixed "3°20′" is not one).
+    "degree": r"\b(?!3°20′)\d{1,2}°",
+}
+
+
+def _nakshatra_names() -> tuple[str, ...]:
+    from astrologer.astrology.chart import Nakshatra
+
+    return tuple(item.value.replace("_", " ").title() for item in Nakshatra)
+
+
+def test_no_chart_value_reaches_a_model() -> None:
+    """Owner decision, 2026-12-05: the writer and the judge get the panel with every chart value
+    replaced by its id: no Dasha date, Lagna sign, nakshatra, sign, house position or other
+    birth-derived value; the app renders them.  Every request (first draft, rewrite, judge) over
+    three synthetic births, the six domains, toggle off and on."""
+    traces: list[AstroViewTrace] = []
+
+    def cite_everything(payload: dict[str, Any]) -> list[str]:
+        refs = payload["INPUT"]["references"]
+        values = [r["ref"] for r in refs if "stands_for" in r and r["reads_as"] != "sentence"]
+        return [
+            "Let me walk you through how this answer was read from your chart. "
+            + " ".join(f"Here is {ref}." for ref in values[:6]),
+            "Then come these: " + ", ".join(values[6:]) + ".",
+            "The Dasha dates shown are calculated periods, not dates of events, and no reviewed "
+            "method for comparing or ranking periods has been approved.",
+        ]
+
+    def literal(_payload: dict[str, Any]) -> list[str]:
+        return ["Your chart has two houses and Gemini here, as the panel above shows.", "x", "y"]
+
+    writer = FakeWriter(literal, cite_everything)
+    judge = FakeJudge()
+    test_client = client(view_writer(writer, judge, traces=traces))
+    for birth in SYNTHETIC_BIRTHS:
+        for question in QUESTIONS.values():
+            for provisional in (False, True):
+                body = {
+                    "birth_input": birth,
+                    "question": question,
+                    "as_of": "2026-12-05T00:00:00+00:00",
+                    "include_provisional": provisional,
+                }
+                response = test_client.post(
+                    "/api/v1/consultation", json=body, headers={PREVIEW_HEADER: TOKEN}
+                )
+                assert response.status_code == 200
+                for answer in response.json()["analysis"]["answers"]:
+                    fetch(test_client, answer)
+    inputs = [trace.view_input for trace in traces if trace.outcome != "cache_hit"]
+    assert len(inputs) >= 3 * len(QUESTIONS)
+    sent = [request.user_payload_json for request in writer.requests + judge.requests]
+    assert any('"YOUR_DRAFT"' in request for request in sent)  # a rewrite was sent
+    assert any('"DRAFT"' in request for request in sent)  # and the judge's call
+    nakshatras = re.compile(rf"\b(?:{'|'.join(_nakshatra_names())})\b")
+    # The values the app holds back: none is in any request.  (A bare planet name, such as the
+    # 10th lord's, is also a fixed word of the panel, in the Mahadasha order: what must never be
+    # sent is the planet in its role, checked by the patterns above.)
+    bare_planet = re.compile(rf"^(?:the )?(?:{_PLANETS})$")
+    hidden = {
+        reference.text
+        for view_input in inputs
+        for reference in view_input.references
+        if not reference.shown
+        and reference.kind not in {"rule", "prov"}
+        and not bare_planet.match(reference.text)
+    }
+    assert any("Mahadasha (" in text for text in hidden)
+    for request in sent:
+        # The writer's own first draft is echoed back in the rewrite request; it is the
+        # writer's text, not the chart's.
+        payload = json.loads(request)
+        payload.pop("YOUR_DRAFT", None)
+        payload.pop("PROBLEMS", None)
+        text = json.dumps(payload, ensure_ascii=False)
+        for name, pattern in NO_VALUE_PATTERNS.items():
+            assert re.search(pattern, text) is None, (name, re.search(pattern, text))
+        assert nakshatras.search(text) is None
+        for value in hidden:
+            assert value not in text, value
+        for birth in SYNTHETIC_BIRTHS:
+            assert birth["birth_date"] not in text and birth["birth_time"] not in text
+    # And every rendered view carries the values again.
+    accepted = [t.view for t in traces if t.view is not None]
+    assert accepted and all("{" not in p.text for view in accepted for p in view.paragraphs)
 
 
 def test_provisional_items_only_with_the_toggle() -> None:
@@ -382,21 +564,23 @@ def test_provisional_items_only_with_the_toggle() -> None:
     test_client = client(view_writer(writer))
     # On this synthetic chart the Children answer shows a provisional rule (toggle on).
     (off,) = answers(test_client, QUESTIONS["children"])
+    view_off = fetch(test_client, off)
     (on,) = answers(test_client, QUESTIONS["children"], provisional=True)
+    view_on = fetch(test_client, on)
     payload_off, payload_on = (json.loads(r.user_payload_json)["INPUT"] for r in writer.requests)
     assert not [
         r for r in payload_off["rules_shown_in_the_answer"] if r["kind"] == "provisional item"
     ]
     assert [r for r in payload_on["rules_shown_in_the_answer"] if r["kind"] == "provisional item"]
-    assert on["astrologers_view"]["mentions_provisional"] is True
-    assert off["astrologers_view"]["mentions_provisional"] is False
+    assert view_on is not None and view_on["mentions_provisional"] is True
+    assert view_off is not None and view_off["mentions_provisional"] is False
 
 
 def test_the_view_never_changes_the_answer() -> None:
     (with_view,) = answers(client(view_writer()), QUESTIONS["career"])
     (panel_only,) = answers(client(None), QUESTIONS["career"])
-    assert "astrologers_view" not in panel_only
-    assert {k: v for k, v in with_view.items() if k != "astrologers_view"} == panel_only
+    assert "astro_view_ticket" not in panel_only and "astro_view_ticket" in with_view
+    assert {k: v for k, v in with_view.items() if k != "astro_view_ticket"} == panel_only
 
 
 @pytest.mark.parametrize(
@@ -412,7 +596,7 @@ def test_the_view_never_changes_the_answer() -> None:
 def test_guarded_and_one_line_answers_never_call_the_model(question: str) -> None:
     writer = FakeWriter()
     for answer in answers(client(view_writer(writer)), question):
-        assert "astrologers_view" not in answer
+        assert "astro_view_ticket" not in answer
     assert writer.requests == []
 
 
@@ -430,7 +614,12 @@ STATEMENT = (
 )
 
 
-def view_input(provisional: bool = False, domain: str = "wealth") -> AstroViewInput:
+def view_input(
+    provisional: bool = False,
+    domain: str = "wealth",
+    lagna: str = "Gemini",
+    place: str = "Aquarius, your 9th house",
+) -> AstroViewInput:
     return AstroViewInput(
         domain=domain,
         area=domain,
@@ -438,7 +627,9 @@ def view_input(provisional: bool = False, domain: str = "wealth") -> AstroViewIn
         panel=(
             ViewPanelParagraph(
                 topic="derivation",
-                text="Your 11th house is Aries. Aries is ruled by Mars, so Mars is your 11th lord.",
+                text="Your Lagna is {fact:lagna_sign}. Your 11th house is {fact:house11_sign}. "
+                "{fact:house11_sign} is ruled by {fact:lord11_planet}, so {fact:lord11_planet} "
+                "is your 11th lord. {fact:lord11_planet} is placed in {fact:lord11_place}.",
             ),
             ViewPanelParagraph(
                 topic="no_date_or_ranking",
@@ -453,23 +644,58 @@ def view_input(provisional: bool = False, domain: str = "wealth") -> AstroViewIn
         ),
         references=(
             ViewReference(
-                id="fact:lord11_in",
+                id="fact:lagna_sign",
                 kind="fact",
-                form="clause",
-                text="your 11th lord is in Aquarius, your 9th house",
+                form="noun phrase",
+                text=lagna,
+                role="the sign of your Lagna",
             ),
-            ViewReference(id="fact:lagna", kind="fact", form="clause", text="your Lagna is Gemini"),
             ViewReference(
-                id="name:house11", kind="name", form="noun phrase", text="the 11th house"
+                id="fact:house11_sign",
+                kind="fact",
+                form="noun phrase",
+                text="Aries",
+                role="the sign of your eleventh house",
             ),
-            ViewReference(id="name:mars", kind="name", form="noun phrase", text="Mars"),
+            ViewReference(
+                id="fact:lord11_planet",
+                kind="fact",
+                form="noun phrase",
+                text="Mars",
+                role="your eleventh lord",
+            ),
+            ViewReference(
+                id="fact:lord11_place",
+                kind="fact",
+                form="noun phrase",
+                text=place,
+                role="where your eleventh lord is placed",
+            ),
+            ViewReference(
+                id="name:house11",
+                kind="name",
+                form="noun phrase",
+                text="the 11th house",
+                shown=True,
+            ),
+            ViewReference(
+                id="name:lord11", kind="name", form="noun phrase", text="the 11th lord", shown=True
+            ),
+            ViewReference(id="name:mars", kind="name", form="noun phrase", text="Mars", shown=True),
             ViewReference(
                 id="period:p1",
                 kind="period",
                 form="noun phrase",
                 text="the Venus Antardasha (5 Sep 2027 to 6 Jul 2030)",
+                role="an Antardasha the answer names, with its dates",
             ),
-            ViewReference(id="rule:r1", kind="rule", form="sentence", text=STATEMENT),
+            ViewReference(
+                id="rule:r1",
+                kind="rule",
+                form="sentence",
+                text=STATEMENT,
+                role="quotes this reviewed rule's statement in full",
+            ),
         ),
         timing_note="This answer reads your birth chart, not a period of time, so it gives no "
         "date. No reviewed timing rule exists for wealth yet.",
@@ -478,7 +704,8 @@ def view_input(provisional: bool = False, domain: str = "wealth") -> AstroViewIn
 
 GOOD = [
     "Let me walk you through how this answer was read from your chart, step by step. "
-    "Here, {fact:lagna}, and {fact:lord11_in}.",
+    "Your houses are counted from your Lagna, {fact:lagna_sign}, and {name:lord11} is placed in "
+    "{fact:lord11_place}.",
     "{rule:r1} In the owner-approved plain words, this is context only for the reading above.",
     "This answer reads your birth chart, not a period of time, so it gives no date for an event.",
 ]
@@ -492,19 +719,63 @@ def test_a_faithful_draft_passes_and_renders_every_reference() -> None:
     result = check(GOOD)
     assert isinstance(result, CheckedView)
     assert result.paragraphs[0].endswith(
-        "Here, your Lagna is Gemini, and your 11th lord is in Aquarius, your 9th house."
+        "Your houses are counted from your Lagna, Gemini, and the 11th lord is placed in "
+        "Aquarius, your 9th house."
     )
     assert result.paragraphs[1].startswith(STATEMENT + " In the owner-approved")
-    assert result.cites[0] == ("fact:lagna", "fact:lord11_in")
+    assert result.cites[0] == ("fact:lagna_sign", "name:lord11", "fact:lord11_place")
+
+
+def test_a_reference_without_a_role_cannot_hide_its_value() -> None:
+    with pytest.raises(ValueError, match="needs a role"):
+        ViewReference(id="fact:lagna_sign", kind="fact", form="noun phrase", text="Gemini")
+    payload = view_input().payload()
+    assert "Gemini" not in json.dumps(payload) and "Aquarius" not in json.dumps(payload)
+    refs = {item["ref"]: item for item in payload["references"]}  # type: ignore[attr-defined]
+    assert refs["{fact:lagna_sign}"] == {
+        "ref": "{fact:lagna_sign}",
+        "reads_as": "noun phrase",
+        "stands_for": "the sign of your Lagna",
+    }
+    assert refs["{name:mars}"]["renders"] == "Mars"
+    # Two charts whose model input is the same read the same: one hash, one cache entry.
+    assert view_input(lagna="Leo").payload_sha256() == view_input().payload_sha256()
+    assert view_input(lagna="Leo").content_sha256() != view_input().content_sha256()
+
+
+def test_a_request_holding_a_chart_value_is_never_sent() -> None:
+    leaky = view_input().model_copy(
+        update={
+            "panel": (
+                ViewPanelParagraph(topic="derivation", text="Your Lagna is Gemini, it says."),
+                *view_input().panel[1:],
+            )
+        }
+    )
+    writer, judge = FakeWriter(lambda _p: GOOD), FakeJudge()
+    traces: list[AstroViewTrace] = []
+    view = view_writer(writer, judge, traces=traces).view(leaky)
+    assert view is None and writer.requests == [] and judge.requests == []
+    assert (traces[-1].stage, traces[-1].reason) == ("input", "payload_holds_a_chart_value")
+    # A word that only contains a value is not one ("Geminid" is not "Gemini").
+    assert view_input().values_in("Geminids and Aquarius, your 9th house") == (
+        "Aquarius, your 9th house",
+    )
 
 
 def test_render_capitalises_at_a_sentence_start_and_drops_a_doubled_full_stop() -> None:
     refs = view_input().by_id()
-    text, pieces = render("{fact:lagna}. {rule:r1}. Then {name:mars} rules it.", refs)
-    assert text.startswith("Your Lagna is Gemini. With the D1")
+    text, pieces = render(
+        "{fact:lord11_planet} rules it. {rule:r1}. Then {name:mars} rules it.", refs
+    )
+    assert text.startswith("Mars rules it. With the D1")
     assert "certainty.. " not in text and text.endswith("Then Mars rules it.")
-    assert pieces[0] == "Your Lagna is Gemini"
-    assert split_sentences([text])[0] == "Your Lagna is Gemini."
+    assert pieces[0] == "Mars"
+    # The judge reads the draft as written: a sentence may start with a reference.
+    assert split_sentences(["Here it is. {fact:lord11_planet} rules it."]) == [
+        "Here it is.",
+        "{fact:lord11_planet} rules it.",
+    ]
 
 
 @pytest.mark.parametrize(
@@ -666,9 +937,17 @@ def run_view(writer: Any, judge: Any, **options: Any) -> tuple[Any, list[AstroVi
 def test_the_judge_accepting_every_sentence_builds_the_view() -> None:
     view, traces = run_view(FakeWriter(lambda _p: GOOD), FakeJudge())
     assert view is not None and traces[-1].outcome == "accepted"
-    assert [p.cites for p in view.paragraphs][0] == ("fact:lagna", "fact:lord11_in")
+    assert [p.cites for p in view.paragraphs][0] == (
+        "fact:lagna_sign",
+        "name:lord11",
+        "fact:lord11_place",
+    )
     judged = json.loads(traces[-1].responses[-1].output_json)["sentences"]
     assert len(judged) == len(traces[-1].sentences)
+    # The judge read the draft in reference form, never a value.
+    judge_request = traces[-1].responses
+    assert judge_request and "{fact:lord11_place}" in " ".join(traces[-1].sentences)
+    assert "Aquarius" not in " ".join(traces[-1].sentences)
 
 
 @pytest.mark.parametrize(
@@ -762,12 +1041,20 @@ def test_views_are_cached_by_input_and_a_rejection_is_not_paid_for_again() -> No
     second, traces = run_view(writer, FakeJudge(), cache=cache, usage=usage)
     assert first is not None and second is not None and second.cached is True
     assert traces[-1].outcome == "cache_hit" and len(writer.requests) == 1
+    # The cache holds the draft in reference form and renders each answer's own values: a
+    # chart whose model input is the same (another Lagna, another placement) costs no call.
+    other = view_writer(writer, FakeJudge(), cache=cache, usage=usage).view(
+        view_input(lagna="Leo", place="Taurus, your 12th house")
+    )
+    assert other is not None and other.cached and len(writer.requests) == 1
+    assert "Leo" in other.paragraphs[0].text and "Gemini" not in other.paragraphs[0].text
+    assert "Taurus, your 12th house" in other.paragraphs[0].text
     judge = FakeJudge(unsupported=1)
     rejected = view_writer(FakeWriter(lambda _p: GOOD), judge, cache=_Cache(8), usage=usage)
     assert rejected.view(view_input(provisional=True)) is None
     assert rejected.view(view_input(provisional=True)) is None
     assert len(judge.requests) == 1
-    assert usage.snapshot()["cache_hits"] == 2
+    assert usage.snapshot()["cache_hits"] == 3
 
 
 def test_rejections_are_logged_by_reason_only(caplog: pytest.LogCaptureFixture) -> None:
@@ -776,7 +1063,7 @@ def test_rejections_are_logged_by_reason_only(caplog: pytest.LogCaptureFixture) 
         run_view(FakeWriter(lambda _p: GOOD), FakeJudge())
     assert "astro_view_rejected reason=judge:claim_not_in_input" in caplog.text
     assert "astro_view_accepted paragraphs=3" in caplog.text
-    for text in (STATEMENT, PARAPHRASE, "Gemini", "Lagna", "walk you through"):
+    for text in (STATEMENT, PARAPHRASE, "Gemini", "Aquarius", "walk you through"):
         assert text not in caplog.text
 
 
@@ -848,7 +1135,8 @@ def test_health_shows_the_views_mode_models_counts_latency_and_cost() -> None:
     app_view = test_client.app.state.astro_view  # type: ignore[attr-defined]
     app_view._writer, app_view._judge = FakeWriter(), FakeJudge()
     app_view._cache = None
-    answers(test_client, QUESTIONS["career"])
+    (answer,) = answers(test_client, QUESTIONS["career"])
+    assert fetch(test_client, answer) is not None
     health = test_client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert health["mode"] == "preview" and health["astro_view_enabled"] is False
     assert (health["provider"], health["writer_model"], health["judge_model"]) == (
@@ -871,6 +1159,88 @@ def test_health_shows_the_views_mode_models_counts_latency_and_cost() -> None:
     assert (
         capped.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["mode"] == "capped"
     )
+
+
+# --- the answer never waits (owner decision, 2026-12-05) ---------------------------------------
+
+
+class Blocked(FakeWriter):
+    """A writer that waits until the test lets it go."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.go = threading.Event()
+        self.called = threading.Event()
+
+    def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
+        self.called.set()
+        assert self.go.wait(5)
+        return super().complete(request)
+
+
+def test_the_answer_and_the_panel_never_wait_for_the_view() -> None:
+    writer = Blocked()
+    test_client = client(view_writer(writer, FakeJudge()))
+    (answer,) = answers(test_client, QUESTIONS["career"])
+    # The answer is back with its panel and a ticket while the writer is still working.
+    assert answer["plain_words"]["model_id"] == "none"
+    assert re.fullmatch(r"[A-Za-z0-9_-]{32}", answer["astro_view_ticket"])
+    assert writer.called.wait(5) and not writer.go.is_set()
+    writer.go.set()
+    view = fetch(test_client, answer)
+    assert view is not None and view["paragraphs"]
+
+
+def test_a_ticket_is_single_use_and_unknown_tickets_get_nothing() -> None:
+    test_client = client(view_writer())
+    (answer,) = answers(test_client, QUESTIONS["wealth"])
+    assert fetch(test_client, answer) is not None
+    assert fetch(test_client, answer) is None  # used
+    for ticket in ("a" * 32, "short", "x" * 64):
+        assert fetch(test_client, {"astro_view_ticket": ticket}) is None
+    too_long = test_client.post(
+        "/api/v1/astro-view", json={"ticket": "x" * 65}, headers={PREVIEW_HEADER: TOKEN}
+    )
+    assert too_long.status_code == 422
+
+
+def test_a_rejected_or_capped_view_gets_no_ticket_and_a_rejection_fetches_nothing() -> None:
+    cache = _Cache(8)
+    judge = FakeJudge(unsupported=1)
+    test_client = client(view_writer(FakeWriter(), judge, cache=cache))
+    (first,) = answers(test_client, QUESTIONS["wealth"])
+    assert fetch(test_client, first) is None  # the judge rejected it: quietly nothing
+    (again,) = answers(test_client, QUESTIONS["wealth"])
+    assert "astro_view_ticket" not in again and len(judge.requests) == 1  # cached rejection
+    capped = client(view_writer(usage=ExplainerUsage(daily_call_cap=0)))
+    (answer,) = answers(capped, QUESTIONS["wealth"])
+    assert "astro_view_ticket" not in answer and "plain_words" in answer
+
+
+def test_tickets_expire_and_are_bounded() -> None:
+    from astrologer.composition.astro_view import PendingView, _Tickets
+
+    expired = _Tickets(ttl_seconds=0.0)
+    ticket = expired.issue(PendingView())
+    time.sleep(0.01)
+    assert expired.take(ticket) is None
+    bounded = _Tickets(size=2)
+    tickets = [bounded.issue(PendingView()) for _ in range(3)]
+    assert len(bounded) == 2 and bounded.take(tickets[0]) is None
+    assert bounded.take(tickets[2]) is not None
+
+
+def test_a_view_past_its_deadline_is_dropped_quietly() -> None:
+    writer = Blocked()
+    usage = ExplainerUsage()
+    test_client = client(view_writer(writer, FakeJudge(), deadline=0.2, usage=usage))
+    (answer,) = answers(test_client, QUESTIONS["career"])
+    assert fetch(test_client, answer) is None  # waited until the deadline, then nothing
+    writer.go.set()
+    deadline = time.monotonic() + 5
+    while usage.snapshot()["timeouts"] == 0 and time.monotonic() < deadline:
+        time.sleep(0.02)
+    assert usage.snapshot()["timeouts"] == 1
 
 
 def test_cors_allows_only_the_preview_header() -> None:

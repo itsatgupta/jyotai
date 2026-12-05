@@ -715,8 +715,11 @@ class DetailedComposedAnswer(ComposedAnswer):
     plain_words: PlainWordsExplanation | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
-    # NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview
-    # token) and accepted; serialized only when present, so every other response is unchanged.
-    astrologers_view: AstrologersView | None = Field(
-        default=None, exclude_if=lambda value: value is None
+    # NEXT-ASTRO-VIEW-01 (owner decision, 2026-12-05: the answer never waits for the view):
+    # present only with the view on (ASTRO_VIEW_ENABLED or the preview token) when a view may
+    # come; a single-use handle the web exchanges for the view at ``POST /api/v1/astro-view``
+    # after the answer is shown.  Serialized only when present, so every other response is
+    # unchanged.
+    astro_view_ticket: str | None = Field(
+        default=None, pattern=r"^[A-Za-z0-9_-]{32}$", exclude_if=lambda value: value is None
     )

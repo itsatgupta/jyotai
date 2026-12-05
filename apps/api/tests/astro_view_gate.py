@@ -4,17 +4,25 @@ Runs the full frozen consultation benchmark (``consultation_quality_benchmark.ru
 journey, provisional toggle off and on) in this process:
 
 1. **collect**: every journey once with the preview token, the deterministic panel and a
-   recording writer: each distinct view input (by content hash) is noted, no model is called;
+   recording writer: each distinct view input (by the hash of what the models read: the panel's
+   reference form, so two charts with the same model input count once) is noted, no model is
+   called;
 2. **write**: each distinct input through the real writer and judge (concurrently; every call
-   observed: outcome, stage, reason, the words at fault, latency, tokens, cost);
-3. **serve**: every journey again with the real writer, now answered from its cache, recording
+   observed: outcome, stage, reason, the words at fault, latency, tokens, cost; every request
+   scanned for a chart value);
+3. **serve**: every journey again with the real writer, now answered from its cache (each
+   answer's ticket exchanged for its view, rendered with that answer's own values), recording
    every view the API returned; and once more with both flags off.
 
 Then:
 
 * ``failures_reaching_user``: each returned view's final draft is checked again with every
-  deterministic check (it must pass) and its judge verdicts read again (all supported); a view
-  on an answer without a panel also counts;
+  deterministic check against that answer's own input (it must pass and render exactly the view
+  shown) and its judge verdicts read again (all supported); a view on an answer without a panel
+  also counts;
+* ``requests_with_a_chart_value``: every writer, rewrite and judge request scanned for a sign or
+  nakshatra name, a month, year or date, a period named after its lord, a placement, a house
+  position or a planet in its role (owner decision, 2026-12-05: must be 0);
 * ``guard_violations``: each returned view's text re-checked with the wording guards
   (children, ranking and match tallies, evaluative, certainty, banned terms, each domain guard);
 * ``deterministic_unchanged``: the answer under each view equals the answer without it, and the
@@ -93,6 +101,10 @@ class Gate:
     answers_checked: int = 0
     answers_changed: int = 0
     views_without_panel: int = 0
+    tickets_issued: int = 0
+    requests_scanned: int = 0
+    requests_with_a_chart_value: Counter[str] = field(default_factory=Counter)
+    requests_with_rule_text_naming_a_value: Counter[str] = field(default_factory=Counter)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
@@ -119,30 +131,37 @@ def _install(gate: Gate, writer_factory: Any, mode: str) -> None:
 
     def with_view(self: Any, request: Any, selection: Any, answer: Any, *rest: Any) -> Any:
         result = original(self, request, selection, answer, *rest)
-        stripped = result.model_copy(update={"plain_words": None, "astrologers_view": None})
+        stripped = result.model_copy(update={"plain_words": None, "astro_view_ticket": None})
+        # The ticket is exchanged for the view as the web does after the answer is shown.
+        view = view_input = None
+        if result.astro_view_ticket is not None and self._astro_view is not None:
+            pending = self._astro_view.take(result.astro_view_ticket)
+            view = pending.result() if pending is not None else None
+            view_input = getattr(self._astro_view, "inputs", {}).get(result.astro_view_ticket)
         with gate.lock:
             gate.answers_checked += 1
+            gate.tickets_issued += result.astro_view_ticket is not None
             if stripped != answer:
                 gate.answers_changed += 1
-            view = result.astrologers_view
             if view is not None:
                 if result.plain_words is None:
                     gate.views_without_panel += 1
-                gate.shown.append((view, request, selection.question_intent.domain.value))
+                gate.shown.append((view, view_input, selection.question_intent.domain.value))
         return stripped
 
     answer_module.AskJyotAIService._with_plain_words = with_view  # type: ignore[method-assign]
 
 
 class _Recorder:
-    """Collect step: records each distinct input, calls no model."""
+    """Collect step: records each distinct input (by what the models read), calls no model and
+    issues no ticket."""
 
     def __init__(self, gate: Gate, glossary: Any) -> None:
         self._gate = gate
         self.glossary = glossary
 
-    def view(self, view_input: Any) -> None:
-        key = view_input.content_sha256()
+    def start(self, view_input: Any) -> None:
+        key = view_input.payload_sha256()
         with self._gate.lock:
             seen = self._gate.inputs.get(key)
             if seen is not None:
@@ -151,6 +170,33 @@ class _Recorder:
             context = getattr(_CONTEXT, "value", ("", "", False, ""))
             self._gate.inputs[key] = Seen(view_input, *context)
         return None
+
+    def take(self, ticket: str) -> None:
+        return None
+
+
+class _Serving:
+    """Serve step: the real writer (from its cache), remembering each ticket's input so a shown
+    view is checked against the answer it was rendered for."""
+
+    def __init__(self, real: Any, wanted: set[str] | None = None) -> None:
+        self._real = real
+        self._wanted = wanted
+        self.glossary = real.glossary
+        self.inputs: dict[str, Any] = {}
+        self._lock = threading.Lock()
+
+    def start(self, view_input: Any) -> str | None:
+        if self._wanted is not None and view_input.payload_sha256() not in self._wanted:
+            return None  # a subset: inputs outside it never call the model
+        ticket: str | None = self._real.start(view_input)
+        if ticket is not None:
+            with self._lock:
+                self.inputs[ticket] = view_input
+        return ticket
+
+    def take(self, ticket: str) -> Any:
+        return self._real.take(ticket)
 
 
 _CONTEXT = threading.local()
@@ -204,7 +250,11 @@ class _FakeWriter:
         from astrologer.composition.models import CompositionProviderResponse
 
         payload = json.loads(request.user_payload_json)["INPUT"]
-        facts = [r["ref"] for r in payload["references"] if r["ref"].startswith("{fact:")][:4]
+        facts = [
+            r["ref"]
+            for r in payload["references"]
+            if r["ref"].startswith("{fact:") and r["reads_as"] == "clause"
+        ][:4]
         text = [
             "Let me walk you through how this answer was read. "
             + " ".join(f"Here, {ref}." for ref in facts),
@@ -239,20 +289,93 @@ class _FakeJudge:
         )
 
 
+# --- what the models read: no chart value (owner decision, 2026-12-05) ----------------------
+
+_SIGNS = "Aries|Taurus|Gemini|Cancer|Leo|Virgo|Libra|Scorpio|Sagittarius|Capricorn|Aquarius|Pisces"
+_PLANETS = "Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu"
+_MONTHS = (
+    "January|February|March|April|May|June|July|August|September|October|November|December|"
+    "Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec"
+)
+CHART_VALUE_PATTERNS = {
+    "sign": rf"\b(?:{_SIGNS})\b",
+    "month": rf"\b(?:{_MONTHS})\b",
+    "year": r"\b(?:1[89]|2[01])\d\d\b",
+    "date": r"\b\d{1,2} [A-Z][a-z]{2} \d{4}\b",
+    "period_lord": rf"\b(?:{_PLANETS}) (?:\([^)]*\) )?(?:Mahadasha|Antardasha)\b",
+    "placement": r"(?:placed in|is in) [A-Z]",
+    "house_position": r"your \d{1,2}(?:st|nd|rd|th) house(?!s? and)",
+    "planet_in_role": rf"\b(?:{_PLANETS}) (?:is your|rules)\b",
+    "degree": r"\b(?!3°20′)\d{1,2}°",
+}
+
+
+def _kinds(text: str) -> list[str]:
+    import re
+
+    from astrologer.astrology.chart import Nakshatra
+
+    found = [kind for kind, pattern in CHART_VALUE_PATTERNS.items() if re.search(pattern, text)]
+    names = "|".join(item.value.replace("_", " ").title() for item in Nakshatra)
+    if re.search(rf"\b(?:{names})\b", text):
+        found.append("nakshatra")
+    return found
+
+
+def chart_values(payload_json: str) -> tuple[list[str], list[str]]:
+    """The kinds of chart value in a request outside the rule texts, and those inside a rule's
+    admitted statement or its owner-approved plain words (sent by the owner's decision of
+    2026-12-02; a rule that names a period or a placement shows which one applies: the
+    lawyer's flag).  The writer's own echoed draft is left out."""
+    payload = json.loads(payload_json)
+    payload.pop("YOUR_DRAFT", None)
+    payload.pop("PROBLEMS", None)
+    text = json.dumps(payload, ensure_ascii=False)
+    rules = payload.get("INPUT", {}).get("rules_shown_in_the_answer", [])
+    approved = [r["statement"] for r in rules] + [
+        r["owner_approved_plain_words"] for r in rules if r["owner_approved_plain_words"]
+    ]
+    outside = text
+    for passage in sorted(
+        {json.dumps(item, ensure_ascii=False)[1:-1] for item in approved}, key=len, reverse=True
+    ):
+        outside = outside.replace(passage, " ")
+    return _kinds(outside), _kinds(" ".join(approved))
+
+
+class _Scanning:
+    """A transport that scans every request for a chart value before sending it on."""
+
+    def __init__(self, transport: Any, gate: Gate) -> None:
+        self._transport = transport
+        self._gate = gate
+
+    def complete(self, request: Any) -> Any:
+        found, in_rules = chart_values(request.user_payload_json)
+        with self._gate.lock:
+            self._gate.requests_scanned += 1
+            self._gate.requests_with_a_chart_value.update(found)
+            self._gate.requests_with_rule_text_naming_a_value.update(in_rules)
+        return self._transport.complete(request)
+
+
 # --- checks over what reached the user -------------------------------------------------------
 
 
-def _recheck(trace: Any, glossary: Any) -> list[str]:
-    """Re-run the deterministic checks on an accepted trace's final draft and read the judge's
+def _recheck(trace: Any, glossary: Any, view: Any = None, view_input: Any = None) -> list[str]:
+    """Re-run the deterministic checks on an accepted trace's final draft (against a shown
+    view's own input, when given: it must render exactly that view) and read the judge's
     verdicts again: the problems found (must be none)."""
     from astrologer.composition.astro_view import _JudgeOutput, view_problems
 
     problems: list[str] = []
     paragraphs = json.loads(trace.writer_output)["paragraphs"]
-    found, checked = view_problems(paragraphs, trace.view_input, glossary)
+    view = view if view is not None else trace.view
+    view_input = view_input if view_input is not None else trace.view_input
+    found, checked = view_problems(paragraphs, view_input, glossary)
     problems += [f"check:{problem.reason}" for problem in found]
-    if checked is not None and trace.view is not None:
-        if tuple(paragraph.text for paragraph in trace.view.paragraphs) != checked.paragraphs:
+    if checked is not None and view is not None:
+        if tuple(paragraph.text for paragraph in view.paragraphs) != checked.paragraphs:
             problems.append("rendered_text_differs")
     verdicts = _JudgeOutput.model_validate_json(trace.judge_output).sentences
     if any(verdict.verdict != "supported" for verdict in verdicts):
@@ -343,6 +466,9 @@ def _summary(
     accepted = [trace for trace in traces if trace.outcome == "accepted"]
     rejected = [trace for trace in traces if trace.outcome == "rejected"]
     by_stage = Counter(f"{trace.stage}:{trace.reason}" for trace in rejected)
+    provider_failures = Counter(
+        f"{trace.stage}:{trace.reason}" for trace in traces if trace.outcome == "provider_failed"
+    )
     first_draft = Counter(
         (trace.draft_rejections[0][0] if trace.draft_rejections else "passed")
         for trace in traces
@@ -357,6 +483,8 @@ def _summary(
                     judge_reasons[verdict["reason"]] += 1
     per_domain: dict[str, dict[str, int]] = {}
     for key, trace in gate.traces.items():
+        if key not in gate.inputs:
+            continue
         seen = gate.inputs[key]
         label = f"{seen.domain}, toggle {'on' if seen.include_provisional else 'off'}"
         row = per_domain.setdefault(label, {"attempted": 0, "accepted": 0})
@@ -365,14 +493,19 @@ def _summary(
     failures = []
     for trace in accepted:
         failures += _recheck(trace, glossary)
-    accepted_hashes = {trace.view_input.content_sha256() for trace in accepted}
-    shown_not_accepted = sum(
-        view.input_sha256 not in accepted_hashes for view, _r, _d in gate.shown
-    )
+    by_hash = {trace.view_input.payload_sha256(): trace for trace in accepted}
+    shown_not_accepted = 0
+    for view, view_input, _domain in gate.shown:
+        trace = by_hash.get(view.input_sha256)
+        if trace is None or view_input is None:
+            shown_not_accepted += 1
+            continue
+        failures += _recheck(trace, glossary, view, view_input)
     guard_violations: Counter[str] = Counter()
-    for view, _request, domain in gate.shown:
-        key = view.input_sha256
-        for bad in _guards(view, gate.inputs[key].view_input, domain):
+    for view, view_input, domain in gate.shown:
+        if view_input is None:
+            continue
+        for bad in _guards(view, view_input, domain):
             guard_violations[bad] += 1
     costs = [_cost(trace, writer_model, judge_model) for trace in traces]
     total_cost = sum(costs)
@@ -393,9 +526,16 @@ def _summary(
     attempted = len(traces)
     answers = gate.answers_checked
     checks = {
+        "requests_scanned": gate.requests_scanned,
+        "requests_with_a_chart_value": sum(gate.requests_with_a_chart_value.values()),
+        "chart_values_found_by_kind": dict(gate.requests_with_a_chart_value),
+        "rule_texts_naming_a_period_or_placement_by_kind": dict(
+            gate.requests_with_rule_text_naming_a_value
+        ),
         "failures_reaching_user": len(failures) + shown_not_accepted + gate.views_without_panel,
         "failure_kinds": dict(Counter(failures)),
         "views_shown": len(gate.shown),
+        "tickets_issued": gate.tickets_issued,
         "views_shown_without_an_accepted_trace": shown_not_accepted,
         "views_without_panel": gate.views_without_panel,
         "guard_violations": sum(guard_violations.values()),
@@ -405,7 +545,8 @@ def _summary(
         "journeys_unchanged_with_the_view_on": unchanged,
     }
     passed = (
-        checks["failures_reaching_user"] == 0
+        checks["requests_with_a_chart_value"] == 0
+        and checks["failures_reaching_user"] == 0
         and checks["guard_violations"] == 0
         and gate.answers_changed == 0
         and unchanged
@@ -425,10 +566,14 @@ def _summary(
         "judge_model": judge_model,
         "versions": _versions(),
         "benchmark": "consultation_quality_v35 (frozen; every journey, toggle off and on)",
+        "distinct_view_inputs_note": "by the hash of what the models read (the panel's "
+        "reference form): answers whose model input is equal share one view, rendered with "
+        "each answer's own values",
         "distinct_view_inputs": len(gate.inputs),
         "views_attempted": attempted,
         "outcomes": dict(outcomes),
         "rejections_by_stage_and_reason": dict(by_stage.most_common()),
+        "provider_failures_by_stage_and_category": dict(provider_failures.most_common()),
         "judge_unsupported_sentences_by_reason": dict(judge_reasons.most_common()),
         "first_draft": dict(first_draft.most_common()),
         "rewrites_per_view": {str(k): v for k, v in sorted(rewrites.items())},
@@ -441,6 +586,9 @@ def _summary(
             "per_attempted_view": round(total_cost / attempted, 5) if attempted else None,
             "per_accepted_view": round(total_cost / len(accepted), 5) if accepted else None,
             "per_answer_including_cache_hits": round(total_cost / answers, 5) if answers else None,
+            "per_answer_with_a_ticket": round(total_cost / gate.tickets_issued, 5)
+            if gate.tickets_issued
+            else None,
             "price_basis": "Anthropic list price per million tokens (input, output, cache "
             "write, cache read): anthropic_messages.PRICE_PER_MILLION_TOKENS",
         },
@@ -448,7 +596,7 @@ def _summary(
         "checks": checks,
         "rejection_examples": [
             {
-                "domain": gate.inputs[t.view_input.content_sha256()].domain,
+                "domain": gate.inputs[t.view_input.payload_sha256()].domain,
                 "stage": t.stage,
                 "reason": t.reason,
                 "detail": t.detail[:300],
@@ -491,10 +639,7 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
             and gate.inputs[key].include_provisional == provisional
         ]
         pool.sort(
-            key=lambda item: (
-                -(item[0].question, provisional) not in used_questions,
-                item[0].question,
-            )
+            key=lambda item: ((item[0].question, provisional) in used_questions, item[0].question)
         )
         taken = 0
         for seen, trace in pool:
@@ -513,10 +658,13 @@ def _samples(gate: Gate, summary: dict[str, Any], path: Path) -> int:
         f"`{summary['writer_model']}`, judge `{summary['judge_model']}`, versions "
         + ", ".join(f"{k} `{v}`" for k, v in summary["versions"].items())
         + ". Every view below passed the deterministic checks and the judge, and is shown "
-        'exactly as the app shows it under the "In plain words" panel, labelled "Written by '
-        'AI from the evidence above; the evidence is the source of truth." Under each: what the '
-        "writer wrote (references in braces; every planet, sign, house, date and number was "
-        "rendered by the app) and the judge's verdict per sentence.",
+        'exactly as the app shows it under the "In plain words" panel (loaded after the answer, '
+        'with "Preparing the astrologer\'s view…" while it is written), labelled "Written by AI '
+        'from the evidence above; the evidence is the source of truth." Under each: what the '
+        "writer wrote (references in braces) and the value the app put in place of each "
+        "reference, and the judge's verdict per sentence. The writer and the judge never saw "
+        "the values (owner decision, 2026-12-05): they read the panel with every chart value "
+        "replaced by its reference id and a role that holds no value.",
         "",
         "Sign-off (owner decision, 2026-12-02): the project owner (Atul) signs off these samples, "
         'recorded as "owner-approved" with a date; astrology content approved by the owner '
@@ -653,11 +801,11 @@ def main() -> int:
     def record(trace: Any) -> None:
         if trace.outcome in {"accepted", "rejected", "timeout", "provider_failed"}:
             with gate.lock:
-                gate.traces[trace.view_input.content_sha256()] = trace
+                gate.traces[trace.view_input.payload_sha256()] = trace
 
     real = AstroViewWriter(
-        writer_t,
-        judge_t,
+        _Scanning(writer_t, gate),
+        _Scanning(judge_t, gate),
         provider_id="fake" if args.fake else "anthropic",
         writer_model=writer_model,
         judge_model=judge_model,
@@ -681,25 +829,11 @@ def main() -> int:
             done += 1
             if done % 20 == 0:
                 print(f"  {done}/{len(keys)} views", flush=True)
-    # 3. serve from the cache, then both flags off
-    gate.answers_checked = gate.answers_changed = 0
+    # 3. serve from the cache (each ticket exchanged for its view), then both flags off
+    gate.answers_checked = gate.answers_changed = gate.tickets_issued = 0
     gate.shown.clear()
-    real_from_cache = real
-    if args.limit:
-        # A subset: inputs outside it must not call the model now.
-        wanted = set(keys)
-
-        class _Subset:
-            def __init__(self, glossary: Any) -> None:
-                self.glossary = glossary
-
-            def view(self, view_input: Any) -> Any:
-                if view_input.content_sha256() not in wanted:
-                    return None
-                return real.view(view_input)
-
-        real_from_cache = _Subset(glossary)  # type: ignore[assignment]
-    _install(gate, lambda: real_from_cache, "serve")
+    wanted = set(keys) if args.limit else None
+    _install(gate, lambda: _Serving(real, wanted), "serve")
     on = _benchmark(True)
     off = _benchmark(False)
     unchanged = json.dumps(on, sort_keys=True, default=str) == json.dumps(

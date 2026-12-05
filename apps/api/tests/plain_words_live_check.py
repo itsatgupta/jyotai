@@ -1,8 +1,11 @@
 """Check the deployed API's "In plain words" panel and Astrologer's view (synthetic birth only).
 
 NEXT-PLAINWORDS-01 wrote it for the panel; NEXT-ASTRO-VIEW-01 adds the view and reads the panel's
-mode instead of assuming it is off.  Without the preview token: no ``astrologers_view`` ever (the
-view stays off for everyone unless ``ASTRO_VIEW_ENABLED`` is on), the panel only when
+mode instead of assuming it is off.  Since the owner's decision of 2026-12-05 the answer never
+waits for the view: it carries ``astro_view_ticket`` and the view is fetched afterwards from
+``POST /api/v1/astro-view`` (this script does what the web does and times both).  Without the
+preview token: no ticket ever and the view endpoint 404 (the view stays off for everyone unless
+``ASTRO_VIEW_ENABLED`` is on), the panel only when
 ``/health/explainer`` says ``panel_mode`` is ``on`` (it is read with the token), ``model_id``
 "none", and ``/health/explainer`` 404.  With the token (read only from ``--env-file``, key
 ``EXPLAINER_PREVIEW_TOKEN``, never printed): one answer per domain carries the deterministic panel
@@ -18,6 +21,7 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any, Final
 
@@ -91,6 +95,9 @@ def main() -> int:
         print(f"/health/explainer without the token: {hidden}")
         if hidden != 404:
             problems.append("health visible without the token")
+        view_hidden = client.post(
+            f"{args.api}/api/v1/astro-view", json={"ticket": "t" * 32}
+        ).status_code
         if not token:
             print("no EXPLAINER_PREVIEW_TOKEN in the env file: the preview check was not run")
             return 2
@@ -99,13 +106,16 @@ def main() -> int:
         print("health with the token:", json.dumps({k: health.get(k) for k in HEALTH_KEYS}))
         panel_on = health.get("panel_mode") == "on"
         view_on = bool(health.get("astro_view_enabled"))
+        print(f"/api/v1/astro-view without the token: {view_hidden}")
+        if not view_on and view_hidden != 404:
+            problems.append("view endpoint open without the token")
         for domain, question in QUESTIONS.items():
             for answer in _answers(client, args.api, question, {}):
                 if answer.get("model_id") != "none":
                     problems.append(f"{domain}: a model answered without the token")
                 if ("plain_words" in answer) != panel_on:
                     problems.append(f"{domain}: panel without the token differs from panel_mode")
-                if "astrologers_view" in answer and not view_on:
+                if "astro_view_ticket" in answer and not view_on:
                     problems.append(f"{domain}: Astrologer's view without the token")
         print(
             f"without the token: model_id none, panel {'on' if panel_on else 'off'} as configured, "
@@ -119,7 +129,9 @@ def main() -> int:
             return 1 if problems else 0
         views = 0
         for domain, question in QUESTIONS.items():
+            started = time.monotonic()
             (answer,) = _answers(client, args.api, question, headers)
+            answered = time.monotonic()
             panel = answer.get("plain_words")
             print(f"\n## {domain}: {question}")
             if panel is None or panel.get("model_id") != "none":
@@ -129,14 +141,28 @@ def main() -> int:
             for paragraph in panel["paragraphs"]:
                 if RAW_CODE.search(paragraph["text"]):
                     problems.append(f"{domain}: raw status code in the panel")
-            view = answer.get("astrologers_view")
-            if view is None:
-                print("(no Astrologer's view: rejected, capped, timed out or unavailable)")
+            if "astrologers_view" in answer:
+                problems.append(f"{domain}: the answer waited for the view")
+            ticket = answer.get("astro_view_ticket")
+            print(f"answer with its panel in {answered - started:.1f} s; ticket: {bool(ticket)}")
+            if not ticket:
+                print("(no ticket: a cached rejection, the daily cap, or no provider)")
                 continue
+            fetched = client.post(
+                f"{args.api}/api/v1/astro-view", json={"ticket": ticket}, headers=headers
+            )
+            fetched.raise_for_status()
+            after = time.monotonic() - answered
+            body = fetched.json()
+            if body.get("status") != "ready":
+                print(f"(no Astrologer's view after {after:.1f} s: rejected, failed or timed out)")
+                continue
+            view = body["view"]
             views += 1
             print(
-                f"Astrologer's view ({view['writer_model']} / {view['judge_model']}, writer "
-                f"{view['writer_latency_ms']} ms, judge {view['judge_latency_ms']} ms):"
+                f"Astrologer's view {after:.1f} s after the answer ({view['writer_model']} / "
+                f"{view['judge_model']}, writer {view['writer_latency_ms']} ms, judge "
+                f"{view['judge_latency_ms']} ms{', cached' if view.get('cached') else ''}):"
             )
             for paragraph in view["paragraphs"]:
                 print(f"  {paragraph['text']}")

@@ -8,13 +8,25 @@ relate to it, and why there is no date or ranking.  It replaces the retired live
 
 The LLM is not the calculator.  The writer reads :class:`AstroViewInput`, built by code from the
 finished answer: the panel the reader sees, the rules the answer shows with their owner-approved
-plain words, the owner-approved glossary, and references (``{fact:lord10_in}``,
-``{period:p2}``, ``{name:house10}``, ``{rule:r1}``) with the text each renders.  Never the
-question, birth details, held text or review-pack content.  It writes free prose, but every
+plain words, the owner-approved glossary, and references (``{fact:lord10_place}``,
+``{period:running_md}``, ``{name:house10}``, ``{rule:r1}``).  Never the question, birth details,
+held text or review-pack content.
+
+**No chart value reaches a model** (owner decision, 2026-12-05): the panel comes in its reference
+form, every chart value (the Lagna sign, house signs and lords, placements, the nakshatra, every
+Dasha period and date) replaced by its reference id with a fixed role that holds no value
+(:meth:`AstroViewInput.payload`); only names that hold no chart value ("the 10th house", "Venus")
+and the app's own method for the area show their text.  The writer writes free prose, but every
 planet, sign, nakshatra, house, lord number, date and number comes from a reference the app
-renders ("facts by reference"); only a passage of eight or more words copied exactly from an
-owner-approved text (a paraphrase, a rule statement, a glossary entry, the panel's timing note)
-keeps its own words.
+renders after the checks ("facts by reference"); only a passage of eight or more words copied
+exactly from an owner-approved text (a paraphrase, a rule statement, a glossary entry, the panel's
+timing note) keeps its own words.  The judge reads the same reference form and the draft as the
+writer wrote it.  An accepted draft is cached in that form (no chart value) by the hash of what
+the models read, and rendered with each answer's own values.
+
+The answer never waits for the view (owner decision, 2026-12-05): :meth:`AstroViewWriter.start`
+returns a single-use ticket at once and the work runs in the background; the web fetches the
+view with the ticket (``POST /api/v1/astro-view``) after the answer is shown.
 
 Before the view is shown:
 
@@ -29,21 +41,21 @@ Any failure drops the whole view (the panel still shows); the reason code is cou
 never the text.  :class:`AstroViewWriter` never raises.
 """
 
+import asyncio
 import hashlib
 import json
 import logging
 import re
-import threading
+import secrets
 import time
 from collections import OrderedDict
 from collections.abc import Callable, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
-from concurrent.futures import TimeoutError as FutureTimeout
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
 from threading import Lock
 from typing import Final, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from astrologer.composition.children_guard import (
     CHILD_HELD_NOTICE,
@@ -92,11 +104,16 @@ ASTRO_VIEW_HEADING: Final = "Astrologer's view"
 ASTRO_VIEW_LABEL: Final = (
     "Written by AI from the evidence above; the evidence is the source of truth."
 )
-INPUT_VERSION: Final = "astro-view-input-v1"
-WRITER_PROMPT_VERSION: Final = "astro-view-writer-v1"
-JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v1"
-CHECKS_VERSION: Final = "astro-view-checks-v1"
+# v2 (owner decision, 2026-12-05): the reference form; no chart value reaches a model.
+INPUT_VERSION: Final = "astro-view-input-v2"
+WRITER_PROMPT_VERSION: Final = "astro-view-writer-v2"
+JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v2"
+CHECKS_VERSION: Final = "astro-view-checks-v2"
 DEFAULT_DEADLINE_SECONDS: Final = 45.0
+# A ticket (the answer's handle on its view) is single-use and kept at most this long.
+TICKET_TTL_SECONDS: Final = 600.0
+MAX_TICKETS: Final = 2048
+TICKET_RE: Final = re.compile(r"^[A-Za-z0-9_-]{32}$")
 # A passage copied exactly from an owner-approved text keeps its own words from this length on.
 APPROVED_COPY_WORDS: Final = 8
 MIN_PARAGRAPH_CHARS: Final = 60
@@ -131,8 +148,16 @@ _REWRITE_HINTS: Final[Mapping[str, str]] = {
     "invalid_output": "return JSON exactly as asked",
 }
 MAX_VIEW_CHARS: Final = 5000
+# Checks whose detail is measured on the rendered text (with the chart's values): never sent
+# back to the writer.
+_RENDERED_DETAILS: Final = frozenset(
+    {"paragraph_count", "paragraph_too_short", "paragraph_too_long", "view_too_long"}
+)
 
 RefKind = Literal["fact", "period", "name", "rule", "prov"]
+_BARE_PLANET: Final = re.compile(
+    r"(?:the )?(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)"
+)
 RefForm = Literal["clause", "noun phrase", "sentence"]
 REFERENCE_RE: Final = re.compile(r"\{(fact|period|name|rule|prov):([a-z0-9_]{1,40})\}")
 _REF_ID: Final = r"^(fact|period|name|rule|prov):[a-z0-9_]{1,40}$"
@@ -143,12 +168,22 @@ class _Frozen(BaseModel):
 
 
 class ViewReference(_Frozen):
-    """One value the writer may cite: the app renders ``text`` in its place."""
+    """One value the writer may cite: the app renders ``text`` in its place.  The models read
+    ``text`` only when ``shown`` (a name or the app's own method, never a chart value); for
+    every other reference they read ``role``, which holds no value."""
 
     id: str = Field(pattern=_REF_ID)
     kind: RefKind
     form: RefForm
     text: str = Field(min_length=1)
+    role: str = ""
+    shown: bool = False
+
+    @model_validator(mode="after")
+    def _a_hidden_value_has_a_role(self) -> "ViewReference":
+        if not self.shown and not self.role.strip():
+            raise ValueError("a reference whose text the models do not read needs a role")
+        return self
 
     @property
     def reference(self) -> str:
@@ -175,7 +210,7 @@ class AstroViewInput(_Frozen):
     """Everything the writer and the judge read (besides the fixed glossary in their
     instructions).  Built by code from the finished answer (``application.astro_view_input``)."""
 
-    input_version: Literal["astro-view-input-v1"] = INPUT_VERSION
+    input_version: Literal["astro-view-input-v2"] = INPUT_VERSION
     domain: str
     area: str
     include_provisional: bool = False
@@ -203,11 +238,31 @@ class AstroViewInput(_Frozen):
         parts += [rule.statement for rule in self.rules]
         parts += [rule.plain_words for rule in self.rules if rule.plain_words]
         parts += [reference.text for reference in self.references]
+        parts += [reference.role for reference in self.references]
         parts += [entry.text for entry in glossary.entries]
         return " ".join(parts)
 
+    def hidden_texts(self) -> tuple[str, ...]:
+        """The chart values: the text of every reference the models do not read."""
+        return tuple(reference.text for reference in self.references if not reference.shown)
+
+    def values_in(self, text: str) -> tuple[str, ...]:
+        """The chart values found in ``text`` (a request about to be sent).  A rule's statement
+        is the rule's own text, and a bare planet name (the 10th lord's, say) is also a fixed
+        word of the panel; both are left out."""
+        return tuple(
+            reference.text
+            for reference in self.references
+            if not reference.shown
+            and reference.kind not in {"rule", "prov"}
+            and _BARE_PLANET.fullmatch(reference.text) is None
+            and re.search(rf"(?<!\w){re.escape(reference.text)}(?!\w)", text) is not None
+        )
+
     def payload(self) -> dict[str, object]:
-        """What the models read (the glossary is in their fixed instructions)."""
+        """What the models read (the glossary is in their fixed instructions): the panel in
+        reference form, the rules, and each reference with its text only when it is a name or
+        the app's method (``renders``), else with its role (``stands_for``).  No chart value."""
         return {
             "area": self.area,
             "provisional_items_included": self.include_provisional,
@@ -226,12 +281,28 @@ class AstroViewInput(_Frozen):
                 for rule in self.rules
             ],
             "references": [
-                {"ref": reference.reference, "reads_as": reference.form, "renders": reference.text}
+                {"ref": reference.reference, "reads_as": reference.form}
+                | (
+                    {"renders": reference.text}
+                    if reference.shown
+                    else {"stands_for": reference.role}
+                )
                 for reference in self.references
             ],
         }
 
+    def payload_sha256(self) -> str:
+        """The hash of what the models read: equal for two answers whose model input is equal,
+        whatever their chart values (the cache key; ``AstrologersView.input_sha256``)."""
+        payload = json.dumps(
+            {"input_version": self.input_version, "payload": self.payload()},
+            sort_keys=True,
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(payload.encode()).hexdigest()
+
     def content_sha256(self) -> str:
+        """The hash of the whole input, chart values included (this answer's own input)."""
         payload = json.dumps(self.model_dump(mode="json"), sort_keys=True, ensure_ascii=False)
         return hashlib.sha256(payload.encode()).hexdigest()
 
@@ -252,37 +323,53 @@ def writer_instructions(glossary: Glossary) -> str:
             'You write a short "Astrologer\'s view" that explains, warmly and plainly, how '
             "that answer was reached. You explain; you never add to the answer.",
             "",
+            "You never see the reader's chart. In the INPUT every chart value (the signs, the "
+            "planets that are house lords, where planets are placed, the birth nakshatra, the "
+            "Dasha periods and every date) is a reference such as {fact:lagna_sign} or "
+            '{period:running_md}; its "stands_for" says what it is. After your text is checked, '
+            "the app puts the reader's value in place of each reference. So write every sentence "
+            "so that it is true and reads well whatever the value is. Never guess, describe or "
+            "judge a value: never say what a sign, placement, planet or period is like, whether "
+            "two references are the same planet, sign or period, or that a period's lord is a "
+            "house lord or a kāraka, unless the INPUT states it.",
+            "",
             "Use only the INPUT (the panel shown above the view, the rules the answer shows with "
             "their owner-approved plain words, and the references) and the GLOSSARY below. "
             "Nothing else: no outside astrology knowledge, no other texts, no general meanings "
             "of planets, signs or houses that the INPUT and the GLOSSARY do not state.",
             "",
-            "Write three to six short paragraphs of two to four sentences each, in this order, "
+            "Write three to five short paragraphs of two to four sentences each, in this order, "
             "as far as the INPUT allows:",
             "1. What was looked at and why: the house the area is read from (only as "
             "{fact:area_houses} states it; without that reference, do not say which house an "
-            "area is read from), its lord and where that lord sits, the kāraka if the panel "
-            "names one. Give a reason only where the INPUT or the GLOSSARY states it (for "
-            "example what a house lord or a kāraka is); never add a reason of your own.",
+            "area is read from), the sign it falls in, its lord and where that lord is placed, "
+            "and the kāraka if the panel names one, each with the panel's own references (for "
+            'example "{name:house10} falls in {fact:house10_sign}, so {fact:lord10_planet} is '
+            '{name:lord10}; it is placed in {fact:lord10_place}."). Give a reason only where the '
+            "INPUT or the GLOSSARY states it (for example what a house lord or a kāraka is); "
+            "never add a reason of your own.",
             "2. What the approved texts say about it: each rule the answer shows, in plain "
             "words. You may reuse the owner-approved plain words and the rule's own wording. If "
-            "the answer shows no rule, say so plainly and explain only what was calculated.",
-            "3. How the periods relate to it: the Dasha periods the panel names, and which of "
-            "their lords are the house lords or kārakas above, only as the references state it.",
+            "the answer shows no rule, say plainly that the answer shows no reviewed rule for "
+            "this, and explain only what was calculated.",
+            "3. How the periods relate to it: the Mahadasha and Antardasha running on the date "
+            "of the answer and the other periods the panel names, with the clauses the INPUT "
+            "lists for each period's lord (for example \"During {period:running_md}, "
+            '{fact:running_md_lord_rules}.").',
             "4. Why there is no date or ranking: from the panel's timing note and the GLOSSARY.",
             "",
             "Facts by reference (strict). Never write a planet, sign, nakshatra, house number, "
             "lord number, date, month, year or any other number yourself, in digits or in words "
             '("tenth house", "first lord", "two periods", "nine"). Write the reference '
-            "instead, exactly as listed: {name:house10}, {fact:lord10_in}, {period:p1}. The app "
-            'replaces each reference with the text in its "renders" field, so build each '
-            'sentence around that text: a "clause" reference is a whole clause '
-            '("{fact:lord10_in}." or "Here, {fact:lord10_in}, and ..."); a "noun phrase" '
-            'reference stands where a noun stands ("During {period:p1}, ..."; '
-            '"{name:lord10} is read for ..."); a "sentence" reference ({rule:r1}) quotes the '
-            "whole rule and stands as its own sentence. The one exception: a passage of eight "
-            "or more words copied exactly from an owner-approved plain-words text, a rule "
-            "statement, the timing note or the GLOSSARY keeps its own words.",
+            'instead, exactly as listed. Each reference reads as its "reads_as" says: a '
+            '"noun phrase" stands where a noun stands ("{fact:lord10_planet} is placed in '
+            '{fact:lord10_place}"; "During {period:p1}, ..."; "{name:lord10} is read for ..."); a '
+            '"clause" is a whole clause ("Here, {fact:running_md_lord_in}." or "..., and '
+            '{fact:p1_lord_rules}."); a "sentence" reference ({rule:r1}) quotes the whole rule '
+            'and stands as its own sentence. A reference with "renders" shows the words the '
+            "app will print. The one exception: a passage of eight or more words copied exactly "
+            "from an owner-approved plain-words text, a rule statement, the timing note or the "
+            "GLOSSARY keeps its own words.",
             "So, outside a reference, never write: Sun, Moon, Mars, Mercury, Jupiter, Venus, "
             'Saturn, Rahu, Ketu, any sign or nakshatra name, "1st" to "12th" or "first" to '
             '"twelfth" before house or lord, a month or a year, or a count ("one house", '
@@ -300,7 +387,7 @@ def writer_instructions(glossary: Glossary) -> str:
             "advantage, ahead, recommend, score, points, rating, weight, tally, good, bad, strong, "
             "weak, positive, negative, great, ideal, powerful, beneficial, benefic, malefic, "
             "promising, fortunate, lucky, auspicious, favourable, excellent, poor, harmful, "
-            "challenging;",
+            "challenging, important, significant, key, major, crucial, special;",
             "- add a meaning, outcome or life area the INPUT does not state, or drop a limit it "
             'states ("context", "does not establish");',
             "- give advice, remedies, gemstones, mantras or rituals, or mention health, illness, "
@@ -321,8 +408,8 @@ def writer_instructions(glossary: Glossary) -> str:
             "",
             "Before you answer, reread every sentence: replace each planet, sign, nakshatra, house "
             "or lord number, date or count you wrote yourself with its reference, or rewrite the "
-            "sentence without it; and remove any sentence the INPUT does not support. Return "
-            "JSON: "
+            "sentence without it; check that each reference is used for what it stands for; and "
+            "remove any sentence the INPUT does not support. Return JSON: "
             '{"paragraphs": ["first paragraph", "second paragraph", "..."]}.',
             "",
             "GLOSSARY (owner-approved):",
@@ -367,17 +454,23 @@ def judge_instructions(glossary: Glossary) -> str:
             'You check a draft "Astrologer\'s view" before a newcomer sees it. The draft '
             "explains a deterministic astrology answer. Compare each numbered sentence of the "
             "draft with the INPUT (the panel the reader sees, the rules the answer shows with "
-            "their owner-approved plain words, the references and what each renders) and the "
-            "GLOSSARY below. Nothing else counts as support, in particular not general "
-            "astrology knowledge.",
+            "their owner-approved plain words, and the references) and the GLOSSARY below. "
+            "Nothing else counts as support, in particular not general astrology knowledge.",
+            "",
+            "The INPUT and the draft are in reference form: each {kind:id} stands for a value the "
+            'app fills in later from the reader\'s chart ("stands_for" says what it is) or for '
+            'the words in its "renders". Neither you nor the writer sees the chart values; judge '
+            "how each reference is used, not what its value might be. A reference used for what "
+            "it stands for, in the way the panel uses it, is a stated fact.",
             "",
             "For each sentence decide:",
             '- "supported": every claim in it is stated in the INPUT or the GLOSSARY, or '
             "follows directly from them: a restatement, a plain-words rewording that keeps the "
-            "meaning and every limit, or a direct link of two stated facts (for example "
-            '"Jupiter is your 10th lord" and "the Jupiter Mahadasha" give "the Jupiter '
-            'Mahadasha is a period of your 10th lord"). A sentence with no claim (a greeting, '
-            'a transition such as "Let me walk you through how this was read") is supported. A '
+            "meaning and every limit, or a direct link of two stated facts (for example the panel "
+            'says "{fact:house10_sign} is ruled by {fact:lord10_planet}, so {fact:lord10_planet} '
+            'is your 10th lord" and the sentence says "{fact:lord10_planet}, the planet that rules '
+            '{fact:house10_sign}, is {name:lord10}"). A sentence with no claim (a greeting, a '
+            'transition such as "Let me walk you through how this was read") is supported. A '
             "sentence that only describes the INPUT itself and is true of it (for example "
             '"The answer shows no reviewed rule for this", "The panel names no kāraka for this '
             'area") is supported.',
@@ -385,16 +478,21 @@ def judge_instructions(glossary: Glossary) -> str:
             'INPUT does not state; changes a meaning or drops a limit (for example "context" '
             'turned into a promise, "does not establish" left out where the sentence states '
             "what the text links); predicts or times an event; compares, ranks or weighs "
-            "periods or indications; gives advice or a remedy; states certainty; gets a fact "
-            "wrong; presents a provisional item as reviewed or without calling it provisional.",
+            "periods or indications; gives advice or a remedy; states certainty; uses a "
+            "reference for something it does not stand for, or says something about a value "
+            "the INPUT does not state (that two references are the same planet or period, that "
+            "a period's lord is a house lord or a kāraka, what a sign, placement or period is "
+            "like or means); presents a provisional item as reviewed or without calling it "
+            "provisional.",
             "",
             "Be strict: when unsure, mark the sentence unsupported. Judge meaning, not style.",
             "",
             'Return JSON: {"sentences": [{"n": 1, "verdict": "supported", "reason": '
             '"none", "problem": ""}, ...]} with exactly one entry per draft sentence, in '
             'order. "reason" is one of: ' + reasons + ' ("none" only for a supported '
-            'sentence). "problem": for an unsupported sentence, the words at fault (at most '
-            'twenty words); otherwise "".',
+            'sentence; "wrong_fact" for a reference used for what it does not stand for). '
+            '"problem": for an unsupported sentence, the words at fault (at most twenty '
+            'words); otherwise "".',
             "",
             "GLOSSARY (owner-approved):",
             _glossary_block(glossary),
@@ -455,7 +553,8 @@ class _JudgeOutput(BaseModel):
 # --- rendering ------------------------------------------------------------------------------
 
 _SENTENCE_START: Final = re.compile(r"(?:^|[.!?][\"”)]?)\s*$")
-_SPLIT: Final = re.compile(r"(?<=[.!?])[\"”)]?\s+(?=[A-Z\"“(])")
+# A sentence may start with a reference ("{fact:lord10_planet} is placed in ...").
+_SPLIT: Final = re.compile(r"(?<=[.!?])[\"”)]?\s+(?=[A-Z\"“({])")
 
 
 def references(text: str) -> tuple[str, ...]:
@@ -492,7 +591,8 @@ def render(text: str, refs: Mapping[str, ViewReference]) -> tuple[str, tuple[str
 
 
 def split_sentences(paragraphs: Sequence[str]) -> list[str]:
-    """The rendered view as numbered sentences (the judge's unit)."""
+    """The draft as numbered sentences, in the reference form the writer wrote (the judge's
+    unit; the judge never reads a chart value)."""
     return [part.strip() for text in paragraphs for part in _SPLIT.split(text) if part.strip()]
 
 
@@ -712,13 +812,14 @@ class AstroViewTrace:
 
     view_input: AstroViewInput
     outcome: Outcome
-    stage: Literal["writer", "checks", "judge", "build", ""] = ""
+    stage: Literal["input", "writer", "checks", "judge", "build", "render", ""] = ""
     reason: str | None = None
     # The words at fault (a check's match, or the judge's sentence number and note): for the
     # offline gate only, never logged or returned.
     detail: str = ""
     writer_output: str | None = None
     judge_output: str | None = None
+    # The judge's unit: the draft's sentences in the reference form the writer wrote.
     sentences: tuple[str, ...] = ()
     writer_latency_ms: int = 0
     judge_latency_ms: int = 0
@@ -730,23 +831,34 @@ class AstroViewTrace:
     draft_rejections: tuple[tuple[str, str], ...] = ()
 
 
+@dataclass(frozen=True)
+class _Accepted:
+    """A cached accepted draft, in the reference form the judge accepted (no chart value)."""
+
+    paragraphs: tuple[str, ...]
+    writer_latency_ms: int
+    judge_latency_ms: int
+
+
 class _Cache:
-    """A bounded, process-local, thread-safe LRU of view outcomes by input hash; a rejected
-    input is cached too (not paid for again); a timeout or provider failure is not."""
+    """A bounded, process-local, thread-safe LRU of view outcomes by the hash of what the models
+    read: an accepted draft in reference form (no chart value; rendered with each answer's own
+    values), or None for a rejected input (not paid for again).  A timeout or provider failure
+    is not cached."""
 
     def __init__(self, size: int) -> None:
         self._size = size
         self._lock = Lock()
-        self._items: OrderedDict[str, AstrologersView | None] = OrderedDict()
+        self._items: OrderedDict[str, _Accepted | None] = OrderedDict()
 
-    def get(self, key: str) -> tuple[bool, AstrologersView | None]:
+    def get(self, key: str) -> tuple[bool, _Accepted | None]:
         with self._lock:
             if key not in self._items:
                 return False, None
             self._items.move_to_end(key)
             return True, self._items[key]
 
-    def put(self, key: str, value: AstrologersView | None) -> None:
+    def put(self, key: str, value: _Accepted | None) -> None:
         with self._lock:
             self._items[key] = value
             self._items.move_to_end(key)
@@ -759,18 +871,28 @@ class _Cache:
 
 
 ASTRO_VIEW_CACHE: Final = _Cache(512)
-_POOL: Final = ThreadPoolExecutor(max_workers=4, thread_name_prefix="astro-view")
+_POOL: Final = ThreadPoolExecutor(max_workers=8, thread_name_prefix="astro-view")
+# Past the deadline the waiting request stops waiting; a call already running finishes (its own
+# timeout is the deadline) and the view is dropped as a timeout.
+_GRACE_SECONDS: Final = 1.0
 
 
 def _elapsed_ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
 
 
+def _failure(error: Exception) -> str:
+    """A provider failure as a category and an HTTP status only (never the message)."""
+    category = getattr(error, "category", None) or type(error).__name__
+    status = getattr(error, "http_status_code", None)
+    return f"{category}:{status}" if status is not None else str(category)
+
+
 @dataclass
 class _Attempt:
     """What one attempt produced so far (filled by the worker thread)."""
 
-    stage: Literal["writer", "checks", "judge", "build", ""] = ""
+    stage: Literal["input", "writer", "checks", "judge", "build", "render", ""] = ""
     reason: str | None = None
     detail: str = ""
     writer_output: str | None = None
@@ -780,15 +902,103 @@ class _Attempt:
     judge_latency_ms: int = 0
     responses: list[CompositionProviderResponse] = field(default_factory=list)
     view: AstrologersView | None = None
+    accepted: tuple[str, ...] = ()
     failed: bool = False
+    timed_out: bool = False
     # Each draft's check rejection, in order (a rewrite follows each but the last).
     draft_rejections: list[tuple[str, str]] = field(default_factory=list)
 
 
+class PendingView:
+    """One answer's view: ready at once (a cache hit) or being written in the background.
+    :meth:`result` and :meth:`wait` never raise and wait at most until the deadline."""
+
+    def __init__(
+        self,
+        *,
+        future: "Future[AstrologersView | None] | None" = None,
+        view: AstrologersView | None = None,
+        started: float = 0.0,
+        deadline: float = 0.0,
+    ) -> None:
+        self._future = future
+        self._view = view
+        self._until = started + deadline + _GRACE_SECONDS
+
+    def _remaining(self) -> float:
+        return max(0.0, self._until - time.monotonic())
+
+    def result(self) -> AstrologersView | None:
+        if self._future is None:
+            return self._view
+        try:
+            return self._future.result(timeout=self._remaining())
+        except Exception:  # noqa: BLE001 - a timeout or any failure: no view
+            return None
+
+    async def wait(self) -> AstrologersView | None:
+        """As :meth:`result`, without holding a thread while the view is written."""
+        if self._future is None:
+            return self._view
+        try:
+            return await asyncio.wait_for(
+                asyncio.shield(asyncio.wrap_future(self._future)), timeout=self._remaining()
+            )
+        except Exception:  # noqa: BLE001 - a timeout or any failure: no view
+            return None
+
+
+class _Tickets:
+    """Single-use tickets for pending views, process-local, bounded, each kept at most
+    :data:`TICKET_TTL_SECONDS`.  A ticket is 32 random URL-safe characters (192 bits); it is
+    never logged."""
+
+    def __init__(self, ttl_seconds: float = TICKET_TTL_SECONDS, size: int = MAX_TICKETS) -> None:
+        self._ttl = ttl_seconds
+        self._size = size
+        self._lock = Lock()
+        self._items: OrderedDict[str, tuple[float, PendingView]] = OrderedDict()
+
+    def issue(self, pending: PendingView) -> str:
+        ticket = secrets.token_urlsafe(24)
+        now = time.monotonic()
+        with self._lock:
+            self._expire(now)
+            self._items[ticket] = (now, pending)
+            while len(self._items) > self._size:
+                self._items.popitem(last=False)
+        return ticket
+
+    def take(self, ticket: str) -> PendingView | None:
+        """The pending view, once; None for an unknown, used or expired ticket."""
+        if TICKET_RE.fullmatch(ticket) is None:
+            return None
+        with self._lock:
+            self._expire(time.monotonic())
+            item = self._items.pop(ticket, None)
+        return None if item is None else item[1]
+
+    def __len__(self) -> int:
+        with self._lock:
+            self._expire(time.monotonic())
+            return len(self._items)
+
+    def _expire(self, now: float) -> None:
+        while self._items:
+            ticket, (issued, _pending) = next(iter(self._items.items()))
+            if now - issued <= self._ttl:
+                return
+            del self._items[ticket]
+
+
 class AstroViewWriter:
-    """Writes, checks and judges one view per answer (cached by input hash) and returns it, or
-    None.  Never raises: a timeout, a provider failure, invalid output, a failed check or a
-    judge rejection all leave the answer with its panel only (counted, logged by code)."""
+    """Writes, checks and judges one view per answer and returns it, or None.  Never raises: a
+    timeout, a provider failure, invalid output, a failed check or a judge rejection all leave
+    the answer with its panel only (counted, logged by code).
+
+    :meth:`start` returns at once with a ticket (the work runs in the background; the answer
+    never waits); :meth:`take` hands the pending view to the one request that fetches it;
+    :meth:`view` waits for it (the gate and tests)."""
 
     def __init__(
         self,
@@ -803,6 +1013,7 @@ class AstroViewWriter:
         cache: _Cache | None = ASTRO_VIEW_CACHE,
         usage: ExplainerUsage | None = None,
         observer: Callable[[AstroViewTrace], None] | None = None,
+        tickets: _Tickets | None = None,
     ) -> None:
         self._writer = writer
         self._judge = judge
@@ -816,6 +1027,7 @@ class AstroViewWriter:
         self._cache = cache
         self._usage = usage
         self._observer = observer
+        self._tickets = tickets or _Tickets()
 
     @property
     def glossary(self) -> Glossary:
@@ -829,9 +1041,13 @@ class AstroViewWriter:
     def judge_model(self) -> str:
         return self._judge_model
 
+    @property
+    def pending_tickets(self) -> int:
+        return len(self._tickets)
+
     def _key(self, view_input: AstroViewInput) -> str:
         parts = (
-            view_input.content_sha256(),
+            view_input.payload_sha256(),
             hashlib.sha256(self._writer_instructions.encode()).hexdigest(),
             hashlib.sha256(self._judge_instructions.encode()).hexdigest(),
             WRITER_PROMPT_VERSION,
@@ -843,33 +1059,85 @@ class AstroViewWriter:
         )
         return hashlib.sha256("|".join(parts).encode()).hexdigest()
 
+    def start(self, view_input: AstroViewInput) -> str | None:
+        """A ticket for this answer's view, at once; None when no view will come (a cached
+        rejection, or the daily call cap).  Never raises."""
+        try:
+            pending = self._begin(view_input)
+        except Exception:  # noqa: BLE001 - the answer is never held up by the view
+            _LOGGER.warning("astro_view_start_failed")
+            return None
+        if pending is None:
+            return None
+        return self._tickets.issue(pending)
+
+    def take(self, ticket: str) -> PendingView | None:
+        """The pending view for ``ticket``, once (single use)."""
+        return self._tickets.take(ticket)
+
     def view(self, view_input: AstroViewInput) -> AstrologersView | None:
+        """Write (or take from the cache) and wait for the view; None when there is none."""
+        pending = self._begin(view_input)
+        return None if pending is None else pending.result()
+
+    def _begin(self, view_input: AstroViewInput) -> PendingView | None:
         key = self._key(view_input)
         if self._cache is not None:
             hit, cached = self._cache.get(key)
             if hit:
                 if self._usage is not None:
                     self._usage.record_cache_hit()
-                view = cached.model_copy(update={"cached": True}) if cached else None
+                view = self._from_cache(view_input, cached) if cached is not None else None
                 self._trace(AstroViewTrace(view_input, "cache_hit", view=view))
-                return view
+                return None if view is None else PendingView(view=view)
         if self._usage is not None and not self._usage.try_start_view():
             self._trace(AstroViewTrace(view_input, "capped"))
             return None
         started = time.monotonic()
-        attempt = _Attempt()
-        stop = threading.Event()
-        future = _POOL.submit(self._produce, view_input, attempt, stop)
-        try:
-            future.result(timeout=self._deadline)
-        except FutureTimeout:
-            stop.set()
-            latency = _elapsed_ms(started)
-            if self._usage is not None:
-                self._usage.record_view("timeout", latency_ms=latency)
-            _LOGGER.warning("astro_view_timeout latency_ms=%d", latency)
-            self._finish(view_input, attempt, "timeout", latency)
+        future = _POOL.submit(self._run, view_input, key, started)
+        return PendingView(future=future, started=started, deadline=self._deadline)
+
+    def _from_cache(self, view_input: AstroViewInput, cached: _Accepted) -> AstrologersView | None:
+        """A cached draft rendered with this answer's own values (the same deterministic checks
+        again: a value of another length could break a paragraph's length limit)."""
+        problems, checked = view_problems(cached.paragraphs, view_input, self._glossary)
+        if checked is None:
+            _LOGGER.warning("astro_view_rejected reason=render:%s latency_ms=0", problems[0].reason)
             return None
+        view = self._build(view_input, checked, cached.writer_latency_ms, cached.judge_latency_ms)
+        return None if view is None else view.model_copy(update={"cached": True})
+
+    def _build(
+        self, view_input: AstroViewInput, checked: CheckedView, writer_ms: int, judge_ms: int
+    ) -> AstrologersView | None:
+        try:
+            return AstrologersView(
+                input_version=view_input.input_version,
+                writer_prompt_version=WRITER_PROMPT_VERSION,
+                judge_prompt_version=JUDGE_PROMPT_VERSION,
+                checks_version=CHECKS_VERSION,
+                provider_id=self._provider_id,
+                writer_model=self._writer_model,
+                judge_model=self._judge_model,
+                input_sha256=view_input.payload_sha256(),
+                mentions_provisional=view_input.include_provisional
+                and any(rule.kind == "provisional item" for rule in view_input.rules),
+                writer_latency_ms=writer_ms,
+                judge_latency_ms=judge_ms,
+                paragraphs=tuple(
+                    AstroViewParagraph(text=text, cites=cites)
+                    for text, cites in zip(checked.paragraphs, checked.cites, strict=True)
+                ),
+            )
+        except ValidationError:
+            return None
+
+    # The worker (background): writer -> checks -> judge -> build, then the outcome is counted,
+    # logged and cached here, whether or not anyone still waits for it.
+    def _run(self, view_input: AstroViewInput, key: str, started: float) -> AstrologersView | None:
+        attempt = _Attempt()
+        try:
+            self._produce(view_input, attempt, started)
         except Exception:  # noqa: BLE001 - never raise: the panel is shown without a view
             attempt.failed = True
         latency = _elapsed_ms(started)
@@ -877,9 +1145,19 @@ class AstroViewWriter:
             if self._usage is not None:
                 self._usage.record_view("provider_failed", latency_ms=latency)
             _LOGGER.warning(
-                "astro_view_provider_failed stage=%s latency_ms=%d", attempt.stage, latency
+                "astro_view_provider_failed stage=%s reason=%s latency_ms=%d",
+                attempt.stage,
+                attempt.reason or "unknown",
+                latency,
             )
             self._finish(view_input, attempt, "provider_failed", latency)
+            return None
+        if attempt.timed_out or latency > self._deadline * 1000:
+            if self._usage is not None:
+                self._usage.record_view("timeout", latency_ms=latency)
+            _LOGGER.warning("astro_view_timeout latency_ms=%d", latency)
+            attempt.view = None
+            self._finish(view_input, attempt, "timeout", latency)
             return None
         if attempt.view is None:
             reason = f"{attempt.stage}:{attempt.reason or 'unknown'}"
@@ -898,27 +1176,34 @@ class AstroViewWriter:
             attempt.judge_latency_ms,
             latency,
         )
-        self._remember(key, attempt.view)
+        self._remember(
+            key, _Accepted(attempt.accepted, attempt.writer_latency_ms, attempt.judge_latency_ms)
+        )
         self._finish(view_input, attempt, "accepted", latency)
         return attempt.view
 
-    # The worker: writer -> checks -> judge -> build.  It records into ``attempt`` as it goes,
-    # so a timeout still reports what happened; ``stop`` keeps it from calling the judge after
-    # the deadline.
-    def _produce(
-        self, view_input: AstroViewInput, attempt: _Attempt, stop: threading.Event
-    ) -> None:
+    def _past_deadline(self, started: float) -> bool:
+        return time.monotonic() - started > self._deadline
+
+    def _produce(self, view_input: AstroViewInput, attempt: _Attempt, started: float) -> None:
         payload = view_input.payload()
+        # Defence in depth (owner decision, 2026-12-05): nothing is sent if a chart value is in
+        # what the models would read.
+        attempt.stage = "input"
+        if view_input.values_in(json.dumps(payload, ensure_ascii=False)):
+            attempt.reason = "payload_holds_a_chart_value"
+            return
         request: dict[str, object] = {"INPUT": payload}
         checked: CheckedView | None = None
+        paragraphs: list[str] = []
         for draft in range(MAX_REWRITES + 1):
-            if draft and stop.is_set():
-                attempt.reason = "deadline"
+            if self._past_deadline(started):
+                attempt.timed_out = True
                 return
             attempt.stage = "writer"
             if draft and self._usage is not None:
                 self._usage.record_rewrite_start()
-            started = time.monotonic()
+            call_started = time.monotonic()
             try:
                 response = self._writer.complete(
                     CompositionProviderRequest(
@@ -927,22 +1212,23 @@ class AstroViewWriter:
                         output_json_schema=WRITER_SCHEMA,
                     )
                 )
-            except Exception:  # noqa: BLE001 - any provider error drops the view
-                attempt.writer_latency_ms += _elapsed_ms(started)
+            except Exception as error:  # noqa: BLE001 - any provider error drops the view
+                attempt.writer_latency_ms += _elapsed_ms(call_started)
                 attempt.failed = True
+                attempt.reason = _failure(error)
                 return
-            latency = _elapsed_ms(started)
+            latency = _elapsed_ms(call_started)
             attempt.writer_latency_ms += latency
             attempt.responses.append(response)
             attempt.writer_output = response.output_json
             if self._usage is not None:
                 self._usage.record_call("writer", self._writer_model, response, latency)
             attempt.stage = "checks"
-            paragraphs: list[str] = []
             problems: list[CheckRejection]
             try:
                 paragraphs = _WriterOutput.model_validate_json(response.output_json).paragraphs
             except ValidationError:
+                paragraphs = []
                 problems, result = [CheckRejection("invalid_output")], None
             else:
                 problems, result = view_problems(paragraphs, view_input, self._glossary)
@@ -952,10 +1238,16 @@ class AstroViewWriter:
             first = problems[0]
             attempt.draft_rejections.append((first.reason, first.detail))
             attempt.reason, attempt.detail = first.reason, first.detail
+            # Told every problem and the words at fault: the writer's own words only (a
+            # rendered length is left out: it depends on the chart's values).
             listed = list(
                 dict.fromkeys(
                     f"{problem.reason}: {_REWRITE_HINTS.get(problem.reason, 'fix it')}"
-                    + (f' (at fault: "{problem.detail}")' if problem.detail else "")
+                    + (
+                        f' (at fault: "{problem.detail}")'
+                        if problem.detail and problem.reason not in _RENDERED_DETAILS
+                        else ""
+                    )
                     for problem in problems
                 )
             )
@@ -969,15 +1261,15 @@ class AstroViewWriter:
         if checked is None:
             return
         attempt.reason, attempt.detail = None, ""
-        sentences = split_sentences(checked.paragraphs)
+        sentences = split_sentences(paragraphs)
         attempt.sentences = tuple(sentences)
-        if stop.is_set():
-            attempt.reason = "deadline"
+        if self._past_deadline(started):
+            attempt.timed_out = True
             return
         attempt.stage = "judge"
         if self._usage is not None:
             self._usage.record_judge_start()
-        started = time.monotonic()
+        call_started = time.monotonic()
         try:
             response = self._judge.complete(
                 CompositionProviderRequest(
@@ -995,11 +1287,12 @@ class AstroViewWriter:
                     output_json_schema=JUDGE_SCHEMA,
                 )
             )
-        except Exception:  # noqa: BLE001 - any provider error drops the view
-            attempt.judge_latency_ms = _elapsed_ms(started)
+        except Exception as error:  # noqa: BLE001 - any provider error drops the view
+            attempt.judge_latency_ms = _elapsed_ms(call_started)
             attempt.failed = True
+            attempt.reason = _failure(error)
             return
-        attempt.judge_latency_ms = _elapsed_ms(started)
+        attempt.judge_latency_ms = _elapsed_ms(call_started)
         attempt.responses.append(response)
         attempt.judge_output = response.output_json
         if self._usage is not None:
@@ -1019,29 +1312,15 @@ class AstroViewWriter:
             )
             return
         attempt.stage = "build"
-        try:
-            attempt.view = AstrologersView(
-                input_version=view_input.input_version,
-                writer_prompt_version=WRITER_PROMPT_VERSION,
-                judge_prompt_version=JUDGE_PROMPT_VERSION,
-                checks_version=CHECKS_VERSION,
-                provider_id=self._provider_id,
-                writer_model=self._writer_model,
-                judge_model=self._judge_model,
-                input_sha256=view_input.content_sha256(),
-                mentions_provisional=view_input.include_provisional
-                and any(rule.kind == "provisional item" for rule in view_input.rules),
-                writer_latency_ms=attempt.writer_latency_ms,
-                judge_latency_ms=attempt.judge_latency_ms,
-                paragraphs=tuple(
-                    AstroViewParagraph(text=text, cites=cites)
-                    for text, cites in zip(checked.paragraphs, checked.cites, strict=True)
-                ),
-            )
-        except ValidationError:
+        attempt.view = self._build(
+            view_input, checked, attempt.writer_latency_ms, attempt.judge_latency_ms
+        )
+        if attempt.view is None:
             attempt.reason = "view_not_built"
+            return
+        attempt.accepted = tuple(paragraphs)
 
-    def _remember(self, key: str, value: AstrologersView | None) -> None:
+    def _remember(self, key: str, value: _Accepted | None) -> None:
         if self._cache is not None:
             self._cache.put(key, value)
 
@@ -1069,4 +1348,7 @@ class AstroViewWriter:
 
     def _trace(self, trace: AstroViewTrace) -> None:
         if self._observer is not None:
-            self._observer(trace)
+            try:
+                self._observer(trace)
+            except Exception:  # noqa: BLE001 - an observer never breaks a view
+                _LOGGER.warning("astro_view_observer_failed")

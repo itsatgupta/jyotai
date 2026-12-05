@@ -8,10 +8,13 @@
   ``ASTRO_VIEW_ENABLED=true``; with it off, only for the preview token.  It needs a provider that
   can run (``EXPLAINER_PROVIDER=anthropic`` with ``EXPLAINER_API_KEY``, or the ``LLM_*``
   transport).  The retired live explainer's switches (``EXPLAINER_ENABLED`` and the
-  ``X-JyotAI-Preview-Explainer: llm`` choice) open nothing.
+  ``X-JyotAI-Preview-Explainer: llm`` choice) open nothing.  The answer never waits for the view
+  (owner decision, 2026-12-05): it carries ``astro_view_ticket``, and ``POST /api/v1/astro-view``
+  with that ticket (and the same eligibility: the flag, or the token) returns the view when it is
+  ready, or ``{"status": "unavailable"}`` (rejected, failed, timed out, used or unknown).
 
 Every other request is served exactly as before, with no ``plain_words`` or
-``astrologers_view`` field.
+``astro_view_ticket`` field.
 
 The token is compared in constant time (``hmac.compare_digest``) and is never logged, returned
 or put in an error.  ``GET /health/explainer`` answers only a request carrying the token
@@ -25,7 +28,7 @@ import re
 from typing import Annotated, Final, Literal
 
 from fastapi import APIRouter, Header, HTTPException, Request, Response, status
-from pydantic import BaseModel, SecretStr
+from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.common.config import Settings
@@ -41,7 +44,11 @@ from astrologer.composition.astro_view import (
     AstroViewWriter,
 )
 from astrologer.composition.explainer_usage import ExplainerUsage
-from astrologer.composition.models import DETERMINISTIC_TEMPLATE_VERSION, LanguageModelTransport
+from astrologer.composition.models import (
+    DETERMINISTIC_TEMPLATE_VERSION,
+    AstrologersView,
+    LanguageModelTransport,
+)
 from astrologer.composition.openai_compatible import OpenAICompatibleTransport
 
 PREVIEW_HEADER: Final = "X-JyotAI-Preview"
@@ -266,3 +273,45 @@ def explainer_health(
             "paraphrases_approved": panel.approved_count,
         }
     )
+
+
+class AstroViewRequest(BaseModel):
+    """The ticket an answer carried (``astro_view_ticket``)."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    ticket: str = Field(max_length=64)
+
+
+class AstroViewResponse(BaseModel):
+    """The view when it is ready and accepted; otherwise "unavailable" (no reason is given)."""
+
+    status: Literal["ready", "unavailable"]
+    view: AstrologersView | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
+view_router = APIRouter(prefix="/api/v1", tags=["analysis"])
+
+
+@view_router.post("/astro-view", response_model=AstroViewResponse)
+async def astro_view(
+    body: AstroViewRequest,
+    request: Request,
+    response: Response,
+    preview: Annotated[str | None, Header(alias=PREVIEW_HEADER)] = None,
+) -> AstroViewResponse:
+    """NEXT-ASTRO-VIEW-01: the Astrologer's view for an answer's ticket, fetched by the web after
+    the answer is shown.  Waits (without holding a thread) until the view is ready or its
+    deadline passes.  A ticket is single-use; a request that may not get the view (neither
+    ``ASTRO_VIEW_ENABLED`` nor the preview token) gets the same 404 as an unknown path."""
+    settings: Settings = request.app.state.settings
+    token: PreviewToken = request.app.state.explainer_preview_token
+    if not astro_view_for(settings, token, preview):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    response.headers["Cache-Control"] = "no-store"
+    writer: AstroViewWriter | None = request.app.state.astro_view
+    pending = writer.take(body.ticket) if writer is not None else None
+    view = await pending.wait() if pending is not None else None
+    if view is None:
+        return AstroViewResponse(status="unavailable")
+    return AstroViewResponse(status="ready", view=view)

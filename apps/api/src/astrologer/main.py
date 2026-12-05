@@ -19,6 +19,7 @@ from astrologer.api.explainer import (
     build_astro_view,
 )
 from astrologer.api.explainer import router as explainer_health_router
+from astrologer.api.explainer import view_router as astro_view_router
 from astrologer.api.health import router as health_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
@@ -128,6 +129,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         )
     app.include_router(health_router)
     app.include_router(explainer_health_router)
+    app.include_router(astro_view_router)
     app.include_router(charts_router)
     app.include_router(context_router)
     app.include_router(timing_router)

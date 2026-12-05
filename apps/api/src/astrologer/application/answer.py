@@ -358,8 +358,9 @@ class AskJyotAIService:
         active_dasha: DashaChain | None = None,
     ) -> DetailedComposedAnswer:
         """NEXT-PLAINWORDS-01: the deterministic "In plain words" panel under a finished domain
-        answer.  NEXT-ASTRO-VIEW-01: with the view on, the Astrologer's view under the panel,
-        written from it and shown only when the checks and the judge accepted it.  Never for a
+        answer.  NEXT-ASTRO-VIEW-01: with the view on, a ticket for the Astrologer's view under
+        the panel, written in the background from the panel's reference form and shown only when
+        the checks and the judge accepted it (the answer never waits for it).  Never for a
         guarded part, an out-of-scope or one-line reply, or a held answer."""
         if self._plain_words_panel is None:
             return answer
@@ -368,7 +369,7 @@ class AskJyotAIService:
         config = domain_config(selection.question_intent.domain)
         domain = selection.question_intent.domain.value
         facts = _d1_fact_values(chart)
-        panel = self._plain_words_panel.build(
+        built = self._plain_words_panel.build_with_view_form(
             answer,
             chart=chart,
             facts=facts,
@@ -378,30 +379,30 @@ class AskJyotAIService:
             active_dasha=active_dasha,
             as_of=request.as_of,
         )
-        if panel is None:
+        if built is None:
             return answer
+        panel, form = built
         with_panel = answer.model_copy(update={"plain_words": panel})
         if self._astro_view is None:
             return with_panel
         view_input = build_astro_view_input(
             answer,
-            panel,
+            form,
             chart=chart,
             facts=facts,
             domain=domain,
             config=config,
             include_provisional=request.include_provisional,
-            active_dasha=active_dasha,
-            as_of=request.as_of,
-            glossary=self._plain_words_panel.glossary,
             approved=self._plain_words_panel.approved,
         )
         if view_input is None:
             return with_panel
-        view = self._astro_view.view(view_input)
-        if view is None:
+        # The answer is returned now; the view is written in the background and fetched with
+        # the ticket (POST /api/v1/astro-view).
+        ticket = self._astro_view.start(view_input)
+        if ticket is None:
             return with_panel
-        return with_panel.model_copy(update={"astrologers_view": view})
+        return with_panel.model_copy(update={"astro_view_ticket": ticket})
 
     def _finish(
         self,

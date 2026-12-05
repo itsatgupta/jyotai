@@ -65,6 +65,7 @@ const results = []; let worst = 99; let checked = 0; let failures = 0;
 // (it was fixed in a corner and covered it on phones; below 820 px it is now in the page's flow).
 const badges = { views: 0, fixed: 0, overlaps: 0 };
 let astroViews = 0;
+let pendingLines = 0;
 for (const width of widths) {
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
@@ -98,6 +99,14 @@ for (const width of widths) {
       }
       // NEXT-ASTRO-VIEW-01: the Astrologer's view under the panel (when the API sent one) is
       // checked with the panel: its text joins the contrast check, and it must not overflow.
+      // Since 2026-12-05 it loads after the answer ("Preparing the astrologer's view…"): the
+      // preparing line is measured while it shows, then the view once it has loaded.
+      const pending = page.locator(".astro-view-pending").last();
+      if (await pending.count()) {
+        pendingLines += 1;
+        results.push({ tag: `${width}px ${theme}`, ...(await measure(page, `${question} preparing line`)) });
+        await page.waitForFunction(() => !document.querySelector(".astro-view-pending"), null, { timeout: 120000 });
+      }
       const view = page.locator(".astro-view").last();
       if (open && (await view.count())) {
         astroViews += 1;
@@ -130,5 +139,5 @@ await browser.close();
 for (const r of results) console.log(`${r.overflow ? "OVERFLOW" : "ok      "} ${r.tag.padEnd(12)} ${r.view} (scrollWidth ${r.scrollWidth} / ${r.width})${r.offenders?.length ? " " + r.offenders.join(", ") : ""}`);
 console.log(`${results.length} overflow checks, ${results.filter((r) => r.overflow).length} overflow; contrast: ${checked} panel text elements, ${failures} below AA, lowest ${worst.toFixed(2)}:1`);
 console.log(`preview badge: ${badges.views} views with the badge, ${badges.fixed} fixed, ${badges.overlaps} overlaps with panel text`);
-console.log(`Astrologer's view: ${astroViews} views checked (overflow and contrast with the panel)`);
+console.log(`Astrologer's view: ${astroViews} views checked (overflow and contrast with the panel); ${pendingLines} preparing lines seen before their view`);
 process.exit(results.some((r) => r.overflow) || failures || badges.overlaps ? 1 : 0);

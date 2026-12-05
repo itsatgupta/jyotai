@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { PlainWords } from "./PlainWords";
-import { AstrologersView } from "./AstrologersView";
+import { AstrologersViewLoader } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
@@ -165,7 +165,7 @@ function QuestionUnderstanding({ intents }: { intents: Intent[] }) {
 }
 
 function DetailedAnswers({ answers, selections, intents, onExplainYear, loading = false, showProvisional = false }: { answers: DetailedComposedAnswer[]; selections: Selection[]; intents: Intent[]; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean }) {
-  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} /><AstrologersView view={answer.astrologers_view} showProvisional={showProvisional} /><details className="evidence-details"><summary>View governed evidence &amp; methodology</summary><p className="evidence-state-line">Comparison view {answer.career_comparison.view_version} · ranking {answer.career_comparison.ranking_status}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} />) : <p className="section-status">No answer was supplied for this question.</p>}</section>;
+  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>View governed evidence &amp; methodology</summary><p className="evidence-state-line">Comparison view {answer.career_comparison.view_version} · ranking {answer.career_comparison.ranking_status}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} />) : <p className="section-status">No answer was supplied for this question.</p>}</section>;
 }
 
 function DetailedAnswer({ answer, selection, intents, showProvisional = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean }) {
@@ -217,7 +217,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
     </>}
     {provisional.length > 0 && <ProvisionalInterpretations items={provisional} />}
     <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} />
-    <AstrologersView view={answer.astrologers_view} showProvisional={showProvisional} />
+    <AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} />
     <details className="evidence-details"><summary>View governed evidence &amp; methodology</summary>
       <p className="evidence-state-line">{unsupported ? "No approved rule" : ledger && answer.timing ? `Natal ${state} · Career timing ${answer.timing.status}` : state}</p>
       {hasPlannedConsultation && answer.career_answer_plan && <div className="dasha-audit"><p><strong>Answerability:</strong> {answer.career_answer_plan.answerability.replaceAll("_", " ")}</p>{answer.career_answer_plan.dasha_segments.map((segment) => <p key={segment.segment_id}><strong>{segment.mahadasha_lord} Mahadasha / {segment.antardasha_lord} Antardasha:</strong> overlap {formatTimingInstant(segment.effective_start)} to {formatTimingInstant(segment.effective_end)} (end exclusive). Source Mahadasha {formatTimingInstant(segment.mahadasha_start)} to {formatTimingInstant(segment.mahadasha_end)}; source Antardasha {formatTimingInstant(segment.antardasha_start)} to {formatTimingInstant(segment.antardasha_end)}.</p>)}</div>}
