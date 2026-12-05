@@ -9,6 +9,11 @@ the owner's style feedback of 2026-12-05):
   (``{fact:lagna_sign}``, ``{fact:lord10_place}``), the rule paraphrase paragraphs, the terms,
   the timing note and (toggle on) the provisional paragraphs.  The Dasha walkthrough is left out:
   the periods come as two sentences written by code (below);
+* the parts of the answer the panel does not explain, in reference form too (input v4, the
+  owner's coverage instruction of 2026-12-05): the D9 factors of a Marriage answer
+  (``application.marriage_d9.d9_marriage_view_form``), every D9 value a reference with a role;
+* the sections the view must cover (``AstroViewInput.sections``: the D1 chart factors, the D9
+  factors, the rules, the provisional items, the periods), each with its references;
 * the rules the answer shows (each reviewed rule, each matched timing rule and, toggle on, each
   provisional rule), each with its **owner-approved plain words** and a reference that renders
   them.  Never the admitted statement: the answer already shows it, and the view must not quote
@@ -71,6 +76,7 @@ _LORD_NOTE: Final = re.compile(r" \(your [^)]*\)")
 _OWN_ANTARDASHA_IN: Final = re.compile(rf"the ({_NAMES}) Antardasha in the \1 Mahadasha")
 _OWN_ANTARDASHA_SLASH: Final = re.compile(rf"the ({_NAMES}) Mahadasha / \1 Antardasha")
 _NAMED_PERIOD: Final = re.compile(r"^period:p\d+$")
+_NAME_REF: Final = re.compile(r"\{name:([a-z0-9_]{1,40})\}")
 # Relevant periods the domain sentence lists with their dates (the rest: "with further ones").
 MAX_LISTED_PERIODS: Final = 2
 PERIODS_DOMAIN_ROLE: Final = (
@@ -285,10 +291,12 @@ def build_astro_view_input(
     config: DomainConfig | None,
     include_provisional: bool,
     approved: Mapping[str, ParaphraseRecord],
+    answer_form: PanelViewForm | None = None,
 ) -> AstroViewInput | None:
     """The view's input for ``answer`` under the panel whose reference form is ``form``, or
     None when there is nothing to explain.  ``approved`` maps a statement's SHA-256 to its
-    owner-approved paraphrase."""
+    owner-approved paraphrase; ``answer_form`` is the reference form of the answer's parts the
+    panel does not explain (the D9 factors), when it has any."""
     refs = _References()
     rules: list[ViewRule] = []
 
@@ -334,11 +342,19 @@ def build_astro_view_input(
         and not _held(paragraph.text)
     ]
     panel_text = " ".join(paragraph.text for paragraph in panel_paragraphs)
+    # The answer's parts the panel does not explain (the D9 factors), in reference form.
+    answer_parts = [
+        ViewPanelParagraph(topic=paragraph.topic, text=paragraph.text)
+        for paragraph in (answer_form.paragraphs if answer_form is not None else ())
+        if paragraph.text and not _held(paragraph.text)
+    ]
+    parts_text = " ".join(paragraph.text for paragraph in answer_parts)
     # The chart values those parts use: the models read the id and the role only.  Every other
     # value of the panel (the Dasha walkthrough's) is held back and scanned for (``held``).
     held: list[str] = []
-    for value in form.values:
-        if value.ref not in panel_text:
+    values = (*form.values, *(answer_form.values if answer_form is not None else ()))
+    for value in values:
+        if value.ref not in panel_text and value.ref not in parts_text:
             held.append(value.text)
             continue
         refs.add(
@@ -376,6 +392,7 @@ def build_astro_view_input(
     # Names of the houses, lords and planets the input mentions (none is a chart value: the
     # texts scanned are the reference form, the plain words and the app's own method).
     texts = [paragraph.text for paragraph in panel_paragraphs]
+    texts += [paragraph.text for paragraph in answer_parts]
     texts += [r.plain_words or "" for r in rules]
     texts += [reference.text for reference in refs.items.values() if reference.shown]
     entities = {entity for text in texts for entity in _entities(text)}
@@ -389,6 +406,17 @@ def build_astro_view_input(
     for planet in PLANETS:
         if any(value == planet for kind, value in entities if kind == "P"):
             refs.add(f"name:{planet}", "noun phrase", _planet(planet), shown=True)
+    # A name the answer's parts use in reference form ("{name:house7}", "{name:venus}").
+    for match in _NAME_REF.finditer(parts_text):
+        name = match.group(1)
+        numbered = re.fullmatch(r"(house|lord)(\d+)", name)
+        if numbered is not None:
+            text = f"the {_ordinal(int(numbered.group(2)))} {numbered.group(1)}"
+        elif name in PLANETS:
+            text = _planet(name)
+        else:
+            continue
+        refs.add(f"name:{name}", "noun phrase", text, shown=True)
     if not panel_paragraphs:
         return None
     return AstroViewInput(
@@ -396,6 +424,7 @@ def build_astro_view_input(
         area=_AREAS.get(domain, domain),
         include_provisional=include_provisional,
         panel=tuple(panel_paragraphs),
+        answer_parts=tuple(answer_parts),
         rules=tuple(rules),
         references=tuple(refs.items.values()),
         timing_note=timing_note,

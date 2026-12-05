@@ -26,6 +26,7 @@ from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
+from astrologer.application.marriage_d9 import d9_marriage_view_form
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
     provisional_interpretations,
@@ -385,6 +386,13 @@ class AskJyotAIService:
         with_panel = answer.model_copy(update={"plain_words": panel})
         if self._astro_view is None:
             return with_panel
+        # The answer's D9 factors (Marriage), which the panel does not explain: the view must
+        # mention them too (owner, 2026-12-05), so its models read them in reference form.
+        answer_form = (
+            d9_marriage_view_form(chart, facts)
+            if any(section.kind == "d9_factors" for section in answer.consultation_sections)
+            else None
+        )
         view_input = build_astro_view_input(
             answer,
             form,
@@ -393,6 +401,7 @@ class AskJyotAIService:
             config=config,
             include_provisional=request.include_provisional,
             approved=self._plain_words_panel.approved,
+            answer_form=answer_form,
         )
         if view_input is None:
             return with_panel

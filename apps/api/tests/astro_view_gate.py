@@ -276,21 +276,42 @@ def _context_wrapper() -> None:
 
 
 def fake_draft(payload: dict[str, Any]) -> list[str]:
-    """A view written from the references alone (no model): the opening facts, each rule
-    through its reference, the period sentences, and a close; padded with fixed sentences to
-    about 150 words of its own and the rules' plain words (the wiring check's writer)."""
+    """A view written from the references alone (no model), in the writer's four paragraphs
+    (prompt v4): what we look at and why (references of the chart factors and, when the input
+    lists them, of the D9 factors), each rule through its reference after its lead, the period
+    sentences after their lead, and a close; padded with fixed sentences to about 150 words of
+    its own and the rules' plain words (the wiring check's writer, the "stand-in writer")."""
     refs = {r["ref"]: r for r in payload["references"]}
-    facts = [
-        ref
-        for ref, item in refs.items()
-        if ref.startswith("{fact:")
-        and not ref.startswith("{fact:periods_")
-        and item["reads_as"] == "noun phrase"
-    ][:4]
+    sections = {s["section"]: s["refs"] for s in payload.get("sections_to_cover", [])}
+
+    def noun_facts(ids: list[str], limit: int) -> list[str]:
+        found = [
+            "{" + ref + "}"
+            for ref in ids
+            if ref.startswith("fact:") and refs["{" + ref + "}"]["reads_as"] == "noun phrase"
+        ]
+        return found[:limit]
+
+    chart = (
+        noun_facts(sections.get("chart_factors", []), 3)
+        or [
+            ref
+            for ref, item in refs.items()
+            if ref.startswith("{fact:")
+            and not ref.startswith("{fact:periods_")
+            and item["reads_as"] == "noun phrase"
+        ][:3]
+    )
     opening = "Let me walk you through how this answer was read from your chart."
     if "{fact:area_houses}" in refs:
         opening += " We start where the method starts, because {fact:area_houses}."
-    opening += " " + " ".join(f"Here is {ref}." for ref in facts)
+    opening += " " + " ".join(f"Here is {ref}." for ref in chart)
+    d9 = noun_facts(sections.get("d9_factors", []), 2)
+    if d9:
+        opening += (
+            " We also look at your D9 (Navamsa) chart, which JyotAI shows as calculated facts "
+            "only. " + " ".join(f"Here is {ref}." for ref in d9)
+        )
     rules = []
     words = 0
     for rule in payload["rules_shown_in_the_answer"]:
@@ -313,6 +334,12 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
     periods = " ".join(
         ref for ref in ("{fact:periods_domain}", "{fact:periods_other}") if ref in refs
     )
+    third = (
+        "Here is how the periods relate to your question. " + periods
+        if periods
+        else "The Dasha dates shown are calculated periods, not dates of events, and each step "
+        "here comes from the calculated chart."
+    )
     closing = [
         "The panel above sets out each of these steps in the same order.",
         "Each step comes from the calculated chart and the texts shown above.",
@@ -321,16 +348,13 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
         "The answer above stays the source for every step described here.",
     ]
     own = len(" ".join((opening, middle)).split()) + words
-    body = [opening, middle]
-    if periods:
-        body.append("Here is how the periods relate to your question. " + periods)
     close = ["The Dasha dates shown are calculated periods, not dates of events."]
     for sentence in closing:
         if own >= 140:
             break
         close.append(sentence)
         own += len(sentence.split())
-    return [*body, " ".join(close)]
+    return [opening, middle, third, " ".join(close)]
 
 
 class _FakeWriter:
@@ -359,7 +383,7 @@ class _FakeJudge:
             for item in draft
         ]
         return CompositionProviderResponse(
-            output_json=json.dumps({"sentences": verdicts}),
+            output_json=json.dumps({"sentences": verdicts, "sections_skipped": []}),
             provider_id="fake",
             model_id="fake-judge",
             input_tokens=len(request.user_payload_json) // 4,
@@ -659,9 +683,13 @@ def _recheck(trace: Any, glossary: Any, view: Any = None, view_input: Any = None
     if checked is not None and view is not None:
         if tuple(paragraph.text for paragraph in view.paragraphs) != checked.paragraphs:
             problems.append("rendered_text_differs")
-    verdicts = _JudgeOutput.model_validate_json(trace.judge_output).sentences
+    judged = _JudgeOutput.model_validate_json(trace.judge_output)
+    verdicts = judged.sentences
     if any(verdict.verdict != "supported" for verdict in verdicts):
         problems.append("judge:unsupported_sentence_shown")
+    sections = [section.id for section in view_input.sections()]
+    if any(section in sections for section in judged.sections_skipped):
+        problems.append("judge:section_skipped_shown")
     if len(verdicts) != len(trace.sentences):
         problems.append("judge:sentence_count")
     return problems

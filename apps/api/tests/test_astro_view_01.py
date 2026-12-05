@@ -37,8 +37,10 @@ from astrologer.composition.anthropic_messages import (
     thinking_off,
 )
 from astrologer.composition.astro_view import (
+    _REWRITE_HINTS,
     ASTRO_VIEW_HEADING,
     ASTRO_VIEW_LABEL,
+    JUDGE_SCHEMA,
     MAX_REWRITES,
     MAX_VIEW_WORDS,
     MIN_VIEW_WORDS,
@@ -62,6 +64,8 @@ from astrologer.composition.astro_view import (
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
 from astrologer.composition.explainer_usage import ExplainerUsage
 from astrologer.composition.models import (
+    ASTRO_VIEW_MAX_PARAGRAPHS,
+    ASTRO_VIEW_MIN_PARAGRAPHS,
     CompositionProviderRequest,
     CompositionProviderResponse,
 )
@@ -128,9 +132,15 @@ class FakeWriter:
 class FakeJudge:
     """Accepts every sentence unless ``unsupported`` names one (1-based)."""
 
-    def __init__(self, unsupported: int | None = None, drop_last: bool = False) -> None:
+    def __init__(
+        self,
+        unsupported: int | None = None,
+        drop_last: bool = False,
+        skipped: tuple[str, ...] = (),
+    ) -> None:
         self.unsupported = unsupported
         self.drop_last = drop_last
+        self.skipped = skipped
         self.requests: list[CompositionProviderRequest] = []
 
     def complete(self, request: CompositionProviderRequest) -> CompositionProviderResponse:
@@ -148,7 +158,7 @@ class FakeJudge:
         if self.drop_last:
             verdicts.pop()
         return CompositionProviderResponse(
-            output_json=json.dumps({"sentences": verdicts}),
+            output_json=json.dumps({"sentences": verdicts, "sections_skipped": list(self.skipped)}),
             provider_id="fake",
             model_id="fake-judge",
             input_tokens=1200,
@@ -209,9 +219,10 @@ def answers(
     token: bool = True,
     provisional: bool = False,
     headers: dict[str, str] | None = None,
+    birth: dict[str, Any] | None = None,
 ) -> list[dict[str, Any]]:
     body = {
-        "birth_input": BIRTH,
+        "birth_input": birth or BIRTH,
         "question": question,
         "as_of": "2026-12-05T00:00:00+00:00",
         "include_provisional": provisional,
@@ -306,10 +317,10 @@ def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
         assert view is not None, domain
         assert view["view_version"] == "astro-view-v1"
         assert (view["writer_model"], view["judge_model"]) == ("claude-sonnet-5-5",) * 2
-        assert view["input_version"] == "astro-view-input-v3"
-        assert view["writer_prompt_version"] == "astro-view-writer-v3"
-        assert view["judge_prompt_version"] == "astro-view-judge-v3"
-        assert view["checks_version"] == "astro-view-checks-v3"
+        assert view["input_version"] == "astro-view-input-v4"
+        assert view["writer_prompt_version"] == "astro-view-writer-v4"
+        assert view["judge_prompt_version"] == "astro-view-judge-v4"
+        assert view["checks_version"] == "astro-view-checks-v4"
         assert 3 <= len(view["paragraphs"]) <= 6
         text = [p["text"] for p in view["paragraphs"]]
         assert "{" not in " ".join(text)
@@ -1250,11 +1261,192 @@ def test_the_instructions_are_fixed_text_with_the_glossary() -> None:
     assert 'never call any text "owner-approved" or "approved wording"' in writer
     assert "write {fact:periods_domain} exactly once" in writer
     assert "150 to 300 words" in writer
-    assert "Close with what the person can take from this, within the evidence" in writer
+    assert "What to take from it, within the evidence" in writer
     assert '"owner-approved" or "approved wording"' in judge
     assert "When unsure, mark the sentence unsupported" in judge.replace(
         "when unsure", "When unsure"
     )
+
+
+# --- v4 (owner, 2026-12-05, after the v3 gate): four paragraphs, "context, not proof", coverage --
+
+
+def test_the_writer_is_asked_for_four_paragraphs_with_every_reference_inside_one() -> None:
+    """Fix 1: the v3 prompt asked for each sentence reference "on its own"; the writer gave each
+    its own paragraph and the paragraph check rejected 30 of 55 views."""
+    writer = writer_instructions(GLOSSARY)
+    assert "Write exactly four paragraphs, in this order." in writer
+    for part in (
+        "1. What we look at and why",
+        "2. What the rules say in plain words",
+        "3. How the periods relate",
+        "4. What to take from it",
+    ):
+        assert part in writer
+    assert "never make a paragraph of a reference alone or of a lead alone" in writer
+    assert "never as a paragraph by itself" in writer
+    assert "stands on its own" not in writer and "as its own sentence" not in writer
+    assert "exactly four paragraphs" in _REWRITE_HINTS["paragraph_count"]
+    # The check itself is unchanged.
+    assert (ASTRO_VIEW_MIN_PARAGRAPHS, ASTRO_VIEW_MAX_PARAGRAPHS) == (3, 6)
+    assert reasons(GOOD[:2]) == ["paragraph_count"]
+
+
+def test_the_stand_in_writer_follows_the_four_paragraphs() -> None:
+    for payload in (view_input().payload(), view_input(provisional=True).payload()):
+        draft = fake_draft(payload)
+        assert len(draft) == 4
+        assert "{rule:r1}" in draft[1] and draft[2].startswith("Here is how the periods relate")
+        assert "{fact:periods_domain}" in draft[2]
+
+
+def test_the_prompts_say_context_not_proof_and_the_check_still_rejects_promise() -> None:
+    """Fix 2: the v3 closing example "a rule is context, not a promise" was copied into drafts
+    and rejected by ``new_meaning`` (25 rewritten drafts)."""
+    writer, judge = writer_instructions(GLOSSARY), judge_instructions(GLOSSARY)
+    assert "not a promise" not in writer and "promise" not in writer.lower()
+    assert "context, not proof" in writer and "context, not proof" in judge
+    assert "not a promise" not in judge
+    promise = [*GOOD[:3], GOOD[3] + " The rule is context, not a promise."]
+    problems, _checked = view_problems(promise, view_input(), GLOSSARY)
+    assert ("new_meaning", "promise") in [(p.reason, p.detail) for p in problems]
+    proof = [*GOOD[:3], GOOD[3] + " The rule is context, not proof."]
+    assert isinstance(check(proof), CheckedView)
+
+
+def test_the_input_lists_the_sections_of_the_answer_it_carries() -> None:
+    sections = {section.id: section.refs for section in view_input().sections()}
+    assert sections == {
+        "chart_factors": (
+            "fact:lagna_sign",
+            "fact:house11_sign",
+            "fact:lord11_planet",
+            "fact:lord11_place",
+        ),
+        "rules": ("rule:r1",),
+        "periods": ("fact:periods_domain",),
+    }
+    payload = view_input().payload()
+    assert [s["section"] for s in payload["sections_to_cover"]] == list(sections)  # type: ignore[index]
+    assert all(s["covers"] for s in payload["sections_to_cover"])  # type: ignore[index]
+
+
+def test_a_view_that_skips_a_section_is_rejected_by_the_checks() -> None:
+    """Fix 3: Sample 4 of the v3 gate answered "What does my D9 say about marriage?" without a
+    word about the chart factors the answer shows; every section the view receives must be
+    referenced at least once."""
+    no_chart = [
+        "Let me walk you through how this answer was read from your chart, step by step. We "
+        "start with {name:house11} and its lord, and the panel above shows each step of it.",
+        *GOOD[1:],
+    ]
+    problems, checked = view_problems(no_chart, view_input(), GLOSSARY)
+    assert checked is None
+    assert ("section_not_referenced", "chart_factors") in [(p.reason, p.detail) for p in problems]
+    # A section already reported through a missing required reference is not reported twice.
+    no_rule = [
+        GOOD[0],
+        "The answer shows a reviewed rule above; the panel gives it in full.",
+        *GOOD[2:],
+    ]
+    found = reasons(no_rule)
+    assert "missing_reference" in found and "section_not_referenced" not in found
+    assert "section_not_referenced" in _REWRITE_HINTS
+
+
+def test_the_judge_rejects_a_view_that_skips_a_section() -> None:
+    judge = judge_instructions(GLOSSARY)
+    assert '"sections_skipped"' in judge and "sections_to_cover" in judge
+    assert JUDGE_SCHEMA["required"] == ["sentences", "sections_skipped"]  # type: ignore[comparison-overlap]
+    view, traces = run_view(FakeWriter(lambda _p: GOOD), FakeJudge(skipped=("periods",)))
+    assert view is None
+    assert (traces[-1].stage, traces[-1].reason) == ("judge", "section_skipped")
+    assert "skipped: periods" in traces[-1].detail
+    # An id that names no section of this input is ignored.
+    view, _traces = run_view(FakeWriter(lambda _p: GOOD), FakeJudge(skipped=("d9_factors",)))
+    assert view is not None
+
+
+D9_QUESTION = "What does my D9 say about marriage?"
+SYNTHETIC_BIRTHS = (
+    BIRTH,
+    {**BIRTH, "birth_date": "1987-09-14", "birth_time": "06:30:00"},
+    {**BIRTH, "birth_date": "1995-01-23", "birth_time": "21:10:00", "latitude": 19.07},
+    {**BIRTH, "birth_date": "2001-06-30", "birth_time": "03:45:00", "longitude": 77.2},
+)
+
+
+@pytest.mark.parametrize("birth", SYNTHETIC_BIRTHS)
+def test_a_marriage_answer_with_d9_factors_gives_the_view_a_d9_section(
+    birth: dict[str, Any],
+) -> None:
+    """Fix 3 for D9: the view's models read the answer's D9 factors in reference form (no chart
+    value), the input lists a d9_factors section, and each D9 value the app renders is the
+    answer's own."""
+    from astro_view_gate import chart_values
+
+    writer, traces = FakeWriter(), []
+    test_client = client(view_writer(writer, traces=traces))
+    (answer,) = answers(test_client, D9_QUESTION, birth=birth)
+    d9_section = next(
+        s["text"] for s in answer["consultation_sections"] if s["kind"] == "d9_factors"
+    )
+    view = fetch(test_client, answer)
+    assert view is not None
+    (request,) = writer.requests
+    payload = json.loads(request.user_payload_json)["INPUT"]
+    assert [p["part"] for p in payload["answer_shown_above"]] == ["d9_factors"]
+    sections = {s["section"]: s["refs"] for s in payload["sections_to_cover"]}
+    assert "chart_factors" in sections and "d9_factors" in sections
+    assert "fact:d9_lagna_sign" in sections["d9_factors"]
+    # No chart value in what the models read.
+    assert chart_values(request.user_payload_json) == ([], [])
+    view_input_ = traces[-1].view_input
+    assert view_input_.values_in(json.dumps(payload, ensure_ascii=False)) == ()
+    # Each D9 value the app renders is stated in the answer's own D9 section.
+    for reference in view_input_.references:
+        if reference.id in sections["d9_factors"]:
+            for piece in reference.text.split(", "):
+                # "the Sun" in the view (the panel's style), "Sun" in the D9 section.
+                piece = re.sub(r"^the (Sun|Moon)$", r"\1", piece)
+                assert piece in d9_section, (reference.id, piece)
+    # The view uses a D9 reference (the stand-in writer cites the first ones).
+    cites = {cite for paragraph in view["paragraphs"] for cite in paragraph["cites"]}
+    assert cites & set(sections["d9_factors"])
+    # A draft without any D9 reference is rejected by the checks.
+    draft = fake_draft(payload)
+    for ref in sections["d9_factors"]:
+        draft[0] = draft[0].replace(f" Here is {{{ref}}}.", "")
+    found = view_problems(draft, view_input_, GLOSSARY)[0]
+    assert ("section_not_referenced", "d9_factors") in [(p.reason, p.detail) for p in found]
+
+
+def test_answers_without_d9_factors_get_no_d9_section() -> None:
+    writer = FakeWriter()
+    test_client = client(view_writer(writer))
+    for question in (QUESTIONS["career"], QUESTIONS["wealth"]):
+        answers(test_client, question)
+    for request in writer.requests:
+        payload = json.loads(request.user_payload_json)["INPUT"]
+        assert payload["answer_shown_above"] == []
+        assert "d9_factors" not in [s["section"] for s in payload["sections_to_cover"]]
+
+
+def test_each_part_of_a_combined_question_gets_its_own_view_and_sections() -> None:
+    """A combined question is answered part by part; each part's answer gets its own view,
+    whose sections are that part's own."""
+    writer = FakeWriter()
+    test_client = client(view_writer(writer))
+    parts = answers(test_client, "What about career and wealth?")
+    with_tickets = [answer for answer in parts if "astro_view_ticket" in answer]
+    assert len(with_tickets) == len(parts) == 2
+    for answer in with_tickets:
+        assert fetch(test_client, answer) is not None
+    areas = [json.loads(r.user_payload_json)["INPUT"]["area"] for r in writer.requests]
+    assert sorted(areas) == ["career", "wealth"]
+    for request in writer.requests:
+        payload = json.loads(request.user_payload_json)["INPUT"]
+        assert "chart_factors" in [s["section"] for s in payload["sections_to_cover"]]
 
 
 # --- the judge, rewrites, failures ------------------------------------------------------------
