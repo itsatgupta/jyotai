@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
 import astrologer.api.analyze as analyze_api
-from astrologer.api.explainer import PREVIEW_EXPLAINER_HEADER, PREVIEW_HEADER
+from astrologer.api.explainer import PREVIEW_HEADER
 from astrologer.application.consultation import ConsultationStore, _precision
 from astrologer.application.plain_words_panel import TIMING_NOTES, PlainWordsPanel
 from astrologer.common.config import Settings
@@ -506,17 +506,16 @@ def test_flag_off_and_no_token_answers_carry_no_panel() -> None:
             assert "plain_words" not in answer
 
 
-def test_the_preview_token_alone_gets_the_deterministic_panel(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    calls: list[object] = []
-    monkeypatch.setattr(analyze_api, "_transport", lambda _s: calls.append(_s))
+def test_the_preview_token_alone_gets_the_deterministic_panel() -> None:
+    # NEXT-ASTRO-VIEW-01: without EXPLAINER_API_KEY the Astrologer's view cannot run, so the
+    # token gets the panel only; the retired live explainer's header opens nothing.
     client = _client(explainer_preview_token=SecretStr(TOKEN))
+    assert client.app.state.astro_view is None  # type: ignore[attr-defined]
     (answer,) = _answers(client, DOMAIN_QUESTIONS["wealth"], headers={PREVIEW_HEADER: TOKEN})
     assert answer["plain_words"]["explainer_version"] == "plain-words-deterministic-v1"
-    assert calls == []
-    # A wrong token gets nothing; the LLM choice without the token gets nothing.
-    for headers in ({PREVIEW_HEADER: "q" * 43}, {PREVIEW_EXPLAINER_HEADER: "llm"}):
+    assert "astrologers_view" not in answer
+    # A wrong token gets nothing; the retired LLM choice without the token gets nothing.
+    for headers in ({PREVIEW_HEADER: "q" * 43}, {"X-JyotAI-Preview-Explainer": "llm"}):
         (other,) = _answers(client, DOMAIN_QUESTIONS["wealth"], headers=headers)
         assert "plain_words" not in other
 

@@ -242,6 +242,12 @@ class PlainWordsPanel:
     def approved_count(self) -> int:
         return len(self._approved)
 
+    @property
+    def approved(self) -> Mapping[str, ParaphraseRecord]:
+        """The owner-approved paraphrases by statement SHA-256 (NEXT-ASTRO-VIEW-01: the
+        Astrologer's view reads them too)."""
+        return self._approved
+
     def build(
         self,
         answer: DetailedComposedAnswer,

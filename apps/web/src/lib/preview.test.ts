@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { PREVIEW_CHOICE_STORAGE_KEY, PREVIEW_EXPLAINER_HEADER, PREVIEW_HEADER, PREVIEW_STORAGE_KEY, capturePreviewToken, previewHeaders, readPreviewChoice, readPreviewToken } from "./preview";
+import { PREVIEW_CHOICE_STORAGE_KEY, PREVIEW_HEADER, PREVIEW_STORAGE_KEY, capturePreviewToken, previewHeaders, readPreviewToken } from "./preview";
 import { clearLocalData } from "./privacy";
 
 // A test value with the server's shape (32+ URL-safe characters), not a secret.
@@ -59,28 +59,23 @@ describe("owner preview token (NEXT-EXPLAIN-PREVIEW)", () => {
   });
 });
 
-describe("preview explainer choice (NEXT-PLAINWORDS-01)", () => {
-  it("the token alone asks for the deterministic panel; ?explainer=llm adds the live-AI choice", () => {
-    const storage = memory();
+describe("the retired live-explainer choice (NEXT-ASTRO-VIEW-01)", () => {
+  it("?explainer=llm is ignored: removed from the address bar, a stored choice cleared, only the token sent", () => {
+    const storage = memory({ [PREVIEW_CHOICE_STORAGE_KEY]: "llm" });
     const first = at(`https://jyotai.example/?preview=${TOKEN}`);
     capturePreviewToken(first.location, first.history, storage);
-    expect(previewHeaders(storage)).toEqual({ [PREVIEW_HEADER]: TOKEN });
+    expect(storage.values.has(PREVIEW_CHOICE_STORAGE_KEY)).toBe(false);
     const llm = at("https://jyotai.example/?explainer=llm#ask");
     expect(capturePreviewToken(llm.location, llm.history, storage)).toBe(true);
     expect(llm.history.replaceState).toHaveBeenCalledWith({ kept: true }, "", "/#ask");
-    expect(readPreviewChoice(storage)).toBe(true);
-    expect(previewHeaders(storage)).toEqual({ [PREVIEW_HEADER]: TOKEN, [PREVIEW_EXPLAINER_HEADER]: "llm" });
-    const panel = at("https://jyotai.example/?explainer=panel");
-    capturePreviewToken(panel.location, panel.history, storage);
-    expect(readPreviewChoice(storage)).toBe(false);
+    expect(storage.values.has(PREVIEW_CHOICE_STORAGE_KEY)).toBe(false);
     expect(previewHeaders(storage)).toEqual({ [PREVIEW_HEADER]: TOKEN });
   });
 
-  it("never sends the live-AI choice without a token, and Delete my data clears it", () => {
-    const storage = memory({ [PREVIEW_CHOICE_STORAGE_KEY]: "llm" });
-    expect(previewHeaders(storage)).toEqual({});
-    storage.values.set(PREVIEW_STORAGE_KEY, TOKEN);
+  it("Delete my data clears the token and any old choice", () => {
+    const storage = memory({ [PREVIEW_CHOICE_STORAGE_KEY]: "llm", [PREVIEW_STORAGE_KEY]: TOKEN });
     expect(clearLocalData([storage])).toEqual(expect.arrayContaining([PREVIEW_STORAGE_KEY, PREVIEW_CHOICE_STORAGE_KEY]));
     expect(previewHeaders(storage)).toEqual({});
+    expect(readPreviewToken(storage)).toBeNull();
   });
 });

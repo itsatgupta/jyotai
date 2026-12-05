@@ -29,7 +29,6 @@ from typing import Any, Final
 from pydantic import SecretStr
 
 from astrologer.composition.anthropic_messages import (
-    DEFAULT_EXPLAINER_MODEL,
     AnthropicMessagesTransport,
     cost_usd,
 )
@@ -221,7 +220,9 @@ def _draft(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--env-file", type=Path, default=None)
-    parser.add_argument("--model", default=DEFAULT_EXPLAINER_MODEL)
+    # The paraphrases were drafted with Claude Haiku 5.5 (NEXT-PLAINWORDS-01); the app's default
+    # model changed to Claude Sonnet 5.5 for the Astrologer's view (NEXT-ASTRO-VIEW-01).
+    parser.add_argument("--model", default="claude-haiku-5-5")
     parser.add_argument("--effort", choices=("low", "medium", "high"), default="medium")
     parser.add_argument("--attempts", type=int, default=4)
     parser.add_argument("--rules", nargs="*", default=None, help="only these rule ids")

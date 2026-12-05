@@ -219,9 +219,33 @@ export type PlainWordsExplanation = {
   paragraphs: PlainWordsParagraph[];
 };
 
+/** NEXT-ASTRO-VIEW-01: one paragraph of the Astrologer's view, rendered by the server (every
+ * planet, sign, house, date and number came from a reference); `cites` are the references used. */
+export type AstroViewParagraph = { text: string; cites: string[] };
+
+/** NEXT-ASTRO-VIEW-01: the AI-written explanation under the panel, present only when the view is
+ * on (ASTRO_VIEW_ENABLED or the preview token) and every check and the judge accepted it. */
+export type AstrologersView = {
+  view_version: "astro-view-v1";
+  input_version: string;
+  writer_prompt_version: string;
+  judge_prompt_version: string;
+  checks_version: string;
+  provider_id: string;
+  writer_model: string;
+  judge_model: string;
+  input_sha256: string;
+  mentions_provisional: boolean;
+  writer_latency_ms: number;
+  judge_latency_ms: number;
+  cached: boolean;
+  paragraphs: AstroViewParagraph[];
+};
+
 export type DetailedComposedAnswer = ComposedAnswer & {
   rule_review_types?: RuleReviewType[];
   plain_words?: PlainWordsExplanation;
+  astrologers_view?: AstrologersView;
   provisional_interpretations?: ProvisionalInterpretation[];
   claim_ledger?: CareerClaimLedger | null;
   career_answer_plan?: CareerAnswerPlan | null;
