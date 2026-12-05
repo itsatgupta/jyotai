@@ -15,7 +15,8 @@ checkboxes for the owner.
   (``approvals.project_owner: approved`` with the date, both copies); its status stays
   PROVISIONAL until the reviewer approves.  Otherwise nothing changes and the open entries
   are listed.
-* Part C (panel texts) is recorded by hand in ``docs/LAUNCH_CHECKLIST.md``.
+* Part C (panel texts) is recorded by hand in ``docs/LAUNCH_CHECKLIST.md`` and in
+  :data:`PANEL_TEXTS_APPROVED_ON` (NEXT-ASTRO-VIEW-01: approved 2026-12-04, C14-C16 changed).
 
 Owner-only approval of astrology wording is labelled "owner-approved, not independently
 certified" (owner decision, 2026-12-02).
@@ -117,13 +118,40 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
         "sentence failed `sentence_count`)."
     ),
 }
+# Part C (NEXT-ASTRO-VIEW-01): the owner's UX sign-off of the panel texts, 2026-12-04 (handed-back
+# sheet ``docs/review/plain-words-review.owner-2026-12-04.md``): C1-C13 and C17-C24 approved as
+# written; C14-C16 changed on the owner's instruction (the paraphrase line no longer quotes the
+# statement, which the answer shows just above; template v2).  Recorded here and in
+# ``docs/LAUNCH_CHECKLIST.md``; the sheet then shows no checkboxes for Part C.
+PANEL_TEXTS_APPROVED_ON: Final[date | None] = date(2026, 12, 4)
+PANEL_TEXT_NOTES: Final[dict[str, str]] = {
+    title: (
+        "Changed on the owner's instruction (2026-12-04): it no longer quotes the statement, "
+        "which the answer shows just above. Was: '" + old + "'."
+    )
+    for title, old in (
+        (
+            "Rule paraphrase line",
+            'The reviewed rule above reads: "{statement}" In plain words ({label}): {text}',
+        ),
+        (
+            "Timing rule paraphrase line",
+            'The reviewed timing rule above reads: "{statement}" In plain words ({label}): {text}',
+        ),
+        (
+            "Provisional item paraphrase line (with the item's own badge)",
+            'The provisional item above reads: "{statement}" In plain words ({label}): {text}',
+        ),
+    )
+}
 # Glossary entries the deterministic panel never shows, and why.
 GLOSSARY_NOTES: Final[dict[str, str]] = {
     "calculated_fact": (
         "Reworded in glossary v2 (2026-12-03, on the owner's instruction): its last sentence "
         "read 'The AI that writes this explanation never calculates them; it only explains the "
-        "facts shown above.', wrong for a panel no AI writes. Pending the owner's approval, "
-        "like every entry. Still not shown by the deterministic panel."
+        "facts shown above.', wrong for a panel no AI writes. Owner-approved in this v2 wording "
+        "with the whole glossary (2026-12-04). Still not shown by the deterministic panel "
+        "(it describes the panel itself; kept out until the owner decides otherwise)."
     ),
     "no_date_or_ranking": (
         "Not shown as a term by the deterministic panel: the panel's timing note (Part C) says "
@@ -233,9 +261,10 @@ def render(
         + f", reviewer {glossary.approvals.reviewer}.",
         "- The panel shows a paraphrase only once it is approved here, labelled "
         f'"{OWNER_APPROVED_LABEL}"; until then it shows nothing for that rule. The admitted '
-        "text is never changed: the answer quotes it as before, and the panel quotes it again "
-        "above the paraphrase. Promotion to 'reviewed' needs the independent reviewer (Pandit "
-        "Shastri).",
+        "text is never changed: the answer quotes it as before, and the panel's paraphrase line "
+        "refers to it ('the reviewed rule above') without quoting it again (Part C, C14 to C16, "
+        "owner's change of 2026-12-04). Promotion to 'reviewed' needs the independent reviewer "
+        "(Pandit Shastri).",
         "",
         "## How to review",
         "",
@@ -252,10 +281,23 @@ def render(
             f"of {len(rules)} owner-approved, {statuses.count('REJECTED')} rejected). Nothing to "
             "tick."
         ),
-        "2. **Part B** (23 glossary entries, about 45 to 60 minutes; open item 29): tick "
-        "`Approve` or `Change requested` and write the change after `Change:`.",
-        "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or `Change "
-        "requested`.",
+        (
+            "2. **Part B** is complete: the glossary is owner-approved "
+            f"({glossary.approvals.project_owner_on.isoformat()}, "
+            f'"{OWNER_APPROVED_LABEL}"; open item 29 closed). Nothing to tick.'
+            if glossary.approvals.project_owner == "approved"
+            and glossary.approvals.project_owner_on is not None
+            else "2. **Part B** (23 glossary entries, about 45 to 60 minutes; open item 29): "
+            "tick `Approve` or `Change requested` and write the change after `Change:`."
+        ),
+        (
+            "3. **Part C** is complete: the panel texts are owner-approved "
+            f"({PANEL_TEXTS_APPROVED_ON.isoformat()}; C14 to C16 as changed by the owner). "
+            "Nothing to tick."
+            if PANEL_TEXTS_APPROVED_ON is not None
+            else "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or "
+            "`Change requested`."
+        ),
         "4. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
         "that date, re-renders this sheet and records Part C in `docs/LAUNCH_CHECKLIST.md`.",
         "",
@@ -342,17 +384,13 @@ def render(
         "",
     ]
     for index, (title, text) in enumerate(texts, 1):
-        lines += [
-            f"### C{index}. {title}",
-            "",
-            f"> {_cell(text)}",
-            "",
-            "- [ ] Approve",
-            "- [ ] Change requested",
-            "",
-            "Change:",
-            "",
-        ]
+        lines += [f"### C{index}. {title}", "", f"> {_cell(text)}", ""]
+        if title in PANEL_TEXT_NOTES:
+            lines += [f"Note: {PANEL_TEXT_NOTES[title]}", ""]
+        if PANEL_TEXTS_APPROVED_ON is not None:
+            lines += [f"Owner-approved ({PANEL_TEXTS_APPROVED_ON.isoformat()}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 

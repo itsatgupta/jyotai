@@ -97,6 +97,14 @@ def _text(paragraphs: list[dict[str, Any]], topic: str) -> str:
     return " ".join(p["text"] for p in paragraphs if p["topic"] == topic)
 
 
+def pending_glossary() -> Glossary:
+    """The active glossary as it stood before the owner's approval of 2026-12-04
+    (NEXT-ASTRO-VIEW-01): the tests that record that approval start from it."""
+    data = active_glossary().model_dump()
+    approvals = {**data["approvals"], "project_owner": "pending", "project_owner_on": None}
+    return Glossary.model_validate({**data, "approvals": approvals})
+
+
 def _all_drafts() -> ParaphraseCorpus:
     """The packaged corpus with every record back to DRAFT (test fixture only; the owner's
     approvals of NEXT-PLAINWORDS-02 are pinned in ``test_plain_words_02.py``)."""
@@ -451,10 +459,12 @@ def test_an_owner_approved_paraphrase_follows_the_admitted_text_with_its_label()
     (answer,) = _answers(_client_with(corpus), DOMAIN_QUESTIONS["wealth"])
     (rule,) = [p for p in _panel(answer) if p["topic"] == "rule"]
     statement = answer["evidence"][0]["reviewed_statement"]
+    # NEXT-ASTRO-VIEW-01 (Part C, C14, owner's change 2026-12-04): the line refers to the rule
+    # above without quoting it again.
     assert rule["text"] == (
-        f'The reviewed rule above reads: "{statement}" In plain words '
-        f"({OWNER_APPROVED_LABEL}): {record.text}"
+        f"In plain words, the reviewed rule above means ({OWNER_APPROVED_LABEL}): {record.text}"
     )
+    assert statement not in rule["text"]
     assert rule["rule_ids"] == [f"{rule_id}@v1"]
     assert answer["plain_words"]["paraphrase_corpus"] == corpus.release_id
 
@@ -467,7 +477,10 @@ def test_a_provisional_paraphrase_shows_only_with_the_toggle_and_its_badge() -> 
     (item,) = [p for p in _panel(on) if p["provisional"]]
     assert item["topic"] == "provisional"
     assert item["badge"] == "Provisional · medium confidence"
-    assert item["text"].startswith('The provisional item above reads: "With the D1 fifth-house')
+    assert item["text"].startswith(
+        f"In plain words, the provisional item above means ({OWNER_APPROVED_LABEL}): "
+    )
+    assert "With the D1 fifth-house" not in item["text"]
 
 
 def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
@@ -476,7 +489,10 @@ def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
     (answer,) = _answers(client, "How is my career in 2027?", birth=_birth(12, "1978-01-01"))
     assert answer["timing"]["status"] == "MATCH"
     (rule,) = [p for p in _panel(answer) if p["topic"] == "rule"]
-    assert rule["text"].startswith('The reviewed timing rule above reads: "In the reviewed BPHS')
+    assert rule["text"].startswith(
+        f"In plain words, the reviewed timing rule above means ({OWNER_APPROVED_LABEL}): "
+    )
+    assert "In the reviewed BPHS" not in rule["text"]
     assert _text(_panel(answer), "no_date_or_ranking") == TIMING_NOTES["MATCH"]
 
 
@@ -509,7 +525,7 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     client = _client(explainer_preview_token=SecretStr(TOKEN))
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
-    assert health["panel_template_version"] == "plain-words-template-v1"
+    assert health["panel_template_version"] == "plain-words-template-v2"
     # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
     # six (round 2, corpus v3).
     assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
@@ -588,7 +604,7 @@ def _tick(sheet: str, rule_id: str, choice: str, edit: str = "") -> str:
 
 
 def test_apply_records_approvals_edits_and_rejections() -> None:
-    corpus, glossary = _all_drafts(), active_glossary()
+    corpus, glossary = _all_drafts(), pending_glossary()
     sheet = render(corpus, glossary)
     edit_rule = "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1"
     edit = (
@@ -624,7 +640,7 @@ def test_apply_records_approvals_edits_and_rejections() -> None:
 
 
 def test_apply_records_the_glossary_owner_approval_when_every_entry_is_approved() -> None:
-    corpus, glossary = active_paraphrase_corpus(), active_glossary()
+    corpus, glossary = active_paraphrase_corpus(), pending_glossary()
     sheet = render(corpus, glossary)
     part_b = sheet.index("## Part B")
     part_c = sheet.index("## Part C")
@@ -640,7 +656,7 @@ def test_apply_records_the_glossary_owner_approval_when_every_entry_is_approved(
 
 
 def test_the_glossary_owner_date_goes_with_the_owner_approval() -> None:
-    data = active_glossary().model_dump()
+    data = pending_glossary().model_dump()
     with pytest.raises(ValueError, match="owner's approval date"):
         Glossary.model_validate(
             {**data, "approvals": {**data["approvals"], "project_owner_on": "2026-12-06"}}
