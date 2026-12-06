@@ -10,7 +10,7 @@ from astrologer.application.analyze import (
     DeterministicAnalysisResult,
     DeterministicAnalysisService,
 )
-from astrologer.application.astro_view_input import build_astro_view_input
+from astrologer.application.astro_view_input import build_astro_view_input, commentary_context
 from astrologer.application.career_comparison import (
     ComparisonUnavailable,
     build_career_year_comparison,
@@ -26,7 +26,7 @@ from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
-from astrologer.application.marriage_d9 import d9_marriage_view_form
+from astrologer.application.marriage_d9 import d9_fact_values, d9_marriage_view_form
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
     provisional_interpretations,
@@ -58,6 +58,7 @@ from astrologer.composition.models import (
 )
 from astrologer.evidence import InterpretationEvidence, InterpretationEvidenceBuilder
 from astrologer.evidence.selection_models import EvidenceSelectionResult
+from astrologer.knowledge.commentary import CommentaryLibrary
 from astrologer.knowledge.dasha_interpretation import (
     ACTIVE_DASHA_INTERPRETATION_CORPUS,
     DashaInterpretationCorpus,
@@ -149,6 +150,7 @@ class AskJyotAIService:
         *,
         plain_words_panel: PlainWordsPanel | None = None,
         astro_view: AstroViewWriter | None = None,
+        commentary: CommentaryLibrary | None = None,
     ) -> None:
         self._analysis_service = analysis_service
         # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default)
@@ -158,6 +160,9 @@ class AskJyotAIService:
         # preview token); None (the default) means no model call at all.  It is built only
         # where the panel is.
         self._astro_view = astro_view
+        # NEXT-COMMENTARY-01: the reviewer-approved commentaries the view may weave in; None or
+        # an inactive library (none approved: the shipped corpus) leaves the view exactly v5.
+        self._commentary = commentary
         self._provisional_corpus = provisional_corpus or ACTIVE_PROVISIONAL_CORPUS
         # NEXT-MARRIAGE-02: an answer shows only signification terms tagged for its domain.
         self._signification_tags = signification_tags or ACTIVE_SIGNIFICATION_TAG_SET
@@ -393,6 +398,16 @@ class AskJyotAIService:
             if any(section.kind == "d9_factors" for section in answer.consultation_sections)
             else None
         )
+        context = None
+        if self._commentary is not None and self._commentary.active:
+            context = commentary_context(
+                answer,
+                facts=facts,
+                domain=domain,
+                include_provisional=request.include_provisional,
+                active_dasha=active_dasha,
+                d9_facts=d9_fact_values(chart) if answer_form is not None else None,
+            )
         view_input = build_astro_view_input(
             answer,
             form,
@@ -402,6 +417,8 @@ class AskJyotAIService:
             include_provisional=request.include_provisional,
             approved=self._plain_words_panel.approved,
             answer_form=answer_form,
+            commentary=self._commentary,
+            context=context,
         )
         if view_input is None:
             return with_panel

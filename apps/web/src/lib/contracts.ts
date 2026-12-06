@@ -221,7 +221,18 @@ export type PlainWordsExplanation = {
 
 /** NEXT-ASTRO-VIEW-01: one paragraph of the Astrologer's view, rendered by the server (every
  * planet, sign, house, date and number came from a reference); `cites` are the references used. */
-export type AstroViewParagraph = { text: string; cites: string[] };
+/** NEXT-COMMENTARY-01: a piece of a paragraph; `commentary` (an id) marks a reviewed commentary
+ * shown verbatim. */
+export type AstroViewSegment = { text: string; commentary?: string };
+export type AstroViewParagraph = { text: string; cites: string[]; segments?: AstroViewSegment[] };
+/** NEXT-COMMENTARY-01: a reviewed commentary the view shows (approved by the expert reviewer). */
+export type ShownCommentary = {
+  commentary_id: string;
+  commentary_version: string;
+  label: "Reviewed commentary";
+  reviewer: string;
+  sources: string[];
+};
 
 /** NEXT-ASTRO-VIEW-01: the AI-written explanation under the panel, fetched after the answer is
  * shown (POST /api/v1/astro-view with the answer's ticket) and sent only when every check and the
@@ -242,6 +253,9 @@ export type AstrologersView = {
   judge_latency_ms: number;
   cached: boolean;
   paragraphs: AstroViewParagraph[];
+  /** NEXT-COMMENTARY-01: present only when the view shows a reviewed commentary. */
+  commentaries?: ShownCommentary[];
+  commentary_release?: string;
 };
 
 /** NEXT-ASTRO-VIEW-01: the view for a ticket, or "unavailable" (rejected, failed, timed out,

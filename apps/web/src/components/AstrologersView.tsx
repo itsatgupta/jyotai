@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./AstrologersView.css";
 import { loadAstroView } from "../lib/astroView";
-import type { AstrologersView as AstrologersViewContract } from "../lib/contracts";
+import type { AstroViewParagraph, AstrologersView as AstrologersViewContract } from "../lib/contracts";
 
 // NEXT-ASTRO-VIEW-01: fixed wording from the owner's brief; a backend test keeps it equal to the
 // API's copy. The section sits under the "In plain words" panel.
@@ -9,6 +9,25 @@ export const ASTRO_VIEW_HEADING = "Astrologer's view";
 export const ASTRO_VIEW_LABEL = "Written by AI from the evidence above; the evidence is the source of truth.";
 // Owner decision, 2026-12-05: a small state while the view is written after the answer appears.
 export const ASTRO_VIEW_PENDING = "Preparing the astrologer's view…";
+// NEXT-COMMENTARY-01: the mark on a commentary the expert reviewer approved (a backend test keeps
+// it equal to the API's REVIEWED_COMMENTARY_LABEL).
+export const REVIEWED_COMMENTARY_LABEL = "Reviewed commentary";
+
+/** One paragraph: as plain text, or (NEXT-COMMENTARY-01) in segments, each reviewed commentary
+ * marked "Reviewed commentary" with the reviewer and its sources in the tooltip. */
+function Paragraph({ paragraph, view }: { paragraph: AstroViewParagraph; view: AstrologersViewContract }) {
+  const cites = paragraph.cites.join(" ");
+  if (!paragraph.segments?.length) return <p className="astro-view-paragraph" data-cites={cites}>{paragraph.text}</p>;
+  return <p className="astro-view-paragraph" data-cites={cites}>
+    {paragraph.segments.map((segment, index) => {
+      const separator = index ? " " : "";
+      if (!segment.commentary) return <span key={index}>{separator}{segment.text}</span>;
+      const shown = view.commentaries?.find((item) => item.commentary_id === segment.commentary);
+      const title = shown ? `${REVIEWED_COMMENTARY_LABEL} (${shown.reviewer}): ${shown.sources.join("; ")}` : REVIEWED_COMMENTARY_LABEL;
+      return <span key={index} className="astro-view-commentary" data-commentary={segment.commentary}>{separator}<span className="astro-view-commentary-label" title={title}>{REVIEWED_COMMENTARY_LABEL}</span> {segment.text}</span>;
+    })}
+  </p>;
+}
 
 /** NEXT-ASTRO-VIEW-01: the AI-written explanation of the panel, shown only when the API sent one
  * (every deterministic check and the judge accepted it). A view written with provisional items
@@ -19,7 +38,7 @@ export function AstrologersView({ view, showProvisional = false }: { view?: Astr
   return <section className="astro-view" aria-labelledby={`astro-view-${view.input_sha256.slice(0, 12)}`} data-writer={view.writer_model} data-judge={view.judge_model}>
     <h4 id={`astro-view-${view.input_sha256.slice(0, 12)}`}>{ASTRO_VIEW_HEADING}</h4>
     <p className="astro-view-label">{ASTRO_VIEW_LABEL}</p>
-    {view.paragraphs.map((paragraph, index) => <p className="astro-view-paragraph" key={index} data-cites={paragraph.cites.join(" ")}>{paragraph.text}</p>)}
+    {view.paragraphs.map((paragraph, index) => <Paragraph key={index} paragraph={paragraph} view={view} />)}
   </section>;
 }
 

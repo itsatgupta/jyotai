@@ -654,17 +654,44 @@ class PlainWordsExplanation(_FrozenModel):
 # call (the judge) accepted every sentence.  Any failure drops the whole view.
 ASTRO_VIEW_VERSION: Final = "astro-view-v1"
 ASTRO_VIEW_PARAGRAPH_MAX_CHARS: Final = 1500
+# NEXT-COMMENTARY-01 (checks v6): a paragraph may also hold a reviewed commentary (up to 900
+# characters), so its limit is higher; the v5 checks keep 1500.
+ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS: Final = 2400
 ASTRO_VIEW_MIN_PARAGRAPHS: Final = 3
 ASTRO_VIEW_MAX_PARAGRAPHS: Final = 6
+
+
+class AstroViewSegment(_FrozenModel):
+    """NEXT-COMMENTARY-01: a piece of a paragraph: the writer's text (``commentary`` None) or a
+    reviewed commentary shown verbatim (``commentary`` its id), which the web marks "Reviewed
+    commentary"."""
+
+    text: str = Field(min_length=1, max_length=ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS)
+    commentary: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AstroViewParagraph(_FrozenModel):
     """One accepted paragraph, as the reader sees it: ``text`` is rendered by the app (every
     reference replaced by the answer's own text); ``cites`` are the references the writer used
-    (``fact:lord10_in``, ``period:p2``, ``name:house10``, ``rule:r1``)."""
+    (``fact:lord10_in``, ``period:p2``, ``name:house10``, ``rule:r1``).  NEXT-COMMENTARY-01: a
+    paragraph that holds a reviewed commentary also carries ``segments`` (the same text in pieces,
+    each commentary apart); serialized only when present."""
 
-    text: str = Field(min_length=1, max_length=ASTRO_VIEW_PARAGRAPH_MAX_CHARS)
+    text: str = Field(min_length=1, max_length=ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS)
     cites: tuple[str, ...] = ()
+    segments: tuple[AstroViewSegment, ...] = Field(default=(), exclude_if=lambda value: not value)
+
+
+class ShownCommentary(_FrozenModel):
+    """NEXT-COMMENTARY-01: a reviewed commentary a view shows: its id and version, the
+    reviewer who approved it and the sources it rests on (the web's label reads
+    ``label``)."""
+
+    commentary_id: str
+    commentary_version: str
+    label: Literal["Reviewed commentary"] = "Reviewed commentary"
+    reviewer: str
+    sources: tuple[str, ...] = ()
 
 
 class AstrologersView(_FrozenModel):
@@ -691,6 +718,12 @@ class AstrologersView(_FrozenModel):
     paragraphs: tuple[AstroViewParagraph, ...] = Field(
         min_length=ASTRO_VIEW_MIN_PARAGRAPHS, max_length=ASTRO_VIEW_MAX_PARAGRAPHS
     )
+    # NEXT-COMMENTARY-01: the reviewed commentaries the view shows and the corpus release they
+    # come from; serialized only when present (none until the reviewer approves one).
+    commentaries: tuple[ShownCommentary, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    commentary_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class DetailedComposedAnswer(ComposedAnswer):

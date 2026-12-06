@@ -29,6 +29,7 @@ from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.common.config import Settings
 from astrologer.common.logging import configure_application_logging, content_free_traceback
 from astrologer.composition.explainer_usage import ExplainerUsage
+from astrologer.knowledge.commentary import CommentaryLibrary
 
 _LOGGER = logging.getLogger("astrologer.main")
 
@@ -108,6 +109,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     # once).  NEXT-ASTRO-VIEW-01: the Astrologer's view (writer and judge built once; None when
     # its provider cannot run).  The retired live explainer's EXPLAINER_ENABLED opens nothing.
     app.state.plain_words_panel = PlainWordsPanel()
+    # NEXT-COMMENTARY-01: the reviewer-approved commentaries (none yet: the view stays v5).
+    app.state.commentary_library = CommentaryLibrary()
     app.state.astro_view = build_astro_view(application_settings, app.state.explainer_usage)
     startup_logger = logging.getLogger(__name__)
     if application_settings.explainer_enabled:
