@@ -1,0 +1,713 @@
+{
+  "corpus_id": "jyotish.commentary",
+  "version": "v1",
+  "language": "en",
+  "note": "NEXT-COMMENTARY-01: senior-astrologer commentaries written in advance, one per situation the app can show (Career and Marriage first). Drafted in the engineering session without an API call; every record is DRAFT. Only the independent reviewer's approval (REVIEWER_APPROVED) unlocks a commentary; the owner's approval alone is recorded but does not unlock it. Review pack: docs/review/commentary-review.md.",
+  "records": [
+    {
+      "commentary_id": "career.natal.lord10_in_1",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "757f5900cdf7f5d81ff9e73586ecbda5b0389c8f816a808187c9b93c0ff70f4e",
+      "text": "When the lord of your 10th house sits in your 1st house, your work and your sense of self are drawn close together. In Parashari practice this is read as a career that carries your own stamp, shaped by your character, your initiative and the way you meet the world. The text also links this placement with a gift for words and with comfort and resources that gather over time, so it asks for patience with a steady build rather than a sudden leap. A question worth sitting with is how far your present work lets you sound like yourself.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 71; PDF p. 193 (printed p. 195)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_2",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "257f0421cdb7053891f8d7700be92803b83891dc2ca91541be8653da8854e910",
+      "text": "When the lord of your 10th house sits in your 2nd house, the house of speech, family and what you hold dear, your work is closely tied to your values and to the way you speak. The text links this placement with an articulate, principled nature and with truthfulness, so in practice the way you use words and keep your word becomes part of your standing at work. Parashari practice often reads it through work connected with family, with the care of resources, or with teaching and counsel. It is worth reflecting on whether what you do for a living sits comfortably with what you value.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_3",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "1b5b5f382e52753b40d979f08d51aa592fb3c3a67f43db552a05b4fc188c485b",
+      "text": "When the lord of your 10th house sits in your 3rd house, the house of effort, courage and communication, your career is read as something you build through your own initiative. The text links this placement with an articulate, principled nature and with truthfulness and dharma. In practice it is often seen in work that involves writing or speaking, short journeys, skilled hands or steady personal enterprise, where repeated effort counts alongside talent. A useful question to ask yourself is where your own initiative, rather than waiting to be chosen, has opened doors for you.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_4",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "5db87e362a4163eea98759c34d2831b3684e125607e8256f273a0f93d71f0ce2",
+      "text": "When the lord of your 10th house sits in your 4th house, the house of home, foundations and inner contentment, your work and your private life are tied together. In practice this is read as a career shaped by where you feel settled: a home base, an institution, land or property, public service, or education and administration. The text links this placement with knowledge, comfort, courage, devotion and truthfulness, so it invites you to ask whether your work rests on ground you can stand on. It describes the soil your career grows from; it does not name a profession or a moment.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_5",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "23595d7abc3915a22c0eb4cc455da0b418d1c69f3904bb41722608c97a028b25",
+      "text": "When the lord of your 10th house sits in your 5th house, the house of intelligence and creativity, your work is linked with how you think and what you create. The text connects this placement with intelligence, creativity, counsel, decision-making and merit, so in practice it is read as a career that draws on judgment, ideas and the advice you give others. Parashari practice also sees in the 5th house the merit you bring with you, and a senior astrologer would ask you to notice where your work feels like the natural use of a gift rather than a duty. It speaks to the kind of work that suits your mind, not to a particular title or role.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_6",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "bb24b7318890aeb2a1a0f45684528c933ea7629a5cfca123b7c242125cfcc74d",
+      "text": "When the lord of your 10th house sits in your 6th house, the house of service, effort and opposition, your career is read through the work of meeting problems head on. The text describes service and employment, competition, overcoming opposition and work that solves problems, and it says this is not by itself an adverse career indication. In practice it is often seen in people whose work lies where something needs fixing, improving or defending: service roles, competitive fields and practical problem-solving. A question worth reflecting on is whether you meet daily demands as a calling rather than a burden, since that is where this placement does its work.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_9",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "93c27ef16e3fc55be59164db56764dcbb8f5f1d77975c76c3ff7bf064cd87f1e",
+      "text": "When the lord of your 10th house sits in your 9th house, your work is joined to your dharma, which Parashari practice reads as a meeting of what you believe and what you do. In practice this is often seen in careers guided by teachers, mentors or institutions, in learning, law, advisory or ethical roles, and in work that brings travel or foreign contact. The text also links this placement with family support, companions and friends, and devotion, so the people who guide and stand by you form part of the story. A senior astrologer would ask you to reflect on whether your work serves a purpose larger than the job itself.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 77; PDF p. 194"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_10",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "48cd71eded5994a50d30b2d83fd71d529d1de2de4288942679771871c7fccf0f",
+      "text": "When the lord of your 10th house sits in the 10th house itself, the house of work and public life is ruled from home, and Parashari practice reads career matters as standing in their own place. In practice this is read as a close link between who you are in the world and what you do, with profession, status and public activity kept near the centre of life. The text also links this placement with knowledge, courage, devotion and truthful, dharmic qualities, which a senior astrologer treats as the character the work is meant to carry. The reflection it invites is how you want to be known through your work, since this placement keeps that question in view.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_11",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "69427d20432a083d2e7b13220410f0571b1fdb9584282040be39fc8be1cb690b",
+      "text": "When the lord of your 10th house sits in your 11th house, the house of gains, fulfilment and networks, your work is linked with what it brings back to you and with the people around it. The text connects this placement with gains, fulfilment and networks, and in practice it is read as a career that grows through associations, teams, communities and long-standing contacts. A senior astrologer would ask you to notice which relationships have carried your work forward and which aims keep drawing you on. It speaks of the circle your work moves in; it does not name an income or a promotion.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.natal.lord10_in_12",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "natal_rule",
+      "binding_sha256": "6882b12e4c8bcf8a5cb6bee1b87fe74f688d595d3a6cdd89c682a64a659fbfd5",
+      "text": "When the lord of your 10th house sits in your 12th house, the house of distant places, retreat and giving, your work is read as reaching beyond the familiar. The text describes foreign connections, institutions and large organizations, remote or behind-the-scenes work, effort freely spent, and work away from the place of birth, and it says this is not by itself an adverse career indication. In practice this placement is often seen in people who work quietly, abroad, or inside large systems, where what they give is not always visible from outside. The reflection it invites is where your work feels like an offering, and whether that sits well with you.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.natal.lord7_in_12",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "natal_rule",
+      "binding_sha256": "a578573564ca440ac455cd4b285aef10c0be3dae29b320f196ccc3b9c5b99faf",
+      "text": "When the lord of your 7th house sits in your 12th house, the house of partnership is ruled from the house of distant places, rest and giving. The provisional text describes the spouse as beautiful (cāru), a word the tradition uses for grace and charm as much as for appearance. In Parashari practice a 7th lord in the 12th is often read as a partnership touched by distance: a partner from another place, time spent apart or abroad, or a shared life that values privacy and quiet. The reflection it invites is what space, rest and generosity mean to you in a close relationship.",
+      "sources": [
+        "BPHS (selected edition), भावेशफलाध्यायः, अथ सप्तमेशभावफलम्, verse 56; PDF p. 191 (printed p. 193) (provisional rule provisional.bphs.d1.house_lord.7.equals_12.marriage.v1)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.timing.v87_lord10_in_4_md",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "timing_rule",
+      "binding_sha256": "4a8ec2c8daa0491232fc15b6cc52392823e4c3a04cbd1028cbdba9f2d6004652",
+      "text": "When the Dasha of your 10th lord runs and that lord sits in your 4th house, the text calls the period rājya-pradāyinī, one that gives authority or standing. In practice a senior astrologer reads such a period as one in which responsibility, position and public role come forward, often through the home base, an institution or the community you belong to. The text itself makes the result depend on the overall condition of your 10th lord and the rest of the chart, so it describes a theme for the period, not an appointment with an event. The reflection it invites is what kind of responsibility you are ready to carry, and on what foundation.",
+      "sources": [
+        "BPHS (selected edition), अथ दशाफलाध्यायः / Dasha-phala, verse 87 (reviewed timing rule bphs.timing.vimshottari.career.10th_lord.in_4.md.v1)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.timing.v140_moon_md_venus_ad",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "timing_rule",
+      "binding_sha256": "bd5846e1c1aed0b2a84c46c5fbdeb0859b631a35d0eb43495e754c25483c8043",
+      "text": "When a Venus Antardasha runs inside a Moon Mahadasha and Venus sits in its own sign or its sign of exaltation, the text speaks of rājya-lābha, gain connected with authority, position or standing. In Parashari practice the Moon stands for the mind and public feeling and Venus for ease, refinement and agreement, so this sub-period is read as one in which recognition can come through cooperation, trust and the way you relate to people. The theme belongs to the whole sub-period the answer shows, not to a single day within it. A senior astrologer would ask you to notice where relationships and reputation are opening doors in your work.",
+      "sources": [
+        "BPHS (selected edition), अथान्तर्दशादिफलविचाराध्यायः, verse 140; PDF p. 466 (printed p. 468) (reviewed timing rule bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.dasha.mahadasha_of_lord10",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "dasha_role",
+      "binding_sha256": "e2e2300e03b8718e1bd0fec6f88b0f3103d32cc1cebdd76a70e36763cadd5dd4",
+      "text": "When the Mahadasha running now belongs to your 10th lord, the planet that rules your house of work is the one whose period shapes this long chapter of life. In Parashari practice a planet's period brings forward the houses it rules and the house it occupies, so career, responsibility and public standing tend to stay in the foreground while this Mahadasha runs. That fixes no event; it means questions of work keep asking for your attention. A senior astrologer would ask what you want this long period to build, since a Mahadasha is measured as a chapter of life rather than a season.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.dasha.antardasha_of_lord10",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "dasha_role",
+      "binding_sha256": "bf7eb09e30478112e55231c2f92566085d040830fd327c16f8f8f7aa75baeae2",
+      "text": "When the Antardasha running now belongs to your 10th lord, the sub-period inside your Mahadasha is ruled by the planet of your house of work. In Parashari practice this brings career, duty and public role into focus for the length of the sub-period, coloured by the Mahadasha around it. It is read as a time to attend to responsibilities and to how you are seen at work, not as a promise of a particular outcome. A useful reflection is which professional matter is asking to be settled while this focus lasts.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.dasha.mahadasha_of_lord7",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "dasha_role",
+      "binding_sha256": "51b0980c6b84309fa5e3715bba56d3f8133bfce9430d6b9f00c9c467e8710753",
+      "text": "When the Mahadasha running now belongs to your 7th lord, the planet that rules your house of partnership shapes this long chapter of life. In Parashari practice a planet's period brings forward the houses it rules and the house it occupies, so relationships, partnership and the people who meet you as equals tend to stay in the foreground. This describes where life's attention gathers, not a date or an event. A senior astrologer would invite you to reflect on what you are learning about partnership while this period runs.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.dasha.antardasha_of_lord7",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "dasha_role",
+      "binding_sha256": "4f875ff09284f746ecd0234494e92a179248bd783d54ab476bb97be1640869a0",
+      "text": "When the Antardasha running now belongs to your 7th lord, the sub-period inside your Mahadasha is ruled by the planet of your house of partnership. In Parashari practice this brings relationships and agreements with others into focus for the length of the sub-period, always coloured by the Mahadasha around it. It speaks of themes that ask for attention, not of an event fixed in advance. The reflection it invites is how you give and receive in your closest relationships at present.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.dasha.mahadasha_of_venus",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "dasha_role",
+      "binding_sha256": "dc0001eeb92c79efe28ec5e44107b1ae5f1fdeef934d04846057e5cab46df054",
+      "text": "When the Mahadasha running now belongs to Venus, the planet the text names as the kāraka of the spouse, the significator of marriage shapes this long chapter of life. In Parashari practice a planet's period brings its own significations forward, and for Venus the text lists partnership, happiness, music and poetry, refinement and comfort. A senior astrologer reads this as a period in which companionship and what you find beautiful stay close to the centre of life, without fixing any event. It is worth asking what you want to cultivate in your relationships and your sense of ease while this period lasts.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)",
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.dasha.antardasha_of_venus",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "dasha_role",
+      "binding_sha256": "c5572975cb674fe41c9b7d817ec6855f35200c5228159d7cc1e406d93c5e7cbc",
+      "text": "When the Antardasha running now belongs to Venus, the kāraka of the spouse, the sub-period inside your Mahadasha is ruled by the significator of marriage. In Parashari practice this brings the significations of Venus forward for the length of the sub-period: partnership, happiness, music and poetry, refinement and comfort, coloured by the Mahadasha around it. It is read as a time in which relationships and enjoyment ask for attention, not as an appointed event. A senior astrologer would ask you to notice where warmth and ease are present in your life now, and where they need tending.",
+      "sources": [
+        "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)",
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_rules_lagna",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "d3834761cf4fa74814676b026bf1b44af921e822ba0fd678f1ff53beade58acd",
+      "text": "When the same planet rules your 1st house and your 10th house, your self and your work answer to one lord. In Parashari practice the Lagna lord stands for the person, so this link is read as a life in which identity and career are hard to separate: what you do becomes part of who you are. It can make work a source of meaning, and it asks you to keep a self that is larger than any single role. A useful reflection is how you would describe yourself without naming your job.",
+      "sources": [
+        "Parashari principle that the Lagna lord stands for the person and that a planet ruling two houses joins their matters (house lordship as the app calculates it); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_own_sign",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "ae82e22b4cd6cd573cb8ca9c97a6e46cb102eae963a88bfcc6d7d2465e32ded4",
+      "text": "When your 10th lord sits in one of its own signs, Parashari practice calls it svakṣetra, a planet at home. A planet at home is read as acting in its own manner, with ease and self-reliance, for the houses it rules, so career matters are handled in a way that feels natural to you. In practice this often shows as steadiness in working life and a clear sense of how you like to work. The reflection it invites is where you already feel at home in your work, and how to build from there.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_exaltation_sign",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "ee4e991713f7fd8f53977c5cf5f68583e76d7eb2dc9249a71c279ab3247641b1",
+      "text": "When your 10th lord sits in its sign of exaltation, Parashari practice calls it uccha, the sign in which a planet is said to express its nature at its height. For career this is read as work that can carry visible clarity and dignity, where your efforts show that planet's qualities plainly. Exaltation describes capacity, not a promise, and a senior astrologer always reads it together with the house the planet occupies and the rest of the chart. The reflection it invites is how to use that capacity with humility and care for others.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_debilitation_sign",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "ded568c639685ceef67bae94e60f8d0eae040eb5ae9120b05512faf4536a8b5d",
+      "text": "When your 10th lord sits in its sign of debilitation, Parashari practice calls it nīca, the sign in which a planet is said to work against its own grain. For career this is read as a path where that planet's qualities come through effort, adaptation and learning rather than ease, and many skilled people carry this placement. The tradition also examines conditions that modify a debilitated planet (nīca-bhaṅga), which this app does not calculate, so the placement is never a verdict on its own. The reflection it invites is where your own effort has already turned something difficult into a skill.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_in_kendra",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "f62db53449649aded6883b15a729d442521cd349b88fa6fa8deddd867f592f80",
+      "text": "When your 10th lord sits in a kendra, one of the angular houses, Parashari practice treats the planet as standing on a pillar of the chart. Angular houses are read as places of action and visibility, so career matters tend to be active, outward and part of everyday life rather than kept in the background. This describes where your work lives in the chart, not how it turns out. The reflection it invites is how you want your work to be seen by others, since an angular placement keeps it in view.",
+      "sources": [
+        "Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "career.synthesis.lord10_in_trikona",
+      "commentary_version": "v1",
+      "domain": "career",
+      "type": "synthesis",
+      "binding_sha256": "b1ca9f87e79e448bc28319a3b26941899a75a3d677a80fb07090f9365eb06cf4",
+      "text": "When your 10th lord sits in a trikona, one of the trinal houses, your work is joined to the houses Parashari practice associates with dharma, merit and the self. A link between the lord of work and a trinal house is read as work that can carry purpose, where effort and meaning support each other. In practice a senior astrologer would ask whether your career draws on what you believe and on what comes naturally to you. This describes the character of the link, not an outcome, and it is read together with the rest of the chart.",
+      "sources": [
+        "Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_own_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "aee671a6f8d13a43fd180986affe52382bfa6f23481512a4ba67053f226a9880",
+      "text": "When your 7th lord sits in one of its own signs, Parashari practice calls it svakṣetra, a planet at home. The planet that rules partnership is then read as acting in its own manner and with ease, so relationship matters are handled in a way that feels natural to you. In practice a senior astrologer would see in this a clear sense of what you look for in a partner and how you like to share a life. The reflection it invites is whether you give that sense of being at home to the people closest to you as well.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_exaltation_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "c156cece0add074b2e8e0a0fbedebce7d6160ad5bd1f8bd436cadcc8aacebf2d",
+      "text": "When your 7th lord sits in its sign of exaltation, Parashari practice calls it uccha, the sign in which a planet is said to express its nature at its height. For partnership this is read as a capacity for dignity, generosity and clarity in close relationships, carrying that planet's qualities plainly. Exaltation describes capacity, not an outcome, and it is always read with the house the planet occupies and the rest of the chart. A useful reflection is how you keep your hopes for a partnership generous while leaving room for ordinary human limits.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_debilitation_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "8511eb4f275ff8fc3f62a94283467e5858700e7ade90ac035b74f866fae66675",
+      "text": "When your 7th lord sits in its sign of debilitation, Parashari practice calls it nīca, the sign in which a planet is said to work against its own grain. For partnership this is read as relationships in which understanding grows through patience, adjustment and learning rather than ease. The tradition also examines conditions that modify a debilitated planet (nīca-bhaṅga), which this app does not calculate, so the placement is never a verdict on any relationship. The reflection it invites is where patience and honest conversation have already deepened a bond in your life.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_in_kendra",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "837c86536f5d46eedffec3a77f4f8f5e1badc76e9f034fcea68d3591caec1ae8",
+      "text": "When your 7th lord sits in a kendra, one of the angular houses, Parashari practice treats the planet as standing on a pillar of the chart. Angular houses are read as places of action and visibility, so partnership is read as an active and visible part of everyday life. This describes where relationships live in your chart, not how any relationship turns out. The reflection it invites is how much of your daily life you want to share, and with whom.",
+      "sources": [
+        "Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_in_trikona",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "b43a429072ef2c0fb930eadcec4381f84c855da46eb473b88716eab9c4815dbf",
+      "text": "When your 7th lord sits in a trikona, one of the trinal houses, partnership is joined to the houses Parashari practice associates with dharma, merit and the self. This link is read as relationships that can carry shared purpose and values, where partnership and meaning support each other. A senior astrologer would ask whether the relationships you choose reflect what you believe in. This describes the character of the link, not an outcome, and it is read together with the rest of the chart.",
+      "sources": [
+        "Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.venus_rules_7th",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "a2d72192a50616a86b33a5a0b8f76df87e1e2e06b8eccc91bf44bf6dd515ad8c",
+      "text": "When Venus, the planet the text names as the kāraka of the spouse, is also your 7th lord, the significator of marriage and the lord of the house of marriage are the same planet. Parashari practice reads this as a concentration: whatever Venus shows in your chart speaks for partnership both as kāraka and as lord. In practice this makes the placement and condition of Venus a central thread in reading your relationships. The reflection it invites is how happiness, comfort and refinement, the matters of Venus, show up in your partnerships.",
+      "sources": [
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.venus_own_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "4b145db3b2b5e544fbab0e9cfb3e97db5220e10e7f826bb31dcb9f7b15611004",
+      "text": "When Venus sits in one of its own signs, Parashari practice calls it svakṣetra, a planet at home. As the kāraka of the spouse, Venus at home is read as acting in its own manner and with ease for what it signifies: partnership, happiness, music and poetry, refinement and comfort. In practice a senior astrologer would see in this a natural feel for warmth and harmony in close relationships. The reflection it invites is how you make room in daily life for the beauty and ease that Venus stands for.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.venus_exaltation_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "4a1553c930485be73342747e266fe5f16a243c04b20d8463605672cf78889db8",
+      "text": "When Venus sits in its sign of exaltation, Parashari practice calls it uccha, the sign in which a planet is said to express its nature at its height. As the kāraka of the spouse, Venus exalted is read as a capacity for devotion, refinement and generosity in partnership, and for delight in music, poetry and beauty. Exaltation describes capacity, not an outcome, and it is always read with the house Venus occupies and the rest of the chart. A useful reflection is how you share that capacity for delight with the people you love.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.venus_debilitation_sign",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "7c193bd4aa84b25183bc486381d9986c0475074d4ac6b089633fbb1028fe7c67",
+      "text": "When Venus sits in its sign of debilitation, Parashari practice calls it nīca, the sign in which a planet is said to work against its own grain. As the kāraka of the spouse, Venus here is read as asking for care and discernment in matters of affection, so that love is expressed through attention and practical kindness rather than display. The tradition also examines conditions that modify a debilitated planet (nīca-bhaṅga), which this app does not calculate, so the placement is never a verdict on any relationship. The reflection it invites is where small, practical acts of care have spoken for you in your relationships.",
+      "sources": [
+        "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
+        "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    },
+    {
+      "commentary_id": "marriage.synthesis.lord7_vargottama",
+      "commentary_version": "v1",
+      "domain": "marriage",
+      "type": "synthesis",
+      "binding_sha256": "9e3c613dcdc4beaa9cc5c9281bc9d947d89c81174d4e434f853f46c3fe6e8347",
+      "text": "When your 7th lord is vargottama, it sits in the same sign in your birth chart (D1) and in your D9 (Navamsa), the chart Parashari practice consults for marriage. A planet that keeps its sign across both charts is read as consistent: what it shows in the birth chart is echoed in the Navamsa rather than changed. For partnership this is read as continuity between how you approach relationships outwardly and what you come to value in them over time. It describes consistency, not an outcome, and the answer shows the D9 as calculated facts only.",
+      "sources": [
+        "Parashari principle of vargottama (the same sign in the D1 and the D9 Navamsa), as the app calculates it (application/marriage_d9.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
+        "model_id": "claude-opus-5-5",
+        "method": "commentary-authored-in-session-v1",
+        "drafted_on": "2026-12-06"
+      },
+      "owner_approval": null,
+      "reviewer_approval": null
+    }
+  ]
+}
