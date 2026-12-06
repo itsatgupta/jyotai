@@ -225,11 +225,16 @@ export type PlainWordsExplanation = {
  * shown verbatim. */
 export type AstroViewSegment = { text: string; commentary?: string };
 export type AstroViewParagraph = { text: string; cites: string[]; segments?: AstroViewSegment[] };
-/** NEXT-COMMENTARY-01: a reviewed commentary the view shows (approved by the expert reviewer). */
+/** NEXT-COMMENTARY-01: a commentary the view shows, unlocked by the expert reviewer.
+ * NEXT-COMMENTARY-02: `label` is what the reader sees with it: "Reviewed commentary" after his
+ * item-by-item review, or the general-approval label before it (owner's record, 2026-12-06). */
+export type CommentaryLabel =
+  | "Reviewed commentary"
+  | "Approved by Pandit Shastri (general approval); itemised review after launch";
 export type ShownCommentary = {
   commentary_id: string;
   commentary_version: string;
-  label: "Reviewed commentary";
+  label: CommentaryLabel;
   reviewer: string;
   sources: string[];
 };

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { clearAstroViews, loadAstroView } from "../lib/astroView";
 import type { AstrologersView as View } from "../lib/contracts";
-import { ASTRO_VIEW_HEADING, ASTRO_VIEW_LABEL, ASTRO_VIEW_PENDING, AstrologersView, AstrologersViewLoader, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
+import { ASTRO_VIEW_HEADING, ASTRO_VIEW_LABEL, ASTRO_VIEW_PENDING, AstrologersView, AstrologersViewLoader, GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
 
 const view: View = {
   view_version: "astro-view-v1", input_version: "astro-view-input-v2", writer_prompt_version: "astro-view-writer-v2",
@@ -32,7 +32,7 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
     const commentary = "When the lord of your 10th house sits in your 4th house, your work and your private life are tied together.";
     const withCommentary: View = {
       ...view,
-      input_version: "astro-view-input-v6",
+      input_version: "astro-view-input-v7",
       commentaries: [{ commentary_id: "career.natal.lord10_in_4", commentary_version: "v1", label: "Reviewed commentary", reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 73"] }],
       commentary_release: "jyotish.commentary@v1",
       paragraphs: [
@@ -56,6 +56,49 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
     const paragraphs = document.querySelectorAll("p.astro-view-paragraph");
     expect(paragraphs[1]).toHaveTextContent(`A senior astrologer reads the rule like this: ${REVIEWED_COMMENTARY_LABEL} ${commentary}`);
     expect(paragraphs[0].querySelector(".astro-view-commentary")).toBeNull();
+  });
+
+  it("marks a generally approved commentary with the label the API sent (NEXT-COMMENTARY-02)", () => {
+    const commentary = "When the Dasha of your 10th lord runs and that lord sits in your 4th house, the text calls the period rajya-pradayini.";
+    const general: View = {
+      ...view,
+      input_version: "astro-view-input-v7",
+      commentaries: [{ commentary_id: "career.timing.v87_lord10_in_4_md", commentary_version: "v1", label: GENERAL_APPROVAL_LABEL, reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 87"] }],
+      commentary_release: "jyotish.commentary@v2",
+      paragraphs: [
+        view.paragraphs[0],
+        {
+          text: `The answer also shows a reviewed timing rule, read like this: ${commentary}`,
+          cites: ["comm:c1"],
+          segments: [{ text: "The answer also shows a reviewed timing rule, read like this:" }, { text: commentary, commentary: "career.timing.v87_lord10_in_4_md" }],
+        },
+        view.paragraphs[2],
+      ],
+    };
+    render(<AstrologersView view={general} />);
+    expect(GENERAL_APPROVAL_LABEL).toBe("Approved by Pandit Shastri (general approval); itemised review after launch");
+    const marked = document.querySelector(".astro-view-commentary");
+    expect(marked).toHaveTextContent(`${GENERAL_APPROVAL_LABEL} ${commentary}`);
+    expect(marked).not.toHaveTextContent(REVIEWED_COMMENTARY_LABEL);
+    expect(marked?.querySelector(".astro-view-commentary-label")).toHaveAttribute("title", `${GENERAL_APPROVAL_LABEL} (Pandit Shastri): BPHS (selected edition), verse 87`);
+  });
+
+  it("without provider credit: no view, no error, one fetch per answer (NEXT-COMMENTARY-02)", async () => {
+    clearAstroViews();
+    // The API answers "unavailable" when the provider failed (e.g. no credit); the page shows
+    // nothing in place of the view and never an error, and asks once per answer's ticket.
+    const fetchView = vi.fn(() => Promise.resolve({ status: "unavailable" as const }));
+    const load = (ticket: string) => loadAstroView(ticket, fetchView);
+    const { container, rerender } = render(<AstrologersViewLoader ticket={"n".repeat(32)} load={load} />);
+    await vi.waitFor(() => expect(container).toBeEmptyDOMElement());
+    rerender(<AstrologersViewLoader ticket={"n".repeat(32)} load={load} showProvisional />);
+    await vi.waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(fetchView).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(container.textContent).toBe("");
+    rerender(<AstrologersViewLoader ticket={"m".repeat(32)} load={load} />);
+    await vi.waitFor(() => expect(container).toBeEmptyDOMElement());
+    expect(fetchView).toHaveBeenCalledTimes(2);
   });
 
   it("renders nothing without a view (the flag off, or a rejected view)", () => {

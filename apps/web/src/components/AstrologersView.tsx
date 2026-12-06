@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./AstrologersView.css";
 import { loadAstroView } from "../lib/astroView";
-import type { AstroViewParagraph, AstrologersView as AstrologersViewContract } from "../lib/contracts";
+import type { AstroViewParagraph, AstrologersView as AstrologersViewContract, CommentaryLabel } from "../lib/contracts";
 
 // NEXT-ASTRO-VIEW-01: fixed wording from the owner's brief; a backend test keeps it equal to the
 // API's copy. The section sits under the "In plain words" panel.
@@ -9,12 +9,16 @@ export const ASTRO_VIEW_HEADING = "Astrologer's view";
 export const ASTRO_VIEW_LABEL = "Written by AI from the evidence above; the evidence is the source of truth.";
 // Owner decision, 2026-12-05: a small state while the view is written after the answer appears.
 export const ASTRO_VIEW_PENDING = "Preparing the astrologer's view…";
-// NEXT-COMMENTARY-01: the mark on a commentary the expert reviewer approved (a backend test keeps
-// it equal to the API's REVIEWED_COMMENTARY_LABEL).
-export const REVIEWED_COMMENTARY_LABEL = "Reviewed commentary";
+// NEXT-COMMENTARY-01: the mark on a commentary the expert reviewer approved item by item.
+// NEXT-COMMENTARY-02: the mark while only his general approval of the set exists (itemised review
+// after launch); the About page explains it. Backend tests keep both equal to the API's labels,
+// and the API sends the one that applies with each commentary.
+export const REVIEWED_COMMENTARY_LABEL: CommentaryLabel = "Reviewed commentary";
+export const GENERAL_APPROVAL_LABEL: CommentaryLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
 
-/** One paragraph: as plain text, or (NEXT-COMMENTARY-01) in segments, each reviewed commentary
- * marked "Reviewed commentary" with the reviewer and its sources in the tooltip. */
+/** One paragraph: as plain text, or (NEXT-COMMENTARY-01) in segments, each commentary marked
+ * with the label the API sent for it, the reviewer and its sources in the tooltip. A commentary
+ * the view does not list carries the general-approval label (the weaker claim). */
 function Paragraph({ paragraph, view }: { paragraph: AstroViewParagraph; view: AstrologersViewContract }) {
   const cites = paragraph.cites.join(" ");
   if (!paragraph.segments?.length) return <p className="astro-view-paragraph" data-cites={cites}>{paragraph.text}</p>;
@@ -23,8 +27,9 @@ function Paragraph({ paragraph, view }: { paragraph: AstroViewParagraph; view: A
       const separator = index ? " " : "";
       if (!segment.commentary) return <span key={index}>{separator}{segment.text}</span>;
       const shown = view.commentaries?.find((item) => item.commentary_id === segment.commentary);
-      const title = shown ? `${REVIEWED_COMMENTARY_LABEL} (${shown.reviewer}): ${shown.sources.join("; ")}` : REVIEWED_COMMENTARY_LABEL;
-      return <span key={index} className="astro-view-commentary" data-commentary={segment.commentary}>{separator}<span className="astro-view-commentary-label" title={title}>{REVIEWED_COMMENTARY_LABEL}</span> {segment.text}</span>;
+      const label = shown?.label ?? GENERAL_APPROVAL_LABEL;
+      const title = shown ? `${label} (${shown.reviewer}): ${shown.sources.join("; ")}` : label;
+      return <span key={index} className="astro-view-commentary" data-commentary={segment.commentary}>{separator}<span className="astro-view-commentary-label" title={title}>{label}</span> {segment.text}</span>;
     })}
   </p>;
 }
