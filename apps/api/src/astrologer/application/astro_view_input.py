@@ -41,7 +41,7 @@ from astrologer.application.plain_words_panel import PanelViewForm
 from astrologer.astrology.dasha import DashaChain
 from astrologer.composition.astro_view import (
     INPUT_VERSION,
-    INPUT_VERSION_V6,
+    INPUT_VERSION_V7,
     AstroViewInput,
     InputVersion,
     ViewCommentary,
@@ -52,7 +52,11 @@ from astrologer.composition.astro_view import (
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
 from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.composition.plain_words import PLANETS, _entities
-from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
+from astrologer.knowledge.commentary import (
+    MAX_COMMENTARIES_PER_VIEW,
+    CommentaryContext,
+    CommentaryLibrary,
+)
 from astrologer.knowledge.plain_words_paraphrases import (
     ParaphraseRecord,
     rule_catalogue,
@@ -355,10 +359,12 @@ def build_astro_view_input(
     owner-approved paraphrase; ``answer_form`` is the reference form of the answer's parts the
     panel does not explain (the D9 factors), when it has any.
 
-    NEXT-COMMENTARY-01: with ``commentary`` active (the reviewer approved at least one
-    commentary) the input is v6 and carries the reviewed commentaries whose situation holds in
-    ``context`` (at most three), each bound to the reference it goes with (its rule's, or the
-    area's period sentence); otherwise it is v5, exactly as before."""
+    NEXT-COMMENTARY-01 and -02: with ``commentary`` active (the reviewer unlocked at least one
+    commentary: his approval of it or his general approval of the set) the input is v7 and
+    carries the unlocked commentaries whose situation holds in ``context``, at most two, in the
+    owner's order (timing rule, natal rule, running period, synthesis point), each bound to the
+    reference it goes with (its rule's, or the area's period sentence) and carrying its label;
+    otherwise it is v5, exactly as before."""
     refs = _References()
     rules: list[ViewRule] = []
 
@@ -451,15 +457,19 @@ def build_astro_view_input(
     if periods_other is not None:
         refs.add("fact:periods_other", "sentence", periods_other, role=PERIODS_OTHER_ROLE)
     timing_note = next((p.text for p in panel_paragraphs if p.topic == "no_date_or_ranking"), "")
-    # NEXT-COMMENTARY-01: the reviewed commentaries for this answer (input v6 only).
+    # NEXT-COMMENTARY-01 and -02: the unlocked commentaries for this answer (input v7 only).
     version: InputVersion = INPUT_VERSION
     commentaries: list[ViewCommentary] = []
     if commentary is not None and commentary.active:
-        version = INPUT_VERSION_V6
+        version = INPUT_VERSION_V7
         rule_refs = {
             statement_sha256(item.statement): item.ref for item in rules if item.ref in refs.items
         }
-        for selected in commentary.select(context) if context is not None else ():
+        # All that hold, in the owner's order (timing rule, natal rule, running period,
+        # synthesis point); the first two that have their place in this answer are used.
+        for selected in commentary.select(context, limit=None) if context is not None else ():
+            if len(commentaries) >= MAX_COMMENTARIES_PER_VIEW:
+                break
             situation = selected.situation
             goes_with: str | None = None
             if situation.type in {"natal_rule", "timing_rule"}:
@@ -473,7 +483,7 @@ def build_astro_view_input(
                 ref,
                 "sentence",
                 selected.text,
-                role=f"a reviewed commentary on {situation.about}, in full",
+                role=f"a senior astrologer's commentary on {situation.about}, in full",
             )
             commentaries.append(
                 ViewCommentary(
@@ -484,6 +494,7 @@ def build_astro_view_input(
                     about=situation.about,
                     text=selected.text,
                     reviewer=REVIEWER_NAME,
+                    label=selected.record.label,
                     sources=selected.record.sources,
                     goes_with=goes_with,
                 )
@@ -534,6 +545,6 @@ def build_astro_view_input(
         held_values=tuple(dict.fromkeys(text for text in held if text)),
         commentaries=tuple(commentaries),
         commentary_release=commentary.release_id
-        if version == INPUT_VERSION_V6 and commentary
+        if version == INPUT_VERSION_V7 and commentary
         else None,
     )

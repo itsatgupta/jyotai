@@ -134,7 +134,7 @@ class Gate:
 
 
 # NEXT-COMMENTARY-01: with ``--fake --fake-approved-commentaries`` every draft commentary is marked
-# approved in memory (a fake approval, never written), so the stand-in exercises input v6.
+# approved in memory (a fake approval, never written), so the stand-in exercises input v7.
 _COMMENTARY_LIBRARY: Any = None
 
 
@@ -354,7 +354,7 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
             " We also look at your D9 (Navamsa) chart, which JyotAI shows as calculated facts "
             "only. " + " ".join(f"Here is {ref}." for ref in d9)
         )
-    # NEXT-COMMENTARY-01 (input v6): each reviewed commentary in its place, after a connecting
+    # NEXT-COMMENTARY-01 (input v7): each reviewed commentary in its place, after a connecting
     # sentence: with its rule, after the period sentences, or (a synthesis point) after the chart
     # factors.
     commentaries = payload.get("commentaries_for_this_chart", [])
@@ -368,12 +368,14 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
 
     opening += woven("")
     rules = []
-    words = 0
+    # NEXT-COMMENTARY-02: the commentaries' words count towards the view's length (400 words in
+    # all with them), so the padding below stops sooner.
+    words = sum(len(item["reviewed_commentary"].split()) for item in commentaries)
     for rule in payload["rules_shown_in_the_answer"]:
         if rule["ref"] is None:
             continue
         if woven(rule["ref"]):
-            # v6: the rule's commentary stands in for it (the panel shows its plain words).
+            # v7: the rule's commentary stands in for it (the panel shows its plain words).
             lead = RULE_LEADS[rule["kind"]].replace("in plain words, it says this:", "in practice:")
             rules.append(
                 lead + woven(rule["ref"]).replace(" Here is what that means in practice.", "")
@@ -1046,25 +1048,25 @@ def _summary(
 def _versions() -> dict[str, str]:
     from astrologer.composition.astro_view import (
         CHECKS_VERSION,
-        CHECKS_VERSION_V6,
+        CHECKS_VERSION_V7,
         INPUT_VERSION,
-        INPUT_VERSION_V6,
+        INPUT_VERSION_V7,
         JUDGE_PROMPT_VERSION,
-        JUDGE_PROMPT_VERSION_V6,
+        JUDGE_PROMPT_VERSION_V7,
         MAX_REWRITES,
         WRITER_PROMPT_VERSION,
-        WRITER_PROMPT_VERSION_V6,
+        WRITER_PROMPT_VERSION_V7,
     )
     from astrologer.knowledge.commentary import CommentaryLibrary
 
-    # NEXT-COMMENTARY-01: v6 once a commentary is approved (or the stand-in's fake approval).
+    # NEXT-COMMENTARY-01: v7 once a commentary is approved (or the stand-in's fake approval).
     library = _COMMENTARY_LIBRARY if _COMMENTARY_LIBRARY is not None else CommentaryLibrary()
     if library.active:
         return {
-            "input": INPUT_VERSION_V6,
-            "writer_prompt": WRITER_PROMPT_VERSION_V6,
-            "judge_prompt": JUDGE_PROMPT_VERSION_V6,
-            "checks": CHECKS_VERSION_V6,
+            "input": INPUT_VERSION_V7,
+            "writer_prompt": WRITER_PROMPT_VERSION_V7,
+            "judge_prompt": JUDGE_PROMPT_VERSION_V7,
+            "checks": CHECKS_VERSION_V7,
             "max_rewrites": str(MAX_REWRITES),
             "commentary_release": library.release_id,
             "commentaries_approved": str(library.approved_count),
@@ -1265,7 +1267,7 @@ def main() -> int:
     parser.add_argument(
         "--fake-approved-commentaries",
         action="store_true",
-        help="with --fake only: mark every draft commentary approved in memory (input v6)",
+        help="with --fake only: mark every draft commentary approved in memory (input v7)",
     )
     parser.add_argument(
         "--price-fake-as",

@@ -30,6 +30,19 @@ from the calculated facts (``synthesis``).  Every condition is code over the cal
 
 The view shows an approved commentary verbatim, labelled "Reviewed commentary".  Approval of a
 commentary admits no rule: a commentary on a provisional rule leaves the rule provisional.
+
+NEXT-COMMENTARY-02 (owner's record of the reviewer's decision, 2026-12-06): Pandit Shastri gave
+**general approval** of all 35 commentaries for launch and reviews each in detail once the app is
+live.  Recorded as its own status, ``REVIEWER_GENERAL_APPROVAL`` (not ``REVIEWER_APPROVED``, and
+nothing is REVIEWED by it), labelled "Approved by Pandit Shastri (general approval); itemised
+review after launch" wherever a commentary is used.  It unlocks the commentaries for the view
+(when the view is enabled); it promotes no provisional rule, releases no held or paused verse and
+changes no guard.  The itemised review later moves each record to ``REVIEWER_APPROVED`` (labelled
+"Reviewed commentary") or ``REJECTED``.  Owner decisions of the same day: at most two commentaries
+per view, taken in the order timing rule, natal rule, running period (Dasha), synthesis point
+(:data:`SELECTION_PRIORITY`); and a synthesis point never fires where the natal rule of the house
+whose lord it speaks about is held or paused for the lord's placement
+(:func:`held_or_paused_placements`).
 """
 
 import hashlib
@@ -48,6 +61,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.composition.models import GENERAL_APPROVAL_LABEL as GENERAL_APPROVAL_LABEL
+from astrologer.composition.models import REVIEWED_COMMENTARY_LABEL as REVIEWED_COMMENTARY_LABEL
+from astrologer.composition.models import CommentaryLabel
 from astrologer.composition.plain_words import (
     _CARDINAL_RE,
     _CERTAINTY_RE,
@@ -62,26 +78,49 @@ from astrologer.composition.plain_words import (
     _STRICT_BANNED,
     _entities,
 )
+from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
 from astrologer.knowledge.plain_words_paraphrases import _FEAR, rule_catalogue
+from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.reviewer_guard import ai_review_violation
 
 _LOGGER = logging.getLogger(__name__)
 
 CORPUS_FILE: Final = "jyotish-commentary.json"
 CORPUS_ID: Final = "jyotish.commentary"
-# The label the view shows next to each commentary (apps/web/src/components/AstrologersView.tsx;
-# a test keeps the two equal).
-REVIEWED_COMMENTARY_LABEL: Final = "Reviewed commentary"
+# The labels shown with a commentary, by status (``composition.models``; the API sends the label
+# with each commentary): REVIEWER_APPROVED, the reviewer approved this commentary itself,
+# REVIEWED_COMMENTARY_LABEL; REVIEWER_GENERAL_APPROVAL, his general approval of the whole set for
+# launch with the itemised review after launch, GENERAL_APPROVAL_LABEL (NEXT-COMMENTARY-02).
+# What the general approval covers, as recorded (owner's record of 2026-12-06).
+GENERAL_APPROVAL_SCOPE: Final = (
+    "General approval of all 35 commentaries for launch; itemised review after launch. It unlocks "
+    "the commentaries for the Astrologer's view when that is enabled. It does not promote any "
+    "provisional rule, does not release any held or paused verse, and does not change any guard."
+)
 MIN_SENTENCES: Final = 3
 MAX_SENTENCES: Final = 5
 MAX_COMMENTARY_CHARS: Final = 900
-# At most this many commentaries per view, in catalogue order (natal rule, timing rule, running
-# periods, synthesis points), so a view stays readable.
-MAX_COMMENTARIES_PER_VIEW: Final = 3
+# At most this many commentaries per view (owner decision, 2026-12-06; was three), so a view stays
+# readable within its 400 words.
+MAX_COMMENTARIES_PER_VIEW: Final = 2
 
 CommentaryType = Literal["natal_rule", "timing_rule", "dasha_role", "synthesis"]
-CommentaryStatus = Literal["DRAFT", "OWNER_APPROVED", "REVIEWER_APPROVED", "REJECTED"]
+# The order a view takes the commentaries whose situation holds (owner decision, 2026-12-06):
+# the timing rule, the natal rule, the running period (Dasha), the synthesis point.  Within a
+# type, catalogue order.
+SELECTION_PRIORITY: Final[tuple[CommentaryType, ...]] = (
+    "timing_rule",
+    "natal_rule",
+    "dasha_role",
+    "synthesis",
+)
+CommentaryStatus = Literal[
+    "DRAFT", "OWNER_APPROVED", "REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED", "REJECTED"
+]
+# The statuses that let the view show a commentary: the reviewer's own, item by item, or his
+# general approval (NEXT-COMMENTARY-02).  The owner's approval alone never does.
+UNLOCKING_STATUSES: Final = frozenset({"REVIEWER_APPROVED", "REVIEWER_GENERAL_APPROVAL"})
 CommentaryDomain = Literal["career", "marriage"]
 Dignity = Literal["own_sign", "exaltation_sign", "debilitation_sign"]
 
@@ -133,6 +172,34 @@ def _lord(facts: Mapping[str, object], house: int) -> str | None:
 def _placement(facts: Mapping[str, object], house: int) -> int | None:
     value = facts.get(f"jyotish.d1.house_lord.{house}.placement_house")
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+_PLACEMENT_RULE_ID: Final = re.compile(r"^bphs\.d1\.house_lord\.(\d{1,2})\.equals_(\d{1,2})\.v\d+$")
+_PLACEMENT_FACT: Final = re.compile(r"^jyotish\.d1\.house_lord\.(\d{1,2})\.placement_house$")
+
+
+@cache
+def held_or_paused_placements() -> Mapping[int, frozenset[int]]:
+    """For each house lord, the placements whose own natal rule is held or paused, read from the
+    corpora (NEXT-COMMENTARY-02, owner decision 2026-12-06: a synthesis point never fires there):
+    the reviewed rules whose wording is withheld or paused (the 10th lord in the 8th, v.76; in
+    the 7th, v.72 मद) and the provisional rules whose wording is held (the 7th lord in the 1st,
+    2nd, 4th, 6th, 7th, 8th, 9th and 10th)."""
+    found: dict[int, set[int]] = {}
+    for rule_id in WITHHELD_WORDING_RULE_IDS:
+        match = _PLACEMENT_RULE_ID.match(rule_id)
+        if match is None:
+            raise ValueError(f"a withheld rule this module cannot read: {rule_id}")
+        found.setdefault(int(match.group(1)), set()).add(int(match.group(2)))
+    for provisional in ACTIVE_PROVISIONAL_CORPUS.rules:
+        if provisional.wording != "held":
+            continue
+        condition = provisional.rule.condition
+        match = _PLACEMENT_FACT.match(condition.fact_id or "")
+        if match is None or not isinstance(condition.expected_value, int):
+            continue
+        found.setdefault(int(match.group(1)), set()).add(condition.expected_value)
+    return {house: frozenset(placements) for house, placements in found.items()}
 
 
 class RuleShown(_Frozen):
@@ -362,9 +429,45 @@ class CommentarySituation(_Frozen):
     provisional: bool = False
     # Engineering's note for the reviewer (what approving it would mean).
     note: str = ""
+    # NEXT-COMMENTARY-02: for a synthesis point, the house whose lord it speaks about (the 10th
+    # for Career, the 7th for Marriage; None for a point about Venus's own sign).  The point never
+    # fires where that lord's placement has a held or paused natal rule (owner decision,
+    # 2026-12-06).  Not part of the binding: it only narrows when an approved text is shown.
+    lord_of: int | None = Field(default=None, ge=1, le=12)
 
     def holds(self, context: CommentaryContext) -> bool:
-        return context.domain == self.domain and self.condition.holds(context)
+        return (
+            context.domain == self.domain
+            and self.condition.holds(context)
+            and not self.held_out(context)
+        )
+
+    def held_out(self, context: CommentaryContext) -> bool:
+        """True for a synthesis point whose house lord sits where that house's own natal rule is
+        held or paused (or where the placement is not known): it never fires there."""
+        if self.type != "synthesis" or self.lord_of is None:
+            return False
+        placed = _placement(context.facts, self.lord_of)
+        return placed is None or placed in held_or_paused_placements().get(
+            self.lord_of, frozenset()
+        )
+
+    def exclusion(self) -> str | None:
+        """Where this synthesis point never fires, for the review pack ("the 10th lord in the
+        7th or 8th house (…)"), or None."""
+        if self.type != "synthesis" or self.lord_of is None:
+            return None
+        held = [
+            _ordinal(number)
+            for number in sorted(held_or_paused_placements().get(self.lord_of, frozenset()))
+        ]
+        if not held:
+            return None
+        houses = held[0] if len(held) == 1 else ", ".join(held[:-1]) + " or " + held[-1]
+        return (
+            f"the {_ordinal(self.lord_of)} lord in the {houses} house (that placement's own "
+            "natal rule is held or paused)"
+        )
 
     def binding_sha256(self) -> str:
         """The hash a record is bound to: the domain, type, condition and rule binding.  A
@@ -597,6 +700,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             "condition": {"kind": "same_lord", "house": 10, "other_house": 1},
             "houses": (10, 1),
             "sources": (SOURCE_LAGNA_LORD,),
+            "lord_of": 10,
         }
     )
     for domain, house in (("career", 10), ("marriage", 7)):
@@ -611,6 +715,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
                     "condition": {"kind": "sign_dignity", "dignity": dignity, "house": house},
                     "houses": (house,),
                     "sources": (SOURCE_DIGNITY,),
+                    "lord_of": house,
                     "note": (
                         "The glossary says sign dignity is shown as a calculated fact only and "
                         "used to judge or weigh nothing; approving this commentary lets the view "
@@ -623,17 +728,26 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             words = (
                 "a kendra (angular house)" if classification == "kendra" else "a trikona (trine)"
             )
-            note = ""
-            if classification == "kendra":
-                held = (
-                    "the 7th (the reviewed rule's wording is paused, v.72)"
-                    if domain == "career"
-                    else "the 1st, 4th, 7th and 10th (the provisional rules' wording is held)"
-                )
+            # NEXT-COMMENTARY-02 (owner decision, 2026-12-06): never where the lord's own
+            # placement rule is held or paused, so only in the class houses left over.
+            held = held_or_paused_placements().get(house, frozenset())
+            left = [number for number in _CLASS_HOUSES[classification] if number not in held]
+            if not left:
                 note = (
-                    f"Also fires when the lord is in {held}: the commentary speaks only to the "
-                    "kendra principle, never to the held or paused verse."
+                    f"Every {classification} placement of the {_ordinal(house)} lord has a held "
+                    "or paused natal rule, so this commentary cannot show (owner decision, "
+                    "2026-12-06) until the reviewer releases one of those rules."
                 )
+            elif len(left) < len(_CLASS_HOUSES[classification]):
+                shown = ", ".join(_ordinal(number) for number in left)
+                note = (
+                    f"Shown only with the {_ordinal(house)} lord in the {shown} "
+                    f"house{'s' if len(left) > 1 else ''}: never where that placement's own "
+                    "natal rule is held or paused (owner decision, 2026-12-06). It speaks only "
+                    f"to the {classification} principle."
+                )
+            else:
+                note = ""
             items.append(
                 {
                     "situation_id": f"{domain}.synthesis.lord{house}_in_{classification}",
@@ -649,6 +763,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
                     "houses": (house,),
                     "sources": (source,),
                     "note": note,
+                    "lord_of": house,
                 }
             )
     items.append(
@@ -662,6 +777,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             "houses": (7,),
             "planets": ("venus",),
             "sources": (SOURCE_VENUS_KARAKA,),
+            "lord_of": 7,
         }
     )
     for dignity, words in dignity_titles.items():
@@ -691,6 +807,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             "condition": {"kind": "vargottama", "house": 7},
             "houses": (7,),
             "sources": (SOURCE_VARGOTTAMA,),
+            "lord_of": 7,
             "note": (
                 "Approving this would be JyotAI's first reviewed D9 reading (open item 14): the "
                 "glossary says no reviewed method for reading the D9 has been approved yet."
@@ -832,6 +949,40 @@ class CommentaryReviewerApproval(_Frozen):
         )
 
 
+class CommentaryReviewerGeneralApproval(_Frozen):
+    """NEXT-COMMENTARY-02: the reviewer's general approval of the whole set of commentaries for
+    launch, item-by-item review after launch (owner's record of the reviewer's decision,
+    2026-12-06; the written confirmation is kept by the owner).  It unlocks a commentary for the
+    view, labelled :data:`GENERAL_APPROVAL_LABEL`; it is not an item-by-item review, so nothing
+    becomes REVIEWED by it (its review record is PROVISIONAL), and it promotes no rule, releases
+    no held or paused verse and changes no guard.  Like every review record, it must not name or
+    cite an AI agent or a pre-review."""
+
+    reviewer: Literal["Pandit Shastri"] = "Pandit Shastri"
+    qualification: Literal["Acharya"] = "Acharya"
+    approved_on: date
+    # How the decision reached engineering (e.g. "written confirmation kept by the owner").
+    channel: str = Field(min_length=3, max_length=300)
+    scope: str = Field(default=GENERAL_APPROVAL_SCOPE, min_length=3, max_length=1000)
+
+    @model_validator(mode="after")
+    def _a_human_decision(self) -> "CommentaryReviewerGeneralApproval":
+        if (problem := ai_review_violation(self.review_record())) is not None:
+            raise ValueError(problem)
+        return self
+
+    def review_record(self) -> ReviewRecord:
+        return ReviewRecord(
+            category=ReviewCategory.INTERPRETATION_REVIEW,
+            status=ReviewStatus.PROVISIONAL,
+            reviewer=f"{self.reviewer}, {self.qualification}",
+            reviewed_at=datetime(
+                self.approved_on.year, self.approved_on.month, self.approved_on.day, tzinfo=UTC
+            ),
+            notes=f"{self.channel} {self.scope}",
+        )
+
+
 class CommentaryRecord(_Frozen):
     """One commentary, bound to its situation."""
 
@@ -847,6 +998,9 @@ class CommentaryRecord(_Frozen):
     drafted_by: CommentaryDraft
     owner_approval: CommentaryOwnerApproval | None = None
     reviewer_approval: CommentaryReviewerApproval | None = None
+    # NEXT-COMMENTARY-02: the reviewer's general approval; kept as history once the itemised
+    # review has decided the record (approved, edited or rejected).
+    general_approval: CommentaryReviewerGeneralApproval | None = None
 
     @model_validator(mode="after")
     def _approvals_match_status(self) -> "CommentaryRecord":
@@ -856,12 +1010,22 @@ class CommentaryRecord(_Frozen):
             )
         if self.status == "OWNER_APPROVED" and self.owner_approval is None:
             raise ValueError("an OWNER_APPROVED record carries the owner approval")
+        if self.status == "REVIEWER_GENERAL_APPROVAL" and self.general_approval is None:
+            raise ValueError("a REVIEWER_GENERAL_APPROVAL record carries the general approval")
         return self
 
     @property
     def unlocked(self) -> bool:
-        """Only the reviewer's approval unlocks a commentary."""
-        return self.status == "REVIEWER_APPROVED"
+        """Only the reviewer unlocks a commentary: his approval of it, or his general approval
+        of the set (NEXT-COMMENTARY-02).  The owner's approval alone never does."""
+        return self.status in UNLOCKING_STATUSES
+
+    @property
+    def label(self) -> CommentaryLabel:
+        """The label shown wherever this commentary is used."""
+        if self.status == "REVIEWER_APPROVED":
+            return REVIEWED_COMMENTARY_LABEL
+        return GENERAL_APPROVAL_LABEL
 
 
 class CommentaryCorpus(_Frozen):
@@ -932,8 +1096,9 @@ class SelectedCommentary:
 
 @dataclass
 class CommentaryLibrary:
-    """The reviewer-approved commentaries, loaded once.  With none approved, ``active`` is
-    False and the view runs exactly as before (input, prompts and checks v5)."""
+    """The commentaries the reviewer unlocked (his approval of each, or his general approval of
+    the set), loaded once.  With none unlocked, ``active`` is False and the view runs exactly as
+    before (input, prompts and checks v5)."""
 
     corpus: CommentaryCorpus = field(default_factory=active_commentary_corpus)
     situations: Sequence[CommentarySituation] = field(default_factory=situation_catalogue)
@@ -955,7 +1120,7 @@ class CommentaryLibrary:
 
     @property
     def active(self) -> bool:
-        """True once at least one reviewer-approved commentary can be shown."""
+        """True once at least one commentary the reviewer unlocked can be shown."""
         return bool(self._approved)
 
     @property
@@ -967,16 +1132,20 @@ class CommentaryLibrary:
         return self.corpus.release_id
 
     def select(
-        self, context: CommentaryContext, limit: int = MAX_COMMENTARIES_PER_VIEW
+        self, context: CommentaryContext, limit: int | None = MAX_COMMENTARIES_PER_VIEW
     ) -> tuple[SelectedCommentary, ...]:
-        """The unlocked commentaries whose situation holds for ``context``, in catalogue order,
-        at most ``limit``."""
+        """The unlocked commentaries whose situation holds for ``context``, in the owner's order
+        (:data:`SELECTION_PRIORITY`: timing rule, natal rule, running period, synthesis point;
+        catalogue order within a type), at most ``limit`` (None: all of them)."""
         found: list[SelectedCommentary] = []
-        for situation in self.situations:
-            record = self._approved.get(situation.situation_id)
-            if record is None or not situation.holds(context):
-                continue
-            found.append(SelectedCommentary(situation, record))
-            if len(found) >= limit:
-                break
+        for kind in SELECTION_PRIORITY:
+            for situation in self.situations:
+                if situation.type != kind:
+                    continue
+                record = self._approved.get(situation.situation_id)
+                if record is None or not situation.holds(context):
+                    continue
+                found.append(SelectedCommentary(situation, record))
+                if limit is not None and len(found) >= limit:
+                    return tuple(found)
         return tuple(found)

@@ -44,13 +44,17 @@ Before the view is shown:
 Any failure drops the whole view (the panel still shows); the reason code is counted and logged,
 never the text.  :class:`AstroViewWriter` never raises.
 
-NEXT-COMMENTARY-01 (input, prompts and checks v6): once the expert reviewer has approved at least
-one commentary of the astrologer's commentary library (``knowledge.commentary``), the input carries
-the reviewed commentaries whose situation holds for the chart (at most three) as sentence
-references (``{comm:c1}``) the writer weaves into its paragraphs, each shown verbatim and marked
-"Reviewed commentary"; rule leads are free (the lead must name what it introduces) and the judge
-is given the provisional lead and the glossary's phrases word for word.  While no commentary is
-approved (the shipped corpus: every record DRAFT) the view runs exactly as v5.
+NEXT-COMMENTARY-01 and -02 (input, prompts and checks v7): once the expert reviewer has unlocked at
+least one commentary of the astrologer's commentary library (``knowledge.commentary``: his
+approval of it, or his general approval of the set), the input carries the unlocked commentaries
+whose situation holds for the chart (at most two, timing rule first, then natal rule, running
+period, synthesis point) as sentence references (``{comm:c1}``) the writer weaves into its
+paragraphs, each shown verbatim with its label ("Reviewed commentary", or "Approved by Pandit
+Shastri (general approval); itemised review after launch"); rule leads are free (the lead must
+name what it introduces, and a commentary standing in for its rule's plain words still names the
+rule) and the judge is given the provisional lead and the glossary's phrases word for word; the
+whole view is at most 400 words, the commentaries included.  While no commentary is unlocked the
+view runs exactly as v5.
 """
 
 import asyncio
@@ -85,6 +89,7 @@ from astrologer.composition.models import (
     AstrologersView,
     AstroViewParagraph,
     AstroViewSegment,
+    CommentaryLabel,
     CompositionProviderRequest,
     CompositionProviderResponse,
     LanguageModelTransport,
@@ -138,20 +143,27 @@ INPUT_VERSION: Final = "astro-view-input-v5"
 WRITER_PROMPT_VERSION: Final = "astro-view-writer-v5"
 JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v5"
 CHECKS_VERSION: Final = "astro-view-checks-v5"
-# v6 (NEXT-COMMENTARY-01; used only once the reviewer has approved a commentary): reviewed
-# commentaries as {comm:...} references, free rule leads (the lead names the rule's kind:
-# ``rule_not_introduced``), commentaries in their place (``commentary_misplaced``), the judge given
-# the provisional lead and the glossary's phrases word for word, a rule without a reference "shown
-# above" only, and the length limit raised by the commentaries' own words.
-INPUT_VERSION_V6: Final = "astro-view-input-v6"
-WRITER_PROMPT_VERSION_V6: Final = "astro-view-writer-v6"
-JUDGE_PROMPT_VERSION_V6: Final = "astro-view-judge-v6"
-CHECKS_VERSION_V6: Final = "astro-view-checks-v6"
-InputVersion = Literal["astro-view-input-v5", "astro-view-input-v6"]
+# v6 (NEXT-COMMENTARY-01; built, never run against a model and never shown): reviewed
+# commentaries as {comm:...} references (at most three), free rule leads (the lead names the
+# rule's kind: ``rule_not_introduced``), commentaries in their place (``commentary_misplaced``), the
+# judge given the provisional lead and the glossary's phrases word for word, a rule without a
+# reference "shown above" only, and 300 words plus the commentaries' own words.
+# v7 (NEXT-COMMENTARY-02, the owner's decisions of 2026-12-06; used only once the reviewer has
+# unlocked a commentary): v6 with at most two commentaries (timing rule, natal rule, running
+# period, synthesis point, in that order), a 400-word limit for the whole view, the commentaries
+# included (``MAX_VIEW_WORDS_WITH_COMMENTARIES``), and a commentary that stands in for its rule's
+# plain words still naming the rule as a rule ("rule", "timing rule", "provisional");
+# the instructions no longer say the reviewer approved each commentary (his general approval
+# covers the set).
+INPUT_VERSION_V7: Final = "astro-view-input-v7"
+WRITER_PROMPT_VERSION_V7: Final = "astro-view-writer-v7"
+JUDGE_PROMPT_VERSION_V7: Final = "astro-view-judge-v7"
+CHECKS_VERSION_V7: Final = "astro-view-checks-v7"
+InputVersion = Literal["astro-view-input-v5", "astro-view-input-v7"]
 # The writer prompt, judge prompt and checks versions for each input version.
 VERSIONS: Final[Mapping[str, tuple[str, str, str]]] = {
     INPUT_VERSION: (WRITER_PROMPT_VERSION, JUDGE_PROMPT_VERSION, CHECKS_VERSION),
-    INPUT_VERSION_V6: (WRITER_PROMPT_VERSION_V6, JUDGE_PROMPT_VERSION_V6, CHECKS_VERSION_V6),
+    INPUT_VERSION_V7: (WRITER_PROMPT_VERSION_V7, JUDGE_PROMPT_VERSION_V7, CHECKS_VERSION_V7),
 }
 # The one lead before each rule reference, word for word (owner, 2026-12-05: fix b); the check
 # accepts "also" after "The answer".
@@ -176,6 +188,10 @@ MIN_PARAGRAPH_CHARS: Final = 60
 # The whole view, as the reader sees it (every reference filled in), in words (owner, 2026-12-05).
 MIN_VIEW_WORDS: Final = 150
 MAX_VIEW_WORDS: Final = 300
+# v7 (owner decision, 2026-12-06): a view that weaves in commentaries is at most 400 words in all,
+# the commentaries included (v6 allowed 300 words plus the commentaries' own); one without a
+# commentary keeps the 300.
+MAX_VIEW_WORDS_WITH_COMMENTARIES: Final = 400
 # A draft that fails a deterministic check is rewritten (at most twice), told every problem and
 # the words at fault; the final draft must pass every check and then the judge.  A judge
 # rejection is final.
@@ -238,19 +254,21 @@ _REWRITE_HINTS: Final[Mapping[str, str]] = {
     "ambiguous_d9_name": "in a sentence about the D9, name a house or lord with "
     "{name:d9_house7}, {name:d9_lord7} or {name:d1_lord7}, never {name:house7} or {name:lord7}",
 }
-_REWRITE_HINTS_V6: Final[Mapping[str, str]] = {
+_REWRITE_HINTS_V7: Final[Mapping[str, str]] = {
     **_REWRITE_HINTS,
     "paragraph_count": "write exactly four paragraphs (what we look at and why; what the rules "
     "say in plain words; how the periods relate; what to take from it), with every reference, "
     "each commentary reference included, inside its paragraph, never in a paragraph by itself",
-    "view_too_long": "with every reference filled in, the view is over its length: 300 words "
-    "plus the words of the reviewed commentaries; shorten your own words and keep every rule "
-    "reference, every commentary reference and {fact:periods_domain}",
+    "view_too_long": "with every reference filled in, the view is over its length: 400 words "
+    "in all with the commentaries included (300 without one); shorten your own words, let a "
+    "commentary stand in for its rule's plain words (still naming the rule), and keep every "
+    "commentary reference and {fact:periods_domain}",
     "missing_reference": "write each rule reference, each commentary reference ({comm:...}) and "
     "{fact:periods_domain} exactly once, each in its place inside its paragraph",
-    "rule_not_introduced": "introduce each rule reference with a short lead of your own that "
-    'names what it is, right before it: a reviewed rule ("rule"), a reviewed timing rule '
-    '("timing rule"), a provisional item ("provisional", not yet checked by the expert reviewer)',
+    "rule_not_introduced": "introduce each rule reference, and each commentary that stands in "
+    "for its rule, with a short lead of your own that names the rule, right before it: a "
+    'reviewed rule ("rule"), a reviewed timing rule ("timing rule"), a provisional item '
+    '("provisional", not yet checked by the expert reviewer)',
     "commentary_misplaced": "put each commentary reference in its place: right after the "
     'reference its "goes_with" names, in the same paragraph (a rule\'s commentary after the '
     'rule, a running period\'s after {fact:periods_domain}); a commentary with no "goes_with" '
@@ -332,6 +350,10 @@ class ViewCommentary(_Frozen):
     about: str = Field(min_length=3, max_length=200)
     text: str = Field(min_length=1, max_length=900)
     reviewer: str = Field(min_length=1, max_length=120)
+    # NEXT-COMMENTARY-02: the label the reader sees with it ("Reviewed commentary" after the
+    # reviewer's item-by-item approval; the general-approval label before it).  Not sent to a
+    # model.
+    label: CommentaryLabel
     sources: tuple[str, ...] = ()
     # The reference it stands next to: its rule's (a natal or timing rule), the area's period
     # sentence (a running period) or None (a synthesis point, with the chart factors).
@@ -396,14 +418,14 @@ class AstroViewInput(_Frozen):
     # Chart values of the panel the models never read and no reference renders (the Dasha
     # walkthrough's periods, dates and nakshatra): scanned for before a request is sent.
     held_values: tuple[str, ...] = ()
-    # NEXT-COMMENTARY-01 (v6 only): the reviewed commentaries for this answer and their release.
+    # NEXT-COMMENTARY-01 (v7 only): the reviewed commentaries for this answer and their release.
     commentaries: tuple[ViewCommentary, ...] = ()
     commentary_release: str | None = None
 
     @model_validator(mode="after")
-    def _commentaries_only_in_v6(self) -> "AstroViewInput":
-        if self.commentaries and self.input_version != INPUT_VERSION_V6:
-            raise ValueError("reviewed commentaries come with input v6 only")
+    def _commentaries_only_in_v7(self) -> "AstroViewInput":
+        if self.commentaries and self.input_version != INPUT_VERSION_V7:
+            raise ValueError("reviewed commentaries come with input v7 only")
         refs = {reference.id for reference in self.references}
         for commentary in self.commentaries:
             if commentary.ref not in refs or (
@@ -413,8 +435,8 @@ class AstroViewInput(_Frozen):
         return self
 
     @property
-    def v6(self) -> bool:
-        return self.input_version == INPUT_VERSION_V6
+    def v7(self) -> bool:
+        return self.input_version == INPUT_VERSION_V7
 
     def by_id(self) -> dict[str, ViewReference]:
         return {reference.id: reference for reference in self.references}
@@ -434,7 +456,7 @@ class AstroViewInput(_Frozen):
         return tuple(rule.statement for rule in self.rules)
 
     def stood_in(self) -> frozenset[str]:
-        """v6: the rule references a reviewed commentary goes with.  The commentary may stand in
+        """v7: the rule references a reviewed commentary goes with.  The commentary may stand in
         for such a rule (the panel just above shows the rule's plain words), so the rule's own
         reference is optional there."""
         return frozenset(
@@ -445,7 +467,7 @@ class AstroViewInput(_Frozen):
 
     def required_references(self) -> tuple[str, ...]:
         """The references a view must use exactly once: each rule's (its plain words) and the
-        area's period sentence; v6: each reviewed commentary's too, and a rule's reference only
+        area's period sentence; v7: each reviewed commentary's too, and a rule's reference only
         where no commentary goes with it."""
         optional = self.stood_in()
         return tuple(
@@ -478,7 +500,7 @@ class AstroViewInput(_Frozen):
         )
 
         def with_commentaries(ids: Sequence[str]) -> list[str]:
-            # v6: a commentary that goes with a rule mentions that rule's section too.
+            # v7: a commentary that goes with a rule mentions that rule's section too.
             return [*ids, *(c.ref for c in self.commentaries if c.goes_with in ids)]
 
         add("rules", with_commentaries([r.ref for r in self.rules if r.kind != "provisional item"]))
@@ -560,7 +582,7 @@ class AstroViewInput(_Frozen):
                 for reference in self.references
             ],
         }
-        if self.v6:
+        if self.v7:
             # NEXT-COMMENTARY-01: the reviewed commentaries, each in full (written for a
             # situation, so no chart value), with what it is about and where it goes.
             payload["commentaries_for_this_chart"] = [
@@ -869,10 +891,10 @@ def judge_instructions(glossary: Glossary) -> str:
     )
 
 
-# --- v6 instructions (NEXT-COMMENTARY-01) --------------------------------------------------------
+# --- v7 instructions (NEXT-COMMENTARY-01) --------------------------------------------------------
 
 # Examples of a free rule lead the judge is given word for word (the v5 fixed leads among them).
-EXAMPLE_LEADS_V6: Final = (
+EXAMPLE_LEADS_V7: Final = (
     *RULE_LEADS.values(),
     "Your chart meets the condition of a reviewed rule, which says in plain words:",
     "Alongside it, the answer shows a reviewed timing rule for the period it names:",
@@ -896,8 +918,8 @@ COMMENTARY_CONNECTORS: Final = (
 )
 
 
-def writer_instructions_v6(glossary: Glossary) -> str:
-    """The writer's fixed instructions for input v6 (reviewed commentaries, free rule leads)."""
+def writer_instructions_v7(glossary: Glossary) -> str:
+    """The writer's fixed instructions for input v7 (reviewed commentaries, free rule leads)."""
     return "\n".join(
         (
             "You are a senior Vedic astrologer sitting with a person who has just received a "
@@ -907,7 +929,8 @@ def writer_instructions_v6(glossary: Glossary) -> str:
             "what they can take from it. You explain; you never add to the answer. Where the "
             'INPUT gives "commentaries_for_this_chart", you weave each one in: they are '
             "explanations a senior astrologer wrote in advance, for situations the app found in "
-            "this chart, and the expert reviewer approved them; they carry the meaning, and your "
+            "this chart, and the expert reviewer approved them for use; they carry the meaning, "
+            "and your "
             "own words connect them to the answer.",
             "",
             "You never see the person's chart. In the INPUT every chart value (the signs, the "
@@ -952,7 +975,7 @@ def writer_instructions_v6(glossary: Glossary) -> str:
             "short lead that names what it is (a reviewed rule; a reviewed timing rule; a "
             "provisional item, not yet checked by the expert reviewer) and put its reference "
             'right after, after a colon or a full stop; for example "'
-            + EXAMPLE_LEADS_V6[3]
+            + EXAMPLE_LEADS_V7[3]
             + '" or "'
             + RULE_LEADS["provisional item"]
             + '". The lead names the rule and nothing else: no reason why the answer shows it, no '
@@ -961,7 +984,9 @@ def writer_instructions_v6(glossary: Glossary) -> str:
             'call any text "owner-approved", "approved" or "reviewed commentary" (the app labels '
             'it). A rule that has a commentary (one whose "goes_with" is the rule\'s reference): '
             "the panel just above already shows the rule's plain words, so let the commentary "
-            "speak for it: give a short lead that names the rule, then the commentary reference; "
+            "speak for it: give a short lead that still names the rule as a rule (a reviewed "
+            'rule, a reviewed timing rule, a provisional item: the words "rule", "timing rule" '
+            'or "provisional"), then the commentary reference; '
             "you may also give the rule's own reference first, followed by one short connecting "
             'sentence of yours (for example "'
             + COMMENTARY_CONNECTORS[0]
@@ -1001,12 +1026,14 @@ def writer_instructions_v6(glossary: Glossary) -> str:
             "and the D9 in the first, the rules and provisional items in the second, the periods "
             "in the third). A view that leaves out a section is rejected.",
             "",
-            "Length: 150 to 300 words as the person reads it, every reference filled in, not "
-            "counting the reviewed commentaries; each commentary's words come on top. A rule "
-            "reference fills in its whole plain words (you can count them in the INPUT); "
-            "{fact:periods_domain} fills in about twenty to ninety words and {fact:periods_other} "
-            "about ten to thirty-five; every other reference a few words. Where there are "
-            "commentaries, keep your own words short: the commentaries carry the meaning.",
+            "Length: as the person reads it, every reference filled in: 150 to 300 words; with "
+            "commentaries, 150 to 400 words in all, the commentaries included (there are at most "
+            "two). A rule reference fills in its whole plain words and a commentary reference its "
+            "whole text (you can count them in the INPUT); {fact:periods_domain} fills in about "
+            "twenty to ninety words and {fact:periods_other} about ten to thirty-five; every "
+            "other reference a few words. Where there are commentaries, keep your own words short "
+            "and let each commentary stand in for its rule's plain words: the commentaries carry "
+            "the meaning.",
             "",
             "Facts by reference (strict). Never write a planet, sign, nakshatra, house number, "
             "lord number, date, month, year or any other number yourself, in digits or in words "
@@ -1068,12 +1095,12 @@ def writer_instructions_v6(glossary: Glossary) -> str:
     )
 
 
-def judge_instructions_v6(glossary: Glossary) -> str:
-    """The judge's fixed instructions for input v6: the v5 judge with the leads free (examples
+def judge_instructions_v7(glossary: Glossary) -> str:
+    """The judge's fixed instructions for input v7: the v5 judge with the leads free (examples
     given word for word), the provisional lead and the glossary's phrases word for word, a rule
     without a reference "shown above" only, and the reviewed commentaries."""
     reasons = ", ".join(_JUDGE_REASONS)
-    leads = "; ".join(f'"{lead}"' for lead in EXAMPLE_LEADS_V6)
+    leads = "; ".join(f'"{lead}"' for lead in EXAMPLE_LEADS_V7)
     phrases = "; ".join(f'"{phrase}"' for phrase in GLOSSARY_PHRASES)
     connectors = "; ".join(f'"{connector}"' for connector in COMMENTARY_CONNECTORS)
     return "\n".join(
@@ -1099,7 +1126,8 @@ def judge_instructions_v6(glossary: Glossary) -> str:
             "sentences the app writes about the periods. A commentary reference ({comm:c1}) fills "
             'in the reviewed commentary given in full in "commentaries_for_this_chart": an '
             "explanation a senior astrologer wrote in advance for a situation the app found in "
-            "this chart, approved by the expert reviewer. It is supported where it stands with "
+            "this chart, approved by the expert reviewer for use. It is supported where it stands "
+            "with "
             'what its "about" names, in the same paragraph as the reference its "goes_with" '
             'names (with the chart factors when "goes_with" is empty). A commentary may stand in '
             "for the rule it goes with (the panel just above shows the rule's plain words): a "
@@ -1364,7 +1392,7 @@ Segment = tuple[str, str | None]
 @dataclass(frozen=True)
 class CheckedView:
     """A view that passed :func:`check_view`: its rendered paragraphs and their citations, and
-    (v6) each paragraph's pieces, a reviewed commentary apart with its id (else empty)."""
+    (v7) each paragraph's pieces, a reviewed commentary apart with its id (else empty)."""
 
     paragraphs: tuple[str, ...]
     cites: tuple[tuple[str, ...], ...]
@@ -1418,11 +1446,11 @@ _OWN_LIMIT_CLAIM: Final = re.compile(
 # A bare house or lord name, ambiguous in a sentence about the D9 (fix d).
 _BARE_HOUSE_OR_LORD: Final = re.compile(r"^name:(?:house|lord)\d+$")
 _D9_WORDS: Final = re.compile(r"\b(?:D9|Navamsa)\b")
-# v6: a free rule lead must name what it introduces, in the writer's words just before the
+# v7: a free rule lead must name what it introduces, in the writer's words just before the
 # reference (back to the previous sentence reference, at most this many characters).
 _LEAD_WORDS: Final[Mapping[str, re.Pattern[str]]] = {
     "reviewed rule": re.compile(r"\brules?\b", re.I),
-    "reviewed timing rule": re.compile(r"\btiming\b", re.I),
+    "reviewed timing rule": re.compile(r"\btiming rules?\b", re.I),
     "provisional item": re.compile(r"\bprovisional\b", re.I),
 }
 LEAD_WINDOW_CHARS: Final = 300
@@ -1508,8 +1536,8 @@ def view_problems(
     twice, a period's dates never twice, and 150 to 300 words as the reader sees it."""
     if not ASTRO_VIEW_MIN_PARAGRAPHS <= len(paragraphs) <= ASTRO_VIEW_MAX_PARAGRAPHS:
         return [CheckRejection("paragraph_count", str(len(paragraphs)))], None
-    v6 = view_input.v6
-    max_chars = ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS if v6 else ASTRO_VIEW_PARAGRAPH_MAX_CHARS
+    v7 = view_input.v7
+    max_chars = ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS if v7 else ASTRO_VIEW_PARAGRAPH_MAX_CHARS
     commentary_texts = {c.ref: c.text for c in view_input.commentaries}
     segments_all: list[tuple[Segment, ...]] = []
     refs = view_input.by_id()
@@ -1567,8 +1595,8 @@ def view_problems(
             CheckRejection("approval_label", match.group())
             for match in _APPROVAL_LABEL.finditer(own)
         ]
-        if v6:
-            # Free leads (v6): the writer's words before a rule name what it introduces.
+        if v7:
+            # Free leads (v7): the writer's words before a rule name what it introduces.
             problems += [
                 CheckRejection("rule_not_introduced", match.group()[1:-1])
                 for match in REFERENCE_RE.finditer(paragraph)
@@ -1660,7 +1688,7 @@ def view_problems(
                     if view_input_ref in commentary_texts
                 },
             )
-            if v6
+            if v7
             else ()
         )
     # The whole view.
@@ -1687,7 +1715,7 @@ def view_problems(
     dates = [match.group() for text in rendered_all for match in _PERIOD_DATES.finditer(text)]
     if len(dates) != len(set(dates)):
         problems.append(CheckRejection("dates_repeated"))
-    if complete and v6:
+    if complete and v7:
         problems += [
             CheckRejection("commentary_misplaced", commentary.ref)
             for commentary in view_input.commentaries
@@ -1710,8 +1738,9 @@ def view_problems(
                     problems.append(CheckRejection("rule_not_introduced", commentary.ref))
     if complete:
         words = view_words(rendered_all)
-        # v6: the reviewed commentaries' own words come on top of the limit.
-        limit = MAX_VIEW_WORDS + sum(view_words([c.text]) for c in view_input.commentaries)
+        # v7 (owner decision, 2026-12-06): with commentaries, 400 words in all, the
+        # commentaries included.
+        limit = MAX_VIEW_WORDS_WITH_COMMENTARIES if view_input.commentaries else MAX_VIEW_WORDS
         if words > limit:
             problems.append(CheckRejection("view_too_long", str(words)))
         elif words < MIN_VIEW_WORDS:
@@ -1994,13 +2023,13 @@ class AstroViewWriter:
         self._glossary = glossary or active_glossary()
         self._writer_instructions = writer_instructions(self._glossary)
         self._judge_instructions = judge_instructions(self._glossary)
-        # NEXT-COMMENTARY-01: the instructions for each input version (v6 only once the reviewer
+        # NEXT-COMMENTARY-01: the instructions for each input version (v7 only once the reviewer
         # has approved a commentary; until then every input is v5).
         self._instructions: dict[str, tuple[str, str]] = {
             INPUT_VERSION: (self._writer_instructions, self._judge_instructions),
-            INPUT_VERSION_V6: (
-                writer_instructions_v6(self._glossary),
-                judge_instructions_v6(self._glossary),
+            INPUT_VERSION_V7: (
+                writer_instructions_v7(self._glossary),
+                judge_instructions_v7(self._glossary),
             ),
         }
         self._deadline = deadline_seconds
@@ -2098,6 +2127,7 @@ class AstroViewWriter:
             ShownCommentary(
                 commentary_id=commentary.commentary_id,
                 commentary_version=commentary.commentary_version,
+                label=commentary.label,
                 reviewer=commentary.reviewer,
                 sources=commentary.sources,
             )
@@ -2206,7 +2236,7 @@ class AstroViewWriter:
         writer_instructions_text, judge_instructions_text = self._instructions[
             view_input.input_version
         ]
-        hints = _REWRITE_HINTS_V6 if view_input.v6 else _REWRITE_HINTS
+        hints = _REWRITE_HINTS_V7 if view_input.v7 else _REWRITE_HINTS
         for draft in range(MAX_REWRITES + 1):
             if self._past_deadline(started):
                 attempt.timed_out = True

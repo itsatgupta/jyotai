@@ -37,10 +37,9 @@ from astrologer.composition.anthropic_messages import (
     AnthropicMessagesTransport,
 )
 from astrologer.composition.astro_view import (
-    CHECKS_VERSION,
     INPUT_VERSION,
-    JUDGE_PROMPT_VERSION,
-    WRITER_PROMPT_VERSION,
+    INPUT_VERSION_V7,
+    VERSIONS,
     AstroViewWriter,
 )
 from astrologer.composition.explainer_usage import ExplainerUsage
@@ -204,6 +203,11 @@ class ExplainerHealth(BaseModel):
     writer_prompt_version: str
     judge_prompt_version: str
     checks_version: str
+    # NEXT-COMMENTARY-02: the commentary corpus and how many commentaries the reviewer unlocked
+    # (his approval of each, or his general approval of the set); with one or more the view runs
+    # input v7, else v5.
+    commentary_release: str | None = None
+    commentaries_unlocked: int = 0
     date_utc: str
     counted_since_utc: str
     daily_call_cap: int
@@ -254,6 +258,10 @@ def explainer_health(
     response.headers["Cache-Control"] = "no-store"
     panel: PlainWordsPanel = request.app.state.plain_words_panel
     provider, writer_model, judge_model = _models(settings)
+    library = getattr(request.app.state, "commentary_library", None)
+    unlocked = library.approved_count if library is not None else 0
+    input_version = INPUT_VERSION_V7 if unlocked else INPUT_VERSION
+    writer_prompt_version, judge_prompt_version, checks_version = VERSIONS[input_version]
     return ExplainerHealth.model_validate(
         {
             **usage.snapshot(),
@@ -262,10 +270,12 @@ def explainer_health(
             "provider": provider,
             "writer_model": writer_model,
             "judge_model": judge_model,
-            "input_version": INPUT_VERSION,
-            "writer_prompt_version": WRITER_PROMPT_VERSION,
-            "judge_prompt_version": JUDGE_PROMPT_VERSION,
-            "checks_version": CHECKS_VERSION,
+            "input_version": input_version,
+            "writer_prompt_version": writer_prompt_version,
+            "judge_prompt_version": judge_prompt_version,
+            "checks_version": checks_version,
+            "commentary_release": library.release_id if library is not None else None,
+            "commentaries_unlocked": unlocked,
             "panel_enabled": settings.plain_words_enabled,
             "panel_mode": plain_words_mode(settings, token),
             "panel_template_version": DETERMINISTIC_TEMPLATE_VERSION,

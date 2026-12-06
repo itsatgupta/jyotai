@@ -1,4 +1,4 @@
-"""NEXT-COMMENTARY-01: the astrologer's commentary library, its review pack and the view's v6
+"""NEXT-COMMENTARY-01: the astrologer's commentary library, its review pack and the view's v7
 integration, with the stand-in writer only (no model; no API call).
 
 Owner's brief: commentaries are written in advance and shown only once the expert reviewer
@@ -20,28 +20,31 @@ import pytest
 from pydantic import ValidationError
 
 from astrologer.composition.astro_view import (
-    CHECKS_VERSION_V6,
+    CHECKS_VERSION_V7,
     COMMENTARY_CONNECTORS,
-    EXAMPLE_LEADS_V6,
+    EXAMPLE_LEADS_V7,
     GLOSSARY_PHRASES,
-    INPUT_VERSION_V6,
-    JUDGE_PROMPT_VERSION_V6,
+    INPUT_VERSION_V7,
+    JUDGE_PROMPT_VERSION_V7,
     RULE_LEADS,
-    WRITER_PROMPT_VERSION_V6,
+    WRITER_PROMPT_VERSION_V7,
     AstroViewInput,
     AstroViewTrace,
     judge_instructions,
-    judge_instructions_v6,
+    judge_instructions_v7,
     view_problems,
+    view_words,
     writer_instructions,
-    writer_instructions_v6,
+    writer_instructions_v7,
 )
 from astrologer.knowledge.commentary import (
+    GENERAL_APPROVAL_LABEL,
     MAX_COMMENTARIES_PER_VIEW,
     REVIEWED_COMMENTARY_LABEL,
     SOURCE_DIGNITY,
     SOURCE_X18,
     TENTH_LORD_WITHOUT_RULE,
+    TIMING_V87_RULE,
     CommentaryContext,
     CommentaryCorpus,
     CommentaryLibrary,
@@ -61,7 +64,6 @@ from astrologer.knowledge.commentary import (
 from astrologer.knowledge.commentary_review import apply_review, render
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.plain_words_paraphrases import rule_catalogue
-from astrologer.main import create_app
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -108,12 +110,35 @@ BASELINE_BIRTHS = [
 ]
 
 
+def draft_corpus() -> CommentaryCorpus:
+    """The corpus as NEXT-COMMENTARY-01 shipped it (v1, every record DRAFT), rebuilt in memory
+    from the shipped records: NEXT-COMMENTARY-02 recorded the reviewer's general approval on
+    them (``test_commentary_02``), and these tests keep covering the paths from DRAFT."""
+    corpus = active_commentary_corpus()
+    return CommentaryCorpus.model_validate(
+        {
+            **corpus.model_dump(),
+            "version": "v1",
+            "records": [
+                {
+                    **record.model_dump(),
+                    "status": "DRAFT",
+                    "general_approval": None,
+                    "reviewer_approval": None,
+                    "owner_approval": None,
+                }
+                for record in corpus.records
+            ],
+        }
+    )
+
+
 def approved_corpus(
     corpus: CommentaryCorpus | None = None, *, ids: set[str] | None = None
 ) -> CommentaryCorpus:
-    """A test-only copy of the corpus with records marked approved by the reviewer (a fake
-    approval: never shipped)."""
-    corpus = corpus or active_commentary_corpus()
+    """A test-only copy of the corpus with records marked approved by the reviewer, item by item
+    (a fake approval: never shipped); the others DRAFT."""
+    corpus = corpus or draft_corpus()
     approval = CommentaryReviewerApproval(
         approved_on=date(2026, 12, 6), channel="test fixture: a fake approval, never shipped"
     )
@@ -246,23 +271,23 @@ def test_conditions_are_exact_over_the_calculated_facts() -> None:
 # --- the drafts ----------------------------------------------------------------------------------
 
 
-def test_the_shipped_corpus_holds_a_draft_for_every_situation_and_unlocks_nothing() -> None:
+def test_the_shipped_corpus_holds_a_record_for_every_situation() -> None:
+    """Every situation has its record, bound and passing every check.  (NEXT-COMMENTARY-01
+    shipped them DRAFT, unlocking nothing; since NEXT-COMMENTARY-02 they carry the reviewer's
+    general approval: ``test_commentary_02``.)"""
     corpus = active_commentary_corpus()
     catalogue = situation_catalogue()
-    assert corpus.release_id == "jyotish.commentary@v1"
     assert [r.commentary_id for r in corpus.records] == [s.situation_id for s in catalogue]
     for record in corpus.records:
-        assert record.status == "DRAFT" and record.reviewer_approval is None
+        assert record.reviewer_approval is None and record.owner_approval is None
         assert record.drafted_by.model_id == "claude-opus-5-5"
         assert "no API call" in record.drafted_by.drafted_by
         # Bound to its situation, citing listed sources, passing every check.
         assert record_problem(record, catalogue) is None, record.commentary_id
         sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", record.text)
         assert 3 <= len(sentences) <= 5
-    library = CommentaryLibrary()
+    library = CommentaryLibrary(corpus=draft_corpus())
     assert not library.active and library.approved_count == 0
-    app = create_app()
-    assert app.state.commentary_library.active is False
 
 
 def test_drafts_cite_a_verse_where_the_repo_has_one_and_never_guess_one() -> None:
@@ -312,7 +337,7 @@ def test_every_wording_guard_applies_to_a_commentary(text: str, reason: str) -> 
 
 
 def test_only_the_reviewers_approval_unlocks_a_commentary() -> None:
-    corpus = active_commentary_corpus()
+    corpus = draft_corpus()
     owner = CommentaryCorpus.model_validate(
         {
             **corpus.model_dump(),
@@ -361,7 +386,10 @@ def test_an_approved_record_that_no_longer_fits_is_refused(
     assert "commentary_refused commentary_id=career.natal.lord10_in_4" in caplog.text
 
 
-def test_selection_is_in_catalogue_order_and_capped() -> None:
+def test_selection_follows_the_owners_order_and_takes_at_most_two() -> None:
+    """Owner decision, 2026-12-06 (was catalogue order, three): timing rule, natal rule, running
+    period (Dasha), synthesis point; at most two per view."""
+    assert MAX_COMMENTARIES_PER_VIEW == 2
     library = CommentaryLibrary(corpus=approved_corpus())
     facts: dict[str, object] = {
         "jyotish.d1.house.1.lord": "jupiter",
@@ -378,17 +406,28 @@ def test_selection_is_in_catalogue_order_and_capped() -> None:
         running_ad_lord="jupiter",
     )
     chosen = [item.situation.situation_id for item in library.select(context)]
-    assert len(chosen) == MAX_COMMENTARIES_PER_VIEW
-    assert chosen == [
+    assert chosen == ["career.natal.lord10_in_4", "career.dasha.mahadasha_of_lord10"]
+    everything = [i.situation.situation_id for i in library.select(context, limit=None)]
+    assert everything == [
         "career.natal.lord10_in_4",
         "career.dasha.mahadasha_of_lord10",
         "career.dasha.antardasha_of_lord10",
-    ]
-    everything = library.select(context, limit=10)
-    assert [i.situation.situation_id for i in everything][3:] == [
         "career.synthesis.lord10_rules_lagna",
         "career.synthesis.lord10_own_sign",
         "career.synthesis.lord10_in_kendra",
+    ]
+    # A matched timing rule comes first, before the natal rule.
+    timed = CommentaryContext(
+        domain="career",
+        facts=facts,
+        shown_rule_ids=context.shown_rule_ids,
+        matched_timing_rule_ids=frozenset({TIMING_V87_RULE}),
+        running_md_lord="jupiter",
+        running_ad_lord="jupiter",
+    )
+    assert [i.situation.situation_id for i in library.select(timed)] == [
+        "career.timing.v87_lord10_in_4_md",
+        "career.natal.lord10_in_4",
     ]
 
 
@@ -399,10 +438,15 @@ def test_the_review_pack_is_current_and_lists_every_commentary() -> None:
     corpus = active_commentary_corpus()
     pack = render(corpus)
     assert PACK.read_text() == pack, "re-render: python -m astrologer.knowledge.commentary_review"
-    assert "**Status: DRAFT.**" in pack
-    assert "Only your approval (Pandit Shastri) lets the app show a commentary" in pack
-    assert "does not unlock one" in pack
+    # NEXT-COMMENTARY-02: the shipped pack is for the itemised review after the general approval.
+    assert "**Status: GENERAL APPROVAL, ITEMISED REVIEW AFTER LAUNCH.**" in pack
+    assert f'"{GENERAL_APPROVAL_LABEL}"' in pack
     assert f'"{REVIEWED_COMMENTARY_LABEL}"' in pack
+    # The pack as NEXT-COMMENTARY-01 rendered it, from the DRAFT corpus.
+    draft = render(draft_corpus())
+    assert "**Status: DRAFT.**" in draft
+    assert "Only your approval (Pandit Shastri) lets the app show a commentary" in draft
+    assert "does not unlock one" in draft
     for item in situation_catalogue():
         assert f"`{item.situation_id}`" in pack
         assert item.condition.describe() in pack
@@ -423,7 +467,7 @@ def _tick(pack: str, commentary_id: str, choice: str, edit: str = "", notes: str
 
 
 def test_applying_the_reviewers_ticks_records_approve_edit_and_reject() -> None:
-    corpus = active_commentary_corpus()
+    corpus = draft_corpus()
     pack = render(corpus)
     edited = (
         "When the lord of your 10th house sits in your 5th house, work and intelligence meet. "
@@ -457,7 +501,7 @@ def test_applying_the_reviewers_ticks_records_approve_edit_and_reject() -> None:
 
 
 def test_the_owners_ticks_are_recorded_but_unlock_nothing() -> None:
-    corpus = active_commentary_corpus()
+    corpus = draft_corpus()
     pack = _tick(render(corpus), "career.natal.lord10_in_4", "Approve")
     pack = _tick(pack, "career.natal.lord10_in_5", "Reject")
     updated, outcome = apply_review(
@@ -520,7 +564,7 @@ def test_with_no_approval_every_request_and_view_is_v5_byte_for_byte() -> None:
 
 
 def test_owner_approved_commentaries_leave_the_view_v5() -> None:
-    corpus = active_commentary_corpus()
+    corpus = draft_corpus()
     owner = CommentaryCorpus.model_validate(
         {
             **corpus.model_dump(),
@@ -546,26 +590,30 @@ def test_owner_approved_commentaries_leave_the_view_v5() -> None:
 
 # --- the view with approved commentaries (stand-in writer) ---------------------------------------
 
-# The kind of view the real writer is meant to write (owner's brief: "showing the intended
-# richness"): the reviewed commentaries carry the meaning, the writer's own words connect them.
+# The example view: the kind of view the real writer is meant to write (owner's brief: "showing
+# the intended richness"): the commentaries carry the meaning, the writer's own words connect them.
+# NEXT-COMMENTARY-02 (owner's decisions, 2026-12-06): two commentaries at most, the timing rule's
+# first ({comm:c1}), then the natal rule's ({comm:c2}); the running period's is left out; each
+# stands in for its rule's plain words, and its lead still names the rule; 400 words in all.
 RICH_DRAFT = [
     "We start with {name:house10} and its lord, because {fact:area_houses}. Your Lagna is "
     "{fact:lagna_sign}, and your houses are counted from it. {name:house10} falls in "
     "{fact:house10_sign}, so {fact:lord10_planet} is {name:lord10}, and it is placed in "
     "{fact:lord10_place}.",
     "Your chart meets the condition of the reviewed rule about where {name:lord10} sits, and a "
-    "senior astrologer reads it like this: {comm:c1} The answer also shows a reviewed timing rule "
-    "for the period it names, read in practice like this: {comm:c2}",
-    "Here is how the periods relate to your question. {fact:periods_domain} {fact:periods_other} "
-    "About the period you are in, the commentary adds this. {comm:c3}",
+    "senior astrologer reads it like this: {comm:c2} The answer also shows a reviewed timing rule "
+    "for the period it names, read in practice like this: {comm:c1}",
+    "Here is how the periods relate to your question. {fact:periods_domain} {fact:periods_other}",
     "A reviewed timing rule matches your chart for the period shown above. Its dates are those of "
     "the calculated Dasha period the rule applies to, not the date of an event.",
 ]
 
 
-def rich_view() -> tuple[dict[str, Any], dict[str, Any], FakeWriter, FakeJudge]:
+def rich_view(
+    corpus: CommentaryCorpus | None = None,
+) -> tuple[dict[str, Any], dict[str, Any], FakeWriter, FakeJudge]:
     writer, judge = FakeWriter(lambda payload: RICH_DRAFT), FakeJudge()
-    library = CommentaryLibrary(corpus=approved_corpus())
+    library = CommentaryLibrary(corpus=corpus or approved_corpus())
     test_client = view_client(writer, judge, library)
     (answer,) = answers(test_client, QUESTIONS["career"], birth=RICH)
     view = fetch(test_client, answer)
@@ -574,23 +622,21 @@ def rich_view() -> tuple[dict[str, Any], dict[str, Any], FakeWriter, FakeJudge]:
     return view, payload, writer, judge
 
 
-def test_the_rich_stand_in_view_weaves_three_reviewed_commentaries() -> None:
+def test_the_example_view_weaves_two_commentaries_timing_rule_first() -> None:
     view, payload, writer, judge = rich_view()
     assert (view["input_version"], view["writer_prompt_version"]) == (
-        INPUT_VERSION_V6,
-        WRITER_PROMPT_VERSION_V6,
+        INPUT_VERSION_V7,
+        WRITER_PROMPT_VERSION_V7,
     )
     assert (view["judge_prompt_version"], view["checks_version"]) == (
-        JUDGE_PROMPT_VERSION_V6,
-        CHECKS_VERSION_V6,
+        JUDGE_PROMPT_VERSION_V7,
+        CHECKS_VERSION_V7,
     )
     assert view["commentary_release"] == "jyotish.commentary@v1"
     corpus = {r.commentary_id: r for r in active_commentary_corpus().records}
-    expected = [
-        "career.natal.lord10_in_4",
-        "career.timing.v87_lord10_in_4_md",
-        "career.dasha.mahadasha_of_lord10",
-    ]
+    # The chart has a natal rule, a matched timing rule and a running period of the 10th lord:
+    # the first two in the owner's order are woven in, the running period's is not.
+    expected = ["career.timing.v87_lord10_in_4_md", "career.natal.lord10_in_4"]
     assert [c["commentary_id"] for c in view["commentaries"]] == expected
     for shown in view["commentaries"]:
         assert shown["label"] == REVIEWED_COMMENTARY_LABEL
@@ -599,19 +645,21 @@ def test_the_rich_stand_in_view_weaves_three_reviewed_commentaries() -> None:
     # Each commentary is shown verbatim, as its own segment, where the writer placed it.
     segments = [s for p in view["paragraphs"] for s in p.get("segments", [])]
     marked = [(s["commentary"], s["text"]) for s in segments if "commentary" in s]
-    assert marked == [(cid, corpus[cid].text) for cid in expected]
+    assert marked == [(cid, corpus[cid].text) for cid in reversed(expected)]
     for paragraph in view["paragraphs"]:
         if paragraph.get("segments"):
             assert " ".join(s["text"] for s in paragraph["segments"]) == paragraph["text"]
     text = " ".join(p["text"] for p in view["paragraphs"])
     assert "{" not in text and "rājya-pradāyinī" in text
+    # 400 words in all, the commentaries included.
+    assert view_words([p["text"] for p in view["paragraphs"]]) <= 400
     # The models read the commentaries in full, bound to what they go with; no chart value.
     items = payload["commentaries_for_this_chart"]
     assert [(i["ref"], i["goes_with"]) for i in items] == [
-        ("{comm:c1}", "{rule:r1}"),
-        ("{comm:c2}", "{rule:t1}"),
-        ("{comm:c3}", "{fact:periods_domain}"),
+        ("{comm:c1}", "{rule:t1}"),
+        ("{comm:c2}", "{rule:r1}"),
     ]
+    assert "career.dasha.mahadasha_of_lord10" not in json.dumps(payload)
     assert len(writer.requests) == len(judge.requests) == 1
 
 
@@ -654,15 +702,15 @@ def test_every_career_and_marriage_view_passes_with_the_stand_in_writer() -> Non
                 )
                 views.append(fetch(test_client, answer))
     assert all(view is not None for view in views), [t.reason for t in traces]
-    assert all(view["input_version"] == INPUT_VERSION_V6 for view in views if view)
+    assert all(view["input_version"] == INPUT_VERSION_V7 for view in views if view)
     assert sum(len(view.get("commentaries", ())) for view in views if view) >= 8
-    # Other areas have no commentary yet: v6 input, no commentary.
+    # Other areas have no commentary yet: v7 input, no commentary.
     (answer,) = answers(test_client, QUESTIONS["wealth"], birth=RICH)
     wealth = fetch(test_client, answer)
     assert wealth is not None and "commentaries" not in wealth
 
 
-# --- the v6 checks -------------------------------------------------------------------------------
+# --- the v7 checks -------------------------------------------------------------------------------
 
 
 def _rich_input() -> AstroViewInput:
@@ -683,55 +731,70 @@ def _reasons(draft: list[str], view_input: AstroViewInput) -> list[str]:
     return [problem.reason for problem in problems]
 
 
-def test_v6_checks_free_leads_placement_and_length() -> None:
+def test_v7_checks_free_leads_placement_and_length() -> None:
     view_input = _rich_input()
-    assert view_input.v6 and len(view_input.commentaries) == 3
+    assert view_input.v7 and len(view_input.commentaries) == 2
     assert _reasons(RICH_DRAFT, view_input) == []
-    # A free lead must name the rule it introduces.
+    # A free lead must name the rule it introduces; a commentary standing in for its rule's plain
+    # words still names the rule (owner decision 1, 2026-12-06).
     unnamed = [
         RICH_DRAFT[0],
         RICH_DRAFT[1].replace("the reviewed rule about where", "the text about where"),
         *RICH_DRAFT[2:],
     ]
     assert "rule_not_introduced" in _reasons(unnamed, view_input)
+    # A timing rule is named as a timing rule ("timing" alone no longer does).
+    timing_unnamed = [
+        RICH_DRAFT[0],
+        RICH_DRAFT[1].replace(
+            "The answer also shows a reviewed timing rule for the period it names",
+            "The answer also speaks to timing for the period it names",
+        ),
+        *RICH_DRAFT[2:],
+    ]
+    assert "rule_not_introduced" in _reasons(timing_unnamed, view_input)
     # The rule's own reference with a free lead, then its commentary: accepted (length allowing).
     with_rule = [
         RICH_DRAFT[0],
-        f"{EXAMPLE_LEADS_V6[3]} {{rule:r1}} {COMMENTARY_CONNECTORS[0]} {{comm:c1}} The answer "
+        f"{EXAMPLE_LEADS_V7[3]} {{rule:r1}} {COMMENTARY_CONNECTORS[0]} {{comm:c2}} The answer "
         "also shows a reviewed timing rule for the period it names, read in practice like "
-        "this: {comm:c2}",
+        "this: {comm:c1}",
         *RICH_DRAFT[2:],
     ]
     reasons = _reasons(with_rule, view_input)
     assert "rule_not_introduced" not in reasons and "commentary_misplaced" not in reasons
-    # A running period's commentary belongs with the period sentence, not in the first paragraph.
+    # A commentary standing in for its rule never goes in the last paragraph.
     misplaced = [
-        RICH_DRAFT[0] + " About the period you are in, the commentary adds this. {comm:c3}",
-        RICH_DRAFT[1],
-        RICH_DRAFT[2].replace(
-            " About the period you are in, the commentary adds this. {comm:c3}", ""
-        ),
-        RICH_DRAFT[3],
+        RICH_DRAFT[0],
+        RICH_DRAFT[1].split(" The answer also")[0],
+        RICH_DRAFT[2],
+        RICH_DRAFT[3] + " The answer also shows a reviewed timing rule, read like this: {comm:c1}",
     ]
     assert "commentary_misplaced" in _reasons(misplaced, view_input)
     # Every commentary is used, once.
-    dropped = [RICH_DRAFT[0], RICH_DRAFT[1], RICH_DRAFT[2].split(" About")[0], RICH_DRAFT[3]]
+    dropped = [RICH_DRAFT[0], RICH_DRAFT[1].split(" The answer also")[0], *RICH_DRAFT[2:]]
     assert "missing_reference" in _reasons(dropped, view_input)
     twice = [*RICH_DRAFT[:3], RICH_DRAFT[3] + " Again: {comm:c1}"]
     assert "reference_repeated" in _reasons(twice, view_input)
     # Rewording a commentary in the writer's own words is caught where it adds a judging word.
     judged = [RICH_DRAFT[0] + " This is a strong placement.", *RICH_DRAFT[1:]]
     assert "evaluative_wording" in _reasons(judged, view_input)
+    # 400 words in all, the commentaries included (owner decision 2, 2026-12-06).
+    filler = " Each step here comes from the calculated chart, read in the order of the panel."
+    padded = [RICH_DRAFT[0] + filler * 12, *RICH_DRAFT[1:]]
+    problems, _ = view_problems(padded, view_input, GLOSSARY)
+    too_long = [problem for problem in problems if problem.reason == "view_too_long"]
+    assert too_long and int(too_long[0].detail) > 400
 
 
-def test_v6_instructions_give_the_judge_the_leads_and_glossary_phrases_word_for_word() -> None:
+def test_v7_instructions_give_the_judge_the_leads_and_glossary_phrases_word_for_word() -> None:
     glossary_text = " ".join(entry.text for entry in GLOSSARY.entries).lower()
     for phrase in GLOSSARY_PHRASES:
         assert phrase.lower() in glossary_text, phrase
-    judge = judge_instructions_v6(GLOSSARY)
-    writer = writer_instructions_v6(GLOSSARY)
+    judge = judge_instructions_v7(GLOSSARY)
+    writer = writer_instructions_v7(GLOSSARY)
     assert RULE_LEADS["provisional item"] in judge
-    for lead in EXAMPLE_LEADS_V6:
+    for lead in EXAMPLE_LEADS_V7:
         assert f'"{lead}"' in judge
     for phrase in GLOSSARY_PHRASES:
         assert f'"{phrase}"' in judge
