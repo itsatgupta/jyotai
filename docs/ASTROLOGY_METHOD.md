@@ -1388,6 +1388,65 @@ Presentation and governance only; no doctrine, no calculation changed.
   Benchmark v34: 11 journeys change by that only (J03, J07, J09, J20, S06, S11, S16, S21, S26,
   F01, X03); `reply_date_counts`: 0 ISO timestamps in 9,773 user-facing strings.
 
+#### NEXT-COMMENTARY-01: the astrologer's commentary library (Career and Marriage; no doctrine admitted)
+
+The Astrologer's view (NEXT-ASTRO-VIEW-01) may say only what the evidence and approved texts say, so
+it mostly restated facts. The commentary library holds **explanations written in advance**, one per
+situation the app can show and detect deterministically, in the voice of a senior astrologer telling
+a client what the situation means in practice and what to reflect on. No meaning is made at runtime:
+the view may only weave in a commentary the **expert reviewer** approved, verbatim, marked "Reviewed
+commentary".
+
+- **Situations** (`knowledge/commentary.py`, `situation_catalogue()`): 35, Career 20 and Marriage 15.
+  (a) natal rules the answer shows, per exact house: the 10th lord in the 1st, 2nd, 3rd, 4th, 5th,
+  6th, 9th, 10th, 11th and 12th (reviewed rules vv. 71–77; none for the paused 7th and withheld 8th)
+  and the 7th lord in the 12th (provisional v.56, toggle on); (b) the two reviewed timing rules
+  (v.87, v.140); (c) the Mahadasha or Antardasha running on the answer's date belonging to the 10th
+  lord, the 7th lord or Venus (the Marriage kāraka); (d) synthesis points: the 10th lord also rules
+  the Lagna; the 10th or 7th lord, or Venus, in its own, exaltation or debilitation sign; the 10th or
+  7th lord in a kendra or a trikona; Venus also the 7th lord; the D1 7th lord vargottama. Each
+  condition is code over the calculated facts (`Condition.describe()` prints it exactly; the review
+  pack lists it). A rule-bound situation is bound to the rule's id, version and displayed
+  statement's SHA-256, and every record to its situation's binding hash: a change makes an
+  approval stale.
+- **Records** (`knowledge/data/jyotish-commentary.json`, `jyotish.commentary@v1`): 3–5 sentences,
+  at most 900 characters, citing one or more of the situation's sources: the selected edition's
+  locators held in this repository (the bhāvesha-phala verses, v.87, v.140, v.56, the Venus kāraka
+  verse) or, where the repository holds none, the named Parashari principle with "no verse of the
+  selected edition located" (sign dignity, kendra, trikona, vargottama, the Lagna lord) and the
+  reviewer-approved convention X18 for the running periods. No verse number is guessed.
+- **Checks** (`commentary_violation`): no digit, number word, month or time unit; no sign or
+  nakshatra; no planet and no house or lord the situation does not name; no Devanagari; no
+  prediction ("will"), no review or approval claim; no source, verse, reviewer or timing phrase in
+  the text; every existing guard strictly: banned terms, ranking, evaluative, certainty, children,
+  every domain guard (Marriage, Wealth, Property, Education, Children; so never "guarantee" or
+  "certain", even negated) and fear-based wording.
+- **Governance:** statuses DRAFT, OWNER_APPROVED, REVIEWER_APPROVED, REJECTED. **Only
+  REVIEWER_APPROVED unlocks** (Pandit Shastri, with a review record `reviewer_guard` accepts); the
+  owner's approval alone is recorded and unlocks nothing (owner's brief). Approving a commentary
+  admits no rule and changes no admitted wording. Review pack: `docs/review/commentary-review.md`
+  (`python -m astrologer.knowledge.commentary_review --write …`; `--apply … --approved-by
+  reviewer --approved-on … --channel …`).
+- **Drafting:** the 35 drafts were written in the engineering session of 2026-12-06 by Claude Opus
+  5.5 **without an API call** (the owner's change of plan: the Anthropic account had $0.07), and
+  each passed the checks above. Provenance in each record.
+- **The view (input, prompts and checks v6; built, off until approvals exist):** with no
+  reviewer-approved commentary (the shipped corpus) every input is v5 and every request byte-identical
+  to before (`tests/test_commentary_01.py`, frozen hashes over three synthetic births, six domains,
+  toggle off and on). With at least one approved: input v6 carries the commentaries whose situation
+  holds (at most three, catalogue order: natal rule, timing rule, running period, synthesis), each a
+  sentence reference `{comm:cN}` with its full text, what it is about and the reference it goes with
+  (its rule's; the area's period sentence; none for a synthesis point). The writer weaves each in
+  exactly once in its place (`commentary_misplaced`); a commentary may stand in for its rule (the
+  panel just above shows the rule's plain words), otherwise the rule's reference stays required;
+  rule leads are free but must name the rule's kind (`rule_not_introduced`); the length limit is 300
+  words plus the commentaries' own words. The judge is given example leads (the v5 provisional lead
+  among them) and the glossary's phrases word for word, and accepts a sentence that says only that
+  the answer shows a rule without a reference "above". The view returns each commentary as its own
+  segment and lists `commentaries` (id, version, reviewer, sources) and `commentary_release`; the web
+  marks it "Reviewed commentary". Commentary texts, like rule texts, can reveal which placement,
+  dignity or period applies (privacy flag, `DATA_INVENTORY.md` row 10a); no chart value is sent.
+
 ### Task 10 deterministic context composition
 
 Task 10 composes existing deterministic outputs for one explicit as-of instant:
