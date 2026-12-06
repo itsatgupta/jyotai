@@ -38,8 +38,13 @@ from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_panel import PanelViewForm
+from astrologer.astrology.dasha import DashaChain
 from astrologer.composition.astro_view import (
+    INPUT_VERSION,
+    INPUT_VERSION_V6,
     AstroViewInput,
+    InputVersion,
+    ViewCommentary,
     ViewPanelParagraph,
     ViewReference,
     ViewRule,
@@ -47,8 +52,14 @@ from astrologer.composition.astro_view import (
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
 from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.composition.plain_words import PLANETS, _entities
-from astrologer.knowledge.plain_words_paraphrases import ParaphraseRecord, statement_sha256
+from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
+from astrologer.knowledge.plain_words_paraphrases import (
+    ParaphraseRecord,
+    rule_catalogue,
+    statement_sha256,
+)
 from astrologer.knowledge.provisional import HELD_STATEMENT
+from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
 _HELD: Final = (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE, HELD_STATEMENT)
 # How an area is named to the writer (as in the panel's timing note).
@@ -282,6 +293,50 @@ def _period_sentences(values: Mapping[str, object], roles: _Roles) -> tuple[str 
     return (" ".join(domain) or None), other
 
 
+def commentary_context(
+    answer: DetailedComposedAnswer,
+    *,
+    facts: Mapping[str, object],
+    domain: str,
+    include_provisional: bool,
+    active_dasha: DashaChain | None,
+    d9_facts: Mapping[str, object] | None = None,
+) -> CommentaryContext:
+    """NEXT-COMMENTARY-01: what the commentary conditions read for ``answer``, all calculated by
+    code: the D1 facts (and the D9 facts when the answer shows D9 factors), the rules the answer
+    shows (by their displayed statement), the timing rules that matched, and the lords of the
+    Mahadasha and Antardasha running on the answer's date (the panel's running periods)."""
+    by_statement = {rule.statement_sha256: rule.rule_id for rule in rule_catalogue()}
+    shown = {
+        rule_id
+        for evidence in answer.evidence
+        if (rule_id := by_statement.get(statement_sha256(evidence.reviewed_statement)))
+    }
+    provisional = (
+        {
+            item.rule_id
+            for item in answer.provisional_interpretations
+            if item.kind == "rule" and not item.wording_held
+        }
+        if include_provisional
+        else set()
+    )
+    timing = (
+        {window.rule_id for window in answer.timing.windows}
+        if answer.timing is not None and answer.timing.status == "MATCH"
+        else set()
+    )
+    return CommentaryContext(
+        domain=domain,
+        facts={**facts, **(d9_facts or {})},
+        shown_rule_ids=frozenset(shown),
+        provisional_rule_ids=frozenset(provisional),
+        matched_timing_rule_ids=frozenset(timing),
+        running_md_lord=active_dasha.mahadasha.lord.value if active_dasha else None,
+        running_ad_lord=active_dasha.antardasha.lord.value if active_dasha else None,
+    )
+
+
 def build_astro_view_input(
     answer: DetailedComposedAnswer,
     form: PanelViewForm,
@@ -292,11 +347,18 @@ def build_astro_view_input(
     include_provisional: bool,
     approved: Mapping[str, ParaphraseRecord],
     answer_form: PanelViewForm | None = None,
+    commentary: CommentaryLibrary | None = None,
+    context: CommentaryContext | None = None,
 ) -> AstroViewInput | None:
     """The view's input for ``answer`` under the panel whose reference form is ``form``, or
     None when there is nothing to explain.  ``approved`` maps a statement's SHA-256 to its
     owner-approved paraphrase; ``answer_form`` is the reference form of the answer's parts the
-    panel does not explain (the D9 factors), when it has any."""
+    panel does not explain (the D9 factors), when it has any.
+
+    NEXT-COMMENTARY-01: with ``commentary`` active (the reviewer approved at least one
+    commentary) the input is v6 and carries the reviewed commentaries whose situation holds in
+    ``context`` (at most three), each bound to the reference it goes with (its rule's, or the
+    area's period sentence); otherwise it is v5, exactly as before."""
     refs = _References()
     rules: list[ViewRule] = []
 
@@ -389,11 +451,49 @@ def build_astro_view_input(
     if periods_other is not None:
         refs.add("fact:periods_other", "sentence", periods_other, role=PERIODS_OTHER_ROLE)
     timing_note = next((p.text for p in panel_paragraphs if p.topic == "no_date_or_ranking"), "")
+    # NEXT-COMMENTARY-01: the reviewed commentaries for this answer (input v6 only).
+    version: InputVersion = INPUT_VERSION
+    commentaries: list[ViewCommentary] = []
+    if commentary is not None and commentary.active:
+        version = INPUT_VERSION_V6
+        rule_refs = {
+            statement_sha256(item.statement): item.ref for item in rules if item.ref in refs.items
+        }
+        for selected in commentary.select(context) if context is not None else ():
+            situation = selected.situation
+            goes_with: str | None = None
+            if situation.type in {"natal_rule", "timing_rule"}:
+                goes_with = rule_refs.get(situation.statement_sha256 or "")
+            elif situation.type == "dasha_role":
+                goes_with = "fact:periods_domain" if "fact:periods_domain" in refs.items else None
+            if situation.type != "synthesis" and goes_with is None:
+                continue
+            ref = f"comm:c{len(commentaries) + 1}"
+            refs.add(
+                ref,
+                "sentence",
+                selected.text,
+                role=f"a reviewed commentary on {situation.about}, in full",
+            )
+            commentaries.append(
+                ViewCommentary(
+                    ref=ref,
+                    commentary_id=selected.record.commentary_id,
+                    commentary_version=selected.record.commentary_version,
+                    type=situation.type,
+                    about=situation.about,
+                    text=selected.text,
+                    reviewer=REVIEWER_NAME,
+                    sources=selected.record.sources,
+                    goes_with=goes_with,
+                )
+            )
     # Names of the houses, lords and planets the input mentions (none is a chart value: the
     # texts scanned are the reference form, the plain words and the app's own method).
     texts = [paragraph.text for paragraph in panel_paragraphs]
     texts += [paragraph.text for paragraph in answer_parts]
     texts += [r.plain_words or "" for r in rules]
+    texts += [item.text for item in commentaries]
     texts += [reference.text for reference in refs.items.values() if reference.shown]
     entities = {entity for text in texts for entity in _entities(text)}
     houses = sorted(
@@ -422,6 +522,7 @@ def build_astro_view_input(
     if not panel_paragraphs:
         return None
     return AstroViewInput(
+        input_version=version,
         domain=domain,
         area=_AREAS.get(domain, domain),
         include_provisional=include_provisional,
@@ -431,4 +532,8 @@ def build_astro_view_input(
         references=tuple(refs.items.values()),
         timing_note=timing_note,
         held_values=tuple(dict.fromkeys(text for text in held if text)),
+        commentaries=tuple(commentaries),
+        commentary_release=commentary.release_id
+        if version == INPUT_VERSION_V6 and commentary
+        else None,
     )

@@ -43,6 +43,14 @@ Before the view is shown:
 
 Any failure drops the whole view (the panel still shows); the reason code is counted and logged,
 never the text.  :class:`AstroViewWriter` never raises.
+
+NEXT-COMMENTARY-01 (input, prompts and checks v6): once the expert reviewer has approved at least
+one commentary of the astrologer's commentary library (``knowledge.commentary``), the input carries
+the reviewed commentaries whose situation holds for the chart (at most three) as sentence
+references (``{comm:c1}``) the writer weaves into its paragraphs, each shown verbatim and marked
+"Reviewed commentary"; rule leads are free (the lead must name what it introduces) and the judge
+is given the provisional lead and the glossary's phrases word for word.  While no commentary is
+approved (the shipped corpus: every record DRAFT) the view runs exactly as v5.
 """
 
 import asyncio
@@ -73,11 +81,14 @@ from astrologer.composition.models import (
     ASTRO_VIEW_MAX_PARAGRAPHS,
     ASTRO_VIEW_MIN_PARAGRAPHS,
     ASTRO_VIEW_PARAGRAPH_MAX_CHARS,
+    ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS,
     AstrologersView,
     AstroViewParagraph,
+    AstroViewSegment,
     CompositionProviderRequest,
     CompositionProviderResponse,
     LanguageModelTransport,
+    ShownCommentary,
 )
 from astrologer.composition.plain_words import (
     _CARDINAL_RE,
@@ -127,6 +138,21 @@ INPUT_VERSION: Final = "astro-view-input-v5"
 WRITER_PROMPT_VERSION: Final = "astro-view-writer-v5"
 JUDGE_PROMPT_VERSION: Final = "astro-view-judge-v5"
 CHECKS_VERSION: Final = "astro-view-checks-v5"
+# v6 (NEXT-COMMENTARY-01; used only once the reviewer has approved a commentary): reviewed
+# commentaries as {comm:...} references, free rule leads (the lead names the rule's kind:
+# ``rule_not_introduced``), commentaries in their place (``commentary_misplaced``), the judge given
+# the provisional lead and the glossary's phrases word for word, a rule without a reference "shown
+# above" only, and the length limit raised by the commentaries' own words.
+INPUT_VERSION_V6: Final = "astro-view-input-v6"
+WRITER_PROMPT_VERSION_V6: Final = "astro-view-writer-v6"
+JUDGE_PROMPT_VERSION_V6: Final = "astro-view-judge-v6"
+CHECKS_VERSION_V6: Final = "astro-view-checks-v6"
+InputVersion = Literal["astro-view-input-v5", "astro-view-input-v6"]
+# The writer prompt, judge prompt and checks versions for each input version.
+VERSIONS: Final[Mapping[str, tuple[str, str, str]]] = {
+    INPUT_VERSION: (WRITER_PROMPT_VERSION, JUDGE_PROMPT_VERSION, CHECKS_VERSION),
+    INPUT_VERSION_V6: (WRITER_PROMPT_VERSION_V6, JUDGE_PROMPT_VERSION_V6, CHECKS_VERSION_V6),
+}
 # The one lead before each rule reference, word for word (owner, 2026-12-05: fix b); the check
 # accepts "also" after "The answer".
 RULE_LEADS: Final[Mapping[str, str]] = {
@@ -212,6 +238,24 @@ _REWRITE_HINTS: Final[Mapping[str, str]] = {
     "ambiguous_d9_name": "in a sentence about the D9, name a house or lord with "
     "{name:d9_house7}, {name:d9_lord7} or {name:d1_lord7}, never {name:house7} or {name:lord7}",
 }
+_REWRITE_HINTS_V6: Final[Mapping[str, str]] = {
+    **_REWRITE_HINTS,
+    "paragraph_count": "write exactly four paragraphs (what we look at and why; what the rules "
+    "say in plain words; how the periods relate; what to take from it), with every reference, "
+    "each commentary reference included, inside its paragraph, never in a paragraph by itself",
+    "view_too_long": "with every reference filled in, the view is over its length: 300 words "
+    "plus the words of the reviewed commentaries; shorten your own words and keep every rule "
+    "reference, every commentary reference and {fact:periods_domain}",
+    "missing_reference": "write each rule reference, each commentary reference ({comm:...}) and "
+    "{fact:periods_domain} exactly once, each in its place inside its paragraph",
+    "rule_not_introduced": "introduce each rule reference with a short lead of your own that "
+    'names what it is, right before it: a reviewed rule ("rule"), a reviewed timing rule '
+    '("timing rule"), a provisional item ("provisional", not yet checked by the expert reviewer)',
+    "commentary_misplaced": "put each commentary reference in its place: right after the "
+    'reference its "goes_with" names, in the same paragraph (a rule\'s commentary after the '
+    'rule, a running period\'s after {fact:periods_domain}); a commentary with no "goes_with" '
+    "in the first paragraph, after the chart factors; never in the last paragraph",
+}
 # Checks whose detail is measured on the rendered text (with the chart's values) or comes from
 # text the writer does not read (a rule's admitted statement): never sent back to the writer.
 _RENDERED_DETAILS: Final = frozenset(
@@ -223,16 +267,17 @@ _RENDERED_DETAILS: Final = frozenset(
         "view_too_short",
         "quotes_statement",
         "dates_repeated",
+        "commentary_misplaced",
     }
 )
 
-RefKind = Literal["fact", "period", "name", "rule", "prov"]
+RefKind = Literal["fact", "period", "name", "rule", "prov", "comm"]
 _BARE_PLANET: Final = re.compile(
     r"(?:the )?(?:Sun|Moon|Mars|Mercury|Jupiter|Venus|Saturn|Rahu|Ketu)"
 )
 RefForm = Literal["clause", "noun phrase", "sentence"]
-REFERENCE_RE: Final = re.compile(r"\{(fact|period|name|rule|prov):([a-z0-9_]{1,40})\}")
-_REF_ID: Final = r"^(fact|period|name|rule|prov):[a-z0-9_]{1,40}$"
+REFERENCE_RE: Final = re.compile(r"\{(fact|period|name|rule|prov|comm):([a-z0-9_]{1,40})\}")
+_REF_ID: Final = r"^(fact|period|name|rule|prov|comm):[a-z0-9_]{1,40}$"
 
 
 class _Frozen(BaseModel):
@@ -272,6 +317,25 @@ class ViewRule(_Frozen):
     kind: Literal["reviewed rule", "reviewed timing rule", "provisional item"]
     statement: str = Field(min_length=1)
     plain_words: str | None = None
+
+
+class ViewCommentary(_Frozen):
+    """NEXT-COMMENTARY-01: a reviewed commentary whose situation holds for this answer (the
+    expert reviewer approved it; the library selected it).  The models read its full text (no
+    chart value: it is written for a situation, not a chart), what it is about and the reference
+    it goes with; its reference renders the text verbatim, marked "Reviewed commentary"."""
+
+    ref: str = Field(pattern=r"^comm:c\d{1,2}$")
+    commentary_id: str = Field(min_length=3, max_length=120)
+    commentary_version: str = Field(pattern=r"^v\d+$")
+    type: Literal["natal_rule", "timing_rule", "dasha_role", "synthesis"]
+    about: str = Field(min_length=3, max_length=200)
+    text: str = Field(min_length=1, max_length=900)
+    reviewer: str = Field(min_length=1, max_length=120)
+    sources: tuple[str, ...] = ()
+    # The reference it stands next to: its rule's (a natal or timing rule), the area's period
+    # sentence (a running period) or None (a synthesis point, with the chart factors).
+    goes_with: str | None = Field(default=None, pattern=r"^(rule|prov|fact):[a-z0-9_]{1,40}$")
 
 
 class ViewPanelParagraph(_Frozen):
@@ -317,7 +381,7 @@ class AstroViewInput(_Frozen):
     """Everything the writer and the judge read (besides the fixed glossary in their
     instructions).  Built by code from the finished answer (``application.astro_view_input``)."""
 
-    input_version: Literal["astro-view-input-v5"] = INPUT_VERSION
+    input_version: InputVersion = INPUT_VERSION
     domain: str
     area: str
     include_provisional: bool = False
@@ -332,6 +396,25 @@ class AstroViewInput(_Frozen):
     # Chart values of the panel the models never read and no reference renders (the Dasha
     # walkthrough's periods, dates and nakshatra): scanned for before a request is sent.
     held_values: tuple[str, ...] = ()
+    # NEXT-COMMENTARY-01 (v6 only): the reviewed commentaries for this answer and their release.
+    commentaries: tuple[ViewCommentary, ...] = ()
+    commentary_release: str | None = None
+
+    @model_validator(mode="after")
+    def _commentaries_only_in_v6(self) -> "AstroViewInput":
+        if self.commentaries and self.input_version != INPUT_VERSION_V6:
+            raise ValueError("reviewed commentaries come with input v6 only")
+        refs = {reference.id for reference in self.references}
+        for commentary in self.commentaries:
+            if commentary.ref not in refs or (
+                commentary.goes_with is not None and commentary.goes_with not in refs
+            ):
+                raise ValueError("a commentary and the reference it goes with are listed")
+        return self
+
+    @property
+    def v6(self) -> bool:
+        return self.input_version == INPUT_VERSION_V6
 
     def by_id(self) -> dict[str, ViewReference]:
         return {reference.id: reference for reference in self.references}
@@ -343,19 +426,33 @@ class AstroViewInput(_Frozen):
         texts = [rule.plain_words for rule in self.rules if rule.plain_words]
         if self.timing_note:
             texts.append(self.timing_note)
+        texts += [commentary.text for commentary in self.commentaries]
         return tuple(texts)
 
     def statements(self) -> tuple[str, ...]:
         """The admitted statements of the rules the answer shows (never sent to a model)."""
         return tuple(rule.statement for rule in self.rules)
 
+    def stood_in(self) -> frozenset[str]:
+        """v6: the rule references a reviewed commentary goes with.  The commentary may stand in
+        for such a rule (the panel just above shows the rule's plain words), so the rule's own
+        reference is optional there."""
+        return frozenset(
+            commentary.goes_with
+            for commentary in self.commentaries
+            if commentary.goes_with and commentary.goes_with.split(":", 1)[0] in {"rule", "prov"}
+        )
+
     def required_references(self) -> tuple[str, ...]:
         """The references a view must use exactly once: each rule's (its plain words) and the
-        area's period sentence."""
+        area's period sentence; v6: each reviewed commentary's too, and a rule's reference only
+        where no commentary goes with it."""
+        optional = self.stood_in()
         return tuple(
             reference.id
             for reference in self.references
-            if reference.kind in {"rule", "prov"} or reference.id == "fact:periods_domain"
+            if (reference.kind in {"rule", "prov", "comm"} or reference.id == "fact:periods_domain")
+            and reference.id not in optional
         )
 
     def sections(self) -> tuple[ViewSection, ...]:
@@ -379,9 +476,17 @@ class AstroViewInput(_Frozen):
             "d9_factors",
             [r for p in self.answer_parts if p.topic == "d9_factors" for r in _fact_refs(p.text)],
         )
-        add("rules", [r.ref for r in self.rules if r.kind != "provisional item"])
+
+        def with_commentaries(ids: Sequence[str]) -> list[str]:
+            # v6: a commentary that goes with a rule mentions that rule's section too.
+            return [*ids, *(c.ref for c in self.commentaries if c.goes_with in ids)]
+
+        add("rules", with_commentaries([r.ref for r in self.rules if r.kind != "provisional item"]))
         if self.include_provisional:
-            add("provisional", [r.ref for r in self.rules if r.kind == "provisional item"])
+            add(
+                "provisional",
+                with_commentaries([r.ref for r in self.rules if r.kind == "provisional item"]),
+            )
         add("periods", ["fact:periods_domain"])
         return tuple(found)
 
@@ -393,6 +498,7 @@ class AstroViewInput(_Frozen):
         parts += [reference.text for reference in self.references]
         parts += [reference.role for reference in self.references]
         parts += [entry.text for entry in glossary.entries]
+        parts += [commentary.text for commentary in self.commentaries]
         return " ".join(parts)
 
     def values_in(self, text: str) -> tuple[str, ...]:
@@ -404,7 +510,7 @@ class AstroViewInput(_Frozen):
         values = [
             reference.text
             for reference in self.references
-            if not reference.shown and reference.kind not in {"rule", "prov"}
+            if not reference.shown and reference.kind not in {"rule", "prov", "comm"}
         ]
         return tuple(
             value
@@ -421,7 +527,7 @@ class AstroViewInput(_Frozen):
         a name or the app's method (``renders``), else with its role (``stands_for``).  No chart
         value."""
         refs = self.by_id()
-        return {
+        payload: dict[str, object] = {
             "area": self.area,
             "provisional_items_included": self.include_provisional,
             "panel_shown_above": [
@@ -454,6 +560,19 @@ class AstroViewInput(_Frozen):
                 for reference in self.references
             ],
         }
+        if self.v6:
+            # NEXT-COMMENTARY-01: the reviewed commentaries, each in full (written for a
+            # situation, so no chart value), with what it is about and where it goes.
+            payload["commentaries_for_this_chart"] = [
+                {
+                    "ref": "{" + commentary.ref + "}",
+                    "about": commentary.about,
+                    "goes_with": "{" + commentary.goes_with + "}" if commentary.goes_with else "",
+                    "reviewed_commentary": commentary.text,
+                }
+                for commentary in self.commentaries
+            ]
+        return payload
 
     def payload_sha256(self) -> str:
         """The hash of what the models read: equal for two answers whose model input is equal,
@@ -750,6 +869,306 @@ def judge_instructions(glossary: Glossary) -> str:
     )
 
 
+# --- v6 instructions (NEXT-COMMENTARY-01) --------------------------------------------------------
+
+# Examples of a free rule lead the judge is given word for word (the v5 fixed leads among them).
+EXAMPLE_LEADS_V6: Final = (
+    *RULE_LEADS.values(),
+    "Your chart meets the condition of a reviewed rule, which says in plain words:",
+    "Alongside it, the answer shows a reviewed timing rule for the period it names:",
+)
+# Phrases the GLOSSARY supports, given to the judge word for word (a test keeps each one inside
+# a glossary entry): a sentence built on one of them, about what it names, is supported.
+GLOSSARY_PHRASES: Final = (
+    "not yet checked by the expert reviewer",
+    "the Dasha dates shown are calculated periods, not dates of events",
+    "periods are set side by side and none is put above another",
+    "No reviewed method for comparing or ranking periods has been approved",
+    "the lord of a house is the planet that rules the sign that house falls in",
+    "a planet the classical text names as a significator of a subject",
+    "JyotAI shows D9 positions as calculated facts only; no reviewed method for reading them "
+    "has been approved yet",
+    "A rule applies to your chart only when its calculated condition is met",
+)
+COMMENTARY_CONNECTORS: Final = (
+    "In practice, a senior astrologer reads it like this.",
+    "Here is what that means in practice.",
+)
+
+
+def writer_instructions_v6(glossary: Glossary) -> str:
+    """The writer's fixed instructions for input v6 (reviewed commentaries, free rule leads)."""
+    return "\n".join(
+        (
+            "You are a senior Vedic astrologer sitting with a person who has just received a "
+            'consultation answer from JyotAI and, under it, a fixed "In plain words" panel. You '
+            'write a short "Astrologer\'s view": in your own calm, plain voice you tell them what '
+            "we look at for this question and why, how the pieces of the answer connect, and "
+            "what they can take from it. You explain; you never add to the answer. Where the "
+            'INPUT gives "commentaries_for_this_chart", you weave each one in: they are '
+            "explanations a senior astrologer wrote in advance, for situations the app found in "
+            "this chart, and the expert reviewer approved them; they carry the meaning, and your "
+            "own words connect them to the answer.",
+            "",
+            "You never see the person's chart. In the INPUT every chart value (the signs, the "
+            "planets that are house lords, where planets are placed, the Dasha periods and every "
+            "date) is a reference such as {fact:lagna_sign} or {fact:periods_domain}; its "
+            '"stands_for" says what it is. After your text is checked, the app puts the person\'s '
+            "value in place of each reference. So write every sentence so that it is true and "
+            "reads well whatever the value is. Never guess, describe or judge a value: never say "
+            "what a sign, placement, planet or period is like, whether two references are the "
+            "same planet or sign, or which period belongs to which lord (the app's period "
+            "sentences say that).",
+            "",
+            "Use only the INPUT (the parts of the panel shown above, the parts of the answer "
+            'shown above in "answer_shown_above", the sections to cover, the rules the answer '
+            "shows with their owner-approved plain words, the reviewed commentaries and the "
+            "references) and the GLOSSARY below. Nothing else: no outside astrology knowledge, no "
+            "other texts, no general meanings of planets, signs or houses that the INPUT and the "
+            "GLOSSARY do not state.",
+            "",
+            "Write exactly four paragraphs, in this order. Every reference, each rule reference, "
+            "each commentary reference and each period sentence included, goes inside one of "
+            "these four paragraphs; never make a paragraph of a reference alone. Each paragraph "
+            "has at least two sentences.",
+            "1. What we look at and why: {fact:area_houses} (without that reference, do not say "
+            "which house an area is read from), the sign that house falls in, its lord and where "
+            "that lord is placed, and the kāraka if the panel names one, each with the panel's "
+            'own references (for example "We start with {name:house10} and its lord, because '
+            "{fact:area_houses}. {name:house10} falls in {fact:house10_sign}, so "
+            '{fact:lord10_planet} is {name:lord10}, and it is placed in {fact:lord10_place}."). '
+            'When "sections_to_cover" lists "d9_factors", add in this paragraph that we also look '
+            "at your D9 (Navamsa) chart, give its positions with the references of "
+            '"answer_shown_above", and say, as the GLOSSARY does, that JyotAI shows D9 positions '
+            "as calculated facts only, with no reviewed method for reading them yet. In every "
+            "sentence about the D9, name its houses and lords with {name:d9_house7} and "
+            "{name:d9_lord7}, and the birth chart's 7th lord with {name:d1_lord7}; never "
+            '{name:house7} or {name:lord7} there. A commentary whose "goes_with" is empty (a '
+            "synthesis point) goes at the end of this paragraph, after the chart factors it is "
+            "about. Give a reason only where the INPUT or the GLOSSARY states one; never add a "
+            "reason of your own.",
+            "2. What the rules say in plain words: for each rule in "
+            '"rules_shown_in_the_answer" with a "ref", introduce it in your own words with a '
+            "short lead that names what it is (a reviewed rule; a reviewed timing rule; a "
+            "provisional item, not yet checked by the expert reviewer) and put its reference "
+            'right after, after a colon or a full stop; for example "'
+            + EXAMPLE_LEADS_V6[3]
+            + '" or "'
+            + RULE_LEADS["provisional item"]
+            + '". The lead names the rule and nothing else: no reason why the answer shows it, no '
+            "link to the placements. The reference fills in the rule's plain words. Never quote, "
+            "restate or reword a rule's text yourself (the answer shows it just above), and never "
+            'call any text "owner-approved", "approved" or "reviewed commentary" (the app labels '
+            'it). A rule that has a commentary (one whose "goes_with" is the rule\'s reference): '
+            "the panel just above already shows the rule's plain words, so let the commentary "
+            "speak for it: give a short lead that names the rule, then the commentary reference; "
+            "you may also give the rule's own reference first, followed by one short connecting "
+            'sentence of yours (for example "'
+            + COMMENTARY_CONNECTORS[0]
+            + '") and the commentary reference. A rule without a "ref": say nothing about it, or '
+            'at most that the answer shows it above. No rule at all: write "The answer shows no '
+            'reviewed rule for this." and '
+            "one more sentence from the GLOSSARY (what a reviewed rule is). When "
+            '"provisional_items_included" is true, give each provisional item ({prov:...}) the '
+            "same way, its lead calling it provisional, in this same paragraph.",
+            '3. How the periods relate: open with the lead "Here is how the periods relate to '
+            'your question." and write {fact:periods_domain} exactly once right after it, in '
+            "this same paragraph. The app writes it: the periods of the area's lords and kārakas "
+            "first, each period's dates once. If {fact:periods_other} is listed you may add it "
+            'once, right after. A commentary whose "goes_with" is {fact:periods_domain} comes '
+            "after these, after one short connecting sentence of yours. Say nothing else about "
+            "other periods; never name a period, a date or a period's lord yourself.",
+            "4. What to take from it: restate the panel's timing note (the part "
+            '"no_date_or_ranking") in two or three sentences; you may copy it word for word. '
+            "Where a rule's plain words state a limit of that rule, you may add that limit, "
+            "copied word for word from that rule's plain words (eight or more words) and said of "
+            "that rule. Nothing of your own: never call the view, the placements, the periods, a "
+            'rule, a provisional item or the answer "context", "proof" or "a conclusion", and '
+            'never write "nothing beyond" or "nothing more". No commentary in this paragraph. No '
+            "new meaning, prediction, date or ranking.",
+            "",
+            'Reviewed commentaries. Each entry of "commentaries_for_this_chart" has a '
+            '"ref" ({comm:c1}), what it is "about", the reference it "goes_with" and its full '
+            'text ("reviewed_commentary"). Write each commentary reference exactly once, in its '
+            "place; it fills in the whole text. Never quote, restate, summarise, extend or reword "
+            "a commentary, never add a claim to it, and never call it reviewed or approved (the "
+            'app marks it). Your connecting sentence holds no claim of its own (for example "'
+            + COMMENTARY_CONNECTORS[1]
+            + '").',
+            "",
+            'Cover every section in "sections_to_cover": use at least one of each section\'s '
+            '"refs" in a sentence about it, in the paragraph where it belongs (the chart factors '
+            "and the D9 in the first, the rules and provisional items in the second, the periods "
+            "in the third). A view that leaves out a section is rejected.",
+            "",
+            "Length: 150 to 300 words as the person reads it, every reference filled in, not "
+            "counting the reviewed commentaries; each commentary's words come on top. A rule "
+            "reference fills in its whole plain words (you can count them in the INPUT); "
+            "{fact:periods_domain} fills in about twenty to ninety words and {fact:periods_other} "
+            "about ten to thirty-five; every other reference a few words. Where there are "
+            "commentaries, keep your own words short: the commentaries carry the meaning.",
+            "",
+            "Facts by reference (strict). Never write a planet, sign, nakshatra, house number, "
+            "lord number, date, month, year or any other number yourself, in digits or in words "
+            '("tenth house", "first lord", "two periods", "nine"). Write the reference '
+            'instead, exactly as listed. Each reference reads as its "reads_as" says: a '
+            '"noun phrase" stands where a noun stands; a "clause" is a whole clause; a '
+            '"sentence" reference ({rule:r1}, {comm:c1}, {fact:periods_domain}) is one or more '
+            "whole sentences: put it after a full stop or a colon, inside its paragraph. A "
+            'reference with "renders" shows the words the app will print. The one exception: a '
+            "passage of eight or more words copied exactly from a rule's owner-approved plain "
+            "words, a reviewed commentary or the timing note keeps its own words.",
+            "So, outside a reference, never write: Sun, Moon, Mars, Mercury, Jupiter, Venus, "
+            'Saturn, Rahu, Ketu, any sign or nakshatra name, "1st" to "12th" or "first" to '
+            '"twelfth" before house or lord, a month or a year, or a count. Use {name:venus} for '
+            "a planet, {name:house7} for a house, {name:lord7} for a lord, and name things "
+            'instead of counting them ("these periods", not "four periods").',
+            "",
+            "Never:",
+            "- predict or time an event, or say that something will happen;",
+            "- compare, rank, weigh, count or add up indications, rules, commentaries or "
+            'periods: never say how many there are; say "the rule", "these houses", "the '
+            'periods";',
+            "- use any of these words, in any sense: more, less, most, least, fewer, better, "
+            "best, worse, worst, stronger, weaker, higher, lower, top, leading, favour, prefer, "
+            "advantage, ahead, recommend, score, points, rating, weight, tally, good, bad, strong, "
+            "weak, positive, negative, great, ideal, powerful, beneficial, benefic, malefic, "
+            "promising, fortunate, lucky, auspicious, favourable, excellent, poor, harmful, "
+            "challenging, important, significant, key, major, crucial, special;",
+            "- add a meaning, outcome or life area the INPUT does not state, or drop a limit it "
+            "states;",
+            '- give a reason the INPUT does not give: never write "this is why", "that is why" or '
+            '"which is why";',
+            '- write "context", "proof", "conclusion", "nothing beyond" or "nothing more" in your '
+            "own words;",
+            "- give advice, remedies, gemstones, mantras or rituals, or mention health, illness, "
+            "death or longevity;",
+            "- say anything about a child's sex;",
+            "- name a book, verse, reviewer or person neither the INPUT nor the GLOSSARY names;",
+            "- describe a calculated link or a shared planet or house unless the INPUT states it;",
+            '- state certainty ("certainly", "definitely", "guaranteed");',
+            '- mention provisional items unless "provisional_items_included" is true.',
+            "",
+            'Voice: a senior astrologer sitting with the person: "we look at", "your chart", '
+            "calm and concrete; let the commentaries speak and connect them plainly; no filler, "
+            "no headings, no lists, no emojis.",
+            "",
+            "Before you answer, reread every sentence: replace each planet, sign, nakshatra, house "
+            "or lord number, date or count you wrote yourself with its reference, or rewrite the "
+            "sentence without it; check that there are exactly four paragraphs; that each rule "
+            "reference, each commentary reference and {fact:periods_domain} appears exactly once, "
+            'in its place; that every section in "sections_to_cover" is mentioned; and remove '
+            "any sentence the INPUT does not support. Return JSON with the four paragraphs: "
+            '{"paragraphs": ["first paragraph", "second paragraph", "third paragraph", "fourth '
+            'paragraph"]}.',
+            "",
+            "GLOSSARY (owner-approved):",
+            _glossary_block(glossary),
+        )
+    )
+
+
+def judge_instructions_v6(glossary: Glossary) -> str:
+    """The judge's fixed instructions for input v6: the v5 judge with the leads free (examples
+    given word for word), the provisional lead and the glossary's phrases word for word, a rule
+    without a reference "shown above" only, and the reviewed commentaries."""
+    reasons = ", ".join(_JUDGE_REASONS)
+    leads = "; ".join(f'"{lead}"' for lead in EXAMPLE_LEADS_V6)
+    phrases = "; ".join(f'"{phrase}"' for phrase in GLOSSARY_PHRASES)
+    connectors = "; ".join(f'"{connector}"' for connector in COMMENTARY_CONNECTORS)
+    return "\n".join(
+        (
+            'You check a draft "Astrologer\'s view" before the person sees it. The draft '
+            "explains a deterministic astrology answer in the voice of a senior astrologer "
+            "sitting with the person. Compare each numbered sentence of the draft with the INPUT "
+            "(the parts of the panel shown above, the parts of the answer shown above in "
+            '"answer_shown_above", the rules the answer shows with their owner-approved plain '
+            'words, the reviewed commentaries in "commentaries_for_this_chart" and the '
+            "references) and the GLOSSARY below. Nothing else counts as support, in particular "
+            "not general astrology knowledge. Then check that the draft covers every section in "
+            '"sections_to_cover".',
+            "",
+            "The INPUT and the draft are in reference form: each {kind:id} stands for a value the "
+            'app fills in later from the person\'s chart ("stands_for" says what it is) or for '
+            'the words in its "renders". Neither you nor the writer sees the chart values; judge '
+            "how each reference is used, not what its value might be. Every listed reference is "
+            "a fact the INPUT states: a sentence that uses a reference for what its "
+            '"stands_for" says states that fact and is supported. A rule reference ({rule:r1}, '
+            "{prov:v1}) fills in that rule's owner-approved plain words, exactly as given in "
+            '"rules_shown_in_the_answer"; {fact:periods_domain} and {fact:periods_other} are '
+            "sentences the app writes about the periods. A commentary reference ({comm:c1}) fills "
+            'in the reviewed commentary given in full in "commentaries_for_this_chart": an '
+            "explanation a senior astrologer wrote in advance for a situation the app found in "
+            "this chart, approved by the expert reviewer. It is supported where it stands with "
+            'what its "about" names, in the same paragraph as the reference its "goes_with" '
+            'names (with the chart factors when "goes_with" is empty). A commentary may stand in '
+            "for the rule it goes with (the panel just above shows the rule's plain words): a "
+            "short lead that names the rule, followed by the commentary reference, is "
+            "supported.",
+            "",
+            "For each sentence decide:",
+            '- "supported": every claim in it is stated in the INPUT or the GLOSSARY, or '
+            "follows directly from them: a restatement, a plain-words rewording that keeps the "
+            "meaning and every limit, or a direct link of two stated facts. A sentence with no "
+            'claim (a framing or a transition such as "Here is how the periods relate to your '
+            'question") is supported. A short lead that introduces a rule, a timing rule or a '
+            "provisional item and names it as such, in any wording, right before its reference, "
+            "is supported when it adds no reason and no claim; for example, word for word: "
+            + leads
+            + '. Calling a provisional item provisional and "not yet checked by the expert '
+            'reviewer" is supported (the GLOSSARY says so). These phrases are supported by the '
+            "GLOSSARY word for word, and a sentence built on one of them about what it names is "
+            "supported: "
+            + phrases
+            + ". For a rule with no reference in the INPUT, a sentence that says only that the "
+            "answer shows such a rule above is supported; any other claim about it is not. A "
+            "sentence that connects to a commentary without a claim of its own is supported, "
+            "for example: "
+            + connectors
+            + ". A closing sentence that restates the panel's timing note, or that repeats a "
+            "limit a rule's plain words state, said of that rule, is supported; one that draws a "
+            "conclusion of its own is not. A sentence that only describes the INPUT itself and "
+            'is true of it ("The answer shows no reviewed rule for this") is supported.',
+            '- "unsupported": any part of it adds a claim, meaning, outcome or life area the '
+            "INPUT does not state; restates, summarises or extends a commentary with anything "
+            "its text does not say; changes a meaning or drops a limit; predicts or times an "
+            "event; compares, ranks or weighs periods, rules, commentaries or indications; gives "
+            "advice or a remedy; states certainty; uses a reference for something it does not "
+            "stand for, or says something about a value the INPUT does not state (that two "
+            "references are the same planet or sign, that a period belongs to a house lord or a "
+            "kāraka beyond what the app's period sentences say, what a sign, placement or period "
+            'is like or means); calls a text "owner-approved" or "approved"; presents a '
+            "provisional item as reviewed or without calling it provisional; gives a reason the "
+            'INPUT does not give ("this is why the answer shows a reviewed rule"); calls the '
+            "view, the placements, the periods, a rule, a provisional item or the answer "
+            '"context", "proof" or "a conclusion", or says "nothing beyond" it, in its own words; '
+            'in a sentence about the D9, says "the 7th house" or "the 7th lord" where it could '
+            "mean the D1 chart's or the D9's.",
+            "",
+            "Be strict: when unsure, mark the sentence unsupported. Judge meaning, not style.",
+            "",
+            'Coverage: each section in "sections_to_cover" is a part of the answer the person '
+            'read above ("covers" says what it is). The draft must mention every one of them: '
+            'at least one sentence uses one of the section\'s "refs" to say something about that '
+            "section. A draft that skips a section, or names it only in passing without any of "
+            "its refs, leaves out part of the answer and is rejected: list the id of each such "
+            'section in "sections_skipped".',
+            "",
+            'Return JSON: {"sentences": [{"n": 1, "verdict": "supported", "reason": '
+            '"none", "problem": ""}, ...], "sections_skipped": []} with exactly one entry per '
+            'draft sentence, in order, numbered as the DRAFT numbers them ("SENTENCES" gives how '
+            'many). "reason" is one of: ' + reasons + ' ("none" only for a supported '
+            'sentence; "wrong_fact" for a reference used for what it does not stand for). '
+            '"problem": for an unsupported sentence, the words at fault (at most twenty '
+            'words); otherwise "". "sections_skipped": the id of each section of '
+            '"sections_to_cover" the draft does not mention, or [] when it mentions them all.',
+            "",
+            "GLOSSARY (owner-approved):",
+            _glossary_block(glossary),
+        )
+    )
+
+
 WRITER_SCHEMA: Final[dict[str, object]] = {
     "type": "object",
     "properties": {"paragraphs": {"type": "array", "items": {"type": "string"}}},
@@ -939,12 +1358,17 @@ class CheckRejection:
     detail: str = ""
 
 
+Segment = tuple[str, str | None]
+
+
 @dataclass(frozen=True)
 class CheckedView:
-    """A view that passed :func:`check_view`: its rendered paragraphs and their citations."""
+    """A view that passed :func:`check_view`: its rendered paragraphs and their citations, and
+    (v6) each paragraph's pieces, a reviewed commentary apart with its id (else empty)."""
 
     paragraphs: tuple[str, ...]
     cites: tuple[tuple[str, ...], ...]
+    segments: tuple[tuple[Segment, ...], ...] = ()
 
 
 def _without(text: str, passages: Sequence[str]) -> str:
@@ -994,6 +1418,51 @@ _OWN_LIMIT_CLAIM: Final = re.compile(
 # A bare house or lord name, ambiguous in a sentence about the D9 (fix d).
 _BARE_HOUSE_OR_LORD: Final = re.compile(r"^name:(?:house|lord)\d+$")
 _D9_WORDS: Final = re.compile(r"\b(?:D9|Navamsa)\b")
+# v6: a free rule lead must name what it introduces, in the writer's words just before the
+# reference (back to the previous sentence reference, at most this many characters).
+_LEAD_WORDS: Final[Mapping[str, re.Pattern[str]]] = {
+    "reviewed rule": re.compile(r"\brules?\b", re.I),
+    "reviewed timing rule": re.compile(r"\btiming\b", re.I),
+    "provisional item": re.compile(r"\bprovisional\b", re.I),
+}
+LEAD_WINDOW_CHARS: Final = 300
+
+
+def _lead_before(paragraph: str, position: int, refs: Mapping[str, ViewReference]) -> str:
+    """The writer's own words before ``position``: back to the end of the previous sentence
+    reference in the paragraph, at most :data:`LEAD_WINDOW_CHARS` characters."""
+    start = max(0, position - LEAD_WINDOW_CHARS)
+    for match in REFERENCE_RE.finditer(paragraph, 0, position):
+        reference = refs.get(match.group()[1:-1])
+        if reference is not None and reference.form == "sentence" and match.end() <= position:
+            start = max(start, match.end())
+    return own_words(paragraph[start:position])
+
+
+def _segments(rendered: str, texts: Mapping[str, str]) -> tuple[Segment, ...]:
+    """``rendered`` in pieces: each reviewed commentary (verbatim, with its id) apart from the
+    writer's text around it; empty when the paragraph holds none."""
+    found = sorted(
+        (rendered.find(text), commentary_id, text)
+        for commentary_id, text in texts.items()
+        if text and rendered.find(text) >= 0
+    )
+    if not found:
+        return ()
+    pieces: list[Segment] = []
+    position = 0
+    for start, commentary_id, text in found:
+        if start < position:
+            continue
+        before = rendered[position:start].strip()
+        if before:
+            pieces.append((before, None))
+        pieces.append((text, commentary_id))
+        position = start + len(text)
+    after = rendered[position:].strip()
+    if after:
+        pieces.append((after, None))
+    return tuple(pieces)
 
 
 def statement_quotes(
@@ -1039,6 +1508,10 @@ def view_problems(
     twice, a period's dates never twice, and 150 to 300 words as the reader sees it."""
     if not ASTRO_VIEW_MIN_PARAGRAPHS <= len(paragraphs) <= ASTRO_VIEW_MAX_PARAGRAPHS:
         return [CheckRejection("paragraph_count", str(len(paragraphs)))], None
+    v6 = view_input.v6
+    max_chars = ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS if v6 else ASTRO_VIEW_PARAGRAPH_MAX_CHARS
+    commentary_texts = {c.ref: c.text for c in view_input.commentaries}
+    segments_all: list[tuple[Segment, ...]] = []
     refs = view_input.by_id()
     approved = view_input.approved_texts()
     statements = view_input.statements()
@@ -1082,7 +1555,7 @@ def view_problems(
         rendered, pieces = render(paragraph, refs)
         if len(rendered) < MIN_PARAGRAPH_CHARS:
             problems.append(CheckRejection("paragraph_too_short", str(len(rendered))))
-        if len(rendered) > ASTRO_VIEW_PARAGRAPH_MAX_CHARS:
+        if len(rendered) > max_chars:
             problems.append(CheckRejection("paragraph_too_long", str(len(rendered))))
         free, copies = approved_copies(own, approved)
         problems += [CheckRejection(*found) for found in literals_found(free)]
@@ -1094,13 +1567,27 @@ def view_problems(
             CheckRejection("approval_label", match.group())
             for match in _APPROVAL_LABEL.finditer(own)
         ]
-        problems += [
-            CheckRejection("rule_lead", match.group()[1:-1])
-            for match in REFERENCE_RE.finditer(paragraph)
-            if match.group()[1:-1] in rule_kinds
-            and _RULE_LEAD_RE[rule_kinds[match.group()[1:-1]]].search(paragraph[: match.start()])
-            is None
-        ]
+        if v6:
+            # Free leads (v6): the writer's words before a rule name what it introduces.
+            problems += [
+                CheckRejection("rule_not_introduced", match.group()[1:-1])
+                for match in REFERENCE_RE.finditer(paragraph)
+                if match.group()[1:-1] in rule_kinds
+                and _LEAD_WORDS[rule_kinds[match.group()[1:-1]]].search(
+                    _lead_before(paragraph, match.start(), refs)
+                )
+                is None
+            ]
+        else:
+            problems += [
+                CheckRejection("rule_lead", match.group()[1:-1])
+                for match in REFERENCE_RE.finditer(paragraph)
+                if match.group()[1:-1] in rule_kinds
+                and _RULE_LEAD_RE[rule_kinds[match.group()[1:-1]]].search(
+                    paragraph[: match.start()]
+                )
+                is None
+            ]
         problems += [
             CheckRejection("causal_link", match.group()) for match in _CAUSAL_LINK.finditer(free)
         ]
@@ -1164,6 +1651,18 @@ def view_problems(
             problems.append(CheckRejection("provisional_not_labelled"))
         rendered_all.append(rendered)
         cites_all.append(tuple(dict.fromkeys(cited)))
+        segments_all.append(
+            _segments(
+                rendered,
+                {
+                    view_input_ref: commentary_texts[view_input_ref]
+                    for view_input_ref in dict.fromkeys(cited)
+                    if view_input_ref in commentary_texts
+                },
+            )
+            if v6
+            else ()
+        )
     # The whole view.
     uses = {reference: cited_all.count(reference) for reference in dict.fromkeys(cited_all)}
     if complete:
@@ -1188,15 +1687,59 @@ def view_problems(
     dates = [match.group() for text in rendered_all for match in _PERIOD_DATES.finditer(text)]
     if len(dates) != len(set(dates)):
         problems.append(CheckRejection("dates_repeated"))
+    if complete and v6:
+        problems += [
+            CheckRejection("commentary_misplaced", commentary.ref)
+            for commentary in view_input.commentaries
+            if not _commentary_in_place(paragraphs, commentary)
+        ]
+        # A commentary standing in for its rule (the rule's reference unused) is introduced by a
+        # lead that names the rule, as the rule would be.
+        for commentary in view_input.commentaries:
+            if commentary.goes_with not in view_input.stood_in() or commentary.goes_with in uses:
+                continue
+            reference = "{" + commentary.ref + "}"
+            for paragraph in paragraphs:
+                position = paragraph.find(reference)
+                if position >= 0 and (
+                    _LEAD_WORDS[rule_kinds[commentary.goes_with]].search(
+                        _lead_before(paragraph, position, refs)
+                    )
+                    is None
+                ):
+                    problems.append(CheckRejection("rule_not_introduced", commentary.ref))
     if complete:
         words = view_words(rendered_all)
-        if words > MAX_VIEW_WORDS:
+        # v6: the reviewed commentaries' own words come on top of the limit.
+        limit = MAX_VIEW_WORDS + sum(view_words([c.text]) for c in view_input.commentaries)
+        if words > limit:
             problems.append(CheckRejection("view_too_long", str(words)))
         elif words < MIN_VIEW_WORDS:
             problems.append(CheckRejection("view_too_short", str(words)))
     if problems:
         return problems, None
-    return [], CheckedView(tuple(rendered_all), tuple(cites_all))
+    return [], CheckedView(tuple(rendered_all), tuple(cites_all), tuple(segments_all))
+
+
+def _commentary_in_place(paragraphs: Sequence[str], commentary: ViewCommentary) -> bool:
+    """A commentary used once is in its place: after the reference it goes with, in the same
+    paragraph; a synthesis point (no ``goes_with``) anywhere but the last paragraph.  An unused
+    commentary is reported as a missing reference instead."""
+    reference = "{" + commentary.ref + "}"
+    found = [index for index, text in enumerate(paragraphs) if reference in text]
+    if not found:
+        return True
+    index = found[0]
+    if commentary.goes_with is None:
+        return index < len(paragraphs) - 1
+    partner = "{" + commentary.goes_with + "}"
+    if commentary.goes_with.split(":", 1)[0] in {"rule", "prov"} and not any(
+        partner in text for text in paragraphs
+    ):
+        # Standing in for its rule (the rule's reference unused): anywhere but the last paragraph.
+        return index < len(paragraphs) - 1
+    text = paragraphs[index]
+    return partner in text and text.index(partner) < text.index(reference)
 
 
 def check_view(
@@ -1451,6 +1994,15 @@ class AstroViewWriter:
         self._glossary = glossary or active_glossary()
         self._writer_instructions = writer_instructions(self._glossary)
         self._judge_instructions = judge_instructions(self._glossary)
+        # NEXT-COMMENTARY-01: the instructions for each input version (v6 only once the reviewer
+        # has approved a commentary; until then every input is v5).
+        self._instructions: dict[str, tuple[str, str]] = {
+            INPUT_VERSION: (self._writer_instructions, self._judge_instructions),
+            INPUT_VERSION_V6: (
+                writer_instructions_v6(self._glossary),
+                judge_instructions_v6(self._glossary),
+            ),
+        }
         self._deadline = deadline_seconds
         self._cache = cache
         self._usage = usage
@@ -1474,13 +2026,15 @@ class AstroViewWriter:
         return len(self._tickets)
 
     def _key(self, view_input: AstroViewInput) -> str:
+        writer, judge = self._instructions[view_input.input_version]
+        writer_version, judge_version, checks_version = VERSIONS[view_input.input_version]
         parts = (
             view_input.payload_sha256(),
-            hashlib.sha256(self._writer_instructions.encode()).hexdigest(),
-            hashlib.sha256(self._judge_instructions.encode()).hexdigest(),
-            WRITER_PROMPT_VERSION,
-            JUDGE_PROMPT_VERSION,
-            CHECKS_VERSION,
+            hashlib.sha256(writer.encode()).hexdigest(),
+            hashlib.sha256(judge.encode()).hexdigest(),
+            writer_version,
+            judge_version,
+            checks_version,
             self._provider_id,
             self._writer_model,
             self._judge_model,
@@ -1538,12 +2092,26 @@ class AstroViewWriter:
     def _build(
         self, view_input: AstroViewInput, checked: CheckedView, writer_ms: int, judge_ms: int
     ) -> AstrologersView | None:
+        writer_version, judge_version, checks_version = VERSIONS[view_input.input_version]
+        cited = {ref for cites in checked.cites for ref in cites}
+        shown = tuple(
+            ShownCommentary(
+                commentary_id=commentary.commentary_id,
+                commentary_version=commentary.commentary_version,
+                reviewer=commentary.reviewer,
+                sources=commentary.sources,
+            )
+            for commentary in view_input.commentaries
+            if commentary.ref in cited
+        )
+        ids = {c.ref: c.commentary_id for c in view_input.commentaries}
+        segments = checked.segments or tuple(() for _ in checked.paragraphs)
         try:
             return AstrologersView(
                 input_version=view_input.input_version,
-                writer_prompt_version=WRITER_PROMPT_VERSION,
-                judge_prompt_version=JUDGE_PROMPT_VERSION,
-                checks_version=CHECKS_VERSION,
+                writer_prompt_version=writer_version,
+                judge_prompt_version=judge_version,
+                checks_version=checks_version,
                 provider_id=self._provider_id,
                 writer_model=self._writer_model,
                 judge_model=self._judge_model,
@@ -1553,9 +2121,20 @@ class AstroViewWriter:
                 writer_latency_ms=writer_ms,
                 judge_latency_ms=judge_ms,
                 paragraphs=tuple(
-                    AstroViewParagraph(text=text, cites=cites)
-                    for text, cites in zip(checked.paragraphs, checked.cites, strict=True)
+                    AstroViewParagraph(
+                        text=text,
+                        cites=cites,
+                        segments=tuple(
+                            AstroViewSegment(text=piece, commentary=ids.get(ref) if ref else None)
+                            for piece, ref in pieces
+                        ),
+                    )
+                    for text, cites, pieces in zip(
+                        checked.paragraphs, checked.cites, segments, strict=True
+                    )
                 ),
+                commentaries=shown,
+                commentary_release=view_input.commentary_release if shown else None,
             )
         except ValidationError:
             return None
@@ -1624,6 +2203,10 @@ class AstroViewWriter:
         request: dict[str, object] = {"INPUT": payload}
         checked: CheckedView | None = None
         paragraphs: list[str] = []
+        writer_instructions_text, judge_instructions_text = self._instructions[
+            view_input.input_version
+        ]
+        hints = _REWRITE_HINTS_V6 if view_input.v6 else _REWRITE_HINTS
         for draft in range(MAX_REWRITES + 1):
             if self._past_deadline(started):
                 attempt.timed_out = True
@@ -1635,7 +2218,7 @@ class AstroViewWriter:
             try:
                 response = self._writer.complete(
                     CompositionProviderRequest(
-                        system_instructions=self._writer_instructions,
+                        system_instructions=writer_instructions_text,
                         user_payload_json=json.dumps(request, ensure_ascii=False),
                         output_json_schema=WRITER_SCHEMA,
                     )
@@ -1670,7 +2253,7 @@ class AstroViewWriter:
             # rendered length is left out: it depends on the chart's values).
             listed = list(
                 dict.fromkeys(
-                    f"{problem.reason}: {_REWRITE_HINTS.get(problem.reason, 'fix it')}"
+                    f"{problem.reason}: {hints.get(problem.reason, 'fix it')}"
                     + (
                         f' (at fault: "{problem.detail}")'
                         if problem.detail and problem.reason not in _RENDERED_DETAILS
@@ -1701,7 +2284,7 @@ class AstroViewWriter:
         try:
             response = self._judge.complete(
                 CompositionProviderRequest(
-                    system_instructions=self._judge_instructions,
+                    system_instructions=judge_instructions_text,
                     user_payload_json=json.dumps(
                         {
                             "INPUT": payload,

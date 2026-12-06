@@ -109,6 +109,11 @@ def d9_marriage_factors(
     return (*sentences, SynthesisSentence(text=D9_FRAMING))
 
 
+def d9_fact_values(chart: Chart) -> dict[str, object]:
+    """The chart's D9 structural facts by id (NEXT-COMMENTARY-01: the vargottama condition)."""
+    return _d9_facts(chart)
+
+
 def _d9_facts(chart: Chart) -> dict[str, object]:
     d9_chart = VargaEngine().calculate(chart, DivisionalChartType.D9)
     bundle = VargaStructuralFactsEngine().calculate(d9_chart, ChartScope.D9_NAVAMSA)

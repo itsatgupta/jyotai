@@ -7,3 +7,6 @@
 .astro-view-paragraph:last-child { margin-bottom: 0; }
 /* Owner decision, 2026-12-05: the small state while the view is written after the answer. */
 .astro-view-pending { margin: .75rem 0 0; font-size: .82rem; color: var(--ui-muted); }
+/* NEXT-COMMENTARY-01: a commentary the expert reviewer approved, shown verbatim with a small
+   mark (colours are tokens only). */
+.astro-view-commentary-label { display: inline-block; margin-right: .15rem; padding: 0 .35rem; border: 1px solid var(--ui-line); border-radius: 6px; font-size: .72rem; font-weight: 700; letter-spacing: .02em; color: var(--ui-muted); vertical-align: .08em; }

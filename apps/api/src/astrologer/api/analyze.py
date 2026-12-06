@@ -92,6 +92,7 @@ def get_ask_jyotai_service(
         get_career_timing_analysis_service(dasha_engine),
         plain_words_panel=request.app.state.plain_words_panel if panel else None,
         astro_view=view,
+        commentary=getattr(request.app.state, "commentary_library", None) if view else None,
     )
 
 

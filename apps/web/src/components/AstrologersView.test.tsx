@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { clearAstroViews, loadAstroView } from "../lib/astroView";
 import type { AstrologersView as View } from "../lib/contracts";
-import { ASTRO_VIEW_HEADING, ASTRO_VIEW_LABEL, ASTRO_VIEW_PENDING, AstrologersView, AstrologersViewLoader } from "./AstrologersView";
+import { ASTRO_VIEW_HEADING, ASTRO_VIEW_LABEL, ASTRO_VIEW_PENDING, AstrologersView, AstrologersViewLoader, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
 
 const view: View = {
   view_version: "astro-view-v1", input_version: "astro-view-input-v2", writer_prompt_version: "astro-view-writer-v2",
@@ -26,6 +26,36 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
     expect(section.querySelectorAll("p.astro-view-paragraph")).toHaveLength(3);
     expect(section).toHaveTextContent("JyotAI reads your 2nd and 11th houses");
     expect(section.querySelector("p.astro-view-paragraph")).toHaveAttribute("data-cites", "fact:area_houses");
+  });
+
+  it("marks each reviewed commentary and keeps the paragraph's text (NEXT-COMMENTARY-01)", () => {
+    const commentary = "When the lord of your 10th house sits in your 4th house, your work and your private life are tied together.";
+    const withCommentary: View = {
+      ...view,
+      input_version: "astro-view-input-v6",
+      commentaries: [{ commentary_id: "career.natal.lord10_in_4", commentary_version: "v1", label: "Reviewed commentary", reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 73"] }],
+      commentary_release: "jyotish.commentary@v1",
+      paragraphs: [
+        view.paragraphs[0],
+        {
+          text: `A senior astrologer reads the rule like this: ${commentary}`,
+          cites: ["comm:c1"],
+          segments: [{ text: "A senior astrologer reads the rule like this:" }, { text: commentary, commentary: "career.natal.lord10_in_4" }],
+        },
+        view.paragraphs[2],
+      ],
+    };
+    render(<AstrologersView view={withCommentary} />);
+    expect(REVIEWED_COMMENTARY_LABEL).toBe("Reviewed commentary");
+    const marked = document.querySelectorAll(".astro-view-commentary");
+    expect(marked).toHaveLength(1);
+    expect(marked[0]).toHaveAttribute("data-commentary", "career.natal.lord10_in_4");
+    expect(marked[0]).toHaveTextContent(`${REVIEWED_COMMENTARY_LABEL} ${commentary}`);
+    const label = marked[0].querySelector(".astro-view-commentary-label");
+    expect(label).toHaveAttribute("title", "Reviewed commentary (Pandit Shastri): BPHS (selected edition), verse 73");
+    const paragraphs = document.querySelectorAll("p.astro-view-paragraph");
+    expect(paragraphs[1]).toHaveTextContent(`A senior astrologer reads the rule like this: ${REVIEWED_COMMENTARY_LABEL} ${commentary}`);
+    expect(paragraphs[0].querySelector(".astro-view-commentary")).toBeNull();
   });
 
   it("renders nothing without a view (the flag off, or a rejected view)", () => {

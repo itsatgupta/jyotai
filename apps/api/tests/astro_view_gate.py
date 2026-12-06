@@ -133,6 +133,44 @@ class Gate:
     lock: threading.Lock = field(default_factory=threading.Lock)
 
 
+# NEXT-COMMENTARY-01: with ``--fake --fake-approved-commentaries`` every draft commentary is marked
+# approved in memory (a fake approval, never written), so the stand-in exercises input v6.
+_COMMENTARY_LIBRARY: Any = None
+
+
+def fake_approved_library() -> Any:
+    """The commentary library with every draft marked approved by the reviewer, in memory only:
+    for the stand-in wiring check, never for a real run."""
+    from datetime import date
+
+    from astrologer.knowledge.commentary import (
+        CommentaryCorpus,
+        CommentaryLibrary,
+        CommentaryReviewerApproval,
+        active_commentary_corpus,
+    )
+
+    corpus = active_commentary_corpus()
+    approval = CommentaryReviewerApproval(
+        approved_on=date(2026, 12, 6), channel="stand-in wiring check: a fake approval"
+    )
+    return CommentaryLibrary(
+        corpus=CommentaryCorpus.model_validate(
+            {
+                **corpus.model_dump(),
+                "records": [
+                    {
+                        **record.model_dump(),
+                        "status": "REVIEWER_APPROVED",
+                        "reviewer_approval": approval,
+                    }
+                    for record in corpus.records
+                ],
+            }
+        )
+    )
+
+
 def _install(gate: Gate, writer_factory: Any, mode: str) -> None:
     """Route the benchmark's app through the gate: ``mode`` "collect" records inputs only,
     "serve" uses the real (cached) writer.  The deterministic answer is checked unchanged and
@@ -146,6 +184,8 @@ def _install(gate: Gate, writer_factory: Any, mode: str) -> None:
     def gate_app(settings: Any) -> Any:
         app = create_app(settings)
         app.state.astro_view = writer_factory()
+        if _COMMENTARY_LIBRARY is not None:
+            app.state.commentary_library = _COMMENTARY_LIBRARY
         return app
 
     benchmark.create_app = gate_app  # type: ignore[attr-defined]
@@ -314,10 +354,30 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
             " We also look at your D9 (Navamsa) chart, which JyotAI shows as calculated facts "
             "only. " + " ".join(f"Here is {ref}." for ref in d9)
         )
+    # NEXT-COMMENTARY-01 (input v6): each reviewed commentary in its place, after a connecting
+    # sentence: with its rule, after the period sentences, or (a synthesis point) after the chart
+    # factors.
+    commentaries = payload.get("commentaries_for_this_chart", [])
+
+    def woven(goes_with: str) -> str:
+        return "".join(
+            " Here is what that means in practice. " + item["ref"]
+            for item in commentaries
+            if item["goes_with"] == goes_with
+        )
+
+    opening += woven("")
     rules = []
     words = 0
     for rule in payload["rules_shown_in_the_answer"]:
         if rule["ref"] is None:
+            continue
+        if woven(rule["ref"]):
+            # v6: the rule's commentary stands in for it (the panel shows its plain words).
+            lead = RULE_LEADS[rule["kind"]].replace("in plain words, it says this:", "in practice:")
+            rules.append(
+                lead + woven(rule["ref"]).replace(" Here is what that means in practice.", "")
+            )
             continue
         words += len(rule["owner_approved_plain_words"].split())
         rules.append(f"{RULE_LEADS[rule['kind']]} {rule['ref']}")
@@ -329,7 +389,9 @@ def fake_draft(payload: dict[str, Any]) -> list[str]:
         ref for ref in ("{fact:periods_domain}", "{fact:periods_other}") if ref in refs
     )
     third = (
-        "Here is how the periods relate to your question. " + periods
+        "Here is how the periods relate to your question. "
+        + periods
+        + woven("{fact:periods_domain}")
         if periods
         else "The Dasha dates shown are calculated periods, not dates of events, and each step "
         "here comes from the calculated chart."
@@ -430,6 +492,12 @@ def chart_values(payload_json: str) -> tuple[list[str], list[str]]:
     payload.pop("PROBLEMS", None)
     rules = payload.get("INPUT", {}).get("rules_shown_in_the_answer", [])
     approved = [r["owner_approved_plain_words"] for r in rules if r["owner_approved_plain_words"]]
+    # NEXT-COMMENTARY-01: a reviewed commentary is a fixed text like a rule's plain words (it can
+    # name the placement or period its situation is about: the same flag), counted with them.
+    approved += [
+        item["reviewed_commentary"]
+        for item in payload.get("INPUT", {}).get("commentaries_for_this_chart", [])
+    ]
     # The judge's draft is the writer's own words: scanned without the passages it copied from
     # an approved text (a rule's statement or paraphrase), which count with the rule texts.
     draft = payload.pop("DRAFT", None)
@@ -978,11 +1046,29 @@ def _summary(
 def _versions() -> dict[str, str]:
     from astrologer.composition.astro_view import (
         CHECKS_VERSION,
+        CHECKS_VERSION_V6,
         INPUT_VERSION,
+        INPUT_VERSION_V6,
         JUDGE_PROMPT_VERSION,
+        JUDGE_PROMPT_VERSION_V6,
         MAX_REWRITES,
         WRITER_PROMPT_VERSION,
+        WRITER_PROMPT_VERSION_V6,
     )
+    from astrologer.knowledge.commentary import CommentaryLibrary
+
+    # NEXT-COMMENTARY-01: v6 once a commentary is approved (or the stand-in's fake approval).
+    library = _COMMENTARY_LIBRARY if _COMMENTARY_LIBRARY is not None else CommentaryLibrary()
+    if library.active:
+        return {
+            "input": INPUT_VERSION_V6,
+            "writer_prompt": WRITER_PROMPT_VERSION_V6,
+            "judge_prompt": JUDGE_PROMPT_VERSION_V6,
+            "checks": CHECKS_VERSION_V6,
+            "max_rewrites": str(MAX_REWRITES),
+            "commentary_release": library.release_id,
+            "commentaries_approved": str(library.approved_count),
+        }
 
     return {
         "input": INPUT_VERSION,
@@ -1177,6 +1263,11 @@ def main() -> int:
     )
     parser.add_argument("--no-replay", action="store_true", help="ignore the replay cache")
     parser.add_argument(
+        "--fake-approved-commentaries",
+        action="store_true",
+        help="with --fake only: mark every draft commentary approved in memory (input v6)",
+    )
+    parser.add_argument(
         "--price-fake-as",
         default=None,
         help="with --fake: price the fake calls as this model (to try --max-cost-usd)",
@@ -1202,6 +1293,11 @@ def main() -> int:
 
     glossary = active_glossary()
     gate = Gate()
+    if args.fake_approved_commentaries:
+        if not args.fake:
+            parser.error("--fake-approved-commentaries is for the stand-in (--fake) only")
+        global _COMMENTARY_LIBRARY
+        _COMMENTARY_LIBRARY = fake_approved_library()
     if args.fake:
         writer_t: Any = _FakeWriter()
         judge_t: Any = _FakeJudge()
