@@ -22,9 +22,13 @@ Last refreshed 2026-12-11 (NEXT-LAUNCH-READY, docs only, no Anthropic call, $0: 
 - **Item 9, test users: done on the owner's word.** The feedback summary in the checklist is the owner's to fill in.
 - **L6 / 22c, legal review: done** (owner's statement; written confirmation kept by the owner): the owner's lawyer
   reviewed the notice, the disclaimer, the data inventory and the PCPNDT position and raised no concerns. DRAFT marks
-  removed. **Open, not blocking:** the live About page still says both texts are "drafts pending legal review", the
-  app never shows the full notice its consent screen links to, and the legal texts still have blanks for the owner
-  (checklist, "Legal texts and the app").
+  removed, and the About page's "drafts pending legal review" line too (owner approval, 2026-12-11; web only, the
+  consent version and every other legal text unchanged). **Before a wider public launch** (checklist): show the full
+  notice in the app once the owner supplies the missing details, and rename the notice version from "draft" at that
+  time (every browser agrees once more).
+- **Checks for that web change** (2026-12-11): frontend 347 passed, lint and build clean; local browser checks on the
+  production build (Chromium 159.0.8154.6, flags off, API started without any key): contrast audit **0/2,966** below
+  AA, overflow **72/72** (0 overflow). `apps/api` unchanged, backend tests not rerun.
 
 ## Live state
 
