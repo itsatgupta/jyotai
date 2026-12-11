@@ -553,7 +553,14 @@ def test_education_answers_show_no_other_domain_term_and_no_date_claim() -> None
                 assert not re.search(rf"\b{term}\b", own, re.IGNORECASE), (name, term)
 
 
-def test_the_flag_off_shows_no_provisional_item() -> None:
+def test_the_flag_off_shows_only_items_under_general_approval() -> None:
+    # NEXT-GENERAL-APPROVAL: was "no item at all" until 2026-12-11.
+    for name in PROFILES:
+        items = _answer(name, OUTLOOK).provisional_interpretations
+        assert items and {item.approval for item in items} == {"REVIEWER_GENERAL_APPROVAL"}
+
+
+def test_the_flag_off_shows_no_draft_item(no_general_approval: None) -> None:
     for name in PROFILES:
         assert _answer(name, OUTLOOK).provisional_interpretations == ()
 

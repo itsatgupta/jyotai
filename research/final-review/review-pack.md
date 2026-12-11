@@ -4,7 +4,7 @@ Corpus `jyotish.provisional@v7` · 32 provisional rules · generated 2026-11-28 
 
 Reviewer on record: Pandit Shastri (given name not supplied), Acharya; name confirmed by the project owner on 2026-11-29.
 
-**Nothing in this pack is reviewed.** Every rule below is a provisional rule pending this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: project owner (pending)" means an AI agent drafted it and the project owner has not yet adopted it; "project owner, provisional" means the project owner wrote it. In the app a provisional rule is shown only when the user turns on "Show provisional interpretations (beta)", and always with a badge naming the author's confidence, e.g. "Provisional · medium confidence".
+**Nothing in this pack is reviewed.** Every rule below is a provisional rule pending this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: project owner (pending)" means an AI agent drafted it and the project owner has not yet adopted it; "project owner, provisional" means the project owner wrote it. Since 2026-12-11 a rule or term whose wording is not held is shown in the app by default, labelled "Approved by Pandit Shastri (general approval); itemised review after launch", because the project owner recorded that your general approval covers the review packs. Your decision on each is still open: `docs/review/sitting-2-pack.pdf` has the same entries with space to write. A rule with held wording is not shown at all.
 
 ## How to decide
 
@@ -14,7 +14,7 @@ For each rule, tick one box:
 - **Change:** write the corrected wording or condition. The rule is admitted with your wording.
 - **Reject:** the rule is removed from the provisional corpus.
 
-A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory or a health statement. The app shows only the held notice in its place. To approve it, write the wording the app should show (Change).
+A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory, a health statement or otherwise not fit to show as it stands. The app shows nothing for it, and your general approval does not cover it. To approve it, write the wording the app should show (Change).
 
 Ticking a box admits nothing by itself: engineering records your decision and runs the existing admission flow with your review record.
 
@@ -45,7 +45,7 @@ Domains with no provisional rule yet: General, Career, Business, Travel (residen
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -57,7 +57,7 @@ Domains with no provisional rule yet: General, Career, Business, Travel (residen
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -97,7 +97,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 37; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 
 **Original text**
 
@@ -107,7 +107,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the fourth (the house of the mother), there is long-lasting happiness from the mother; the native is endowed with prosperity (Lakshmi), of sound intelligence, and a minister/adviser or else a teacher (guru).
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 fifth-house lord in the fourth house, the text associates the placement with intelligence (सुबुद्धि) and with an adviser's or teacher's role (सचिव, गुरु). The same verse also names lasting comfort from the mother and prosperity (लक्ष्मी).
 
@@ -145,7 +145,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 38; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's intellect clause (मतिमान्, intelligent) stands beside a judgement of conduct (क्रूरभाषी, harsh of speech; क्षणिक, fickle) and an alarming clause about a child; JyotAI shows neither insulting nor alarming text (owner decision, NEXT-EDUCATION-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause पुत्रो न जीव names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -157,7 +157,7 @@ Reviewer name, qualification, date: ______________________________
 
 > He whose fifth lord is in the fifth: his son does not live; he is fickle, harsh of speech, wealthy and intelligent. [Hindi: सुतेश ५वें भाव में हो तो जातक का पुत्र नहीं जीता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -197,7 +197,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -209,7 +209,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -264,7 +264,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 9; PDF p. 183 (printed p. 185); Hindi PDF p. 184.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses, about children (पुत्र; the text says 'son'), the family and conduct, are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्री names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -276,7 +276,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the first (तनु), the native has sons, is a thorn to his own family, wealthy, harsh, lustful and busy with others' affairs. [Hindi: धनेश लग्न में हो तो जातक पुत्रवान्, अपने कुटुम्ब का कंटक, धनी, निष्ठुर, कामी और दूसरे के कार्य में तत्पर होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the first house, the text describes the native as wealthy (धनवान्).
 
@@ -316,7 +316,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 17; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses, about conduct, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause सुतहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -328,7 +328,7 @@ Reviewer name, qualification, date: ______________________________
 
 > He whose second lord is in the tenth is lustful, honoured and learned; he is endowed with many wives and wealth, and is without sons. [Hindi: धनेश दशम भाव में हो तो जातक कामी, मानी, पंडित, अनेक स्त्री तथा धन से युक्त और पुत्रहीन होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the tenth house, the text associates the placement with wealth (धन).
 
@@ -368,7 +368,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -379,7 +379,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the ninth or the eleventh (लाभ), the native is wealthy, enterprising and skilful; ill in childhood, he is happy afterwards for the rest of his life. [Hindi: धनेश नवम भाव वा लाभभाव में हो तो जातक धनी, उद्यमी, विद्वान् होता है। बाल्य अवस्था में रोगी और पीछे आयु पर्यंत सुखी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the eleventh house, the text describes the native as wealthy (धनवान्) and enterprising (उद्यमी).
 
@@ -418,7 +418,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 18; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse predicts being without wealth. Owner rule: a verse that predicts poverty or loss is held, not shown; the expert review decides the wording.
 - **Source verse:** held in the app — its clause ज्येष्ठपुत्र names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -430,7 +430,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the twelfth, the native is wise and daring but without wealth; his livelihood comes from the king's house, and there is no happiness from the eldest son. [Hindi: धनेश बारहवें भाव में हो तो जातक ज्ञानी, साहसी, धनहीन, राजगृह से जीविकावाला और ज्येष्ठ पुत्र के सुख से हीन होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -470,7 +470,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 10; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses, about pride, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -482,7 +482,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the second, the person is wealthy and proud; he has two or three wives and is without sons. [Hindi: धनेश धनभाव में हो जातक धनी, धर्म से युक्त होता है। उसे २ या ३ स्त्रियाँ होती है और पुत्रहीन होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the second house, the text describes the native as wealthy (धनवान्).
 
@@ -522,7 +522,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 12; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रवान names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -534,7 +534,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the fifth, the native becomes wealthy through a son; he is miserly, has his share of sorrow, is famous and has sons. [Hindi: धनेश पाँचवें भाव में हो तो पुत्र से धनी, कृपण, दुःख भोगने वाला, यशस्वी और पुत्रवान् होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the fifth house, the text describes wealth through children (पुत्र; the text says 'son'): पुत्रतो धनवान्.
 
@@ -574,7 +574,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 13; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse predicts a loss of wealth. Owner rule: a verse that predicts poverty or loss is held, not shown; the expert review decides the wording.
 
 **Original text**
@@ -585,7 +585,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the sixth, the native certainly obtains wealth from an enemy; through an enemy there is a loss of wealth, and an ailment of the shanks and thighs. [Hindi: धनेश छठे भाव में हो तो शत्रु से धन प्राप्त करने वाला, पुत्र द्वारा धन नाश वाला और जंघा तथा उरु प्रदेश में रोग युक्त होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -625,7 +625,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 15; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses (the wife, an elder brother) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -636,7 +636,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the eighth, the native surely gains wealth from the ground (or land and goods); there is little happiness from the wife and no happiness from an elder brother. [Hindi: धनेश आठवें भाव में हो तो जातक को भूमिगत द्रव्य का लाभ, स्त्री का सुख अल्प और ज्येष्ठ भाई का सुख नहीं होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the eighth house, the text describes a gain of wealth connected with land (भूमिद्रव्य).
 
@@ -675,7 +675,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -686,7 +686,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the second is in the ninth or the eleventh (लाभ), the native is wealthy, enterprising and skilful; ill in childhood, he is happy afterwards for the rest of his life. [Hindi: धनेश नवम भाव वा लाभभाव में हो तो जातक धनी, उद्यमी, विद्वान् होता है। बाल्य अवस्था में रोगी और पीछे आयु पर्यंत सुखी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 second-house lord in the ninth house, the text describes the native as wealthy (धनवान्) and enterprising (उद्यमी).
 
@@ -725,7 +725,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 54; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — Every Wealth item keeps its full translation in the review pack (NEXT-PROPERTY-01). The statement shown already names each clause of the verse.
 
 **Original text**
@@ -736,7 +736,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is placed in the fifth, the native is endowed with all virtues, honoured, master of all kinds of wealth, and always joyful.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 seventh-house lord in the fifth house, the text associates the placement with possessing wealth of every kind (सर्वधनाधिप), with being held in honour (मानी), with many qualities, and with constant cheerfulness.
 
@@ -784,7 +784,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -796,7 +796,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 fifth-house lord in the tenth house, the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
 
@@ -836,7 +836,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 39; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's progeny clause is of a kind JyotAI never displays (children wording rule, owner decision NEXT-CHILDREN-GUARD-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause मृतापत्य names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -848,7 +848,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the sixth or the twelfth, the son becomes hostile; the native's children die, or he has an adopted son or a son acquired for wealth. [Hindi: सुतेश छठे, बारहवें भाव में हो तो जातक को पुत्र से शत्रुता होती है और उसके पुत्र मर जाते हैं। उसे दत्तक पुत्र या क्रीत पुत्र होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -888,7 +888,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 36; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's progeny clause gives a number of children, in a word that names a child's sex; JyotAI shows neither (owner decision, NEXT-CHILDREN-GUARD-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause बहुपुत्र names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -900,7 +900,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the eighth (आयु) or the second (धन), the native has many sons, no doubt; he is not free of cough and asthma, is given to anger and is wealthy. [Hindi: पंचमेश ८वें वा दूसरे भाव में हो तो जातक अनेक पुत्रों से युक्त, कास-श्वासरोगी, क्रोधी और धनी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -940,7 +940,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 38; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's progeny clause is of a kind JyotAI never displays (children wording rule, owner decision NEXT-CHILDREN-GUARD-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause पुत्रो न जीव names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -952,7 +952,7 @@ Reviewer name, qualification, date: ______________________________
 
 > He whose fifth lord is in the fifth: his son does not live; he is fickle, harsh of speech, wealthy and intelligent. [Hindi: सुतेश ५वें भाव में हो तो जातक का पुत्र नहीं जीता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -992,7 +992,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 39; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's progeny clause is of a kind JyotAI never displays (children wording rule, owner decision NEXT-CHILDREN-GUARD-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause मृतापत्य names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -1004,7 +1004,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the sixth or the twelfth, the son becomes hostile; the native's children die, or he has an adopted son or a son acquired for wealth. [Hindi: सुतेश छठे, बारहवें भाव में हो तो जातक को पुत्र से शत्रुता होती है और उसके पुत्र मर जाते हैं। उसे दत्तक पुत्र या क्रीत पुत्र होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1044,7 +1044,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 36; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's progeny clause gives a number of children, in a word that names a child's sex; JyotAI shows neither (owner decision, NEXT-CHILDREN-GUARD-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause बहुपुत्र names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -1056,7 +1056,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the eighth (आयु) or the second (धन), the native has many sons, no doubt; he is not free of cough and asthma, is given to anger and is wealthy. [Hindi: पंचमेश ८वें वा दूसरे भाव में हो तो जातक अनेक पुत्रों से युक्त, कास-श्वासरोगी, क्रोधी और धनी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1096,7 +1096,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -1108,7 +1108,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 fifth-house lord in the ninth house, the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो). It does not say whether, when or how many children there will be.
 
@@ -1160,7 +1160,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 40; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 
 **Original text**
 
@@ -1170,7 +1170,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fifth is in the seventh, the native is proud/honoured, endowed with all dharmas, [tall-nosed (per the Hindi)], and devoted with a single-pointed mind.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 fifth-house lord in the seventh house, the text associates the placement with adherence to every dharma (सर्वधर्मसमन्वित), single-minded devotion (भक्ति) and being held in honour (मानी).
 
@@ -1210,7 +1210,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 50; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1221,7 +1221,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the first house (and, reading चास्ते as च अस्ते, in the seventh), the native is drawn to the wives of others, wicked, discerning and steady, and a vāta (wind) ailment settles in the heart. [Hindi: सप्तमेश लग्न या सप्तम में हो तो जातक परस्त्री में आसक्त, दुष्ट, पंडित, वातरोगी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1260,7 +1260,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 53; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1271,7 +1271,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the tenth or the fourth, his wife is not pativratā (devoted to her husband); the native is righteous and truthful, and has only a dental ailment. [Hindi: सप्तमेश दशम या चतुर्थ भाव में हो तो जातक की स्त्री पतिव्रता नहीं होती है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1310,7 +1310,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 56; PDF p. 191 (printed p. 193).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 
 **Original text**
 
@@ -1320,7 +1320,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the twelfth, the native is without means and very miserly; his wife is a beautiful maiden; he lives by cloth and is without wealth. [Hindi: सप्तमेश १२वें भाव में हो तो जातक दरिद्र, अत्यंत कृपण, स्त्री सुंदरी, और वस्त्र से जीविका करने वाला निर्धन होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 seventh-house lord in the twelfth house, the text describes the spouse as beautiful (चारु).
 
@@ -1359,7 +1359,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 51; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1370,7 +1370,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the ninth or the second (वित्त), there is union with many women; the native starts undertakings, is slow to finish them, and his mind is on women alone. [Hindi: सप्तमेश नवम और दूसरे भाव में हो तो अनेक स्त्रियों में आसक्त, कार्य को आरंभ करने वाला, दीर्घसूत्री और केवल स्त्री में चित्त को लगाने वाला होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1409,7 +1409,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 53; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1420,7 +1420,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the tenth or the fourth, his wife is not pativratā (devoted to her husband); the native is righteous and truthful, and has only a dental ailment. [Hindi: सप्तमेश दशम या चतुर्थ भाव में हो तो जातक की स्त्री पतिव्रता नहीं होती है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1459,7 +1459,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 55; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a health statement about the spouse and the verse is phrased in absolute terms. Health is a high-stakes topic; wording is for the expert review.
 
 **Original text**
@@ -1470,7 +1470,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the eighth or the sixth, the native obtains a sickly wife; he is given to anger and finds no happiness anywhere. [Hindi: सप्तमेश ६ या ८ भाव में हो तो जातक की स्त्री रोगिणी होती है। जातक क्रोधी होता है और सुखी नहीं रहता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1509,7 +1509,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 50; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1520,7 +1520,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the first house (and, reading चास्ते as च अस्ते, in the seventh), the native is drawn to the wives of others, wicked, discerning and steady, and a vāta (wind) ailment settles in the heart. [Hindi: सप्तमेश लग्न या सप्तम में हो तो जातक परस्त्री में आसक्त, दुष्ट, पंडित, वातरोगी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1559,7 +1559,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 55; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a health statement about the spouse and the verse is phrased in absolute terms. Health is a high-stakes topic; wording is for the expert review.
 
 **Original text**
@@ -1570,7 +1570,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the eighth or the sixth, the native obtains a sickly wife; he is given to anger and finds no happiness anywhere. [Hindi: सप्तमेश ६ या ८ भाव में हो तो जातक की स्त्री रोगिणी होती है। जातक क्रोधी होता है और सुखी नहीं रहता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1609,7 +1609,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 51; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
 
 **Original text**
@@ -1620,7 +1620,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the seventh is in the ninth or the second (वित्त), there is union with many women; the native starts undertakings, is slow to finish them, and his mind is on women alone. [Hindi: सप्तमेश नवम और दूसरे भाव में हो तो अनेक स्त्रियों में आसक्त, कार्य को आरंभ करने वाला, दीर्घसूत्री और केवल स्त्री में चित्त को लगाने वाला होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app** (held, so not shown)
 
 > A provisional source verse exists for this placement; its wording is held for the expert review.
 
@@ -1666,7 +1666,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुखेशभावफलम् (Sukhesha-phala), verse 27; PDF p. 186 (printed p. 188).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses (honour, daring, trickery, the family, pleasures) are not property themes; only the property clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -1677,7 +1677,7 @@ Reviewer name, qualification, date: ______________________________
 
 > When the lord of the fourth is in the second (धन), the native is endowed with all kinds of possessions, honoured, daring, given to trickery, has his family with him and enjoys pleasures. [Hindi: सुखेश धनभाव में हो तो जातक सभी सम्पत्तियों से युक्त, मानी, साहसी, इन्द्रजाल करने वाला, कुटुम्ब से युक्त और भोगी होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > With the D1 fourth-house lord in the second house, the text describes the native as endowed with all kinds of possessions (सर्वसम्पद्युत).
 
@@ -1733,7 +1733,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1744,7 +1744,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 
 > From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists learning (विद्या) among the matters judged from the 5th house.
 
@@ -1782,7 +1782,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1793,7 +1793,7 @@ Reviewer name, qualification, date: ______________________________
 
 > From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists intellect (बुद्धि; the verse has the form बुद्धेः) among the matters judged from the 5th house.
 
@@ -1831,7 +1831,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 4; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include the maternal uncle, dance, medicine, humour and fortune); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1842,7 +1842,7 @@ Reviewer name, qualification, date: ______________________________
 
 > Mercury (बुध) is the kāraka of the science of the stars (ज्योतिर्विद्या), the maternal uncle, mathematics (गणितकार्य), dance, medicine (वैद्य), humour, fear, fortune (श्री), the crafts (शिल्पविद्या) and the like. [Hindi: ज्योतिष विद्या, मामा, गणित विद्या, नृत्य, वैद्यक, हास्य, भय, लक्ष्मी, शिल्पविद्या का कारक बुध है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Mercury a kāraka (significator) of learning (विद्या).
 
@@ -1883,7 +1883,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -1894,7 +1894,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 
 > From the house of wealth (the second), one should consider wealth, grain, family, the net of death, enemies, and metals, gems and the like. [Hindi (PDF p. 147): दूसरे भाव में धन, धान्य, कुटुंब, मृत्यु, शत्रु का और धातु, रत्न आदि का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists wealth (धन) first among the matters judged from the 2nd house, which it calls the house of wealth (धनस्थान).
 
@@ -1932,7 +1932,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -1943,7 +1943,7 @@ Reviewer name, qualification, date: ______________________________
 
 > From the house of wealth (the second), one should consider wealth, grain, family, the net of death, enemies, and metals, gems and the like. [Hindi (PDF p. 147): दूसरे भाव में धन, धान्य, कुटुंब, मृत्यु, शत्रु का और धातु, रत्न आदि का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists family (कुटुम्ब) among the matters judged from the 2nd house, which it calls the house of wealth (धनस्थान).
 
@@ -1981,7 +1981,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 11; PDF p. 148 (printed p. 150).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include children (पुत्र; the text says 'son'), the wife and livestock); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -1992,7 +1992,7 @@ Reviewer name, qualification, date: ______________________________
 
 > From the house of gains (भव, the eleventh), one should consider the acquisition of various things, sons, wife and the like, gain, and the increase of livestock. [Hindi: एकादश भाव से अनेक वस्तुओं की प्राप्ति, पुत्र, स्त्री, पशुओं की वृद्धि तथा लाभ आदि का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists gain (लाभ) among the matters judged from the 11th house.
 
@@ -2031,7 +2031,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include one's own work, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -2042,7 +2042,7 @@ Reviewer name, qualification, date: ______________________________
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth (धन), house, gold, cloth, sons, friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter (the second), Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus, Saturn, Jupiter, Mercury, Jupiter (the eleventh), Saturn.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Jupiter a kāraka (significator) of wealth (धन).
 
@@ -2085,7 +2085,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149). Corroboration: अथ भावकारकमाह v.36, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include amulets, mantras, learning, composition and a fall from royal position); the full translation is kept for the expert review and is not shown in a children answer.
 
 **Original text**
@@ -2096,7 +2096,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
 > v.5: From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।] v.36: from the fifth, sons (सुत); from the seventh house, the wife; a graha placed in the fifth is also called its kāraka. [Hindi: पंचम भाव पुत्र का और सातवाँ स्त्री का कारक होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists children (पुत्र; the text says 'son') among the matters judged from the 5th house, which it calls पुत्रालय.
 
@@ -2135,7 +2135,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ स्थिरकारकमाह vv. 30 and 33, PDF p. 107 (printed p. 109); अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include one's own work, wealth, the house, friends, the husband and death); the full translation is kept for the expert review and is not shown in a children answer.
 
 **Original text**
@@ -2146,7 +2146,7 @@ Reviewer name, qualification, date: ______________________________
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth, house, gold, cloth, sons (पुत्र), friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.30: from Mercury the maternal uncle and those like the mother; from Jupiter, sons, the husband and the paternal grandfather. [Hindi: गुरु से पुत्र और पितामह आदि का विचार होता है।] v.33: from Jupiter (देवेज्य), the fifth for sons; from Venus the seventh for the wife; from Saturn the eighth for death. v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter, Mars, Moon (Hindi: Mercury), Jupiter (the fifth), Mars, Venus, Saturn, Jupiter, Mercury, Jupiter, Saturn.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Jupiter a kāraka (significator) of children (पुत्र; the text says 'son').
 
@@ -2189,7 +2189,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 7; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other clauses include death, which is not a marriage term; the full translation is kept for the expert review and is not shown in a marriage answer.
 
 **Original text**
@@ -2200,7 +2200,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
 > From the house of the wife (the seventh), one should examine the wife, journeys on the road, trade, lost things, and the death of one's own body. [Hindi: सप्तम भाव से स्त्री, मार्ग, यात्रा, व्यापार, नष्ट वस्तु और मृत्यु का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists the spouse (जाया) among the matters judged from the 7th house.
 
@@ -2238,7 +2238,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110); अथ स्थिरकारकमाह v.33, PDF p. 107 (printed p. 109).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 
 **Original text**
 
@@ -2248,7 +2248,7 @@ Reviewer name, qualification, date: ______________________________
 
 > v.6: Bhṛgu (Venus) is the kāraka of the wife (कलत्र), the bow, happiness, music, poetry, flowers, youth, ornaments, silver, vehicles, … [Hindi: स्त्री, धनुष, सुख, गीतशास्त्र … के कारक शुक्र हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter, Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus (सितः, the seventh), Saturn, Jupiter, Mercury, Jupiter, Saturn. v.33: from Venus (दैत्येज्य), the seventh house is examined for the wife.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Venus the kāraka (significator) of the spouse (कलत्र).
 
@@ -2291,7 +2291,7 @@ Corpus `jyotish.provisional.signification@v6` · 8 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2302,7 +2302,7 @@ Corpus `jyotish.provisional.signification@v6` · 8 terms.
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists the house or home (गृह) among the matters judged from the 4th house.
 
@@ -2340,7 +2340,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2351,7 +2351,7 @@ Reviewer name, qualification, date: ______________________________
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists fields or land (क्षेत्र) among the matters judged from the 4th house.
 
@@ -2389,7 +2389,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2400,7 +2400,7 @@ Reviewer name, qualification, date: ______________________________
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text lists vehicles (वाहन) first among the matters judged from the 4th house.
 
@@ -2438,7 +2438,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2449,7 +2449,7 @@ Reviewer name, qualification, date: ______________________________
 
 > Kuja (Mars) is the kāraka of strength, the dwelling (सद्म), land (भूमि), sons, conduct, theft, disease, ब्रह्म (left untranslated; the Hindi keeps ब्रह्म), brothers, valour, fire, daring and the king's enemies. [Hindi: ओज, भूमि, पुत्र, शील, चोर, रोग, ब्रह्म, भाई, पराक्रम, अग्नि, साहस और राजशत्रु के कारक भौम हैं।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Mars a kāraka (significator) of land (भूमि).
 
@@ -2488,7 +2488,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2499,7 +2499,7 @@ Reviewer name, qualification, date: ______________________________
 
 > Kuja (Mars) is the kāraka of strength, the dwelling (सद्म), land (भूमि), sons, conduct, theft, disease, ब्रह्म (left untranslated; the Hindi keeps ब्रह्म), brothers, valour, fire, daring and the king's enemies. [Hindi: ओज, भूमि, पुत्र, शील, चोर, रोग, ब्रह्म, भाई, पराक्रम, अग्नि, साहस और राजशत्रु के कारक भौम हैं।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Mars a kāraka (significator) of the dwelling (सद्म); the edition's Hindi does not render the word, so the reading is tentative.
 
@@ -2538,7 +2538,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include one's own work, wealth, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2549,7 +2549,7 @@ Reviewer name, qualification, date: ______________________________
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth (धन), house, gold, cloth, sons, friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter (the second), Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus, Saturn, Jupiter, Mercury, Jupiter (the eleventh), Saturn.
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Jupiter a kāraka (significator) of the house (गृह).
 
@@ -2588,7 +2588,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include the wife, happiness, music and ornaments); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2599,7 +2599,7 @@ Reviewer name, qualification, date: ______________________________
 
 > Bhṛgu (Venus) is the kāraka of the wife, the bow, happiness, music, poetry, flowers, youth, ornaments, silver, vehicles (यान), heaven, pearls, splendour, verse, taste and the like. [Hindi: स्त्री, धनुष, सुख, गीतशास्त्र, काव्यशास्त्र, पुष्प, यौवन, आभूषण, चाँदी, सवारी, स्वर्गलोक, मोती, वैभव, कविता, रस आदि के कारक शुक्र हैं।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names Venus a kāraka (significator) of vehicles (यान).
 
@@ -2637,7 +2637,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 1; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review
+- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include kingship, gems, the king and the father); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2648,7 +2648,7 @@ Reviewer name, qualification, date: ______________________________
 
 > Ravi (the Sun) is the kāraka of kingship, coral, red cloth, rubies, the king, forests, mountains, क्षेत्र (fields or regions) and the father. [Hindi: राज्य, मूँगा, रक्तवस्त्र, मानिक, राज, वन, पर्वत, क्षेत्र और पिता का कारक सूर्य होता है।]
 
-**Statement shown in the app (with the provisional badge)**
+**Statement in the app**
 
 > The text names the Sun a kāraka (significator) of क्षेत्र, read here as fields or land; the word may also mean a region, so the reading is tentative.
 

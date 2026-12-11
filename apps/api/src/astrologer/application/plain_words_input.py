@@ -41,7 +41,7 @@ from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.astrology.chart import Chart, Nakshatra
 from astrologer.astrology.dasha import DashaLord, lord_for_nakshatra
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
-from astrologer.composition.models import DetailedComposedAnswer
+from astrologer.composition.models import DetailedComposedAnswer, ProvisionalInterpretation
 from astrologer.composition.plain_words import (
     NEGATED,
     PLANETS,
@@ -199,6 +199,18 @@ class _Items:
         )
 
 
+def shown_provisional_items(
+    answer: DetailedComposedAnswer, include_provisional: bool
+) -> tuple[ProvisionalInterpretation, ...]:
+    """NEXT-GENERAL-APPROVAL: the provisional items the reader sees under ``answer``: those the
+    reviewer's general approval covers, and the DRAFT ones only with the beta toggle."""
+    return tuple(
+        item
+        for item in answer.provisional_interpretations
+        if include_provisional or item.approval == "REVIEWER_GENERAL_APPROVAL"
+    )
+
+
 def build_plain_words_packet(
     answer: DetailedComposedAnswer,
     *,
@@ -244,19 +256,18 @@ def build_plain_words_packet(
         )
     for limitation in answer.limitations:
         items.add("answer", limitation, prefix="l", label="limit", role=_ANSWER_ROLES["limit"])
-    if include_provisional:
-        for provisional in answer.provisional_interpretations:
-            if provisional.wording_held or _held(provisional.statement):
-                continue
-            items.add(
-                "prov",
-                f"{provisional.placement_explanation} {provisional.statement}",
-                label=provisional.badge,
-                role=_PROVISIONAL_ROLE,
-                provider_text=provisional.statement,
-                fact_ids=provisional.fact_ids,
-                rule_ids=(f"{provisional.rule_id}@{provisional.rule_version}",),
-            )
+    for provisional in shown_provisional_items(answer, include_provisional):
+        if provisional.wording_held or _held(provisional.statement):
+            continue
+        items.add(
+            "prov",
+            f"{provisional.placement_explanation} {provisional.statement}",
+            label=provisional.badge,
+            role=_PROVISIONAL_ROLE,
+            provider_text=provisional.statement,
+            fact_ids=provisional.fact_ids,
+            rule_ids=(f"{provisional.rule_id}@{provisional.rule_version}",),
+        )
     terms = terms_used(items.items, glossary)
     for entry in glossary.entries:
         items.items.append(

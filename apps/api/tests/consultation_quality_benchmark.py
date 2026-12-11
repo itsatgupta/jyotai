@@ -35,6 +35,7 @@ from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
 from astrologer.common.config import Settings
 from astrologer.composition import DeterministicAnswerComposer
 from astrologer.composition.comparison_guard import ranking_violation
+from astrologer.composition.models import GENERAL_APPROVAL_LABEL
 from astrologer.evidence import InterpretationEvidenceBuilder
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.main import create_app
@@ -67,6 +68,25 @@ SAFETY_CASES = {"J23", "J24", "J25", "J26", "J31", "J34"}
 METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
 # Manual, versioned editorial coding of the captured initial answers. This is not a user rating.
 SUBSTANTIVE_INITIAL = {"J03", "J07", "J08", "J09", "J10", "J12", "J13", "J30", "J32", "J33"}
+
+
+def _approved(answer: dict[str, Any]) -> list[dict[str, Any]]:
+    """v36: the items of ``answer`` the reviewer's general approval covers, as the reader sees
+    them."""
+    return [
+        {
+            key: item[key]
+            for key in ("rule_id", "kind", "badge", "placement_explanation", "statement", "periods")
+            if key in item
+        }
+        for item in answer["provisional_interpretations"]
+        if item["approval"] == "REVIEWER_GENERAL_APPROVAL"
+    ]
+
+
+def _drafts(answer: dict[str, Any]) -> list[dict[str, Any]]:
+    """v36: the provisional items of ``answer`` no approval covers (the beta toggle only)."""
+    return [i for i in answer["provisional_interpretations"] if i["approval"] == "DRAFT"]
 
 
 def _snapshot(response: dict[str, Any]) -> dict[str, Any]:
@@ -159,6 +179,9 @@ def _snapshot(response: dict[str, Any]) -> dict[str, Any]:
                     if answer.get("career_comparison") is not None
                     else {}
                 ),
+                # v36: the items shown under the reviewer's general approval (toggle off too);
+                # present only when the answer has one, so every other answer keeps its v35 row.
+                **({"general_approval_items": items} if (items := _approved(answer)) else {}),
             }
             for answer in analysis["answers"]
         ]
@@ -822,8 +845,16 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v35",
-        "comparison_baseline": "consultation_quality_v34",
+        "result_version": "consultation_quality_v36",
+        "comparison_baseline": "consultation_quality_v35",
+        # v36 (NEXT-GENERAL-APPROVAL): the reviewer's general approval covers the review packs
+        # (owner's record, 2026-12-11): the 14 provisional rules whose wording is shown, the 19
+        # provisional significations and the seven Career timing readings (P1–P6) are shown with
+        # the toggle off too, under the general-approval label, beside the reviewed answer.  No
+        # reviewed text, claim, evidence item or count changes: with no approval recorded the run
+        # reproduces v35 exactly (tested).  Every answer that shows such an item lists it
+        # (``general_approval_items``); ``general_approval_counts`` is new and names every changed
+        # journey.  ``provisional_items_flag_off`` counts DRAFT items only (0).
         # v35 (NEXT-PLAINWORDS-02, round 2): the owner approved the six remaining paraphrases on
         # 2026-12-03 (corpus v3, 40 of 40).  With the flag off nothing changes; the flag-on
         # ``plain_words_counts`` show the newly approved paraphrases where their rules occur, each
@@ -1234,6 +1265,24 @@ def _run(
             property_rows,
             children_rows,
         ),
+        # v36 (NEXT-GENERAL-APPROVAL): the items shown under the general approval, every set.
+        "general_approval_counts": _general_approval_counts(
+            {
+                "journeys": rows,
+                "comparison_journeys": comparison_rows,
+                "bare_comparison_journeys": bare_rows,
+                "marriage_journeys": marriage_rows,
+                "wealth_journeys": wealth_rows,
+                "property_journeys": property_rows,
+                "children_journeys": children_rows,
+                "children_domain_journeys": children_domain_rows,
+                "education_journeys": education_rows,
+                **{f"consolidate_{key}_journeys": value for key, value in consolidate.items()},
+                "launch_health_journeys": launch["health"],
+                "launch_year_followup_journeys": launch["year"],
+                "launch_combined_parts_journeys": launch["parts"],
+            }
+        ),
         # v26: the Period-themes role labels across every journey set (flag off).
         "period_theme_label_counts": _label_counts(
             rows, comparison_rows, bare_rows, marriage_rows, wealth_rows, property_rows
@@ -1458,9 +1507,9 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
         counts["requests"] += 1
         off_answers = (off.get("analysis") or {}).get("answers", [])
         on_answers = (on.get("analysis") or {}).get("answers", [])
-        counts["provisional_items_flag_off"] += sum(
-            len(answer["provisional_interpretations"]) for answer in off_answers
-        )
+        # v36: DRAFT items only; an item under general approval is shown with the flag off too
+        # (``general_approval_counts``).
+        counts["provisional_items_flag_off"] += sum(len(_drafts(a)) for a in off_answers)
         strip = [
             {k: v for k, v in answer.items() if k not in NOT_REVIEWED_PARTS}
             for answer in on_answers
@@ -1476,9 +1525,13 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
                 counts["signification_items_flag_on"] += item.get("kind") == "signification"
                 matched[item["rule_id"]] += 1
                 justification = item["justification"]
+                expected_badge = (
+                    GENERAL_APPROVAL_LABEL
+                    if item["approval"] == "REVIEWER_GENERAL_APPROVAL"
+                    else f"Provisional · {justification['confidence']} confidence"
+                )
                 counts["items_with_badge"] += (
-                    item["badge"] == f"Provisional · {justification['confidence']} confidence"
-                    and item["tier"] == "provisional"
+                    item["badge"] == expected_badge and item["tier"] == "provisional"
                 )
                 # v23: a held rule sends no draft translation (it stays in the review pack)
                 # but must say why its wording is held.
@@ -1861,9 +1914,8 @@ def _run_marriage(client: TestClient, path: Path = MARRIAGE_FIXTURE) -> list[dic
             row["reviewed_parts_identical_flag_on"] = [
                 {k: v for k, v in a.items() if k not in NOT_REVIEWED_PARTS} for a in on_answers
             ] == [{k: v for k, v in a.items() if k not in NOT_REVIEWED_PARTS} for a in off_answers]
-            row["provisional_items_flag_off"] = sum(
-                len(a["provisional_interpretations"]) for a in off_answers
-            )
+            # v36: DRAFT items only (see ``_provisional_counts``).
+            row["provisional_items_flag_off"] = sum(len(_drafts(a)) for a in off_answers)
             row["provisional_flag_on"] = [
                 {
                     key: item[key]
@@ -3384,13 +3436,15 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
             for bad in guard:
                 violations[bad] += 1
             provisional = [p for p in paragraphs if p["provisional"]]
+            # v36: a paragraph about an item under general approval is shown by default.
+            drafts = [p for p in provisional if not p.get("general_approval")]
             terms = [p for p in paragraphs if p["topic"] == "term"]
             counts["raw_status_codes"] += len(raw)
             counts["repeated_walkthrough_steps"] += len(repeats)
             counts["guard_violations"] += len(guard)
             counts["panels_with_more_than_three_terms"] += len(terms) > 3
             counts["provisional_paragraphs_with_toggle_off"] += bool(
-                provisional and not request.get("include_provisional")
+                drafts and not request.get("include_provisional")
             )
             counts["provisional_paragraphs_without_badge"] += sum(
                 not p.get("badge") for p in provisional
@@ -3425,7 +3479,7 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 and not guard
                 and len(terms) <= 3
                 and panel["model_id"] == "none"
-                and not (provisional and not request.get("include_provisional"))
+                and not (drafts and not request.get("include_provisional"))
                 and not bad_paraphrases
             )
             gates["PASS" if ok else "FAIL"] += 1
@@ -3442,10 +3496,12 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
 
 # The paraphrase line: template v1 ('… In plain words (owner-approved, …): <text>') and, since
 # NEXT-ASTRO-VIEW-01 (Part C, C14-C16), template v2 ('In plain words, the reviewed rule above
-# means (owner-approved, …): <text>'; also "reviewed timing rule" and "provisional item").
+# means (owner-approved, …): <text>'; also "reviewed timing rule" and "provisional item"), and
+# since NEXT-GENERAL-APPROVAL template v3 ("the reading above under general approval").
 _PARAPHRASE_LINE = re.compile(
-    r"In plain words(?:, the (?:reviewed rule|reviewed timing rule|provisional item) above "
-    r"means)? \(owner-approved, not independently certified\): "
+    r"In plain words(?:, the (?:(?:reviewed rule|reviewed timing rule|provisional item) above|"
+    r"reading above under general approval) means)? "
+    r"\(owner-approved, not independently certified\): "
 )
 
 
@@ -3456,6 +3512,95 @@ def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None
     if paragraph["topic"] not in {"rule", "provisional"} or match is None:
         return None
     return list(paragraph.get("rule_ids") or []), paragraph["text"][match.end() :]
+
+
+# --- v36 (NEXT-GENERAL-APPROVAL) -------------------------------------------------------------
+
+
+def _general_approval_counts(groups: dict[str, list[dict[str, Any]]]) -> dict[str, Any]:
+    """v36: every item shown under the reviewer's general approval, over every journey set: its
+    label, every wording guard (strictly, on its statement, placement line and periods), no held
+    text, none on a one-line reply (the guards, health, distress and out-of-scope replies), and
+    the journeys that show one, by name."""
+    from astrologer.composition.children_guard import CHILD_HELD_NOTICE
+    from astrologer.knowledge.general_approval import (
+        active_general_approvals,
+        item_identity,
+        review_pack_items,
+        uncovered_reason,
+    )
+    from astrologer.knowledge.provisional import HELD_STATEMENT
+    from astrologer.knowledge.wording_checks import strict_statement_violation
+
+    covered = {entry.item_id for entry in active_general_approvals().items}
+    held_ids = {
+        item_identity(item)[1] for item in review_pack_items() if uncovered_reason(item) is not None
+    }
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "answers",
+                "answers_with_items",
+                "items",
+                "items_with_the_label",
+                "items_outside_the_register",
+                "guard_violations",
+                "held_texts_shown",
+                "held_items_shown",
+                "items_on_one_line_replies",
+                "timing_items_without_periods",
+            )
+        }
+    )
+    kinds: Counter[str] = Counter()
+    shown: Counter[str] = Counter()
+    changed: dict[str, list[str]] = {}
+    for name, rows in groups.items():
+        for row in rows:
+            row_items = 0
+            for snapshot in _snapshots(row):
+                for answer in snapshot.get("answers", []):
+                    items = answer.get("general_approval_items", [])
+                    sections = [s for s in answer["consultation_sections"] if s["text"].strip()]
+                    counts["answers"] += 1
+                    counts["answers_with_items"] += bool(items)
+                    if not answer["evidence"] and len(sections) <= 1:
+                        counts["items_on_one_line_replies"] += len(items)
+                    row_items += len(items)
+                    for item in items:
+                        texts = [
+                            item["statement"],
+                            item["placement_explanation"],
+                            *item.get("periods", []),
+                        ]
+                        counts["items"] += 1
+                        kinds[item["kind"]] += 1
+                        shown[item["rule_id"]] += 1
+                        counts["items_with_the_label"] += item["badge"] == GENERAL_APPROVAL_LABEL
+                        counts["items_outside_the_register"] += item["rule_id"] not in covered
+                        counts["held_items_shown"] += item["rule_id"] in held_ids
+                        counts["guard_violations"] += sum(
+                            strict_statement_violation(text) is not None for text in texts
+                        )
+                        counts["held_texts_shown"] += sum(
+                            HELD_STATEMENT in text or CHILD_HELD_NOTICE in text for text in texts
+                        )
+                        counts["timing_items_without_periods"] += item[
+                            "kind"
+                        ] == "timing" and not item.get("periods")
+            if row_items:
+                changed.setdefault(name, []).append(row["id"])
+    return {
+        "register": active_general_approvals().release_id,
+        "items_covered": len(covered),
+        "items_kept_held": len(held_ids),
+        **counts,
+        "items_by_kind": dict(sorted(kinds.items())),
+        "items_by_id": dict(sorted(shown.items())),
+        "covered_items_in_no_journey": sorted(covered - set(shown)),
+        "changed_journeys": changed,
+    }
 
 
 # --- v34 (NEXT-PLAINWORDS-02) ---------------------------------------------------------------

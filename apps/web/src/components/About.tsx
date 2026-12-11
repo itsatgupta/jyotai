@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { CONSENT_ITEMS, DELETE_CONFIRM_LABEL, DELETE_LABEL, DISCLAIMER_POINTS } from "../lib/privacy";
+import { DRAFT_ITEMS_AVAILABLE, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
 import { GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
 
 export type DeleteOutcome = "deleted" | "local-only";
@@ -19,19 +20,22 @@ export function About({ onDelete }: Props) {
     setStep("idle");
   }
   return <section className="about-page" aria-labelledby="about-heading">
-    <div className="section-intro"><span className="eyebrow">About JyotAI</span><h1 id="about-heading">About, privacy and disclaimer</h1><p>JyotAI calculates a Vedic birth chart (sidereal zodiac, Lahiri ayanamsa, Whole Sign houses, Vimshottari Dasha) with deterministic code and explains it using reviewed rules from classical texts. It shows the evidence behind every answer.</p></div>
+    <div className="section-intro"><span className="eyebrow">About JyotAI</span><h1 id="about-heading">About, privacy and disclaimer</h1><p>JyotAI calculates a Vedic birth chart (sidereal zodiac, Lahiri ayanamsa, Whole Sign houses, Vimshottari Dasha) with deterministic code and explains it using rules and readings from classical texts, each labelled with how far it has been reviewed. It shows the evidence behind every answer.</p></div>
     <article className="about-card" aria-labelledby="disclaimer-heading">
       <h2 id="disclaimer-heading">Disclaimer</h2>
       <ul>{DISCLAIMER_POINTS.map((point) => <li key={point}>{point}</li>)}</ul>
     </article>
     <article className="about-card" id="about-review-labels" aria-labelledby="review-labels-heading">
       <h2 id="review-labels-heading">What the review labels mean</h2>
-      <p>The Astrologer's view, an AI-written explanation shown under some answers when it is switched on, can include short commentaries written in advance by a senior astrologer for situations found in a chart. JyotAI's expert reviewer is Pandit Shastri (Acharya). Each commentary carries one of two labels:</p>
+      <p>JyotAI's expert reviewer is Pandit Shastri (Acharya). Each reading in an answer shows how far his review has gone:</p>
       <dl className="consent-list">
-        <div><dt>{GENERAL_APPROVAL_LABEL}</dt><dd>"General approval" means Pandit Shastri approved the set of commentaries as a whole for launch, without yet going through each one line by line. He will review each commentary individually after launch; any he changes is updated, and any he rejects is removed. General approval does not make any provisional rule reviewed and does not release any text held for review.</dd></div>
-        <div><dt>{REVIEWED_COMMENTARY_LABEL}</dt><dd>Pandit Shastri has reviewed and approved this commentary individually.</dd></div>
+        <div><dt>Reviewed rules</dt><dd>The main part of an answer quotes rules from the classical text that went through JyotAI's human review. The evidence under the answer says who reviewed each rule.</dd></div>
+        <div><dt>{GENERAL_APPROVAL_LABEL}</dt><dd>"General approval" means Pandit Shastri approved the content of the review packs as a whole for launch, without yet going through each item one by one. These readings appear by default in their own part of the answer and are not reviewed rules. They were written by AI from the classical text; the evidence under the answer shows the verse, how it was read and how confident that reading is. He will review each one after launch: any he changes is updated, and any he rejects is removed.</dd></div>
+        <div><dt>What general approval does not do</dt><dd>It does not make any reading a reviewed rule. It does not show text JyotAI holds back because it could frighten or judge someone, pronounce fate, or speak of childlessness or a child's sex. It changes no safety rule.</dd></div>
+        <div><dt>Provisional</dt><dd>A reading that no approval covers yet. It appears only when you switch on "{PROVISIONAL_TOGGLE_LABEL}".{DRAFT_ITEMS_AVAILABLE ? "" : " There are none at the moment."}</dd></div>
+        <div><dt>{REVIEWED_COMMENTARY_LABEL}</dt><dd>The Astrologer's view, an AI-written explanation shown under some answers when it is switched on, can include short commentaries written in advance for situations found in a chart. This label means Pandit Shastri has reviewed and approved that commentary individually; until then a commentary carries the general-approval label.</dd></div>
       </dl>
-      <p>A commentary explains a situation in your chart; it is not a prediction, and the evidence in the answer stays the source of truth.</p>
+      <p>A reading or commentary describes what the text says about a situation in your chart; it is not a prediction, and the evidence in the answer stays the source of truth.</p>
     </article>
     <article className="about-card" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Your data</h2>

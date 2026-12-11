@@ -1,9 +1,11 @@
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { QuestionAnalysis } from "./QuestionAnalysis";
 import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
-import type { AnalysisResult, ConsultationMessage, ConsultationSection } from "../lib/contracts";
+import type { AnalysisResult, ConsultationMessage, ConsultationSection, ProvisionalInterpretation } from "../lib/contracts";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT } from "../lib/provisional";
 
 const baseAnswer = {
   answer: "Your D1 chart contains reviewed contextual evidence relevant to Career.",
@@ -679,6 +681,55 @@ describe("QuestionAnalysis marriage answers (NEXT-MARRIAGE-01)", () => {
     expect(disclosure).toHaveTextContent("Held with the wording until the expert review");
     expect(disclosure).toHaveTextContent("Why the wording is held");
     expect(disclosure).toHaveTextContent(heldItem.justification.held_reason);
+  });
+});
+
+// NEXT-GENERAL-APPROVAL: items the reviewer's general approval covers are shown by default.
+const approvedItem = { ...provisionalItem, badge: GENERAL_APPROVAL_LABEL, approval: "REVIEWER_GENERAL_APPROVAL" as const };
+const timingReading = {
+  ...approvedItem, rule_id: "provisional.bphs.timing.career.10th_lord.dasha.v1", domain: "career", kind: "timing" as const,
+  placement_explanation: "Your D1 tenth-house lord is Saturn.", statement: "For the Dasha of the tenth-house lord, the text names wealth (वित्त).",
+  periods: ["Saturn Mahadasha (primary): 9 Mar 2010 to 8 Mar 2029 (continues past the period asked about)."],
+};
+
+function approvedResult(items: ProvisionalInterpretation[]): AnalysisResult {
+  const result = provisionalResult();
+  return { ...result, answers: [{ ...result.answers[0], provisional_interpretations: items }] };
+}
+
+describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVAL)", () => {
+  it("shows them with the toggle off, under the label, apart from the reviewed answer, with a link to what it means", () => {
+    render(<QuestionAnalysis result={approvedResult([timingReading, approvedItem])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    const section = screen.getByRole("region", { name: GENERAL_APPROVAL_HEADING });
+    expect(within(section).getByText(GENERAL_APPROVAL_LABEL)).toBeInTheDocument();
+    expect(section).toHaveTextContent(GENERAL_APPROVAL_NOTE);
+    expect(section).toHaveTextContent(approvedItem.statement);
+    expect(within(section).getByRole("listitem")).toHaveTextContent(timingReading.periods[0]);
+    expect(within(section).getByRole("link", { name: "What the review labels mean" })).toHaveAttribute("href", "#about-review-labels");
+    expect(screen.getByText("Reviewed spirituality wording.").closest(".general-approval-readings")).toBeNull();
+    expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
+    const disclosure = document.querySelector(".evidence-details .provisional-justifications");
+    expect(disclosure).toHaveTextContent("Readings under general approval: full justification");
+    expect(disclosure?.querySelectorAll(".general-approval-badge")).toHaveLength(2);
+    expect(disclosure).toHaveTextContent("drafted_by: AI agent");
+  });
+
+  it("keeps a draft behind the toggle, and never shows held wording as an approved reading", () => {
+    const held = { ...approvedItem, rule_id: "held", statement: "A provisional source verse exists for this placement; its wording is held for the expert review.", wording_held: true };
+    const view = (showProvisional: boolean) => <QuestionAnalysis result={approvedResult([approvedItem, { ...provisionalItem, rule_id: "draft", approval: "DRAFT" as const, statement: "A draft reading." }, held])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={showProvisional} onShowProvisionalChange={vi.fn()} />;
+    const { rerender } = render(view(false));
+    expect(screen.queryByText("A draft reading.")).toBeNull();
+    expect(screen.queryByText(held.statement)).toBeNull();
+    rerender(view(true));
+    expect(screen.getByRole("region", { name: "Provisional interpretations" })).toHaveTextContent("A draft reading.");
+    expect(screen.getByRole("region", { name: GENERAL_APPROVAL_HEADING })).not.toHaveTextContent("A draft reading.");
+    expect(screen.queryByText(held.statement)).toBeNull();
+  });
+
+  it("says the switch is for drafts only, and that there are none", () => {
+    render(<QuestionAnalysis result={null} onAnalyze={vi.fn()} loading={false} error="" onShowProvisionalChange={vi.fn()} />);
+    expect(DRAFT_ITEMS_AVAILABLE).toBe(0);
+    expect(screen.getByRole("switch", { name: "Show provisional interpretations (beta)" })).toHaveAccessibleDescription(NO_DRAFTS_HINT);
   });
 });
 

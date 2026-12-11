@@ -56,4 +56,15 @@
 .provisional-justification dl { display: grid; grid-template-columns: minmax(7rem, auto) 1fr; gap: .35rem .8rem; margin: .5rem 0 0; }
 .provisional-justification dd { margin: 0; }
 .provisional-justification ul { margin: 0; padding-left: 1.1rem; }
-@media (max-width: 600px) { .provisional-justification dl { grid-template-columns: 1fr; } .provisional-toggle { margin-left: 0; } }
+.provisional-switch { display: grid; justify-items: end; gap: .15rem; margin-left: auto; }
+.provisional-hint { font-size: .72rem; color: var(--ui-muted); }
+/* NEXT-GENERAL-APPROVAL: readings under the reviewer's general approval, shown by default and apart
+   from the reviewed answer (a solid line, not the drafts' dashed one; colours are tokens only). */
+.general-approval-readings { margin-top: 1rem; padding: 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+.general-approval-readings h4 { margin: 0 0 .5rem; color: var(--ui-text); }
+.general-approval-readings .provisional-note { margin-top: .6rem; }
+.general-approval-readings .provisional-note a { color: var(--ui-accent-text); text-decoration: underline; }
+.general-approval-readings .provisional-item { margin-top: .7rem; }
+.general-approval-badge { border-radius: 8px; line-height: 1.4; }
+.general-approval-periods { margin: 0; padding-left: 1.1rem; color: var(--ui-text); font-size: .9rem; }
+@media (max-width: 600px) { .provisional-justification dl { grid-template-columns: 1fr; } .provisional-toggle { margin-left: 0; } .provisional-switch { justify-items: start; margin-left: 0; } }

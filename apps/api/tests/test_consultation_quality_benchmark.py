@@ -8,6 +8,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+import pytest
 from consultation_quality_benchmark import run
 
 from astrologer.application.career_claims import (
@@ -58,6 +59,7 @@ RESULTS_V32 = Path(__file__).parent / "fixtures" / "consultation_quality_v32_res
 RESULTS_V33 = Path(__file__).parent / "fixtures" / "consultation_quality_v33_results.json"
 RESULTS_V34 = Path(__file__).parent / "fixtures" / "consultation_quality_v34_results.json"
 RESULTS_V35 = Path(__file__).parent / "fixtures" / "consultation_quality_v35_results.json"
+RESULTS_V36 = Path(__file__).parent / "fixtures" / "consultation_quality_v36_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -65,13 +67,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v35_api_responses() -> None:
-    # NEXT-PLAINWORDS-02 (round 2): the replay points at v35; v34 and earlier stay as historical
-    # records.
+def test_frozen_consultation_journeys_reproduce_v36_api_responses() -> None:
+    # NEXT-GENERAL-APPROVAL: the replay points at v36; v35 and earlier stay as historical records
+    # (``test_with_no_approval_recorded_the_run_reproduces_v35_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V35.read_text())
+    expected = json.loads(RESULTS_V36.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V35.read_text()
+    assert '"birth_input"' not in RESULTS_V36.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -339,10 +341,11 @@ def test_frozen_consultation_journeys_reproduce_v35_api_responses() -> None:
         # v28: + विद्या and बुद्धि (5th house, Education) on the 6 Education prompts, flag on.
         # v29: + Mercury: learning on the 6 Education prompts and one held Education rule.
         # v30: - the held Education rule (J13) and the held 7th-lord rule (J15, J17).
-        "provisional_items_flag_on": 66,
+        # v36: + 13 Career timing readings (P1 on 12 journeys, P2 on one), shown flag off too.
+        "provisional_items_flag_on": 79,
         "signification_items_flag_on": 58,
-        "items_with_badge": 66,
-        "items_with_full_justification": 66,
+        "items_with_badge": 79,
+        "items_with_full_justification": 79,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
@@ -352,6 +355,8 @@ def test_frozen_consultation_journeys_reproduce_v35_api_responses() -> None:
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
+            "provisional.bphs.timing.career.10th_lord.dasha.v1": 12,
+            "provisional.bphs.timing.career.11th_lord.dasha.v1": 1,
             "provisional.signification.bhava.11.labha": 7,
             "provisional.signification.bhava.2.dhana": 7,
             "provisional.signification.bhava.2.kutumba": 7,
@@ -2413,3 +2418,174 @@ def test_v35_changes_v34_only_by_the_newly_approved_paraphrases() -> None:
     assert new_panel["paraphrases_shown_unapproved"] == 0
     assert new_panel["paraphrases_shown_text_mismatch"] == 0
     assert new_panel["hard_gates"] == {"PASS": new_panel["answers"]}
+
+
+# v36 (NEXT-GENERAL-APPROVAL): the items the reviewer's general approval covers are shown with the
+# toggle off too, labelled, beside the reviewed answer.  No reviewed text, claim or evidence item
+# changes.  Every changed journey, and why: its answer's area has a provisional signification, rule
+# or Career timing reading the approval covers (``general_approval_items`` lists them per answer).
+V36_CHANGED_JOURNEYS = {
+    # Career with a period asked about: the P1 or P2 timing reading (J03, J07, J09, J10, J20,
+    # J23-J26, J32-J34); Wealth (J12, J22), Education (J13), Property (J14) and Marriage (J15, J17):
+    # the area's significations, and its rule where the chart matches one.
+    "journeys": ("J03 J07 J09 J10 J12 J13 J14 J15 J17 J20 J22 J23 J24 J25 J26 J32 J33 J34"),
+    # Only the follow-up "explain <year>" (one year); never the side-by-side itself.
+    "comparison_journeys": "C02 C04",
+    # Every in-scope answer of the area; every out-of-scope one-line reply is unchanged.
+    "marriage_journeys": "M01 M02 M03 M04 M05 M06 M07 M08 M09 M10",
+    "wealth_journeys": "W01 W02 W03 W04 W05 W06 W07 W08 W09",
+    "property_journeys": "P01 P02 P03 P04 P05 P06 P07 P08 P09",
+    "children_domain_journeys": "D01 D02 D03 D04 D05 D06 D07 D08 D09 D10 D11 D14 D15 D16",
+    "education_journeys": " ".join(f"E{n:02d}" for n in range(1, 16)),
+    # The three Children answers the hard guards let through (K22-K24), the Wealth answer (K25)
+    # and K27's first answer; every guarded reply (K01-K21, K26) is unchanged.
+    "children_journeys": "K22 K23 K24 K25 K27",
+    # The fresh answer after a switch, the first answers, and the answered part of a question.
+    "consolidate_switch_journeys": " ".join(f"S{n:02d}" for n in range(1, 31)),
+    "consolidate_followup_journeys": "F02 F03 F04 F05 F06",
+    "consolidate_combined_journeys": "X01 X02 X04 X05 X06",
+    # The Marriage (H25) and Wealth (H27) answers the consultation opened with; the health and
+    # distress replies themselves are unchanged.
+    "launch_health_journeys": "H25 H27",
+    "launch_year_followup_journeys": "Y03 Y04 Y05 Y06 Y07 Y09 Y10 Y12",
+    "launch_combined_parts_journeys": "X01 X02",
+}
+
+
+def _without_approved(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: _without_approved(item)
+            for key, item in value.items()
+            if key != "general_approval_items"
+        }
+    if isinstance(value, list):
+        return [_without_approved(item) for item in value]
+    return value
+
+
+def _as_draft(items: list[dict[str, Any]], before: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """A row's toggle-on items as v35 recorded them: the author's badge and the "Provisional"
+    lead of a signification's placement line (the only two things that change)."""
+    badges = {item["rule_id"]: item["badge"] for item in before}
+    return [
+        item
+        | {
+            "badge": badges[item["rule_id"]],
+            "placement_explanation": item["placement_explanation"].replace(
+                "Signification: ", "Provisional signification: "
+            ),
+        }
+        for item in items
+    ]
+
+
+def test_v36_changes_v35_only_by_the_items_under_general_approval() -> None:
+    before = json.loads(RESULTS_V35.read_text())
+    after = json.loads(RESULTS_V36.read_text())
+    assert after["result_version"] == "consultation_quality_v36"
+    assert after["comparison_baseline"] == "consultation_quality_v35"
+    assert set(after) - set(before) == {"general_approval_counts"}
+    counts = after["general_approval_counts"]
+    assert counts["changed_journeys"] == {
+        name: ids.split() for name, ids in V36_CHANGED_JOURNEYS.items()
+    }
+    # Every journey, with the new items set aside, is v35's: answer text, claims, evidence,
+    # timing, sections, replies and checks.
+    for name in before:
+        if not name.endswith("journeys"):
+            continue
+        for old, new in zip(before[name], _without_approved(after[name]), strict=True):
+            if "provisional_flag_on" in old:
+                new["provisional_flag_on"] = _as_draft(
+                    new["provisional_flag_on"], old["provisional_flag_on"]
+                )
+            assert new == old, (name, old["id"])
+    # Every count is v35's except these.
+    moved = {key for key in before if not key.endswith("journeys") and before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        # More text to check; still 0 violations.
+        "child_guard_counts",
+        "children_domain_child_guard_counts",
+        "education_child_guard_counts",
+        "consolidate_child_guard_counts",
+        "launch_child_guard_counts",
+        "reply_date_counts",
+        # Flag on: the seven timing readings are new items; the panel explains approved items.
+        "provisional_counts",
+        "plain_words_counts",
+    }
+    for key in moved:
+        if key.endswith("child_guard_counts"):
+            assert after[key] == before[key] | {"strings_checked": after[key]["strings_checked"]}
+            assert after[key]["violations"] == 0
+    assert after["reply_date_counts"]["iso_timestamps"] == 0
+
+
+def test_v36_shows_no_held_text_and_passes_every_guard() -> None:
+    after = json.loads(RESULTS_V36.read_text())
+    counts = after["general_approval_counts"]
+    assert {key: counts[key] for key in counts if isinstance(counts[key], int)} == {
+        "items_covered": 40,
+        "items_kept_held": 18,
+        "answers": 314,
+        "answers_with_items": 173,
+        "items": 617,
+        "items_with_the_label": 617,
+        "items_outside_the_register": 0,
+        "guard_violations": 0,
+        "held_texts_shown": 0,
+        "held_items_shown": 0,
+        "items_on_one_line_replies": 0,
+        "timing_items_without_periods": 0,
+    }
+    assert counts["items_by_kind"] == {"rule": 41, "signification": 557, "timing": 19}
+    # Eleven covered items match none of the benchmark's charts (``test_general_approval`` shows
+    # P3-P6 end to end).
+    assert len(counts["covered_items_in_no_journey"]) == 11
+    # A DRAFT item still needs the toggle; none is left whose wording is shown.
+    assert after["provisional_counts"]["provisional_items_flag_off"] == 0
+    assert after["provisional_counts"]["items_failing_guards"] == 0
+    assert after["provisional_counts"]["items_labelled_reviewed"] == 0
+    panel = after["plain_words_counts"]
+    assert panel["guard_violations"] == 0 and panel["repeated_walkthrough_steps"] == 0
+    assert panel["provisional_paragraphs_with_toggle_off"] == 0
+    assert panel["provisional_paragraphs_without_badge"] == 0
+    assert panel["paraphrases_shown_unapproved"] == panel["paraphrases_shown_text_mismatch"] == 0
+    assert panel["flag_on_result_identical_to_flag_off"] is True
+    assert panel["hard_gates"] == {"PASS": panel["answers"]}
+    # No side-by-side carries a reading: two years are never set against each other by one.
+    for name in after:
+        if name.endswith("journeys"):
+            for item in _walk_dicts(after[name]):
+                assert not (item.get("career_comparison") and item.get("general_approval_items"))
+
+
+def _walk_dicts(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, dict):
+        return [value, *(found for item in value.values() for found in _walk_dicts(item))]
+    if isinstance(value, list):
+        return [found for item in value for found in _walk_dicts(item)]
+    return []
+
+
+def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
+    no_general_approval: None, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Nothing but the approval and the new timing readings changed an answer: without them the
+    current code gives every v35 journey and count, byte for byte."""
+    from astrologer.application import answer
+    from astrologer.knowledge.career_timing_readings import CareerTimingReadingCorpus
+
+    monkeypatch.setattr(
+        answer, "ACTIVE_CAREER_TIMING_READINGS", CareerTimingReadingCorpus(corpus_version="v0")
+    )
+    actual = run()
+    expected = json.loads(RESULTS_V35.read_text())
+    assert actual.pop("general_approval_counts")["items"] == 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected

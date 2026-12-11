@@ -1,0 +1,413 @@
+{
+  "register_id": "jyotish.general-approval",
+  "version": "v1",
+  "approval": {
+    "reviewer": "Pandit Shastri",
+    "qualification": "Acharya",
+    "approved_on": "2026-12-11",
+    "channel": "owner's decision of 2026-12-11 (Atul): the reviewer's general approval covers all content in the review packs; written confirmation kept by the project owner; relayed to engineering in the NEXT-GENERAL-APPROVAL brief",
+    "scope": "General approval of all content in the review packs for launch; itemised review after launch. It shows each covered item by default under the general-approval label. It makes nothing reviewed. It does not cover anything held for fear-based, fatalistic, childlessness or child-sex wording, and it changes no guard."
+  },
+  "items": [
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_1.wealth.v1",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "f8968fdef087a08ef8ef59a61efdfe336894cc6333e274efe7f876d199fad545",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_10.wealth.v1",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "9de963b0e342b6c2bd9dbba414ee62c37b8d78f8a734ce999db8d3b0d71c16b6",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_11.wealth.v1",
+      "item_version": "v1",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "b93256cd1888d9644cad8bfc733e9a3e70041b553a43f311961326cf678aa637",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_2.wealth.v1",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "29e0cbc72533839763304ca1e2f3d9e8b22b5acc795940bf52a8a7481a067e2d",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "564357541661cfe7a1807783e201f33b78090b69207e6c8bfd67c178ca603508",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1",
+      "item_version": "v1",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "1873f81d2664ea8cfdbbda015b22b5fc5a145bab2e59b10683dc7d6959461f6a",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1",
+      "item_version": "v1",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "22ca7e36be20c4d5ecd7a0122347db22e1626851b733e06165876e54f64aa6ad",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.4.equals_2.property.v1",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "2cb82050c5f037b92915cf320a337222d0b35095c8b7b899a57b767e9a3a4b9d",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.5.equals_10.children.v1",
+      "item_version": "v2",
+      "domains": [
+        "children"
+      ],
+      "content_sha256": "0813d39c7478b61929ad33d9018f0d252724e05a0965e4d078c8d4bde4ec95b1",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.5.equals_4.education.v1",
+      "item_version": "v3",
+      "domains": [
+        "education"
+      ],
+      "content_sha256": "3a04df7f60ab559d6f390b251298b7e99dc356fe366b38555d861262487041ab",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1",
+      "item_version": "v3",
+      "domains": [
+        "spirituality"
+      ],
+      "content_sha256": "955716dd59a4081a66db0bbf97680dba386bb674287728893b0d6c4054050f56",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.5.equals_9.children.v1",
+      "item_version": "v2",
+      "domains": [
+        "children"
+      ],
+      "content_sha256": "6f203b036d9e9c927a2fa814e4a900efe71152097bfdcc4cc1412f4e776987a3",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1",
+      "item_version": "v1",
+      "domains": [
+        "marriage"
+      ],
+      "content_sha256": "da4409eacf02fb0410496feb6817227eb2cab27d59e3dc1bc169520af9767e6d",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "rule",
+      "item_id": "provisional.bphs.d1.house_lord.7.equals_5.wealth.v1",
+      "item_version": "v4",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "157d9a81f5ac944f67158f28291230e5e87de4ad6a31cb54161ecb8bf5864356",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.7.jaya",
+      "item_version": "v1",
+      "domains": [
+        "marriage"
+      ],
+      "content_sha256": "b3b47df70a0b90403eea54aa499be5ca69881a945b3d95aac98c230d53d3ed79",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.venus.kalatra",
+      "item_version": "v3",
+      "domains": [
+        "marriage"
+      ],
+      "content_sha256": "3625cb21850d373a870f7a5646b8638c26584106c11662b2fbc0cd26f66d4f9f",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.2.dhana",
+      "item_version": "v1",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "c76592d824771244cd72b8ddd8126c0dcb98c4580084181a67d47d3a7e8f1701",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.2.kutumba",
+      "item_version": "v2",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "a8d949704ce4ca4f3c434073a229f1a89489070dd5986cfe5f8b2d345381ad81",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.11.labha",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "d292decb83ca5912ca850c9b3624a2e105cfd2e2c28a19832c50009ac9b4a360",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.jupiter.dhana",
+      "item_version": "v3",
+      "domains": [
+        "wealth"
+      ],
+      "content_sha256": "9c2dbd96a996cac274dba73611b220b60f3f791b772e86f4be28de13e6b3d4db",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.4.griha",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "eee261266443686fb2e5d38d31c9f5fcd53e00779b9140e5746cb775a6b9b6a7",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.4.kshetra",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "af39df6af071fbdcf1511d0ac074b7ee16ba1c379190b9627a582891a97eaff7",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.4.vahana",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "be593985c4ac6430c6958fe399ef4e43db49e4d1720b167098258d00773cb18b",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.mars.bhumi",
+      "item_version": "v3",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "a7aa94478ee635115a64946659376905b8f11e1816597c6dd835e16083043334",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.mars.sadma",
+      "item_version": "v3",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "a96968a7ee1d964621fdf4e5a081abbe452a3c7edeae4e996697a6523ee79098",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.jupiter.griha",
+      "item_version": "v3",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "851d2b3b62e87abdd849e5e18f2cb8eebb04d8b1cb899f51a91b7a9c8ffaddba",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.venus.yana",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "da5d6ac99e9f57589085f251d05f5c7ca5aade6a1e7d351962d45578d279b6ba",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.sun.kshetra",
+      "item_version": "v1",
+      "domains": [
+        "property"
+      ],
+      "content_sha256": "791c2e9286776926bd0e01d014978b58434ce4b2b3b193ed9e91b476e729fa33",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.5.progeny",
+      "item_version": "v2",
+      "domains": [
+        "children"
+      ],
+      "content_sha256": "a3d4b612da6ae531e838359e361ba2d40b56966e7ea777aa8a46326756640246",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.jupiter.progeny",
+      "item_version": "v2",
+      "domains": [
+        "children"
+      ],
+      "content_sha256": "f693fb943a4aaba5bec193b47de582ed6e065e89d89c188120abf894e9437c96",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.5.vidya",
+      "item_version": "v2",
+      "domains": [
+        "education"
+      ],
+      "content_sha256": "f72f4b6a75e407b625fe207f276706e5dc42f8f10ee8ff033458312638e63131",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.bhava.5.buddhi",
+      "item_version": "v2",
+      "domains": [
+        "education"
+      ],
+      "content_sha256": "8022125129a46f929a272a09f4d596ac829dd9557e8c8cae286d837766274b1a",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "signification",
+      "item_id": "provisional.signification.graha.mercury.vidya",
+      "item_version": "v1",
+      "domains": [
+        "education"
+      ],
+      "content_sha256": "50a1f52ff1f2ac8c92a396dd822bd58464e405a53c2e0aa688a16b227a8ae6e9",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.10th_lord.dasha.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "7973c5b52db579bab8c3dc6bc97c5a92c3fd1d76f89757403882997fe979c5ce",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.11th_lord.dasha.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "9709c9bb896f85d3b65df292678212db7dd852e7beab669a4d5888e0dbfd21d8",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "c164375f63cbf5535bf81f23e5964c95a68de850311b7479598eeebf5ac68f53",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "b3ca153da47f308f3d126b297871dfda93d4cca57666992859b6f6b42ece84cc",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "19df30bf8a3631857890b05e7bc5f9c635fa5c9377aabb833c359484df060c89",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.exchange_4_10.10th_lord.md.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "6320cc0c22e6b63e29efc48f4adaf29da88456f15ec86471a4e1dd2422f4566a",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    },
+    {
+      "kind": "timing",
+      "item_id": "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1",
+      "item_version": "v1",
+      "domains": [
+        "career"
+      ],
+      "content_sha256": "ce0b25929c7b9b8577ffa34265b622d6e214f911b2fbbf58cadb5016fe2313e9",
+      "status": "REVIEWER_GENERAL_APPROVAL"
+    }
+  ]
+}

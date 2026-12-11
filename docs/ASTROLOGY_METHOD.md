@@ -378,6 +378,9 @@ one final expert review. Provisional and reviewed content are never mixed:
 - **Guards.** The displayed statement passes the ranking and evaluative guards and may not
   call itself reviewed, approved, admitted, certified or verified, at admission and again at
   display (a failing sentence is dropped).
+- **Display since NEXT-GENERAL-APPROVAL (2026-12-11).** An item the reviewer's general approval covers
+  (`knowledge/general_approval.py`) is shown by default under its label, still PROVISIONAL and apart from the
+  reviewed answer; what follows is the DRAFT tier.
 - **Display.** Only with the request flag `include_provisional` (default false; `/analyze` and
   `/consultation`), returned in `provisional_interpretations` on each answer. Web: the toggle
   "Show provisional interpretations (beta)", off by default and remembered per browser
@@ -1798,6 +1801,27 @@ own-sign OR exaltation. The reviewed locator is printed p. 468 / local PDF p. 46
 Hindi/OCR appears to omit the Sanskrit `lābha` term. Kendra/trikona/11th, vv.141–145, strength,
 varga, aspect, conjunction, friendship, beneficence, and mūlatrikoṇa are excluded. The entire AD is
 bounded context only, not an event guarantee; no PD or transit refinement is admitted.
+
+## Career timing readings P1–P6, under the reviewer's general approval (NEXT-GENERAL-APPROVAL)
+
+Not reviewed rules. Source: BPHS selected edition, *अथ दशाफलाध्यायः*, vv. 79, 83, 85 and 89, read from the page images
+(PDF pp. 436–438) on 2026-12-11 and quoted as printed. Code decides every condition from the D1 facts and the
+Vimshottari periods; houses count from the D1 Lagna.
+
+| Code | Verse | Natal condition | Dasha | What the text names |
+| --- | --- | --- | --- | --- |
+| P1 | 79 | none | 10th lord: Mahadasha (primary), Antardasha (secondary) | wealth through the king's shelter |
+| P2 | 79 | none | 11th lord: Mahadasha (primary), Antardasha (secondary) | gain |
+| P3 | 89 | 9th lord in the 10th | 9th lord's Mahadasha | राज्य: authority, office or status |
+| P4 | 89 | 5th lord in the 10th | 5th lord's Mahadasha | सम्पत्: prosperity, wealth or resources |
+| P5a, P5b | 85 | 4th lord in the 10th and 10th lord in the 4th | the 4th lord's, the 10th lord's Mahadasha | शुभ only; no result for work |
+| P6 | 83 | 5th and 10th lords, two planets, in one sign | 5th lord's Mahadasha | शुभ only; no result for work |
+
+A missing fact gives no reading, never a negative one. The readings stay separate, are never combined or ranked, and do
+not change the reviewed Career timing status (v.87 and v.140 only). v.80 makes every house-lord Dasha depend on the
+lord's condition; JyotAI has no strength model, so it states the lord's sign dignity as a calculated fact when it is in
+its own, exaltation or debilitation sign and changes nothing. Open questions: the admission record
+`docs/admissions/jyotish.general-approval.review-packs.v1.md`.
 
 ## BPHS Dasha-phala v.89 candidate methodology
 

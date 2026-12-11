@@ -104,6 +104,15 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
     expect(details?.querySelector('[data-topic="dasha"]')).toHaveTextContent("start from the Moon");
   });
 
+  it("shows a paragraph under general approval with the toggle off, with its label (NEXT-GENERAL-APPROVAL)", () => {
+    const label = "Approved by Pandit Shastri (general approval); itemised review after launch";
+    const approved = { ...paragraph("provisional", "In plain words, the reading above under general approval means (owner-approved, not independently certified): …", true), badge: label, general_approval: true };
+    render(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, approved] }} />);
+    const shown = document.querySelectorAll(".plain-words-provisional");
+    expect(shown).toHaveLength(1);
+    expect(shown[0].querySelector(".general-approval-badge")).toHaveTextContent(label);
+  });
+
   it("shows each provisional paragraph with its own badge, only with the toggle on", () => {
     const { rerender } = render(<PlainWords explanation={panel} />);
     expect(document.querySelector(".plain-words-provisional")).toBeNull();

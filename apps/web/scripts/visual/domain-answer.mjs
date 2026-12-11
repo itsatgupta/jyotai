@@ -44,8 +44,9 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await page.locator("#question").fill(question);
       await page.locator("#question").press("Enter");
       await page.locator(".consultation-periods").waitFor({ timeout: 30000 });
-      if (provisional) await page.locator(".provisional-interpretations").waitFor({ timeout: 30000 });
-      else if (await page.locator(".provisional-interpretations").count()) throw new Error("provisional shown with the toggle off");
+      // NEXT-GENERAL-APPROVAL: the readings under general approval show with the toggle off too.
+      await page.locator(".general-approval-readings").waitFor({ timeout: 30000 });
+      if (!provisional && await page.locator(".provisional-interpretations").count()) throw new Error("a draft shown with the toggle off");
       await page.waitForTimeout(400);
       await page.addStyleTag({ content: ".question-form { visibility: hidden !important; }" });
       const answer = page.locator(".detailed-answer").first();

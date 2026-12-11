@@ -44,7 +44,7 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
     await page.locator(".consultation-toolbar").screenshot({ path: `${out}/toggle-on-${name}-${theme}.png` });
     await page.locator("#question").fill("What does my chart say about spirituality?");
     await page.locator("#question").press("Enter");
-    const section = page.locator(".provisional-interpretations");
+    const section = page.locator(".general-approval-readings"); // NEXT-GENERAL-APPROVAL: no draft is left
     await section.waitFor({ timeout: 30000 });
     await page.waitForTimeout(400);
     // Scroll to the top so the sticky composer does not cover the element.

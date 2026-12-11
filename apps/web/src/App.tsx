@@ -19,6 +19,9 @@ import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { OrbitArtwork } from "./components/OrbitArtwork";
 
+// The About page's sections a link can open directly (each is an element id there).
+const ABOUT_SECTIONS: ReadonlySet<string> = new Set(["#about-your-data", "#about-review-labels"]);
+
 export default function App() {
   const consultationGeneration = useRef(0);
   const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -36,7 +39,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>("Overview");
   const [consultationView, setConsultationView] = useState(() => window.location.hash === "#ask-jyotishai");
-  // NEXT-LAUNCH-02: the About page (#about, #about-your-data), consent before the first
+  // NEXT-LAUNCH-02: the About page (#about and its sections), consent before the first
   // chart, and every consultation id this page was issued (for "Delete my data").
   const [aboutView, setAboutView] = useState(() => isAboutHash(window.location.hash));
   const [consented, setConsented] = useState(() => readConsent());
@@ -57,7 +60,7 @@ export default function App() {
   // Declared after the two preference effects so it runs after them in the same commit:
   // the defaults they write back after a deletion are removed again.
   useEffect(() => { if (deletions > 0) clearLocalData(); }, [deletions]);
-  useEffect(() => { if (!aboutView) return; const target = window.location.hash === "#about-your-data" ? document.getElementById("about-your-data") : null; if (target) window.requestAnimationFrame(() => target.scrollIntoView?.()); else document.getElementById("top")?.scrollIntoView?.(); }, [aboutView]);
+  useEffect(() => { if (!aboutView) return; const target = ABOUT_SECTIONS.has(window.location.hash) ? document.getElementById(window.location.hash.slice(1)) : null; if (target) window.requestAnimationFrame(() => target.scrollIntoView?.()); else document.getElementById("top")?.scrollIntoView?.(); }, [aboutView]);
   useEffect(() => { if (workspaceTab === "Dasha" && window.location.hash === "#dasha") window.requestAnimationFrame(() => document.getElementById("dasha")?.scrollIntoView?.()); }, [workspaceTab]);
   useEffect(() => { const syncView = () => { const hash = window.location.hash; setConsultationView(hash === "#ask-jyotishai"); setAboutView((was) => { const about = isAboutHash(hash); if (was && !about && hash.length > 1) window.requestAnimationFrame(() => document.getElementById(hash.slice(1))?.scrollIntoView?.()); return about; }); }; window.addEventListener("hashchange", syncView); return () => window.removeEventListener("hashchange", syncView); }, []);
   // NEXT-CHILDREN-01 (open item 21): on phones the nav scrolls sideways; keep the active item in view.
@@ -120,6 +123,6 @@ function ProfileStrip({ context }: { context: Context }) {
   return <section className="profile-strip" aria-labelledby="profile-heading"><div className="profile-identity"><div className="profile-monogram">{name?.charAt(0).toUpperCase() || "✦"}<span>✦</span></div><div><span className="section-kicker">THE BIRTH PROFILE</span><h2 id="profile-heading">{name ? `${name}’s` : "Your"} Vedic profile</h2><details className="profile-private"><summary>View birth details</summary><p>{context.birth_input.birth_date} · {context.birth_input.birth_time.slice(0, 5)} · {context.birth_input.place_name || "Birthplace selected"}</p></details><div className="profile-assurances"><span>Governed interpretation</span><span>Deterministic chart calculation</span></div></div></div><div className="profile-stat"><span>ASCENDANT <i>✦</i></span><strong><GlyphTile as="b" kind="sign" name={context.d1.ascendant?.sign} tileClass="sign-tile" hue="ascendant" /> {titleCase(context.d1.ascendant?.sign ?? "Unavailable")}</strong><small>Calculated D1 placement</small></div><div className="profile-stat"><span>MOON SIGN <i>✦</i></span><strong><GlyphTile as="b" kind="sign" name={moon?.sign} tileClass="sign-tile" hue="moon" /> {titleCase(moon?.sign ?? "Unavailable")}</strong><small>Calculated D1 placement</small></div><div className="profile-stat"><span>CHART METHOD</span><strong>Sidereal · D1</strong><small>Lahiri · North Indian</small></div></section>;
 }
 
-function isAboutHash(hash: string) { return hash === "#about" || hash === "#about-your-data"; }
+function isAboutHash(hash: string) { return hash === "#about" || ABOUT_SECTIONS.has(hash); }
 
 function message(reason: unknown) { return reason instanceof Error ? reason.message : "The deterministic service is temporarily unavailable."; }

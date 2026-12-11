@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import "./AstrologersView.css";
 import { loadAstroView } from "../lib/astroView";
-import type { AstroViewParagraph, AstrologersView as AstrologersViewContract, CommentaryLabel } from "../lib/contracts";
+import type { AstroViewParagraph, AstrologersView as AstrologersViewContract, CommentaryLabel, GeneralApprovalLabel } from "../lib/contracts";
 
 // NEXT-ASTRO-VIEW-01: fixed wording from the owner's brief; a backend test keeps it equal to the
 // API's copy. The section sits under the "In plain words" panel.
@@ -14,7 +14,7 @@ export const ASTRO_VIEW_PENDING = "Preparing the astrologer's view…";
 // after launch); the About page explains it. Backend tests keep both equal to the API's labels,
 // and the API sends the one that applies with each commentary.
 export const REVIEWED_COMMENTARY_LABEL: CommentaryLabel = "Reviewed commentary";
-export const GENERAL_APPROVAL_LABEL: CommentaryLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
+export const GENERAL_APPROVAL_LABEL: GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
 
 /** One paragraph: as plain text, or (NEXT-COMMENTARY-01) in segments, each commentary marked
  * with the label the API sent for it, the reviewer and its sources in the tooltip. A commentary

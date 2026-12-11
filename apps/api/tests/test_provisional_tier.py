@@ -291,7 +291,9 @@ def _without_provisional(payload: dict[str, object]) -> dict[str, object]:
     return copy  # type: ignore[no-any-return]
 
 
-def test_flag_defaults_to_off_and_changes_nothing() -> None:
+def test_flag_defaults_to_off_and_changes_nothing(no_general_approval: None) -> None:
+    # NEXT-GENERAL-APPROVAL: these three tests keep the draft tier's behaviour (no approval
+    # recorded); the items under general approval: ``test_general_approval``.
     client = _client()
     default = _analyze(client)
     off = _analyze(client, include_provisional=False)
@@ -302,7 +304,9 @@ def test_flag_defaults_to_off_and_changes_nothing() -> None:
     assert _without_provisional(on) == _without_provisional(off)
 
 
-def test_flag_on_returns_the_matched_provisional_rule_kept_apart() -> None:
+def test_flag_on_returns_the_matched_provisional_rule_kept_apart(
+    no_general_approval: None,
+) -> None:
     on = _analyze(_client(), include_provisional=True)
     (answer,) = on["answers"]  # type: ignore[misc]
     (item,) = answer["provisional_interpretations"]
@@ -319,7 +323,7 @@ def test_flag_on_returns_the_matched_provisional_rule_kept_apart() -> None:
     assert _REVIEWED_WORD.search(json.dumps(item, ensure_ascii=False)) is None
 
 
-def test_consultation_passes_the_flag_through() -> None:
+def test_consultation_passes_the_flag_through(no_general_approval: None) -> None:
     client = _client()
     base = {"birth_input": _BIRTH, "as_of": _AS_OF, "question": _SPIRITUALITY}
     off = client.post("/api/v1/consultation", json=base).json()

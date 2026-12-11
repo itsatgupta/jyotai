@@ -1,0 +1,96 @@
+// NEXT-GENERAL-APPROVAL. Usage: node scripts/visual/general-approval.mjs <outDir> [baseUrl]
+// The readings under the reviewer's general approval, shown by default (provisional toggle off), at
+// 390 px, light and dark: a Career year, a Marriage, a Wealth and a Property answer, the panel and
+// the evidence of the Marriage one, and the About page's labels. Fails when an answer lacks the
+// section, the label or the link to the About page, when a draft or held text shows, or when the
+// page is wider than the viewport. Synthetic birth only (1970-03-24 10:00 UTC, 0°, 0°). Needs the
+// API (PLAIN_WORDS_ENABLED=true) + the web app.
+import { chromium } from "playwright";
+import fs from "node:fs";
+
+const out = process.argv[2];
+const base = process.argv[3] ?? "http://127.0.0.1:5173/";
+const LABEL = "Approved by Pandit Shastri (general approval); itemised review after launch";
+fs.mkdirSync(out, { recursive: true });
+
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+async function makeProfile(page) {
+  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); }
+  await field(page, "Name").fill("Synthetic Test");
+  await field(page, "Date of Birth").fill("1970-03-24");
+  await field(page, "Time of Birth").fill("10:00");
+  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  await page.locator(".advanced-details summary").click();
+  await field(page, "Selected timezone").fill("UTC");
+  await field(page, "Latitude").fill("0");
+  await field(page, "Longitude").fill("0");
+  await field(page, "As-of date").fill("2026-12-11");
+  await field(page, "As-of time").fill("00:00");
+  await field(page, "As-of timezone").fill("UTC");
+  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  await page.locator("#profile-heading").waitFor({ timeout: 30000 });
+}
+function check(condition, message) { if (!condition) throw new Error(message); }
+async function noOverflow(page, where) {
+  const [width, scroll] = await page.evaluate(() => [document.documentElement.clientWidth, document.documentElement.scrollWidth]);
+  check(scroll <= width, `${where}: ${scroll} px wide in a ${width} px viewport`);
+}
+
+const questions = {
+  career: "How is my career in 2027?",
+  marriage: "What does my chart say about marriage?",
+  wealth: "What does my chart say about wealth?",
+  property: "What does my chart say about property?",
+};
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
+for (const theme of ["light", "dark"]) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  await ctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
+  const page = await ctx.newPage();
+  await page.goto(base);
+  await page.waitForLoadState("networkidle");
+  await makeProfile(page);
+  await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
+  await page.addStyleTag({ content: ".question-form { visibility: hidden !important; }" });
+  check(await page.getByRole("switch", { name: "Show provisional interpretations (beta)" }).isChecked() === false, "the toggle is on by default");
+  for (const [area, question] of Object.entries(questions)) {
+    const before = await page.locator(".general-approval-readings").count();
+    await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "visible", "important"); });
+    await page.locator("#question").fill(question);
+    await page.locator("#question").press("Enter");
+    const section = page.locator(".general-approval-readings").nth(before);
+    await section.waitFor({ timeout: 30000 });
+    await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "hidden", "important"); });
+    await page.waitForTimeout(400);
+    const text = await section.innerText();
+    check(text.includes(LABEL), `${area}: no label`);
+    check(await section.getByRole("link", { name: "What the review labels mean" }).count() === 1, `${area}: no link to the labels`);
+    check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
+    check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
+    if (area === "career") check(/Saturn Mahadasha \(primary\): 9 Mar 2010 to 8 Mar 2029/.test(text), "career: no period");
+    await noOverflow(page, area);
+    await section.evaluate((element) => element.scrollIntoView({ block: "start" }));
+    await section.screenshot({ path: `${out}/${area}-${theme}.png` });
+    if (area === "marriage") {
+      const answer = page.locator(".detailed-answer").last();
+      await answer.locator(".plain-words > summary").click();
+      const paragraph = answer.locator(".plain-words-provisional");
+      check((await paragraph.innerText()).includes(LABEL), "marriage: the panel paragraph has no label");
+      await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
+      await answer.locator(".evidence-details > summary").first().click();
+      await answer.locator(".provisional-justifications").screenshot({ path: `${out}/evidence-${theme}.png` });
+      await noOverflow(page, "evidence");
+    }
+  }
+  await page.locator(".general-approval-readings").last().getByRole("link", { name: "What the review labels mean" }).click();
+  const labels = page.locator("#about-review-labels");
+  await labels.waitFor();
+  await page.waitForTimeout(500);
+  const top = (await labels.boundingBox())?.y ?? -1;
+  check(Math.abs(top) < 250, `the link does not scroll to the labels (top ${Math.round(top)})`);
+  await noOverflow(page, "about");
+  await labels.screenshot({ path: `${out}/about-${theme}.png` });
+  await ctx.close();
+  console.log("PASS", theme);
+}
+await browser.close();

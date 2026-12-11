@@ -14,8 +14,12 @@ repository holds them).  In order:
    itemised review): each with its condition, the rule it accompanies, the source it cites, its
    text and space for the verdict; the debilitation (nīca), sign-dignity, vargottama and kendra
    commentaries flagged for his specific judgement;
-2. the held timing verses P1–P6 and the X18 and P5 readings;
-3. the eight held Marriage rules of the 7th lord (verse, translation, why held).
+2. the Career timing readings P1–P6, shown since 2026-12-11 under his general approval
+   (NEXT-GENERAL-APPROVAL), with the printed verse, the wording (drafted by AI) and the questions
+   still open; and the X18 reading;
+3. the eight held Marriage rules of the 7th lord (verse, translation, why held);
+4. the 14 provisional rules and 5. the 19 provisional significations shown since 2026-12-11 under
+   his general approval, each with space for his itemised verdict.
 
 It reads records only: building it changes nothing, and a tick in it admits nothing.  The
 reviewer's decisions are recorded by engineering afterwards (commentaries:
@@ -33,6 +37,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Final
 
+from astrologer.knowledge.career_timing_readings import (
+    ACTIVE_CAREER_TIMING_READINGS,
+    CareerTimingReading,
+)
 from astrologer.knowledge.commentary import (
     GENERAL_APPROVAL_LABEL,
     MAX_COMMENTARIES_PER_VIEW,
@@ -42,9 +50,11 @@ from astrologer.knowledge.commentary import (
     situation_catalogue,
 )
 from astrologer.knowledge.commentary_review import specific_judgement
+from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
-from astrologer.knowledge.provisional import ProvisionalCorpus
+from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalJustification
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
+from astrologer.knowledge.provisional_signification import ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS
 from astrologer.knowledge.review_pack import export_pdf, find_repository_root
 from astrologer.knowledge.reviewer_identity import reviewer_record_line
 from astrologer.knowledge.signification_admit02_v1 import (
@@ -56,7 +66,7 @@ TITLE: Final = "JyotAI: the expert reviewer's post-launch sitting (Sitting 2 pac
 PACK_MD: Final = Path("docs/review/sitting-2-pack.md")
 PACK_PDF: Final = Path("docs/review/sitting-2-pack.pdf")
 DESKTOP_PDF: Final = Path.home() / "Desktop" / "jyotai-review" / "sitting-2-pack.pdf"
-PREPARED_ON: Final = "2026-12-06"
+PREPARED_ON: Final = "2026-12-11"
 _TYPE_LABELS: Final = {
     "natal_rule": "natal rule",
     "timing_rule": "timing rule",
@@ -64,6 +74,15 @@ _TYPE_LABELS: Final = {
     "synthesis": "synthesis point",
 }
 _DOMAIN_LABELS: Final = {"career": "Career", "marriage": "Marriage"}
+_AREAS: Final = {
+    "career": "Career",
+    "marriage": "Marriage",
+    "wealth": "Wealth",
+    "property": "Property",
+    "children": "Children",
+    "education": "Education",
+    "spirituality": "Spirituality",
+}
 _ORDINAL: Final = {
     1: "1st",
     2: "2nd",
@@ -102,6 +121,8 @@ class Item:
     quote: str = ""
     quote_label: str = ""
     quote_sanskrit: bool = False
+    # NEXT-GENERAL-APPROVAL: the statement the app shows, quoted after the verse.
+    shown: str = ""
     flag: str = ""
     choices: tuple[str, ...] = ()
     write_lines: tuple[str, ...] = ()
@@ -116,118 +137,74 @@ class Section:
 
 
 @dataclass(frozen=True)
-class TimingVerse:
-    """A held Dasha-for-Career principle of the Part 1 packet
-    (``research/next_dasha_01_review/review-packet.md``) with the verdicts recorded so far
-    (``docs/admissions/jyotish.admit02.sitting-1-2.admission.v1.md``)."""
+class TimingQuestion:
+    """What the reviewer said about a Career timing verse of the Part 1 packet so far
+    (``docs/admissions/jyotish.admit02.sitting-1-2.admission.v1.md``) and what is still asked.
+    The verse, its printed text and the wording come from ``career_timing_readings``."""
 
     code: str
     title: str
-    locator: str
-    reading: str
-    reading_note: str
-    translation: str
-    condition: str
     so_far: str
     asked: str
 
 
-TIMING_VERSES: Final[tuple[TimingVerse, ...]] = (
-    TimingVerse(
+TIMING_QUESTIONS: Final[tuple[TimingQuestion, ...]] = (
+    TimingQuestion(
         code="P1",
         title="Dasha of the tenth-house lord (v.79, clause)",
-        locator="अथ दशाफलाध्यायः (Dasha-phala), verse 79 (vv. 78–79 together); printed p. 438, "
-        "PDF p. 436",
-        reading="वित्तं राज्यपतेर्नृपाश्रयम्",
-        reading_note="Probable reading of the clause (unverified): the PDF's text layer reads "
-        "राजपतेर्मपाश्रयम; please check the page image.",
-        translation="[The Dasha] of the lord of the tenth (rājya) house gives wealth through "
-        "the shelter or patronage of the king. (Draft translation, unreviewed.)",
-        condition="The Mahadasha lord is the 10th lord (an Antardasha secondary, Sitting 2 "
-        "item 17). No natal precondition.",
         so_far="Sitting 2 item 11: hold pending source. Item 13: whether v.78's Dasha frame "
         "governs v.79 must be resolved before P1 and P2.",
-        asked="Does the Dasha frame of v.78 (लग्नेशस्य दशा…) govern every clause of v.79? Is the "
-        "reading right? Wording for a Career claim, or keep it held.",
+        asked="The edition's Sanskrit and Hindi disagree here. Does राजपति stand for the tenth "
+        "lord, as the Sanskrit order (8th, 9th, राजपति, 11th, 12th) suggests, although the Hindi "
+        "gives the clause to the eighth lord? Does the Dasha frame of v.78 govern v.79?",
     ),
-    TimingVerse(
+    TimingQuestion(
         code="P2",
         title="Dasha of the eleventh-house lord (v.79, clause)",
-        locator="Same verse as P1; printed p. 438, PDF p. 436",
-        reading="अथो लाभं हि लाभेशितुः",
-        reading_note="Probable reading of the clause (unverified); the edition's Hindi agrees.",
-        translation="…and [the Dasha] of the lord of the eleventh (lābha) house, gain. (Draft "
-        "translation, unreviewed.)",
-        condition="The Mahadasha lord is the 11th lord (an Antardasha secondary). No natal "
-        "precondition.",
         so_far="Sitting 2 item 12: hold until item 13 (the v.78 frame) is resolved. X8 "
         "convention: लाभ → gains or benefits; the question chooses the domain.",
-        asked="As P1: the v.78 frame, the reading, and wording or hold.",
+        asked="Does the Dasha frame of v.78 govern v.79 (the edition's Hindi repeats 'in the "
+        "Dasha of' for this lord)?",
     ),
-    TimingVerse(
+    TimingQuestion(
         code="P3",
         title="Dasha of the ninth lord placed in the tenth (v.89, second line)",
-        locator="अथ दशाफलाध्यायः, verse 89; printed p. 440, PDF p. 438",
-        reading="दशमस्थ धर्मेशदशा राज्यप्रदायिनी ॥ ८९ ॥",
-        reading_note="The project's existing reading. The PDF's text layer reads मास्ति तपोधीश "
-        "दशा राज्यप्रदायिनी: is the original मानस्थित-तपोधीश… (मान = 10th, तपोधीश = 9th lord)?",
-        translation="The Dasha of the ninth-house lord placed in the tenth house gives "
-        "rājya-related results. (Internal translation.)",
-        condition="Natal: the 9th lord in the 10th house. Dasha: the Mahadasha of the 9th lord.",
-        so_far="Sitting 2 item 14: hold, high priority. The rule exists as a candidate only "
-        "(not shown).",
-        asked="Authenticate the printed wording; then: promote v.89 on the same terms as the "
-        "reviewed v.87 (Mahadasha only, broad context, no guarantee), or not.",
+        so_far="Sitting 2 item 14: hold for text verification, high priority.",
+        asked="The edition prints मानस्ति तपोधीश. Is मानस्थित-तपोधीश the right reading? May this "
+        "rule stand on the same terms as the reviewed v.87 (Mahadasha only, broad context)?",
     ),
-    TimingVerse(
+    TimingQuestion(
         code="P4",
         title="Dasha of the fifth lord placed in the tenth (v.89, first line)",
-        locator="अथ दशाफलाध्यायः, verse 89; printed p. 440, PDF p. 438",
-        reading="कर्मस्थानस्थ पञ्चमेशदशा सम्पत्करी भवेत् ।",
-        reading_note="The project's existing reading. The PDF's text layer has वुद्धीश (= "
-        "बुद्धीश, lord of the 5th): which word does the edition print?",
-        translation="The Dasha of the fifth-house lord placed in the tenth house gives "
-        "prosperity. (Internal translation.)",
-        condition="Natal: the 5th lord in the 10th house. Dasha: the Mahadasha of the 5th lord.",
-        so_far="Sitting 2 item 15: a conditional yes, if the text is confirmed; held pending "
-        "source verification. X8 convention: सम्पत् → prosperity, wealth or resources.",
-        asked="Confirm the printed word; then the wording, or keep it held.",
+        so_far="Sitting 2 item 15: a conditional yes, if the text is confirmed. X8 convention: "
+        "सम्पत् → prosperity, wealth or resources.",
+        asked="The edition prints बुद्धीश (the fifth lord). Is that confirmed? Does the fifth lord "
+        "count when it also rules the tenth and sits there in its own sign?",
     ),
-    TimingVerse(
-        code="P5",
-        title="Exchange of the fourth and tenth lords (v.85)",
-        locator="अथ दशाफलाध्यायः, verse 85; printed p. 439, PDF p. 437",
-        reading="सुखेशो मानभावस्थो मानेशः सुखराशिगः । तयोर्दशां शुभां प्राहुर्ज्योतिःशास्त्रविदो जनाः ॥ ८५ ॥",
-        reading_note="Probable reading (unverified), from the PDF's text layer and the "
-        "edition's Hindi.",
-        translation="When the lord of the fourth is in the tenth house and the lord of the tenth "
-        "is in the fourth, the knowers of jyotiṣa declare the Dashas of both to be auspicious. "
-        "(Draft translation, unreviewed.)",
-        condition="Natal: the 4th lord in the 10th AND the 10th lord in the 4th (a mutual "
-        "exchange). Dasha: the Mahadasha of either lord, two separate claims.",
-        so_far="Sitting 2 item 16: confirmed the amendment (separate claims, both placements; "
-        "not 'śubha = good career'); held, not admitted, because no reviewer-approved wording "
-        "exists for either lord's Dasha (see 'The P5 reading' below).",
-        asked="See 'The P5 reading' below.",
+    TimingQuestion(
+        code="P5a",
+        title="Exchange of the fourth and tenth lords: the fourth lord's Dasha (v.85)",
+        so_far="Sitting 2 item 16: yes, as separate claims, both placements required; not 'śubha "
+        "= good career'. Item 21: śubha is a modifier, never standalone Career evidence. You had "
+        "given no wording for either lord's Dasha.",
+        asked="Is this wording right for the fourth lord's Dasha, or please write your own.",
     ),
-    TimingVerse(
+    TimingQuestion(
+        code="P5b",
+        title="Exchange of the fourth and tenth lords: the tenth lord's Dasha (v.85)",
+        so_far="As P5a. The reviewed rule v.87 (the tenth lord in the fourth) is already shown on "
+        "its own; commentary K11 accompanies it.",
+        asked="Is this wording right for the tenth lord's Dasha, or please write your own. Should "
+        "it be shown at all beside v.87?",
+    ),
+    TimingQuestion(
         code="P6",
         title="Fifth lord joined with the tenth lord (v.83, second line)",
-        locator="अथ दशाफलाध्यायः, verse 83 (the text layer prints '४३' between vv. 82 and 84); "
-        "printed p. 439, PDF p. 437",
-        reading="सपञ्चमेशस्य तपोऽधिपस्य दशा भवेद्राज्यसुखार्थलाभदा । तथैव मानाधिपसंयुतस्य "
-        "सुतेश्वरस्यापि दशा शुभा स्यात् ॥ ८३ ॥",
-        reading_note="Probable reading (unverified). Critical sandhi: दशाशुभास्यात् splits as "
-        "दशा शुभा स्यात् ('is auspicious') or दशा अशुभा स्यात् ('is inauspicious').",
-        translation="Likewise, the Dasha of the fifth lord joined with the lord of the tenth "
-        "(māna) is also auspicious. (Draft translation, unreviewed; on the शुभा split.)",
-        condition="Natal: the 5th lord in the same sign as the 10th lord ('joined' = same sign, "
-        "Sitting 2 item 19). Dasha: the Mahadasha of the 5th lord.",
         so_far="Sitting 1 item 25: provisionally 'auspicious', pending scan or expert "
-        "confirmation; not live on that inference. Held. śubha is a modifier, never standalone "
-        "evidence (Sitting 2 item 21).",
-        asked="Decide the split from the page image and confirm the verse number; then wording "
-        "for a Career claim (if any), or keep it held.",
+        "confirmation; not live on that inference. śubha is a modifier, never standalone evidence "
+        "(Sitting 2 item 21).",
+        asked="Please decide the split of दशाशुभास्यात्: शुभा or अशुभा. If it is अशुभा, reject this "
+        "reading. It is shown now only because your general approval covers the packs.",
     ),
 )
 
@@ -297,26 +274,135 @@ def commentary_items(corpus: CommentaryCorpus) -> tuple[Item, ...]:
     return tuple(items)
 
 
-def timing_items() -> tuple[Item, ...]:
-    return tuple(
-        Item(
-            heading=f"{verse.code}. {verse.title}",
-            fields=(
-                Field_("Locator", verse.locator, sanskrit=True),
-                Field_("Reading", verse.reading_note, sanskrit=True),
-                Field_("Draft translation", verse.translation),
-                Field_("Proposed condition", verse.condition),
-                Field_("Your verdicts so far", verse.so_far),
-                Field_("Asked now", verse.asked),
-            ),
-            quote=verse.reading,
-            quote_label="Verse",
-            quote_sanskrit=True,
-            choices=() if verse.code == "P5" else ("Source verified", "Keep held", "Reject"),
-            write_lines=() if verse.code == "P5" else ("Reading or wording", "Notes"),
+_AI_WORDING: Final = (
+    "Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before"
+)
+_ITEMISED: Final = ("Approve", "Edit", "Reject")
+
+
+def _evidence_fields(justification: ProvisionalJustification) -> list[Field_]:
+    fields = [
+        Field_("Draft translation", justification.draft_translation, sanskrit=True),
+        Field_("Reading", justification.interpretive_reasoning, sanskrit=True),
+        Field_("Confidence (the author's own)", justification.confidence.value),
+        Field_("Author", justification.author),
+    ]
+    if justification.transcription_notes:
+        fields.append(Field_("Notes", justification.transcription_notes, sanskrit=True))
+    return fields
+
+
+def _timing_condition(reading: CareerTimingReading) -> str:
+    natal = [f"the {_ORDINAL[r]} lord in the {_ORDINAL[o]} house" for r, o in reading.placements]
+    if reading.joined_with is not None:
+        natal.append(
+            f"the {_ORDINAL[reading.house]} lord in the same sign as the "
+            f"{_ORDINAL[reading.joined_with]} lord (two different planets)"
         )
-        for verse in TIMING_VERSES
-    )
+    period = f"the Mahadasha of the {_ORDINAL[reading.house]} lord"
+    if reading.antardasha_secondary:
+        period += " (primary) or its Antardasha (secondary)"
+    return f"Natal: {' and '.join(natal) if natal else 'none'}. Dasha: {period}."
+
+
+def timing_items() -> tuple[Item, ...]:
+    readings = {reading.code: reading for reading in ACTIVE_CAREER_TIMING_READINGS.readings}
+    items = []
+    for question in TIMING_QUESTIONS:
+        reading = readings[question.code]
+        items.append(
+            Item(
+                heading=f"{question.code}. {question.title}",
+                fields=(
+                    Field_("Reading id", f"`{reading.reading_id}` ({reading.reading_version})"),
+                    Field_("Locator", reading.justification.locator, sanskrit=True),
+                    Field_("Condition (calculated by code)", _timing_condition(reading)),
+                    *_evidence_fields(reading.justification),
+                    Field_("Wording", f"{_AI_WORDING}."),
+                    Field_("Your verdicts so far", question.so_far, sanskrit=True),
+                    Field_("Asked now", question.asked, sanskrit=True),
+                ),
+                quote=reading.justification.original_text,
+                quote_label="Verse, as the edition prints it",
+                quote_sanskrit=True,
+                shown=reading.statement,
+                choices=_ITEMISED,
+                write_lines=_VERDICT_LINES,
+            )
+        )
+    return tuple(items)
+
+
+def newly_shown_rule_items(corpus: ProvisionalCorpus) -> tuple[Item, ...]:
+    """The provisional rules shown by default under the general approval."""
+    register = active_general_approvals()
+    items: list[Item] = []
+    for rule in corpus.rules:
+        if register.status(rule) != "REVIEWER_GENERAL_APPROVAL":
+            continue
+        house = int(str(rule.rule.condition.expected_value))
+        match = re.search(r"house_lord\.(\d+)\.", str(rule.rule.condition.fact_id))
+        assert match is not None
+        fields = [
+            Field_("Rule", f"`{rule.rule_id}` ({rule.rule.rule_version})"),
+            Field_("Locator", rule.justification.locator, sanskrit=True),
+            *_evidence_fields(rule.justification),
+        ]
+        if rule.translation_held_reason:
+            fields.append(
+                Field_("Translation not shown in the app", rule.translation_held_reason, True)
+            )
+        items.append(
+            Item(
+                heading=f"N{len(items) + 1}. {_AREAS[rule.domain.value]}: the "
+                f"{_ORDINAL[int(match.group(1))]} lord in the {_ORDINAL[house]} house",
+                fields=tuple(fields),
+                quote=rule.justification.original_text,
+                quote_label="Verse",
+                quote_sanskrit=True,
+                shown=rule.statement,
+                choices=_ITEMISED,
+                write_lines=_VERDICT_LINES,
+            )
+        )
+    return tuple(items)
+
+
+def newly_shown_signification_items() -> tuple[Item, ...]:
+    """The provisional significations shown by default under the general approval."""
+    register = active_general_approvals()
+    items: list[Item] = []
+    for term in ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS.terms:
+        if register.status(term) != "REVIEWER_GENERAL_APPROVAL":
+            continue
+        subject = (
+            term.subject.title()
+            if term.subject_kind == "graha"
+            else f"{_ORDINAL[int(term.subject)]} house"
+        )
+        areas = ", ".join(_AREAS[tag.domain.value] for tag in term.tags)
+        fields = [
+            Field_("Term", f"`{term.term_id}` ({term.term_version})"),
+            Field_("Locator", term.justification.locator, sanskrit=True),
+            *_evidence_fields(term.justification),
+        ]
+        if term.translation_held_reason:
+            fields.append(
+                Field_("Translation not shown in the app", term.translation_held_reason, True)
+            )
+        items.append(
+            Item(
+                heading=f"S{len(items) + 1}. {areas}: {subject}, {term.sanskrit} ({term.display})",
+                fields=tuple(fields),
+                quote=term.justification.original_text,
+                quote_label="Verse",
+                quote_sanskrit=True,
+                shown=term.statement,
+                choices=_ITEMISED,
+                write_lines=_VERDICT_LINES,
+            )
+        )
+    return tuple(items)
 
 
 def reading_items() -> tuple[Item, ...]:
@@ -334,7 +420,8 @@ def reading_items() -> tuple[Item, ...]:
             Field_(
                 "Its basis, as labelled in the app",
                 f"{X18_BASIS_LABEL[:1].upper()}{X18_BASIS_LABEL[1:]} (Sitting 2 item 30: do not "
-                "invent a verse; label it a convention).",
+                "invent a verse; label it a convention). Your general approval changes nothing "
+                "here: X18 already rests on your own itemised verdicts and keeps that label.",
             ),
             Field_(
                 "Why it matters now",
@@ -350,37 +437,7 @@ def reading_items() -> tuple[Item, ...]:
         choices=("Verse below", "Stays a convention"),
         write_lines=("Verse and locator", "Notes"),
     )
-    p5 = Item(
-        heading="The P5 reading (v.85, the exchange of the 4th and 10th lords)",
-        fields=(
-            Field_(
-                "Your reading (Sitting 2 item 16)",
-                "Two separate claims, one for each lord's Dasha; both placements are required "
-                "(a mutual exchange); not 'śubha = good career'. Item 21: śubha is a modifier, "
-                "never standalone evidence for a Career claim.",
-            ),
-            Field_(
-                "Why it is still held",
-                "The packet holds no reviewer-approved wording, only an unreviewed draft "
-                "translation whose sole result is 'auspicious' (śubha), so a Career claim built "
-                "from it would rest on śubha alone.",
-            ),
-            Field_(
-                "Related",
-                "The reviewed timing rule v.87 (the 10th lord in the 4th, Mahadasha only) is "
-                "already shown on its own; commentary K11 accompanies it. P5 would add the 4th "
-                "lord's Dasha, under the exchange only.",
-            ),
-            Field_(
-                "Asked now (open item 2)",
-                "The wording for the 4th lord's Dasha and for the 10th lord's Dasha under the "
-                "exchange, each as its own claim; or keep P5 held.",
-            ),
-        ),
-        choices=("Wording below", "Keep held"),
-        write_lines=("4th lord's Dasha", "10th lord's Dasha", "Notes"),
-    )
-    return (x18, p5)
+    return (x18,)
 
 
 def marriage_items(corpus: ProvisionalCorpus) -> tuple[Item, ...]:
@@ -430,12 +487,18 @@ def build_sections(
     general = next(
         (r.general_approval for r in corpus.records if r.general_approval is not None), None
     )
-    held_marriage = marriage_items(provisional or ACTIVE_PROVISIONAL_CORPUS)
+    provisional = provisional or ACTIVE_PROVISIONAL_CORPUS
+    held_marriage = marriage_items(provisional)
+    new_rules = newly_shown_rule_items(provisional)
+    new_terms = newly_shown_signification_items()
+    packs = active_general_approvals().approval
+    recorded = f"{packs.approved_on.isoformat()}; {packs.channel}" if packs else "not recorded"
     approval = (
         f"Your general approval of all {len(corpus.records)} commentaries for launch is recorded "
         f"({general.approved_on.isoformat()}; {general.channel}) as its own status, not as an "
         f'item-by-item approval: the app labels each "{GENERAL_APPROVAL_LABEL}". It made no '
-        "provisional rule reviewed, released no held or paused verse and changed no guard."
+        "provisional rule reviewed, released no held or paused verse and changed no guard. "
+        "(Parts 2, 4 and 5: your general approval of the rest of the packs, 2026-12-11.)"
         if general is not None
         else "No approval of the commentaries is recorded yet."
     )
@@ -461,19 +524,28 @@ def build_sections(
             items=commentaries,
         ),
         Section(
-            title="Part 2. The held timing verses P1–P6, and the X18 and P5 readings",
+            title="Part 2. The Career timing readings P1–P6, and the X18 reading",
             intro=(
-                "From the Part 1 packet of 2026-11-23 (research/next_dasha_01_review/"
-                "review-packet.md); every reading below is the preparer's from the PDF's text "
-                "layer and the edition's Hindi, not a transcription from the page images: please "
-                "work from the page images (selected edition, PDF pp. 436–438). None of P1–P6 is "
-                "shown in the app; the Dasha interpretation corpus is empty.",
+                "Since 2026-12-11 these seven readings (P5 gives two) are shown in Career answers "
+                f'about a period, labelled "{GENERAL_APPROVAL_LABEL}", because the project owner '
+                f"recorded that your general approval covers the review packs ({recorded}). They "
+                "are not reviewed rules: your earlier verdicts on them, given in each entry, were "
+                "to hold, and what you asked to have settled is still asked here.",
+                "The wording of all seven was drafted by AI from the verse. Two things to weigh: "
+                "the app's wording guard does not allow 'auspicious', so P5 and P6 quote शुभ and "
+                "claim no result for work; and v.80 (a lord in an enemy or debilitation sign) is "
+                "not applied, only the lord's sign dignity is stated.",
+                "On 2026-12-11 the verses were read again from the page images (PDF pp. 436–438) "
+                "and are quoted as printed. This corrects three readings in the earlier pack, "
+                "which came from the PDF's text layer: P1 (the edition's Hindi names the eighth "
+                "lord, not the tenth), P3 and P4 (the printed words). Please check them against "
+                "the page.",
             ),
             items=timing_items(),
             subsections=(
                 Section(
-                    title="The X18 and P5 readings",
-                    intro=("Two readings you have already given, with what is still asked.",),
+                    title="The X18 reading",
+                    intro=("A reading you have already given, with what is still asked.",),
                     items=reading_items(),
                 ),
             ),
@@ -483,14 +555,38 @@ def build_sections(
             intro=(
                 "Provisional rules from अथ सप्तमेशभावफलम् (vv. 50–55): each verse is located and "
                 "recorded in full, but its marriage clause is accusatory, a judgement of conduct "
-                "or a health statement, so the app shows only a held notice. The 12th-house rule "
-                "(v.56) is shown as provisional; the 3rd, 5th and 11th have no marriage clause "
-                "and were not drafted.",
+                "or a health statement, so the app shows nothing for it. Your general approval "
+                "does not cover them (owner rule: nothing fear-based, fatalistic or accusatory is "
+                "shown). The 12th-house rule (v.56) is in Part 4; the 3rd, 5th and 11th have no "
+                "marriage clause and were not drafted.",
                 "Since 2026-12-06 no synthesis commentary is shown where the 7th lord sits in one "
                 "of these houses. Please write the wording the app should show (it must not be "
                 "fear-based or accusatory), keep the rule held, or reject it.",
             ),
             items=held_marriage,
+        ),
+        Section(
+            title=f"Part 4. The {len(new_rules)} provisional rules now shown by default",
+            intro=(
+                "Drafted by AI from the verses and shown since 2026-12-11 under your general "
+                f'approval, labelled "{GENERAL_APPROVAL_LABEL}". Until then a user saw them only '
+                "after switching on provisional interpretations.",
+                "Please mark one box for each: Approve (it becomes a reviewed rule under your "
+                "name), Edit (write your wording or condition) or Reject (it is removed). The ten "
+                "held rules of Wealth, Children and Education are not shown and are not here; they "
+                "are in the final review pack (research/final-review/review-pack.md), with the "
+                "open questions about each area.",
+            ),
+            items=new_rules,
+        ),
+        Section(
+            title=f"Part 5. The {len(new_terms)} significations now shown by default",
+            intro=(
+                "Single terms the text gives for a planet or a house, shown since 2026-12-11 in "
+                "the answers of the area named, under the same label. Mark one box for each, as "
+                "in Part 4.",
+            ),
+            items=new_terms,
         ),
     )
 
@@ -500,10 +596,13 @@ def build_sections(
 
 def _front_matter() -> list[str]:
     return [
-        f"Prepared {PREPARED_ON} by engineering (NEXT-COMMENTARY-02) for {reviewer_record_line()}.",
+        f"Prepared {PREPARED_ON} by engineering (NEXT-COMMENTARY-02; extended by "
+        f"NEXT-GENERAL-APPROVAL) for {reviewer_record_line()}.",
         "Contents: Part 1, the 35 commentaries (your itemised review after the general "
-        "approval); Part 2, the held timing verses P1–P6 and the X18 and P5 readings; Part 3, the "
-        "8 held Marriage rules of the 7th lord.",
+        "approval); Part 2, the Career timing readings P1–P6, now shown under your general "
+        "approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, "
+        "the 14 provisional rules and Part 5, the 19 significations now shown under your general "
+        "approval.",
         "Mark your choice in each box and write on the lines; nothing here is decided by "
         "engineering, the project owner or any AI. Engineering records your marked pack "
         "afterwards, with the date and how it reached us.",
@@ -529,7 +628,10 @@ def to_markdown(sections: Sequence[Section]) -> str:
             lines.extend(f"- **{f.label}:** {f.text}" for f in item.fields)
             lines.append("")
             if item.quote:
-                lines.extend([f"**{item.quote_label}:**", "", f"> {item.quote}", ""])
+                verse = "\n> ".join(item.quote.splitlines())
+                lines.extend([f"**{item.quote_label}:**", "", f"> {verse}", ""])
+            if item.shown:
+                lines.extend(["**Shown in the app:**", "", f"> {item.shown}", ""])
             if item.choices:
                 lines.extend([*(f"- [ ] {choice}" for choice in item.choices), ""])
             lines.extend(f"{label}:\n" for label in item.write_lines)
@@ -629,6 +731,10 @@ def to_html(sections: Sequence[Section]) -> str:
                 body.append(
                     f'<div class="{css}"{lang}><b>{html.escape(item.quote_label)}:</b> '
                     f"{_html_text(item.quote)}</div>"
+                )
+            if item.shown:
+                body.append(
+                    f'<div class="quote"><b>Shown in the app:</b> {_html_text(item.shown)}</div>'
                 )
             if item.choices:
                 body.append(

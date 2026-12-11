@@ -362,7 +362,9 @@ def test_provisional_wealth_significations() -> None:
         assert term.sanskrit in j.original_text and term.sanskrit in term.statement
 
 
-def test_provisional_only_with_the_flag_and_reviewed_parts_unchanged() -> None:
+def test_drafts_only_with_the_flag_and_reviewed_parts_unchanged(
+    no_general_approval: None,
+) -> None:
     off = _consult(OUTLOOK, PROFILES["reviewed"], False)
     on = _consult(OUTLOOK, PROFILES["reviewed"], True)
     assert off["provisional_interpretations"] == []

@@ -162,12 +162,16 @@ export type ProvisionalJustification = {
   held_reason?: string | null;
 };
 
-/** NEXT-PROVISIONAL-01: a matched provisional rule; returned only with include_provisional. */
+/** NEXT-PROVISIONAL-01: a matched provisional item. NEXT-GENERAL-APPROVAL: returned by default when
+ * the reviewer's general approval covers it, else (DRAFT) only with include_provisional. Never a
+ * reviewed rule either way. */
 export type ProvisionalInterpretation = {
   rule_id: string;
   rule_version: string;
   tier: "provisional";
-  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence";
+  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel;
+  /** NEXT-GENERAL-APPROVAL: absent from an API older than this field (read as DRAFT). */
+  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL";
   domain: string;
   placement_explanation: string;
   statement: string;
@@ -177,7 +181,9 @@ export type ProvisionalInterpretation = {
   /** NEXT-MARRIAGE-01: the statement is the held notice, not a reading of the verse. */
   wording_held?: boolean;
   /** NEXT-MARRIAGE-02: a matched provisional rule, or a provisional signification term. */
-  kind?: "rule" | "signification";
+  /** NEXT-GENERAL-APPROVAL: "timing" is a Career timing reading, with its calculated periods. */
+  kind?: "rule" | "signification" | "timing";
+  periods?: string[];
 };
 
 /** NEXT-EXPLAIN-01: one validated "In plain words" paragraph and the ids it explains. */
@@ -193,6 +199,8 @@ export type PlainWordsParagraph = {
   provisional: boolean;
   /** NEXT-PLAINWORDS-01: a provisional paragraph's own badge ("Provisional · medium confidence"). */
   badge?: string;
+  /** NEXT-GENERAL-APPROVAL: the paragraph explains an item under general approval (shown by default). */
+  general_approval?: boolean;
 };
 
 /** NEXT-EXPLAIN-01: an AI explanation of the deterministic answer (present only when the
@@ -228,9 +236,8 @@ export type AstroViewParagraph = { text: string; cites: string[]; segments?: Ast
 /** NEXT-COMMENTARY-01: a commentary the view shows, unlocked by the expert reviewer.
  * NEXT-COMMENTARY-02: `label` is what the reader sees with it: "Reviewed commentary" after his
  * item-by-item review, or the general-approval label before it (owner's record, 2026-12-06). */
-export type CommentaryLabel =
-  | "Reviewed commentary"
-  | "Approved by Pandit Shastri (general approval); itemised review after launch";
+export type GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
+export type CommentaryLabel = "Reviewed commentary" | GeneralApprovalLabel;
 export type ShownCommentary = {
   commentary_id: string;
   commentary_version: string;

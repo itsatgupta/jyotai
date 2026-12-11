@@ -1,8 +1,12 @@
-"""NEXT-PROVISIONAL-01: attach matched provisional rules to an answer, only on request.
+"""NEXT-PROVISIONAL-01: attach matched provisional rules to an answer, apart from it.
 
 This runs after the reviewed answer is complete and never changes it: no reviewed text,
-claim, ledger, evidence item, rule review type or benchmark count depends on it.  It adds
-``provisional_interpretations`` only when the request sets ``include_provisional``.
+claim, ledger, evidence item or rule review type depends on it.
+
+NEXT-GENERAL-APPROVAL (owner decision, 2026-12-11): an item the reviewer's general approval covers
+(``knowledge.general_approval``) is attached by default, badged with the general-approval label; a
+DRAFT item only when the request sets ``include_provisional`` (the beta toggle).  Neither is
+REVIEWED.  Every guard below runs on both alike, and held wording is shown in neither.
 
 Guards: every displayed provisional sentence passes the ranking and evaluative guards and
 may not call itself reviewed.  A sentence that fails is dropped (fail closed).
@@ -45,8 +49,12 @@ reads the corpus, not answers), and the record is unchanged.
 import logging
 import re
 from collections.abc import Callable, Mapping
+from datetime import datetime, timedelta, tzinfo
 from typing import NamedTuple
 
+from astrologer.application.lord_dignity import lord_dignity
+from astrologer.astrology.chart import Chart
+from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.composition.children_guard import (
     CHILD_GLOSS_CONVENTION,
@@ -61,11 +69,23 @@ from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
+    GENERAL_APPROVAL_LABEL,
+    CareerTimingContext,
+    ProvisionalBadge,
     ProvisionalInterpretation,
     ProvisionalJustificationView,
 )
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.composition.wealth_guard import wealth_wording_violation
+from astrologer.knowledge.career_timing_readings import (
+    CareerTimingReading,
+    CareerTimingReadingCorpus,
+)
+from astrologer.knowledge.general_approval import (
+    NO_GENERAL_APPROVAL,
+    ApprovalStatus,
+    GeneralApprovalRegister,
+)
 from astrologer.knowledge.provisional import (
     HELD_STATEMENT,
     ProvisionalCorpus,
@@ -74,6 +94,14 @@ from astrologer.knowledge.provisional import (
     provisional_badge,
 )
 from astrologer.knowledge.provisional_signification import ProvisionalSignificationCorpus
+from astrologer.knowledge.wording_checks import quoted_translation_violation
+
+# NEXT-GENERAL-APPROVAL: the evidence is open to everyone now that approved items show by default,
+# so a translation with a clause JyotAI never shows is held, like the verse's other clauses.
+TRANSLATION_HELD_BY_GUARD = (
+    "The verse's other clauses are of a kind JyotAI does not show; only the clause above is shown, "
+    "and the full translation is kept for the expert review."
+)
 
 # Domain wording guards applied to every provisional statement and placement line.
 _DOMAIN_GUARDS: dict[str, Callable[[str], str | None]] = {
@@ -102,12 +130,27 @@ _ORDINALS = {
 }
 
 
+def _badge(status: ApprovalStatus, justification: ProvisionalJustification) -> ProvisionalBadge:
+    """The general-approval label for an item the approval covers, else the author's confidence."""
+    if status == "REVIEWER_GENERAL_APPROVAL":
+        return GENERAL_APPROVAL_LABEL
+    return provisional_badge(justification.confidence)
+
+
 def provisional_interpretations(
-    corpus: ProvisionalCorpus, facts: Mapping[str, object], domain: str
+    corpus: ProvisionalCorpus,
+    facts: Mapping[str, object],
+    domain: str,
+    approvals: GeneralApprovalRegister = NO_GENERAL_APPROVAL,
+    include_drafts: bool = True,
 ) -> tuple[ProvisionalInterpretation, ...]:
-    """The domain's matched provisional rules, each with its full justification."""
+    """The domain's matched provisional rules, each with its full justification: those
+    ``approvals`` covers, and the DRAFT ones with ``include_drafts``."""
     items: list[ProvisionalInterpretation] = []
     for rule, result in evaluate_provisional(corpus, facts, domain):
+        status = approvals.status(rule)
+        if status == "DRAFT" and not include_drafts:
+            continue
         placement = _placement(result.resolved_fact_ids, facts)
         if placement is None or not _passes_guards(rule.statement, placement):
             continue
@@ -129,7 +172,8 @@ def provisional_interpretations(
             ProvisionalInterpretation(
                 rule_id=rule.rule_id,
                 rule_version=rule.rule.rule_version,
-                badge=provisional_badge(rule.justification.confidence),
+                badge=_badge(status, rule.justification),
+                approval=status,
                 domain=rule.domain.value,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -207,6 +251,10 @@ def _children_guarded(
         held_fields.append("draft_translation")
         translation = None
         held_reason = held_reason or CHILD_HELD_NOTICE
+    if translation is not None and quoted_translation_violation(translation) is not None:
+        held_fields.append("draft_translation")
+        translation = None
+        held_reason = held_reason or TRANSLATION_HELD_BY_GUARD
     notes = justification.transcription_notes
     view = ProvisionalJustificationView(
         source_work=justification.source_work,
@@ -249,14 +297,22 @@ def _passes_guards(*texts: str) -> bool:
 
 
 def provisional_signification_items(
-    corpus: ProvisionalSignificationCorpus, facts: Mapping[str, object], domain: str
+    corpus: ProvisionalSignificationCorpus,
+    facts: Mapping[str, object],
+    domain: str,
+    approvals: GeneralApprovalRegister = NO_GENERAL_APPROVAL,
+    include_drafts: bool = True,
 ) -> tuple[ProvisionalInterpretation, ...]:
     """NEXT-MARRIAGE-02: the domain's provisional signification terms, each with the chart's
     calculated D1 subject (the house's sign and lord, or the graha's house) and its full
     justification.  A term whose subject facts are unavailable is left out (UNKNOWN)."""
     items: list[ProvisionalInterpretation] = []
     for term in corpus.for_domain(domain):
-        subject = _subject(term.subject_kind, term.subject, facts)
+        status = approvals.status(term)
+        if status == "DRAFT" and not include_drafts:
+            continue
+        lead = "Provisional signification" if status == "DRAFT" else "Signification"
+        subject = _subject(term.subject_kind, term.subject, facts, lead)
         if subject is None:
             continue
         placement, fact_ids = subject
@@ -279,7 +335,8 @@ def provisional_signification_items(
             ProvisionalInterpretation(
                 rule_id=term.term_id,
                 rule_version=term.term_version,
-                badge=provisional_badge(term.justification.confidence),
+                badge=_badge(status, term.justification),
+                approval=status,
                 domain=domain,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -293,8 +350,147 @@ def provisional_signification_items(
     return tuple(items)
 
 
+def career_timing_reading_items(
+    corpus: CareerTimingReadingCorpus,
+    facts: Mapping[str, object],
+    *,
+    chart: Chart,
+    engine: VimshottariDashaEngine,
+    timing: CareerTimingContext | None,
+    as_of: datetime,
+    approvals: GeneralApprovalRegister = NO_GENERAL_APPROVAL,
+    include_drafts: bool = True,
+) -> tuple[ProvisionalInterpretation, ...]:
+    """NEXT-GENERAL-APPROVAL: the Career timing readings (P1–P6) whose natal condition holds and
+    whose Dasha overlaps the range the reviewed Career timing was evaluated for, each with its
+    calculated periods.  Nothing for an answer without an evaluated range (a birth-chart question,
+    a comparison, a month or date question, a past period).  Readings stay separate; none is
+    ranked or combined, and none changes the reviewed timing status."""
+    if timing is None or timing.evaluated_start is None or timing.evaluated_end is None:
+        return ()
+    zone = as_of.tzinfo
+    assert zone is not None  # validated by the request model
+    start, end = timing.evaluated_start, timing.evaluated_end
+    timeline = engine.calculate(chart, end)
+    items: list[ProvisionalInterpretation] = []
+    for reading in corpus.readings:
+        status = approvals.status(reading)
+        if status == "DRAFT" and not include_drafts:
+            continue
+        lord = reading.lord(facts)
+        if lord is None:
+            continue
+        periods: list[str] = []
+        for major in timeline.mahadashas:
+            if major.end <= start or major.start >= end:
+                continue
+            if major.lord.value == lord:
+                # The Mahadasha already covers its own lord's Antardasha inside it.
+                periods.append(
+                    _period_line(
+                        f"{lord.title()} Mahadasha (primary)", major.start, major.end, zone, end
+                    )
+                )
+                continue
+            if not reading.antardasha_secondary:
+                continue
+            periods.extend(
+                _period_line(
+                    f"{lord.title()} Antardasha (secondary) in the {major.lord.value.title()} "
+                    "Mahadasha",
+                    minor.start,
+                    minor.end,
+                    zone,
+                    end,
+                )
+                for minor in major.antardashas
+                if minor.lord.value == lord and minor.end > start and minor.start < end
+            )
+        if not periods:
+            continue
+        placement = _reading_placement(reading, lord, facts)
+        if not _passes_guards(reading.statement, placement, *periods):
+            continue
+        shown = _children_guarded(
+            reading.reading_id,
+            reading.justification,
+            statement=reading.statement,
+            placement=placement,
+            wording_held=False,
+            translation_held=False,
+            held_reason=None,
+        )
+        if _only_held_notice(reading.reading_id, shown):
+            continue
+        items.append(
+            ProvisionalInterpretation(
+                rule_id=reading.reading_id,
+                rule_version=reading.reading_version,
+                badge=_badge(status, reading.justification),
+                approval=status,
+                domain="career",
+                placement_explanation=shown.placement,
+                statement=shown.statement,
+                fact_ids=reading.fact_ids(lord, facts),
+                corpus_release=corpus.release_id,
+                justification=shown.justification,
+                wording_held=shown.wording_held,
+                kind="timing",
+                periods=tuple(periods),
+            )
+        )
+    return tuple(items)
+
+
+def _period_line(
+    label: str, start: datetime, end: datetime, zone: tzinfo, window_end: datetime
+) -> str:
+    def day(value: datetime) -> str:
+        local = value.astimezone(zone)
+        return f"{local.day} {local.strftime('%b %Y')}"
+
+    last = day(end - timedelta(microseconds=1))
+    past = " (continues past the period asked about)" if end > window_end else ""
+    return f"{label}: {day(start)} to {last}{past}."
+
+
+def _reading_placement(reading: CareerTimingReading, lord: str, facts: Mapping[str, object]) -> str:
+    """What the chart has, then, when the lord is in its own, exaltation or debilitation sign, that
+    calculated fact (a modifier only: v.80 speaks of it, and it changes nothing here; the 10th
+    lord's is already in every Career answer's natal section)."""
+    subject = f"Your D1 {_ORDINALS[reading.house]}-house lord is {_named(lord)}"
+    if reading.joined_with is not None:
+        other = _named(str(facts[f"jyotish.d1.house.{reading.joined_with}.lord"]))
+        text = (
+            f"{subject}, in the same sign as your {_ORDINALS[reading.joined_with]}-house lord, "
+            f"{other}."
+        )
+    elif len(reading.placements) == 2:
+        other_house = next(ruled for ruled, _ in reading.placements if ruled != reading.house)
+        placed = dict(reading.placements)
+        other = _named(str(facts[f"jyotish.d1.house.{other_house}.lord"]))
+        text = (
+            f"{subject}, placed in the {_ORDINALS[placed[reading.house]]} house, and your "
+            f"{_ORDINALS[other_house]}-house lord, {other}, is in the "
+            f"{_ORDINALS[placed[other_house]]} house."
+        )
+    elif reading.placements:
+        text = f"{subject}, placed in the {_ORDINALS[reading.placements[0][1]]} house."
+    else:
+        text = f"{subject}."
+    dignity = lord_dignity(facts, reading.house) if reading.house != 10 else None
+    if dignity is None or "is in none of" in dignity.text:
+        return text
+    return f"{text} {dignity.text}"
+
+
+def _named(planet: str) -> str:
+    """ "Saturn"; "the Sun" and "the Moon"."""
+    return f"the {planet.title()}" if planet in {"sun", "moon"} else planet.title()
+
+
 def _subject(
-    kind: str, subject: str, facts: Mapping[str, object]
+    kind: str, subject: str, facts: Mapping[str, object], lead: str = "Provisional signification"
 ) -> tuple[str, tuple[str, ...]] | None:
     if kind == "graha":
         fact_id = f"jyotish.d1.planet.{subject}.placement_house"
@@ -302,8 +498,7 @@ def _subject(
         if not isinstance(house, int) or isinstance(house, bool) or house not in _ORDINALS:
             return None
         return (
-            f"Provisional signification: {subject.title()}, placed in your D1 "
-            f"{_numeric_ordinal(house)} house.",
+            f"{lead}: {subject.title()}, placed in your D1 {_numeric_ordinal(house)} house.",
             (fact_id,),
         )
     sign_id, lord_id = f"jyotish.d1.house.{subject}.sign", f"jyotish.d1.house.{subject}.lord"
@@ -311,7 +506,7 @@ def _subject(
     if not isinstance(sign, str) or not isinstance(lord, str):
         return None
     return (
-        f"Provisional signification: your D1 {_numeric_ordinal(int(subject))} house, "
+        f"{lead}: your D1 {_numeric_ordinal(int(subject))} house, "
         f"{sign.title()}, whose lord is {lord.title()}.",
         (sign_id, lord_id),
     )

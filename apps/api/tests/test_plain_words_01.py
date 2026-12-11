@@ -15,7 +15,11 @@ from pydantic import SecretStr
 import astrologer.api.analyze as analyze_api
 from astrologer.api.explainer import PREVIEW_HEADER
 from astrologer.application.consultation import ConsultationStore, _precision
-from astrologer.application.plain_words_panel import TIMING_NOTES, PlainWordsPanel
+from astrologer.application.plain_words_panel import (
+    GENERAL_APPROVAL_TIMING_NOTE,
+    TIMING_NOTES,
+    PlainWordsPanel,
+)
 from astrologer.common.config import Settings
 from astrologer.composition.models import PlainWordsExplanation, PlainWordsParagraph
 from astrologer.knowledge.glossary import Glossary, active_glossary
@@ -339,7 +343,11 @@ def test_every_domain_answer_gets_the_walkthroughs_terms_and_timing_note(domain:
     paragraphs = _panel(answer)
     topics = [p["topic"] for p in paragraphs]
     assert topics[:2] == ["derivation", "dasha"]
-    assert topics[-1] == "no_date_or_ranking"
+    # NEXT-GENERAL-APPROVAL: the timing note, then each item under general approval that has an
+    # approved paraphrase.
+    note = topics.index("no_date_or_ranking")
+    assert set(topics[note + 1 :]) <= {"provisional"}
+    assert all(p.get("general_approval") for p in paragraphs[note + 1 :])
     assert 1 <= topics.count("term") <= 3
     text = " ".join(p["text"] for p in paragraphs)
     assert RAW_CODE.search(text) is None
@@ -469,7 +477,9 @@ def test_an_owner_approved_paraphrase_follows_the_admitted_text_with_its_label()
     assert answer["plain_words"]["paraphrase_corpus"] == corpus.release_id
 
 
-def test_a_provisional_paraphrase_shows_only_with_the_toggle_and_its_badge() -> None:
+def test_a_draft_paraphrase_shows_only_with_the_toggle_and_its_badge(
+    no_general_approval: None,
+) -> None:
     client = _client_with(_approved(CHILDREN))
     (off,) = _answers(client, DOMAIN_QUESTIONS["children"])
     assert not [p for p in _panel(off) if p["provisional"]]
@@ -493,7 +503,11 @@ def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
         f"In plain words, the reviewed timing rule above means ({OWNER_APPROVED_LABEL}): "
     )
     assert "In the reviewed BPHS" not in rule["text"]
-    assert _text(_panel(answer), "no_date_or_ranking") == TIMING_NOTES["MATCH"]
+    # NEXT-GENERAL-APPROVAL: this chart also shows the P1 timing reading, so the note says what
+    # it is.
+    assert _text(_panel(answer), "no_date_or_ranking") == (
+        f"{TIMING_NOTES['MATCH']} {GENERAL_APPROVAL_TIMING_NOTE}"
+    )
 
 
 # --- switches -------------------------------------------------------------------------------
@@ -524,7 +538,7 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     client = _client(explainer_preview_token=SecretStr(TOKEN))
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
-    assert health["panel_template_version"] == "plain-words-template-v2"
+    assert health["panel_template_version"] == "plain-words-template-v3"
     # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
     # six (round 2, corpus v3).
     assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
