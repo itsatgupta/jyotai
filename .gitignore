@@ -46,3 +46,7 @@ google-adk/
 
 # NEXT-ASTRO-VIEW-01: the gate runner's replay cache and progress files (apps/api/tests/astro_view_gate.py)
 .gate-cache/
+
+# Real charts for the calculation cross-check (personal data): never committed
+docs/validation/reference/private/
+docs/validation/reference/*.pdf
