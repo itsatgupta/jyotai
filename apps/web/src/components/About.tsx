@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { CONSENT_ITEMS, DELETE_CONFIRM_LABEL, DELETE_LABEL, DISCLAIMER_POINTS } from "../lib/privacy";
+import { GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
 
 export type DeleteOutcome = "deleted" | "local-only";
 
@@ -22,6 +23,15 @@ export function About({ onDelete }: Props) {
     <article className="about-card" aria-labelledby="disclaimer-heading">
       <h2 id="disclaimer-heading">Disclaimer</h2>
       <ul>{DISCLAIMER_POINTS.map((point) => <li key={point}>{point}</li>)}</ul>
+    </article>
+    <article className="about-card" id="about-review-labels" aria-labelledby="review-labels-heading">
+      <h2 id="review-labels-heading">What the review labels mean</h2>
+      <p>The Astrologer's view, an AI-written explanation shown under some answers when it is switched on, can include short commentaries written in advance by a senior astrologer for situations found in a chart. JyotAI's expert reviewer is Pandit Shastri (Acharya). Each commentary carries one of two labels:</p>
+      <dl className="consent-list">
+        <div><dt>{GENERAL_APPROVAL_LABEL}</dt><dd>"General approval" means Pandit Shastri approved the set of commentaries as a whole for launch, without yet going through each one line by line. He will review each commentary individually after launch; any he changes is updated, and any he rejects is removed. General approval does not make any provisional rule reviewed and does not release any text held for review.</dd></div>
+        <div><dt>{REVIEWED_COMMENTARY_LABEL}</dt><dd>Pandit Shastri has reviewed and approved this commentary individually.</dd></div>
+      </dl>
+      <p>A commentary explains a situation in your chart; it is not a prediction, and the evidence in the answer stays the source of truth.</p>
     </article>
     <article className="about-card" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Your data</h2>

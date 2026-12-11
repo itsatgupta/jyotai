@@ -1430,7 +1430,7 @@ commentary".
 - **Drafting:** the 35 drafts were written in the engineering session of 2026-12-06 by Claude Opus
   5.5 **without an API call** (the owner's change of plan: the Anthropic account had $0.07), and
   each passed the checks above. Provenance in each record.
-- **The view (input, prompts and checks v6; built, off until approvals exist):** with no
+- **The view (input, prompts and checks v6; built, never run; superseded by v7 in NEXT-COMMENTARY-02):** with no
   reviewer-approved commentary (the shipped corpus) every input is v5 and every request byte-identical
   to before (`tests/test_commentary_01.py`, frozen hashes over three synthetic births, six domains,
   toggle off and on). With at least one approved: input v6 carries the commentaries whose situation
@@ -1446,6 +1446,52 @@ commentary".
   segment and lists `commentaries` (id, version, reviewer, sources) and `commentary_release`; the web
   marks it "Reviewed commentary". Commentary texts, like rule texts, can reveal which placement,
   dignity or period applies (privacy flag, `DATA_INVENTORY.md` row 10a); no chart value is sent.
+
+#### NEXT-COMMENTARY-02: the reviewer's general approval, the owner's view decisions (no doctrine admitted)
+
+- **General approval (2026-12-06).** Pandit Shastri gave general approval of all 35 commentaries for
+  launch and reviews each in detail once the app is live (written confirmation kept by the owner).
+  Recorded with `python -m astrologer.knowledge.commentary_review --general-approval --approved-on
+  2026-12-06 --channel "…"` as a fifth status, **`REVIEWER_GENERAL_APPROVAL`** (corpus
+  `jyotish.commentary@v2`; texts and bindings unchanged): not REVIEWER_APPROVED and nothing REVIEWED
+  (its review record is PROVISIONAL; `reviewer_guard` applies). It unlocks a commentary for the view
+  (`UNLOCKING_STATUSES`), labelled **"Approved by Pandit Shastri (general approval); itemised review
+  after launch"** wherever it is used (the view's `commentaries[].label`, the web's mark and tooltip,
+  the review packs; the About page explains the label). It promotes no provisional rule, releases no
+  held or paused verse and changes no guard (tested). The itemised review after launch is recorded
+  with `--apply --approved-by reviewer` over these records: an approval becomes REVIEWER_APPROVED
+  ("Reviewed commentary"), a rejection REJECTED; the general approval stays on the record as history.
+  The owner's approval alone still unlocks nothing and cannot change a generally approved record.
+- **The view, input, prompts and checks v7** (v6 never ran against a model and never produced an
+  answer; v7 is v6 with the owner's decisions of 2026-12-06): (1) a commentary may stand in for its
+  rule's plain words, and the rule is still named: the lead before it must say "rule" (a reviewed
+  rule), "timing rule" (a timing rule; "timing" alone no longer does) or "provisional"
+  (`rule_not_introduced`); (2) at most **two** commentaries per view, taken in the order **timing
+  rule, natal rule, running period (Dasha), synthesis point** (`SELECTION_PRIORITY`; catalogue order
+  within a type; the first two that have their place in the answer), and **400 words for the whole
+  view, the commentaries included** (`MAX_VIEW_WORDS_WITH_COMMENTARIES`; a view without a commentary
+  keeps 150–300); (3) **a synthesis point never fires where the natal rule of the house whose lord it
+  speaks about is held or paused for that lord's placement** (`CommentarySituation.lord_of`,
+  `held_or_paused_placements()`, read from the corpora: the 10th lord in the 7th (v.72 मद, paused) or
+  the 8th (v.76, withheld); the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th (wording
+  held)); an unknown placement never fires either. The Venus-dignity points speak of Venus's sign,
+  not a house lord's placement, and are not held out; Venus as the 7th lord and the 7th lord's
+  vargottama are. Consequence: every kendra of the 7th lord is held, so the 7th lord's kendra
+  commentary cannot show until the reviewer releases one of those rules. The writer is no longer told
+  that the reviewer approved each commentary ("approved them for use"); the models never read a
+  label or the reviewer's name. With no commentary unlocked the view is v5, byte for byte as before.
+- **A provider failure** (for example an account without credit: HTTP 400) drops the view quietly: one
+  writer call per answer (the SDK client has no retries; no rewrite and no judge call after a
+  provider error), the ticket answers `{"status": "unavailable"}`, the page shows no view and no
+  error (tested through the app's own Anthropic transport with a failing client, and in the web).
+- **`/health/explainer`** reports the version the view runs (v7 with commentaries unlocked, else v5),
+  `commentary_release` and `commentaries_unlocked`.
+- **Printable pack for the post-launch sitting:** `python -m astrologer.knowledge.sitting2_pack --pdf`
+  writes `docs/review/sitting-2-pack.pdf` (A4, 11.5 pt, verses in Devanagari; a copy on the owner's
+  Desktop) and its diffable copy `sitting-2-pack.md`: the 35 commentaries with condition, cited
+  source, text and verdict space (the nīca, dignity, vargottama and kendra ones flagged for his
+  specific judgement), the held timing verses P1–P6 and the X18 and P5 readings, and the 8 held
+  Marriage 7th-lord rules.
 
 ### Task 10 deterministic context composition
 

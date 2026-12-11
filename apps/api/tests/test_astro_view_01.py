@@ -71,6 +71,11 @@ from astrologer.composition.models import (
     CompositionProviderResponse,
 )
 from astrologer.composition.openai_compatible import LanguageModelTransportError
+from astrologer.knowledge.commentary import (
+    CommentaryCorpus,
+    CommentaryLibrary,
+    active_commentary_corpus,
+)
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.provisional import HELD_STATEMENT
 from astrologer.main import create_app
@@ -204,10 +209,42 @@ def view_writer(
     )
 
 
-def client(view: AstroViewWriter | None = None, **values: Any) -> TestClient:
+def locked_library() -> CommentaryLibrary:
+    """The commentary library with nothing unlocked (every record back to DRAFT, in memory only):
+    the view's v5 path, which these tests cover.  NEXT-COMMENTARY-02: the shipped corpus carries
+    the reviewer's general approval, so an app built with it runs v7 (``test_commentary_01``,
+    ``test_commentary_02``)."""
+    corpus = active_commentary_corpus()
+    return CommentaryLibrary(
+        corpus=CommentaryCorpus.model_validate(
+            {
+                **corpus.model_dump(),
+                "records": [
+                    {
+                        **record.model_dump(),
+                        "status": "DRAFT",
+                        "general_approval": None,
+                        "reviewer_approval": None,
+                        "owner_approval": None,
+                    }
+                    for record in corpus.records
+                ],
+            }
+        )
+    )
+
+
+def client(
+    view: AstroViewWriter | None = None,
+    *,
+    commentary: CommentaryLibrary | None = None,
+    **values: Any,
+) -> TestClient:
+    """An app for these tests; its commentary library unlocks nothing (v5) unless one is given."""
     analyze_api.consultation_store = ConsultationStore()
     values.setdefault("explainer_preview_token", SecretStr(TOKEN))
     app = create_app(Settings(_env_file=None, llm_enabled=False, **values))  # type: ignore[call-arg]
+    app.state.commentary_library = commentary if commentary is not None else locked_library()
     if view is not None:
         app.state.astro_view = view
     return TestClient(app)

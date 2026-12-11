@@ -661,10 +661,24 @@ ASTRO_VIEW_MIN_PARAGRAPHS: Final = 3
 ASTRO_VIEW_MAX_PARAGRAPHS: Final = 6
 
 
+# The labels a commentary carries wherever it is used (the web shows the one the API sends; a test
+# keeps the web's copies equal).  "Reviewed commentary": the reviewer approved it item by item.
+# NEXT-COMMENTARY-02: the general-approval label, for the reviewer's general approval of the whole
+# set for launch with the itemised review after launch (owner's record, 2026-12-06).
+REVIEWED_COMMENTARY_LABEL: Final = "Reviewed commentary"
+GENERAL_APPROVAL_LABEL: Final = (
+    "Approved by Pandit Shastri (general approval); itemised review after launch"
+)
+CommentaryLabel = Literal[
+    "Reviewed commentary",
+    "Approved by Pandit Shastri (general approval); itemised review after launch",
+]
+
+
 class AstroViewSegment(_FrozenModel):
     """NEXT-COMMENTARY-01: a piece of a paragraph: the writer's text (``commentary`` None) or a
-    reviewed commentary shown verbatim (``commentary`` its id), which the web marks "Reviewed
-    commentary"."""
+    commentary shown verbatim (``commentary`` its id), which the web marks with the label the
+    view lists for it (``ShownCommentary.label``)."""
 
     text: str = Field(min_length=1, max_length=ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS)
     commentary: str | None = Field(default=None, exclude_if=lambda value: value is None)
@@ -683,13 +697,14 @@ class AstroViewParagraph(_FrozenModel):
 
 
 class ShownCommentary(_FrozenModel):
-    """NEXT-COMMENTARY-01: a reviewed commentary a view shows: its id and version, the
-    reviewer who approved it and the sources it rests on (the web's label reads
-    ``label``)."""
+    """NEXT-COMMENTARY-01: a commentary a view shows: its id and version, the reviewer who
+    unlocked it and the sources it rests on.  ``label`` is what the web shows with it
+    (NEXT-COMMENTARY-02: "Reviewed commentary" after the itemised review, the general-approval
+    label before it)."""
 
     commentary_id: str
     commentary_version: str
-    label: Literal["Reviewed commentary"] = "Reviewed commentary"
+    label: CommentaryLabel
     reviewer: str
     sources: tuple[str, ...] = ()
 
