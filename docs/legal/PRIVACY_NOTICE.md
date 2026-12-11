@@ -1,11 +1,11 @@
 # JyotAI privacy notice
 
-> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02; fingerprint wording NEXT-EXPLAIN-01; explainer provider line NEXT-EXPLAIN-02, narrowed NEXT-EXPLAIN-03; Astrologer's view line NEXT-ASTRO-VIEW-01, narrowed 2026-12-05). Not legal advice and not yet in force.**
-> Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`) for the
-> owner's lawyer to check against India's Digital Personal Data Protection Act 2023. Bracketed
-> items `[…]` are for the owner and lawyer to complete. The app shows a short form of this
-> notice before the first chart and on the About page (`apps/web/src/lib/privacy.ts`); change
-> both together.
+> **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
+> confirmation kept by the owner).
+> Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
+> Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
+> complete. The app shows a short form of this notice before the first chart and on the About page
+> (`apps/web/src/lib/privacy.ts`); change both together.
 
 ## Who we are
 
@@ -48,9 +48,8 @@ do not use it for advertising or profiling.
   behalf and keep standard request logs (time, page, IP address). [Processing terms; location.]
 - **No language-model provider** receives your data: the AI writing layer is switched off.
   [If it is turned on later, this notice must be updated first.]
-- [DRAFT, FOR THE LAWYER (NEXT-ASTRO-VIEW-01, 2026-12-05; replaces the NEXT-EXPLAIN-02/03 line;
-  narrowed the same day: no chart value is sent), not shown in the app while the Astrologer's
-  view is off for visitors:] **Anthropic** (the AI service that writes and checks the optional
+- [NOT IN USE: applies only if the Astrologer's view is turned on for visitors, and is not shown
+  in the app while it is off (NEXT-ASTRO-VIEW-01, 2026-12-05: no chart value is sent):] **Anthropic** (the AI service that writes and checks the optional
   "Astrologer's view"): the fixed explanation texts of your answer with every value from your
   chart (your rising sign, house signs and lords, where planets are placed, your nakshatra, your
   Dasha periods and every date) replaced by a placeholder, and the rule texts your answer shows,

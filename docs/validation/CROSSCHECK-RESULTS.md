@@ -65,9 +65,8 @@ The harness accepts only synthetic births, because reference files normally go i
 file is marked as not synthetic, and a local wrapper, which refuses any file git does not ignore, passed it to the
 unchanged comparison code. No harness code changed, and no birth data left the machine.
 
-### To close item 5
+### Item 5: accepted by the owner (2026-12-11)
 
-Either the owner accepts this result with its explained differences, or a reference made with JyotAI's settings
-passes: a synthetic birth in Jagannatha Hora with Lahiri, **true nodes** and a 365.25-day year
-(`docs/validation/CROSSCHECK.md`). Engineering recommends the second, which would also cover the true nodes and
-the Dasha dates.
+The owner accepts this result with its explained differences; the harness verdict above is unchanged. A synthetic
+birth in Jagannatha Hora with Lahiri, **true nodes** and a 365.25-day year (`docs/validation/CROSSCHECK.md`) can be
+added later, not blocking. It would also cover the true nodes and the Dasha dates.

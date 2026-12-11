@@ -1,10 +1,11 @@
 # JyotAI disclaimer
 
-> **DRAFT for legal review (2026-11-29, NEXT-LAUNCH-02). Not legal advice and not yet in force.**
+> **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
+> confirmation kept by the owner). The review covered the owner's PCPNDT Act position, which the
+> child's-sex line restates (open item 22c, closed).
 > The app shows the short form in the page footer and the full form on the About page
 > (`apps/web/src/lib/privacy.ts`: `DISCLAIMER_SHORT`, `DISCLAIMER_POINTS`); change both
-> together. The child's-sex line restates the owner's PCPNDT Act position (open item 22c: legal
-> review of that position is still open).
+> together. The bracketed item at the end is still for the owner to complete.
 
 ## Short form (page footer)
 
