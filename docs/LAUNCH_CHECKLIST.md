@@ -35,13 +35,22 @@ certified".
 | Item 9, test users | **Done on the owner's word** (2026-12-11) | The feedback summary below is for the owner to fill in |
 | L6 / item 22c, legal and privacy review | **Done** (owner's statement, 2026-12-11): the owner's lawyer raised no concerns | Not blocking: the differences and blanks listed under "Legal texts and the app" |
 
+### Before a wider public launch
+
+| Item | Owner |
+| --- | --- |
+| L10: Render Starter or a free keep-alive ping, then repeat the cold-start timing | Atul (choice), engineering (timing) |
+| L3: repeat the flags check on the launch day | Engineering |
+| Show the **full privacy notice** in the app, once the owner supplies the missing details (the blanks listed below) | Atul (details), engineering (app) |
+| At that time, **rename the notice version** so it no longer says "draft" (`CONSENT_VERSION` in `apps/web/src/lib/privacy.ts` and the version line in `docs/legal/PRIVACY_NOTICE.md`, together); every browser is asked to agree once more | Engineering |
+
 ### Legal texts and the app (compared 2026-12-11)
 
 The disclaimer matches the app word for word (short form and all five points), and the consent version in the notice
-matches the app's. The app text was not changed. Differences between `docs/legal/PRIVACY_NOTICE.md` and the app:
+matches the app's. Differences between `docs/legal/PRIVACY_NOTICE.md` and the app:
 
-1. **The About page still says "This notice and the disclaimer are drafts pending legal review."** That is no longer
-   true (`apps/web/src/components/About.tsx`).
+1. **Fixed (owner approval, 2026-12-11):** the About page no longer says "This notice and the disclaimer are drafts
+   pending legal review." Nothing else in the app's legal texts changed.
 2. **The consent screen links to "the full privacy notice", but the app never shows the full notice.** The About page
    repeats the same four-point short form.
 3. The short form leaves out these parts of the notice: no language-model provider receives the data; no analytics,
@@ -50,7 +59,7 @@ matches the app's. The app text was not changed. Differences between `docs/legal
 4. Three details are shorter in the app: the 30 minutes run from the last question, a server restart ends them
    sooner, and the request logs also record the result.
 5. The consent version is still named `privacy-notice-draft-2026-11-29b`. Renaming it would ask every browser to
-   agree again. Code comments in `privacy.ts` and `About.tsx` also still say draft.
+   agree again. A code comment in `privacy.ts` also still says draft.
 
 **Still blank in the legal texts** (bracketed): the operator's name and address, the privacy contact and grievance
 officer, log retention, the providers' terms and processing locations, how to use the DPDP Act rights, the position

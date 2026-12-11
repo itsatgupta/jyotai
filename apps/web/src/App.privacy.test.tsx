@@ -122,7 +122,8 @@ describe("disclaimer in the footer and on the About page", () => {
     expect(within(about).getByText(/does not give medical, mental-health, legal, financial or investment advice/)).toBeInTheDocument();
     expect(within(about).getByText("JyotAI does not predict, and will not hint at, the sex of a child.")).toBeInTheDocument();
     expect(within(about).getByText(/Tele-MANAS on 14416/)).toBeInTheDocument();
-    expect(within(about).getByText(/drafts pending legal review/)).toBeInTheDocument();
+    expect(within(about).getByRole("heading", { name: "Your data" })).toBeInTheDocument();
+    expect(within(about).queryByText(/draft|pending legal review/i)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /About$/ })).toHaveAttribute("aria-current", "page");
     expect(screen.getByText("Begin with the details only you know.").closest("[hidden]")).not.toBeNull();
     expect(within(screen.getByRole("contentinfo")).getByText(DISCLAIMER_SHORT)).toBeInTheDocument();

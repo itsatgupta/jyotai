@@ -8,7 +8,7 @@ export type DeleteOutcome = "deleted" | "local-only";
 type Props = { onDelete: () => Promise<DeleteOutcome> };
 
 // NEXT-LAUNCH-02: the About page (#about): what JyotAI is, the disclaimer, the privacy
-// notice and "Delete my data". The two legal texts are drafts pending legal review.
+// notice (short form) and "Delete my data".
 export function About({ onDelete }: Props) {
   const [step, setStep] = useState<"idle" | "confirm" | "deleting">("idle");
   const [outcome, setOutcome] = useState<DeleteOutcome | null>(null);
@@ -36,7 +36,6 @@ export function About({ onDelete }: Props) {
     <article className="about-card" aria-labelledby="privacy-heading">
       <h2 id="privacy-heading">Your data</h2>
       <dl className="consent-list">{CONSENT_ITEMS.map((item) => <div key={item.term}><dt>{item.term}</dt><dd>{item.detail}</dd></div>)}</dl>
-      <p className="about-draft">This notice and the disclaimer are drafts pending legal review.</p>
     </article>
     <article className="about-card" id="about-your-data" aria-labelledby="delete-heading">
       <h2 id="delete-heading">Delete my data</h2>

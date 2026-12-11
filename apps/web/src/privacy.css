@@ -12,7 +12,6 @@
 .about-card h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); margin: 0 0 12px; }
 .about-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
 .about-card li, .about-card p { color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.about-card .about-draft { color: var(--ui-muted); font-size: 12px; margin: 0; }
 .delete-confirm p { margin: 0 0 12px; }
 .privacy-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .preview-app[data-preview-theme] .button.privacy-cancel { background: transparent; color: var(--ui-text); border: 1px solid var(--ui-line); }
