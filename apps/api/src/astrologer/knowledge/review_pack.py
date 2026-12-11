@@ -27,6 +27,10 @@ from pathlib import Path
 from typing import Final
 
 from astrologer.composition.children_guard import source_child_clause
+from astrologer.knowledge.general_approval import (
+    GENERAL_APPROVAL_LABEL,
+    active_general_approvals,
+)
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalRule
 from astrologer.knowledge.provisional_pack_v7 import (
@@ -77,6 +81,18 @@ def _quote(text: str) -> list[str]:
     return [f"> {line}" if line else ">" for line in text.splitlines()]
 
 
+def _status_line(item: ProvisionalRule | ProvisionalSignification) -> str:
+    """NEXT-GENERAL-APPROVAL: still pending the itemised review; shown by default or not."""
+    register = active_general_approvals()
+    covered = register.status(item) == "REVIEWER_GENERAL_APPROVAL" and register.approval
+    shown = (
+        f"shown by default under your general approval ({register.approval.approved_on})"
+        if covered and register.approval is not None
+        else "not covered by your general approval"
+    )
+    return f"- **Status:** {item.justification.status.value} — pending expert review; {shown}"
+
+
 def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
     j = rule.justification
     lines = [
@@ -89,7 +105,7 @@ def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
         f"- **Verse / locator:** {j.locator}",
         f"- **Confidence (author's):** {j.confidence.value}",
         f"- **Author:** {j.author}",
-        f"- **Status:** {j.status.value} — pending expert review",
+        _status_line(rule),
         *(
             [f"- **Wording:** held in the app — {rule.held_reason}"]
             if rule.wording == "held"
@@ -118,7 +134,7 @@ def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
         "",
         *_quote(j.draft_translation),
         "",
-        "**Statement shown in the app (with the provisional badge)**",
+        "**Statement in the app**" + (" (held, so not shown)" if rule.wording == "held" else ""),
         "",
         *_quote(rule.statement),
         "",
@@ -172,7 +188,7 @@ def _signification_section(number: int, term: ProvisionalSignification) -> list[
         f"- **Verse / locator:** {j.locator}",
         f"- **Confidence (author's):** {j.confidence.value}",
         f"- **Author:** {j.author}",
-        f"- **Status:** {j.status.value} — pending expert review",
+        _status_line(term),
         *(
             [f"- **Translation:** not shown in the app — {term.translation_held_reason}"]
             if term.translation_held_reason
@@ -187,7 +203,7 @@ def _signification_section(number: int, term: ProvisionalSignification) -> list[
         "",
         *_quote(j.draft_translation),
         "",
-        "**Statement shown in the app (with the provisional badge)**",
+        "**Statement in the app**",
         "",
         *_quote(term.statement),
         "",
@@ -244,10 +260,11 @@ def build_markdown(
         'this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: '
         'project owner (pending)" means an AI agent drafted it and the project owner has not '
         'yet adopted it; "project owner, provisional" means the project owner wrote it. '
-        "In the app a provisional rule is "
-        'shown only when the user turns on "Show provisional interpretations (beta)", '
-        "and always with a badge naming the author's confidence, e.g. \"Provisional · medium "
-        'confidence".',
+        "Since 2026-12-11 a rule or term whose wording is not held is shown in the app by "
+        f'default, labelled "{GENERAL_APPROVAL_LABEL}", because the project owner recorded that '
+        "your general approval covers the review packs. Your decision on each is still open: "
+        "`docs/review/sitting-2-pack.pdf` has the same entries with space to write. A rule with "
+        "held wording is not shown at all.",
         "",
         "## How to decide",
         "",
@@ -260,8 +277,9 @@ def build_markdown(
         "- **Reject:** the rule is removed from the provisional corpus.",
         "",
         "A rule marked **Wording: held** has a located verse whose domain clause is "
-        "fear-based, accusatory or a health statement. The app shows only the held notice "
-        "in its place. To approve it, write the wording the app should show (Change).",
+        "fear-based, accusatory, a health statement or otherwise not fit to show as it stands. "
+        "The app shows nothing for it, and your general approval does not cover it. To approve "
+        "it, write the wording the app should show (Change).",
         "",
         "Ticking a box admits nothing by itself: engineering records your decision and runs "
         "the existing admission flow with your review record.",

@@ -35,6 +35,8 @@ from typing import Final
 from astrologer.application.plain_words_panel import (
     DASHA_ORDER_SENTENCE,
     DASHA_START_SENTENCE,
+    GENERAL_APPROVAL_LEAD,
+    GENERAL_APPROVAL_TIMING_NOTE,
     LAGNA_SENTENCE,
     PROVISIONAL_LEAD,
     RULE_LEAD,
@@ -144,6 +146,15 @@ PANEL_TEXT_NOTES: Final[dict[str, str]] = {
         ),
     )
 }
+# NEXT-GENERAL-APPROVAL (2026-12-11): the owner asked for the panel to follow the answers now
+# that items under the reviewer's general approval are shown by default.  Engineering wrote these
+# two texts; they are in use and await the owner's sign-off of the wording.
+PANEL_TEXTS_AWAITING_SIGN_OFF: Final = frozenset(
+    {
+        "General-approval item paraphrase line (with the general-approval label)",
+        "Timing note, added when the answer shows timing readings under general approval",
+    }
+)
 # Glossary entries the deterministic panel never shows, and why.
 GLOSSARY_NOTES: Final[dict[str, str]] = {
     "calculated_fact": (
@@ -220,6 +231,17 @@ def panel_texts() -> list[tuple[str, str]]:
         "domain_natal": "Timing note: another area, a birth-chart answer",
     }
     texts += [(situations[key], TIMING_NOTES[key]) for key in situations]
+    # Last, so C1-C24 keep their numbers.
+    texts += [
+        (
+            "General-approval item paraphrase line (with the general-approval label)",
+            GENERAL_APPROVAL_LEAD.replace("{label}", OWNER_APPROVED_LABEL),
+        ),
+        (
+            "Timing note, added when the answer shows timing readings under general approval",
+            GENERAL_APPROVAL_TIMING_NOTE,
+        ),
+    ]
     return texts
 
 
@@ -291,9 +313,10 @@ def render(
             "tick `Approve` or `Change requested` and write the change after `Change:`."
         ),
         (
-            "3. **Part C** is complete: the panel texts are owner-approved "
+            "3. **Part C**: C1 to C24 are owner-approved "
             f"({PANEL_TEXTS_APPROVED_ON.isoformat()}; C14 to C16 as changed by the owner). "
-            "Nothing to tick."
+            "**C25 and C26 are new** (NEXT-GENERAL-APPROVAL, 2026-12-11; already in use): tick "
+            "`Approve` or `Change requested`."
             if PANEL_TEXTS_APPROVED_ON is not None
             else "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or "
             "`Change requested`."
@@ -379,15 +402,15 @@ def render(
         "Words in braces are filled from the chart, the Dasha engine or the answer. Each "
         "domain answer shows: the walkthrough, the Dasha walkthrough, each rule whose "
         "paraphrase is approved, at most three glossary entries (the domain's own terms "
-        "first), the timing note and, with the provisional toggle on, each provisional rule "
-        "whose paraphrase is approved.",
+        "first), the timing note, and each provisional rule whose paraphrase is approved: one "
+        "under the reviewer's general approval by default, a draft one with the beta toggle on.",
         "",
     ]
     for index, (title, text) in enumerate(texts, 1):
         lines += [f"### C{index}. {title}", "", f"> {_cell(text)}", ""]
         if title in PANEL_TEXT_NOTES:
             lines += [f"Note: {PANEL_TEXT_NOTES[title]}", ""]
-        if PANEL_TEXTS_APPROVED_ON is not None:
+        if PANEL_TEXTS_APPROVED_ON is not None and title not in PANEL_TEXTS_AWAITING_SIGN_OFF:
             lines += [f"Owner-approved ({PANEL_TEXTS_APPROVED_ON.isoformat()}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]

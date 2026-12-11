@@ -73,7 +73,7 @@ for (const [vp, viewport] of Object.entries(viewports)) {
     const toggle = wpage.getByRole("switch", { name: "Show provisional interpretations (beta)" });
     await toggle.check();
     const wealth = await ask(wpage, "When will my wealth grow?");
-    await wpage.locator(".provisional-interpretations, .provisional-item").first().waitFor({ timeout: 30000 });
+    await wpage.locator(".general-approval-readings .provisional-item").first().waitFor({ timeout: 30000 });
     await shoot(wealth, `${out}/wealth-on-${vp}-${theme}.png`);
     await wctx.close();
     console.log("done", vp, theme);

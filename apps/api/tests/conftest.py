@@ -31,6 +31,16 @@ def _no_keys_or_switches_from_the_shell(monkeypatch: pytest.MonkeyPatch) -> Iter
     yield
 
 
+@pytest.fixture
+def no_general_approval(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-GENERAL-APPROVAL: answers built as if the reviewer had approved none of the review
+    packs: every provisional item is a DRAFT, shown only with the beta toggle."""
+    from astrologer.application import answer
+    from astrologer.knowledge.general_approval import NO_GENERAL_APPROVAL
+
+    monkeypatch.setattr(answer, "active_general_approvals", lambda: NO_GENERAL_APPROVAL)
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Also before any test module is imported (some build an app at import time)."""
     for name in _FROM_THE_SHELL:

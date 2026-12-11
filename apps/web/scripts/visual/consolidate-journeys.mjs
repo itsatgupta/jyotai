@@ -106,7 +106,7 @@ for (const [index, domain] of DOMAINS.entries()) {
     fresh_answer: (await switched.locator(".detailed-answer").count()) > 0,
     clarification: (await switched.locator(".consultation-assistant.clarification").count()) > 0,
     no_ledger_reply: switchedText.includes("no Career claim ledger"),
-    provisional_shown: (await switched.locator(".provisional-interpretations").count()) > 0,
+    provisional_shown: (await switched.locator(".general-approval-readings, .provisional-interpretations").count()) > 0,
     held_notice_shown: switchedText.includes(HELD_NOTICE),
     overflow: await overflow(page),
   });

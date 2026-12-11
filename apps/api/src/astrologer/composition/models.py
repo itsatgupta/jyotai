@@ -504,10 +504,14 @@ class RuleReviewType(_FrozenModel):
 
 
 # NEXT-MARRIAGE-01: the badge names the author's own confidence in the reading.
+# NEXT-GENERAL-APPROVAL: an item the reviewer's general approval covers carries the
+# general-approval label instead (``GENERAL_APPROVAL_LABEL``); the confidence stays in its
+# justification.
 ProvisionalBadge = Literal[
     "Provisional · high confidence",
     "Provisional · medium confidence",
     "Provisional · low confidence",
+    "Approved by Pandit Shastri (general approval); itemised review after launch",
 ]
 
 
@@ -536,10 +540,13 @@ class ProvisionalJustificationView(_FrozenModel):
 
 
 class ProvisionalInterpretation(_FrozenModel):
-    """NEXT-PROVISIONAL-01: one matched provisional rule, shown only on request.
+    """NEXT-PROVISIONAL-01: one matched provisional rule.
 
-    Never part of the reviewed answer text, the claim ledger, the evidence package or
-    ``rule_review_types``; always rendered with ``badge``.
+    NEXT-GENERAL-APPROVAL: shown by default when ``approval`` is REVIEWER_GENERAL_APPROVAL (the
+    reviewer's general approval covers it; itemised review after launch), else (DRAFT) only on
+    request (``include_provisional``).  Either way it is not REVIEWED: never part of the reviewed
+    answer text, the claim ledger, the evidence package or ``rule_review_types``; always rendered
+    with ``badge``.
     """
 
     rule_id: str
@@ -556,7 +563,12 @@ class ProvisionalInterpretation(_FrozenModel):
     wording_held: bool = False
     # NEXT-MARRIAGE-02: "rule" (a matched provisional rule) or "signification" (a provisional
     # signification term of a graha or bhava, tagged for this domain).
-    kind: Literal["rule", "signification"] = "rule"
+    # NEXT-GENERAL-APPROVAL: "timing" (a Career timing reading, P1–P6; see ``periods``).
+    kind: Literal["rule", "signification", "timing"] = "rule"
+    approval: Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL"] = "DRAFT"
+    # A timing reading's calculated Dasha periods in the asked range, with their dates ("Saturn
+    # Mahadasha (primary): 1 Jan 2030 to 1 Jan 2049."); serialized only when present.
+    periods: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 # NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough (the live model's
@@ -576,7 +588,9 @@ PLAIN_WORDS_MAX_PARAGRAPHS: Final = 12
 DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
 # v2 (NEXT-ASTRO-VIEW-01, owner's Part C change, 2026-12-04): the paraphrase lines no longer
 # quote the statement the answer shows just above.
-DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v2"
+# v3 (NEXT-GENERAL-APPROVAL): items under the reviewer's general approval are explained by default
+# with their own lead and label, and the timing note names the timing readings the answer shows.
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v3"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -599,6 +613,9 @@ class PlainWordsParagraph(_FrozenModel):
     # NEXT-PLAINWORDS-01: a provisional paragraph of the deterministic panel carries its
     # item's own badge ("Provisional · medium confidence"); absent (not serialized) otherwise.
     badge: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-GENERAL-APPROVAL: a paragraph about an item the reviewer's general approval covers:
+    # shown by default, with ``badge`` the general-approval label; serialized only when true.
+    general_approval: bool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class PlainWordsExplanation(_FrozenModel):
@@ -621,9 +638,10 @@ class PlainWordsExplanation(_FrozenModel):
     prompt_version: Literal["plain-words-prompt-v7", "none"] = "plain-words-prompt-v7"
     validator_version: Literal["plain-words-validator-v4", "none"] = "plain-words-validator-v4"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
-    template_version: Literal["plain-words-template-v1", "plain-words-template-v2"] | None = Field(
-        default=None, exclude_if=lambda value: value is None
-    )
+    template_version: (
+        Literal["plain-words-template-v1", "plain-words-template-v2", "plain-words-template-v3"]
+        | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     paraphrase_corpus: str | None = Field(default=None, exclude_if=lambda value: value is None)
     # True once the project owner has approved the glossary (open item 29); the web then
     # labels term explanations "owner-approved, not independently certified".
@@ -756,7 +774,8 @@ class DetailedComposedAnswer(ComposedAnswer):
     career_comparison: CareerYearComparison | None = None
     # NEXT-THEMES-01: review type per cited rule; shown only in the evidence disclosure.
     rule_review_types: tuple[RuleReviewType, ...] = ()
-    # NEXT-PROVISIONAL-01: present only when the request sets ``include_provisional``.
+    # NEXT-PROVISIONAL-01 / NEXT-GENERAL-APPROVAL: the items the reviewer's general approval covers
+    # (always), and the DRAFT ones only when the request sets ``include_provisional``.
     provisional_interpretations: tuple[ProvisionalInterpretation, ...] = ()
     # NEXT-EXPLAIN-01: present only when the explainer is enabled and its output validated;
     # serialized only when present, so every other response is unchanged.

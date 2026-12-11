@@ -29,6 +29,7 @@ from astrologer.application.health import health_scope_answer
 from astrologer.application.marriage_d9 import d9_fact_values, d9_marriage_view_form
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
+    career_timing_reading_items,
     provisional_interpretations,
     provisional_signification_items,
 )
@@ -58,10 +59,18 @@ from astrologer.composition.models import (
 )
 from astrologer.evidence import InterpretationEvidence, InterpretationEvidenceBuilder
 from astrologer.evidence.selection_models import EvidenceSelectionResult
+from astrologer.knowledge.career_timing_readings import (
+    ACTIVE_CAREER_TIMING_READINGS,
+    CareerTimingReadingCorpus,
+)
 from astrologer.knowledge.commentary import CommentaryLibrary
 from astrologer.knowledge.dasha_interpretation import (
     ACTIVE_DASHA_INTERPRETATION_CORPUS,
     DashaInterpretationCorpus,
+)
+from astrologer.knowledge.general_approval import (
+    GeneralApprovalRegister,
+    active_general_approvals,
 )
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.provisional import ProvisionalCorpus
@@ -151,6 +160,8 @@ class AskJyotAIService:
         plain_words_panel: PlainWordsPanel | None = None,
         astro_view: AstroViewWriter | None = None,
         commentary: CommentaryLibrary | None = None,
+        general_approvals: GeneralApprovalRegister | None = None,
+        career_timing_readings: CareerTimingReadingCorpus | None = None,
     ) -> None:
         self._analysis_service = analysis_service
         # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default)
@@ -164,6 +175,10 @@ class AskJyotAIService:
         # an inactive library (none approved: the shipped corpus) leaves the view exactly v5.
         self._commentary = commentary
         self._provisional_corpus = provisional_corpus or ACTIVE_PROVISIONAL_CORPUS
+        # NEXT-GENERAL-APPROVAL: which provisional items the reviewer's general approval covers
+        # (shown by default, labelled); every other one is DRAFT (the beta toggle only).
+        self._general_approvals = general_approvals or active_general_approvals()
+        self._career_timing_readings = career_timing_readings or ACTIVE_CAREER_TIMING_READINGS
         # NEXT-MARRIAGE-02: an answer shows only signification terms tagged for its domain.
         self._signification_tags = signification_tags or ACTIVE_SIGNIFICATION_TAG_SET
         self._provisional_significations = (
@@ -449,12 +464,31 @@ class AskJyotAIService:
             and config.composer == "generic"
             and config.out_of_scope_reply(request.question) is not None
         )
-        if request.include_provisional and not out_of_scope:
+        if not out_of_scope:
             facts = _d1_fact_values(chart)
             domain = selection.question_intent.domain.value
+            approvals, drafts = self._general_approvals, request.include_provisional
             update["provisional_interpretations"] = (
-                *provisional_interpretations(self._provisional_corpus, facts, domain),
-                *provisional_signification_items(self._provisional_significations, facts, domain),
+                *(
+                    career_timing_reading_items(
+                        self._career_timing_readings,
+                        facts,
+                        chart=chart,
+                        engine=self._analysis_service.dasha_engine,
+                        timing=finished.timing,
+                        as_of=request.as_of,
+                        approvals=approvals,
+                        include_drafts=drafts,
+                    )
+                    if selection.question_intent.domain is QuestionDomain.CAREER
+                    else ()
+                ),
+                *provisional_interpretations(
+                    self._provisional_corpus, facts, domain, approvals, drafts
+                ),
+                *provisional_signification_items(
+                    self._provisional_significations, facts, domain, approvals, drafts
+                ),
             )
         # NEXT-CHILDREN-GUARD-01: every domain's sections and answer line pass the children
         # wording guard; held text shows the held notice.

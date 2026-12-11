@@ -31,7 +31,10 @@ from astrologer.application.marriage import (
     MarriageScope,
     marriage_scope,
 )
-from astrologer.application.provisional import provisional_interpretations
+from astrologer.application.provisional import (
+    TRANSLATION_HELD_BY_GUARD,
+    provisional_interpretations,
+)
 from astrologer.common.config import Settings
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
@@ -448,7 +451,10 @@ def test_held_rules_never_send_the_draft_translation() -> None:
         assert item.rule_id == rule.rule_id
         assert item.badge == f"Provisional · {rule.justification.confidence.value} confidence"
         assert not item.wording_held
-        assert item.justification.draft_translation == rule.justification.draft_translation
+        # NEXT-GENERAL-APPROVAL: v.56's translation also speaks of being without means, so it is
+        # held in the evidence (the review packs keep it).
+        assert item.justification.draft_translation is None
+        assert item.justification.held_reason == TRANSLATION_HELD_BY_GUARD
     for house in (3, 5, 11):
         facts = {"jyotish.d1.house_lord.7.placement_house": house}
         assert provisional_interpretations(ACTIVE_PROVISIONAL_CORPUS, facts, "marriage") == ()
@@ -468,7 +474,11 @@ def _consult(question: str, birth: object, flag: bool) -> dict:  # type: ignore[
 
 
 @pytest.mark.parametrize("question", [OUTLOOK, TIMING, YEAR])
-def test_provisional_only_with_the_flag_and_reviewed_parts_unchanged(question: str) -> None:
+def test_drafts_only_with_the_flag_and_reviewed_parts_unchanged(
+    question: str, no_general_approval: None
+) -> None:
+    # NEXT-GENERAL-APPROVAL: the draft tier, as with no approval recorded (the approved items
+    # shown by default: ``test_general_approval``).
     birth = BY_SEVENTH_LORD_HOUSE[12]
     off = _consult(question, birth, False)
     on = _consult(question, birth, True)

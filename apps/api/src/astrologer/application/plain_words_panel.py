@@ -18,8 +18,10 @@ explains, from code and fixed templates only, what the answer already contains:
 4. **Terms**: at most three glossary entries, the domain's own terms first (the house lord,
    the kāraka, the D9 for marriage), then the answer's Dasha and rule terms, then generic ones.
 5. **A timing note** in plain words (never a status code such as "NO_MATCH").
-6. **Provisional items** (only with the provisional toggle on): each provisional rule the
-   answer shows with an approved paraphrase, with its own badge.
+6. **Provisional items**: each provisional rule the answer shows with an approved paraphrase,
+   with its own badge.  NEXT-GENERAL-APPROVAL: one the reviewer's general approval covers is
+   explained by default under the general-approval label, a DRAFT one only with the beta toggle;
+   and the timing note says what the Career timing readings under general approval are.
 
 Every value (sign, planet, house, nakshatra, date) comes from the calculated chart, the Dasha
 engine or the finished answer; nothing is interpreted.  The panel fills the same
@@ -45,7 +47,10 @@ from datetime import datetime, timedelta
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig
-from astrologer.application.plain_words_input import build_plain_words_packet
+from astrologer.application.plain_words_input import (
+    build_plain_words_packet,
+    shown_provisional_items,
+)
 from astrologer.astrology.chart import Chart, ChartPlanet
 from astrologer.astrology.dasha import DashaChain, DashaLord, lord_for_nakshatra
 from astrologer.composition.models import (
@@ -54,6 +59,7 @@ from astrologer.composition.models import (
     DetailedComposedAnswer,
     PlainWordsExplanation,
     PlainWordsParagraph,
+    ProvisionalInterpretation,
 )
 from astrologer.composition.plain_words import PlainWordsPacket, _alias_in, lord_houses
 from astrologer.knowledge.glossary import Glossary, GlossaryEntry, active_glossary
@@ -140,6 +146,16 @@ RUNNING_SENTENCE: Final = (
 RULE_LEAD: Final = "In plain words, the reviewed rule above means ({label}): {text}"
 TIMING_RULE_LEAD: Final = "In plain words, the reviewed timing rule above means ({label}): {text}"
 PROVISIONAL_LEAD: Final = "In plain words, the provisional item above means ({label}): {text}"
+# NEXT-GENERAL-APPROVAL (the owner asked for the panel to follow the answers, 2026-12-11; these two
+# wordings await the owner's sign-off as Part C, C25 and C26).  ``{label}`` is the paraphrase's own
+# label, not the reading's: the reading's is the paragraph's badge.
+GENERAL_APPROVAL_LEAD: Final = (
+    "In plain words, the reading above under general approval means ({label}): {text}"
+)
+GENERAL_APPROVAL_TIMING_NOTE: Final = (
+    "The timing readings shown under general approval have not been reviewed one by one yet. "
+    "Their dates are those of the calculated Dasha periods, not the dates of events."
+)
 TIMING_NOTES: Final[Mapping[str, str]] = {
     "comparison": (
         "JyotAI has no reviewed method for ranking periods, so the two years are set side by "
@@ -397,31 +413,27 @@ class PlainWordsPanel:
         ]
         paragraphs = [parts.build(topic) for topic, parts in walkthroughs]
         paragraphs += self._rules(answer)
-        shown_text = " ".join(
-            (
-                answer_text,
-                *(
-                    item.statement
-                    for item in answer.provisional_interpretations
-                    if include_provisional
-                ),
-            )
-        )
+        shown_items = shown_provisional_items(answer, include_provisional)
+        shown_text = " ".join((answer_text, *(item.statement for item in shown_items)))
         panel_text = " ".join(paragraph.text for paragraph in paragraphs)
         # "Reviewed rule" only when the answer shows one ("No reviewed interpretation is shown"
-        # also says "reviewed"); "Provisional" only when a provisional item is shown.
+        # also says "reviewed"); "Provisional" (an item shown only with the toggle) only when a
+        # DRAFT item is shown.
         shows_rule = bool(answer.evidence) or (
             answer.timing is not None and answer.timing.status == "MATCH"
         )
-        shows_provisional = include_provisional and bool(answer.provisional_interpretations)
+        shows_provisional = any(item.approval == "DRAFT" for item in shown_items)
         skip = {
             *(() if shows_rule else ("reviewed_rule",)),
             *(() if shows_provisional else ("provisional",)),
         }
         paragraphs += self._terms(domain, shown_text, panel_text, skip)
-        paragraphs.append(_timing_note(answer, domain, packet))
-        if include_provisional:
-            paragraphs += self._provisional(answer)
+        readings = any(
+            item.kind == "timing" and item.approval == "REVIEWER_GENERAL_APPROVAL"
+            for item in shown_items
+        )
+        paragraphs.append(_timing_note(answer, domain, packet, readings=readings))
+        paragraphs += self._provisional(shown_items)
         digest = hashlib.sha256(
             "|".join(
                 (
@@ -486,17 +498,25 @@ class PlainWordsPanel:
             paragraphs.append(_rule_paragraph("rule", lead, statement, record))
         return paragraphs
 
-    def _provisional(self, answer: DetailedComposedAnswer) -> list[PlainWordsParagraph]:
+    def _provisional(self, items: Sequence[ProvisionalInterpretation]) -> list[PlainWordsParagraph]:
         paragraphs: list[PlainWordsParagraph] = []
-        for item in answer.provisional_interpretations:
+        for item in items:
             if item.kind != "rule" or item.wording_held:
                 continue
             record = self._approved_for(item.statement)
             if record is None or record.kind != "provisional":
                 continue
-            paragraph = _rule_paragraph("provisional", PROVISIONAL_LEAD, item.statement, record)
+            approved = item.approval == "REVIEWER_GENERAL_APPROVAL"
+            lead = GENERAL_APPROVAL_LEAD if approved else PROVISIONAL_LEAD
+            paragraph = _rule_paragraph("provisional", lead, item.statement, record)
             paragraphs.append(
-                paragraph.model_copy(update={"provisional": True, "badge": item.badge})
+                paragraph.model_copy(
+                    update={
+                        "provisional": True,
+                        "badge": item.badge,
+                        "general_approval": approved,
+                    }
+                )
             )
         return paragraphs
 
@@ -819,9 +839,14 @@ def _period_value_role(phrase: str) -> str:
 
 
 def _timing_note(
-    answer: DetailedComposedAnswer, domain: str, packet: PlainWordsPacket
+    answer: DetailedComposedAnswer,
+    domain: str,
+    packet: PlainWordsPacket,
+    *,
+    readings: bool = False,
 ) -> PlainWordsParagraph:
-    """The answer's timing position in plain words; never a status code."""
+    """The answer's timing position in plain words; never a status code.  ``readings``: the
+    answer also shows Career timing readings under general approval."""
     has_periods = any(item.kind == "period" for item in packet.items)
     name = _DOMAIN_NAMES.get(domain, domain)
     if answer.career_comparison is not None:
@@ -834,6 +859,8 @@ def _timing_note(
         text = TIMING_NOTES["domain_periods"].format(domain=name)
     else:
         text = TIMING_NOTES["domain_natal"].format(domain=name)
+    if readings:
+        text = f"{text} {GENERAL_APPROVAL_TIMING_NOTE}"
     cites = [item.id for item in packet.items if item.label == "timing status"]
     return PlainWordsParagraph(
         topic="no_date_or_ranking",

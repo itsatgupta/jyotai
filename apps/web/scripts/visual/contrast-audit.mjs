@@ -317,7 +317,7 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await wpage.getByRole("switch", { name: "Show provisional interpretations (beta)" }).check();
   await wpage.locator("#question").fill("When will my wealth grow?");
   await wpage.locator("#question").press("Enter");
-  await wpage.locator(".provisional-interpretations, .provisional-item").first().waitFor({ timeout: 30000 });
+  await wpage.locator(".general-approval-readings .provisional-item").first().waitFor({ timeout: 30000 });
   await openDetails(wpage);
   await wpage.waitForTimeout(300);
   await canary(wpage);

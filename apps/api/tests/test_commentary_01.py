@@ -527,10 +527,14 @@ def test_the_owners_ticks_are_recorded_but_unlock_nothing() -> None:
 # --- the view: off until approvals exist ---------------------------------------------------------
 
 
-def test_with_no_approval_every_request_and_view_is_v5_byte_for_byte() -> None:
+def test_with_no_approval_every_request_and_view_is_v5_byte_for_byte(
+    no_general_approval: None,
+) -> None:
     """The preview is unchanged: the writer's and judge's requests (instructions and payload)
     and the accepted views for three synthetic births, six domains, toggle off and on, hash to
-    the values recorded before NEXT-COMMENTARY-01 changed any code."""
+    the values recorded before NEXT-COMMENTARY-01 changed any code.  NEXT-GENERAL-APPROVAL: with
+    no approval of the review packs either (the panel the view explains then reads as before; with
+    it, the view needs its own gate before it is enabled)."""
     baseline = json.loads(BASELINE.read_text())
     seen: dict[str, list[object]] = {}
     for index, birth in enumerate(BASELINE_BIRTHS):

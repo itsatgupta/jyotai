@@ -110,9 +110,10 @@ def test_the_panel_lines_are_the_owners_changed_wording() -> None:
 def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     sheet = SHEET.read_text()
     assert sheet == render(active_paraphrase_corpus(), active_glossary())
-    assert "- [ ]" not in sheet  # nothing left to tick
+    # NEXT-GENERAL-APPROVAL: only the two new panel texts (C25, C26) are left to tick.
+    assert sheet.count("- [ ]") == 4 and sheet.index("- [ ]") > sheet.index("### C25.")
     assert "project owner approved (2026-12-04)" in sheet
-    assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
+    assert "**Part B** is complete" in sheet and "**C25 and C26 are new**" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24
 
 
@@ -143,7 +144,7 @@ def _consultation(question: str, provisional: bool = False) -> dict[str, Any]:
 def test_the_panel_no_longer_quotes_the_statement_and_marks_the_glossary_approved() -> None:
     answer = _consultation("What does my chart say about wealth?")
     panel = answer["plain_words"]
-    assert panel["template_version"] == "plain-words-template-v2"
+    assert panel["template_version"] == "plain-words-template-v3"
     assert panel["glossary_owner_approved"] is True
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     statement = answer["evidence"][0]["reviewed_statement"]

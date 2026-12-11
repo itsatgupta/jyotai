@@ -480,7 +480,14 @@ def test_children_answers_show_no_other_domain_term_and_pass_every_guard(
     )
 
 
-def test_the_flag_off_shows_no_provisional_item() -> None:
+def test_the_flag_off_shows_only_items_under_general_approval() -> None:
+    # NEXT-GENERAL-APPROVAL: was "no item at all" until 2026-12-11.
+    items = _answer("fifth_in_9", OUTLOOK).provisional_interpretations
+    assert [item.kind for item in items] == ["rule", "signification", "signification"]
+    assert {item.approval for item in items} == {"REVIEWER_GENERAL_APPROVAL"}
+
+
+def test_the_flag_off_shows_no_draft_item(no_general_approval: None) -> None:
     assert _answer("fifth_in_9", OUTLOOK).provisional_interpretations == ()
 
 

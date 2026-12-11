@@ -293,7 +293,10 @@ def test_items_carry_the_chart_subject_badge_and_justification() -> None:
 
 
 @pytest.mark.parametrize("question", [OUTLOOK, TIMING, YEAR])
-def test_significations_only_with_the_toggle(question: str) -> None:
+def test_draft_significations_only_with_the_toggle(
+    question: str, no_general_approval: None
+) -> None:
+    # NEXT-GENERAL-APPROVAL: the draft tier (see ``test_general_approval`` for the approved one).
     birth = BY_SEVENTH_LORD_HOUSE[9]
     off = _consult(question, birth, False)
     on = _consult(question, birth, True)

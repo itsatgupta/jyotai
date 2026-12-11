@@ -555,7 +555,7 @@ def test_the_example_view_is_not_written_without_commentaries() -> None:
 
 def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     from astrologer.knowledge.sitting2_pack import (
-        TIMING_VERSES,
+        TIMING_QUESTIONS,
         build_sections,
         to_html,
         to_markdown,
@@ -592,15 +592,17 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     assert flagged == {f"K{n}" for n in (16, 17, 18, 19, 26, 27, 28, 29, 32, 33, 34, 35)}
     nica = [item for item in commentaries if item.flag.startswith("Debilitation (nīca)")]
     assert [item.heading.split(".", 1)[0] for item in nica] == ["K18", "K28", "K34"]
-    # Part 2: P1–P6 with their verses in Devanagari, then the X18 and P5 readings.
+    # Part 2: P1–P6 with their verses in Devanagari, then the X18 reading.  NEXT-GENERAL-APPROVAL:
+    # each is shown under the general approval and open for the itemised verdict (P5 gives two).
     timing = sections[1].items
-    assert [item.heading.split(".", 1)[0] for item in timing] == [v.code for v in TIMING_VERSES]
-    assert [v.code for v in TIMING_VERSES] == ["P1", "P2", "P3", "P4", "P5", "P6"]
+    codes = ["P1", "P2", "P3", "P4", "P5a", "P5b", "P6"]
+    assert [item.heading.split(".", 1)[0] for item in timing] == codes
+    assert [question.code for question in TIMING_QUESTIONS] == codes
+    assert all(item.choices == ("Approve", "Edit", "Reject") and item.shown for item in timing)
     assert all(re.search(r"[ऀ-ॿ]", item.quote) for item in timing)
     readings = sections[1].subsections[0].items
     assert [item.heading.split(" (")[0] for item in readings] == [
         "The X18 reading",
-        "The P5 reading",
     ]
     # Part 3: the eight held Marriage rules of the 7th lord, each verse in Devanagari.
     marriage = sections[2].items
@@ -609,6 +611,13 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
         f"{n} house" for n in ("1st", "2nd", "4th", "6th", "7th", "8th", "9th", "10th")
     ]
     assert all(re.search(r"[ऀ-ॿ]", item.quote) for item in marriage)
+    # NEXT-GENERAL-APPROVAL, Parts 4 and 5: the 14 rules and 19 significations now shown by
+    # default, each with its verse, the statement the app shows and the verdict boxes.
+    rules, terms = sections[3].items, sections[4].items
+    assert (len(rules), len(terms)) == (14, 19)
+    for item in (*rules, *terms):
+        assert item.choices == ("Approve", "Edit", "Reject") and item.shown
+        assert re.search(r"[ऀ-ॿ]", item.quote)
     # Printed on A4 at 11.5 pt; the PDF exists and is A4.
     page = to_html(sections)
     assert "size: A4" in page and "html { font-size: 11.5pt; }" in page

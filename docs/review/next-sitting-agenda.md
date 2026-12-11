@@ -1,6 +1,7 @@
 # Next sitting with the expert reviewer: agenda
 
-Created 2026-12-06 (NEXT-COMMENTARY-01); updated 2026-12-06 (NEXT-COMMENTARY-02: the general approval, the printable pack). Reviewer on record: Pandit Shastri (given name not
+Created 2026-12-06 (NEXT-COMMENTARY-01); updated 2026-12-06 (NEXT-COMMENTARY-02: the general approval, the printable pack) and 2026-12-11
+(NEXT-GENERAL-APPROVAL: it covers the review packs). Reviewer on record: Pandit Shastri (given name not
 supplied), Acharya. Each item says what is asked, where the material is and how engineering
 records the decision. Nothing on this agenda is decided by AI pre-review or by the project owner
 alone: only the reviewer's decision promotes astrology content to REVIEWED, and only the reviewer's
@@ -43,24 +44,32 @@ Open items are numbered as in `docs/HANDOVER.md` ("Open items") and `docs/LAUNCH
   commentary"), an edit replaces the text, a rejection removes it. If the view is on by then, an
   edit needs the v7 gate again before it is deployed.
 
-## 1a. In the same pack
+## 1a. In the same pack: the items his general approval covers (NEXT-GENERAL-APPROVAL, 2026-12-11)
 
-- **Item 2:** the held timing verses P1–P6 (verses in Devanagari, readings, verdicts so far, what is
-  asked) and the X18 and P5 readings (a verse for X18, item 6; wording for each lord's Dasha under
-  P5).
-- **Item 13:** the 8 held Marriage rules of the 7th lord (verse, translation, why held): wording,
-  keep held, or reject.
+The owner recorded on 2026-12-11 that the general approval covers all content in the review packs (written
+confirmation kept by the owner). 40 more items are now shown by default under the general-approval label, and each has
+Approve / Edit / Reject and space to write. Record:
+`docs/admissions/jyotish.general-approval.review-packs.v1.md`.
+
+- **Part 2, the Career timing readings P1–P6** (seven: P5 gives two). **Please start here.** He had held these on
+  2026-11-24, and the wording is new: drafted by AI on 2026-12-11, not seen by him. Most needed: P1 (the edition's Hindi
+  gives the clause to the 8th lord, its Sanskrit order to the 10th), the v.78 frame over v.79, the printed words of v.89
+  (P3, P4), the split of दशाशुभास्यात् (P6; if अशुभा, reject), and his own wording for P5 if he prefers one.
+- **The X18 reading:** a source verse (item 6), or it stays a labelled convention.
+- **Part 3, item 13:** the 8 held Marriage rules of the 7th lord: wording, keep held, or reject. The general approval
+  does not cover them.
+- **Part 4:** the 14 provisional rules now shown (Wealth 8, Children 2, Marriage 1, Property 1, Education 1,
+  Spirituality 1). **Part 5:** the 19 significations now shown.
 
 ## 2. Carried over
 
 - **Item 12:** final expert review of every provisional rule and signification,
-  `research/final-review/review-pack.md`.
-- **Item 2:** held Part 1 items (source verification for P1, P2, P3, P4, P6; reviewer wording for
-  P5); the Dasha corpus is still empty. In the printable pack (1a).
+  `research/final-review/review-pack.md` (the shown ones are in the printable pack, 1a; the other 10
+  held rules, Wealth 2, Children 5 and Education 3, only there).
+- **Item 2:** the itemised verdicts on P1–P6 (1a); the Dasha corpus is still empty.
 - **Item 3:** v.76 user wording (10th lord in the 8th, withheld) and v.72 मद (10th lord in the
   7th, paused).
-- **Item 13:** Marriage: wording for the 8 held 7th-lord rules (in the printable pack, 1a), the 3
-  provisional Marriage significations, any marriage timing rule.
+- **Item 13:** Marriage: wording for the 8 held 7th-lord rules (1a), any marriage timing rule.
 - **Item 14:** a D9 reading method for marriage, if any (see also item 1 above, vargottama).
 - **Item 6:** a source verse for X18 (the running-period commentaries rest on X18; in the
   printable pack, 1a).

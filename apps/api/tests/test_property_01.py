@@ -356,7 +356,9 @@ def test_twelve_fourth_lord_placements_are_accounted_for() -> None:
     assert not (shown & not_drafted)
 
 
-def test_the_property_rule_has_a_full_justification_and_holds_its_translation() -> None:
+def test_the_property_rule_has_a_full_justification_and_holds_its_translation(
+    no_general_approval: None,
+) -> None:
     rule = RULE_4_IN_2_PROPERTY
     assert rule.domain is JyotishDomain.PROPERTY
     assert rule.fact_dependencies == ("jyotish.d1.house_lord.4.placement_house",)
@@ -419,7 +421,7 @@ def test_reviewer_questions_cover_karakas_sampad_and_d4() -> None:
     assert "kārakas" in titles and "सम्पद्" in titles and "D4" in titles
 
 
-def test_flag_off_property_answers_carry_no_provisional_item() -> None:
+def test_flag_off_property_answers_carry_no_draft_item(no_general_approval: None) -> None:
     for question in (OUTLOOK, TIMING):
         assert (
             _consult(question, PROFILES["fourth_in_2"], False)["provisional_interpretations"] == []

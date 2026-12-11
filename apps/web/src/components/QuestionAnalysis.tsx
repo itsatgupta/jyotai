@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from "react";
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { PlainWords } from "./PlainWords";
-import { AstrologersViewLoader } from "./AstrologersView";
+import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
-import { PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
 
 const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spirituality", "Travel", "Friends"];
 // Timing lines the API appends to a non-ledger answer; NEXT-CLEANUP-01 adds the factual line
@@ -56,7 +56,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   const explainYear = (question: string, label: string) => { void onAnalyze(question, label); };
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label="Consultation workspace">
-      <div className="consultation-toolbar"><div><h2 id="ask-heading">Consultation</h2><span>{sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation"}</span></div>{onShowProvisionalChange && <label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{PROVISIONAL_TOGGLE_LABEL}</span></label>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>New Consultation</button>}</div>
+      <div className="consultation-toolbar"><div><h2 id="ask-heading">Consultation</h2><span>{sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation"}</span></div>{onShowProvisionalChange && <div className="provisional-switch"><label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} aria-describedby={DRAFT_ITEMS_AVAILABLE ? undefined : "provisional-hint"} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{PROVISIONAL_TOGGLE_LABEL}</span></label>{!DRAFT_ITEMS_AVAILABLE && <span className="provisional-hint" id="provisional-hint">{NO_DRAFTS_HINT}</span>}</div>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>New Consultation</button>}</div>
       {messages && messages.length > 0 ? <div className="consultation-thread" role="log" aria-label="Consultation conversation" aria-live="polite" ref={threadRef}>{messages.map((message, index) => <article className="consultation-turn" key={message.response.state.turn_id} data-turn={index + 1}>
         <div className="consultation-user"><span>You</span><p className="consultation-question">{message.question}</p></div>
         <div className={`consultation-assistant ${message.response.status}`}><span className="eyebrow">JyotishAI</span>
@@ -169,9 +169,12 @@ function DetailedAnswers({ answers, selections, intents, onExplainYear, loading 
 }
 
 function DetailedAnswer({ answer, selection, intents, showProvisional = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean }) {
-  // NEXT-PROVISIONAL-01: provisional content renders only while the toggle is on, apart from
-  // the reviewed answer and always badged.
-  const provisional = showProvisional ? answer.provisional_interpretations ?? [] : [];
+  // NEXT-PROVISIONAL-01: provisional content renders apart from the reviewed answer, always
+  // labelled. NEXT-GENERAL-APPROVAL: an item under the reviewer's general approval by default, a
+  // draft only while the toggle is on.
+  const items = answer.provisional_interpretations ?? [];
+  const approved = items.filter((item) => item.approval === "REVIEWER_GENERAL_APPROVAL" && !item.wording_held);
+  const drafts = showProvisional ? items.filter((item) => item.approval !== "REVIEWER_GENERAL_APPROVAL") : [];
   const timingSentence = timingSentences.find((sentence) => answer.answer.endsWith(sentence));
   const hasTiming = timingSentence !== undefined;
   const directAnswer = timingSentence ? answer.answer.slice(0, -timingSentence.length).trim() : answer.answer;
@@ -215,7 +218,8 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       {answer.timing ? <CareerTiming timing={answer.timing} concise={Boolean(ledger)} /> : hasTiming && <section><h4>Timing</h4><p>{timingSentence}</p></section>}
       {ledger && (answer.limitations?.length ?? 0) > 0 && <section className="limitation-panel"><h4>What this does not establish</h4><ul>{answer.limitations?.map((item) => <li key={item}>{item}</li>)}</ul></section>}
     </>}
-    {provisional.length > 0 && <ProvisionalInterpretations items={provisional} />}
+    {approved.length > 0 && <GeneralApprovalReadings items={approved} />}
+    {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
     <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} />
     <AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} />
     <details className="evidence-details"><summary>View governed evidence &amp; methodology</summary>
@@ -227,7 +231,8 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       {!ledger && selection && <details className="technical-disclosure"><summary>Technical rule details</summary><p className="evidence-state-line">{selection.selected_matched.length} MATCH · {selection.relevant_unmatched.length} NO_MATCH/FALSE · {selection.relevant_unknown.length} UNKNOWN</p><RuleDiagnostics selection={selection} /></details>}
       {hasPlannedConsultation && answer.timing && <CareerTiming timing={answer.timing} concise />}
       <RuleReviewTypes items={answer.rule_review_types} />
-      {provisional.length > 0 && <ProvisionalJustifications items={provisional} />}
+      {approved.length > 0 && <ProvisionalJustifications items={approved} heading="Readings under general approval: full justification" />}
+      {drafts.length > 0 && <ProvisionalJustifications items={drafts} />}
       <QuestionUnderstanding intents={intents} />
     </details>
   </article>;
@@ -359,15 +364,21 @@ const HELD_TRANSLATION = "Held with the wording until the expert review (it is i
 const TRANSLATION_ONLY_HELD = "Not shown in the app; the full translation is in the final review pack.";
 
 function ProvisionalBadge({ label }: { label: ProvisionalInterpretation["badge"] }) {
-  return <span className="provisional-badge">{label}</span>;
+  return <span className={label === GENERAL_APPROVAL_LABEL ? "provisional-badge general-approval-badge" : "provisional-badge"}>{label}</span>;
 }
 
-/** NEXT-PROVISIONAL-01: matched provisional rules, kept apart from the reviewed answer. */
+/** NEXT-GENERAL-APPROVAL: the readings the reviewer's general approval covers, shown by default
+ * under one label and apart from the reviewed answer; each carries the label again in the evidence. */
+function GeneralApprovalReadings({ items }: { items: ProvisionalInterpretation[] }) {
+  return <section className="general-approval-readings" aria-label={GENERAL_APPROVAL_HEADING}><h4>{GENERAL_APPROVAL_HEADING}</h4><ProvisionalBadge label={GENERAL_APPROVAL_LABEL} /><p className="provisional-note">{GENERAL_APPROVAL_NOTE} <a href="#about-review-labels">What the review labels mean</a></p>{items.map((item) => <article className="provisional-item" key={item.rule_id}><p className="provisional-placement">{item.placement_explanation}</p><p>{item.statement}</p>{item.periods && item.periods.length > 0 && <ul className="general-approval-periods">{item.periods.map((period) => <li key={period}>{period}</li>)}</ul>}</article>)}</section>;
+}
+
+/** NEXT-PROVISIONAL-01: matched draft provisional rules, kept apart from the reviewed answer. */
 function ProvisionalInterpretations({ items }: { items: ProvisionalInterpretation[] }) {
   return <section className="provisional-interpretations" aria-label="Provisional interpretations"><h4>Provisional interpretations</h4><p className="provisional-note">{PROVISIONAL_NOTE}</p>{items.map((item) => <article className="provisional-item" key={item.rule_id}><ProvisionalBadge label={item.badge} /><p className="provisional-placement">{item.placement_explanation}</p><p>{item.statement}</p></article>)}</section>;
 }
 
 /** The full justification of each provisional rule, in the evidence disclosure. */
-function ProvisionalJustifications({ items }: { items: ProvisionalInterpretation[] }) {
-  return <section className="provisional-justifications"><h5>Provisional rules: full justification</h5>{items.map(({ justification: j, ...item }) => <article className="evidence-item provisional-justification" key={item.rule_id}><ProvisionalBadge label={item.badge} /><dl><dt>Rule</dt><dd><code>{item.rule_id}</code> · {item.rule_version} · {item.corpus_release}</dd><dt>Source</dt><dd>{j.source_work}</dd><dt>Verse / locator</dt><dd>{j.locator}</dd><dt>Original text</dt>{j.original_text_held ? <dd className="provisional-source-held">{j.original_text}</dd> : <dd lang="sa">{j.original_text}</dd>}<dt>Draft translation</dt><dd>{j.draft_translation ?? (item.wording_held ? HELD_TRANSLATION : TRANSLATION_ONLY_HELD)}</dd>{j.held_reason && <><dt>{item.wording_held ? "Why the wording is held" : "Why the translation is not shown"}</dt><dd>{j.held_reason}</dd></>}<dt>Interpretive reasoning</dt><dd>{j.interpretive_reasoning}</dd><dt>Conventions used</dt><dd><ul>{j.conventions.map((convention) => <li key={convention}>{convention}</li>)}</ul></dd><dt>Confidence</dt><dd>{titleCase(j.confidence)} (author's own)</dd><dt>Author</dt><dd>{j.author}</dd><dt>Status</dt><dd>{item.badge}</dd>{j.transcription_notes && <><dt>Transcription notes</dt><dd>{j.transcription_notes}</dd></>}<dt>Facts</dt><dd>{item.fact_ids.join(", ")}</dd></dl></article>)}</section>;
+function ProvisionalJustifications({ items, heading = "Provisional rules: full justification" }: { items: ProvisionalInterpretation[]; heading?: string }) {
+  return <section className="provisional-justifications"><h5>{heading}</h5>{items.map(({ justification: j, ...item }) => <article className="evidence-item provisional-justification" key={item.rule_id}><ProvisionalBadge label={item.badge} /><dl><dt>Rule</dt><dd><code>{item.rule_id}</code> · {item.rule_version} · {item.corpus_release}</dd><dt>Source</dt><dd>{j.source_work}</dd><dt>Verse / locator</dt><dd>{j.locator}</dd><dt>Original text</dt>{j.original_text_held ? <dd className="provisional-source-held">{j.original_text}</dd> : <dd lang="sa">{j.original_text}</dd>}<dt>Draft translation</dt><dd>{j.draft_translation ?? (item.wording_held ? HELD_TRANSLATION : TRANSLATION_ONLY_HELD)}</dd>{j.held_reason && <><dt>{item.wording_held ? "Why the wording is held" : "Why the translation is not shown"}</dt><dd>{j.held_reason}</dd></>}<dt>Interpretive reasoning</dt><dd>{j.interpretive_reasoning}</dd><dt>Conventions used</dt><dd><ul>{j.conventions.map((convention) => <li key={convention}>{convention}</li>)}</ul></dd><dt>Confidence</dt><dd>{titleCase(j.confidence)} (author's own)</dd><dt>Author</dt><dd>{j.author}</dd><dt>Status</dt><dd>{item.badge}</dd>{j.transcription_notes && <><dt>Transcription notes</dt><dd>{j.transcription_notes}</dd></>}<dt>Facts</dt><dd>{item.fact_ids.join(", ")}</dd></dl></article>)}</section>;
 }
