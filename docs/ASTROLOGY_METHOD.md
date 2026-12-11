@@ -908,7 +908,8 @@ No doctrine, rule, wording or calculation setting changed.
   question's part text. "Delete my data" calls `POST /api/v1/consultation/forget` with every
   consultation id the page was issued. The web app asks for consent before the first chart
   (versioned, `lib/privacy.ts`) and shows the disclaimer in the footer and on the About page
-  (`#about`). Inventory and drafts for the owner's lawyer: `docs/legal/` (DRAFT).
+  (`#about`). Data inventory, notice and disclaimer: `docs/legal/` (reviewed by
+  the owner's lawyer, owner's statement 2026-12-11).
 - **Cross-check harness (open item 5).** `validation/crosscheck.py` compares the production
   engines' D1 longitudes (1′), signs, nakshatras, padas, houses, D9/D10 signs (exact) and
   Vimshottari dates (1 day) with owner-supplied synthetic reference charts in
