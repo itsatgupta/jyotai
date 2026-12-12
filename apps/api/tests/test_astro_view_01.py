@@ -654,7 +654,26 @@ def test_a_sub_period_is_described_by_its_own_lord() -> None:
         assert match is not None and match.group(1).lower() == lord, text
 
 
-def test_provisional_items_only_with_the_toggle() -> None:
+def test_provisional_items_under_general_approval_by_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """NEXT-PANEL-FIX (owner decision, 2026-12-12): the view reads a provisional rule the reader
+    sees, as the panel and the commentaries do: under the general approval by default, so the view
+    labels it and covers it with the toggle off too."""
+    writer = FakeWriter()
+    test_client = client(view_writer(writer))
+    (off,) = answers(test_client, QUESTIONS["children"])
+    view_off = fetch(test_client, off)
+    (payload,) = (json.loads(r.user_payload_json)["INPUT"] for r in writer.requests)
+    assert payload["provisional_items_included"] is True
+    (item,) = [r for r in payload["rules_shown_in_the_answer"] if r["kind"] == "provisional item"]
+    (shown,) = [i for i in off["provisional_interpretations"] if i["kind"] == "rule"]
+    assert shown["approval"] == "REVIEWER_GENERAL_APPROVAL"
+    assert view_off is not None and view_off["mentions_provisional"] is True
+
+
+def test_provisional_items_only_with_the_toggle(no_general_approval: None) -> None:
+    """A draft provisional item (no general approval) only with the toggle."""
     writer = FakeWriter()
     test_client = client(view_writer(writer))
     # On this synthetic chart the Children answer shows a provisional rule (toggle on).

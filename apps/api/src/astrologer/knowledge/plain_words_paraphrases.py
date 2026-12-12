@@ -112,7 +112,10 @@ def rule_catalogue() -> tuple[CatalogueRule, ...]:
         ACTIVE_PRODUCTION_RELEASE,
         WITHHELD_WORDING_RULE_IDS,
     )
-    from astrologer.knowledge.career_timing_readings import ACTIVE_CAREER_TIMING_READINGS
+    from astrologer.knowledge.career_timing_readings import (
+        ACTIVE_CAREER_TIMING_READINGS,
+        HOLD_REASONS,
+    )
     from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
     from astrologer.timing_rules.models import ProductionCareerTimingReleaseV2
     from astrologer.timing_rules.registry import get_active_timing_release
@@ -171,8 +174,11 @@ def rule_catalogue() -> tuple[CatalogueRule, ...]:
                 f"{provisional.justification.confidence.value} confidence",
             )
         )
-    # Last, so the review sheet's A1-A40 keep their numbers.
-    for reading in ACTIVE_CAREER_TIMING_READINGS.readings:
+    # Last, so the review sheet's A1-A40 keep their numbers.  NEXT-PANEL-FIX: P1, P3, P4 and P6,
+    # shown again, after P2 and P5 (stable sort), so that A41-A43 keep theirs too.
+    for reading in sorted(
+        ACTIVE_CAREER_TIMING_READINGS.readings, key=lambda reading: reading.code in HOLD_REASONS
+    ):
         if reading.wording != "shown" or child_wording_violation(reading.statement):
             continue
         rules.append(

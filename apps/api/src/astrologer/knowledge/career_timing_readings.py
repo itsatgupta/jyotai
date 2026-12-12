@@ -8,6 +8,13 @@ held reading shows nothing anywhere, whatever the toggle or an approval says: it
 held notice, and its drafted wording is kept apart (``proposed_wording``) for the review pack only.
 P2 and P5 are v1's records, unchanged, and stay shown under the general approval.
 
+**NEXT-PANEL-FIX (owner decision, Atul, 2026-12-12; corpus v3):** P1, P3, P4 and P6 are **shown
+again** under the reviewer's general approval, as before NEXT-TIMING-FIX: corpus v3 holds v1's
+seven records unchanged, so each is covered by its v1 register entry again (register v3).  The
+project owner and Pandit Shastri check the four after launch; the review pack still asks about
+them first, with the questions and the reasons they were held (:data:`HOLD_REASONS`).  Corpus v2
+stays defined, for the record and its tests.
+
 P1–P6 are the Dasha-for-Career verses of the Part 1 packet
 (``research/next_dasha_01_review/review-packet.md``): BPHS selected edition,
 अथ दशाफलाध्यायः, vv. 79, 83, 85 and 89.  The reviewer's itemised verdicts of 2026-11-24 held them
@@ -434,19 +441,24 @@ CAREER_TIMING_READINGS_V1: Final = CareerTimingReadingCorpus(
     ),
 )
 
-# NEXT-TIMING-FIX: why each reading is held (owner decision, 2026-12-11).
+# NEXT-TIMING-FIX: why each reading was held (owner decision, 2026-12-11).  NEXT-PANEL-FIX: the
+# same reasons are what the review pack asks the reviewer to settle first (they are shown again).
+HOLD_REASONS: Final[Mapping[str, str]] = {
+    "P1": "The clause may belong to the eighth lord: the edition's Hindi gives it to the eighth "
+    "lord, its Sanskrit order to the tenth.",
+    "P3": "The pack the reviewer approved quoted the verse wrongly (it did not give the words the "
+    "edition prints).",
+    "P4": "The pack the reviewer approved quoted the verse wrongly (it did not give the word the "
+    "edition prints).",
+    "P6": "The reviewer wrote on 2026-11-24 that it is not to go live on the inference that the "
+    "printed word is शुभा.",
+}
 _HELD_UNTIL: Final = (
     "Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review."
 )
+# Corpus v2's ``held_reason`` of each held reading.
 HELD_READINGS: Final[Mapping[str, str]] = {
-    "P1": "The clause may belong to the eighth lord: the edition's Hindi gives it to the eighth "
-    f"lord, its Sanskrit order to the tenth. {_HELD_UNTIL}",
-    "P3": "The pack the reviewer approved quoted the verse wrongly (it did not give the words the "
-    f"edition prints). {_HELD_UNTIL}",
-    "P4": "The pack the reviewer approved quoted the verse wrongly (it did not give the word the "
-    f"edition prints). {_HELD_UNTIL}",
-    "P6": "The reviewer wrote on 2026-11-24 that it is not to go live on the inference that the "
-    f"printed word is शुभा. {_HELD_UNTIL}",
+    code: f"{reason} {_HELD_UNTIL}" for code, reason in HOLD_REASONS.items()
 }
 
 
@@ -472,4 +484,11 @@ CAREER_TIMING_READINGS_V2: Final = CareerTimingReadingCorpus(
     ),
 )
 
-ACTIVE_CAREER_TIMING_READINGS: Final = CAREER_TIMING_READINGS_V2
+# NEXT-PANEL-FIX (owner decision, 2026-12-12): P1, P3, P4 and P6 shown again under the general
+# approval, as before NEXT-TIMING-FIX: v1's seven records, unchanged (so their register entries and
+# hashes are v1's).
+CAREER_TIMING_READINGS_V3: Final = CareerTimingReadingCorpus(
+    corpus_version="v3", readings=CAREER_TIMING_READINGS_V1.readings
+)
+
+ACTIVE_CAREER_TIMING_READINGS: Final = CAREER_TIMING_READINGS_V3

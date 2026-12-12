@@ -156,9 +156,15 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
     # how the three timing readings' drafts were written.
     readings = {rule.rule_id for rule in rules if rule.kind == "timing_reading"}
     assert set(ENGINEERING_NOTES) == _ids(set(REFUSED)) | readings
-    for rule_id in readings:
+    drafted = {r.rule_id for r in active_paraphrase_corpus().records if r.kind == "timing_reading"}
+    assert len(drafted) == 3 and len(readings) == 7
+    for rule_id in drafted:
         assert ENGINEERING_NOTES[rule_id].startswith("NEXT-TIMING-FIX (2026-12-11): written by")
         assert "Not shown until you approve it." in ENGINEERING_NOTES[rule_id]
+    # NEXT-PANEL-FIX: P1, P3, P4 and P6, shown again, have no draft.
+    for rule_id in readings - drafted:
+        assert ENGINEERING_NOTES[rule_id].startswith("NEXT-PANEL-FIX (2026-12-12): P")
+        assert "No plain words have been drafted for it" in ENGINEERING_NOTES[rule_id]
     for number, reason in REFUSED.items():
         note = ENGINEERING_NOTES[rules[number - 1].rule_id]
         assert note.startswith("Round 2 (2026-12-03): recorded as the owner's edit"), number

@@ -8,8 +8,9 @@ Owner decisions (Atul, 2026-12-11):
   natal rule, Dasha, synthesis; never a synthesis point where the house lord's own rule is held);
 * plain words for P2 and P5 are drafts for the owner: not shown until approved.
 
-P1, P3, P4 and P6 are held: ``test_general_approval``.  Every birth here is synthetic; no model is
-called (the view runs with the stand-in writer).
+P1, P3, P4 and P6 were held here (corpus v2) and are shown again since NEXT-PANEL-FIX
+(``test_general_approval``, ``test_panel_fix``).  Every birth here is synthetic; no model is called
+(the view runs with the stand-in writer).
 """
 
 import json
@@ -148,12 +149,10 @@ def test_each_commentary_is_verbatim_labelled_and_after_the_walkthrough(provisio
                 assert paragraph["cites"] == [f"commentary:{record.commentary_id}"]
                 assert commentary_violation(record.text, SITUATIONS[record.commentary_id]) is None
                 # Shown by default under the general approval, like every item it covers (a web
-                # app older than this field shows the badge too); one on a provisional rule only
-                # with the toggle on.
-                situation = SITUATIONS[record.commentary_id]
+                # app older than this field shows the badge too).  NEXT-PANEL-FIX: so is the one
+                # on the provisional 7th lord in the 12th, whose rule is under it too.
                 assert paragraph["provisional"] is True
-                assert paragraph.get("general_approval", False) is not situation.provisional
-                assert provisional or not situation.provisional
+                assert paragraph["general_approval"] is True
                 seen += 1
     assert seen >= 6
 

@@ -132,6 +132,21 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
             ),
         )
     },
+    # NEXT-PANEL-FIX (owner decision, 2026-12-12): P1, P3, P4 and P6 shown again (A44-A47).
+    **{
+        rule_id: (
+            f"NEXT-PANEL-FIX (2026-12-12): {code} is shown again under the reviewer's general "
+            "approval, as before NEXT-TIMING-FIX. No plain words have been drafted for it (the "
+            "task did not ask for them), so the panel shows nothing for it; a draft can be "
+            "written on request and would wait here for your approval."
+        )
+        for code, rule_id in (
+            ("P1", "provisional.bphs.timing.career.10th_lord.dasha.v1"),
+            ("P3", "provisional.bphs.timing.career.9th_lord.in_10.md.v1"),
+            ("P4", "provisional.bphs.timing.career.5th_lord.in_10.md.v1"),
+            ("P6", "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1"),
+        )
+    },
     "bphs.d1.house_lord.10.equals_1.v1": (
         f"{_ROUND2}, with 'greater comfort later in life' (round 1's 'more comfort' failed "
         "`ranking_wording:more`)."

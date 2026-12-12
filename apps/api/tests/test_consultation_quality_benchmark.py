@@ -61,6 +61,7 @@ RESULTS_V34 = Path(__file__).parent / "fixtures" / "consultation_quality_v34_res
 RESULTS_V35 = Path(__file__).parent / "fixtures" / "consultation_quality_v35_results.json"
 RESULTS_V36 = Path(__file__).parent / "fixtures" / "consultation_quality_v36_results.json"
 RESULTS_V37 = Path(__file__).parent / "fixtures" / "consultation_quality_v37_results.json"
+RESULTS_V38 = Path(__file__).parent / "fixtures" / "consultation_quality_v38_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -68,13 +69,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v37_api_responses() -> None:
-    # NEXT-TIMING-FIX: the replay points at v37; v36 and earlier stay as historical records
-    # (``test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly``).
+def test_frozen_consultation_journeys_reproduce_v38_api_responses() -> None:
+    # NEXT-PANEL-FIX: the replay points at v38; v37 and earlier stay as historical records
+    # (``test_v38_changes_v37_only_by_p1_shown_again_and_the_v56_commentary``).
     actual = run()
-    expected = json.loads(RESULTS_V37.read_text())
+    expected = json.loads(RESULTS_V38.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V37.read_text()
+    assert '"birth_input"' not in RESULTS_V38.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -344,10 +345,11 @@ def test_frozen_consultation_journeys_reproduce_v37_api_responses() -> None:
         # v30: - the held Education rule (J13) and the held 7th-lord rule (J15, J17).
         # v36: + 13 Career timing readings (P1 on 12 journeys, P2 on one), shown flag off too.
         # v37: - the 12 P1 readings (held again, NEXT-TIMING-FIX); P2's one stays.
-        "provisional_items_flag_on": 67,
+        # v38: + the 12 P1 readings again (shown again, NEXT-PANEL-FIX).
+        "provisional_items_flag_on": 79,
         "signification_items_flag_on": 58,
-        "items_with_badge": 67,
-        "items_with_full_justification": 67,
+        "items_with_badge": 79,
+        "items_with_full_justification": 79,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
@@ -357,6 +359,7 @@ def test_frozen_consultation_journeys_reproduce_v37_api_responses() -> None:
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
+            "provisional.bphs.timing.career.10th_lord.dasha.v1": 12,
             "provisional.bphs.timing.career.11th_lord.dasha.v1": 1,
             "provisional.signification.bhava.11.labha": 7,
             "provisional.signification.bhava.2.dhana": 7,
@@ -2591,6 +2594,10 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
+    # v38's panel checks.
+    assert actual["plain_words_counts"].pop("panels_repeating_a_sentence") == 0
+    assert actual["plain_words_counts"].pop("repeated_sentences") == {}
+    assert actual["plain_words_counts"].pop("commentaries_not_shown_by_default") == 0
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -2772,9 +2779,138 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     expected = json.loads(RESULTS_V36.read_text())
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
-    # The new check counts P1's own texts, shown again here.
-    assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") > 0
+    # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
+    assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
+    assert actual["plain_words_counts"].pop("panels_repeating_a_sentence") == 0
+    assert actual["plain_words_counts"].pop("repeated_sentences") == {}
+    assert actual["plain_words_counts"].pop("commentaries_not_shown_by_default") == 0
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
     assert actual == expected
+
+
+# v38 (NEXT-PANEL-FIX, owner decisions of 2026-12-12): P1, P3, P4 and P6 are shown again under the
+# general approval, as in v36; the commentary on the 7th lord in the 12th shows by default; a
+# running-period commentary is held out where the lord's own placement rule is held.  Every changed
+# journey, and why.
+V38_P1_JOURNEYS = {
+    # The journeys v37 took P1 from (``V37_HELD_P1_JOURNEYS``): its item is back, as in v36.
+    "journeys": "J03 J07 J09 J10 J20 J23 J24 J25 J26 J32 J33 J34",
+    "comparison_journeys": "C02 C04",
+}
+V38_PANEL_COMMENTARY_JOURNEYS = {
+    **V37_PANEL_COMMENTARY_JOURNEYS,
+    # + M06, M07 and M08: the chart with the 7th lord in the 12th, whose provisional rule (v.56)
+    # is shown under the general approval: its commentary now shows with the toggle off too.
+    "marriage_journeys": "M06 M07 M08 M09 M10",
+}
+
+
+def test_v38_changes_v37_only_by_p1_shown_again_and_the_v56_commentary() -> None:
+    before = json.loads(RESULTS_V37.read_text())
+    after = json.loads(RESULTS_V38.read_text())
+    v36 = json.loads(RESULTS_V36.read_text())
+    assert after["result_version"] == "consultation_quality_v38"
+    assert after["comparison_baseline"] == "consultation_quality_v37"
+    assert set(after) == set(before)
+    changed: dict[str, list[str]] = {}
+    for name in before:
+        if not name.endswith("journeys"):
+            continue
+        for old, new, first in zip(before[name], after[name], v36[name], strict=True):
+            if old != new:
+                changed.setdefault(name, []).append(old["id"])
+            # With P1 set aside, every journey is v37's; and each is v36's byte for byte (v36 had
+            # P1 and no panel commentary; the frozen rows never carry the flag-on panel).
+            assert _without_held_readings(new) == old, (name, old["id"])
+            assert new == first, (name, old["id"])
+    assert changed == {name: ids.split() for name, ids in V38_P1_JOURNEYS.items()}
+    commentaries = after["panel_commentary_counts"]
+    assert commentaries["changed_journeys"] == {
+        name: ids.split() for name, ids in V38_PANEL_COMMENTARY_JOURNEYS.items()
+    }
+    old_commentaries = before["panel_commentary_counts"]
+    assert commentaries["commentaries_by_id"] == old_commentaries["commentaries_by_id"] | {
+        "marriage.natal.lord7_in_12": 3
+    }
+    assert commentaries["commentaries"] == old_commentaries["commentaries"] + 3
+    assert commentaries["answers_with_commentaries"] == (
+        old_commentaries["answers_with_commentaries"] + 3
+    )
+    # Every count is v37's except these (and each such count is v36's where v36 had it).
+    moved = {key for key in before if not key.endswith("journeys") and before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        # More strings to check (the P1 items); still 0 violations.
+        "child_guard_counts",
+        "reply_date_counts",
+        # The P1 items back, flag off (general approval) and on (provisional counts).
+        "general_approval_counts",
+        "provisional_counts",
+        # The v.56 commentary in three Marriage panels; the new panel checks.
+        "panel_commentary_counts",
+        "plain_words_counts",
+    }
+    for key in ("child_guard_counts", "reply_date_counts", "provisional_counts"):
+        assert after[key] == v36[key], key
+    # The register's name aside (v1 then, v3 now: the same 40 entries).
+    assert after["general_approval_counts"] == v36["general_approval_counts"] | {
+        "register": "jyotish.general-approval@v3"
+    }
+    old_panel, new_panel = before["plain_words_counts"], after["plain_words_counts"]
+    assert set(new_panel) - set(old_panel) == {
+        "panels_repeating_a_sentence",
+        "repeated_sentences",
+        "commentaries_not_shown_by_default",
+    }
+    for key in old_panel:
+        if key != "paragraph_topics":
+            assert old_panel[key] == new_panel[key], key
+    assert new_panel["paragraph_topics"] == old_panel["paragraph_topics"] | {
+        "commentary": old_panel["paragraph_topics"]["commentary"] + 3
+    }
+
+
+def test_v38_shows_no_held_text_repeats_no_sentence_and_passes_every_guard() -> None:
+    after = json.loads(RESULTS_V38.read_text())
+    counts = after["general_approval_counts"]
+    assert counts["register"] == "jyotish.general-approval@v3"
+    assert (counts["items_covered"], counts["items_kept_held"]) == (40, 18)
+    for key in (
+        "items_outside_the_register",
+        "guard_violations",
+        "held_texts_shown",
+        "held_items_shown",
+        "items_on_one_line_replies",
+        "timing_items_without_periods",
+    ):
+        assert counts[key] == 0, key
+    assert counts["items"] == counts["items_with_the_label"] == 617
+    assert counts["items_by_id"]["provisional.bphs.timing.career.10th_lord.dasha.v1"] == 18
+    panel = after["plain_words_counts"]
+    assert panel["responses_with_a_held_timing_reading"] == 0
+    assert panel["guard_violations"] == panel["repeated_walkthrough_steps"] == 0
+    assert panel["panels_repeating_a_sentence"] == 0 and panel["repeated_sentences"] == {}
+    assert panel["commentaries_not_shown_by_default"] == 0
+    assert panel["provisional_paragraphs_with_toggle_off"] == 0
+    assert panel["provisional_paragraphs_without_badge"] == 0
+    assert panel["paraphrases_shown_unapproved"] == panel["paraphrases_shown_text_mismatch"] == 0
+    assert panel["flag_on_result_identical_to_flag_off"] is True
+    assert panel["hard_gates"] == {"PASS": panel["answers"]}
+    commentaries = after["panel_commentary_counts"]
+    assert {key: value for key, value in commentaries.items() if isinstance(value, int)} == {
+        "answers": 314,
+        "answers_with_commentaries": 43,
+        "commentaries": 81,
+        "answers_with_more_than_two": 0,
+        "outside_career_and_marriage": 0,
+        "without_the_label": 0,
+        "not_verbatim": 0,
+        "not_after_the_walkthrough": 0,
+        "out_of_order": 0,
+        "synthesis_where_the_lords_rule_is_held": 0,
+        "guard_violations": 0,
+        "dasha_commentaries_with_the_lords_placement_held": 0,
+    }

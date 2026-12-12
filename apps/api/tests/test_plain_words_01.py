@@ -47,6 +47,14 @@ from astrologer.main import create_app
 REPO = Path(__file__).resolve().parents[3]
 REVIEW_DOC = REPO / "docs" / "review" / "plain-words-review.md"
 TOKEN = "p" * 43
+# NEXT-PANEL-FIX: the Career timing readings shown again (P1, P3, P4, P6), in the sheet as A44-A47
+# without a draft.
+UNDRAFTED = (
+    "provisional.bphs.timing.career.10th_lord.dasha.v1",
+    "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
+    "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
+    "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1",
+)
 AS_OF = "2026-12-03T00:00:00+00:00"
 
 
@@ -155,14 +163,16 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
     rules = rule_catalogue()
     kinds = [rule.kind for rule in rules]
     # NEXT-TIMING-FIX: + the three Career timing readings still shown (P2, P5a, P5b), last.
-    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (43, 24, 2)
+    # NEXT-PANEL-FIX: + P1, P3, P4 and P6, shown again, after them (A44-A47).
+    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (47, 24, 2)
     assert kinds.count("provisional") == 14
-    assert kinds[40:] == ["timing_reading"] * 3
+    assert kinds[40:] == ["timing_reading"] * 7
+    assert [rule.rule_id for rule in rules[43:]] == list(UNDRAFTED)
     domains: dict[str, int] = {}
     for rule in rules:
         domains[rule.domain] = domains.get(rule.domain, 0) + 1
     assert domains == {
-        "career": 12,
+        "career": 16,
         "wealth": 12,
         "spirituality": 5,
         "education": 4,
@@ -187,7 +197,11 @@ def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
     # every check.
     corpus = active_paraphrase_corpus()
     rules = rule_catalogue()
-    assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
+    # NEXT-PANEL-FIX: P1, P3, P4 and P6 (shown again) have no draft; the panel shows nothing for
+    # them until one is written and approved.
+    assert [record.rule_id for record in corpus.records] == [
+        rule.rule_id for rule in rules if rule.rule_id not in UNDRAFTED
+    ]
     for record in corpus.records:
         assert record.status in {"DRAFT", "OWNER_APPROVED"}
         if record.status == "DRAFT":
@@ -508,11 +522,14 @@ def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
         f"In plain words, the reviewed timing rule above means ({OWNER_APPROVED_LABEL}): "
     )
     assert "In the reviewed BPHS" not in rule["text"]
-    # NEXT-GENERAL-APPROVAL: this chart showed the P1 timing reading, so the note said what it
-    # is; NEXT-TIMING-FIX: P1 is held, no reading is shown and the note is the plain MATCH note.
-    assert not [i for i in answer["provisional_interpretations"] if i["kind"] == "timing"]
-    assert _text(_panel(answer), "no_date_or_ranking") == TIMING_NOTES["MATCH"]
-    assert GENERAL_APPROVAL_TIMING_NOTE not in json.dumps(answer["plain_words"])
+    # NEXT-GENERAL-APPROVAL: this chart shows the P1 timing reading, so the note says what it is
+    # (NEXT-TIMING-FIX held P1 and the note was the plain MATCH note; NEXT-PANEL-FIX shows it
+    # again).
+    (reading,) = [i for i in answer["provisional_interpretations"] if i["kind"] == "timing"]
+    assert reading["rule_id"] == "provisional.bphs.timing.career.10th_lord.dasha.v1"
+    assert _text(_panel(answer), "no_date_or_ranking") == (
+        f"{TIMING_NOTES['MATCH']} {GENERAL_APPROVAL_TIMING_NOTE}"
+    )
 
 
 # --- switches -------------------------------------------------------------------------------
@@ -594,14 +611,16 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
     corpus = {record.rule_id: record for record in active_paraphrase_corpus().records}
     for rule in rule_catalogue():
         assert f"`{rule.rule_id}`" in sheet
-        draft = " ".join(corpus[rule.rule_id].text.split())
+        record = corpus.get(rule.rule_id)
+        draft = " ".join(record.text.split()) if record else "(no draft)"
         row = f"| {' '.join(rule.statement.split())} | {draft} |"
         assert row in sheet, rule.rule_id
     # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40;
     # NEXT-TIMING-FIX: the three timing readings' drafts, A41-A43).
     drafts = sum(record.status == "DRAFT" for record in corpus.values())
     assert sheet.count("- [ ] Approve as drafted") == drafts == 3
-    assert "1. **Part A** (3 of 43 rules still open;" in sheet
+    assert "1. **Part A** (3 of 47 rules still open;" in sheet
+    assert sheet.count("No draft yet.") == len(UNDRAFTED)
     assert sheet.index("- [ ] Approve as drafted") > sheet.index("### A41.")
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet

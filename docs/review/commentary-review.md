@@ -18,7 +18,7 @@ How the drafts were made: written by engineering's AI assistant (Claude Opus 5.5
 
 Sources: where this repository holds a locator of the selected edition (the bhāvesha-phala verses of the 10th and 7th lords, the two timing verses, the kāraka verse of Venus), the draft cites it. Where it holds none (sign dignity, kendra and trikona, vargottama, the Lagna lord), the draft cites the Parashari **principle** and says no verse has been located; please supply the verse if you want one recorded. No verse number was guessed.
 
-How the view uses them (owner's decisions, 2026-12-06): at most 2 commentaries per answer, taken in this order: a timing rule's, a natal rule's, a running period's, a synthesis point's; each only when its condition holds for the chart and the answer. A synthesis point is never shown where the natal rule of the house whose lord it speaks about is held or paused for that lord's placement (each such entry says where). A commentary may stand in for its rule's plain words, but the view still names the rule. The whole view stays within 400 words. A commentary is shown exactly as approved; an edit to a rule or to a condition makes the approval stale until you approve again.
+How the view uses them (owner's decisions, 2026-12-06): at most 2 commentaries per answer, taken in this order: a timing rule's, a natal rule's, a running period's, a synthesis point's; each only when its condition holds for the chart and the answer. A synthesis point (and, since 2026-12-12, a running period of the 10th or the 7th lord) is never shown where the natal rule of the house whose lord it speaks about is held or paused for that lord's placement (each such entry says where). A commentary on a provisional rule is shown wherever that rule is: since 2026-12-12 by default, as the rule is under the general approval. A commentary may stand in for its rule's plain words, but the view still names the rule. The whole view stays within 400 words. A commentary is shown exactly as approved; an edit to a rule or to a condition makes the approval stale until you approve again.
 
 Flagged for your specific judgement (⚑): the debilitation (nīca), sign dignity, vargottama and kendra commentaries; each says why.
 
@@ -322,6 +322,7 @@ Notes:
 
 - **Situation:** The running Mahadasha belongs to your 10th lord
 - **Condition (deterministic):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -341,6 +342,7 @@ Notes:
 
 - **Situation:** The running Antardasha belongs to your 10th lord
 - **Condition (deterministic):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -492,12 +494,12 @@ Notes:
 
 #### K21. Marriage · natal rule · `marriage.natal.lord7_in_12`
 
-- **Situation:** 7th lord in the 12th house (provisional rule shown, toggle on)
-- **Condition (deterministic):** the answer shows the provisional rule (provisional toggle on) `provisional.bphs.d1.house_lord.7.equals_12.marriage.v1` AND `jyotish.d1.house_lord.7.placement_house` = 12
+- **Situation:** 7th lord in the 12th house (provisional rule shown)
+- **Condition (deterministic):** the answer shows the provisional rule (shown by default under the general approval; a draft one only with the provisional toggle on) `provisional.bphs.d1.house_lord.7.equals_12.marriage.v1` AND `jyotish.d1.house_lord.7.placement_house` = 12
 - **Accompanies:** `provisional.bphs.d1.house_lord.7.equals_12.marriage.v1` (v1) (provisional)
 - **The rule as the answer shows it:** With the D1 seventh-house lord in the twelfth house, the text describes the spouse as beautiful (चारु).
 - **Its plain words (owner-approved, not independently certified):** This text says that when the lord of the seventh house in the D1 chart is placed in the twelfth house, the spouse is described as beautiful (चारु). This is what the text says, not a fixed fact about any particular person.
-- **Engineering's note:** The rule itself is provisional (not yet reviewed). Approving this commentary does not admit the rule; the commentary shows only with the provisional toggle on, next to the provisional item.
+- **Engineering's note:** The rule itself is provisional (not yet reviewed item by item). Approving this commentary does not admit the rule. Since 2026-12-12 (the project owner's decision) the commentary shows wherever the rule shows: by default, as the rule is under your general approval, next to the provisional item.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ सप्तमेशभावफलम्, verse 56; PDF p. 191 (printed p. 193) (provisional rule provisional.bphs.d1.house_lord.7.equals_12.marriage.v1)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -519,6 +521,7 @@ Notes:
 
 - **Situation:** The running Mahadasha belongs to your 7th lord
 - **Condition (deterministic):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.7.lord`
+- **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -538,6 +541,7 @@ Notes:
 
 - **Situation:** The running Antardasha belongs to your 7th lord
 - **Condition (deterministic):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.7.lord`
+- **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 

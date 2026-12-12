@@ -36,7 +36,10 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Final
 
-from astrologer.application.commentary_selection import placed_commentaries
+from astrologer.application.commentary_selection import (
+    placed_commentaries,
+    shown_provisional_rules,
+)
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_panel import PanelViewForm
 from astrologer.composition.astro_view import (
@@ -341,10 +344,16 @@ def build_astro_view_input(
     if answer.timing is not None and answer.timing.status == "MATCH":
         for index, window in enumerate(answer.timing.windows, 1):
             rule(f"rule:t{index}", "reviewed timing rule", window.reviewed_statement)
-    if include_provisional:
-        for index, provisional in enumerate(answer.provisional_interpretations, 1):
-            if provisional.kind == "rule" and not provisional.wording_held:
-                rule(f"prov:v{index}", "provisional item", provisional.statement)
+    # NEXT-PANEL-FIX (owner decision, 2026-12-12): a provisional rule the reader sees, as the panel
+    # and the commentaries read it: under the general approval by default, a draft one only with
+    # the toggle (numbered by its place in the answer, as before).
+    seen = {
+        id(item)
+        for item in shown_provisional_rules(answer, include_provisional=include_provisional)
+    }
+    for index, provisional in enumerate(answer.provisional_interpretations, 1):
+        if id(provisional) in seen:
+            rule(f"prov:v{index}", "provisional item", provisional.statement)
     # The parts of the panel the view explains, in reference form: everything but the Dasha
     # walkthrough (its periods come as the two sentences below).
     panel_paragraphs = [
@@ -490,7 +499,10 @@ def build_astro_view_input(
         input_version=version,
         domain=domain,
         area=_AREAS.get(domain, domain),
-        include_provisional=include_provisional,
+        # NEXT-PANEL-FIX: also when a provisional rule is read by default (under the general
+        # approval), so that the view labels it and must cover it.
+        include_provisional=include_provisional
+        or any(item.kind == "provisional item" for item in rules),
         panel=tuple(panel_paragraphs),
         answer_parts=tuple(answer_parts),
         rules=tuple(rules),

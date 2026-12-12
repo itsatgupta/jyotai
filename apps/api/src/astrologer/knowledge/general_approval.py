@@ -8,8 +8,10 @@ per item, each bound to the item's exact content by a SHA-256:
 * every provisional rule whose wording is shown and every provisional signification of
   ``research/final-review/review-pack.md``;
 * the Career timing readings of ``docs/review/sitting-2-pack.md`` whose wording is shown
-  (``knowledge.career_timing_readings``): since NEXT-TIMING-FIX (register v2) P2 and P5 only.  The
-  project owner set P1, P3, P4 and P6 back to held on 2026-12-11.
+  (``knowledge.career_timing_readings``).  The project owner set P1, P3, P4 and P6 back to held on
+  2026-12-11 (register v2: P2 and P5 only) and, on 2026-12-12 (NEXT-PANEL-FIX, register v3), showed
+  them again: all seven are covered, by v1's entries, and the owner and the reviewer check P1, P3,
+  P4 and P6 after launch.
 
 An entry's status is ``REVIEWER_GENERAL_APPROVAL``: the item is shown by default, labelled
 :data:`GENERAL_APPROVAL_LABEL`.  **Nothing becomes REVIEWED**: the item keeps its PROVISIONAL
@@ -69,9 +71,9 @@ SCOPE: Final = (
     "General approval of all content in the review packs for launch; itemised review after "
     "launch. It shows each covered item by default under the general-approval label. It makes "
     "nothing reviewed. It does not cover anything held for fear-based, fatalistic, childlessness "
-    "or child-sex wording, nor the Career timing readings P1, P3, P4 and P6, which the project "
-    "owner set back to held on 2026-12-11 until the reviewer confirms each in his itemised review, "
-    "and it changes no guard."
+    "or child-sex wording, and it changes no guard. The Career timing readings P1, P3, P4 and P6, "
+    "held by the project owner from 2026-12-11, are covered again by the owner's decision of "
+    "2026-12-12; the owner and the reviewer check them first after launch."
 )
 ItemKind = Literal["rule", "signification", "timing"]
 ApprovalStatus = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL"]

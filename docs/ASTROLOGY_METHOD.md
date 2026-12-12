@@ -1804,11 +1804,12 @@ bounded context only, not an event guarantee; no PD or transit refinement is adm
 
 ## Career timing readings P1–P6, under the reviewer's general approval (NEXT-GENERAL-APPROVAL)
 
-**NEXT-TIMING-FIX (owner decision, 2026-12-11): P1, P3, P4 and P6 are held again** until Pandit Shastri confirms each in
-his itemised review (P1 may belong to the 8th lord; P3 and P4 were misquoted in the pack he approved; P6 he said in
-writing not to take live). A held reading is shown nowhere, toggle on or off. **Only P2 and P5 are shown.** Corpus
-`jyotish.provisional.career-timing@v2`, register `jyotish.general-approval@v2`; record
-`docs/admissions/jyotish.general-approval.review-packs.v2.md`. The table below keeps all six for the conditions.
+**NEXT-PANEL-FIX (owner decision, 2026-12-12): all seven are shown again**, as before NEXT-TIMING-FIX: corpus
+`jyotish.provisional.career-timing@v3` is v1's records, register `jyotish.general-approval@v3` is v1's 40 entries; the
+owner and Pandit Shastri check P1, P3, P4 and P6 first after launch. Record
+`docs/admissions/jyotish.general-approval.review-packs.v3.md`. (From 2026-12-11, NEXT-TIMING-FIX, P1, P3, P4 and P6 had
+been held, corpus and register v2: P1 may belong to the 8th lord; P3 and P4 were misquoted in the pack he approved; P6
+he said in writing not to take live. A held reading is still shown nowhere, toggle on or off.)
 
 Not reviewed rules. Source: BPHS selected edition, *अथ दशाफलाध्यायः*, vv. 79, 83, 85 and 89, read from the page images
 (PDF pp. 436–438) on 2026-12-11 and quoted as printed. Code decides every condition from the D1 facts and the
@@ -1816,18 +1817,18 @@ Vimshottari periods; houses count from the D1 Lagna.
 
 | Code | Verse | Natal condition | Dasha | What the text names |
 | --- | --- | --- | --- | --- |
-| P1 (held) | 79 | none | 10th lord: Mahadasha (primary), Antardasha (secondary) | wealth through the king's shelter |
+| P1 | 79 | none | 10th lord: Mahadasha (primary), Antardasha (secondary) | wealth through the king's shelter |
 | P2 | 79 | none | 11th lord: Mahadasha (primary), Antardasha (secondary) | gain |
-| P3 (held) | 89 | 9th lord in the 10th | 9th lord's Mahadasha | राज्य: authority, office or status |
-| P4 (held) | 89 | 5th lord in the 10th | 5th lord's Mahadasha | सम्पत्: prosperity, wealth or resources |
+| P3 | 89 | 9th lord in the 10th | 9th lord's Mahadasha | राज्य: authority, office or status |
+| P4 | 89 | 5th lord in the 10th | 5th lord's Mahadasha | सम्पत्: prosperity, wealth or resources |
 | P5a, P5b | 85 | 4th lord in the 10th and 10th lord in the 4th | the 4th lord's, the 10th lord's Mahadasha | शुभ only; no result for work |
-| P6 (held) | 83 | 5th and 10th lords, two planets, in one sign | 5th lord's Mahadasha | शुभ only; no result for work |
+| P6 | 83 | 5th and 10th lords, two planets, in one sign | 5th lord's Mahadasha | शुभ only; no result for work |
 
 A missing fact gives no reading, never a negative one. The readings stay separate, are never combined or ranked, and do
 not change the reviewed Career timing status (v.87 and v.140 only). v.80 makes every house-lord Dasha depend on the
 lord's condition; JyotAI has no strength model, so it states the lord's sign dignity as a calculated fact when it is in
 its own, exaltation or debilitation sign and changes nothing. Open questions: the admission record
-`docs/admissions/jyotish.general-approval.review-packs.v1.md` (and v2 for the four held readings).
+`docs/admissions/jyotish.general-approval.review-packs.v1.md` (v2 and v3 for P1, P3, P4 and P6).
 
 ## Commentaries in the "In plain words" panel (NEXT-TIMING-FIX)
 
@@ -1839,8 +1840,19 @@ tested to agree chart by chart): the commentaries whose situation the code finds
 natal rule, running period (Dasha), synthesis point, each only where it has its place (a rule's commentary where that
 rule's plain words are shown; a running period's where the running periods are known); a synthesis point never where
 the lord it speaks of sits in a placement whose own natal rule is held or paused. Career and Marriage only (no other
-area has commentaries). The commentary on the provisional 7th lord in the 12th is chosen only with "Show provisional
-interpretations (beta)" on, as in the view. Benchmark v37: 78 commentaries on 40 of 314 answers, 0 guard violations.
+area has commentaries). Benchmark v37: 78 commentaries on 40 of 314 answers, 0 guard violations.
+
+**NEXT-PANEL-FIX (owner decisions, 2026-12-12), panel and view alike.** (1) A commentary on a provisional rule holds
+wherever the reader sees that rule: by default when the reviewer's general approval covers it, a DRAFT rule only with
+the toggle on (`commentary_selection.shown_provisional_rules`). So the commentary on the 7th lord in the 12th (v.56)
+shows by default, labelled like every item under the general approval (`general_approval: true`); the Astrologer's view
+(off) now reads the provisional rules under the general approval by default too, so that it carries the same
+commentary next to its rule. (2) A running-period commentary about the 10th or the 7th lord is held out wherever that
+lord sits in a placement whose own natal rule is held or paused (`CommentarySituation.lord_of` on the four
+running-period situations; the 10th lord in the 7th or 8th, the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or
+10th), as a synthesis point already is. The Venus (kāraka) running period has no house and is not held out, like the
+Venus dignity points. Benchmark v38: 81 commentaries on 43 of 314 answers (+ the v.56 commentary on M06–M08), 0 guard
+violations, 0 running-period commentaries in a held placement, no panel repeating a sentence.
 
 ## Plain words for the timing readings (drafts, NEXT-TIMING-FIX)
 
