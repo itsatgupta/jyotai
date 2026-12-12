@@ -120,6 +120,40 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
     expect(document.querySelector(".plain-words-provisional .provisional-badge")).toHaveTextContent("Provisional · medium confidence");
   });
 
+  // NEXT-TIMING-FIX: commentaries after the walkthrough, word for word, each with its label.
+  const LABEL = "Approved by Pandit Shastri (general approval); itemised review after launch" as const;
+  const commentary = (id: string, text: string, provisional = true, general = true): PlainWordsParagraph => ({
+    ...paragraph("commentary", text, provisional), cites: [`commentary:${id}`], badge: LABEL,
+    ...(general ? { general_approval: true } : {}),
+    commentary: { commentary_id: id, commentary_version: "v1", label: LABEL, reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 73"] },
+  });
+
+  it("shows each commentary with its label, the reviewer and sources in the tooltip (NEXT-TIMING-FIX)", () => {
+    const text = "When the lord of your 10th house sits in your 4th house, your work and your private life are tied together.";
+    const shown = { ...panel, paragraphs: [panel.paragraphs[0], panel.paragraphs[1], commentary("career.natal.lord10_in_4", text), ...panel.paragraphs.slice(2)] };
+    render(<PlainWords explanation={shown} />);
+    const found = document.querySelectorAll(".plain-words-commentary");
+    expect(found).toHaveLength(1);
+    expect(found[0]).toHaveTextContent(text);
+    expect(found[0]).toHaveAttribute("data-commentary", "career.natal.lord10_in_4");
+    const badge = found[0].querySelector(".general-approval-badge");
+    expect(badge).toHaveTextContent(LABEL);
+    expect(badge).toHaveAttribute("title", `${LABEL} (Pandit Shastri): BPHS (selected edition), verse 73`);
+    // A commentary is not a provisional item's paragraph.
+    expect(document.querySelector(".plain-words-provisional")).toBeNull();
+    // After the walkthrough, in the API's order.
+    const topics = [...document.querySelectorAll(".plain-words-paragraph")].map((node) => node.getAttribute("data-topic"));
+    expect(topics.slice(0, 3)).toEqual(["derivation", "dasha", "commentary"]);
+  });
+
+  it("shows a commentary on a provisional rule only while the toggle is on", () => {
+    const onProvisional = commentary("marriage.natal.lord7_in_12", "When the lord of your 7th house sits in your 12th house …", true, false);
+    const { rerender } = render(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, onProvisional] }} />);
+    expect(document.querySelector(".plain-words-commentary")).toBeNull();
+    rerender(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, onProvisional] }} showProvisional />);
+    expect(document.querySelector(".plain-words-commentary .provisional-badge")).toHaveTextContent(LABEL);
+  });
+
   it("labels term explanations owner-approved once the owner approved the glossary", () => {
     render(<PlainWords explanation={{ ...panel, glossary_owner_approved: true }} />);
     expect(PLAIN_WORDS_GLOSSARY_OWNER_NOTE).toBe("Term explanations are owner-approved, not independently certified.");

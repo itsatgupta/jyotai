@@ -67,7 +67,9 @@ MIN_SENTENCES: Final = 2
 MAX_SENTENCES: Final = 4
 MAX_PARAPHRASE_CHARS: Final = 700
 
-RuleKind = Literal["reviewed", "timing", "provisional"]
+# "timing_reading" (NEXT-TIMING-FIX): a Career timing reading shown under the reviewer's general
+# approval (P2, P5), never a reviewed timing rule.
+RuleKind = Literal["reviewed", "timing", "provisional", "timing_reading"]
 ParaphraseStatus = Literal["DRAFT", "OWNER_APPROVED", "REJECTED"]
 
 
@@ -103,13 +105,14 @@ class CatalogueRule(_Frozen):
 @cache
 def rule_catalogue() -> tuple[CatalogueRule, ...]:
     """Every rule an answer can show today, in a fixed order: reviewed natal rules (active
-    manifest order, withheld wording excluded), reviewed timing rules, then provisional rules
-    whose wording is shown.  A statement the children guard would hold is excluded too (the
-    app shows the held notice instead)."""
+    manifest order, withheld wording excluded), reviewed timing rules, provisional rules whose
+    wording is shown, then the Career timing readings whose wording is shown.  A statement the
+    children guard would hold is excluded too (the app shows the held notice instead)."""
     from astrologer.knowledge.admit02_pack_v1 import (
         ACTIVE_PRODUCTION_RELEASE,
         WITHHELD_WORDING_RULE_IDS,
     )
+    from astrologer.knowledge.career_timing_readings import ACTIVE_CAREER_TIMING_READINGS
     from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
     from astrologer.timing_rules.models import ProductionCareerTimingReleaseV2
     from astrologer.timing_rules.registry import get_active_timing_release
@@ -166,6 +169,21 @@ def rule_catalogue() -> tuple[CatalogueRule, ...]:
                 statement=provisional.statement,
                 reference=f"{ACTIVE_PROVISIONAL_CORPUS.release_id}, "
                 f"{provisional.justification.confidence.value} confidence",
+            )
+        )
+    # Last, so the review sheet's A1-A40 keep their numbers.
+    for reading in ACTIVE_CAREER_TIMING_READINGS.readings:
+        if reading.wording != "shown" or child_wording_violation(reading.statement):
+            continue
+        rules.append(
+            CatalogueRule(
+                rule_id=reading.reading_id,
+                rule_version=reading.reading_version,
+                kind="timing_reading",
+                domain="career",
+                statement=reading.statement,
+                reference=f"{ACTIVE_CAREER_TIMING_READINGS.release_id} ({reading.code}), "
+                f"{reading.justification.confidence.value} confidence",
             )
         )
     return tuple(rules)

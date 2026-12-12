@@ -11,16 +11,22 @@ explains, from code and fixed templates only, what the answer already contains:
 2. **The Dasha walkthrough**: the Moon's birth nakshatra and its lord, which Mahadasha the
    Vimshottari sequence began with, the fixed order, the Mahadasha and Antardasha running on
    the answer's date, and the other periods the answer names, each with its dates.
-3. **Rules in plain words**: for each reviewed or timing rule the answer shows whose
+3. **Commentaries** (NEXT-TIMING-FIX, owner decision of 2026-12-11; Career and Marriage): at most
+   two of the astrologer's commentaries written in advance (``knowledge.commentary``) whose
+   situation the code finds in the chart, each verbatim with its label, chosen exactly as the
+   Astrologer's view chooses them (``application.commentary_selection``).  Fixed texts: no
+   language model, and no text written at runtime.
+4. **Rules in plain words**: for each reviewed or timing rule the answer shows whose
    paraphrase the project owner approved, the admitted text verbatim, then the paraphrase
    with its label ("owner-approved, not independently certified").  A rule without an
    approved paraphrase gets nothing.
-4. **Terms**: at most three glossary entries, the domain's own terms first (the house lord,
+5. **Terms**: at most three glossary entries, the domain's own terms first (the house lord,
    the kāraka, the D9 for marriage), then the answer's Dasha and rule terms, then generic ones.
-5. **A timing note** in plain words (never a status code such as "NO_MATCH").
-6. **Provisional items**: each provisional rule the answer shows with an approved paraphrase,
-   with its own badge.  NEXT-GENERAL-APPROVAL: one the reviewer's general approval covers is
-   explained by default under the general-approval label, a DRAFT one only with the beta toggle;
+6. **A timing note** in plain words (never a status code such as "NO_MATCH").
+7. **Provisional items**: each provisional rule (and Career timing reading) the answer shows
+   with an approved paraphrase, with its own badge.  NEXT-GENERAL-APPROVAL: one the reviewer's
+   general approval covers is explained by default under the general-approval label, a DRAFT
+   one only with the beta toggle;
    and the timing note says what the Career timing readings under general approval are.
 
 Every value (sign, planet, house, nakshatra, date) comes from the calculated chart, the Dasha
@@ -46,6 +52,7 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Final
 
+from astrologer.application.commentary_selection import placed_commentaries
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_input import (
     build_plain_words_packet,
@@ -60,8 +67,14 @@ from astrologer.composition.models import (
     PlainWordsExplanation,
     PlainWordsParagraph,
     ProvisionalInterpretation,
+    ShownCommentary,
 )
 from astrologer.composition.plain_words import PlainWordsPacket, _alias_in, lord_houses
+from astrologer.knowledge.commentary import (
+    CommentaryContext,
+    CommentaryLibrary,
+    SelectedCommentary,
+)
 from astrologer.knowledge.glossary import Glossary, GlossaryEntry, active_glossary
 from astrologer.knowledge.plain_words_paraphrases import (
     ParaphraseCorpus,
@@ -70,6 +83,7 @@ from astrologer.knowledge.plain_words_paraphrases import (
     approved_paraphrases,
     statement_sha256,
 )
+from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
 PANEL_PROVIDER_ID: Final = "jyotai-deterministic"
 MAX_TERMS: Final = 3
@@ -327,12 +341,17 @@ def _nth_word(number: int) -> str:
 
 
 class PlainWordsPanel:
-    """Builds the deterministic panel; loads the glossary and the approved paraphrases once."""
+    """Builds the deterministic panel; loads the glossary and the approved paraphrases once.
+    ``commentary``: the library its commentaries come from (the app's; None: no commentary)."""
 
     def __init__(
-        self, glossary: Glossary | None = None, paraphrases: ParaphraseCorpus | None = None
+        self,
+        glossary: Glossary | None = None,
+        paraphrases: ParaphraseCorpus | None = None,
+        commentary: CommentaryLibrary | None = None,
     ) -> None:
         self._glossary = glossary or active_glossary()
+        self._commentary = commentary
         self._corpus = paraphrases or active_paraphrase_corpus()
         self._approved = approved_paraphrases(self._corpus)
 
@@ -354,6 +373,11 @@ class PlainWordsPanel:
         Astrologer's view reads them too)."""
         return self._approved
 
+    @property
+    def shows_commentaries(self) -> bool:
+        """True when a commentary can appear: the caller then passes ``context``."""
+        return self._commentary is not None and self._commentary.active
+
     def build(
         self,
         answer: DetailedComposedAnswer,
@@ -365,6 +389,7 @@ class PlainWordsPanel:
         include_provisional: bool,
         active_dasha: DashaChain | None,
         as_of: datetime,
+        context: CommentaryContext | None = None,
     ) -> PlainWordsExplanation | None:
         """The panel for a finished domain answer, or None when the answer has nothing to
         explain (no sentence at all)."""
@@ -377,6 +402,7 @@ class PlainWordsPanel:
             include_provisional=include_provisional,
             active_dasha=active_dasha,
             as_of=as_of,
+            context=context,
         )
         return None if built is None else built[0]
 
@@ -391,8 +417,10 @@ class PlainWordsPanel:
         include_provisional: bool,
         active_dasha: DashaChain | None,
         as_of: datetime,
+        context: CommentaryContext | None = None,
     ) -> tuple[PlainWordsExplanation, PanelViewForm] | None:
-        """The panel (as :meth:`build`) and its reference form for the Astrologer's view."""
+        """The panel (as :meth:`build`) and its reference form for the Astrologer's view.
+        ``context``: what the commentary conditions read for this answer (None: no commentary)."""
         packet = build_plain_words_packet(
             answer,
             chart=chart,
@@ -434,12 +462,21 @@ class PlainWordsPanel:
         )
         paragraphs.append(_timing_note(answer, domain, packet, readings=readings))
         paragraphs += self._provisional(shown_items)
+        # NEXT-TIMING-FIX: chosen and placed last, so that nothing above (the terms, the rules,
+        # the view's reference form) reads them.
+        commentaries = self._commentaries(
+            answer,
+            context,
+            include_provisional=include_provisional,
+            periods_shown=dasha_parts is not None and active_dasha is not None,
+        )
         digest = hashlib.sha256(
             "|".join(
                 (
                     packet.content_sha256(),
                     self._corpus.content_sha256(),
                     DETERMINISTIC_TEMPLATE_VERSION,
+                    *(item.record.model_dump_json() for item in commentaries),
                 )
             ).encode()
         ).hexdigest()
@@ -458,6 +495,11 @@ class PlainWordsPanel:
             for paragraph in paragraphs[len(walkthroughs) :]
         ]
         view_form = PanelViewForm(paragraphs=tuple(forms), values=tuple(values.values()))
+        # After the walkthroughs (owner, 2026-12-11).  Not part of the view's form: the view
+        # carries its own commentaries.
+        paragraphs[len(walkthroughs) : len(walkthroughs)] = [
+            _commentary_paragraph(item) for item in commentaries
+        ]
         explanation = PlainWordsExplanation(
             explainer_version=DETERMINISTIC_EXPLAINER_VERSION,
             prompt_version="none",
@@ -465,6 +507,9 @@ class PlainWordsPanel:
             packet_version=packet.packet_version,
             template_version=DETERMINISTIC_TEMPLATE_VERSION,
             paraphrase_corpus=self._corpus.release_id,
+            commentary_release=(
+                self._commentary.release_id if self._commentary and commentaries else None
+            ),
             glossary_id=self._glossary.glossary_id,
             glossary_version=self._glossary.version,
             glossary_status=self._glossary.status,
@@ -479,6 +524,32 @@ class PlainWordsPanel:
 
     def _approved_for(self, statement: str) -> ParaphraseRecord | None:
         return self._approved.get(statement_sha256(statement))
+
+    def _commentaries(
+        self,
+        answer: DetailedComposedAnswer,
+        context: CommentaryContext | None,
+        *,
+        include_provisional: bool,
+        periods_shown: bool,
+    ) -> tuple[SelectedCommentary, ...]:
+        """The commentaries the Astrologer's view would carry for this answer (the same selection:
+        ``commentary_selection.placed_commentaries``)."""
+        if self._commentary is None or context is None:
+            return ()
+        shown = [item.reviewed_statement for item in answer.evidence]
+        if answer.timing is not None and answer.timing.status == "MATCH":
+            shown += [window.reviewed_statement for window in answer.timing.windows]
+        if include_provisional:
+            shown += [
+                item.statement
+                for item in answer.provisional_interpretations
+                if item.kind == "rule" and not item.wording_held
+            ]
+        explained = {statement_sha256(statement) for statement in shown} & self._approved.keys()
+        return placed_commentaries(
+            self._commentary, context, explained=explained, periods_shown=periods_shown
+        )
 
     def _rules(self, answer: DetailedComposedAnswer) -> list[PlainWordsParagraph]:
         paragraphs: list[PlainWordsParagraph] = []
@@ -501,10 +572,10 @@ class PlainWordsPanel:
     def _provisional(self, items: Sequence[ProvisionalInterpretation]) -> list[PlainWordsParagraph]:
         paragraphs: list[PlainWordsParagraph] = []
         for item in items:
-            if item.kind != "rule" or item.wording_held:
+            if item.kind not in {"rule", "timing"} or item.wording_held:
                 continue
             record = self._approved_for(item.statement)
-            if record is None or record.kind != "provisional":
+            if record is None or record.kind not in {"provisional", "timing_reading"}:
                 continue
             approved = item.approval == "REVIEWER_GENERAL_APPROVAL"
             lead = GENERAL_APPROVAL_LEAD if approved else PROVISIONAL_LEAD
@@ -560,6 +631,29 @@ def _rule_paragraph(
             "cites": (f"paraphrase:{record.rule_id}",),
             "rule_ids": (f"{record.rule_id}@{record.rule_version}",),
         }
+    )
+
+
+def _commentary_paragraph(item: SelectedCommentary) -> PlainWordsParagraph:
+    """A commentary verbatim with its label.  Until the reviewer approved it one by one it is
+    marked like every item under his general approval (shown by default, badged); one on a
+    provisional rule, chosen only with the beta toggle, shows only while the toggle is on."""
+    record, situation = item.record, item.situation
+    return PlainWordsParagraph(
+        topic="commentary",
+        text=item.text,
+        cites=(f"commentary:{record.commentary_id}",),
+        rule_ids=(f"{situation.rule_id}@{situation.rule_version}",) if situation.rule_id else (),
+        provisional=situation.provisional or record.status != "REVIEWER_APPROVED",
+        general_approval=not situation.provisional and record.status == "REVIEWER_GENERAL_APPROVAL",
+        badge=record.label,
+        commentary=ShownCommentary(
+            commentary_id=record.commentary_id,
+            commentary_version=record.commentary_version,
+            label=record.label,
+            reviewer=REVIEWER_NAME,
+            sources=record.sources,
+        ),
     )
 
 

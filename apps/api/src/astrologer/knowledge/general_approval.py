@@ -7,8 +7,9 @@ per item, each bound to the item's exact content by a SHA-256:
 
 * every provisional rule whose wording is shown and every provisional signification of
   ``research/final-review/review-pack.md``;
-* the Career timing readings P1–P6 of ``docs/review/sitting-2-pack.md``
-  (``knowledge.career_timing_readings``).
+* the Career timing readings of ``docs/review/sitting-2-pack.md`` whose wording is shown
+  (``knowledge.career_timing_readings``): since NEXT-TIMING-FIX (register v2) P2 and P5 only.  The
+  project owner set P1, P3, P4 and P6 back to held on 2026-12-11.
 
 An entry's status is ``REVIEWER_GENERAL_APPROVAL``: the item is shown by default, labelled
 :data:`GENERAL_APPROVAL_LABEL`.  **Nothing becomes REVIEWED**: the item keeps its PROVISIONAL
@@ -68,7 +69,9 @@ SCOPE: Final = (
     "General approval of all content in the review packs for launch; itemised review after "
     "launch. It shows each covered item by default under the general-approval label. It makes "
     "nothing reviewed. It does not cover anything held for fear-based, fatalistic, childlessness "
-    "or child-sex wording, and it changes no guard."
+    "or child-sex wording, nor the Career timing readings P1, P3, P4 and P6, which the project "
+    "owner set back to held on 2026-12-11 until the reviewer confirms each in his itemised review, "
+    "and it changes no guard."
 )
 ItemKind = Literal["rule", "signification", "timing"]
 ApprovalStatus = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL"]
@@ -102,9 +105,14 @@ def content_sha256(item: Item) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
+def wording_held(item: Item) -> bool:
+    """True for a rule or a timing reading whose wording is held: no approval covers it."""
+    return isinstance(item, ProvisionalRule | CareerTimingReading) and item.wording == "held"
+
+
 def uncovered_reason(item: Item) -> str | None:
     """Why the general approval cannot cover ``item``, or None when it can."""
-    if isinstance(item, ProvisionalRule) and item.wording == "held":
+    if isinstance(item, ProvisionalRule | CareerTimingReading) and item.wording == "held":
         return f"wording_held: {item.held_reason}"
     return strict_statement_violation(item.statement)
 
@@ -175,7 +183,7 @@ class GeneralApprovalRegister(_Frozen):
             or entry.kind != kind
             or entry.item_version != version
             or entry.content_sha256 != content_sha256(item)
-            or (isinstance(item, ProvisionalRule) and item.wording == "held")
+            or wording_held(item)
         ):
             return "DRAFT"
         return "REVIEWER_GENERAL_APPROVAL"

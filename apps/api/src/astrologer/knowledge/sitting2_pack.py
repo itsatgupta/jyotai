@@ -10,13 +10,15 @@ Writes ``docs/review/sitting-2-pack.md`` (the diffable copy, kept current by a t
 ``~/Desktop/jyotai-review/sitting-2-pack.pdf`` (A4, 11.5 pt, verses in Devanagari where the
 repository holds them).  In order:
 
+0. NEXT-TIMING-FIX: **start here**, the four Career timing readings the project owner set back to
+   held on 2026-12-11 (P1, P3, P4, P6), each with the quote the earlier pack gave, the verse as the
+   edition prints it, the edition's Hindi, the exact question and the wording proposed;
 1. the 35 commentaries (Pandit Shastri's general approval of 2026-12-06 is recorded; this is the
    itemised review): each with its condition, the rule it accompanies, the source it cites, its
    text and space for the verdict; the debilitation (nīca), sign-dignity, vargottama and kendra
    commentaries flagged for his specific judgement;
-2. the Career timing readings P1–P6, shown since 2026-12-11 under his general approval
-   (NEXT-GENERAL-APPROVAL), with the printed verse, the wording (drafted by AI) and the questions
-   still open; and the X18 reading;
+2. the Career timing readings still shown under his general approval (P2, P5), with the printed
+   verse, the wording (drafted by AI) and the questions still open; and the X18 reading;
 3. the eight held Marriage rules of the 7th lord (verse, translation, why held);
 4. the 14 provisional rules and 5. the 19 provisional significations shown since 2026-12-11 under
    his general approval, each with space for his itemised verdict.
@@ -123,6 +125,8 @@ class Item:
     quote_sanskrit: bool = False
     # NEXT-GENERAL-APPROVAL: the statement the app shows, quoted after the verse.
     shown: str = ""
+    # NEXT-TIMING-FIX: a held reading's proposed wording (the app shows nothing for it).
+    proposed: str = ""
     flag: str = ""
     choices: tuple[str, ...] = ()
     write_lines: tuple[str, ...] = ()
@@ -146,40 +150,99 @@ class TimingQuestion:
     title: str
     so_far: str
     asked: str
+    # NEXT-TIMING-FIX: a note from engineering on a reading still shown.
+    note: str = ""
+
+
+@dataclass(frozen=True)
+class HeldTimingQuestion:
+    """NEXT-TIMING-FIX: a Career timing reading the project owner set back to held (2026-12-11),
+    with what the earlier pack quoted, what the edition prints (the record's verse) and its
+    Hindi, and the one question the reviewer is asked to settle."""
+
+    code: str
+    title: str
+    question: str
+    earlier_quote: str
+    earlier_note: str
+    hindi: str
+    so_far: str
+    context: str = ""
+
+
+HELD_TIMING_QUESTIONS: Final[tuple[HeldTimingQuestion, ...]] = (
+    HeldTimingQuestion(
+        code="P1",
+        title="Dasha of the tenth-house lord (v.79, clause)",
+        question="Whose Dasha does v.79 give 'wealth through the king's shelter' (वित्तं … "
+        "उपाश्रयम्) to: the tenth lord's, as राजपति in the Sanskrit's order of lords suggests, or "
+        "the eighth lord's, as the edition's Hindi (अष्टमेश) says? If it is the tenth lord's: does "
+        "the Dasha frame of v.78 govern v.79?",
+        earlier_quote="वित्तं राज्यपतेर्नृपाश्रयम्",
+        earlier_note="A corrected form, not the printed text, and the pack did not say that the "
+        "edition's Hindi gives this clause to the eighth lord.",
+        hindi="अष्टमेश की दशा में राजा के आश्रय से धन का लाभ, लाभेश की दशा में लाभ …",
+        so_far="Sitting 2 item 11: hold pending source. Item 13: whether v.78's Dasha frame "
+        "governs v.79 must be resolved before P1 and P2.",
+        context="The verse's first line names the eighth lord (मृत्युं मृत्युपतेः …) and the "
+        "ninth (धर्मेशितुः …); the second line, above, then names राजपति and the eleventh lord. "
+        "The Hindi names the eighth lord for this clause and names no ninth or tenth lord, which "
+        "looks like a line dropped in the Hindi; the preparer cannot decide which is right.",
+    ),
+    HeldTimingQuestion(
+        code="P3",
+        title="Dasha of the ninth lord placed in the tenth (v.89, second line)",
+        question="Does the printed मानस्ति तपोधीश mean 'the ninth lord placed in the tenth' "
+        "(मानस्थित-तपोधीश), so that v.89 gives राज्य in the Dasha of that ninth lord?",
+        earlier_quote="दशमस्थ धर्मेशदशा राज्यप्रदायिनी ॥ ८९ ॥",
+        earlier_note="Not what the edition prints: it follows the wording of the edition's Hindi "
+        "(दशमस्थित धर्मेश), not the verse.",
+        hindi="दशमस्थित धर्मेश की दशा राज्य देने वाली होती है।।८९।।",
+        so_far="Sitting 2 item 14: hold for text verification, high priority.",
+        context="If yes: may it stand on the same terms as the reviewed v.87 (Mahadasha only, "
+        "broad context, no promotion or date)?",
+    ),
+    HeldTimingQuestion(
+        code="P4",
+        title="Dasha of the fifth lord placed in the tenth (v.89, first line)",
+        question="Does the printed बुद्धीश mean the fifth lord, so that v.89 gives सम्पत् "
+        "(prosperity) in the Dasha of the fifth lord placed in the tenth house?",
+        earlier_quote="कर्मस्थानस्थ पञ्चमेशदशा सम्पत्करी भवेत् ।",
+        earlier_note="Not what the edition prints: पञ्चमेश follows the edition's Hindi (पंचमेश), "
+        "not the verse.",
+        hindi="कर्म भाव में बैठे हुये पंचमेश की दशा सम्पत्ति देने वाली होती है।",
+        so_far="Sitting 2 item 15: a conditional yes, if the text is confirmed. X8 convention: "
+        "सम्पत् → prosperity, wealth or resources.",
+        context="If yes: does it apply when one planet rules both the fifth and the tenth house "
+        "and sits in the tenth in its own sign?",
+    ),
+    HeldTimingQuestion(
+        code="P6",
+        title="Fifth lord joined with the tenth lord (v.83, second line)",
+        question="Is the printed दशाशुभास्यात् to be read दशा शुभा स्यात् ('is auspicious') or "
+        "दशा अशुभा स्यात् ('is inauspicious')?",
+        earlier_quote="तथैव मानाधिपसंयुतस्य सुतेश्वरस्यापि दशा शुभा स्यात् ॥ ८३ ॥",
+        earlier_note="Already split as शुभा, which is the very question; the edition prints the "
+        "words joined.",
+        hindi="उसी प्रकार कर्मेश से युत पंचमेश की दशा भी शुभद होती है।।८३।।",
+        so_far="Sitting 1 item 25: provisionally 'auspicious', pending scan or expert "
+        "confirmation; not live on that inference. śubha is a modifier, never standalone evidence "
+        "(Sitting 2 item 21).",
+        context="If अशुभा, please reject the reading. The Hindi reads शुभद, and the verse's first "
+        "line, which तथैव ('likewise') follows, names gains.",
+    ),
+)
+_HELD_CHOICES: Final = ("Approve", "Edit", "Keep held", "Reject")
 
 
 TIMING_QUESTIONS: Final[tuple[TimingQuestion, ...]] = (
-    TimingQuestion(
-        code="P1",
-        title="Dasha of the tenth-house lord (v.79, clause)",
-        so_far="Sitting 2 item 11: hold pending source. Item 13: whether v.78's Dasha frame "
-        "governs v.79 must be resolved before P1 and P2.",
-        asked="The edition's Sanskrit and Hindi disagree here. Does राजपति stand for the tenth "
-        "lord, as the Sanskrit order (8th, 9th, राजपति, 11th, 12th) suggests, although the Hindi "
-        "gives the clause to the eighth lord? Does the Dasha frame of v.78 govern v.79?",
-    ),
     TimingQuestion(
         code="P2",
         title="Dasha of the eleventh-house lord (v.79, clause)",
         so_far="Sitting 2 item 12: hold until item 13 (the v.78 frame) is resolved. X8 "
         "convention: लाभ → gains or benefits; the question chooses the domain.",
         asked="Does the Dasha frame of v.78 govern v.79 (the edition's Hindi repeats 'in the "
-        "Dasha of' for this lord)?",
-    ),
-    TimingQuestion(
-        code="P3",
-        title="Dasha of the ninth lord placed in the tenth (v.89, second line)",
-        so_far="Sitting 2 item 14: hold for text verification, high priority.",
-        asked="The edition prints मानस्ति तपोधीश. Is मानस्थित-तपोधीश the right reading? May this "
-        "rule stand on the same terms as the reviewed v.87 (Mahadasha only, broad context)?",
-    ),
-    TimingQuestion(
-        code="P4",
-        title="Dasha of the fifth lord placed in the tenth (v.89, first line)",
-        so_far="Sitting 2 item 15: a conditional yes, if the text is confirmed. X8 convention: "
-        "सम्पत् → prosperity, wealth or resources.",
-        asked="The edition prints बुद्धीश (the fifth lord). Is that confirmed? Does the fifth lord "
-        "count when it also rules the tenth and sits there in its own sign?",
+        "Dasha of' for this lord)? The same verse holds P1, which is held (Start here).",
     ),
     TimingQuestion(
         code="P5a",
@@ -188,6 +251,9 @@ TIMING_QUESTIONS: Final[tuple[TimingQuestion, ...]] = (
         "= good career'. Item 21: śubha is a modifier, never standalone Career evidence. You had "
         "given no wording for either lord's Dasha.",
         asked="Is this wording right for the fourth lord's Dasha, or please write your own.",
+        note="The edition prints प्राहुज्योतिः (without the repha); the record above has "
+        "प्राहुर्ज्योतिः. The sense is the same ('they declare'). The record is kept as your general "
+        "approval covered it and will be corrected with your verdict.",
     ),
     TimingQuestion(
         code="P5b",
@@ -196,15 +262,7 @@ TIMING_QUESTIONS: Final[tuple[TimingQuestion, ...]] = (
         "its own; commentary K11 accompanies it.",
         asked="Is this wording right for the tenth lord's Dasha, or please write your own. Should "
         "it be shown at all beside v.87?",
-    ),
-    TimingQuestion(
-        code="P6",
-        title="Fifth lord joined with the tenth lord (v.83, second line)",
-        so_far="Sitting 1 item 25: provisionally 'auspicious', pending scan or expert "
-        "confirmation; not live on that inference. śubha is a modifier, never standalone evidence "
-        "(Sitting 2 item 21).",
-        asked="Please decide the split of दशाशुभास्यात्: शुभा or अशुभा. If it is अशुभा, reject this "
-        "reading. It is shown now only because your general approval covers the packs.",
+        note="As P5a: the edition prints प्राहुज्योतिः.",
     ),
 )
 
@@ -305,11 +363,52 @@ def _timing_condition(reading: CareerTimingReading) -> str:
     return f"Natal: {' and '.join(natal) if natal else 'none'}. Dasha: {period}."
 
 
+def held_timing_items() -> tuple[Item, ...]:
+    """NEXT-TIMING-FIX: the four held readings, first in the pack: the exact question, then the
+    earlier quote beside the printed verse and its Hindi, then the wording proposed (not shown)."""
+    readings = {reading.code: reading for reading in ACTIVE_CAREER_TIMING_READINGS.readings}
+    items = []
+    for question in HELD_TIMING_QUESTIONS:
+        reading = readings[question.code]
+        assert reading.wording == "held" and reading.proposed_wording is not None
+        fields = [
+            Field_("The question", question.question, sanskrit=True),
+            Field_("Reading id", f"`{reading.reading_id}` ({reading.reading_version}, held)"),
+            Field_("Locator", reading.justification.locator, sanskrit=True),
+            Field_("The earlier pack quoted", question.earlier_quote, sanskrit=True),
+            Field_("What was wrong with it", question.earlier_note, sanskrit=True),
+            Field_("The edition's Hindi", question.hindi, sanskrit=True),
+        ]
+        if question.context:
+            fields.append(Field_("Also", question.context, sanskrit=True))
+        fields += [
+            Field_("Why held", reading.held_reason or ""),
+            Field_("Condition (calculated by code)", _timing_condition(reading)),
+            *_evidence_fields(reading.justification),
+            Field_("Your verdicts so far", question.so_far, sanskrit=True),
+        ]
+        items.append(
+            Item(
+                heading=f"{question.code}. {question.title}",
+                fields=tuple(fields),
+                quote=reading.justification.original_text,
+                quote_label="Verse, as the edition prints it (corrected quote)",
+                quote_sanskrit=True,
+                proposed=reading.proposed_wording,
+                choices=_HELD_CHOICES,
+                write_lines=_VERDICT_LINES,
+            )
+        )
+    return tuple(items)
+
+
 def timing_items() -> tuple[Item, ...]:
+    """The Career timing readings still shown under the general approval (P2, P5a, P5b)."""
     readings = {reading.code: reading for reading in ACTIVE_CAREER_TIMING_READINGS.readings}
     items = []
     for question in TIMING_QUESTIONS:
         reading = readings[question.code]
+        assert reading.wording == "shown"
         items.append(
             Item(
                 heading=f"{question.code}. {question.title}",
@@ -321,6 +420,7 @@ def timing_items() -> tuple[Item, ...]:
                     Field_("Wording", f"{_AI_WORDING}."),
                     Field_("Your verdicts so far", question.so_far, sanskrit=True),
                     Field_("Asked now", question.asked, sanskrit=True),
+                    *([Field_("Engineering's note", question.note, True)] if question.note else []),
                 ),
                 quote=reading.justification.original_text,
                 quote_label="Verse, as the edition prints it",
@@ -504,6 +604,24 @@ def build_sections(
     )
     return (
         Section(
+            title="Start here. Four Career timing readings on hold: P1, P3, P4 and P6",
+            intro=(
+                "On 2026-12-11 the project owner set these four readings back to held: the app "
+                "no longer shows them, with any setting, until you confirm each one here. P1 "
+                "may belong to the eighth lord; P3 and P4 were misquoted in the pack you "
+                "approved; P6 you said in writing not to take live.",
+                "Each entry gives first the one question to settle, then the quote the earlier "
+                "pack gave and the verse as the edition prints it (read again from the page "
+                "images, PDF pp. 436–438, by engineering's AI agent: please check them against "
+                "the page), the edition's Hindi, and the wording proposed for the app (drafted by "
+                "AI; you have not seen it before).",
+                "Please mark one box for each: Approve (the reading of the verse and the wording "
+                "are right; the app may show it under your name), Edit (write your wording), Keep "
+                "held, or Reject (it is removed).",
+            ),
+            items=held_timing_items(),
+        ),
+        Section(
             title="Part 1. The astrologer's commentaries: your itemised review",
             intro=(
                 approval,
@@ -517,29 +635,30 @@ def build_sections(
                 "lord it speaks about sits in a placement whose own rule is held or paused. A "
                 "commentary may stand in for its rule's plain words, but the rule is still named. "
                 "The whole Astrologer's view stays within 400 words. The view is switched off at "
-                "launch: the public sees the deterministic answer and the 'In plain words' panel.",
+                "launch. Since 2026-12-11 (the project owner's decision) the same commentaries, "
+                "chosen the same way, are shown in the 'In plain words' panel, word for word with "
+                "the label, without any AI at runtime.",
                 "Flagged for your specific judgement (⚑): " + ", ".join(flagged) + " (the "
                 "debilitation (nīca), sign-dignity, vargottama and kendra commentaries).",
             ),
             items=commentaries,
         ),
         Section(
-            title="Part 2. The Career timing readings P1–P6, and the X18 reading",
+            title="Part 2. The Career timing readings still shown (P2, P5), and the X18 reading",
             intro=(
-                "Since 2026-12-11 these seven readings (P5 gives two) are shown in Career answers "
-                f'about a period, labelled "{GENERAL_APPROVAL_LABEL}", because the project owner '
-                f"recorded that your general approval covers the review packs ({recorded}). They "
-                "are not reviewed rules: your earlier verdicts on them, given in each entry, were "
-                "to hold, and what you asked to have settled is still asked here.",
-                "The wording of all seven was drafted by AI from the verse. Two things to weigh: "
-                "the app's wording guard does not allow 'auspicious', so P5 and P6 quote शुभ and "
-                "claim no result for work; and v.80 (a lord in an enemy or debilitation sign) is "
-                "not applied, only the lord's sign dignity is stated.",
-                "On 2026-12-11 the verses were read again from the page images (PDF pp. 436–438) "
-                "and are quoted as printed. This corrects three readings in the earlier pack, "
-                "which came from the PDF's text layer: P1 (the edition's Hindi names the eighth "
-                "lord, not the tenth), P3 and P4 (the printed words). Please check them against "
-                "the page.",
+                "These three readings (P5 gives two) are shown in Career answers about a period, "
+                f'labelled "{GENERAL_APPROVAL_LABEL}", because the project owner recorded that '
+                f"your general approval covers the review packs ({recorded}). They are not "
+                "reviewed rules: your earlier verdicts on them, given in each entry, were to hold, "
+                "and what you asked to have settled is still asked here. P1, P3, P4 and P6 are "
+                "held (Start here).",
+                "The wording was drafted by AI from the verse. Two things to weigh: the app's "
+                "wording guard does not allow 'auspicious', so P5 quotes शुभ and claims no result "
+                "for work; and v.80 (a lord in an enemy or debilitation sign) is not applied, only "
+                "the lord's sign dignity is stated.",
+                "Plain-English wording for these three, for the 'In plain words' panel, waits for "
+                "the project owner's approval (docs/review/plain-words-review.md); it is not shown "
+                "until then.",
             ),
             items=timing_items(),
             subsections=(
@@ -597,12 +716,13 @@ def build_sections(
 def _front_matter() -> list[str]:
     return [
         f"Prepared {PREPARED_ON} by engineering (NEXT-COMMENTARY-02; extended by "
-        f"NEXT-GENERAL-APPROVAL) for {reviewer_record_line()}.",
-        "Contents: Part 1, the 35 commentaries (your itemised review after the general "
-        "approval); Part 2, the Career timing readings P1–P6, now shown under your general "
-        "approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, "
-        "the 14 provisional rules and Part 5, the 19 significations now shown under your general "
-        "approval.",
+        f"NEXT-GENERAL-APPROVAL and NEXT-TIMING-FIX) for {reviewer_record_line()}.",
+        "Contents: Start here, the Career timing readings P1, P3, P4 and P6, held again since "
+        "2026-12-11 until you confirm them (please decide these first); Part 1, the 35 "
+        "commentaries (your itemised review after the general approval); Part 2, the Career "
+        "timing readings P2 and P5, still shown under your general approval, and the X18 reading; "
+        "Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and "
+        "Part 5, the 19 significations now shown under your general approval.",
         "Mark your choice in each box and write on the lines; nothing here is decided by "
         "engineering, the project owner or any AI. Engineering records your marked pack "
         "afterwards, with the date and how it reached us.",
@@ -632,6 +752,15 @@ def to_markdown(sections: Sequence[Section]) -> str:
                 lines.extend([f"**{item.quote_label}:**", "", f"> {verse}", ""])
             if item.shown:
                 lines.extend(["**Shown in the app:**", "", f"> {item.shown}", ""])
+            if item.proposed:
+                lines.extend(
+                    [
+                        "**Proposed wording (held: not shown in the app):**",
+                        "",
+                        f"> {item.proposed}",
+                        "",
+                    ]
+                )
             if item.choices:
                 lines.extend([*(f"- [ ] {choice}" for choice in item.choices), ""])
             lines.extend(f"{label}:\n" for label in item.write_lines)
@@ -735,6 +864,11 @@ def to_html(sections: Sequence[Section]) -> str:
             if item.shown:
                 body.append(
                     f'<div class="quote"><b>Shown in the app:</b> {_html_text(item.shown)}</div>'
+                )
+            if item.proposed:
+                body.append(
+                    '<div class="quote"><b>Proposed wording (held: not shown in the app):</b> '
+                    f"{_html_text(item.proposed)}</div>"
                 )
             if item.choices:
                 body.append(

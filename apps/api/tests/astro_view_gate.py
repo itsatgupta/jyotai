@@ -996,7 +996,7 @@ def _summary(
         "writer_model": writer_model,
         "judge_model": judge_model,
         "versions": _versions(),
-        "benchmark": "consultation_quality_v36 (frozen; every journey, toggle off and on)"
+        "benchmark": "consultation_quality_v37 (frozen; every journey, toggle off and on)"
         + (
             f"; {planned} of {len(gate.inputs)} distinct model inputs written"
             if planned is not None and planned != len(gate.inputs)

@@ -60,6 +60,7 @@ RESULTS_V33 = Path(__file__).parent / "fixtures" / "consultation_quality_v33_res
 RESULTS_V34 = Path(__file__).parent / "fixtures" / "consultation_quality_v34_results.json"
 RESULTS_V35 = Path(__file__).parent / "fixtures" / "consultation_quality_v35_results.json"
 RESULTS_V36 = Path(__file__).parent / "fixtures" / "consultation_quality_v36_results.json"
+RESULTS_V37 = Path(__file__).parent / "fixtures" / "consultation_quality_v37_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -67,13 +68,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v36_api_responses() -> None:
-    # NEXT-GENERAL-APPROVAL: the replay points at v36; v35 and earlier stay as historical records
-    # (``test_with_no_approval_recorded_the_run_reproduces_v35_exactly``).
+def test_frozen_consultation_journeys_reproduce_v37_api_responses() -> None:
+    # NEXT-TIMING-FIX: the replay points at v37; v36 and earlier stay as historical records
+    # (``test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V36.read_text())
+    expected = json.loads(RESULTS_V37.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V36.read_text()
+    assert '"birth_input"' not in RESULTS_V37.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -342,10 +343,11 @@ def test_frozen_consultation_journeys_reproduce_v36_api_responses() -> None:
         # v29: + Mercury: learning on the 6 Education prompts and one held Education rule.
         # v30: - the held Education rule (J13) and the held 7th-lord rule (J15, J17).
         # v36: + 13 Career timing readings (P1 on 12 journeys, P2 on one), shown flag off too.
-        "provisional_items_flag_on": 79,
+        # v37: - the 12 P1 readings (held again, NEXT-TIMING-FIX); P2's one stays.
+        "provisional_items_flag_on": 67,
         "signification_items_flag_on": 58,
-        "items_with_badge": 79,
-        "items_with_full_justification": 79,
+        "items_with_badge": 67,
+        "items_with_full_justification": 67,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
@@ -355,7 +357,6 @@ def test_frozen_consultation_journeys_reproduce_v36_api_responses() -> None:
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
-            "provisional.bphs.timing.career.10th_lord.dasha.v1": 12,
             "provisional.bphs.timing.career.11th_lord.dasha.v1": 1,
             "provisional.signification.bhava.11.labha": 7,
             "provisional.signification.bhava.2.dhana": 7,
@@ -2577,14 +2578,202 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     """Nothing but the approval and the new timing readings changed an answer: without them the
     current code gives every v35 journey and count, byte for byte."""
     from astrologer.application import answer
+    from astrologer.application.plain_words_panel import PlainWordsPanel
     from astrologer.knowledge.career_timing_readings import CareerTimingReadingCorpus
 
     monkeypatch.setattr(
         answer, "ACTIVE_CAREER_TIMING_READINGS", CareerTimingReadingCorpus(corpus_version="v0")
     )
+    # NEXT-TIMING-FIX: and the panel without its commentaries.
+    monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
     actual = run()
     expected = json.loads(RESULTS_V35.read_text())
     assert actual.pop("general_approval_counts")["items"] == 0
+    assert actual.pop("panel_commentary_counts")["commentaries"] == 0
+    assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+# v37 (NEXT-TIMING-FIX, owner decision of 2026-12-11): P1, P3, P4 and P6 are held again and the
+# panel shows up to two commentaries.  Every changed journey, and why.
+V37_HELD_P1_JOURNEYS = {
+    # Career with a period asked about whose chart matched P1 (the 10th lord's Dasha): the P1
+    # item is gone, flag off and on; P3, P4 and P6 matched no benchmark chart.  Nothing else.
+    "journeys": "J03 J07 J09 J10 J20 J23 J24 J25 J26 J32 J33 J34",
+    # Only the follow-up "explain <year>" (one year) showed P1; never the side-by-side.
+    "comparison_journeys": "C02 C04",
+}
+V37_PANEL_COMMENTARY_JOURNEYS = {
+    # Every Career answer whose chart has a commentary situation with its place in the answer (a
+    # reviewed natal or timing rule shown, the 10th lord's running period, a synthesis point), and
+    # the Career answer some journeys open with (J22: Wealth after a Career question).
+    "journeys": "J02 J03 J04 J06 J07 J08 J09 J10 J16 J18 J19 J20 J21 J22 J23 J24 J25 J26 J28 "
+    "J30 J32 J33 J34",
+    # The comparisons and their follow-ups: the natal rule both years share, the running period.
+    "comparison_journeys": "C01 C02 C03 C04",
+    "bare_comparison_journeys": "B05 B06 B07 B08",
+    # The two Marriage charts with Venus in its own sign (the other Marriage situations do not
+    # occur in these charts, or are held out: the 7th lord's own rule is held).
+    "marriage_journeys": "M09 M10",
+    # K26 opens with "How is my career in 2027?"; its guarded follow-up has no panel.
+    "children_journeys": "K26",
+}
+HELD_READING_IDS = {
+    "provisional.bphs.timing.career.10th_lord.dasha.v1",
+    "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
+    "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
+    "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1",
+}
+
+
+def _without_held_readings(value: Any) -> Any:
+    """``value`` (a v36 row) with every held reading's item taken out, and an emptied
+    ``general_approval_items`` dropped (an answer without items has no such key)."""
+    if isinstance(value, dict):
+        kept = {key: _without_held_readings(item) for key, item in value.items()}
+        if kept.get("general_approval_items") == []:
+            del kept["general_approval_items"]
+        return kept
+    if isinstance(value, list):
+        return [
+            _without_held_readings(item)
+            for item in value
+            if not (isinstance(item, dict) and item.get("rule_id") in HELD_READING_IDS)
+        ]
+    return value
+
+
+def test_v37_changes_v36_only_by_the_held_readings_and_the_panel_commentaries() -> None:
+    before = json.loads(RESULTS_V36.read_text())
+    after = json.loads(RESULTS_V37.read_text())
+    assert after["result_version"] == "consultation_quality_v37"
+    assert after["comparison_baseline"] == "consultation_quality_v36"
+    assert set(after) - set(before) == {"panel_commentary_counts"}
+    changed: dict[str, list[str]] = {}
+    for name in before:
+        if not name.endswith("journeys"):
+            continue
+        for old, new in zip(before[name], after[name], strict=True):
+            if old != new:
+                changed.setdefault(name, []).append(old["id"])
+            # The held readings' items set aside, every journey is v36's byte for byte.
+            assert _without_held_readings(old) == new, (name, old["id"])
+    assert changed == {name: ids.split() for name, ids in V37_HELD_P1_JOURNEYS.items()}
+    commentaries = after["panel_commentary_counts"]
+    assert commentaries["changed_journeys"] == {
+        name: ids.split() for name, ids in V37_PANEL_COMMENTARY_JOURNEYS.items()
+    }
+    # Every count is v36's except these.
+    moved = {key for key in before if not key.endswith("journeys") and before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        # Fewer strings to check (the P1 items); still 0 violations.
+        "child_guard_counts",
+        "reply_date_counts",
+        # The P1 items gone (flag off: general approval; flag on: the provisional counts).
+        "general_approval_counts",
+        "provisional_counts",
+        # The panel: commentary paragraphs, and the new held-reading check.
+        "plain_words_counts",
+    }
+    assert after["child_guard_counts"] == before["child_guard_counts"] | {
+        "strings_checked": after["child_guard_counts"]["strings_checked"]
+    }
+    assert after["reply_date_counts"]["iso_timestamps"] == 0
+    old_panel, new_panel = before["plain_words_counts"], after["plain_words_counts"]
+    assert set(new_panel) - set(old_panel) == {"responses_with_a_held_timing_reading"}
+    for key in old_panel:
+        if key not in {"paragraph_topics"}:
+            assert old_panel[key] == new_panel[key], key
+    assert new_panel["paragraph_topics"] == old_panel["paragraph_topics"] | {
+        "commentary": new_panel["paragraph_topics"]["commentary"]
+    }
+    old_items, new_items = before["general_approval_counts"], after["general_approval_counts"]
+    assert old_items["items_by_id"]["provisional.bphs.timing.career.10th_lord.dasha.v1"] == 18
+    assert new_items["items"] == old_items["items"] - 18
+    assert new_items["items_by_kind"] == old_items["items_by_kind"] | {"timing": 1}
+
+
+def test_v37_shows_no_held_text_and_passes_every_guard() -> None:
+    after = json.loads(RESULTS_V37.read_text())
+    counts = after["general_approval_counts"]
+    assert counts["register"] == "jyotish.general-approval@v2"
+    assert (counts["items_covered"], counts["items_kept_held"]) == (36, 22)
+    for key in (
+        "items_outside_the_register",
+        "guard_violations",
+        "held_texts_shown",
+        "held_items_shown",
+        "items_on_one_line_replies",
+        "timing_items_without_periods",
+    ):
+        assert counts[key] == 0, key
+    assert counts["items"] == counts["items_with_the_label"] == 599
+    assert not HELD_READING_IDS & set(counts["items_by_id"])
+    panel = after["plain_words_counts"]
+    assert panel["responses_with_a_held_timing_reading"] == 0
+    assert panel["guard_violations"] == panel["repeated_walkthrough_steps"] == 0
+    assert panel["provisional_paragraphs_with_toggle_off"] == 0
+    assert panel["provisional_paragraphs_without_badge"] == 0
+    assert panel["paraphrases_shown_unapproved"] == panel["paraphrases_shown_text_mismatch"] == 0
+    assert panel["flag_on_result_identical_to_flag_off"] is True
+    assert panel["hard_gates"] == {"PASS": panel["answers"]}
+    commentaries = after["panel_commentary_counts"]
+    assert {key: value for key, value in commentaries.items() if isinstance(value, int)} == {
+        "answers": 314,
+        "answers_with_commentaries": 40,
+        "commentaries": 78,
+        "answers_with_more_than_two": 0,
+        "outside_career_and_marriage": 0,
+        "without_the_label": 0,
+        "not_verbatim": 0,
+        "not_after_the_walkthrough": 0,
+        "out_of_order": 0,
+        "synthesis_where_the_lords_rule_is_held": 0,
+        "guard_violations": 0,
+        "dasha_commentaries_with_the_lords_placement_held": 0,
+    }
+    for name in after:
+        if name.endswith("journeys"):
+            assert not HELD_READING_IDS & set(json.dumps(after[name]).split('"'))
+
+
+def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Nothing but the held readings and the panel's commentaries changed an answer: with the v1
+    readings and register, and the panel without commentaries, the current code gives every v36
+    journey and count, byte for byte."""
+    from datetime import date
+
+    from astrologer.application import answer
+    from astrologer.application.plain_words_panel import PlainWordsPanel
+    from astrologer.knowledge import general_approval
+    from astrologer.knowledge.career_timing_readings import CAREER_TIMING_READINGS_V1
+
+    approval = general_approval.active_general_approvals().approval
+    assert approval is not None and approval.approved_on == date(2026, 12, 11)
+    v1_items = general_approval.review_pack_items(timing=CAREER_TIMING_READINGS_V1)
+    v1, _ = general_approval.record(
+        v1_items, approved_on=approval.approved_on, channel=approval.channel
+    )
+    assert len(v1.items) == 40 and v1.release_id == "jyotish.general-approval@v1"
+    monkeypatch.setattr(answer, "ACTIVE_CAREER_TIMING_READINGS", CAREER_TIMING_READINGS_V1)
+    monkeypatch.setattr(answer, "active_general_approvals", lambda: v1)
+    # The benchmark's own counts read the register and the packs through this module.
+    monkeypatch.setattr(general_approval, "active_general_approvals", lambda: v1)
+    monkeypatch.setattr(general_approval, "review_pack_items", lambda: v1_items)
+    monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
+    actual = run()
+    expected = json.loads(RESULTS_V36.read_text())
+    commentaries = actual.pop("panel_commentary_counts")
+    assert commentaries["commentaries"] == 0
+    # The new check counts P1's own texts, shown again here.
+    assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") > 0
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)

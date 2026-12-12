@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.plain-words.paraphrases",
-  "version": "v3",
+  "version": "v4",
   "language": "en",
   "note": "Plain-English paraphrases of the rules JyotAI can show, one per rule, bound to the displayed statement by SHA-256 (NEXT-PLAINWORDS-01). Drafted offline by a language model; the 'In plain words' panel shows one only once the project owner has approved it (status OWNER_APPROVED, labelled 'owner-approved, not independently certified'). DRAFT and REJECTED records are never shown. The admitted rule text is never changed.",
   "records": [
@@ -802,6 +802,51 @@
         "approved_by": "project owner",
         "approved_on": "2026-12-03",
         "edited": false
+      }
+    },
+    {
+      "rule_id": "provisional.bphs.timing.career.11th_lord.dasha.v1",
+      "rule_version": "v1",
+      "kind": "timing_reading",
+      "domain": "career",
+      "statement_sha256": "b0cafae1f0bc455d9623c91994f5b93232c021a1467a3310aeecacc6048828c0",
+      "text": "The text links the Dasha of the planet that rules your eleventh house with gain (लाभ), read here as gains or benefits. Take this as broad background for the period; it depends on how that planet stands and on the whole chart. It does not establish an amount, a salary change, a promotion, or any specific event or date.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-timing-fix-v1",
+        "drafted_on": "2026-12-11",
+        "attempts": 3
+      }
+    },
+    {
+      "rule_id": "provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1",
+      "rule_version": "v1",
+      "kind": "timing_reading",
+      "domain": "career",
+      "statement_sha256": "898ad09a80af7557b0106742a834538aed0b9de9a869333209d7382ea279241d",
+      "text": "In your chart the lords of the fourth and tenth houses sit in each other's houses, and the text then describes the Dasha of the fourth-house lord with one Sanskrit word, शुभ, whose translation is in the evidence. That word is about the quality of the period. The text names no result for work or status, so read it as context only. It does not establish a job, a promotion, an office, an income, or any specific event or date.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-timing-fix-v1",
+        "drafted_on": "2026-12-11",
+        "attempts": 3
+      }
+    },
+    {
+      "rule_id": "provisional.bphs.timing.career.exchange_4_10.10th_lord.md.v1",
+      "rule_version": "v1",
+      "kind": "timing_reading",
+      "domain": "career",
+      "statement_sha256": "e934a48f914299f265ba9911258669174126ea8afcc186d7231321351a719632",
+      "text": "In your chart the lords of the fourth and tenth houses sit in each other's houses, and the text then describes the Dasha of the tenth-house lord with one Sanskrit word, शुभ, whose translation is in the evidence. That word is about the quality of the period. The text names no result for work or status, so read it as context only. It does not establish a job, a promotion, an office, an income, or any specific event or date.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-timing-fix-v1",
+        "drafted_on": "2026-12-11",
+        "attempts": 3
       }
     }
   ]

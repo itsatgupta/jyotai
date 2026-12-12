@@ -128,15 +128,17 @@ def _status_line(record: CommentaryRecord) -> str:
     if record.status == "REVIEWER_GENERAL_APPROVAL" and record.general_approval is not None:
         return (
             f"**REVIEWER_GENERAL_APPROVAL** ({record.general_approval.reviewer}, "
-            f"{record.general_approval.approved_on.isoformat()}): may be shown when the view is "
-            f"on, labelled '{GENERAL_APPROVAL_LABEL}'; open for your itemised review"
+            f"{record.general_approval.approved_on.isoformat()}): shown in the 'In plain words' "
+            "panel where its situation holds (since 2026-12-11) and in the view when that is on, "
+            f"labelled '{GENERAL_APPROVAL_LABEL}'; open for your itemised review"
         )
     if record.reviewer_approval is not None:
         approval = record.reviewer_approval
         return (
             f"**REVIEWER_APPROVED** ({approval.reviewer}, {approval.approved_on.isoformat()}"
             + (", edited" if approval.edited else "")
-            + "): may be shown when the view is on, labelled 'Reviewed commentary'"
+            + "): shown in the 'In plain words' panel and, when it is on, the view, labelled "
+            "'Reviewed commentary'"
         )
     if record.status == "OWNER_APPROVED" and record.owner_approval is not None:
         return (
@@ -200,10 +202,12 @@ def render(
                 f"**Your general approval ({general.approved_on.isoformat()}).** You approved "
                 "all the commentaries in general for launch and will review each in detail once "
                 f"the app is live ({general.channel}). Each is recorded as "
-                "REVIEWER_GENERAL_APPROVAL, not as an item-by-item approval: the app may show "
-                f'it, labelled "{GENERAL_APPROVAL_LABEL}", in the Astrologer\'s view once that '
-                "view is switched on (it is off: the public launch shows the deterministic answer "
-                'and the "In plain words" panel only). Your general approval promotes no '
+                "REVIEWER_GENERAL_APPROVAL, not as an item-by-item approval. Since 2026-12-11 "
+                "(the project owner's decision) the app shows it word for word, labelled "
+                f'"{GENERAL_APPROVAL_LABEL}", in the "In plain words" panel of an answer where '
+                "its situation holds, at most two per answer, chosen as the Astrologer's view "
+                "would choose them; the view itself stays switched off. Your general approval "
+                "promotes no "
                 "provisional rule, releases no held or paused verse and changes no guard. This "
                 "pack is for your itemised review: an approval then shows the commentary "
                 f'labelled "{REVIEWED_COMMENTARY_LABEL}"; an edit replaces its text; a '

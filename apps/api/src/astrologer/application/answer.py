@@ -10,7 +10,7 @@ from astrologer.application.analyze import (
     DeterministicAnalysisResult,
     DeterministicAnalysisService,
 )
-from astrologer.application.astro_view_input import build_astro_view_input, commentary_context
+from astrologer.application.astro_view_input import build_astro_view_input
 from astrologer.application.career_comparison import (
     ComparisonUnavailable,
     build_career_year_comparison,
@@ -21,6 +21,7 @@ from astrologer.application.career_domain import (
     timing_context,
 )
 from astrologer.application.children import child_clean_answer, child_scope_answer
+from astrologer.application.commentary_selection import commentary_context
 from astrologer.application.dasha_context import build_dasha_context, dasha_context_section
 from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
@@ -390,6 +391,20 @@ class AskJyotAIService:
         config = domain_config(selection.question_intent.domain)
         domain = selection.question_intent.domain.value
         facts = _d1_fact_values(chart)
+        # NEXT-TIMING-FIX: what the commentary conditions read, once for the panel and the view.
+        shows_d9 = any(section.kind == "d9_factors" for section in answer.consultation_sections)
+        context = None
+        if self._plain_words_panel.shows_commentaries or (
+            self._commentary is not None and self._commentary.active
+        ):
+            context = commentary_context(
+                answer,
+                facts=facts,
+                domain=domain,
+                include_provisional=request.include_provisional,
+                active_dasha=active_dasha,
+                d9_facts=d9_fact_values(chart) if shows_d9 else None,
+            )
         built = self._plain_words_panel.build_with_view_form(
             answer,
             chart=chart,
@@ -399,6 +414,7 @@ class AskJyotAIService:
             include_provisional=request.include_provisional,
             active_dasha=active_dasha,
             as_of=request.as_of,
+            context=context,
         )
         if built is None:
             return answer
@@ -408,21 +424,7 @@ class AskJyotAIService:
             return with_panel
         # The answer's D9 factors (Marriage), which the panel does not explain: the view must
         # mention them too (owner, 2026-12-05), so its models read them in reference form.
-        answer_form = (
-            d9_marriage_view_form(chart, facts)
-            if any(section.kind == "d9_factors" for section in answer.consultation_sections)
-            else None
-        )
-        context = None
-        if self._commentary is not None and self._commentary.active:
-            context = commentary_context(
-                answer,
-                facts=facts,
-                domain=domain,
-                include_provisional=request.include_provisional,
-                active_dasha=active_dasha,
-                d9_facts=d9_fact_values(chart) if answer_form is not None else None,
-            )
+        answer_form = d9_marriage_view_form(chart, facts) if shows_d9 else None
         view_input = build_astro_view_input(
             answer,
             form,

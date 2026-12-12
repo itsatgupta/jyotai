@@ -7,7 +7,7 @@ source text.  A transport implementation receives only ``CompositionProviderRequ
 from datetime import date, datetime
 from typing import Final, Literal, Protocol
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.astrology.dasha_linkage import DashaPairLinkage
 from astrologer.composition.career_claims import CareerClaimLedger
@@ -571,10 +571,38 @@ class ProvisionalInterpretation(_FrozenModel):
     periods: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
+# The labels a commentary carries wherever it is used (the web shows the one the API sends; a test
+# keeps the web's copies equal).  "Reviewed commentary": the reviewer approved it item by item.
+# NEXT-COMMENTARY-02: the general-approval label, for the reviewer's general approval of the whole
+# set for launch with the itemised review after launch (owner's record, 2026-12-06).
+REVIEWED_COMMENTARY_LABEL: Final = "Reviewed commentary"
+GENERAL_APPROVAL_LABEL: Final = (
+    "Approved by Pandit Shastri (general approval); itemised review after launch"
+)
+CommentaryLabel = Literal[
+    "Reviewed commentary",
+    "Approved by Pandit Shastri (general approval); itemised review after launch",
+]
+
+
+class ShownCommentary(_FrozenModel):
+    """NEXT-COMMENTARY-01: a commentary the Astrologer's view or, since NEXT-TIMING-FIX, the "In
+    plain words" panel shows: its id and version, the reviewer who unlocked it and the sources it
+    rests on.  ``label`` is what the web shows with it (NEXT-COMMENTARY-02: "Reviewed commentary"
+    after the itemised review, the general-approval label before it)."""
+
+    commentary_id: str
+    commentary_version: str
+    label: CommentaryLabel
+    reviewer: str
+    sources: tuple[str, ...] = ()
+
+
 # NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough (the live model's
-# output schema keeps the original five topics).
+# output schema keeps the original five topics).  NEXT-TIMING-FIX: "commentary" is one of the
+# astrologer's commentaries, shown verbatim with its label.
 PlainWordsTopic = Literal[
-    "derivation", "dasha", "term", "rule", "no_date_or_ranking", "provisional"
+    "derivation", "dasha", "commentary", "term", "rule", "no_date_or_ranking", "provisional"
 ]
 
 
@@ -583,14 +611,18 @@ PlainWordsTopic = Literal[
 PLAIN_WORDS_PARAGRAPH_MAX_CHARS: Final = 4000
 # NEXT-PLAINWORDS-01: the deterministic panel may hold up to 12 paragraphs (walkthroughs,
 # up to three terms, each rule with an approved paraphrase, the timing note); the live
-# model's output is still limited to 8 by its own schema.
-PLAIN_WORDS_MAX_PARAGRAPHS: Final = 12
+# model's output is still limited to 8 by its own schema.  NEXT-TIMING-FIX: and up to two
+# commentaries and the plain words of up to three timing readings (P2, P5a, P5b): 17.
+PLAIN_WORDS_MAX_PARAGRAPHS: Final = 17
 DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
 # v2 (NEXT-ASTRO-VIEW-01, owner's Part C change, 2026-12-04): the paraphrase lines no longer
 # quote the statement the answer shows just above.
 # v3 (NEXT-GENERAL-APPROVAL): items under the reviewer's general approval are explained by default
 # with their own lead and label, and the timing note names the timing readings the answer shows.
-DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v3"
+# v4 (NEXT-TIMING-FIX): up to two of the astrologer's commentaries after the walkthroughs, each
+# with its label; a timing reading under general approval is explained once the owner approved its
+# plain words.
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v4"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -616,6 +648,18 @@ class PlainWordsParagraph(_FrozenModel):
     # NEXT-GENERAL-APPROVAL: a paragraph about an item the reviewer's general approval covers:
     # shown by default, with ``badge`` the general-approval label; serialized only when true.
     general_approval: bool = Field(default=False, exclude_if=lambda value: not value)
+    # NEXT-TIMING-FIX: the commentary a "commentary" paragraph shows (its text verbatim), with the
+    # label, the reviewer and the sources; ``badge`` repeats the label, so a web app older than
+    # this field still shows it.  Serialized only on such a paragraph.
+    commentary: ShownCommentary | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def _a_commentary_carries_its_label(self) -> "PlainWordsParagraph":
+        if (self.topic == "commentary") != (self.commentary is not None):
+            raise ValueError("a commentary paragraph (and only one) names its commentary")
+        if self.commentary is not None and self.badge != self.commentary.label:
+            raise ValueError("a commentary paragraph is badged with the commentary's label")
+        return self
 
 
 class PlainWordsExplanation(_FrozenModel):
@@ -639,10 +683,17 @@ class PlainWordsExplanation(_FrozenModel):
     validator_version: Literal["plain-words-validator-v4", "none"] = "plain-words-validator-v4"
     packet_version: Literal["plain-words-packet-v3"] = "plain-words-packet-v3"
     template_version: (
-        Literal["plain-words-template-v1", "plain-words-template-v2", "plain-words-template-v3"]
+        Literal[
+            "plain-words-template-v1",
+            "plain-words-template-v2",
+            "plain-words-template-v3",
+            "plain-words-template-v4",
+        ]
         | None
     ) = Field(default=None, exclude_if=lambda value: value is None)
     paraphrase_corpus: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-TIMING-FIX: the release the panel's commentaries come from, when it shows any.
+    commentary_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
     # True once the project owner has approved the glossary (open item 29); the web then
     # labels term explanations "owner-approved, not independently certified".
     glossary_owner_approved: bool | None = Field(
@@ -679,20 +730,6 @@ ASTRO_VIEW_MIN_PARAGRAPHS: Final = 3
 ASTRO_VIEW_MAX_PARAGRAPHS: Final = 6
 
 
-# The labels a commentary carries wherever it is used (the web shows the one the API sends; a test
-# keeps the web's copies equal).  "Reviewed commentary": the reviewer approved it item by item.
-# NEXT-COMMENTARY-02: the general-approval label, for the reviewer's general approval of the whole
-# set for launch with the itemised review after launch (owner's record, 2026-12-06).
-REVIEWED_COMMENTARY_LABEL: Final = "Reviewed commentary"
-GENERAL_APPROVAL_LABEL: Final = (
-    "Approved by Pandit Shastri (general approval); itemised review after launch"
-)
-CommentaryLabel = Literal[
-    "Reviewed commentary",
-    "Approved by Pandit Shastri (general approval); itemised review after launch",
-]
-
-
 class AstroViewSegment(_FrozenModel):
     """NEXT-COMMENTARY-01: a piece of a paragraph: the writer's text (``commentary`` None) or a
     commentary shown verbatim (``commentary`` its id), which the web marks with the label the
@@ -712,19 +749,6 @@ class AstroViewParagraph(_FrozenModel):
     text: str = Field(min_length=1, max_length=ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS)
     cites: tuple[str, ...] = ()
     segments: tuple[AstroViewSegment, ...] = Field(default=(), exclude_if=lambda value: not value)
-
-
-class ShownCommentary(_FrozenModel):
-    """NEXT-COMMENTARY-01: a commentary a view shows: its id and version, the reviewer who
-    unlocked it and the sources it rests on.  ``label`` is what the web shows with it
-    (NEXT-COMMENTARY-02: "Reviewed commentary" after the itemised review, the general-approval
-    label before it)."""
-
-    commentary_id: str
-    commentary_version: str
-    label: CommentaryLabel
-    reviewer: str
-    sources: tuple[str, ...] = ()
 
 
 class AstrologersView(_FrozenModel):

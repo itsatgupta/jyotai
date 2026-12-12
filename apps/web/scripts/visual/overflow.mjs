@@ -2,7 +2,8 @@
 //   node scripts/visual/overflow.mjs [baseUrl]
 // Checks that no page is wider than the viewport at 360, 390 and 430 px, light and dark: the
 // landing page, every chart-room tab, and the consultation view with a Children answer and
-// (NEXT-EDUCATION-01) an Education answer (NEXT-GENERAL-APPROVAL: with the readings
+// (NEXT-EDUCATION-01) an Education answer, and (NEXT-TIMING-FIX) Career and Marriage answers whose
+// "In plain words" panel, opened, shows two commentaries (birth 1970-03-24 10:00) (NEXT-GENERAL-APPROVAL: with the readings
 // under general approval, shown by default; the toggle on). For each view it compares the document's scrollWidth with the
 // viewport and lists any element that sticks out past the right edge without a clipping or
 // scrolling ancestor. Also checks that the active nav item is scrolled into view on phones.
@@ -13,11 +14,11 @@ const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const widths = [360, 390, 430];
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 
-async function makeProfile(page) {
+async function makeProfile(page, date = "1960-04-01", time = "12:00") {
   { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
   await field(page, "Name").fill("Synthetic Test");
-  await field(page, "Date of Birth").fill("1960-04-01");
-  await field(page, "Time of Birth").fill("12:00");
+  await field(page, "Date of Birth").fill(date);
+  await field(page, "Time of Birth").fill(time);
   await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
   await page.locator(".advanced-details summary").click();
   await field(page, "Selected timezone").fill("UTC");
@@ -113,6 +114,26 @@ for (const width of widths) {
     });
     if (nav === false) results.push({ tag, view: "active nav item not scrolled into view", overflow: true, offenders: [] });
     await ctx.close();
+    // NEXT-TIMING-FIX: the longer panel (two commentaries), opened, in a fresh session.
+    const cctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await cctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
+    const cpage = await cctx.newPage();
+    await cpage.goto(base);
+    await cpage.waitForLoadState("networkidle");
+    await makeProfile(cpage, "1970-03-24", "10:00");
+    await cpage.evaluate(() => { location.hash = "#ask-jyotishai"; });
+    for (const [area, question] of [["Career", "How is my career in 2027?"], ["Marriage", "What does my chart say about marriage?"]]) {
+      const before = await cpage.locator(".detailed-answer").count();
+      await cpage.locator("#question").fill(question);
+      await cpage.locator("#question").press("Enter");
+      const answer = cpage.locator(".detailed-answer").nth(before);
+      await answer.locator(".plain-words > summary").waitFor({ timeout: 30000 });
+      await answer.locator(".plain-words > summary").click();
+      const shown = await answer.locator(".plain-words-commentary").count();
+      if (shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
+      results.push({ tag, ...(await measure(cpage, `consultation (${area} answer, panel open, ${shown} commentaries)`)) });
+    }
+    await cctx.close();
   }
 }
 await browser.close();

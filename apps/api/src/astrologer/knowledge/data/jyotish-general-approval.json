@@ -1,12 +1,12 @@
 {
   "register_id": "jyotish.general-approval",
-  "version": "v1",
+  "version": "v2",
   "approval": {
     "reviewer": "Pandit Shastri",
     "qualification": "Acharya",
     "approved_on": "2026-12-11",
     "channel": "owner's decision of 2026-12-11 (Atul): the reviewer's general approval covers all content in the review packs; written confirmation kept by the project owner; relayed to engineering in the NEXT-GENERAL-APPROVAL brief",
-    "scope": "General approval of all content in the review packs for launch; itemised review after launch. It shows each covered item by default under the general-approval label. It makes nothing reviewed. It does not cover anything held for fear-based, fatalistic, childlessness or child-sex wording, and it changes no guard."
+    "scope": "General approval of all content in the review packs for launch; itemised review after launch. It shows each covered item by default under the general-approval label. It makes nothing reviewed. It does not cover anything held for fear-based, fatalistic, childlessness or child-sex wording, nor the Career timing readings P1, P3, P4 and P6, which the project owner set back to held on 2026-12-11 until the reviewer confirms each in his itemised review, and it changes no guard."
   },
   "items": [
     {
@@ -341,42 +341,12 @@
     },
     {
       "kind": "timing",
-      "item_id": "provisional.bphs.timing.career.10th_lord.dasha.v1",
-      "item_version": "v1",
-      "domains": [
-        "career"
-      ],
-      "content_sha256": "7973c5b52db579bab8c3dc6bc97c5a92c3fd1d76f89757403882997fe979c5ce",
-      "status": "REVIEWER_GENERAL_APPROVAL"
-    },
-    {
-      "kind": "timing",
       "item_id": "provisional.bphs.timing.career.11th_lord.dasha.v1",
       "item_version": "v1",
       "domains": [
         "career"
       ],
       "content_sha256": "9709c9bb896f85d3b65df292678212db7dd852e7beab669a4d5888e0dbfd21d8",
-      "status": "REVIEWER_GENERAL_APPROVAL"
-    },
-    {
-      "kind": "timing",
-      "item_id": "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
-      "item_version": "v1",
-      "domains": [
-        "career"
-      ],
-      "content_sha256": "c164375f63cbf5535bf81f23e5964c95a68de850311b7479598eeebf5ac68f53",
-      "status": "REVIEWER_GENERAL_APPROVAL"
-    },
-    {
-      "kind": "timing",
-      "item_id": "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
-      "item_version": "v1",
-      "domains": [
-        "career"
-      ],
-      "content_sha256": "b3ca153da47f308f3d126b297871dfda93d4cca57666992859b6f6b42ece84cc",
       "status": "REVIEWER_GENERAL_APPROVAL"
     },
     {
@@ -397,16 +367,6 @@
         "career"
       ],
       "content_sha256": "6320cc0c22e6b63e29efc48f4adaf29da88456f15ec86471a4e1dd2422f4566a",
-      "status": "REVIEWER_GENERAL_APPROVAL"
-    },
-    {
-      "kind": "timing",
-      "item_id": "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1",
-      "item_version": "v1",
-      "domains": [
-        "career"
-      ],
-      "content_sha256": "ce0b25929c7b9b8577ffa34265b622d6e214f911b2fbbf58cadb5016fe2313e9",
       "status": "REVIEWER_GENERAL_APPROVAL"
     }
   ]
