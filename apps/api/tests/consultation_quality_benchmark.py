@@ -84,6 +84,50 @@ def _approved(answer: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
+def _panel_commentaries(answer: dict[str, Any]) -> list[dict[str, Any]]:
+    """v37: the commentaries the answer's "In plain words" panel shows: each one's id, label,
+    whether its text is its record's word for word, and whether it comes straight after the
+    walkthrough (the owner's placement)."""
+    from astrologer.knowledge.commentary import active_commentary_corpus
+
+    panel = answer.get("plain_words")
+    if not panel:
+        return []
+    records = {r.commentary_id: r for r in active_commentary_corpus().records}
+    topics = [p["topic"] for p in panel["paragraphs"]]
+    walk = sum(topic in {"derivation", "dasha"} for topic in topics)
+    shown = []
+    for index, paragraph in enumerate(panel["paragraphs"]):
+        if paragraph["topic"] != "commentary":
+            continue
+        commentary = paragraph["commentary"]
+        record = records.get(commentary["commentary_id"])
+        shown.append(
+            {
+                "commentary_id": commentary["commentary_id"],
+                "label": commentary["label"],
+                "badge_is_label": paragraph.get("badge") == commentary["label"],
+                "verbatim": record is not None and paragraph["text"] == record.text,
+                "after_walkthrough": topics[:walk] == ["derivation", "dasha"][:walk]
+                and all(t == "commentary" for t in topics[walk:index]),
+                "text": paragraph["text"],
+            }
+        )
+    return shown
+
+
+def _without_panel_commentaries(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {
+            key: _without_panel_commentaries(item)
+            for key, item in value.items()
+            if key != "panel_commentaries"
+        }
+    if isinstance(value, list):
+        return [_without_panel_commentaries(item) for item in value]
+    return value
+
+
 def _drafts(answer: dict[str, Any]) -> list[dict[str, Any]]:
     """v36: the provisional items of ``answer`` no approval covers (the beta toggle only)."""
     return [i for i in answer["provisional_interpretations"] if i["approval"] == "DRAFT"]
@@ -182,6 +226,9 @@ def _snapshot(response: dict[str, Any]) -> dict[str, Any]:
                 # v36: the items shown under the reviewer's general approval (toggle off too);
                 # present only when the answer has one, so every other answer keeps its v35 row.
                 **({"general_approval_items": items} if (items := _approved(answer)) else {}),
+                # v37: the panel's commentaries (flag-on pass only; ``panel_commentary_counts``
+                # reads them, and they are set aside before that pass is compared).
+                **({"panel_commentaries": shown} if (shown := _panel_commentaries(answer)) else {}),
             }
             for answer in analysis["answers"]
         ]
@@ -601,7 +648,11 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     if plain_words_pass:
         responses: list[dict[str, Any]] = []
         flag_on = _run_pass(plain_words=True, recorder=responses)
+        # v37: the panel's commentaries, journey by journey, then the pass without them.
+        commentaries = _panel_commentary_counts(flag_on)
+        flag_on = _without_panel_commentaries(flag_on)
         result["plain_words_counts"] = _plain_words_counts(responses, unchanged=flag_on == result)
+        result["panel_commentary_counts"] = commentaries
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     return result
@@ -845,8 +896,17 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v36",
-        "comparison_baseline": "consultation_quality_v35",
+        "result_version": "consultation_quality_v37",
+        "comparison_baseline": "consultation_quality_v36",
+        # v37 (NEXT-TIMING-FIX, owner decision of 2026-12-11): the Career timing readings P1, P3,
+        # P4 and P6 are held again (register v2, readings corpus v2): no answer shows them, with
+        # the toggle or without; P2 and P5 are unchanged.  Every journey whose answer showed P1
+        # loses that item and nothing else (``general_approval_counts`` names them).  The "In
+        # plain words" panel (flag on) shows up to two of the astrologer's commentaries after the
+        # walkthrough, each with its label, as the Astrologer's view chooses them: new
+        # ``panel_commentary_counts`` names every journey that shows one.  The plain words drafted
+        # for P2 and P5 are DRAFT records (paraphrase corpus v4) and shown nowhere.  Tested both
+        # ways: with P1-P6 shown and no commentary in the panel the run reproduces v36 exactly.
         # v36 (NEXT-GENERAL-APPROVAL): the reviewer's general approval covers the review packs
         # (owner's record, 2026-12-11): the 14 provisional rules whose wording is shown, the 19
         # provisional significations and the seven Career timing readings (P1–P6) are shown with
@@ -2895,7 +2955,9 @@ def _education_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 
 # The user's own words and verbatim source text are not answer wording.
-_NOT_ANSWER_TEXT = {"question", "followup", "original_text"}
+# v37: ``panel_commentaries`` is the flag-on pass's record of the panel (its own guards run in
+# ``panel_commentary_counts``); the flag-off rows never have it.
+_NOT_ANSWER_TEXT = {"question", "followup", "original_text", "panel_commentaries"}
 
 
 def _displayed_strings(value: Any) -> list[str]:
@@ -3396,11 +3458,21 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
         for record in active_paraphrase_corpus().records
         if record.status == "OWNER_APPROVED"
     }
+    from astrologer.knowledge.career_timing_readings import ACTIVE_CAREER_TIMING_READINGS
+
+    # v37: what a held timing reading would show (its id and its proposed wording): never sent.
+    held_readings = [
+        text
+        for reading in ACTIVE_CAREER_TIMING_READINGS.readings
+        if reading.wording == "held"
+        for text in (reading.reading_id, reading.proposed_wording or "")
+    ]
     paraphrases: Counter[str] = Counter()
     counts: Counter[str] = Counter(
         {
             "paraphrases_shown_unapproved": 0,
             "paraphrases_shown_text_mismatch": 0,
+            "responses_with_a_held_timing_reading": 0,
         }
     )
     by_domain: Counter[str] = Counter()
@@ -3409,6 +3481,8 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
     gates: Counter[str] = Counter()
     for item in responses:
         request, response = item["request"], item["response"]
+        sent = json.dumps(response, ensure_ascii=False)
+        counts["responses_with_a_held_timing_reading"] += any(t in sent for t in held_readings)
         analysis = response.get("analysis") or response
         answers = analysis.get("answers") or []
         intents = (analysis.get("routing") or {}).get("intents") or []
@@ -3512,6 +3586,107 @@ def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None
     if paragraph["topic"] not in {"rule", "provisional"} or match is None:
         return None
     return list(paragraph.get("rule_ids") or []), paragraph["text"][match.end() :]
+
+
+# --- v37 (NEXT-TIMING-FIX) -------------------------------------------------------------------
+
+
+def _panel_commentary_counts(result: dict[str, Any]) -> dict[str, Any]:
+    """v37: every commentary the panel shows, over every journey set (flag on, toggle as each
+    journey sets it): at most two per answer, Career and Marriage only, each with its label,
+    verbatim and after the walkthrough, the owner's order, never a synthesis point where the lord
+    it speaks of sits in a placement whose own rule is held or paused, every wording guard; and
+    the journeys that show one, by name."""
+    from astrologer.knowledge.commentary import (
+        SELECTION_PRIORITY,
+        commentary_violation,
+        held_or_paused_placements,
+        situation_catalogue,
+    )
+
+    situations = {s.situation_id: s for s in situation_catalogue()}
+    rank = {kind: index for index, kind in enumerate(SELECTION_PRIORITY)}
+    held = held_or_paused_placements()
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "answers",
+                "answers_with_commentaries",
+                "commentaries",
+                "answers_with_more_than_two",
+                "outside_career_and_marriage",
+                "without_the_label",
+                "not_verbatim",
+                "not_after_the_walkthrough",
+                "out_of_order",
+                "synthesis_where_the_lords_rule_is_held",
+                "guard_violations",
+                "dasha_commentaries_with_the_lords_placement_held",
+            )
+        }
+    )
+    by_id: Counter[str] = Counter()
+    by_type: Counter[str] = Counter()
+    changed: dict[str, list[str]] = {}
+    for name, rows in result.items():
+        if not name.endswith("journeys"):
+            continue
+        for row in rows:
+            row_has = False
+            for snapshot in _snapshots(row):
+                facts = snapshot.get("facts", {})
+                intents = (snapshot.get("routing") or {}).get("intents") or []
+                for index, answer in enumerate(snapshot.get("answers", [])):
+                    shown = answer.get("panel_commentaries", [])
+                    counts["answers"] += 1
+                    if not shown:
+                        continue
+                    row_has = True
+                    domain = intents[index]["domain"] if index < len(intents) else "unknown"
+                    kinds = []
+                    counts["answers_with_commentaries"] += 1
+                    counts["answers_with_more_than_two"] += len(shown) > 2
+                    for item in shown:
+                        situation = situations[item["commentary_id"]]
+                        kinds.append(situation.type)
+                        counts["commentaries"] += 1
+                        by_id[item["commentary_id"]] += 1
+                        by_type[situation.type] += 1
+                        counts["outside_career_and_marriage"] += domain not in {
+                            "career",
+                            "marriage",
+                        } or (situation.domain != domain)
+                        counts["without_the_label"] += not (
+                            item["label"] == GENERAL_APPROVAL_LABEL and item["badge_is_label"]
+                        )
+                        counts["not_verbatim"] += not item["verbatim"]
+                        counts["not_after_the_walkthrough"] += not item["after_walkthrough"]
+                        counts["guard_violations"] += (
+                            commentary_violation(item["text"], situation) is not None
+                        ) + len(_panel_guard_violations([{"text": item["text"]}], domain))
+                        lord_of = situation.lord_of
+                        if situation.type == "dasha_role":
+                            lord_of = getattr(situation.condition, "house", None)
+                        placed = facts.get(f"jyotish.d1.house_lord.{lord_of}.placement_house")
+                        in_held = lord_of is not None and placed in held.get(lord_of, ())
+                        counts["synthesis_where_the_lords_rule_is_held"] += (
+                            situation.type == "synthesis" and in_held
+                        )
+                        counts["dasha_commentaries_with_the_lords_placement_held"] += (
+                            situation.type == "dasha_role" and in_held
+                        )
+                    counts["out_of_order"] += [rank[k] for k in kinds] != sorted(
+                        rank[k] for k in kinds
+                    )
+            if row_has:
+                changed.setdefault(name, []).append(row["id"])
+    return {
+        **counts,
+        "commentaries_by_type": dict(sorted(by_type.items())),
+        "commentaries_by_id": dict(sorted(by_id.items())),
+        "changed_journeys": changed,
+    }
 
 
 # --- v36 (NEXT-GENERAL-APPROVAL) -------------------------------------------------------------

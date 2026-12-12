@@ -1,12 +1,160 @@
 # JyotAI: the expert reviewer's post-launch sitting (Sitting 2 pack)
 
-Prepared 2026-12-11 by engineering (NEXT-COMMENTARY-02; extended by NEXT-GENERAL-APPROVAL) for Pandit Shastri (given name not supplied), Acharya; name confirmed by the project owner on 2026-11-29.
+Prepared 2026-12-11 by engineering (NEXT-COMMENTARY-02; extended by NEXT-GENERAL-APPROVAL and NEXT-TIMING-FIX) for Pandit Shastri (given name not supplied), Acharya; name confirmed by the project owner on 2026-11-29.
 
-Contents: Part 1, the 35 commentaries (your itemised review after the general approval); Part 2, the Career timing readings P1–P6, now shown under your general approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and Part 5, the 19 significations now shown under your general approval.
+Contents: Start here, the Career timing readings P1, P3, P4 and P6, held again since 2026-12-11 until you confirm them (please decide these first); Part 1, the 35 commentaries (your itemised review after the general approval); Part 2, the Career timing readings P2 and P5, still shown under your general approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and Part 5, the 19 significations now shown under your general approval.
 
 Mark your choice in each box and write on the lines; nothing here is decided by engineering, the project owner or any AI. Engineering records your marked pack afterwards, with the date and how it reached us.
 
 This file is the diffable copy of `docs/review/sitting-2-pack.pdf`; regenerate both with `cd apps/api && uv run python -m astrologer.knowledge.sitting2_pack --pdf`.
+
+## Start here. Four Career timing readings on hold: P1, P3, P4 and P6
+
+On 2026-12-11 the project owner set these four readings back to held: the app no longer shows them, with any setting, until you confirm each one here. P1 may belong to the eighth lord; P3 and P4 were misquoted in the pack you approved; P6 you said in writing not to take live.
+
+Each entry gives first the one question to settle, then the quote the earlier pack gave and the verse as the edition prints it (read again from the page images, PDF pp. 436–438, by engineering's AI agent: please check them against the page), the edition's Hindi, and the wording proposed for the app (drafted by AI; you have not seen it before).
+
+Please mark one box for each: Approve (the reading of the verse and the wording are right; the app may show it under your name), Edit (write your wording), Keep held, or Reject (it is removed).
+
+### P1. Dasha of the tenth-house lord (v.79, clause)
+
+- **The question:** Whose Dasha does v.79 give 'wealth through the king's shelter' (वित्तं … उपाश्रयम्) to: the tenth lord's, as राजपति in the Sanskrit's order of lords suggests, or the eighth lord's, as the edition's Hindi (अष्टमेश) says? If it is the tenth lord's: does the Dasha frame of v.78 govern v.79?
+- **Reading id:** `provisional.bphs.timing.career.10th_lord.dasha.v1` (v2, held)
+- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 79 (second line); PDF p. 436 (printed p. 438)
+- **The earlier pack quoted:** वित्तं राज्यपतेर्नृपाश्रयम्
+- **What was wrong with it:** A corrected form, not the printed text, and the pack did not say that the edition's Hindi gives this clause to the eighth lord.
+- **The edition's Hindi:** अष्टमेश की दशा में राजा के आश्रय से धन का लाभ, लाभेश की दशा में लाभ …
+- **Also:** The verse's first line names the eighth lord (मृत्युं मृत्युपतेः …) and the ninth (धर्मेशितुः …); the second line, above, then names राजपति and the eleventh lord. The Hindi names the eighth lord for this clause and names no ninth or tenth lord, which looks like a line dropped in the Hindi; the preparer cannot decide which is right.
+- **Why held:** The clause may belong to the eighth lord: the edition's Hindi gives it to the eighth lord, its Sanskrit order to the tenth. Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review.
+- **Condition (calculated by code):** Natal: none. Dasha: the Mahadasha of the 10th lord (primary) or its Antardasha (secondary).
+- **Draft translation:** [The Dasha] of the lord of kings (राजपति, read as the tenth lord) gives wealth through the king's shelter.
+- **Reading:** v.79 continues the list v.78 opens with लग्नेशस्य दशा ('the Dasha of the first lord') and closes with 'arising from the lords of the houses beginning with the first'; the edition's Hindi repeats 'in the Dasha of' for the lords it names in v.79, so the Dasha frame is read as governing the whole verse. The Sanskrit names the lords in order: eighth (मृत्युपति), ninth (धर्मेश), राजपति, eleventh (लाभेश), twelfth (व्ययेश); राजपति therefore stands in the tenth lord's place. Modern rendering of royal shelter as authority: the reviewer's Sitting 2 item 23.
+- **Confidence (the author's own):** medium
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Notes:** The edition prints राजपतेर्मुपाश्रयम्, read as राज्यपतेर्नृपाश्रयम्. Its Hindi differs from its Sanskrit: it gives 'wealth through the king's shelter' to the Dasha of the eighth lord (अष्टमेश) and names no ninth or tenth lord, which looks like a line dropped in the Hindi. The Sanskrit order is followed; the reviewer is asked to decide. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
+- **Your verdicts so far:** Sitting 2 item 11: hold pending source. Item 13: whether v.78's Dasha frame governs v.79 must be resolved before P1 and P2.
+
+**Verse, as the edition prints it (corrected quote):**
+
+> वित्तं राजपतेर्मुपाश्रयमथोलाभं हिलाभेशितुः ।
+
+**Proposed wording (held: not shown in the app):**
+
+> For the Dasha of the tenth-house lord, the text names wealth (वित्त) through the king's shelter (नृपाश्रय), read here as support from people or institutions in authority. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish a job, a promotion, an office, an income or any specific event or date.
+
+- [ ] Approve
+- [ ] Edit
+- [ ] Keep held
+- [ ] Reject
+
+Your text (for Edit):
+
+Notes:
+
+### P3. Dasha of the ninth lord placed in the tenth (v.89, second line)
+
+- **The question:** Does the printed मानस्ति तपोधीश mean 'the ninth lord placed in the tenth' (मानस्थित-तपोधीश), so that v.89 gives राज्य in the Dasha of that ninth lord?
+- **Reading id:** `provisional.bphs.timing.career.9th_lord.in_10.md.v1` (v2, held)
+- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 89 (second line); PDF p. 438 (printed p. 440)
+- **The earlier pack quoted:** दशमस्थ धर्मेशदशा राज्यप्रदायिनी ॥ ८९ ॥
+- **What was wrong with it:** Not what the edition prints: it follows the wording of the edition's Hindi (दशमस्थित धर्मेश), not the verse.
+- **The edition's Hindi:** दशमस्थित धर्मेश की दशा राज्य देने वाली होती है।।८९।।
+- **Also:** If yes: may it stand on the same terms as the reviewed v.87 (Mahadasha only, broad context, no promotion or date)?
+- **Why held:** The pack the reviewer approved quoted the verse wrongly (it did not give the words the edition prints). Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review.
+- **Condition (calculated by code):** Natal: the 9th lord in the 10th house. Dasha: the Mahadasha of the 9th lord.
+- **Draft translation:** The Dasha of the ninth lord (तपोधीश) placed in the tenth (मान) gives राज्य (rule, authority).
+- **Reading:** The verse names the Dasha of the ninth lord and its placement in the tenth. राज्य is rendered as authority, office or status (the reviewer's Sitting 2 items 2, 20 and 23), never as a government job.
+- **Confidence (the author's own):** high
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Notes:** The edition prints मानस्ति तपोधीश, probably for मानस्थित-तपोधीश (placed in the tenth); its Hindi agrees (दशमस्थित धर्मेश). The earlier project reading 'दशमस्थ धर्मेशदशा' is not what the page prints. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
+- **Your verdicts so far:** Sitting 2 item 14: hold for text verification, high priority.
+
+**Verse, as the edition prints it (corrected quote):**
+
+> मानस्ति तपोधीश दशा राज्यप्रदायिनी ॥ ८९ ॥
+
+**Proposed wording (held: not shown in the app):**
+
+> With the D1 ninth-house lord in the tenth house, the text describes this lord's Dasha as giving राज्य, read here as authority, office or status. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish a job, a promotion, an office, an income or any specific event or date.
+
+- [ ] Approve
+- [ ] Edit
+- [ ] Keep held
+- [ ] Reject
+
+Your text (for Edit):
+
+Notes:
+
+### P4. Dasha of the fifth lord placed in the tenth (v.89, first line)
+
+- **The question:** Does the printed बुद्धीश mean the fifth lord, so that v.89 gives सम्पत् (prosperity) in the Dasha of the fifth lord placed in the tenth house?
+- **Reading id:** `provisional.bphs.timing.career.5th_lord.in_10.md.v1` (v2, held)
+- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 89 (first line); PDF p. 438 (printed p. 440)
+- **The earlier pack quoted:** कर्मस्थानस्थ पञ्चमेशदशा सम्पत्करी भवेत् ।
+- **What was wrong with it:** Not what the edition prints: पञ्चमेश follows the edition's Hindi (पंचमेश), not the verse.
+- **The edition's Hindi:** कर्म भाव में बैठे हुये पंचमेश की दशा सम्पत्ति देने वाली होती है।
+- **Also:** If yes: does it apply when one planet rules both the fifth and the tenth house and sits in the tenth in its own sign?
+- **Why held:** The pack the reviewer approved quoted the verse wrongly (it did not give the word the edition prints). Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review.
+- **Condition (calculated by code):** Natal: the 5th lord in the 10th house. Dasha: the Mahadasha of the 5th lord.
+- **Draft translation:** The Dasha of the lord of the house of intellect (बुद्धीश, the fifth lord) placed in the tenth house brings prosperity (सम्पत्).
+- **Reading:** The verse names the Dasha of the fifth lord and its placement in the tenth. सम्पत् is rendered as prosperity, wealth or resources (the reviewer's Sitting 2 item 23).
+- **Confidence (the author's own):** high
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Notes:** The edition prints बुद्धीश; its Hindi agrees (पंचमेश). The earlier project reading 'पञ्चमेशदशा' is not what the page prints. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
+- **Your verdicts so far:** Sitting 2 item 15: a conditional yes, if the text is confirmed. X8 convention: सम्पत् → prosperity, wealth or resources.
+
+**Verse, as the edition prints it (corrected quote):**
+
+> कर्मस्थानस्थ बुद्धीशदशा सम्पत्करी भवेत् ।
+
+**Proposed wording (held: not shown in the app):**
+
+> With the D1 fifth-house lord in the tenth house, the text describes this lord's Dasha as giving सम्पत्, read here as prosperity, wealth or resources. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish an amount, a salary change, a promotion or any specific event or date.
+
+- [ ] Approve
+- [ ] Edit
+- [ ] Keep held
+- [ ] Reject
+
+Your text (for Edit):
+
+Notes:
+
+### P6. Fifth lord joined with the tenth lord (v.83, second line)
+
+- **The question:** Is the printed दशाशुभास्यात् to be read दशा शुभा स्यात् ('is auspicious') or दशा अशुभा स्यात् ('is inauspicious')?
+- **Reading id:** `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1` (v2, held)
+- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 83 (second line); PDF p. 437 (printed p. 439)
+- **The earlier pack quoted:** तथैव मानाधिपसंयुतस्य सुतेश्वरस्यापि दशा शुभा स्यात् ॥ ८३ ॥
+- **What was wrong with it:** Already split as शुभा, which is the very question; the edition prints the words joined.
+- **The edition's Hindi:** उसी प्रकार कर्मेश से युत पंचमेश की दशा भी शुभद होती है।।८३।।
+- **Also:** If अशुभा, please reject the reading. The Hindi reads शुभद, and the verse's first line, which तथैव ('likewise') follows, names gains.
+- **Why held:** The reviewer wrote on 2026-11-24 that it is not to go live on the inference that the printed word is शुभा. Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review.
+- **Condition (calculated by code):** Natal: the 5th lord in the same sign as the 10th lord (two different planets). Dasha: the Mahadasha of the 5th lord.
+- **Draft translation:** Likewise, the Dasha of the fifth lord joined with the lord of the tenth (मान) is also auspicious (शुभ).
+- **Reading:** The printed दशाशुभास्यात् can be split as दशा शुभा स्यात् (auspicious) or दशा अशुभा स्यात् (the opposite). शुभा is read because of तथैव ('likewise', after a first line that names gains) and because the edition's Hindi says शुभद. The reviewer held this inference on 2026-11-24 and is asked to decide it. शुभ is a modifier and never Career evidence by itself (Sitting 2 item 21), so no result for work is stated.
+- **Confidence (the author's own):** low
+- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Notes:** The verse number is printed clearly as ८३. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
+- **Your verdicts so far:** Sitting 1 item 25: provisionally 'auspicious', pending scan or expert confirmation; not live on that inference. śubha is a modifier, never standalone evidence (Sitting 2 item 21).
+
+**Verse, as the edition prints it (corrected quote):**
+
+> तथैव मानाधिपसंयुतस्य सुतेश्वरस्यापि दशाशुभास्यात् ॥ ८३ ॥
+
+**Proposed wording (held: not shown in the app):**
+
+> With the D1 fifth-house lord in the same sign as the tenth-house lord, the text, as the edition's Hindi reads it, calls the Dasha of the fifth-house lord शुभ, a word for the quality of the period (its translation is in the evidence). The text names no result for work or status, so this is context only. It does not establish a job, a promotion, an office, an income or any specific event or date.
+
+- [ ] Approve
+- [ ] Edit
+- [ ] Keep held
+- [ ] Reject
+
+Your text (for Edit):
+
+Notes:
 
 ## Part 1. The astrologer's commentaries: your itemised review
 
@@ -14,7 +162,7 @@ Your general approval of all 35 commentaries for launch is recorded (2026-12-06;
 
 Please mark one box for each: Approve (the text, its condition and its source are right; it is then labelled "Reviewed commentary"), Edit (write your text, three to five sentences; the app's checks run on it) or Reject (it is removed from the app).
 
-How the app uses them: at most 2 per answer, in this order: a timing rule's, a natal rule's, a running period's, a synthesis point's; each only when its condition holds. A synthesis point is never shown where the lord it speaks about sits in a placement whose own rule is held or paused. A commentary may stand in for its rule's plain words, but the rule is still named. The whole Astrologer's view stays within 400 words. The view is switched off at launch: the public sees the deterministic answer and the 'In plain words' panel.
+How the app uses them: at most 2 per answer, in this order: a timing rule's, a natal rule's, a running period's, a synthesis point's; each only when its condition holds. A synthesis point is never shown where the lord it speaks about sits in a placement whose own rule is held or paused. A commentary may stand in for its rule's plain words, but the rule is still named. The whole Astrologer's view stays within 400 words. The view is switched off at launch. Since 2026-12-11 (the project owner's decision) the same commentaries, chosen the same way, are shown in the 'In plain words' panel, word for word with the label, without any AI at runtime.
 
 Flagged for your specific judgement (⚑): K16, K17, K18, K19, K26, K27, K28, K29, K32, K33, K34, K35 (the debilitation (nīca), sign-dignity, vargottama and kendra commentaries).
 
@@ -760,43 +908,13 @@ Your text (for Edit):
 
 Notes:
 
-## Part 2. The Career timing readings P1–P6, and the X18 reading
+## Part 2. The Career timing readings still shown (P2, P5), and the X18 reading
 
-Since 2026-12-11 these seven readings (P5 gives two) are shown in Career answers about a period, labelled "Approved by Pandit Shastri (general approval); itemised review after launch", because the project owner recorded that your general approval covers the review packs (2026-12-11; owner's decision of 2026-12-11 (Atul): the reviewer's general approval covers all content in the review packs; written confirmation kept by the project owner; relayed to engineering in the NEXT-GENERAL-APPROVAL brief). They are not reviewed rules: your earlier verdicts on them, given in each entry, were to hold, and what you asked to have settled is still asked here.
+These three readings (P5 gives two) are shown in Career answers about a period, labelled "Approved by Pandit Shastri (general approval); itemised review after launch", because the project owner recorded that your general approval covers the review packs (2026-12-11; owner's decision of 2026-12-11 (Atul): the reviewer's general approval covers all content in the review packs; written confirmation kept by the project owner; relayed to engineering in the NEXT-GENERAL-APPROVAL brief). They are not reviewed rules: your earlier verdicts on them, given in each entry, were to hold, and what you asked to have settled is still asked here. P1, P3, P4 and P6 are held (Start here).
 
-The wording of all seven was drafted by AI from the verse. Two things to weigh: the app's wording guard does not allow 'auspicious', so P5 and P6 quote शुभ and claim no result for work; and v.80 (a lord in an enemy or debilitation sign) is not applied, only the lord's sign dignity is stated.
+The wording was drafted by AI from the verse. Two things to weigh: the app's wording guard does not allow 'auspicious', so P5 quotes शुभ and claims no result for work; and v.80 (a lord in an enemy or debilitation sign) is not applied, only the lord's sign dignity is stated.
 
-On 2026-12-11 the verses were read again from the page images (PDF pp. 436–438) and are quoted as printed. This corrects three readings in the earlier pack, which came from the PDF's text layer: P1 (the edition's Hindi names the eighth lord, not the tenth), P3 and P4 (the printed words). Please check them against the page.
-
-### P1. Dasha of the tenth-house lord (v.79, clause)
-
-- **Reading id:** `provisional.bphs.timing.career.10th_lord.dasha.v1` (v1)
-- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 79 (second line); PDF p. 436 (printed p. 438)
-- **Condition (calculated by code):** Natal: none. Dasha: the Mahadasha of the 10th lord (primary) or its Antardasha (secondary).
-- **Draft translation:** [The Dasha] of the lord of kings (राजपति, read as the tenth lord) gives wealth through the king's shelter.
-- **Reading:** v.79 continues the list v.78 opens with लग्नेशस्य दशा ('the Dasha of the first lord') and closes with 'arising from the lords of the houses beginning with the first'; the edition's Hindi repeats 'in the Dasha of' for the lords it names in v.79, so the Dasha frame is read as governing the whole verse. The Sanskrit names the lords in order: eighth (मृत्युपति), ninth (धर्मेश), राजपति, eleventh (लाभेश), twelfth (व्ययेश); राजपति therefore stands in the tenth lord's place. Modern rendering of royal shelter as authority: the reviewer's Sitting 2 item 23.
-- **Confidence (the author's own):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Notes:** The edition prints राजपतेर्मुपाश्रयम्, read as राज्यपतेर्नृपाश्रयम्. Its Hindi differs from its Sanskrit: it gives 'wealth through the king's shelter' to the Dasha of the eighth lord (अष्टमेश) and names no ninth or tenth lord, which looks like a line dropped in the Hindi. The Sanskrit order is followed; the reviewer is asked to decide. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
-- **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
-- **Your verdicts so far:** Sitting 2 item 11: hold pending source. Item 13: whether v.78's Dasha frame governs v.79 must be resolved before P1 and P2.
-- **Asked now:** The edition's Sanskrit and Hindi disagree here. Does राजपति stand for the tenth lord, as the Sanskrit order (8th, 9th, राजपति, 11th, 12th) suggests, although the Hindi gives the clause to the eighth lord? Does the Dasha frame of v.78 govern v.79?
-
-**Verse, as the edition prints it:**
-
-> वित्तं राजपतेर्मुपाश्रयमथोलाभं हिलाभेशितुः ।
-
-**Shown in the app:**
-
-> For the Dasha of the tenth-house lord, the text names wealth (वित्त) through the king's shelter (नृपाश्रय), read here as support from people or institutions in authority. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish a job, a promotion, an office, an income or any specific event or date.
-
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+Plain-English wording for these three, for the 'In plain words' panel, waits for the project owner's approval (docs/review/plain-words-review.md); it is not shown until then.
 
 ### P2. Dasha of the eleventh-house lord (v.79, clause)
 
@@ -810,7 +928,7 @@ Notes:
 - **Notes:** The edition's Hindi agrees: gain in the Dasha of the eleventh lord. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
 - **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
 - **Your verdicts so far:** Sitting 2 item 12: hold until item 13 (the v.78 frame) is resolved. X8 convention: लाभ → gains or benefits; the question chooses the domain.
-- **Asked now:** Does the Dasha frame of v.78 govern v.79 (the edition's Hindi repeats 'in the Dasha of' for this lord)?
+- **Asked now:** Does the Dasha frame of v.78 govern v.79 (the edition's Hindi repeats 'in the Dasha of' for this lord)? The same verse holds P1, which is held (Start here).
 
 **Verse, as the edition prints it:**
 
@@ -819,66 +937,6 @@ Notes:
 **Shown in the app:**
 
 > For the Dasha of the eleventh-house lord, the text names gain (लाभ), read here as gains or benefits. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish an amount, a salary change, a promotion or any specific event or date.
-
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
-
-### P3. Dasha of the ninth lord placed in the tenth (v.89, second line)
-
-- **Reading id:** `provisional.bphs.timing.career.9th_lord.in_10.md.v1` (v1)
-- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 89 (second line); PDF p. 438 (printed p. 440)
-- **Condition (calculated by code):** Natal: the 9th lord in the 10th house. Dasha: the Mahadasha of the 9th lord.
-- **Draft translation:** The Dasha of the ninth lord (तपोधीश) placed in the tenth (मान) gives राज्य (rule, authority).
-- **Reading:** The verse names the Dasha of the ninth lord and its placement in the tenth. राज्य is rendered as authority, office or status (the reviewer's Sitting 2 items 2, 20 and 23), never as a government job.
-- **Confidence (the author's own):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Notes:** The edition prints मानस्ति तपोधीश, probably for मानस्थित-तपोधीश (placed in the tenth); its Hindi agrees (दशमस्थित धर्मेश). The earlier project reading 'दशमस्थ धर्मेशदशा' is not what the page prints. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
-- **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
-- **Your verdicts so far:** Sitting 2 item 14: hold for text verification, high priority.
-- **Asked now:** The edition prints मानस्ति तपोधीश. Is मानस्थित-तपोधीश the right reading? May this rule stand on the same terms as the reviewed v.87 (Mahadasha only, broad context)?
-
-**Verse, as the edition prints it:**
-
-> मानस्ति तपोधीश दशा राज्यप्रदायिनी ॥ ८९ ॥
-
-**Shown in the app:**
-
-> With the D1 ninth-house lord in the tenth house, the text describes this lord's Dasha as giving राज्य, read here as authority, office or status. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish a job, a promotion, an office, an income or any specific event or date.
-
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
-
-### P4. Dasha of the fifth lord placed in the tenth (v.89, first line)
-
-- **Reading id:** `provisional.bphs.timing.career.5th_lord.in_10.md.v1` (v1)
-- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 89 (first line); PDF p. 438 (printed p. 440)
-- **Condition (calculated by code):** Natal: the 5th lord in the 10th house. Dasha: the Mahadasha of the 5th lord.
-- **Draft translation:** The Dasha of the lord of the house of intellect (बुद्धीश, the fifth lord) placed in the tenth house brings prosperity (सम्पत्).
-- **Reading:** The verse names the Dasha of the fifth lord and its placement in the tenth. सम्पत् is rendered as prosperity, wealth or resources (the reviewer's Sitting 2 item 23).
-- **Confidence (the author's own):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Notes:** The edition prints बुद्धीश; its Hindi agrees (पंचमेश). The earlier project reading 'पञ्चमेशदशा' is not what the page prints. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
-- **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
-- **Your verdicts so far:** Sitting 2 item 15: a conditional yes, if the text is confirmed. X8 convention: सम्पत् → prosperity, wealth or resources.
-- **Asked now:** The edition prints बुद्धीश (the fifth lord). Is that confirmed? Does the fifth lord count when it also rules the tenth and sits there in its own sign?
-
-**Verse, as the edition prints it:**
-
-> कर्मस्थानस्थ बुद्धीशदशा सम्पत्करी भवेत् ।
-
-**Shown in the app:**
-
-> With the D1 fifth-house lord in the tenth house, the text describes this lord's Dasha as giving सम्पत्, read here as prosperity, wealth or resources. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish an amount, a salary change, a promotion or any specific event or date.
 
 - [ ] Approve
 - [ ] Edit
@@ -901,6 +959,7 @@ Notes:
 - **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
 - **Your verdicts so far:** Sitting 2 item 16: yes, as separate claims, both placements required; not 'śubha = good career'. Item 21: śubha is a modifier, never standalone Career evidence. You had given no wording for either lord's Dasha.
 - **Asked now:** Is this wording right for the fourth lord's Dasha, or please write your own.
+- **Engineering's note:** The edition prints प्राहुज्योतिः (without the repha); the record above has प्राहुर्ज्योतिः. The sense is the same ('they declare'). The record is kept as your general approval covered it and will be corrected with your verdict.
 
 **Verse, as the edition prints it:**
 
@@ -931,6 +990,7 @@ Notes:
 - **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
 - **Your verdicts so far:** As P5a. The reviewed rule v.87 (the tenth lord in the fourth) is already shown on its own; commentary K11 accompanies it.
 - **Asked now:** Is this wording right for the tenth lord's Dasha, or please write your own. Should it be shown at all beside v.87?
+- **Engineering's note:** As P5a: the edition prints प्राहुज्योतिः.
 
 **Verse, as the edition prints it:**
 
@@ -939,36 +999,6 @@ Notes:
 **Shown in the app:**
 
 > With the D1 fourth-house lord in the tenth house and the tenth-house lord in the fourth house, the text calls the Dasha of the tenth-house lord शुभ, a word for the quality of the period (its translation is in the evidence). The text names no result for work or status, so this is context only. It does not establish a job, a promotion, an office, an income or any specific event or date.
-
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
-
-### P6. Fifth lord joined with the tenth lord (v.83, second line)
-
-- **Reading id:** `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1` (v1)
-- **Locator:** अथ दशाफलाध्यायः (Dasha-phala), verse 83 (second line); PDF p. 437 (printed p. 439)
-- **Condition (calculated by code):** Natal: the 5th lord in the same sign as the 10th lord (two different planets). Dasha: the Mahadasha of the 5th lord.
-- **Draft translation:** Likewise, the Dasha of the fifth lord joined with the lord of the tenth (मान) is also auspicious (शुभ).
-- **Reading:** The printed दशाशुभास्यात् can be split as दशा शुभा स्यात् (auspicious) or दशा अशुभा स्यात् (the opposite). शुभा is read because of तथैव ('likewise', after a first line that names gains) and because the edition's Hindi says शुभद. The reviewer held this inference on 2026-11-24 and is asked to decide it. शुभ is a modifier and never Career evidence by itself (Sitting 2 item 21), so no result for work is stated.
-- **Confidence (the author's own):** low
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Notes:** The verse number is printed clearly as ८३. Read from the page image by the preparer on 2026-12-11; the source is not yet verified by the reviewer. The statement was drafted by an AI agent from the verse under the general approval; the reviewer has not yet seen this wording.
-- **Wording:** Wording drafted by AI under your general approval, on 2026-12-11; you have not seen it before.
-- **Your verdicts so far:** Sitting 1 item 25: provisionally 'auspicious', pending scan or expert confirmation; not live on that inference. śubha is a modifier, never standalone evidence (Sitting 2 item 21).
-- **Asked now:** Please decide the split of दशाशुभास्यात्: शुभा or अशुभा. If it is अशुभा, reject this reading. It is shown now only because your general approval covers the packs.
-
-**Verse, as the edition prints it:**
-
-> तथैव मानाधिपसंयुतस्य सुतेश्वरस्यापि दशाशुभास्यात् ॥ ८३ ॥
-
-**Shown in the app:**
-
-> With the D1 fifth-house lord in the same sign as the tenth-house lord, the text, as the edition's Hindi reads it, calls the Dasha of the fifth-house lord शुभ, a word for the quality of the period (its translation is in the evidence). The text names no result for work or status, so this is context only. It does not establish a job, a promotion, an office, an income or any specific event or date.
 
 - [ ] Approve
 - [ ] Edit

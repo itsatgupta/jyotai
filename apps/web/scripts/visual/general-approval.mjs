@@ -5,6 +5,8 @@
 // section, the label or the link to the About page, when a draft or held text shows, or when the
 // page is wider than the viewport. Synthetic birth only (1970-03-24 10:00 UTC, 0°, 0°). Needs the
 // API (PLAIN_WORDS_ENABLED=true) + the web app.
+// NEXT-TIMING-FIX: P1 (this chart's Saturn Mahadasha) is held, so the Career answer shows P2 only;
+// the Career and Marriage panels show their commentaries after the walkthrough, each labelled.
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -67,13 +69,27 @@ for (const theme of ["light", "dark"]) {
     check(await section.getByRole("link", { name: "What the review labels mean" }).count() === 1, `${area}: no link to the labels`);
     check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
-    if (area === "career") check(/Saturn Mahadasha \(primary\): 9 Mar 2010 to 8 Mar 2029/.test(text), "career: no period");
+    if (area === "career") {
+      check(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/.test(text), "career: no P2 period");
+      check(!/Saturn Mahadasha \(primary\)|king's shelter/.test(text), "career: the held P1 reading shown");
+    }
+    if (area === "career" || area === "marriage") {
+      const answer = page.locator(".detailed-answer").last();
+      await answer.locator(".plain-words > summary").click();
+      const commentaries = answer.locator(".plain-words-commentary");
+      const count = await commentaries.count();
+      check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
+      for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(LABEL), `${area}: a commentary without its label`);
+      const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
+      check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
+      await noOverflow(page, `${area} panel`);
+      await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${area}-${theme}.png` });
+    }
     await noOverflow(page, area);
     await section.evaluate((element) => element.scrollIntoView({ block: "start" }));
     await section.screenshot({ path: `${out}/${area}-${theme}.png` });
     if (area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
-      await answer.locator(".plain-words > summary").click();
       const paragraph = answer.locator(".plain-words-provisional");
       check((await paragraph.innerText()).includes(LABEL), "marriage: the panel paragraph has no label");
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });

@@ -109,8 +109,10 @@ def _all_drafts() -> ParaphraseCorpus:
 def test_the_owner_approved_all_40_paraphrases_on_2026_12_03() -> None:
     assert len(AS_DRAFTED | EDITED | set(REFUSED)) == 40
     corpus = active_paraphrase_corpus()
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v3"
+    # NEXT-TIMING-FIX: v4 = v3 plus three DRAFT records (the timing readings P2, P5a, P5b).
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v4"
     records = {record.rule_id: record for record in corpus.records}
+    assert [r.status for r in corpus.records[40:]] == ["DRAFT"] * 3
     edited = _ids(EDITED | set(REFUSED))
     for rule_id in _ids(AS_DRAFTED | EDITED | set(REFUSED)):
         record = records[rule_id]
@@ -150,8 +152,13 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
         old, new = FIXES[number]
         assert edit.count(old) == 1, number
         assert paraphrase_violation(edit.replace(old, new), rule) is None, number
-    # The re-rendered sheet notes how each of the six was resolved in round 2, and only those.
-    assert set(ENGINEERING_NOTES) == _ids(set(REFUSED))
+    # The re-rendered sheet notes how each of the six was resolved in round 2, and (NEXT-TIMING-FIX)
+    # how the three timing readings' drafts were written.
+    readings = {rule.rule_id for rule in rules if rule.kind == "timing_reading"}
+    assert set(ENGINEERING_NOTES) == _ids(set(REFUSED)) | readings
+    for rule_id in readings:
+        assert ENGINEERING_NOTES[rule_id].startswith("NEXT-TIMING-FIX (2026-12-11): written by")
+        assert "Not shown until you approve it." in ENGINEERING_NOTES[rule_id]
     for number, reason in REFUSED.items():
         note = ENGINEERING_NOTES[rules[number - 1].rule_id]
         assert note.startswith("Round 2 (2026-12-03): recorded as the owner's edit"), number
@@ -209,7 +216,10 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     round2, glossary, outcome = apply_review(ROUND2_SHEET.read_text(), round1, pending, APPROVED_ON)
     assert outcome.approved == outcome.rejected == outcome.refused == outcome.unticked == ()
     assert set(outcome.edited) == _ids(set(REFUSED))
-    assert round2.release_id == active.release_id == "jyotish.plain-words.paraphrases@v3"
+    assert round2.release_id == "jyotish.plain-words.paraphrases@v3"
+    # NEXT-TIMING-FIX: v4 adds the three timing readings' drafts after them, which neither sheet
+    # touches: they stay DRAFT.
+    assert active.release_id == "jyotish.plain-words.paraphrases@v4"
     assert round2.records == active.records
     # Parts B and C stayed open for the owner (recorded on 2026-12-04, test_astro_view_01).
     assert not outcome.glossary_approved and glossary == pending
@@ -292,7 +302,7 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
         "answers"
     ]
     panel = answer["plain_words"]
-    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
+    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v4"
     assert panel["glossary_version"] == "v2"
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     record = next(

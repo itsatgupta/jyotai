@@ -1,5 +1,12 @@
 """NEXT-GENERAL-APPROVAL: the Career timing readings P1–P6 (corpus
-``jyotish.provisional.career-timing@v1``), provisional, never REVIEWED.
+``jyotish.provisional.career-timing``), provisional, never REVIEWED.
+
+**NEXT-TIMING-FIX (owner decision, Atul, 2026-12-11; corpus v2):** P1, P3, P4 and P6 are **held**
+until Pandit Shastri confirms them in his itemised review.  P1's clause may belong to the eighth
+lord; P3 and P4 were misquoted in the pack he approved; P6 he said in writing not to take live.  A
+held reading shows nothing anywhere, whatever the toggle or an approval says: its statement is the
+held notice, and its drafted wording is kept apart (``proposed_wording``) for the review pack only.
+P2 and P5 are v1's records, unchanged, and stay shown under the general approval.
 
 P1–P6 are the Dasha-for-Career verses of the Part 1 packet
 (``research/next_dasha_01_review/review-packet.md``): BPHS selected edition,
@@ -43,6 +50,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.composition.children_guard import CHILD_GLOSS_CONVENTION
 from astrologer.knowledge.provisional import (
+    HELD_STATEMENT,
     PROVISIONAL_AUTHOR_AI_DRAFTED,
     PROVISIONAL_RULE_PREFIX,
     ProvisionalConfidence,
@@ -106,12 +114,32 @@ class CareerTimingReading(_Frozen):
     antardasha_secondary: bool = False
     statement: str = Field(min_length=1, max_length=2000)
     justification: ProvisionalJustification
+    # NEXT-TIMING-FIX: "held" shows nothing (``statement`` is the held notice), as for a
+    # provisional rule; the wording proposed to the reviewer stays in ``proposed_wording``.  The
+    # three fields are dumped only on a held reading, so a shown one keeps its recorded hash.
+    wording: Literal["shown", "held"] = Field(
+        default="shown", exclude_if=lambda value: value == "shown"
+    )
+    held_reason: str | None = Field(
+        default=None, min_length=1, max_length=1000, exclude_if=lambda value: value is None
+    )
+    proposed_wording: str | None = Field(
+        default=None, min_length=1, max_length=2000, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _is_admissible(self) -> "CareerTimingReading":
         if not self.reading_id.startswith(PROVISIONAL_RULE_PREFIX):
             raise ValueError("a timing reading is provisional")
-        if (bad := strict_statement_violation(self.statement)) is not None:
+        if (self.wording == "held") != (self.statement == HELD_STATEMENT):
+            raise ValueError("a held timing reading (and only one) displays the held statement")
+        if (self.wording == "held") != (self.held_reason is not None) or (
+            self.wording == "held"
+        ) != (self.proposed_wording is not None):
+            raise ValueError(
+                "a held timing reading (and only one) records why, and the proposed wording"
+            )
+        if (bad := strict_statement_violation(self.proposed_wording or self.statement)) is not None:
             raise ValueError(f"{self.reading_id}: {bad}")
         return self
 
@@ -406,4 +434,42 @@ CAREER_TIMING_READINGS_V1: Final = CareerTimingReadingCorpus(
     ),
 )
 
-ACTIVE_CAREER_TIMING_READINGS: Final = CAREER_TIMING_READINGS_V1
+# NEXT-TIMING-FIX: why each reading is held (owner decision, 2026-12-11).
+_HELD_UNTIL: Final = (
+    "Held by the project owner on 2026-12-11 until the reviewer confirms it in his itemised review."
+)
+HELD_READINGS: Final[Mapping[str, str]] = {
+    "P1": "The clause may belong to the eighth lord: the edition's Hindi gives it to the eighth "
+    f"lord, its Sanskrit order to the tenth. {_HELD_UNTIL}",
+    "P3": "The pack the reviewer approved quoted the verse wrongly (it did not give the words the "
+    f"edition prints). {_HELD_UNTIL}",
+    "P4": "The pack the reviewer approved quoted the verse wrongly (it did not give the word the "
+    f"edition prints). {_HELD_UNTIL}",
+    "P6": "The reviewer wrote on 2026-11-24 that it is not to go live on the inference that the "
+    f"printed word is शुभा. {_HELD_UNTIL}",
+}
+
+
+def _held(reading: CareerTimingReading) -> CareerTimingReading:
+    """``reading`` with its wording held: a new version, the drafted wording kept for the pack."""
+    return CareerTimingReading.model_validate(
+        {
+            **reading.model_dump(),
+            "reading_version": "v2",
+            "statement": HELD_STATEMENT,
+            "wording": "held",
+            "held_reason": HELD_READINGS[reading.code],
+            "proposed_wording": reading.statement,
+        }
+    )
+
+
+CAREER_TIMING_READINGS_V2: Final = CareerTimingReadingCorpus(
+    corpus_version="v2",
+    readings=tuple(
+        _held(reading) if reading.code in HELD_READINGS else reading
+        for reading in CAREER_TIMING_READINGS_V1.readings
+    ),
+)
+
+ACTIVE_CAREER_TIMING_READINGS: Final = CAREER_TIMING_READINGS_V2

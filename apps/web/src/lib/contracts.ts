@@ -188,8 +188,9 @@ export type ProvisionalInterpretation = {
 
 /** NEXT-EXPLAIN-01: one validated "In plain words" paragraph and the ids it explains. */
 export type PlainWordsParagraph = {
-  /** NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough. */
-  topic: "derivation" | "dasha" | "term" | "rule" | "no_date_or_ranking" | "provisional";
+  /** NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough.
+   * NEXT-TIMING-FIX: "commentary" is one of the astrologer's commentaries, shown word for word. */
+  topic: "derivation" | "dasha" | "commentary" | "term" | "rule" | "no_date_or_ranking" | "provisional";
   text: string;
   cites: string[];
   evidence_item_ids: string[];
@@ -201,6 +202,9 @@ export type PlainWordsParagraph = {
   badge?: string;
   /** NEXT-GENERAL-APPROVAL: the paragraph explains an item under general approval (shown by default). */
   general_approval?: boolean;
+  /** NEXT-TIMING-FIX: on a "commentary" paragraph, the commentary with its label, reviewer and sources
+   * (`badge` repeats the label). */
+  commentary?: ShownCommentary;
 };
 
 /** NEXT-EXPLAIN-01: an AI explanation of the deterministic answer (present only when the
@@ -213,6 +217,8 @@ export type PlainWordsExplanation = {
   explainer_version: "plain-words-v2" | "plain-words-deterministic-v1";
   template_version?: string;
   paraphrase_corpus?: string;
+  /** NEXT-TIMING-FIX: the release the panel's commentaries come from, when it shows any. */
+  commentary_release?: string;
   glossary_owner_approved?: boolean;
   prompt_version: string;
   validator_version: string;

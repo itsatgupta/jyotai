@@ -36,9 +36,9 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Final
 
+from astrologer.application.commentary_selection import placed_commentaries
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_panel import PanelViewForm
-from astrologer.astrology.dasha import DashaChain
 from astrologer.composition.astro_view import (
     INPUT_VERSION,
     INPUT_VERSION_V7,
@@ -52,16 +52,8 @@ from astrologer.composition.astro_view import (
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
 from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.composition.plain_words import PLANETS, _entities
-from astrologer.knowledge.commentary import (
-    MAX_COMMENTARIES_PER_VIEW,
-    CommentaryContext,
-    CommentaryLibrary,
-)
-from astrologer.knowledge.plain_words_paraphrases import (
-    ParaphraseRecord,
-    rule_catalogue,
-    statement_sha256,
-)
+from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
+from astrologer.knowledge.plain_words_paraphrases import ParaphraseRecord, statement_sha256
 from astrologer.knowledge.provisional import HELD_STATEMENT
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
@@ -297,50 +289,6 @@ def _period_sentences(values: Mapping[str, object], roles: _Roles) -> tuple[str 
     return (" ".join(domain) or None), other
 
 
-def commentary_context(
-    answer: DetailedComposedAnswer,
-    *,
-    facts: Mapping[str, object],
-    domain: str,
-    include_provisional: bool,
-    active_dasha: DashaChain | None,
-    d9_facts: Mapping[str, object] | None = None,
-) -> CommentaryContext:
-    """NEXT-COMMENTARY-01: what the commentary conditions read for ``answer``, all calculated by
-    code: the D1 facts (and the D9 facts when the answer shows D9 factors), the rules the answer
-    shows (by their displayed statement), the timing rules that matched, and the lords of the
-    Mahadasha and Antardasha running on the answer's date (the panel's running periods)."""
-    by_statement = {rule.statement_sha256: rule.rule_id for rule in rule_catalogue()}
-    shown = {
-        rule_id
-        for evidence in answer.evidence
-        if (rule_id := by_statement.get(statement_sha256(evidence.reviewed_statement)))
-    }
-    provisional = (
-        {
-            item.rule_id
-            for item in answer.provisional_interpretations
-            if item.kind == "rule" and not item.wording_held
-        }
-        if include_provisional
-        else set()
-    )
-    timing = (
-        {window.rule_id for window in answer.timing.windows}
-        if answer.timing is not None and answer.timing.status == "MATCH"
-        else set()
-    )
-    return CommentaryContext(
-        domain=domain,
-        facts={**facts, **(d9_facts or {})},
-        shown_rule_ids=frozenset(shown),
-        provisional_rule_ids=frozenset(provisional),
-        matched_timing_rule_ids=frozenset(timing),
-        running_md_lord=active_dasha.mahadasha.lord.value if active_dasha else None,
-        running_ad_lord=active_dasha.antardasha.lord.value if active_dasha else None,
-    )
-
-
 def build_astro_view_input(
     answer: DetailedComposedAnswer,
     form: PanelViewForm,
@@ -465,19 +413,25 @@ def build_astro_view_input(
         rule_refs = {
             statement_sha256(item.statement): item.ref for item in rules if item.ref in refs.items
         }
-        # All that hold, in the owner's order (timing rule, natal rule, running period,
-        # synthesis point); the first two that have their place in this answer are used.
-        for selected in commentary.select(context, limit=None) if context is not None else ():
-            if len(commentaries) >= MAX_COMMENTARIES_PER_VIEW:
-                break
+        # The panel's selection too (``commentary_selection``): in the owner's order, at most two,
+        # each with its place in this answer.
+        chosen = (
+            placed_commentaries(
+                commentary,
+                context,
+                explained=rule_refs.keys(),
+                periods_shown="fact:periods_domain" in refs.items,
+            )
+            if context is not None
+            else ()
+        )
+        for selected in chosen:
             situation = selected.situation
             goes_with: str | None = None
             if situation.type in {"natal_rule", "timing_rule"}:
                 goes_with = rule_refs.get(situation.statement_sha256 or "")
             elif situation.type == "dasha_role":
-                goes_with = "fact:periods_domain" if "fact:periods_domain" in refs.items else None
-            if situation.type != "synthesis" and goes_with is None:
-                continue
+                goes_with = "fact:periods_domain"
             ref = f"comm:c{len(commentaries) + 1}"
             refs.add(
                 ref,

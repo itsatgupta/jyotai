@@ -554,7 +554,12 @@ def test_the_example_view_is_not_written_without_commentaries() -> None:
 
 
 def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
+    from astrologer.knowledge.career_timing_readings import (
+        ACTIVE_CAREER_TIMING_READINGS,
+        CAREER_TIMING_READINGS_V1,
+    )
     from astrologer.knowledge.sitting2_pack import (
+        HELD_TIMING_QUESTIONS,
         TIMING_QUESTIONS,
         build_sections,
         to_html,
@@ -567,8 +572,31 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
         "regenerate: python -m astrologer.knowledge.sitting2_pack --pdf"
     )
     corpus = active_commentary_corpus()
+    # NEXT-TIMING-FIX, first ("Start here"): the four held readings, each with its question first,
+    # the earlier pack's quote beside the verse as printed, the Hindi, and the wording proposed.
+    assert sections[0].title.startswith("Start here. Four Career timing readings on hold")
+    held = sections[0].items
+    codes = ["P1", "P3", "P4", "P6"]
+    assert [item.heading.split(".", 1)[0] for item in held] == codes
+    assert [question.code for question in HELD_TIMING_QUESTIONS] == codes
+    readings = {r.code: r for r in ACTIVE_CAREER_TIMING_READINGS.readings}
+    before = {r.code: r for r in CAREER_TIMING_READINGS_V1.readings}
+    for item, question in zip(held, HELD_TIMING_QUESTIONS, strict=True):
+        reading = readings[question.code]
+        assert item.fields[0].label == "The question" and item.fields[0].text.endswith("?")
+        labels = {f.label: f.text for f in item.fields}
+        assert labels["The earlier pack quoted"] == question.earlier_quote
+        assert question.earlier_quote != item.quote == reading.justification.original_text
+        assert labels["The edition's Hindi"] == question.hindi
+        assert labels["Why held"] == reading.held_reason
+        assert item.proposed == before[question.code].statement and not item.shown
+        assert item.choices == ("Approve", "Edit", "Keep held", "Reject")
+        assert re.search(r"[ऀ-ॿ]", item.quote) and re.search(r"[ऀ-ॿ]", question.hindi)
+    assert "मानस्ति तपोधीश" in held[1].quote and "बुद्धीशदशा" in held[2].quote
+    assert "दशाशुभास्यात्" in held[3].quote and "अष्टमेश" in held[0].fields[5].text
+    assert markdown.index("### P1.") < markdown.index("### K1.") < markdown.index("### P2.")
     # Part 1: the 35 commentaries, each with its condition, source, text and the verdict boxes.
-    commentaries = sections[0].items
+    commentaries = sections[1].items
     assert len(commentaries) == 35
     for item, situation in zip(
         commentaries,
@@ -592,20 +620,22 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     assert flagged == {f"K{n}" for n in (16, 17, 18, 19, 26, 27, 28, 29, 32, 33, 34, 35)}
     nica = [item for item in commentaries if item.flag.startswith("Debilitation (nīca)")]
     assert [item.heading.split(".", 1)[0] for item in nica] == ["K18", "K28", "K34"]
-    # Part 2: P1–P6 with their verses in Devanagari, then the X18 reading.  NEXT-GENERAL-APPROVAL:
-    # each is shown under the general approval and open for the itemised verdict (P5 gives two).
-    timing = sections[1].items
-    codes = ["P1", "P2", "P3", "P4", "P5a", "P5b", "P6"]
+    # Part 2: the readings still shown (P2, P5a, P5b) with their verses in Devanagari, then the
+    # X18 reading.  Each is shown under the general approval and open for the itemised verdict.
+    timing = sections[2].items
+    codes = ["P2", "P5a", "P5b"]
     assert [item.heading.split(".", 1)[0] for item in timing] == codes
     assert [question.code for question in TIMING_QUESTIONS] == codes
     assert all(item.choices == ("Approve", "Edit", "Reject") and item.shown for item in timing)
     assert all(re.search(r"[ऀ-ॿ]", item.quote) for item in timing)
-    readings = sections[1].subsections[0].items
-    assert [item.heading.split(" (")[0] for item in readings] == [
+    x18 = sections[2].subsections[0].items
+    assert [item.heading.split(" (")[0] for item in x18] == [
         "The X18 reading",
     ]
+    # P5: the edition prints प्राहुज्योतिः; the record, as approved, is kept and the pack says so.
+    assert "प्राहुज्योतिः" in " ".join(f.text for f in timing[1].fields)
     # Part 3: the eight held Marriage rules of the 7th lord, each verse in Devanagari.
-    marriage = sections[2].items
+    marriage = sections[3].items
     assert len(marriage) == 8
     assert [item.heading.split("in the ")[1] for item in marriage] == [
         f"{n} house" for n in ("1st", "2nd", "4th", "6th", "7th", "8th", "9th", "10th")
@@ -613,7 +643,7 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     assert all(re.search(r"[ऀ-ॿ]", item.quote) for item in marriage)
     # NEXT-GENERAL-APPROVAL, Parts 4 and 5: the 14 rules and 19 significations now shown by
     # default, each with its verse, the statement the app shows and the verdict boxes.
-    rules, terms = sections[3].items, sections[4].items
+    rules, terms = sections[4].items, sections[5].items
     assert (len(rules), len(terms)) == (14, 19)
     for item in (*rules, *terms):
         assert item.choices == ("Approve", "Edit", "Reject") and item.shown

@@ -154,13 +154,15 @@ def _client_with(corpus: ParaphraseCorpus, **values: Any) -> TestClient:
 def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
     rules = rule_catalogue()
     kinds = [rule.kind for rule in rules]
-    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (40, 24, 2)
+    # NEXT-TIMING-FIX: + the three Career timing readings still shown (P2, P5a, P5b), last.
+    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (43, 24, 2)
     assert kinds.count("provisional") == 14
+    assert kinds[40:] == ["timing_reading"] * 3
     domains: dict[str, int] = {}
     for rule in rules:
         domains[rule.domain] = domains.get(rule.domain, 0) + 1
     assert domains == {
-        "career": 9,
+        "career": 12,
         "wealth": 12,
         "spirituality": 5,
         "education": 4,
@@ -192,7 +194,10 @@ def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
             assert record.owner_approval is None and record.label is None
         else:
             assert record.owner_approval is not None and record.label == OWNER_APPROVED_LABEL
-        assert record.drafted_by.model_id == "claude-haiku-5-5"
+        # NEXT-TIMING-FIX: the three timing readings' drafts were written in the session.
+        assert record.drafted_by.model_id == (
+            "claude-opus-5-5" if record.kind == "timing_reading" else "claude-haiku-5-5"
+        )
         assert record_problem(record, rules) is None, record.rule_id
         sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", record.text)
         assert 2 <= len(sentences) <= 4, record.rule_id
@@ -503,11 +508,11 @@ def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
         f"In plain words, the reviewed timing rule above means ({OWNER_APPROVED_LABEL}): "
     )
     assert "In the reviewed BPHS" not in rule["text"]
-    # NEXT-GENERAL-APPROVAL: this chart also shows the P1 timing reading, so the note says what
-    # it is.
-    assert _text(_panel(answer), "no_date_or_ranking") == (
-        f"{TIMING_NOTES['MATCH']} {GENERAL_APPROVAL_TIMING_NOTE}"
-    )
+    # NEXT-GENERAL-APPROVAL: this chart showed the P1 timing reading, so the note said what it
+    # is; NEXT-TIMING-FIX: P1 is held, no reading is shown and the note is the plain MATCH note.
+    assert not [i for i in answer["provisional_interpretations"] if i["kind"] == "timing"]
+    assert _text(_panel(answer), "no_date_or_ranking") == TIMING_NOTES["MATCH"]
+    assert GENERAL_APPROVAL_TIMING_NOTE not in json.dumps(answer["plain_words"])
 
 
 # --- switches -------------------------------------------------------------------------------
@@ -538,10 +543,10 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     client = _client(explainer_preview_token=SecretStr(TOKEN))
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
-    assert health["panel_template_version"] == "plain-words-template-v3"
+    assert health["panel_template_version"] == "plain-words-template-v4"
     # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
-    # six (round 2, corpus v3).
-    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v3"
+    # six (round 2, corpus v3).  NEXT-TIMING-FIX: v4 adds three DRAFT records, not approved.
+    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v4"
     assert health["paraphrases_approved"] == 40
     on = _client(explainer_preview_token=SecretStr(TOKEN), plain_words_enabled=True)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["panel_mode"] == (
@@ -592,11 +597,12 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
         draft = " ".join(corpus[rule.rule_id].text.split())
         row = f"| {' '.join(rule.statement.split())} | {draft} |"
         assert row in sheet, rule.rule_id
-    # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40), and
-    # Part A then says it is complete.
+    # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40;
+    # NEXT-TIMING-FIX: the three timing readings' drafts, A41-A43).
     drafts = sum(record.status == "DRAFT" for record in corpus.values())
-    assert sheet.count("- [ ] Approve as drafted") == drafts == 0
-    assert "1. **Part A** is complete: no rule is open (40 of 40 owner-approved" in sheet
+    assert sheet.count("- [ ] Approve as drafted") == drafts == 3
+    assert "1. **Part A** (3 of 43 rules still open;" in sheet
+    assert sheet.index("- [ ] Approve as drafted") > sheet.index("### A41.")
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet
     assert sheet.count("### B") == 23

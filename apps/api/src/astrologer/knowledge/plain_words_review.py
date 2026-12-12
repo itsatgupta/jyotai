@@ -77,9 +77,10 @@ _KIND_LABELS: Final = {
     "reviewed": "reviewed rule",
     "timing": "reviewed timing rule",
     "provisional": "provisional rule",
+    "timing_reading": "Career timing reading under general approval",
 }
 _DOMAIN_LABELS: Final = {"travel": "Residence away from birthplace"}
-_MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5"}
+_MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-5": "Claude Opus 5.5"}
 
 # Engineering's notes on Part A (NEXT-PLAINWORDS-02, 2026-12-03).  Round 1: the owner's ticked
 # sheet (``docs/review/plain-words-review.owner-2026-12-03.md``) recorded 34 records; ``--apply``
@@ -107,6 +108,30 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
         "failed `new_meaning:will` (and without 'will' it drops the 'timing' limit), so the fix "
         "was used, as the owner instructed."
     ),
+    **{
+        rule_id: (
+            "NEXT-TIMING-FIX (2026-12-11): written by Claude Opus 5.5 in the engineering session, "
+            "without an API call, for a timing reading still shown under the reviewer's general "
+            "approval; it passed every check below and every wording guard strictly. **Not shown "
+            "until you approve it.** " + note
+        )
+        for rule_id, note in (
+            (
+                "provisional.bphs.timing.career.11th_lord.dasha.v1",
+                "P2: the planet that rules the 11th house is named by its role, never by name.",
+            ),
+            (
+                "provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1",
+                "P5 (fourth lord): शुभ is left untranslated, as in the reading itself: the "
+                "wording guard does not allow its English word ('auspicious') in any text the app "
+                "writes, so the reader is pointed to the translation in the evidence.",
+            ),
+            (
+                "provisional.bphs.timing.career.exchange_4_10.10th_lord.md.v1",
+                "P5 (tenth lord): as for the fourth lord; the two readings stay separate.",
+            ),
+        )
+    },
     "bphs.d1.house_lord.10.equals_1.v1": (
         f"{_ROUND2}, with 'greater comfort later in life' (round 1's 'more comfort' failed "
         "`ranking_wording:more`)."
@@ -400,10 +425,13 @@ def render(
     lines += [f"## Part C. Panel texts ({len(texts)}; UX sign-off)", ""]
     lines += [
         "Words in braces are filled from the chart, the Dasha engine or the answer. Each "
-        "domain answer shows: the walkthrough, the Dasha walkthrough, each rule whose "
-        "paraphrase is approved, at most three glossary entries (the domain's own terms "
-        "first), the timing note, and each provisional rule whose paraphrase is approved: one "
-        "under the reviewer's general approval by default, a draft one with the beta toggle on.",
+        "domain answer shows: the walkthrough, the Dasha walkthrough, up to two of the "
+        "astrologer's commentaries (Career and Marriage; each verbatim with its label, chosen as "
+        "the Astrologer's view chooses them), each rule whose paraphrase is approved, at most "
+        "three glossary entries (the domain's own terms first), the timing note, and each "
+        "provisional rule or timing reading whose paraphrase is approved: one under the reviewer's "
+        "general "
+        "approval by default, a draft one with the beta toggle on.",
         "",
     ]
     for index, (title, text) in enumerate(texts, 1):

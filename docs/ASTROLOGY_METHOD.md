@@ -1804,24 +1804,50 @@ bounded context only, not an event guarantee; no PD or transit refinement is adm
 
 ## Career timing readings P1–P6, under the reviewer's general approval (NEXT-GENERAL-APPROVAL)
 
+**NEXT-TIMING-FIX (owner decision, 2026-12-11): P1, P3, P4 and P6 are held again** until Pandit Shastri confirms each in
+his itemised review (P1 may belong to the 8th lord; P3 and P4 were misquoted in the pack he approved; P6 he said in
+writing not to take live). A held reading is shown nowhere, toggle on or off. **Only P2 and P5 are shown.** Corpus
+`jyotish.provisional.career-timing@v2`, register `jyotish.general-approval@v2`; record
+`docs/admissions/jyotish.general-approval.review-packs.v2.md`. The table below keeps all six for the conditions.
+
 Not reviewed rules. Source: BPHS selected edition, *अथ दशाफलाध्यायः*, vv. 79, 83, 85 and 89, read from the page images
 (PDF pp. 436–438) on 2026-12-11 and quoted as printed. Code decides every condition from the D1 facts and the
 Vimshottari periods; houses count from the D1 Lagna.
 
 | Code | Verse | Natal condition | Dasha | What the text names |
 | --- | --- | --- | --- | --- |
-| P1 | 79 | none | 10th lord: Mahadasha (primary), Antardasha (secondary) | wealth through the king's shelter |
+| P1 (held) | 79 | none | 10th lord: Mahadasha (primary), Antardasha (secondary) | wealth through the king's shelter |
 | P2 | 79 | none | 11th lord: Mahadasha (primary), Antardasha (secondary) | gain |
-| P3 | 89 | 9th lord in the 10th | 9th lord's Mahadasha | राज्य: authority, office or status |
-| P4 | 89 | 5th lord in the 10th | 5th lord's Mahadasha | सम्पत्: prosperity, wealth or resources |
+| P3 (held) | 89 | 9th lord in the 10th | 9th lord's Mahadasha | राज्य: authority, office or status |
+| P4 (held) | 89 | 5th lord in the 10th | 5th lord's Mahadasha | सम्पत्: prosperity, wealth or resources |
 | P5a, P5b | 85 | 4th lord in the 10th and 10th lord in the 4th | the 4th lord's, the 10th lord's Mahadasha | शुभ only; no result for work |
-| P6 | 83 | 5th and 10th lords, two planets, in one sign | 5th lord's Mahadasha | शुभ only; no result for work |
+| P6 (held) | 83 | 5th and 10th lords, two planets, in one sign | 5th lord's Mahadasha | शुभ only; no result for work |
 
 A missing fact gives no reading, never a negative one. The readings stay separate, are never combined or ranked, and do
 not change the reviewed Career timing status (v.87 and v.140 only). v.80 makes every house-lord Dasha depend on the
 lord's condition; JyotAI has no strength model, so it states the lord's sign dignity as a calculated fact when it is in
 its own, exaltation or debilitation sign and changes nothing. Open questions: the admission record
-`docs/admissions/jyotish.general-approval.review-packs.v1.md`.
+`docs/admissions/jyotish.general-approval.review-packs.v1.md` (and v2 for the four held readings).
+
+## Commentaries in the "In plain words" panel (NEXT-TIMING-FIX)
+
+Owner decision (2026-12-11): the deterministic panel shows up to two of the astrologer's commentaries per answer
+(`knowledge/commentary.py`, corpus `jyotish.commentary@v2`, Pandit Shastri's general approval), word for word, each
+with its label, after the walkthrough. No language model runs: the texts were written in advance and the code only
+selects them. The selection is the Astrologer's view's own (`application/commentary_selection.py`, shared by both and
+tested to agree chart by chart): the commentaries whose situation the code finds in the chart, in the order timing rule,
+natal rule, running period (Dasha), synthesis point, each only where it has its place (a rule's commentary where that
+rule's plain words are shown; a running period's where the running periods are known); a synthesis point never where
+the lord it speaks of sits in a placement whose own natal rule is held or paused. Career and Marriage only (no other
+area has commentaries). The commentary on the provisional 7th lord in the 12th is chosen only with "Show provisional
+interpretations (beta)" on, as in the view. Benchmark v37: 78 commentaries on 40 of 314 answers, 0 guard violations.
+
+## Plain words for the timing readings (drafts, NEXT-TIMING-FIX)
+
+Paraphrase corpus `jyotish.plain-words.paraphrases@v4` adds three DRAFT records (P2, P5a, P5b), written in the engineering
+session (Claude Opus 5.5, no API call), each passing `paraphrase_violation` and every wording guard strictly. They are
+shown nowhere until the owner approves them in `docs/review/plain-words-review.md` (A41–A43); then the panel explains the
+reading with the general-approval lead (C25) and the reading's label.
 
 ## BPHS Dasha-phala v.89 candidate methodology
 

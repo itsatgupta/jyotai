@@ -1,5 +1,5 @@
 import "./PlainWords.css";
-import type { PlainWordsExplanation } from "../lib/contracts";
+import type { PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
 
 // NEXT-EXPLAIN-01: the heading is fixed wording (owner task brief); keep it verbatim.
 export const PLAIN_WORDS_HEADING = "In plain words";
@@ -11,12 +11,29 @@ export const PLAIN_WORDS_GLOSSARY_OWNER_NOTE = "Term explanations are owner-appr
 export const PLAIN_WORDS_PROVISIONAL_LABEL = "Provisional";
 export const DETERMINISTIC_EXPLAINER = "plain-words-deterministic-v1";
 
+/** NEXT-TIMING-FIX: a commentary's label, with the reviewer and its sources in the tooltip (as in
+ * the Astrologer's view); any other provisional paragraph's badge. */
+function Badge({ paragraph }: { paragraph: PlainWordsParagraph }) {
+  const shown = paragraph.commentary;
+  const label = shown?.label ?? paragraph.badge ?? PLAIN_WORDS_PROVISIONAL_LABEL;
+  const general = shown ? shown.label !== "Reviewed commentary" : paragraph.general_approval;
+  const title = shown ? `${label} (${shown.reviewer}): ${shown.sources.join("; ")}` : undefined;
+  return <span className={general ? "provisional-badge general-approval-badge" : "provisional-badge"} title={title}>{label}</span>;
+}
+
+function paragraphClass(paragraph: PlainWordsParagraph): string {
+  if (paragraph.topic === "commentary") return "plain-words-paragraph plain-words-commentary";
+  return paragraph.provisional ? "plain-words-paragraph plain-words-provisional" : "plain-words-paragraph";
+}
+
 /** NEXT-EXPLAIN-01: the collapsible panel under a deterministic answer. Rendered only when the API
  * sent one; draft provisional paragraphs only while the provisional toggle is on, those under the
  * reviewer's general approval always (NEXT-GENERAL-APPROVAL), labelled. It never changes the
  * answer. NEXT-PLAINWORDS-01: the deterministic panel (no AI) carries its own label, and each
  * provisional paragraph its item's badge. NEXT-ASTRO-VIEW-01: the live AI explainer is retired;
- * the panel is always the deterministic one (the AI-written text is the Astrologer's view). */
+ * the panel is always the deterministic one (the AI-written text is the Astrologer's view).
+ * NEXT-TIMING-FIX: up to two of the astrologer's commentaries after the walkthrough, word for word,
+ * each with its label (fixed texts, no AI at runtime). */
 export function PlainWords({ explanation, showProvisional = false }: { explanation?: PlainWordsExplanation | null; showProvisional?: boolean }) {
   if (!explanation) return null;
   const paragraphs = explanation.paragraphs.filter((paragraph) => showProvisional || !paragraph.provisional || paragraph.general_approval);
@@ -25,8 +42,8 @@ export function PlainWords({ explanation, showProvisional = false }: { explanati
   return <details className="plain-words" data-explainer={explanation.explainer_version}>
     <summary>{PLAIN_WORDS_HEADING}</summary>
     <p className="plain-words-label">{PLAIN_WORDS_PANEL_LABEL}</p>
-    {paragraphs.map((paragraph, index) => <p className={paragraph.provisional ? "plain-words-paragraph plain-words-provisional" : "plain-words-paragraph"} key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-cites={paragraph.cites.join(" ")}>
-      {paragraph.provisional && <span className={paragraph.general_approval ? "provisional-badge general-approval-badge" : "provisional-badge"}>{paragraph.badge ?? PLAIN_WORDS_PROVISIONAL_LABEL}</span>} {paragraph.text}
+    {paragraphs.map((paragraph, index) => <p className={paragraphClass(paragraph)} key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-cites={paragraph.cites.join(" ")} data-commentary={paragraph.commentary?.commentary_id}>
+      {(paragraph.provisional || paragraph.commentary) && <Badge paragraph={paragraph} />} {paragraph.text}
     </p>)}
     {glossaryNote && <p className="plain-words-note">{glossaryNote}</p>}
   </details>;
