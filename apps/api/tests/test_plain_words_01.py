@@ -48,8 +48,8 @@ REPO = Path(__file__).resolve().parents[3]
 REVIEW_DOC = REPO / "docs" / "review" / "plain-words-review.md"
 TOKEN = "p" * 43
 # NEXT-PANEL-FIX: the Career timing readings shown again (P1, P3, P4, P6), in the sheet as A44-A47
-# without a draft.
-UNDRAFTED = (
+# without a draft; NEXT-PANEL-FIX-2: their drafts written (DRAFT, corpus v5).
+SHOWN_AGAIN = (
     "provisional.bphs.timing.career.10th_lord.dasha.v1",
     "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
     "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
@@ -167,7 +167,7 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
     assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (47, 24, 2)
     assert kinds.count("provisional") == 14
     assert kinds[40:] == ["timing_reading"] * 7
-    assert [rule.rule_id for rule in rules[43:]] == list(UNDRAFTED)
+    assert [rule.rule_id for rule in rules[43:]] == list(SHOWN_AGAIN)
     domains: dict[str, int] = {}
     for rule in rules:
         domains[rule.domain] = domains.get(rule.domain, 0) + 1
@@ -197,11 +197,10 @@ def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
     # every check.
     corpus = active_paraphrase_corpus()
     rules = rule_catalogue()
-    # NEXT-PANEL-FIX: P1, P3, P4 and P6 (shown again) have no draft; the panel shows nothing for
-    # them until one is written and approved.
-    assert [record.rule_id for record in corpus.records] == [
-        rule.rule_id for rule in rules if rule.rule_id not in UNDRAFTED
-    ]
+    # NEXT-PANEL-FIX-2: P1, P3, P4 and P6 (shown again) have their drafts too (corpus v5), so
+    # every rule has one record, in the catalogue's order.
+    assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
+    assert [r.status for r in corpus.records if r.rule_id in SHOWN_AGAIN] == ["DRAFT"] * 4
     for record in corpus.records:
         assert record.status in {"DRAFT", "OWNER_APPROVED"}
         if record.status == "DRAFT":
@@ -560,10 +559,11 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     client = _client(explainer_preview_token=SecretStr(TOKEN))
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
-    assert health["panel_template_version"] == "plain-words-template-v4"
+    assert health["panel_template_version"] == "plain-words-template-v5"
     # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
-    # six (round 2, corpus v3).  NEXT-TIMING-FIX: v4 adds three DRAFT records, not approved.
-    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v4"
+    # six (round 2, corpus v3).  NEXT-TIMING-FIX: v4 adds three DRAFT records, not approved;
+    # NEXT-PANEL-FIX-2: v5 four more (P1, P3, P4, P6).
+    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v5"
     assert health["paraphrases_approved"] == 40
     on = _client(explainer_preview_token=SecretStr(TOKEN), plain_words_enabled=True)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["panel_mode"] == (
@@ -616,11 +616,12 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
         row = f"| {' '.join(rule.statement.split())} | {draft} |"
         assert row in sheet, rule.rule_id
     # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40;
-    # NEXT-TIMING-FIX: the three timing readings' drafts, A41-A43).
+    # NEXT-TIMING-FIX: the three timing readings' drafts, A41-A43; NEXT-PANEL-FIX-2: and the four
+    # for P1, P3, P4 and P6, A44-A47).
     drafts = sum(record.status == "DRAFT" for record in corpus.values())
-    assert sheet.count("- [ ] Approve as drafted") == drafts == 3
-    assert "1. **Part A** (3 of 47 rules still open;" in sheet
-    assert sheet.count("No draft yet.") == len(UNDRAFTED)
+    assert sheet.count("- [ ] Approve as drafted") == drafts == 7
+    assert "1. **Part A** (7 of 47 rules still open;" in sheet
+    assert sheet.count("No draft yet.") == 0
     assert sheet.index("- [ ] Approve as drafted") > sheet.index("### A41.")
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet

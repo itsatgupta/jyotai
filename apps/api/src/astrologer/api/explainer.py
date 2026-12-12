@@ -38,7 +38,7 @@ from astrologer.composition.anthropic_messages import (
 )
 from astrologer.composition.astro_view import (
     INPUT_VERSION,
-    INPUT_VERSION_V7,
+    INPUT_VERSION_V8,
     VERSIONS,
     AstroViewWriter,
 )
@@ -260,7 +260,9 @@ def explainer_health(
     provider, writer_model, judge_model = _models(settings)
     library = getattr(request.app.state, "commentary_library", None)
     unlocked = library.approved_count if library is not None else 0
-    input_version = INPUT_VERSION_V7 if unlocked else INPUT_VERSION
+    # NEXT-PANEL-FIX-2: v8 (v7 with readings under general approval labelled) once a commentary is
+    # unlocked; an answer showing such a reading gets v8 too.
+    input_version = INPUT_VERSION_V8 if unlocked else INPUT_VERSION
     writer_prompt_version, judge_prompt_version, checks_version = VERSIONS[input_version]
     return ExplainerHealth.model_validate(
         {

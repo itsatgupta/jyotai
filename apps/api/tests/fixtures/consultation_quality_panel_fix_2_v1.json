@@ -1,0 +1,178 @@
+{
+ "fixture_version": "consultation_quality_panel_fix_2_v1",
+ "as_of": "2026-12-05T00:00:00+00:00",
+ "note": "NEXT-PANEL-FIX-2 (owner decisions of 2026-12-12). Synthetic births only (0°, 0°, UTC), found on random synthetic charts. Z01-Z04: the Wealth panel shows two owner-approved paraphrases ending with the same closing sentence ('This is what the text says.'), said once, after the last. Z05-Z08: Venus is the 7th lord in a placement whose own natal rule is held, and a Venus commentary's condition holds (own sign, debilitation sign, its Mahadasha, its Antardasha): held out. Z09-Z12: the 2027 Career answer shows P1, P3, P4 or P6, whose plain words are DRAFT (shown nowhere). Z13: a Career answer showing both P5 readings (their plain words are DRAFT too). Each journey is posted with the panel on, toggle off and on.",
+ "profiles": {
+  "Z_SHARED_CLOSING_1": {
+   "birth_date": "1990-09-20",
+   "birth_time": "20:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_SHARED_CLOSING_2": {
+   "birth_date": "1986-05-01",
+   "birth_time": "13:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_SHARED_CLOSING_3": {
+   "birth_date": "1951-08-24",
+   "birth_time": "22:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_SHARED_CLOSING_4": {
+   "birth_date": "2003-10-13",
+   "birth_time": "07:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_VENUS_OWN_SIGN_7TH_LORD_IN_7": {
+   "birth_date": "1978-05-01",
+   "birth_time": "19:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_VENUS_DEBILITATED_7TH_LORD_IN_6": {
+   "birth_date": "1958-10-16",
+   "birth_time": "18:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_VENUS_MD_7TH_LORD_IN_2": {
+   "birth_date": "1984-12-02",
+   "birth_time": "05:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_VENUS_AD_7TH_LORD_IN_8": {
+   "birth_date": "1984-01-17",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_P1": {
+   "birth_date": "1970-03-24",
+   "birth_time": "10:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_P3": {
+   "birth_date": "1960-07-04",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_P4": {
+   "birth_date": "1960-01-31",
+   "birth_time": "12:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_P6": {
+   "birth_date": "1960-01-01",
+   "birth_time": "16:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  },
+  "Z_P5_BOTH": {
+   "birth_date": "1967-03-20",
+   "birth_time": "14:00:00",
+   "timezone": "UTC",
+   "latitude": 0,
+   "longitude": 0
+  }
+ },
+ "journeys": [
+  {
+   "id": "Z01",
+   "profile": "Z_SHARED_CLOSING_1",
+   "question": "What does my chart say about wealth?",
+   "expect": "shared_closing"
+  },
+  {
+   "id": "Z02",
+   "profile": "Z_SHARED_CLOSING_2",
+   "question": "What does my chart say about wealth?",
+   "expect": "shared_closing"
+  },
+  {
+   "id": "Z03",
+   "profile": "Z_SHARED_CLOSING_3",
+   "question": "What does my chart say about wealth?",
+   "expect": "shared_closing"
+  },
+  {
+   "id": "Z04",
+   "profile": "Z_SHARED_CLOSING_4",
+   "question": "What does my chart say about wealth?",
+   "expect": "shared_closing"
+  },
+  {
+   "id": "Z05",
+   "profile": "Z_VENUS_OWN_SIGN_7TH_LORD_IN_7",
+   "question": "When will I get married?",
+   "expect": "venus_held_out"
+  },
+  {
+   "id": "Z06",
+   "profile": "Z_VENUS_DEBILITATED_7TH_LORD_IN_6",
+   "question": "When will I get married?",
+   "expect": "venus_held_out"
+  },
+  {
+   "id": "Z07",
+   "profile": "Z_VENUS_MD_7TH_LORD_IN_2",
+   "question": "When will I get married?",
+   "expect": "venus_held_out"
+  },
+  {
+   "id": "Z08",
+   "profile": "Z_VENUS_AD_7TH_LORD_IN_8",
+   "question": "When will I get married?",
+   "expect": "venus_held_out"
+  },
+  {
+   "id": "Z09",
+   "profile": "Z_P1",
+   "question": "How is my career in 2027?",
+   "expect": "draft_not_shown"
+  },
+  {
+   "id": "Z10",
+   "profile": "Z_P3",
+   "question": "How is my career in 2027?",
+   "expect": "draft_not_shown"
+  },
+  {
+   "id": "Z11",
+   "profile": "Z_P4",
+   "question": "How is my career in 2027?",
+   "expect": "draft_not_shown"
+  },
+  {
+   "id": "Z12",
+   "profile": "Z_P6",
+   "question": "How is my career in 2027?",
+   "expect": "draft_not_shown"
+  },
+  {
+   "id": "Z13",
+   "profile": "Z_P5_BOTH",
+   "question": "When will my career grow?",
+   "expect": "draft_not_shown"
+  }
+ ]
+}

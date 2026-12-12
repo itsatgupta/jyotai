@@ -561,6 +561,7 @@ Notes:
 
 - **Situation:** The running Mahadasha belongs to Venus, the kāraka for marriage
 - **Condition (deterministic):** the lord of the Mahadasha running on the answer's date (as the panel states it) = venus (the kāraka JyotAI shows for the area)
+- **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md) · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -580,6 +581,7 @@ Notes:
 
 - **Situation:** The running Antardasha belongs to Venus, the kāraka for marriage
 - **Condition (deterministic):** the lord of the Antardasha running on the answer's date (as the panel states it) = venus (the kāraka JyotAI shows for the area)
+- **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md) · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
 - **Status:** **REVIEWER_GENERAL_APPROVAL** (Pandit Shastri, 2026-12-06): shown in the 'In plain words' panel where its situation holds (since 2026-12-11) and in the view when that is on, labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'; open for your itemised review
 
@@ -730,6 +732,7 @@ Notes:
 
 - **Situation:** Venus, the kāraka, in one of its own signs
 - **Condition (deterministic):** `jyotish.d1.planet.venus.own_sign` = true
+- **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
 - **⚑ For your specific judgement:** Sign dignity: own sign (svakṣetra). The glossary shows dignity as a calculated fact only, used to judge or weigh nothing; this draft explains what the dignity means in practice (Sitting 1 item 21: dignity is a modifier). Please judge whether it says more than the app should, and whether it reads as praise.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
@@ -751,6 +754,7 @@ Notes:
 
 - **Situation:** Venus, the kāraka, in its sign of exaltation
 - **Condition (deterministic):** `jyotish.d1.planet.venus.exaltation_sign` = true
+- **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
 - **⚑ For your specific judgement:** Sign dignity: exaltation (uccha). The glossary shows dignity as a calculated fact only, used to judge or weigh nothing; this draft explains what the dignity means in practice (Sitting 1 item 21: dignity is a modifier). Please judge whether it says more than the app should, and whether it reads as praise.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
@@ -772,6 +776,7 @@ Notes:
 
 - **Situation:** Venus, the kāraka, in its sign of debilitation
 - **Condition (deterministic):** `jyotish.d1.planet.venus.debilitation_sign` = true
+- **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
 - **⚑ For your specific judgement:** Debilitation (nīca). The draft reads a debilitated planet as qualities that come through effort and adjustment rather than ease, and names nīca-bhaṅga, which the app does not calculate (no strength model). Sitting 1 item 21: dignity is a modifier, never 'debilitated = negative'. Please judge whether this reading and its wording are right, and whether nīca should be explained at all while nīca-bhaṅga is not calculated.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)

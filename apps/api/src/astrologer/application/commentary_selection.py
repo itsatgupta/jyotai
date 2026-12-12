@@ -13,6 +13,10 @@ NEXT-PANEL-FIX (owner decisions, 2026-12-12): a provisional rule counts as shown
 reader sees it, by default under the reviewer's general approval and a draft one only with the
 toggle (so the commentary on the 7th lord in the 12th shows by default, in the panel and the view);
 and a running-period commentary about a house lord is held out like a synthesis point.
+
+NEXT-PANEL-FIX-2 (owner decision, 2026-12-12): where Venus, the kāraka, is also the 7th lord in a
+held placement, the Venus running-period and dignity commentaries are held out too
+(``CommentarySituation.karaka_lord_of``); this selection, so the panel and the view, follow.
 """
 
 from collections.abc import Collection, Mapping

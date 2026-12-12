@@ -10,8 +10,9 @@
    lord sits in a placement whose own natal rule is held or paused, as a synthesis point already is.
 4. The Marriage panel was checked for a repeated "Rahu and Ketu rule no sign here" line: it states
    it once (the house-lord glossary entry, chosen at most once).  No panel repeats a sentence of
-   its own; the one repeat found comes from two owner-approved paraphrases (Wealth) and waits for
-   the owner.
+   its own; the one repeat found came from two owner-approved Wealth paraphrases ending "This is
+   what the text says."  NEXT-PANEL-FIX-2 (owner decision, 2026-12-12): such a shared closing
+   sentence is rendered only after the last of them, so no panel repeats a sentence at all.
 
 Every birth here is synthetic (0°, 0°, UTC unless the shared fixtures say otherwise); no model is
 called (the view runs with the stand-in writer).
@@ -150,7 +151,11 @@ def test_the_view_carries_the_panels_commentaries_on_the_new_charts() -> None:
                     if item.commentary_id == LORD7_IN_12 and not provisional:
                         v56_in_view_by_default = True
                         assert item.goes_with is not None and item.goes_with.startswith("prov:")
-                        assert view_input.include_provisional is True
+                        # NEXT-PANEL-FIX-2: its rule as a reading under general approval (input
+                        # v8, labelled), not as a draft the toggle adds.
+                        (rule,) = [r for r in view_input.rules if r.ref == item.goes_with]
+                        assert rule.general_approval and view_input.v8
+                        assert view_input.include_provisional is False
     assert v56_in_view_by_default
 
 
@@ -164,7 +169,8 @@ def test_running_period_commentaries_about_a_house_lord_carry_their_house() -> N
         "career.dasha.antardasha_of_lord10": 10,
         "marriage.dasha.mahadasha_of_lord7": 7,
         "marriage.dasha.antardasha_of_lord7": 7,
-        # The kāraka has no house, like the Venus dignity points: never held out.
+        # The kāraka has no house, like the Venus dignity points (NEXT-PANEL-FIX-2: held out
+        # where Venus is also the 7th lord in a held placement, ``karaka_lord_of``).
         "marriage.dasha.mahadasha_of_venus": None,
         "marriage.dasha.antardasha_of_venus": None,
     }
@@ -180,7 +186,10 @@ def test_running_period_commentaries_about_a_house_lord_carry_their_house() -> N
                 "the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house"
             )
         else:
-            assert exclusion is None
+            assert situation.karaka_lord_of == 7
+            assert exclusion is not None and exclusion.startswith(
+                "Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house"
+            )
 
 
 def _context(*, md: str, placed: int) -> CommentaryContext:
@@ -237,10 +246,21 @@ def test_no_dasha_commentary_where_the_lords_own_placement_rule_is_held(
 # of the seven visible planets; Rahu and Ketu rule no sign here.").
 RAHU_KETU = "Rahu and Ketu rule no sign here."
 _SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
-# The one repeat found (NEXT-PANEL-FIX): two owner-approved Wealth paraphrases (the 2nd lord in
-# the 5th and the 7th lord in the 5th, say) both close with this sentence, so a panel that shows
-# both says it twice.  The text is the owner's: changing it is the owner's decision.
-KNOWN_REPEAT = "This is what the text says."
+# The one repeat NEXT-PANEL-FIX found: two owner-approved Wealth paraphrases (the 2nd lord in the
+# 5th and the 7th lord in the 5th, say) both close with this sentence.  NEXT-PANEL-FIX-2 (owner
+# decision, 2026-12-12): a panel that shows both says it once, after the last of them.
+SHARED_CLOSING = "This is what the text says."
+# Synthetic births whose Wealth panel shows two paraphrases ending with it (found on random
+# synthetic births, 0°, 0°, UTC; ``test_panel_fix_2`` checks each).
+SHARED_CLOSING_BIRTHS = tuple(
+    _birth(birth_date, birth_time)
+    for birth_date, birth_time in (
+        ("1990-09-20", "20:00:00"),
+        ("1986-05-01", "13:00:00"),
+        ("1951-08-24", "22:00:00"),
+        ("2003-10-13", "07:00:00"),
+    )
+)
 MARRIAGE = ("When will I get married?", "What does my chart say about marriage?")
 
 
@@ -271,10 +291,13 @@ def test_every_marriage_panel_states_the_rahu_and_ketu_line_once() -> None:
     assert panels == 2 * 2 * len((*BIRTHS, *NEW_BIRTHS))
 
 
-def test_no_panel_repeats_a_sentence_but_the_known_wealth_paraphrase_closing() -> None:
+def test_no_panel_repeats_a_sentence() -> None:
+    """NEXT-PANEL-FIX-2 (owner decision, 2026-12-12): every panel, every area, toggle off and on,
+    with no exception: no sentence twice, the charts whose Wealth panel shows two paraphrases
+    ending with the same sentence included."""
     test_client = _public()
-    repeats: Counter[tuple[str, str]] = Counter()
-    for birth in (*BIRTHS, *NEW_BIRTHS):
+    panels = shared = 0
+    for birth in (*BIRTHS, *NEW_BIRTHS, *SHARED_CLOSING_BIRTHS):
         for domain, question in QUESTIONS.items():
             for provisional in (False, True):
                 for answer in answers(
@@ -283,11 +306,11 @@ def test_no_panel_repeats_a_sentence_but_the_known_wealth_paraphrase_closing() -
                     panel = answer.get("plain_words")
                     if panel is None:
                         continue
-                    for sentence, count in Counter(_sentences(panel)).items():
-                        if count > 1:
-                            repeats[(domain, sentence)] += 1
-                            # Only inside the owner-approved paraphrases, one per paragraph.
-                            holders = [p for p in panel["paragraphs"] if sentence in p["text"]]
-                            assert all(p["topic"] == "provisional" for p in holders)
-                            assert len(holders) == count
-    assert set(repeats) == {("wealth", KNOWN_REPEAT)}
+                    panels += 1
+                    repeated = [s for s, n in Counter(_sentences(panel)).items() if n > 1]
+                    assert repeated == [], (birth["birth_date"], domain, provisional, repeated)
+                    text = " ".join(p["text"] for p in panel["paragraphs"])
+                    shared += text.count(SHARED_CLOSING)
+    assert panels > 0
+    # The shared closing is still said where it was said (once per panel).
+    assert shared >= 2 * len(SHARED_CLOSING_BIRTHS)

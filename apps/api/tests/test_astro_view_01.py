@@ -67,6 +67,7 @@ from astrologer.composition.explainer_usage import ExplainerUsage
 from astrologer.composition.models import (
     ASTRO_VIEW_MAX_PARAGRAPHS,
     ASTRO_VIEW_MIN_PARAGRAPHS,
+    GENERAL_APPROVAL_LABEL,
     CompositionProviderRequest,
     CompositionProviderResponse,
 )
@@ -355,10 +356,17 @@ def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
         assert view is not None, domain
         assert view["view_version"] == "astro-view-v1"
         assert (view["writer_model"], view["judge_model"]) == ("claude-sonnet-5-5",) * 2
-        assert view["input_version"] == "astro-view-input-v5"
-        assert view["writer_prompt_version"] == "astro-view-writer-v5"
-        assert view["judge_prompt_version"] == "astro-view-judge-v5"
-        assert view["checks_version"] == "astro-view-checks-v5"
+        # NEXT-PANEL-FIX-2: v8 where the answer shows a reading under general approval (no
+        # commentary library here), else v5.
+        general = any(
+            item["kind"] == "rule" and item["approval"] == "REVIEWER_GENERAL_APPROVAL"
+            for item in answer["provisional_interpretations"]
+        )
+        version = "v8" if general else "v5"
+        assert view["input_version"] == f"astro-view-input-{version}", domain
+        assert view["writer_prompt_version"] == f"astro-view-writer-{version}"
+        assert view["judge_prompt_version"] == f"astro-view-judge-{version}"
+        assert view["checks_version"] == f"astro-view-checks-{version}"
         assert 3 <= len(view["paragraphs"]) <= 6
         text = [p["text"] for p in view["paragraphs"]]
         assert "{" not in " ".join(text)
@@ -659,17 +667,35 @@ def test_provisional_items_under_general_approval_by_default(
 ) -> None:
     """NEXT-PANEL-FIX (owner decision, 2026-12-12): the view reads a provisional rule the reader
     sees, as the panel and the commentaries do: under the general approval by default, so the view
-    labels it and covers it with the toggle off too."""
+    labels it and covers it with the toggle off too.  NEXT-PANEL-FIX-2 (owner decision, the same
+    day): as a reading under general approval, with its label (input v8), never as "not yet
+    checked by the expert reviewer"; it is not a draft, so the view does not count as mentioning
+    a provisional item (the web shows it with the toggle off)."""
     writer = FakeWriter()
     test_client = client(view_writer(writer))
     (off,) = answers(test_client, QUESTIONS["children"])
     view_off = fetch(test_client, off)
     (payload,) = (json.loads(r.user_payload_json)["INPUT"] for r in writer.requests)
-    assert payload["provisional_items_included"] is True
+    assert payload["provisional_items_included"] is False
     (item,) = [r for r in payload["rules_shown_in_the_answer"] if r["kind"] == "provisional item"]
+    # The label is a reference the app renders: the models read its role, never the label (so
+    # never the reviewer's name).
+    assert item["label"] == "{name:general_approval_label}"
+    (label,) = [r for r in payload["references"] if r["ref"] == item["label"]]
+    assert "renders" not in label and label["stands_for"]
+    for request in writer.requests:
+        assert GENERAL_APPROVAL_LABEL not in request.user_payload_json
+        assert "Shastri" not in request.user_payload_json
+    sections = [section["section"] for section in payload["sections_to_cover"]]
+    assert "general_approval" in sections and "provisional" not in sections
     (shown,) = [i for i in off["provisional_interpretations"] if i["kind"] == "rule"]
     assert shown["approval"] == "REVIEWER_GENERAL_APPROVAL"
-    assert view_off is not None and view_off["mentions_provisional"] is True
+    assert view_off is not None and view_off["mentions_provisional"] is False
+    assert view_off["input_version"] == "astro-view-input-v8"
+    # The reader sees the label word for word in the reading's lead, never "not yet checked".
+    text = " ".join(p["text"] for p in view_off["paragraphs"])
+    assert f'reading under general approval, marked "{GENERAL_APPROVAL_LABEL}"' in text
+    assert "not yet checked" not in text
 
 
 def test_provisional_items_only_with_the_toggle(no_general_approval: None) -> None:

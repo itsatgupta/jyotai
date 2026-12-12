@@ -52,6 +52,12 @@ running-period (Dasha) commentary about a house lord is held out wherever that l
 placement whose own natal rule is held or paused, as a synthesis point already is
 (``CommentarySituation.lord_of``).  The Venus (kāraka) running period has no house, like the
 Venus dignity points, and is not held out.
+
+NEXT-PANEL-FIX-2 (owner decision, Atul, 2026-12-12): where Venus, the kāraka, is also the 7th lord
+and sits in a placement whose own natal rule is held or paused, the Venus-kāraka running-period
+commentaries and the Venus dignity commentaries are held out too, in the panel and the view
+(``CommentarySituation.karaka_lord_of``): there they would speak about the same planet in the same
+placement as the held rule.  Where Venus is not the 7th lord they are unchanged.
 """
 
 import hashlib
@@ -455,6 +461,17 @@ class CommentarySituation(_Frozen):
     # (owner decision, 2026-12-12; None for the Venus kāraka's).  Not part of the binding: it only
     # narrows when an approved text is shown.
     lord_of: int | None = Field(default=None, ge=1, le=12)
+    # NEXT-PANEL-FIX-2: for a point about the kāraka (its running period, its sign dignity), the
+    # house the kāraka may also rule (the 7th for Venus).  Where the kāraka is that house's lord
+    # and sits where that house's own natal rule is held or paused, the point is held out as the
+    # lord's own is (owner decision, 2026-12-12).  Not part of the binding either.
+    karaka_lord_of: int | None = Field(default=None, ge=1, le=12)
+
+    @model_validator(mode="after")
+    def _one_karaka(self) -> "CommentarySituation":
+        if self.karaka_lord_of is not None and (len(self.planets) != 1 or self.lord_of is not None):
+            raise ValueError("a kāraka point names its one kāraka and no house lord")
+        return self
 
     def holds(self, context: CommentaryContext) -> bool:
         return (
@@ -463,33 +480,46 @@ class CommentarySituation(_Frozen):
             and not self.held_out(context)
         )
 
+    def _held_house(self) -> int | None:
+        """The house whose held or paused placements this situation never fires in."""
+        if self.type not in _HELD_OUT_TYPES:
+            return None
+        return self.lord_of if self.lord_of is not None else self.karaka_lord_of
+
     def held_out(self, context: CommentaryContext) -> bool:
         """True for a synthesis point or a running period whose house lord sits where that
         house's own natal rule is held or paused (or where the placement is not known): it never
-        fires there."""
-        if self.type not in _HELD_OUT_TYPES or self.lord_of is None:
+        fires there.  NEXT-PANEL-FIX-2: likewise for a point about the kāraka where the kāraka is
+        also that house's lord (or where that house's lord is not known)."""
+        house = self._held_house()
+        if house is None:
             return False
-        placed = _placement(context.facts, self.lord_of)
-        return placed is None or placed in held_or_paused_placements().get(
-            self.lord_of, frozenset()
-        )
+        if self.lord_of is None:
+            lord = _lord(context.facts, house)
+            if lord is not None and lord != self.planets[0]:
+                return False
+        placed = _placement(context.facts, house)
+        return placed is None or placed in held_or_paused_placements().get(house, frozenset())
 
     def exclusion(self) -> str | None:
         """Where this synthesis point or running period never fires, for the review pack ("the
-        10th lord in the 7th or 8th house (…)"), or None."""
-        if self.type not in _HELD_OUT_TYPES or self.lord_of is None:
+        10th lord in the 7th or 8th house (…)", "Venus as the 7th lord in the …"), or None."""
+        house = self._held_house()
+        if house is None:
             return None
         held = [
             _ordinal(number)
-            for number in sorted(held_or_paused_placements().get(self.lord_of, frozenset()))
+            for number in sorted(held_or_paused_placements().get(house, frozenset()))
         ]
         if not held:
             return None
         houses = held[0] if len(held) == 1 else ", ".join(held[:-1]) + " or " + held[-1]
-        return (
-            f"the {_ordinal(self.lord_of)} lord in the {houses} house (that placement's own "
-            "natal rule is held or paused)"
+        lord = (
+            f"the {_ordinal(house)} lord"
+            if self.lord_of is not None
+            else f"{self.planets[0].title()} as the {_ordinal(house)} lord"
         )
+        return f"{lord} in the {houses} house (that placement's own natal rule is held or paused)"
 
     def binding_sha256(self) -> str:
         """The hash a record is bound to: the domain, type, condition and rule binding.  A
@@ -706,8 +736,10 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
                     "sources": (SOURCE_X18,)
                     if planet is None
                     else (SOURCE_X18, SOURCE_VENUS_KARAKA),
-                    # NEXT-PANEL-FIX: never where that house lord's own placement rule is held.
+                    # NEXT-PANEL-FIX: never where that house lord's own placement rule is held;
+                    # NEXT-PANEL-FIX-2: nor the kāraka's, where it is also the 7th lord there.
                     "lord_of": role_house,
+                    "karaka_lord_of": 7 if planet == "venus" else None,
                 }
             )
     dignity_titles = {
@@ -816,6 +848,8 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
                 "condition": {"kind": "sign_dignity", "dignity": dignity, "planet": "venus"},
                 "planets": ("venus",),
                 "sources": (SOURCE_DIGNITY, SOURCE_VENUS_KARAKA),
+                # NEXT-PANEL-FIX-2: never where Venus is also the 7th lord in a held placement.
+                "karaka_lord_of": 7,
                 "note": (
                     "As for the 7th lord's dignity: the glossary shows dignity as a calculated "
                     "fact only; approving this lets the view explain it, without judging."

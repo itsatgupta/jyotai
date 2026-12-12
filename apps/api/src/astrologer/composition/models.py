@@ -622,7 +622,10 @@ DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
 # v4 (NEXT-TIMING-FIX): up to two of the astrologer's commentaries after the walkthroughs, each
 # with its label; a timing reading under general approval is explained once the owner approved its
 # plain words.
-DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v4"
+# v5 (NEXT-PANEL-FIX-2, owner decision of 2026-12-12): when two or more paraphrases the panel shows
+# end with the same closing sentence ("This is what the text says."), that sentence is rendered
+# only after the last of them; the approved texts are unchanged.
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v5"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -688,6 +691,7 @@ class PlainWordsExplanation(_FrozenModel):
             "plain-words-template-v2",
             "plain-words-template-v3",
             "plain-words-template-v4",
+            "plain-words-template-v5",
         ]
         | None
     ) = Field(default=None, exclude_if=lambda value: value is None)

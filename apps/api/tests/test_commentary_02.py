@@ -30,12 +30,12 @@ from pydantic import SecretStr, ValidationError
 
 from astrologer.composition.anthropic_messages import AnthropicMessagesTransport
 from astrologer.composition.astro_view import (
-    CHECKS_VERSION_V7,
+    CHECKS_VERSION_V8,
     INPUT_VERSION,
-    INPUT_VERSION_V7,
-    JUDGE_PROMPT_VERSION_V7,
+    INPUT_VERSION_V8,
+    JUDGE_PROMPT_VERSION_V8,
     MAX_VIEW_WORDS_WITH_COMMENTARIES,
-    WRITER_PROMPT_VERSION_V7,
+    WRITER_PROMPT_VERSION_V8,
     AstroViewTrace,
     view_words,
 )
@@ -267,11 +267,19 @@ def test_held_or_paused_placements_are_read_from_the_corpora() -> None:
         "marriage.synthesis.lord7_in_kendra": 7,
         "marriage.synthesis.lord7_in_trikona": 7,
         "marriage.synthesis.venus_rules_7th": 7,
-        # About Venus's own sign, not a house lord's placement: not held out.
+        # About Venus's own sign, not a house lord's placement (NEXT-PANEL-FIX-2: held out only
+        # where Venus is also the 7th lord in a held placement, ``karaka_lord_of``).
         "marriage.synthesis.venus_own_sign": None,
         "marriage.synthesis.venus_exaltation_sign": None,
         "marriage.synthesis.venus_debilitation_sign": None,
         "marriage.synthesis.lord7_vargottama": 7,
+    }
+    assert {s.situation_id for s in situation_catalogue() if s.karaka_lord_of == 7} == {
+        "marriage.dasha.mahadasha_of_venus",
+        "marriage.dasha.antardasha_of_venus",
+        "marriage.synthesis.venus_own_sign",
+        "marriage.synthesis.venus_exaltation_sign",
+        "marriage.synthesis.venus_debilitation_sign",
     }
 
 
@@ -301,7 +309,10 @@ def test_no_synthesis_point_fires_where_its_houses_own_rule_is_held_or_paused() 
         for placement in range(1, 13):
             context = CommentaryContext(domain=situation.domain, facts=_everything_true(placement))
             assert situation.condition.holds(context), situation.situation_id
-            expected = situation.lord_of is None or placement not in held[situation.lord_of]
+            # NEXT-PANEL-FIX-2: a Venus dignity point too, where Venus (every lord here) is the
+            # 7th lord in a held placement.
+            house = situation.lord_of or situation.karaka_lord_of
+            expected = house is None or placement not in held[house]
             assert situation.holds(context) is expected, (situation.situation_id, placement)
     # The placement unknown: never fires (UNKNOWN is not a match).
     kendra = next(s for s in situation_catalogue() if s.situation_id.endswith("lord10_in_kendra"))
@@ -373,19 +384,20 @@ def test_synthetic_charts_with_a_held_or_paused_placement_get_no_synthesis_point
 # --- owner decisions 2 and 4: two at most, 400 words, the label everywhere -----------------------
 
 
-def test_the_shipped_corpus_runs_the_preview_view_at_v7_with_the_general_approval_label() -> None:
+def test_the_shipped_corpus_runs_the_preview_view_at_v8_with_the_general_approval_label() -> None:
     writer, judge = FakeWriter(), FakeJudge()
     test_client = client(view_writer(writer, judge), commentary=CommentaryLibrary())
     (answer,) = answers(test_client, QUESTIONS["career"], birth=RICH)
     view = fetch(test_client, answer)
     assert view is not None
+    # NEXT-PANEL-FIX-2: v8 (v7 with the readings under general approval labelled).
     assert (view["input_version"], view["writer_prompt_version"]) == (
-        INPUT_VERSION_V7,
-        WRITER_PROMPT_VERSION_V7,
+        INPUT_VERSION_V8,
+        WRITER_PROMPT_VERSION_V8,
     )
     assert (view["judge_prompt_version"], view["checks_version"]) == (
-        JUDGE_PROMPT_VERSION_V7,
-        CHECKS_VERSION_V7,
+        JUDGE_PROMPT_VERSION_V8,
+        CHECKS_VERSION_V8,
     )
     assert view["commentary_release"] == "jyotish.commentary@v2"
     ids = [shown["commentary_id"] for shown in view["commentaries"]]
@@ -450,8 +462,8 @@ def test_the_health_page_reports_the_view_version_the_preview_runs() -> None:
     unlocked = client(view_writer(FakeWriter(), FakeJudge()), commentary=CommentaryLibrary())
     health = unlocked.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["input_version"], health["checks_version"]) == (
-        INPUT_VERSION_V7,
-        CHECKS_VERSION_V7,
+        INPUT_VERSION_V8,
+        CHECKS_VERSION_V8,
     )
     assert health["commentaries_unlocked"] == 35
     assert health["commentary_release"] == "jyotish.commentary@v2"

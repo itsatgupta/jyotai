@@ -20,14 +20,14 @@ import pytest
 from pydantic import ValidationError
 
 from astrologer.composition.astro_view import (
-    CHECKS_VERSION_V7,
+    CHECKS_VERSION_V8,
     COMMENTARY_CONNECTORS,
     EXAMPLE_LEADS_V7,
     GLOSSARY_PHRASES,
-    INPUT_VERSION_V7,
-    JUDGE_PROMPT_VERSION_V7,
+    INPUT_VERSION_V8,
+    JUDGE_PROMPT_VERSION_V8,
     RULE_LEADS,
-    WRITER_PROMPT_VERSION_V7,
+    WRITER_PROMPT_VERSION_V8,
     AstroViewInput,
     AstroViewTrace,
     judge_instructions,
@@ -628,13 +628,14 @@ def rich_view(
 
 def test_the_example_view_weaves_two_commentaries_timing_rule_first() -> None:
     view, payload, writer, judge = rich_view()
+    # NEXT-PANEL-FIX-2: v8 (v7 with the readings under general approval labelled).
     assert (view["input_version"], view["writer_prompt_version"]) == (
-        INPUT_VERSION_V7,
-        WRITER_PROMPT_VERSION_V7,
+        INPUT_VERSION_V8,
+        WRITER_PROMPT_VERSION_V8,
     )
     assert (view["judge_prompt_version"], view["checks_version"]) == (
-        JUDGE_PROMPT_VERSION_V7,
-        CHECKS_VERSION_V7,
+        JUDGE_PROMPT_VERSION_V8,
+        CHECKS_VERSION_V8,
     )
     assert view["commentary_release"] == "jyotish.commentary@v1"
     corpus = {r.commentary_id: r for r in active_commentary_corpus().records}
@@ -706,9 +707,9 @@ def test_every_career_and_marriage_view_passes_with_the_stand_in_writer() -> Non
                 )
                 views.append(fetch(test_client, answer))
     assert all(view is not None for view in views), [t.reason for t in traces]
-    assert all(view["input_version"] == INPUT_VERSION_V7 for view in views if view)
+    assert all(view["input_version"] == INPUT_VERSION_V8 for view in views if view)
     assert sum(len(view.get("commentaries", ())) for view in views if view) >= 8
-    # Other areas have no commentary yet: v7 input, no commentary.
+    # Other areas have no commentary yet: v8 input (v7 before NEXT-PANEL-FIX-2), no commentary.
     (answer,) = answers(test_client, QUESTIONS["wealth"], birth=RICH)
     wealth = fetch(test_client, answer)
     assert wealth is not None and "commentaries" not in wealth
