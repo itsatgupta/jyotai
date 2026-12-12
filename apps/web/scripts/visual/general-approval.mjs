@@ -5,8 +5,9 @@
 // section, the label or the link to the About page, when a draft or held text shows, or when the
 // page is wider than the viewport. Synthetic birth only (1970-03-24 10:00 UTC, 0°, 0°). Needs the
 // API (PLAIN_WORDS_ENABLED=true) + the web app.
-// NEXT-TIMING-FIX: P1 (this chart's Saturn Mahadasha) is held, so the Career answer shows P2 only;
-// the Career and Marriage panels show their commentaries after the walkthrough, each labelled.
+// NEXT-TIMING-FIX: the Career and Marriage panels show their commentaries after the walkthrough,
+// each labelled. NEXT-PANEL-FIX: P1 (this chart's Saturn Mahadasha) is shown again beside P2, and
+// the commentary on the 7th lord in the 12th (this chart) shows with the toggle off.
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -71,7 +72,7 @@ for (const theme of ["light", "dark"]) {
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
     if (area === "career") {
       check(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/.test(text), "career: no P2 period");
-      check(!/Saturn Mahadasha \(primary\)|king's shelter/.test(text), "career: the held P1 reading shown");
+      check(/Saturn Mahadasha \(primary\)/.test(text) && /king's shelter/.test(text), "career: P1 not shown again");
     }
     if (area === "career" || area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
@@ -82,6 +83,7 @@ for (const theme of ["light", "dark"]) {
       for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(LABEL), `${area}: a commentary without its label`);
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
       check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
+      if (area === "marriage") check(await answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]').count() === 1, "marriage: the 7th-lord-in-12th commentary not shown by default");
       await noOverflow(page, `${area} panel`);
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${area}-${theme}.png` });
     }

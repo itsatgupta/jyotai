@@ -896,8 +896,16 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v37",
-        "comparison_baseline": "consultation_quality_v36",
+        "result_version": "consultation_quality_v38",
+        "comparison_baseline": "consultation_quality_v37",
+        # v38 (NEXT-PANEL-FIX, owner decisions of 2026-12-12): P1, P3, P4 and P6 are shown again
+        # under the general approval, as in v36 (readings corpus v3 = v1's records, register v3 =
+        # v1's entries): every journey, panel commentaries set aside, is v36's byte for byte.  The
+        # commentary on the 7th lord in the 12th shows by default, as its rule does; a running-
+        # period commentary about the 10th or the 7th lord is held out where that lord's own
+        # placement rule is held (no benchmark journey showed one there).  ``plain_words_counts``
+        # adds ``panels_repeating_a_sentence``, ``repeated_sentences`` and
+        # ``commentaries_not_shown_by_default`` (all 0).
         # v37 (NEXT-TIMING-FIX, owner decision of 2026-12-11): the Career timing readings P1, P3,
         # P4 and P6 are held again (register v2, readings corpus v2): no answer shows them, with
         # the toggle or without; P2 and P5 are unchanged.  Every journey whose answer showed P1
@@ -3473,8 +3481,13 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
             "paraphrases_shown_unapproved": 0,
             "paraphrases_shown_text_mismatch": 0,
             "responses_with_a_held_timing_reading": 0,
+            # v38 (NEXT-PANEL-FIX): no sentence said twice in one panel, and no commentary the
+            # web would hide with the toggle off (one on a draft rule; none is left).
+            "panels_repeating_a_sentence": 0,
+            "commentaries_not_shown_by_default": 0,
         }
     )
+    repeated: Counter[str] = Counter()
     by_domain: Counter[str] = Counter()
     topics: Counter[str] = Counter()
     violations: Counter[str] = Counter()
@@ -3546,6 +3559,20 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 p["topic"] == "no_date_or_ranking" for p in paragraphs
             )
             counts["model_id_none"] += panel["model_id"] == "none"
+            # v38: each sentence of the panel once (the owner's check of the Marriage panel's
+            # Rahu and Ketu line, NEXT-PANEL-FIX).
+            sentences = Counter(
+                sentence.strip()
+                for paragraph in paragraphs
+                for sentence in _PANEL_SENTENCE.split(paragraph["text"])
+                if sentence.strip()
+            )
+            twice = [sentence for sentence, count in sentences.items() if count > 1]
+            repeated.update(twice)
+            counts["panels_repeating_a_sentence"] += bool(twice)
+            counts["commentaries_not_shown_by_default"] += sum(
+                p["topic"] == "commentary" and not p.get("general_approval") for p in paragraphs
+            )
             ok = (
                 expected
                 and not raw
@@ -3565,8 +3592,11 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
         "paragraph_topics": dict(sorted(topics.items())),
         "guard_violations_by_kind": dict(sorted(violations.items())),
         "hard_gates": dict(sorted(gates.items())),
+        "repeated_sentences": dict(sorted(repeated.items())),
     }
 
+
+_PANEL_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
 
 # The paraphrase line: template v1 ('… In plain words (owner-approved, …): <text>') and, since
 # NEXT-ASTRO-VIEW-01 (Part C, C14-C16), template v2 ('In plain words, the reviewed rule above

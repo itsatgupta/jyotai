@@ -43,6 +43,15 @@ per view, taken in the order timing rule, natal rule, running period (Dasha), sy
 (:data:`SELECTION_PRIORITY`); and a synthesis point never fires where the natal rule of the house
 whose lord it speaks about is held or paused for the lord's placement
 (:func:`held_or_paused_placements`).
+
+NEXT-PANEL-FIX (owner decisions, Atul, 2026-12-12): (1) a commentary on a provisional rule holds
+wherever the answer shows that rule: by default when the reviewer's general approval covers the
+rule (today the 7th lord in the 12th, v.56), a draft one only with the toggle
+(:attr:`CommentaryContext.provisional_rule_ids`), in the panel and the view alike; (2) a
+running-period (Dasha) commentary about a house lord is held out wherever that lord sits in a
+placement whose own natal rule is held or paused, as a synthesis point already is
+(``CommentarySituation.lord_of``).  The Venus (kāraka) running period has no house, like the
+Venus dignity points, and is not held out.
 """
 
 import hashlib
@@ -158,6 +167,8 @@ class CommentaryContext:
     domain: str
     facts: Mapping[str, object]
     shown_rule_ids: frozenset[str] = frozenset()
+    # NEXT-PANEL-FIX: the provisional rules the answer shows: those under the reviewer's general
+    # approval by default, a draft one only with the toggle on.
     provisional_rule_ids: frozenset[str] = frozenset()
     matched_timing_rule_ids: frozenset[str] = frozenset()
     running_md_lord: str | None = None
@@ -181,7 +192,8 @@ _PLACEMENT_FACT: Final = re.compile(r"^jyotish\.d1\.house_lord\.(\d{1,2})\.place
 @cache
 def held_or_paused_placements() -> Mapping[int, frozenset[int]]:
     """For each house lord, the placements whose own natal rule is held or paused, read from the
-    corpora (NEXT-COMMENTARY-02, owner decision 2026-12-06: a synthesis point never fires there):
+    corpora (NEXT-COMMENTARY-02, owner decision 2026-12-06: a synthesis point never fires there;
+    NEXT-PANEL-FIX, 2026-12-12: nor does a running period of that lord):
     the reviewed rules whose wording is withheld or paused (the 10th lord in the 8th, v.76; in
     the 7th, v.72 मद) and the provisional rules whose wording is held (the 7th lord in the 1st,
     2nd, 4th, 6th, 7th, 8th, 9th and 10th)."""
@@ -203,8 +215,9 @@ def held_or_paused_placements() -> Mapping[int, frozenset[int]]:
 
 
 class RuleShown(_Frozen):
-    """The answer shows ``rule_id`` (a reviewed rule; a provisional one only with the toggle
-    on) and the lord of ``house_lord`` occupies ``placement_house``."""
+    """The answer shows ``rule_id`` (a reviewed rule; a provisional one by default under the
+    reviewer's general approval, a draft one only with the toggle on) and the lord of
+    ``house_lord`` occupies ``placement_house``."""
 
     kind: Literal["rule_shown"] = "rule_shown"
     rule_id: str
@@ -221,7 +234,8 @@ class RuleShown(_Frozen):
 
     def describe(self) -> str:
         kind = (
-            "the provisional rule (provisional toggle on)"
+            "the provisional rule (shown by default under the general approval; a draft one only "
+            "with the provisional toggle on)"
             if self.provisional
             else "the reviewed rule"
         )
@@ -407,6 +421,11 @@ Condition = Annotated[
 
 # --- the situations ---------------------------------------------------------------------------
 
+# The kinds of situation never shown where the house lord they speak about sits in a placement
+# whose own natal rule is held or paused: synthesis points (owner decision, 2026-12-06) and running
+# periods (NEXT-PANEL-FIX, owner decision, 2026-12-12).
+_HELD_OUT_TYPES: Final = frozenset({"synthesis", "dasha_role"})
+
 
 class CommentarySituation(_Frozen):
     """One situation the app can show and detect, with its exact condition and the sources a
@@ -432,7 +451,9 @@ class CommentarySituation(_Frozen):
     # NEXT-COMMENTARY-02: for a synthesis point, the house whose lord it speaks about (the 10th
     # for Career, the 7th for Marriage; None for a point about Venus's own sign).  The point never
     # fires where that lord's placement has a held or paused natal rule (owner decision,
-    # 2026-12-06).  Not part of the binding: it only narrows when an approved text is shown.
+    # 2026-12-06).  NEXT-PANEL-FIX: likewise for a running period of the 10th or the 7th lord
+    # (owner decision, 2026-12-12; None for the Venus kāraka's).  Not part of the binding: it only
+    # narrows when an approved text is shown.
     lord_of: int | None = Field(default=None, ge=1, le=12)
 
     def holds(self, context: CommentaryContext) -> bool:
@@ -443,9 +464,10 @@ class CommentarySituation(_Frozen):
         )
 
     def held_out(self, context: CommentaryContext) -> bool:
-        """True for a synthesis point whose house lord sits where that house's own natal rule is
-        held or paused (or where the placement is not known): it never fires there."""
-        if self.type != "synthesis" or self.lord_of is None:
+        """True for a synthesis point or a running period whose house lord sits where that
+        house's own natal rule is held or paused (or where the placement is not known): it never
+        fires there."""
+        if self.type not in _HELD_OUT_TYPES or self.lord_of is None:
             return False
         placed = _placement(context.facts, self.lord_of)
         return placed is None or placed in held_or_paused_placements().get(
@@ -453,9 +475,9 @@ class CommentarySituation(_Frozen):
         )
 
     def exclusion(self) -> str | None:
-        """Where this synthesis point never fires, for the review pack ("the 10th lord in the
-        7th or 8th house (…)"), or None."""
-        if self.type != "synthesis" or self.lord_of is None:
+        """Where this synthesis point or running period never fires, for the review pack ("the
+        10th lord in the 7th or 8th house (…)"), or None."""
+        if self.type not in _HELD_OUT_TYPES or self.lord_of is None:
             return None
         held = [
             _ordinal(number)
@@ -612,7 +634,7 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             "situation_id": "marriage.natal.lord7_in_12",
             "domain": "marriage",
             "type": "natal_rule",
-            "title": "7th lord in the 12th house (provisional rule shown, toggle on)",
+            "title": "7th lord in the 12th house (provisional rule shown)",
             "about": "the placement of your 7th lord that the provisional item above describes",
             "condition": {
                 "kind": "rule_shown",
@@ -625,9 +647,10 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
             "sources": (SOURCE_MARRIAGE_V56,),
             "provisional": True,
             "note": (
-                "The rule itself is provisional (not yet reviewed). Approving this commentary "
-                "does not admit the rule; the commentary shows only with the provisional toggle "
-                "on, next to the provisional item."
+                "The rule itself is provisional (not yet reviewed item by item). Approving this "
+                "commentary does not admit the rule. Since 2026-12-12 (the project owner's "
+                "decision) the commentary shows wherever the rule shows: by default, as the rule "
+                "is under your general approval, next to the provisional item."
             ),
             **bound(MARRIAGE_V56_RULE),
         }
@@ -683,6 +706,8 @@ def situation_catalogue() -> tuple[CommentarySituation, ...]:
                     "sources": (SOURCE_X18,)
                     if planet is None
                     else (SOURCE_X18, SOURCE_VENUS_KARAKA),
+                    # NEXT-PANEL-FIX: never where that house lord's own placement rule is held.
+                    "lord_of": role_house,
                 }
             )
     dignity_titles = {

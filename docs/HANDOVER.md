@@ -1,4 +1,4 @@
-Last refreshed 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
+Last refreshed 2026-12-12 (NEXT-PANEL-FIX, owner decisions of 2026-12-12, no Anthropic call, $0: **P1, P3, P4 and P6 are shown again** under Pandit Shastri's general approval, as before NEXT-TIMING-FIX (readings corpus `…career-timing@v3` = v1's records, register `jyotish.general-approval@v3` = v1's 40 entries); the owner and Pandit Shastri check them first after launch and the pack still asks about them first. The **7th-lord-in-12th commentary shows by default** (panel and view), as its rule does. A **running-period (Dasha) commentary** about the 10th or 7th lord is **held out wherever that lord's own placement rule is held**, as synthesis points are. The Marriage panel's "Rahu and Ketu rule no sign here" line is **not repeated** (once in every panel checked); a different repeat was found in some Wealth panels and waits for the owner. Benchmark **v38** (v37 frozen). See "Panel fix (NEXT-PANEL-FIX)"). Before it, 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
 no Anthropic call, $0: **P1, P3, P4 and P6 are
 held again** (register `jyotish.general-approval@v2`, readings `…career-timing@v2`), shown nowhere, toggle on or off, until
 Pandit Shastri confirms each; **P2 and P5 stay shown**. The **"In plain words" panel shows up to two of the astrologer's
@@ -610,14 +610,14 @@ web now shows follow-up chips after a combined answer).
 
 | # | Item | Owner |
 | --- | --- | --- |
-| 2 | P1–P6. **NEXT-TIMING-FIX: P1, P3, P4, P6 held again** (owner, 2026-12-11), shown nowhere until he confirms each: P1 (the edition's Hindi gives the clause to the 8th lord, its Sanskrit order to the 10th) and the v.78/v.79 frame; the printed words of v.89 (P3, P4); P6 (the दशाशुभा split). They open the pack ("Start here"). **P2 and P5 stay shown** under the general approval (wording drafted by AI; he has not seen it); his own wording for P5 if he prefers; P5's printed प्राहुज्योतिः. Their plain words: DRAFT for the owner (A41–A43). Dasha slot still empty | Reviewer, then engineering; Atul (plain words) |
+| 2 | P1–P6. **NEXT-PANEL-FIX (owner, 2026-12-12): P1, P3, P4, P6 shown again** under the general approval (held 2026-12-11 by NEXT-TIMING-FIX); the owner and he check each first after launch: P1 (the edition's Hindi gives the clause to the 8th lord, its Sanskrit order to the 10th) and the v.78/v.79 frame; the printed words of v.89 (P3, P4); P6 (the दशाशुभा split). They open the pack ("Start here"). **P2 and P5 stay shown** under the general approval (wording drafted by AI; he has not seen it); his own wording for P5 if he prefers; P5's printed प्राहुज्योतिः. Their plain words: DRAFT for the owner (A41–A43); none drafted for P1, P3, P4, P6 (A44–A47). Dasha slot still empty | Reviewer, then engineering; Atul (plain words) |
 | 3 | v.76 user wording (10th lord in 8th; withheld; द्व reading and अल्पायु discrepancy open) and v.72 मद (7th house, paused) | Reviewer (source), Atul (decision) |
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`). First independent chart run 2026-12-11: not passed, differences explained (`docs/validation/CROSSCHECK-RESULTS.md`); **accepted by the owner** the same day. Optional: a synthetic Jagannatha Hora chart | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
 | 7 | LLM real-model gate: run the ranking and evaluative guards against a real model on the full benchmark before `LLM_ENABLED`. For `EXPLAINER_ENABLED` (NEXT-EXPLAIN-01): `apps/api/tests/explain_gate.py` on the **production model** over the full v31 benchmark, outside production (never on Render). Pass: 0 validator failures reaching the user, 100% of paragraphs cited, 0 guard violations, every extracted claim supported, deterministic answers unchanged; then owner and reviewer sign-off on `docs/review/explain-samples.md` and the glossary (item 29). Not blocking for launch. Facts by reference built (NEXT-EXPLAIN-02) and the local pilot rerun. Production model: **Claude Haiku 5.5** (owner, 2026-12-02). NEXT-EXPLAIN-03: provider payload minimised (packet v3) and **gate of record run** (2026-12-02, full v32 benchmark): every automated pass condition met in both runs, acceptance 8.0% then 35.6% after one prompt adjustment (target 80%); reading the samples found 8 of 20 with a mislabelled "reviewed rule" paragraph. NEXT-EXPLAIN-PREVIEW: validator v3 (the rule check, owner-approved, and `too_long`), prompt v6 (gate run 5: PASS, 38.8% accepted (73 of 188), 968 answers unchanged), owner preview, daily call cap, `/health/explainer`. NEXT-EXPLAIN-PREVIEW-02: validator v4 (four more owner-approved rules), prompt v7 (gate run 6: PASS, 37.8%); preview live in production (5 of 20 accepted, 25%). **NEXT-PLAINWORDS-01:** the deterministic panel replaces the live model for public use (L12); the live model stays preview-only (token + LLM choice) and can be retired ("Explainer switches"). For the live model, **public enablement would need** the owner's sign-off on `docs/review/explain-samples.md` (owner only, owner decision 2026-12-02; recorded in `docs/LAUNCH_CHECKLIST.md` as "owner-approved" with a date, labelled "owner-approved, not independently certified"), the owner's sign-off on the glossary (item 29), and the in-app privacy notice naming the provider (Anthropic) with a new consent version after the lawyer's review (L6); then `EXPLAINER_ENABLED=true` ("Explainer switches") | Engineering (run), Atul (key, token; sign-off) |
 | 31 | Astrologer's view (NEXT-ASTRO-VIEW-01 Part B): **deferred for the public launch, which is panel-only** (owner, 2026-12-06; L13 not blocking). The view is built and dormant: since NEXT-COMMENTARY-02 it runs v7 (commentaries) for the preview token, and **no real gate has run on v7**; the v5 gate (80.0%) and its samples are history for v5. Enable later per "Enable the Astrologer's view later" (top up, spend limit, capped v7 gate at 80% or more, the owner's and reviewer's live check, the notice naming Anthropic after the lawyer, the daily cap, `ASTRO_VIEW_ENABLED=true`) | Atul (credit, sign-off, enablement), engineering (gate, verification) |
-| 32 | Astrologer's commentary review: **general approval recorded** (NEXT-COMMENTARY-02; Pandit Shastri, 2026-12-06, written confirmation kept by the owner): all 35 `REVIEWER_GENERAL_APPROVAL`, labelled "Approved by Pandit Shastri (general approval); itemised review after launch". **Since NEXT-TIMING-FIX shown to everyone in the "In plain words" panel** (up to two per Career or Marriage answer). Open: the **itemised review after launch** with the printable pack `docs/review/sitting-2-pack.pdf` (the nīca, dignity, vargottama and kendra commentaries flagged; P1–P6, the X18 and P5 readings and the 8 held Marriage 7th-lord rules in the same pack); engineering records it with `commentary_review --apply --approved-by reviewer` (approve → "Reviewed commentary", reject → removed) | Pandit Shastri (itemised review), engineering (records), Atul (relay) |
+| 32 | Astrologer's commentary review: **general approval recorded** (NEXT-COMMENTARY-02; Pandit Shastri, 2026-12-06, written confirmation kept by the owner): all 35 `REVIEWER_GENERAL_APPROVAL`, labelled "Approved by Pandit Shastri (general approval); itemised review after launch". **Since NEXT-TIMING-FIX shown to everyone in the "In plain words" panel** (up to two per Career or Marriage answer); since NEXT-PANEL-FIX the v.56 (7th lord in the 12th) commentary by default, and no running-period commentary where the 10th or 7th lord's own placement rule is held. **Owner to decide:** whether the Venus-kāraka running-period commentary (and the Venus dignity points) should also be held out when Venus is the 7th lord in a held placement. Open: the **itemised review after launch** with the printable pack `docs/review/sitting-2-pack.pdf` (the nīca, dignity, vargottama and kendra commentaries flagged; P1–P6, the X18 and P5 readings and the 8 held Marriage 7th-lord rules in the same pack); engineering records it with `commentary_review --apply --approved-by reviewer` (approve → "Reviewed commentary", reject → removed) | Pandit Shastri (itemised review), engineering (records), Atul (relay) |
 | 29 | **Closed** (NEXT-ASTRO-VIEW-01 Part A): the glossary `jyotish.glossary.plain-words@v2` (23 entries) is owner-approved, 2026-12-04, "owner-approved, not independently certified" (`approvals.project_owner` approved with the date; `status` stays PROVISIONAL until the reviewer approves; the panel's note reads "Term explanations are owner-approved, not independently certified."). Reviewer approval of the glossary is not built and not required for launch | — |
 | 30 | Paraphrases and panel texts (NEXT-PLAINWORDS-01): **owner sign-off complete**: Part A 40 of 40 (2026-12-03, NEXT-PLAINWORDS-02), Part C (2026-12-04, NEXT-ASTRO-VIEW-01 Part A; C14–C16 changed). What remains is the owner's switch: `PLAIN_WORDS_ENABLED=true` on Render (L12; no privacy-notice change: no provider). Promotion of a paraphrase to "reviewed" needs the reviewer and is not built | Atul (Render setting) |
 | 8 | Other domains: timing, comparisons, more rules (new doctrine via review only) | Reviewer (doctrine), engineering |
@@ -1008,7 +1008,8 @@ a rule → `provisional.promote_to_reviewed`; an edit or a rejection → a new c
 `python -m astrologer.knowledge.general_approval --approved-on … --channel …` (a changed item is a DRAFT until then).
 
 **NEXT-TIMING-FIX (2026-12-11):** P1, P3, P4 and P6 are held again and the register is v2 (36 items): "Timing fix and
-commentaries in the panel" below.
+commentaries in the panel" below. **NEXT-PANEL-FIX (2026-12-12):** shown again, register v3 (v1's 40 entries): "Panel fix
+(NEXT-PANEL-FIX)" below.
 
 **The Astrologer's view** (off) reads these items only with the toggle on, as before; its panel text does change (C25,
 C26). Decide whether it should read them by default before its v7 gate.
@@ -1044,9 +1045,10 @@ request is unchanged (the frozen v5 request hashes pass). Tested chart by chart:
 input's (`tests/test_timing_fix.py`). **As in the view, the commentary on the provisional 7th lord in the 12th (v.56)
 is chosen only with the toggle on**, although that rule itself now shows by default; and a running-period (Dasha)
 commentary is not held out where the lord's own placement rule is held (the owner's rule covers synthesis points; in
-benchmark v37 no such case occurs). Both are owner decisions to make, for the panel and the view together. **If the view
-is enabled later, the same commentaries would appear in the panel and in the view:** decide whether the view should then
-leave them out.
+benchmark v37 no such case occurs). Both are owner decisions to make, for the panel and the view together (**decided
+2026-12-12, NEXT-PANEL-FIX:** the v.56 commentary by default; Dasha commentaries held out like synthesis points). **If the
+view is enabled later, the same commentaries would appear in the panel and in the view:** decide whether the view should
+then leave them out.
 
 **Plain words for P2 and P5.** Paraphrase corpus **v4**: v3's 40 approved records plus three DRAFT ones (P2, P5a, P5b),
 written by Claude Opus 5.5 in the session (no API call), each passing `paraphrase_violation` and `strict_statement_violation`.
@@ -1059,6 +1061,50 @@ in the tooltip; the About page's "Reviewed commentary" entry now says the panel 
 shown word for word). **That About wording is new and awaits the owner's OK.**
 
 **Benchmark v37** (v36 frozen): see "Procedure", item 6.
+
+## Panel fix (NEXT-PANEL-FIX)
+
+**Owner decisions (Atul, 2026-12-12).** (1) P1, P3, P4 and P6 shown again under REVIEWER_GENERAL_APPROVAL, as before
+NEXT-TIMING-FIX; the owner and Pandit Shastri check them after launch; they stay first in the review pack with their
+questions. (2) The 7th-lord-in-12th commentary shows by default (panel and view), since its rule now does. (3) Dasha
+commentaries are held out wherever that lord's own placement rule is held, as synthesis commentaries already are.
+(4) Check the Marriage panel for a duplicated "Rahu and Ketu rule no sign here" line; fix it if real.
+
+**Readings and register.** `knowledge/career_timing_readings.py`: corpus **v3** = v1's seven records, unchanged (so each
+keeps v1's version and hash); v2 stays defined, with `HELD_READINGS`, for the record; `HOLD_REASONS` (the reasons without
+the "held until" clause) feeds the pack. Register **v3** (`jyotish.general-approval@v3`): regenerated with the recorder,
+40 entries **byte for byte v1's** (tested), 18 not covered (the held rules); its `scope` says the four, held from
+2026-12-11, are covered again by the owner's decision of 2026-12-12. Record:
+`docs/admissions/jyotish.general-approval.review-packs.v3.md`. The pack's "Start here" (`sitting2_pack.first_timing_items`)
+keeps the four first with the question, the corrected quote and the Hindi, now with "Why it was held (2026-12-11)" and the
+wording the app shows; choices **Approve / Edit / Hold / Reject** ("Hold" stops showing it). PDF 91 pages (was 90), copy
+in `~/Desktop/jyotai-review/`. `rule_catalogue()` lists P2, P5a, P5b first (A41–A43 unchanged), then P1, P3, P4, P6
+(A44–A47, "No draft yet": **no plain words were drafted for them**, so the panel shows nothing for them, as before
+NEXT-TIMING-FIX).
+
+**Commentaries.** `application/commentary_selection.py`: `shown_provisional_rules` (the provisional rules the reader
+sees: under the general approval by default, a DRAFT one only with the toggle) feeds the conditions
+(`CommentaryContext.provisional_rule_ids`), the panel's placement and the view's rules. So the v.56 commentary shows by
+default, with `general_approval: true` (the web shows it with the toggle off; a commentary on a DRAFT rule still only with
+the toggle). **The Astrologer's view (off) now reads the provisional rules under the general approval by default**, so it
+carries the same commentary next to its rule (its input then says `provisional_items_included: true`); before its v7
+gate, note that its lead for a provisional item says "not yet checked by the expert reviewer", which does not match the
+general-approval label (unchanged here: a prompt change). `knowledge/commentary.py`: the four running-period situations of
+the 10th and 7th lords carry `lord_of` (not part of the approval binding), and `held_out` covers `dasha_role` as well as
+`synthesis`: never with the 10th lord in the 7th or 8th, nor the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th
+(the review sheets' "Never shown with" lines say so). **The Venus (kāraka) running period has no house and is not held
+out**, as the Venus dignity points are not: when Venus is also the 7th lord in a held placement, the 7th-lord Dasha
+commentary is held out but the Venus-kāraka one can still show (16 of 600 random synthetic charts). Owner to decide.
+
+**The Rahu and Ketu line.** Not repeated: it is the end of the house-lord glossary entry, which the panel chooses at most
+once; it appears exactly once in every Marriage panel checked (640 on 160 random synthetic births, 412 benchmark panels,
+the NEXT-TIMING-FIX screenshots). Tested (`test_every_marriage_panel_states_the_rahu_and_ketu_line_once`). Looking for
+any repeated sentence found one other: **"This is what the text says."** ends two owner-approved Wealth paraphrases
+(e.g. the 2nd lord in the 5th and the 7th lord in the 5th), so a Wealth panel that shows both says it twice (7 of 160
+random charts; no benchmark journey). Not changed: the text is owner-approved (a change voids its approval). A test pins
+it as the only repeat; benchmark v38 counts repeats (0).
+
+**Benchmark v38**: see "Procedure", item 6.
 
 ## Enable the Astrologer's view later (NEXT-COMMENTARY-02)
 
@@ -1193,7 +1239,21 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
    apps/api` (compare the short SHA), or a later docs-only commit with an identical tree (`git diff --quiet <render>
    <last apps/api commit> -- apps/api`); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v37** (NEXT-TIMING-FIX); v36 stays frozen. **14 journeys' answers change**, each only by losing the P1 item
+   Current **v38** (NEXT-PANEL-FIX); v37 stays frozen. **14 journeys' answers change**, each only by getting the P1 item
+   back (shown again; P3, P4 and P6 match no benchmark chart): `journeys` J03 J07 J09 J10 J20 J23–J26 J32–J34 and
+   `comparison_journeys` C02 C04, the same journeys v37 took it from. Every journey (panel commentaries set aside) is
+   **v36's byte for byte**. **3 journeys' panels (flag-on pass) gain the v.56 commentary**: `marriage_journeys` M06 M07 M08
+   (the 7th lord in the 12th; it shows by default now, displacing nothing there): `panel_commentary_counts` 81 commentaries
+   on 43 of 314 answers (natal 41), every safety count 0, `dasha_commentaries_with_the_lords_placement_held` 0 (the
+   Dasha hold-out changes no benchmark journey: none showed one in a held placement). Counts that move:
+   `general_approval_counts` (register v3, 40 covered, 18 kept held, items 599 → 617, timing 1 → 19: v36's apart from the
+   register's name), `provisional_counts` (67 → 79 flag on, = v36), `child_guard_counts` and `reply_date_counts` strings
+   checked (= v36), `plain_words_counts` (+3 commentary paragraphs; new `panels_repeating_a_sentence` 0,
+   `repeated_sentences` {}, `commentaries_not_shown_by_default` 0). 0 guard violations, 0 held texts or items shown.
+   Tested: `test_v38_changes_v37_only_by_p1_shown_again_and_the_v56_commentary`,
+   `test_v38_shows_no_held_text_repeats_no_sentence_and_passes_every_guard`; v36 (current code with the v1 register and no
+   panel commentary) and v35 still reproduce.
+   Before it, **v37** (NEXT-TIMING-FIX); v36 stays frozen. **14 journeys' answers change**, each only by losing the P1 item
    (P1 is held; P3, P4 and P6 matched no benchmark chart): `journeys` J03 J07 J09 J10 J20 J23–J26 J32–J34 and
    `comparison_journeys` C02 C04 (the follow-up "explain <year>"). **34 journeys' panels (flag-on pass) gain
    commentaries**: `journeys` J02–J04 J06–J10 J16 J18–J26 J28 J30 J32–J34 (Career, and J22's opening Career answer),
@@ -1379,6 +1439,26 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (NEXT-PANEL-FIX, local, branch `next-panel-fix`, 2026-12-12)
+
+- Backend: **2316 passed** (`uv run --with pytest-timeout pytest --timeout=180`, 118 s; was 2293): +15
+  `tests/test_panel_fix.py` (the v.56 commentary by default with the general-approval label, toggle off and on; only with
+  the toggle when its rule is a DRAFT; the view carries the panel's commentaries on the new charts, v.56 with the toggle
+  off; `lord_of` and "Never shown with" on the running periods; the 10th lord's period held out in the 7th and 8th; on
+  four synthetic charts each 10th/7th-lord period commentary is held out, and shown once the hold is lifted in the test;
+  the Rahu and Ketu line once in every Marriage panel; no repeated sentence but the known Wealth one), net +5 in
+  `tests/test_general_approval.py` (all seven readings shown by default with their periods; corpus v3 = v1; register v3
+  = v1's entries; corpus v2's holds kept and still never shown when monkeypatched in), +1 view test (provisional rules
+  under the general approval read by default), +2 benchmark tests (v38 against v37 and v36, v38 safety). Ruff and format
+  clean (257 files), mypy clean (158 source files), `git diff --check` clean.
+- Frontend: **354 passed** (was 353; + a commentary under the general approval shows with the toggle off); lint and build
+  clean.
+- Local browser checks on the production build (Chromium 159.0.8154.6; API started from a folder without any `.env`, every
+  key variable unset, `PLAIN_WORDS_ENABLED=true`): contrast **0/3,190** below AA, overflow **84/84** (0 overflow),
+  `general-approval.mjs` PASS light and dark (Career shows P1 again beside P2; the Marriage panel shows the v.56
+  commentary with the toggle off), `consolidate-journeys` 6/6, `launch-journeys` 5/5, `privacy-journey` 22/22.
+- No Anthropic API call, $0.
 
 ## Test baselines (NEXT-TIMING-FIX, local, branch `next-timing-fix`, 2026-12-12)
 

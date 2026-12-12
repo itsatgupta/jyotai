@@ -146,7 +146,14 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
     expect(topics.slice(0, 3)).toEqual(["derivation", "dasha", "commentary"]);
   });
 
-  it("shows a commentary on a provisional rule only while the toggle is on", () => {
+  it("shows a commentary on a rule under the general approval by default (NEXT-PANEL-FIX)", () => {
+    // The API marks it general_approval when its provisional rule is shown by default (v.56).
+    const byDefault = commentary("marriage.natal.lord7_in_12", "When the lord of your 7th house sits in your 12th house …");
+    render(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, byDefault] }} />);
+    expect(document.querySelector(".plain-words-commentary .general-approval-badge")).toHaveTextContent(LABEL);
+  });
+
+  it("shows a commentary on a draft provisional rule only while the toggle is on", () => {
     const onProvisional = commentary("marriage.natal.lord7_in_12", "When the lord of your 7th house sits in your 12th house …", true, false);
     const { rerender } = render(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, onProvisional] }} />);
     expect(document.querySelector(".plain-words-commentary")).toBeNull();

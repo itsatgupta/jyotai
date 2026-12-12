@@ -367,8 +367,8 @@ def career_timing_reading_items(
     a comparison, a month or date question, a past period).  Readings stay separate; none is
     ranked or combined, and none changes the reviewed timing status.
 
-    NEXT-TIMING-FIX: a held reading (P1, P3, P4, P6) is never an item, with the beta toggle or
-    without."""
+    NEXT-TIMING-FIX: a held reading (corpus v2's P1, P3, P4, P6) is never an item, with the beta
+    toggle or without.  NEXT-PANEL-FIX: corpus v3 holds none (all seven shown again)."""
     if timing is None or timing.evaluated_start is None or timing.evaluated_end is None:
         return ()
     zone = as_of.tzinfo

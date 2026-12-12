@@ -1,7 +1,9 @@
 # Next sitting with the expert reviewer: agenda
 
 Created 2026-12-06 (NEXT-COMMENTARY-01); updated 2026-12-06 (NEXT-COMMENTARY-02: the general approval, the printable pack) and 2026-12-11
-(NEXT-GENERAL-APPROVAL: it covers the review packs; NEXT-TIMING-FIX: P1, P3, P4, P6 held, commentaries in the panel). Reviewer on record: Pandit Shastri (given name not
+(NEXT-GENERAL-APPROVAL: it covers the review packs; NEXT-TIMING-FIX: P1, P3, P4, P6 held, commentaries in the panel) and
+2026-12-12 (NEXT-PANEL-FIX: P1, P3, P4, P6 shown again; the 7th-lord-in-12th commentary by default; Dasha commentaries
+held out where the lord's own rule is held). Reviewer on record: Pandit Shastri (given name not
 supplied), Acharya. Each item says what is asked, where the material is and how engineering
 records the decision. Nothing on this agenda is decided by AI pre-review or by the project owner
 alone: only the reviewer's decision promotes astrology content to REVIEWED, and only the reviewer's
@@ -9,15 +11,16 @@ approval unlocks a commentary.
 
 Open items are numbered as in `docs/HANDOVER.md` ("Open items") and `docs/LAUNCH_CHECKLIST.md`.
 
-## 0. Start here: four Career timing readings on hold (NEXT-TIMING-FIX, 2026-12-11)
+## 0. Start here: four Career timing readings to check first (NEXT-TIMING-FIX, 2026-12-11; NEXT-PANEL-FIX, 2026-12-12)
 
-The owner set **P1, P3, P4 and P6** back to held on 2026-12-11: the app shows none of them until Pandit Shastri confirms
-each one. P1 may belong to the 8th lord (the edition's Hindi says अष्टमेश); P3 and P4 were misquoted in the pack he
-approved; P6 he said in writing not to take live. They are first in the printable pack (`docs/review/sitting-2-pack.pdf`,
-"Start here"), each with the one question to settle, the quote the earlier pack gave beside the verse as printed and the
-edition's Hindi, and the wording proposed (drafted by AI, not shown). Choices: Approve, Edit, Keep held, Reject. Record:
-`docs/admissions/jyotish.general-approval.review-packs.v2.md`. Also asked (P5, still shown): the edition prints
-प्राहुज्योतिः where our record has प्राहुर्ज्योतिः.
+The owner set **P1, P3, P4 and P6** back to held on 2026-12-11 and, on 2026-12-12, decided to show them again under
+Pandit Shastri's general approval, as before (owner decision: the owner and Pandit Shastri check them after launch). P1
+may belong to the 8th lord (the edition's Hindi says अष्टमेश); P3 and P4 were misquoted in the pack he approved; P6 he
+said in writing not to take live. They stay first in the printable pack (`docs/review/sitting-2-pack.pdf`, "Start
+here"), each with the one question to settle, the quote the earlier pack gave beside the verse as printed and the
+edition's Hindi, why it was held, and the wording the app shows (drafted by AI). Choices: Approve, Edit, Hold (the app
+stops showing it until he confirms it), Reject. Record: `docs/admissions/jyotish.general-approval.review-packs.v3.md`.
+Also asked (P5): the edition prints प्राहुज्योतिः where our record has प्राहुर्ज्योतिः.
 
 ## 1. The astrologer's commentary (item 32): itemised review after launch
 
@@ -66,7 +69,7 @@ Approve / Edit / Reject and space to write. Record:
 
 - **Part 2, the Career timing readings still shown, P2 and P5** (three: P5 gives two). He had held these on 2026-11-24,
   and the wording is new: drafted by AI on 2026-12-11, not seen by him. Asked: the v.78 frame over v.79 (P2), and his own
-  wording for P5 if he prefers one. **P1, P3, P4 and P6 are held: see 0 above.**
+  wording for P5 if he prefers one. **P1, P3, P4 and P6 are shown again and asked first: see 0 above.**
 - **The X18 reading:** a source verse (item 6), or it stays a labelled convention.
 - **Part 3, item 13:** the 8 held Marriage rules of the 7th lord: wording, keep held, or reject. The general approval
   does not cover them.

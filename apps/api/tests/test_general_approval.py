@@ -6,6 +6,11 @@ seven Career timing readings (P1–P6; P5 gives two) are shown by default, label
 Pandit Shastri (general approval); itemised review after launch".  Nothing becomes REVIEWED; held
 wording, the children hard guards, the health and distress replies and every guard are unchanged;
 a DRAFT item still needs the beta toggle.  Every birth here is synthetic.
+
+NEXT-TIMING-FIX (2026-12-11) held P1, P3, P4 and P6 (readings corpus v2, register v2).
+NEXT-PANEL-FIX (owner decision, 2026-12-12) shows them again, as before: readings corpus v3 is v1's
+seven records and register v3 is v1's 40 entries; the owner and the reviewer check the four first
+after launch (the pack still asks about them first).
 """
 
 import json
@@ -29,7 +34,9 @@ from astrologer.knowledge.admit02_pack_v1 import (
 from astrologer.knowledge.career_timing_readings import (
     ACTIVE_CAREER_TIMING_READINGS,
     CAREER_TIMING_READINGS_V1,
+    CAREER_TIMING_READINGS_V2,
     HELD_READINGS,
+    HOLD_REASONS,
     CareerTimingReading,
 )
 from astrologer.knowledge.general_approval import (
@@ -79,9 +86,12 @@ BIRTHS = {
 }
 READINGS = {reading.code: reading for reading in ACTIVE_CAREER_TIMING_READINGS.readings}
 V1_READINGS = {reading.code: reading for reading in CAREER_TIMING_READINGS_V1.readings}
+V2_READINGS = {reading.code: reading for reading in CAREER_TIMING_READINGS_V2.readings}
 # NEXT-TIMING-FIX (owner decision, 2026-12-11): held until the reviewer confirms each one.
+# NEXT-PANEL-FIX (owner decision, 2026-12-12): shown again; still asked first in the pack.
 HELD = ("P1", "P3", "P4", "P6")
 SHOWN = ("P2", "P5a", "P5b")
+ALL = ("P1", "P2", "P3", "P4", "P5a", "P5b", "P6")
 
 
 @cache
@@ -127,18 +137,18 @@ def test_the_register_covers_every_shown_item_of_the_packs_and_nothing_held() ->
     assert register.approval.reviewer == "Pandit Shastri"
     assert register.approval.approved_on == date(2026, 12, 11)
     assert "written confirmation kept by the project owner" in register.approval.channel
-    # NEXT-TIMING-FIX: register v2, without P1, P3, P4 and P6 (held again).
-    assert register.release_id == "jyotish.general-approval@v2"
+    # NEXT-PANEL-FIX: register v3, with P1, P3, P4 and P6 again (v2 had held them).
+    assert register.release_id == "jyotish.general-approval@v3"
     assert Counter(entry.kind for entry in register.items) == {
         "rule": 14,
         "signification": 19,
-        "timing": 3,
+        "timing": 7,
     }
     per_area: Counter[str] = Counter()
     for entry in register.items:
         per_area.update(entry.domains)
     assert per_area == {
-        "career": 3,
+        "career": 7,
         "marriage": 3,
         "wealth": 12,
         "property": 9,
@@ -154,20 +164,28 @@ def test_the_register_covers_every_shown_item_of_the_packs_and_nothing_held() ->
         review_pack_items(),
         approved_on=register.approval.approved_on,
         channel=register.approval.channel,
-        version="v2",
+        version="v3",
     )
     assert again == register
-    assert len(outcome.recorded) == 36 and len(outcome.not_covered) == 22
-    # The entries kept are v1's, byte for byte: P2 and P5 did not change, so nothing else did.
+    assert len(outcome.recorded) == 40 and len(outcome.not_covered) == 18
+    # The entries are v1's, byte for byte: the seven readings are v1's records again.
     v1, _ = record(
         review_pack_items(timing=CAREER_TIMING_READINGS_V1),
         approved_on=register.approval.approved_on,
         channel=register.approval.channel,
     )
+    assert len(v1.items) == 40 and register.items == v1.items
+    # Register v2 (NEXT-TIMING-FIX) was v1 without the four.
+    v2, _ = record(
+        review_pack_items(timing=CAREER_TIMING_READINGS_V2),
+        approved_on=register.approval.approved_on,
+        channel=register.approval.channel,
+        version="v2",
+    )
     held_ids = {V1_READINGS[code].reading_id for code in HELD}
-    assert len(v1.items) == 40
-    assert register.items == tuple(entry for entry in v1.items if entry.item_id not in held_ids)
+    assert v2.items == tuple(entry for entry in v1.items if entry.item_id not in held_ids)
     assert "P1, P3, P4 and P6" in register.approval.scope
+    assert "covered again by the owner's decision of 2026-12-12" in register.approval.scope
 
 
 def test_what_stays_held_is_every_held_rule_per_area() -> None:
@@ -252,7 +270,7 @@ def test_the_seven_readings_are_provisional_drafted_by_ai_and_say_so() -> None:
         "P5b",
         "P6",
     ]
-    assert ACTIVE_CAREER_TIMING_READINGS.release_id == "jyotish.provisional.career-timing@v2"
+    assert ACTIVE_CAREER_TIMING_READINGS.release_id == "jyotish.provisional.career-timing@v3"
     for reading in ACTIVE_CAREER_TIMING_READINGS.readings:
         assert reading.justification.author == PROVISIONAL_AUTHOR_AI_DRAFTED
         notes = reading.justification.transcription_notes or ""
@@ -317,14 +335,31 @@ def test_each_natal_condition(
     assert READINGS[code].lord(_facts(lords, placed)) == lord
 
 
-def test_p1_p3_p4_and_p6_are_held_and_p2_and_p5_unchanged() -> None:
-    """NEXT-TIMING-FIX: the four held readings are v2 records that show only the held notice;
-    their wording is kept for the review pack; verse, reading and condition are v1's."""
+def test_p1_p3_p4_and_p6_are_shown_again_as_v1_records() -> None:
+    """NEXT-PANEL-FIX: corpus v3 is v1's seven records, unchanged, so each is covered by its v1
+    register entry; none is held."""
+    assert ACTIVE_CAREER_TIMING_READINGS.readings == CAREER_TIMING_READINGS_V1.readings
+    for code in ALL:
+        reading = READINGS[code]
+        assert reading.wording == "shown" and reading.reading_version == "v1"
+        assert reading.held_reason is None and reading.proposed_wording is None
+        assert uncovered_reason(reading) is None
+        assert active_general_approvals().status(reading) == "REVIEWER_GENERAL_APPROVAL"
+    # Why they were held is still what the pack asks about (and corpus v2's reasons).
+    assert set(HOLD_REASONS) == set(HELD)
+    for code in HELD:
+        assert HELD_READINGS[code].startswith(HOLD_REASONS[code] + " Held by the project owner")
+
+
+def test_corpus_v2_held_p1_p3_p4_and_p6_and_kept_p2_and_p5() -> None:
+    """NEXT-TIMING-FIX (corpus v2, kept for the record): the four held readings were v2 records
+    that showed only the held notice; their wording was kept for the review pack; verse, reading
+    and condition were v1's."""
     assert set(HELD_READINGS) == set(HELD)
     for code in SHOWN:
-        assert READINGS[code] == V1_READINGS[code] and READINGS[code].wording == "shown"
+        assert V2_READINGS[code] == V1_READINGS[code] and V2_READINGS[code].wording == "shown"
     for code in HELD:
-        held, before = READINGS[code], V1_READINGS[code]
+        held, before = V2_READINGS[code], V1_READINGS[code]
         assert (held.reading_version, held.wording) == ("v2", "held")
         assert held.statement == HELD_STATEMENT
         assert held.proposed_wording == before.statement
@@ -340,7 +375,7 @@ def test_p1_p3_p4_and_p6_are_held_and_p2_and_p5_unchanged() -> None:
     # A held reading must show the held notice and record its wording; a shown one may not.
     with pytest.raises(ValueError, match="held statement"):
         CareerTimingReading.model_validate(
-            {**READINGS["P1"].model_dump(), "statement": V1_READINGS["P1"].statement}
+            {**V2_READINGS["P1"].model_dump(), "statement": V1_READINGS["P1"].statement}
         )
     with pytest.raises(ValueError, match="records why"):
         CareerTimingReading.model_validate(
@@ -350,11 +385,18 @@ def test_p1_p3_p4_and_p6_are_held_and_p2_and_p5_unchanged() -> None:
 
 @pytest.mark.parametrize("provisional", [False, True])
 @pytest.mark.parametrize("code", HELD)
-def test_a_held_reading_is_in_no_answer_and_no_panel(code: str, provisional: bool) -> None:
-    """Its chart matches it in 2027 (it did show before): now nothing of it is sent, with the
-    toggle or without, in the answer, its evidence or the panel."""
-    (answer,) = _ask(YEAR, code, provisional)
-    reading = READINGS[code]
+def test_a_held_reading_is_in_no_answer_and_no_panel(
+    code: str, provisional: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """With corpus v2 (NEXT-TIMING-FIX): its chart matches it in 2027, and nothing of it is sent,
+    with the toggle or without, in the answer, its evidence or the panel.  The code path stays for
+    any reading held later."""
+    from astrologer.application import answer as answer_module
+
+    monkeypatch.setattr(answer_module, "ACTIVE_CAREER_TIMING_READINGS", CAREER_TIMING_READINGS_V2)
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    (answer,) = _ask(YEAR, code, provisional, client=client)
+    reading = V2_READINGS[code]
     assert reading.reading_id not in {item["rule_id"] for item in _items(answer)}
     text = json.dumps(answer, ensure_ascii=False)
     assert reading.reading_id not in text
@@ -364,8 +406,9 @@ def test_a_held_reading_is_in_no_answer_and_no_panel(code: str, provisional: boo
     assert HELD_STATEMENT not in text
 
 
-@pytest.mark.parametrize("code", SHOWN)
+@pytest.mark.parametrize("code", ALL)
 def test_each_reading_shows_by_default_with_its_periods(code: str) -> None:
+    """NEXT-PANEL-FIX: all seven again, P1, P3, P4 and P6 included."""
     (answer,) = _ask(YEAR, "P1" if code == "P2" else code)
     item = next(i for i in _items(answer) if i["rule_id"] == READINGS[code].reading_id)
     assert item["badge"] == GENERAL_APPROVAL_LABEL
@@ -433,24 +476,18 @@ def test_every_area_shows_its_items_by_default_and_the_reviewed_answer_is_unchan
     (toggled,) = _ask(AREAS[area], provisional=True)
     assert _items(toggled) == items and _reviewed(toggled) == _reviewed(answer)
 
-    # NEXT-TIMING-FIX: the panel's commentaries follow the view's selection, where the commentary
-    # on the provisional 7th lord in the 12th needs the toggle (this chart has it); nothing else
-    # in the panel changes.
-    def plain(panel: dict[str, Any]) -> list[dict[str, Any]]:
-        return [p for p in panel["paragraphs"] if p["topic"] != "commentary"]
-
-    assert plain(toggled["plain_words"]) == plain(answer["plain_words"])
-    added = [
-        p
-        for p in toggled["plain_words"]["paragraphs"]
-        if p["topic"] == "commentary" and p not in answer["plain_words"]["paragraphs"]
-    ]
+    # NEXT-PANEL-FIX: nor does it change the panel: the commentary on the provisional 7th lord in
+    # the 12th (this chart has it) shows by default, as its rule does.
+    assert toggled["plain_words"]["paragraphs"] == answer["plain_words"]["paragraphs"]
     if area == "marriage":
-        (only,) = added
-        assert only["commentary"]["commentary_id"] == "marriage.natal.lord7_in_12"
-        assert only["provisional"] is True and "general_approval" not in only
-    else:
-        assert added == []
+        (commentary,) = [
+            p
+            for p in answer["plain_words"]["paragraphs"]
+            if p["topic"] == "commentary"
+            and p["commentary"]["commentary_id"] == "marriage.natal.lord7_in_12"
+        ]
+        assert commentary["provisional"] is True and commentary["general_approval"] is True
+        assert commentary["badge"] == GENERAL_APPROVAL_LABEL
     # With no approval recorded: the same reviewed answer, and no item.
     request.getfixturevalue("no_general_approval")
     (before,) = _ask(AREAS[area])
@@ -534,8 +571,11 @@ def test_a_draft_timing_reading_needs_the_toggle_and_claims_no_approval(
     (off,) = _ask(YEAR)
     assert _items(off) == []
     (on,) = _ask(YEAR, provisional=True)
-    # NEXT-TIMING-FIX: P2 only; P1 (medium confidence) is held and never a draft item.
-    assert {item["badge"] for item in _items(on)} == {"Provisional · high confidence"}
+    # P2 (high confidence) and, since NEXT-PANEL-FIX again, P1 (medium confidence).
+    assert {item["badge"] for item in _items(on)} == {
+        "Provisional · high confidence",
+        "Provisional · medium confidence",
+    }
     # The panel's commentaries carry their own label (the commentaries' general approval).
     explained = [p for p in on["plain_words"]["paragraphs"] if p["topic"] != "commentary"]
     assert "general approval" not in json.dumps(explained)

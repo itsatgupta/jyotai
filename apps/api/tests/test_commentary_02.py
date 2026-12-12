@@ -557,9 +557,10 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     from astrologer.knowledge.career_timing_readings import (
         ACTIVE_CAREER_TIMING_READINGS,
         CAREER_TIMING_READINGS_V1,
+        HOLD_REASONS,
     )
     from astrologer.knowledge.sitting2_pack import (
-        HELD_TIMING_QUESTIONS,
+        FIRST_TIMING_QUESTIONS,
         TIMING_QUESTIONS,
         build_sections,
         to_html,
@@ -572,25 +573,29 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
         "regenerate: python -m astrologer.knowledge.sitting2_pack --pdf"
     )
     corpus = active_commentary_corpus()
-    # NEXT-TIMING-FIX, first ("Start here"): the four held readings, each with its question first,
-    # the earlier pack's quote beside the verse as printed, the Hindi, and the wording proposed.
-    assert sections[0].title.startswith("Start here. Four Career timing readings on hold")
+    # NEXT-TIMING-FIX, first ("Start here"): the four readings held on 2026-12-11, each with its
+    # question first, the earlier pack's quote beside the verse as printed and the Hindi.
+    # NEXT-PANEL-FIX: shown again since 2026-12-12 and still asked first, each with the wording
+    # the app shows (v1's) and why it was held.
+    assert sections[0].title.startswith("Start here. Four Career timing readings to check first")
+    assert "2026-12-12" in sections[0].intro[0] and "show them again" in sections[0].intro[0]
     held = sections[0].items
     codes = ["P1", "P3", "P4", "P6"]
     assert [item.heading.split(".", 1)[0] for item in held] == codes
-    assert [question.code for question in HELD_TIMING_QUESTIONS] == codes
+    assert [question.code for question in FIRST_TIMING_QUESTIONS] == codes
     readings = {r.code: r for r in ACTIVE_CAREER_TIMING_READINGS.readings}
     before = {r.code: r for r in CAREER_TIMING_READINGS_V1.readings}
-    for item, question in zip(held, HELD_TIMING_QUESTIONS, strict=True):
+    for item, question in zip(held, FIRST_TIMING_QUESTIONS, strict=True):
         reading = readings[question.code]
         assert item.fields[0].label == "The question" and item.fields[0].text.endswith("?")
         labels = {f.label: f.text for f in item.fields}
         assert labels["The earlier pack quoted"] == question.earlier_quote
         assert question.earlier_quote != item.quote == reading.justification.original_text
         assert labels["The edition's Hindi"] == question.hindi
-        assert labels["Why held"] == reading.held_reason
-        assert item.proposed == before[question.code].statement and not item.shown
-        assert item.choices == ("Approve", "Edit", "Keep held", "Reject")
+        assert labels["Why it was held (2026-12-11)"] == HOLD_REASONS[question.code]
+        assert item.shown == reading.statement == before[question.code].statement
+        assert not item.proposed
+        assert item.choices == ("Approve", "Edit", "Hold", "Reject")
         assert re.search(r"[ऀ-ॿ]", item.quote) and re.search(r"[ऀ-ॿ]", question.hindi)
     assert "मानस्ति तपोधीश" in held[1].quote and "बुद्धीशदशा" in held[2].quote
     assert "दशाशुभास्यात्" in held[3].quote and "अष्टमेश" in held[0].fields[5].text

@@ -47,12 +47,15 @@ panel the reader sees is unchanged.
 
 import hashlib
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import Final
 
-from astrologer.application.commentary_selection import placed_commentaries
+from astrologer.application.commentary_selection import (
+    placed_commentaries,
+    shown_provisional_rules,
+)
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_input import (
     build_plain_words_packet,
@@ -497,8 +500,14 @@ class PlainWordsPanel:
         view_form = PanelViewForm(paragraphs=tuple(forms), values=tuple(values.values()))
         # After the walkthroughs (owner, 2026-12-11).  Not part of the view's form: the view
         # carries its own commentaries.
+        # NEXT-PANEL-FIX: the provisional rules shown by default (under the general approval).
+        by_default = {
+            item.rule_id
+            for item in answer.provisional_interpretations
+            if item.approval == "REVIEWER_GENERAL_APPROVAL"
+        }
         paragraphs[len(walkthroughs) : len(walkthroughs)] = [
-            _commentary_paragraph(item) for item in commentaries
+            _commentary_paragraph(item, rules_by_default=by_default) for item in commentaries
         ]
         explanation = PlainWordsExplanation(
             explainer_version=DETERMINISTIC_EXPLAINER_VERSION,
@@ -540,12 +549,12 @@ class PlainWordsPanel:
         shown = [item.reviewed_statement for item in answer.evidence]
         if answer.timing is not None and answer.timing.status == "MATCH":
             shown += [window.reviewed_statement for window in answer.timing.windows]
-        if include_provisional:
-            shown += [
-                item.statement
-                for item in answer.provisional_interpretations
-                if item.kind == "rule" and not item.wording_held
-            ]
+        # NEXT-PANEL-FIX: a provisional rule wherever the reader sees it (by default under the
+        # general approval, a draft one only with the toggle).
+        shown += [
+            item.statement
+            for item in shown_provisional_rules(answer, include_provisional=include_provisional)
+        ]
         explained = {statement_sha256(statement) for statement in shown} & self._approved.keys()
         return placed_commentaries(
             self._commentary, context, explained=explained, periods_shown=periods_shown
@@ -634,18 +643,23 @@ def _rule_paragraph(
     )
 
 
-def _commentary_paragraph(item: SelectedCommentary) -> PlainWordsParagraph:
+def _commentary_paragraph(
+    item: SelectedCommentary, *, rules_by_default: Collection[str]
+) -> PlainWordsParagraph:
     """A commentary verbatim with its label.  Until the reviewer approved it one by one it is
-    marked like every item under his general approval (shown by default, badged); one on a
-    provisional rule, chosen only with the beta toggle, shows only while the toggle is on."""
+    marked like every item under his general approval (shown by default, badged).  NEXT-PANEL-FIX:
+    one on a provisional rule shows by default where that rule does (``rules_by_default``: under
+    the general approval); on a draft rule, chosen only with the beta toggle, only while the toggle
+    is on."""
     record, situation = item.record, item.situation
+    by_default = not situation.provisional or situation.rule_id in rules_by_default
     return PlainWordsParagraph(
         topic="commentary",
         text=item.text,
         cites=(f"commentary:{record.commentary_id}",),
         rule_ids=(f"{situation.rule_id}@{situation.rule_version}",) if situation.rule_id else (),
         provisional=situation.provisional or record.status != "REVIEWER_APPROVED",
-        general_approval=not situation.provisional and record.status == "REVIEWER_GENERAL_APPROVAL",
+        general_approval=by_default and record.status == "REVIEWER_GENERAL_APPROVAL",
         badge=record.label,
         commentary=ShownCommentary(
             commentary_id=record.commentary_id,

@@ -8,12 +8,18 @@ place in the answer: a rule's commentary where that rule's plain words are shown
 period's where the running periods are known.  A held or paused rule is never shown, so no
 commentary on one is; and a synthesis point never fires where the house lord's own natal rule is
 held or paused (``CommentarySituation.held_out``).
+
+NEXT-PANEL-FIX (owner decisions, 2026-12-12): a provisional rule counts as shown wherever the
+reader sees it, by default under the reviewer's general approval and a draft one only with the
+toggle (so the commentary on the 7th lord in the 12th shows by default, in the panel and the view);
+and a running-period commentary about a house lord is held out like a synthesis point.
 """
 
 from collections.abc import Collection, Mapping
 
+from astrologer.application.plain_words_input import shown_provisional_items
 from astrologer.astrology.dasha import DashaChain
-from astrologer.composition.models import DetailedComposedAnswer
+from astrologer.composition.models import DetailedComposedAnswer, ProvisionalInterpretation
 from astrologer.knowledge.commentary import (
     MAX_COMMENTARIES_PER_VIEW,
     CommentaryContext,
@@ -35,22 +41,20 @@ def commentary_context(
     """NEXT-COMMENTARY-01: what the commentary conditions read for ``answer``, all calculated by
     code: the D1 facts (and the D9 facts when the answer shows D9 factors), the rules the answer
     shows (by their displayed statement), the timing rules that matched, and the lords of the
-    Mahadasha and Antardasha running on the answer's date (the panel's running periods)."""
+    Mahadasha and Antardasha running on the answer's date (the panel's running periods).
+
+    NEXT-PANEL-FIX: the provisional rules are those the reader sees (``shown_provisional_items``):
+    under the general approval by default, a draft one only with ``include_provisional``."""
     by_statement = {rule.statement_sha256: rule.rule_id for rule in rule_catalogue()}
     shown = {
         rule_id
         for evidence in answer.evidence
         if (rule_id := by_statement.get(statement_sha256(evidence.reviewed_statement)))
     }
-    provisional = (
-        {
-            item.rule_id
-            for item in answer.provisional_interpretations
-            if item.kind == "rule" and not item.wording_held
-        }
-        if include_provisional
-        else set()
-    )
+    provisional = {
+        item.rule_id
+        for item in shown_provisional_rules(answer, include_provisional=include_provisional)
+    }
     timing = (
         {window.rule_id for window in answer.timing.windows}
         if answer.timing is not None and answer.timing.status == "MATCH"
@@ -64,6 +68,19 @@ def commentary_context(
         matched_timing_rule_ids=frozenset(timing),
         running_md_lord=active_dasha.mahadasha.lord.value if active_dasha else None,
         running_ad_lord=active_dasha.antardasha.lord.value if active_dasha else None,
+    )
+
+
+def shown_provisional_rules(
+    answer: DetailedComposedAnswer, *, include_provisional: bool
+) -> tuple[ProvisionalInterpretation, ...]:
+    """NEXT-PANEL-FIX: the provisional rules (not significations or timing readings) whose wording
+    the reader sees under ``answer``: under the general approval by default, a draft one only with
+    the toggle.  What a commentary on a provisional rule, and the Astrologer's view, read."""
+    return tuple(
+        item
+        for item in shown_provisional_items(answer, include_provisional)
+        if item.kind == "rule" and not item.wording_held
     )
 
 
