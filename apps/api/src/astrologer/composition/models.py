@@ -625,7 +625,9 @@ DETERMINISTIC_EXPLAINER_VERSION: Final = "plain-words-deterministic-v1"
 # v5 (NEXT-PANEL-FIX-2, owner decision of 2026-12-12): when two or more paraphrases the panel shows
 # end with the same closing sentence ("This is what the text says."), that sentence is rendered
 # only after the last of them; the approved texts are unchanged.
-DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v5"
+# v6 (NEXT-MATCHING-01, owner decision of 2026-12-12): any other sentence the panel would say twice
+# (the shared middle sentences of the P5a and P5b plain words) is shown the first time only.
+DETERMINISTIC_TEMPLATE_VERSION: Final = "plain-words-template-v6"
 
 
 class PlainWordsParagraph(_FrozenModel):
@@ -692,6 +694,7 @@ class PlainWordsExplanation(_FrozenModel):
             "plain-words-template-v3",
             "plain-words-template-v4",
             "plain-words-template-v5",
+            "plain-words-template-v6",
         ]
         | None
     ) = Field(default=None, exclude_if=lambda value: value is None)

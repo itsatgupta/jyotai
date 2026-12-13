@@ -59,7 +59,6 @@ from astrologer.knowledge.commentary import (
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.plain_words_paraphrases import (
     OWNER_APPROVED_LABEL,
-    OwnerApproval,
     ParaphraseCorpus,
     _sentences,
     active_paraphrase_corpus,
@@ -121,7 +120,7 @@ def test_a_shared_closing_sentence_is_said_once_after_the_last_paraphrase(
     for birth in SHARED_CLOSING_BIRTHS:
         (answer,) = answers(test_client, WEALTH, birth=birth, provisional=provisional, token=False)
         panel = answer["plain_words"]
-        assert panel["template_version"] == "plain-words-template-v5"
+        assert panel["template_version"] == "plain-words-template-v6"
         sharing = [
             (paragraph, rule_id)
             for paragraph, rule_id in _paraphrase_paragraphs(panel)
@@ -451,28 +450,32 @@ P5 = (
 )
 
 
-def test_the_four_drafts_pass_every_wording_guard_and_wait_for_the_owner() -> None:
+def test_the_four_plain_words_passed_every_wording_guard_and_the_owner_approved_them() -> None:
+    """Drafted here (NEXT-PANEL-FIX-2); NEXT-MATCHING-01: the owner approved all four as written on
+    2026-12-12 (paraphrase corpus v6, recorded with ``--apply``)."""
     corpus = active_paraphrase_corpus()
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v5"
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v6"
     rules = {rule.rule_id: rule for rule in rule_catalogue()}
     records = {record.rule_id: record for record in corpus.records}
     sheet = (REPO / "docs/review/plain-words-review.md").read_text()
     for number, (code, rule_id) in enumerate(NEW_DRAFTS.items(), 44):
         record = records[rule_id]
         rule = rules[rule_id]
-        assert record.status == "DRAFT" and record.owner_approval is None
+        assert record.status == "OWNER_APPROVED" and record.owner_approval is not None
+        assert record.owner_approval.approved_on.isoformat() == "2026-12-12"
+        assert record.owner_approval.edited is False
         assert record.kind == "timing_reading" and record.statement_sha256 == rule.statement_sha256
         assert record.drafted_by.model_id == "claude-opus-5-5"
         assert record.drafted_by.drafted_on.isoformat() == "2026-12-12"
         assert paraphrase_violation(record.text, rule) is None, code
         assert strict_statement_violation(record.text) is None, code
         assert f"### A{number}. Career" in sheet and record.text in sheet
-        assert rule_id not in {
+        assert rule_id in {
             r.rule_id for r in approved_paraphrases(active_paraphrase_corpus()).values()
         }
-    # The other 43 records are unchanged in this version (40 approved, P2 and P5 still drafts).
-    assert sum(r.status == "OWNER_APPROVED" for r in corpus.records) == 40
-    assert sum(r.status == "DRAFT" for r in corpus.records) == 7
+    # Every record is approved now (40 before, P2 and P5 with these four on 2026-12-12).
+    assert sum(r.status == "OWNER_APPROVED" for r in corpus.records) == 47
+    assert sum(r.status == "DRAFT" for r in corpus.records) == 0
 
 
 def test_no_new_draft_shares_a_sentence_with_another_reading_but_its_closing() -> None:
@@ -492,17 +495,14 @@ def test_no_new_draft_shares_a_sentence_with_another_reading_but_its_closing() -
     )
 
 
-def _approved(rule_ids: tuple[str, ...]) -> ParaphraseCorpus:
+def _drafted(rule_ids: tuple[str, ...]) -> ParaphraseCorpus:
+    """The shipped corpus with ``rule_ids`` back to DRAFT (in memory only)."""
     corpus = active_paraphrase_corpus()
     return ParaphraseCorpus.model_validate(
         {
             **corpus.model_dump(),
             "records": [
-                {
-                    **record.model_dump(),
-                    "status": "OWNER_APPROVED",
-                    "owner_approval": OwnerApproval(approved_on=record.drafted_by.drafted_on),
-                }
+                {**record.model_dump(), "status": "DRAFT", "owner_approval": None}
                 if record.rule_id in rule_ids
                 else record.model_dump()
                 for record in corpus.records
@@ -512,7 +512,7 @@ def _approved(rule_ids: tuple[str, ...]) -> ParaphraseCorpus:
 
 
 @pytest.mark.parametrize("code", list(NEW_DRAFTS))
-def test_a_new_draft_is_shown_only_once_the_owner_approved_it(code: str) -> None:
+def test_each_new_reading_shows_its_approved_plain_words_and_a_draft_would_not(code: str) -> None:
     rule_id = NEW_DRAFTS[code]
     record = next(r for r in active_paraphrase_corpus().records if r.rule_id == rule_id)
     for provisional in (False, True):
@@ -525,58 +525,76 @@ def test_a_new_draft_is_shown_only_once_the_owner_approved_it(code: str) -> None
             token=False,
         )
         assert rule_id in {item["rule_id"] for item in answer["provisional_interpretations"]}
-        # As shipped: a DRAFT, so nothing of it is shown anywhere in the answer.
-        assert record.text not in json.dumps(answer, ensure_ascii=False)
-        assert f"paraphrase:{rule_id}" not in json.dumps(answer["plain_words"])
-        # Once approved (in memory only): under the reading, with its label.
-        test_client.app.state.plain_words_panel = PlainWordsPanel(  # type: ignore[attr-defined]
-            paraphrases=_approved((rule_id,)), commentary=CommentaryLibrary()
-        )
-        (after,) = answers(
-            test_client,
-            QUESTIONS["career"],
-            birth=READING_BIRTHS[code],
-            provisional=provisional,
-            token=False,
-        )
+        # As shipped (owner-approved, 2026-12-12): under the reading, with its label.
         (paragraph,) = [
-            p for p in after["plain_words"]["paragraphs"] if f"paraphrase:{rule_id}" in p["cites"]
+            p for p in answer["plain_words"]["paragraphs"] if f"paraphrase:{rule_id}" in p["cites"]
         ]
         assert paragraph["topic"] == "provisional" and paragraph["general_approval"] is True
         assert paragraph["badge"] == GENERAL_APPROVAL_LABEL
         assert paragraph["text"] == panel_module.GENERAL_APPROVAL_LEAD.format(
             label=OWNER_APPROVED_LABEL, text=record.text
         )
+        # Were it a draft again (in memory only), nothing of it would be shown.
+        test_client.app.state.plain_words_panel = PlainWordsPanel(  # type: ignore[attr-defined]
+            paraphrases=_drafted((rule_id,)), commentary=CommentaryLibrary()
+        )
+        (before,) = answers(
+            test_client,
+            QUESTIONS["career"],
+            birth=READING_BIRTHS[code],
+            provisional=provisional,
+            token=False,
+        )
+        assert record.text not in json.dumps(before, ensure_ascii=False)
+        assert f"paraphrase:{rule_id}" not in json.dumps(before["plain_words"])
         # Everything else is the panel as before.
         rest = [
             p
-            for p in after["plain_words"]["paragraphs"]
+            for p in answer["plain_words"]["paragraphs"]
             if f"paraphrase:{rule_id}" not in p["cites"]
         ]
-        assert rest == answer["plain_words"]["paragraphs"]
+        assert rest == before["plain_words"]["paragraphs"]
 
 
-def test_once_all_seven_are_approved_only_the_p5_middle_sentences_would_repeat() -> None:
-    """The owner's rule moves a shared closing; on the chart whose Career answer shows both P5
-    readings, the two middle sentences the P5 drafts share would still be said twice (flagged on
-    the owner's sheet); every other sentence once."""
+def test_with_all_seven_approved_the_p5_middle_sentences_are_said_once() -> None:
+    """NEXT-MATCHING-01 (owner decision, 2026-12-12): on the chart whose Career answer shows both
+    P5 readings, every sentence is said once: the two middle sentences the P5 plain words share
+    under the first reading only, their shared closing after the second; the records unchanged."""
     birth = _birth("1967-03-20", "14:00:00")
-    test_client = _public()
-    readings = tuple(r.rule_id for r in active_paraphrase_corpus().records if r.status == "DRAFT")
-    test_client.app.state.plain_words_panel = PlainWordsPanel(  # type: ignore[attr-defined]
-        paraphrases=_approved(readings), commentary=CommentaryLibrary()
-    )
-    (answer,) = answers(test_client, "When will my career grow?", birth=birth, token=False)
+    (answer,) = answers(_public(), "When will my career grow?", birth=birth, token=False)
     shown = {item["rule_id"] for item in answer["provisional_interpretations"]}
     assert set(P5) <= shown
+    paragraphs = answer["plain_words"]["paragraphs"]
     counts = Counter(_panel_sentences(answer["plain_words"]))
-    assert {sentence for sentence, n in counts.items() if n > 1} == {
+    assert {sentence for sentence, n in counts.items() if n > 1} == set()
+    middle = (
         "That word is about the quality of the period.",
         "The text names no result for work or status, so read it as context only.",
-    }
-    # Their shared closing is said once, after the second.
+    )
     closing = closing_sentence(APPROVED_P5_TEXT)
     assert closing is not None and counts[closing] == 1
+    assert all(counts[sentence] == 1 for sentence in middle)
+    records = {r.rule_id: r for r in active_paraphrase_corpus().records}
+    first, second = (
+        next(p for p in paragraphs if f"paraphrase:{rule_id}" in p["cites"])
+        for rule_id in sorted(
+            P5,
+            key=lambda r: next(
+                i for i, p in enumerate(paragraphs) if f"paraphrase:{r}" in p["cites"]
+            ),
+        )
+    )
+    first_id = first["cites"][0].removeprefix("paraphrase:")
+    second_id = second["cites"][0].removeprefix("paraphrase:")
+    lead = panel_module.GENERAL_APPROVAL_LEAD.format(label=OWNER_APPROVED_LABEL, text="")
+    # The first: whole but for the closing (said after the last); the second: whole but for the
+    # two middle sentences (said under the first).
+    assert first["text"] == lead + records[first_id].text.removesuffix(" " + closing)
+    expected = records[second_id].text
+    for sentence in middle:
+        expected = expected.replace(" " + sentence, "")
+    assert second["text"] == lead + expected
+    assert all(sentence in records[second_id].text for sentence in middle)
 
 
 APPROVED_P5_TEXT = next(r.text for r in active_paraphrase_corpus().records if r.rule_id == P5[0])

@@ -110,15 +110,19 @@ def test_the_panel_lines_are_the_owners_changed_wording() -> None:
 def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     sheet = SHEET.read_text()
     assert sheet == render(active_paraphrase_corpus(), active_glossary())
-    # NEXT-GENERAL-APPROVAL: only the two new panel texts (C25, C26) are left to tick in Part C;
-    # NEXT-TIMING-FIX: and in Part A the three timing readings' drafts (A41-A43);
-    # NEXT-PANEL-FIX-2: and the four more (A44-A47).
-    part_c = sheet[sheet.index("## Part C.") :]
-    assert part_c.count("- [ ]") == 4 and part_c.index("- [ ]") > part_c.index("### C25.")
-    assert sheet.count("- [ ]") == 4 + 3 * 7
+    # NEXT-MATCHING-01 (owner sign-off, 2026-12-12): C25 and C26 and the seven timing readings'
+    # plain words (A41-A47) approved as written, so nothing is left to tick.
+    part_c = sheet[sheet.index("## Part C.") : sheet.index("## Part D.")]
+    assert part_c.count("- [ ]") == 0
+    # Part D (NEXT-MATCHING-01): the texts of "Match two charts", in use, await the owner.
+    part_d = sheet[sheet.index("## Part D.") :]
+    assert sheet[: sheet.index("## Part D.")].count("- [ ]") == 0
+    assert part_d.count("- [ ] Approve\n") == part_d.count("### D") == 31
     assert "project owner approved (2026-12-04)" in sheet
-    assert "**Part B** is complete" in sheet and "**C25 and C26 are new**" in sheet
+    assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24
+    assert part_c.count("Owner-approved (2026-12-12).") == 2
+    assert part_c.index("Owner-approved (2026-12-12).") > part_c.index("### C25.")
 
 
 def _consultation(question: str, provisional: bool = False) -> dict[str, Any]:
@@ -148,7 +152,7 @@ def _consultation(question: str, provisional: bool = False) -> dict[str, Any]:
 def test_the_panel_no_longer_quotes_the_statement_and_marks_the_glossary_approved() -> None:
     answer = _consultation("What does my chart say about wealth?")
     panel = answer["plain_words"]
-    assert panel["template_version"] == "plain-words-template-v5"
+    assert panel["template_version"] == "plain-words-template-v6"
     assert panel["glossary_owner_approved"] is True
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     statement = answer["evidence"][0]["reviewed_statement"]

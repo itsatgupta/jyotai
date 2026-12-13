@@ -23,6 +23,7 @@ from astrologer.api.explainer import view_router as astro_view_router
 from astrologer.api.health import router as health_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
+from astrologer.api.matching import router as matching_router
 from astrologer.api.timing import router as timing_router
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.astrology.dasha import VimshottariDashaEngine
@@ -140,6 +141,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analyze_router)
     app.include_router(insights_router)
     app.include_router(locations_router)
+    app.include_router(matching_router)
     return app
 
 

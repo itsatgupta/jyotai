@@ -94,9 +94,10 @@ _ROUND2: Final = "Round 2 (2026-12-03): recorded as the owner's edit"
 _P5_SHARED: Final = (
     "Note (NEXT-PANEL-FIX-2): its middle sentences ('That word is about the quality of the "
     "period.' and 'The text names no result for work or status, so read it as context only.') are "
-    "the same as the other P5 reading's. A Career answer can show both readings; once both are "
-    "approved, the panel would say these two sentences twice (only a shared closing sentence is "
-    "said once). You may want to edit one of the two before approving."
+    "the same as the other P5 reading's. A Career answer can show both readings. NEXT-MATCHING-01 "
+    "(owner decision, 2026-12-12): both approved as written, and any sentence a panel would say "
+    "twice is shown only the first time, so the second reading's plain words leave these two "
+    "sentences out; the record is unchanged."
 )
 ENGINEERING_NOTES: Final[dict[str, str]] = {
     "bphs.d1.house_lord.10.equals_9.v1": (
@@ -122,8 +123,9 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
         rule_id: (
             "NEXT-TIMING-FIX (2026-12-11): written by Claude Opus 5.5 in the engineering session, "
             "without an API call, for a timing reading still shown under the reviewer's general "
-            "approval; it passed every check below and every wording guard strictly. **Not shown "
-            "until you approve it.** " + note
+            "approval; it passed every check below and every wording guard strictly. "
+            "Owner-approved as written (2026-12-12, NEXT-MATCHING-01); shown in the panel "
+            "since. " + note
         )
         for rule_id, note in (
             (
@@ -152,7 +154,8 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
             f"session, without an API call, for {code}, shown again under the reviewer's general "
             "approval "
             "since NEXT-PANEL-FIX; it passed every check below and every wording guard strictly, "
-            "at the first attempt. **Not shown until you approve it.** " + note
+            "at the first attempt. Owner-approved as written (2026-12-12, NEXT-MATCHING-01); "
+            "shown in the panel since. " + note
         )
         for code, rule_id, note in (
             (
@@ -225,13 +228,17 @@ PANEL_TEXT_NOTES: Final[dict[str, str]] = {
 }
 # NEXT-GENERAL-APPROVAL (2026-12-11): the owner asked for the panel to follow the answers now
 # that items under the reviewer's general approval are shown by default.  Engineering wrote these
-# two texts; they are in use and await the owner's sign-off of the wording.
-PANEL_TEXTS_AWAITING_SIGN_OFF: Final = frozenset(
-    {
-        "General-approval item paraphrase line (with the general-approval label)",
-        "Timing note, added when the answer shows timing readings under general approval",
-    }
-)
+# two texts (C25, C26); NEXT-MATCHING-01: the owner approved both as written on 2026-12-12
+# (handed-back sheet ``docs/review/plain-words-review.owner-2026-12-12.md``, "owner-approved, not
+# independently certified").  A text in use that still awaits the owner's sign-off goes in
+# :data:`PANEL_TEXTS_AWAITING_SIGN_OFF`; none does now.
+PANEL_TEXTS_APPROVED_LATER: Final[dict[str, date]] = {
+    "General-approval item paraphrase line (with the general-approval label)": date(2026, 12, 12),
+    "Timing note, added when the answer shows timing readings under general approval": date(
+        2026, 12, 12
+    ),
+}
+PANEL_TEXTS_AWAITING_SIGN_OFF: Final[frozenset[str]] = frozenset()
 # Glossary entries the deterministic panel never shows, and why.
 GLOSSARY_NOTES: Final[dict[str, str]] = {
     "calculated_fact": (
@@ -322,6 +329,67 @@ def panel_texts() -> list[tuple[str, str]]:
     return texts
 
 
+def matching_texts() -> list[tuple[str, str]]:
+    """Part D (NEXT-MATCHING-01): the fixed texts of "Match two charts", in use and awaiting the
+    owner's sign-off; the walkthrough filled from a synthetic pair (an example of its values)."""
+    from astrologer.application.matching import (
+        MARS_HEADING_LINE,
+        MATCHING_PANEL_LABEL,
+        NO_EXCEPTIONS_LINE,
+        NO_VERDICT_LINE,
+        PENDING_READINGS_LINE,
+        TOTAL_LINE,
+        build_matching,
+    )
+    from astrologer.application.matching_questions import MATCHING_REPLIES
+    from astrologer.astrology.ashtakoot import COMPARES, KOOTA_NAMES, MatchSide
+    from astrologer.astrology.chart import ChartEngine
+    from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+    from astrologer.birth.models import BirthInput
+
+    texts = [
+        ("Panel label (under 'In plain words')", MATCHING_PANEL_LABEL),
+        ("Total line", TOTAL_LINE),
+        ("Note: no verdict", NO_VERDICT_LINE),
+        ("Note: no exception applied", NO_EXCEPTIONS_LINE),
+        ("Mars heading line", MARS_HEADING_LINE),
+        ("Note: readings pending", PENDING_READINGS_LINE),
+        *((f"What it compares: {KOOTA_NAMES[k]}", line) for k, line in COMPARES.items()),
+        *(
+            (f"Reply to a question beside a match: {kind.value}", line)
+            for kind, line in MATCHING_REPLIES.items()
+        ),
+    ]
+    engine = ChartEngine(SwissEphemerisProvider())
+    first, second = (
+        engine.calculate(
+            BirthInput.model_validate(
+                {
+                    "birth_date": day,
+                    "birth_time": clock,
+                    "timezone": "Asia/Kolkata",
+                    "latitude": lat,
+                    "longitude": lon,
+                }
+            )
+        )
+        for day, clock, lat, lon in (
+            ("1995-02-20", "18:00:00", 13.08, 80.27),
+            ("1992-08-08", "12:00:00", 22.57, 88.36),
+        )
+    )
+    example = build_matching(first, second, first_side=MatchSide.BRIDE)
+    assert example.plain_words is not None
+    texts += [
+        (
+            f"Walkthrough ({paragraph.koota.value if paragraph.koota else paragraph.topic})",
+            paragraph.text,
+        )
+        for paragraph in example.plain_words.paragraphs
+    ]
+    return texts
+
+
 def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
@@ -390,16 +458,21 @@ def render(
             "tick `Approve` or `Change requested` and write the change after `Change:`."
         ),
         (
-            "3. **Part C**: C1 to C24 are owner-approved "
-            f"({PANEL_TEXTS_APPROVED_ON.isoformat()}; C14 to C16 as changed by the owner). "
-            "**C25 and C26 are new** (NEXT-GENERAL-APPROVAL, 2026-12-11; already in use): tick "
-            "`Approve` or `Change requested`."
+            "3. **Part C** is complete: C1 to C24 are owner-approved "
+            f"({PANEL_TEXTS_APPROVED_ON.isoformat()}; C14 to C16 as changed by the owner), C25 "
+            "and C26 too (2026-12-12, as written). Nothing to tick."
+            if PANEL_TEXTS_APPROVED_ON is not None and not PANEL_TEXTS_AWAITING_SIGN_OFF
+            else "3. **Part C**: C1 to C24 are owner-approved; tick `Approve` or `Change "
+            "requested` for each text still open."
             if PANEL_TEXTS_APPROVED_ON is not None
             else "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or "
             "`Change requested`."
         ),
-        "4. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
-        "that date, re-renders this sheet and records Part C in `docs/LAUNCH_CHECKLIST.md`.",
+        '4. **Part D** (NEXT-MATCHING-01): the texts of "Match two charts", in use, await your '
+        "sign-off: tick `Approve` or `Change requested`.",
+        "5. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Parts C and D in "
+        "`docs/LAUNCH_CHECKLIST.md`.",
         "",
         "Every draft below already passed the automated checks: two to four sentences; no "
         "number, date, planet, sign, nakshatra, house, technical term or Sanskrit word the "
@@ -491,9 +564,34 @@ def render(
         if title in PANEL_TEXT_NOTES:
             lines += [f"Note: {PANEL_TEXT_NOTES[title]}", ""]
         if PANEL_TEXTS_APPROVED_ON is not None and title not in PANEL_TEXTS_AWAITING_SIGN_OFF:
-            lines += [f"Owner-approved ({PANEL_TEXTS_APPROVED_ON.isoformat()}).", ""]
+            approved_on = PANEL_TEXTS_APPROVED_LATER.get(title, PANEL_TEXTS_APPROVED_ON)
+            lines += [f"Owner-approved ({approved_on.isoformat()}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    matching = matching_texts()
+    lines += [
+        f'## Part D. "Match two charts" texts ({len(matching)}; NEXT-MATCHING-01, in use)',
+        "",
+        "Written by engineering for the matching view (2026-12-13) and in use; they await your "
+        "sign-off of the wording. Every one passes the matching guard (no verdict, advice, "
+        "ranking, threshold, dosha, remedy or fear word). The walkthrough is shown filled from a "
+        "synthetic pair (1995-02-20 18:00 Chennai, read on the bride's side, and 1992-08-08 "
+        "12:00 Kolkata); its values change with each match. The replies to a child's sex, "
+        "health and distress questions are the existing approved lines, unchanged.",
+        "",
+    ]
+    for index, (title, text) in enumerate(matching, 1):
+        lines += [
+            f"### D{index}. {title}",
+            "",
+            f"> {_cell(text)}",
+            "",
+            "- [ ] Approve",
+            "- [ ] Change requested",
+            "",
+            "Change:",
+            "",
+        ]
     return "\n".join(lines).rstrip() + "\n"
 
 

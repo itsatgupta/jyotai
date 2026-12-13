@@ -1,7 +1,9 @@
 # JyotAI privacy notice
 
 > **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
-> confirmation kept by the owner).
+> confirmation kept by the owner). **Changed since (NEXT-MATCHING-01, 2026-12-13):** a second person's birth details
+> for "Match two charts" (sections "What we use" to "Who else receives it", and the version); **flagged for the
+> owner's lawyer** (`docs/legal/DATA_INVENTORY.md`, open points).
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
 > Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
 > complete. The app shows a short form of this notice before the first chart and on the About page
@@ -17,12 +19,16 @@ privacy questions and grievances: [name, email]. [Grievance officer / response t
 - Your date, time and place of birth, with the place's coordinates and timezone.
 - A name, if you choose to enter one.
 - The questions you ask.
+- If you use "Match two charts": the other person's date, time and place of birth (with the place's coordinates
+  and timezone) and a name, if you choose to enter one, and any question you ask beside the match. You may enter
+  another person's details only with their permission; the app asks you to confirm this before each match.
 
 We do not ask for an account, email address, phone number or payment details.
 
 ## Why we use it
 
-Only to calculate your birth chart and answer your questions. We do not sell your data, and we
+Only to calculate your birth chart, answer your questions and, when you ask for one, calculate a match between
+two charts (the traditional Ashtakoot points and where Mars is placed; no verdict and no advice). We do not sell your data, and we
 do not use it for advertising or profiling.
 
 ## How long we keep it
@@ -31,6 +37,9 @@ do not use it for advertising or profiling.
   and are gone when you close or reload it. Your preferences (theme, the "provisional
   interpretations" setting and the record that you agreed to this notice) stay in your browser
   until you delete them.
+- **For a match:** the other person's details stay only in the open "Match two charts" view and are gone when you
+  leave that view, close or reload the page, or use "Delete my data". Our server calculates the match and returns
+  it; it keeps nothing of it, not even in memory.
 - **On our server:** we do not store your birth details or questions. Each request is
   calculated and answered, then discarded. To answer follow-up questions, the server keeps an
   open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details
@@ -42,7 +51,8 @@ do not use it for advertising or profiling.
 
 ## Who else receives it
 
-- **Geoapify** (place search): the place name you type, so it can find the coordinates. Not
+- **Geoapify** (place search): the place name you type (yours, or the other person's for a match), so it can find
+  the coordinates. Not
   your date or time of birth, name or questions. [Geoapify terms / location of processing.]
 - **Render** (our server host) and **Vercel** (hosts the web page) process requests on our
   behalf and keep standard request logs (time, page, IP address). [Processing terms; location.]
@@ -81,4 +91,4 @@ cookies.
 
 If this notice changes in a way that matters, the app asks for your agreement again.
 
-Version: privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording; owner decision to ask every browser to agree again once; previous version privacy-notice-draft-2026-11-29).
+Version: privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.

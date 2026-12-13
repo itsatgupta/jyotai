@@ -601,3 +601,33 @@ export type LocationSuggestion = {
   timezone: string;
   provider_id: string | null;
 };
+
+// NEXT-MATCHING-01: "Match two charts" (Ashtakoot Guna Milan), POST /api/v1/matching.
+export type MatchSide = "bride" | "groom";
+export type KootaId = "varna" | "vashya" | "tara" | "yoni" | "graha_maitri" | "gana" | "bhakoot" | "nadi";
+export type MatchingRequest = { first: BirthInput; second: BirthInput; first_side: MatchSide; question?: string };
+export type KootaResult = { koota: KootaId; name: string; max_points: number; points: number; compares: string; bride_value: string; groom_value: string; counts?: [number, number]; remainders?: [number, number]; source_ids: string[] };
+export type MarsPlacement = { mars_sign: string; from_lagna: number; from_moon: number; from_venus: number };
+export type MatchPerson = { chart: "first" | "second"; side: MatchSide; display_name?: string | null; moon: { sign: string; degree_in_sign: string; nakshatra: string; pada: number }; moon_degree_dms: string; lagna_sign: string; mars: MarsPlacement; mars_line: string };
+export type TableSource = { source_id: string; title: string; url: string; accessed_on: string; cites: string; note: string };
+export type MatchingParagraph = { topic: string; text: string; koota?: KootaId | null };
+export type MatchingPanel = { template_version: string; label: string; model_id: "none"; paragraphs: MatchingParagraph[] };
+export type MatchingReply = { kind: "child" | "health" | "advice" | "mars" | "ranking" | "meaning" | "other"; text: string };
+export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; sources: string[] };
+export type MatchingResponse = {
+  response_version: string;
+  calculation_version: string;
+  methodology: Record<string, string>;
+  people: [MatchPerson, MatchPerson];
+  kootas: KootaResult[];
+  total: number;
+  max_total: number;
+  total_line: string;
+  notes: string[];
+  exceptions_applied: false;
+  sources: TableSource[];
+  plain_words?: MatchingPanel;
+  reply?: MatchingReply;
+  interpretation_release: string;
+  readings: ShownReading[];
+};

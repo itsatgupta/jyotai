@@ -200,7 +200,8 @@ def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
     # NEXT-PANEL-FIX-2: P1, P3, P4 and P6 (shown again) have their drafts too (corpus v5), so
     # every rule has one record, in the catalogue's order.
     assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
-    assert [r.status for r in corpus.records if r.rule_id in SHOWN_AGAIN] == ["DRAFT"] * 4
+    # NEXT-MATCHING-01: the owner approved all seven readings' plain words on 2026-12-12 (v6).
+    assert [r.status for r in corpus.records if r.rule_id in SHOWN_AGAIN] == ["OWNER_APPROVED"] * 4
     for record in corpus.records:
         assert record.status in {"DRAFT", "OWNER_APPROVED"}
         if record.status == "DRAFT":
@@ -559,12 +560,12 @@ def test_health_shows_the_panel_mode_and_approved_count() -> None:
     client = _client(explainer_preview_token=SecretStr(TOKEN))
     health = client.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()
     assert (health["panel_mode"], health["panel_enabled"]) == ("preview", False)
-    assert health["panel_template_version"] == "plain-words-template-v5"
+    assert health["panel_template_version"] == "plain-words-template-v6"
     # NEXT-PLAINWORDS-02: the owner approved 34 of the 40 records (corpus v2), then the other
     # six (round 2, corpus v3).  NEXT-TIMING-FIX: v4 adds three DRAFT records, not approved;
-    # NEXT-PANEL-FIX-2: v5 four more (P1, P3, P4, P6).
-    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v5"
-    assert health["paraphrases_approved"] == 40
+    # NEXT-PANEL-FIX-2: v5 four more (P1, P3, P4, P6); NEXT-MATCHING-01: v6, all seven approved.
+    assert health["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v6"
+    assert health["paraphrases_approved"] == 47
     on = _client(explainer_preview_token=SecretStr(TOKEN), plain_words_enabled=True)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["panel_mode"] == (
         "on"
@@ -618,11 +619,11 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
     # Only records still DRAFT get checkboxes (NEXT-PLAINWORDS-02, round 2: none of 40;
     # NEXT-TIMING-FIX: the three timing readings' drafts, A41-A43; NEXT-PANEL-FIX-2: and the four
     # for P1, P3, P4 and P6, A44-A47).
+    # NEXT-MATCHING-01: the owner approved those seven on 2026-12-12, so none is left.
     drafts = sum(record.status == "DRAFT" for record in corpus.values())
-    assert sheet.count("- [ ] Approve as drafted") == drafts == 7
-    assert "1. **Part A** (7 of 47 rules still open;" in sheet
+    assert sheet.count("- [ ] Approve as drafted") == drafts == 0
+    assert "1. **Part A** is complete: no rule is open (47 of 47 owner-approved" in sheet
     assert sheet.count("No draft yet.") == 0
-    assert sheet.index("- [ ] Approve as drafted") > sheet.index("### A41.")
     for entry in active_glossary().entries:
         assert f"`{entry.id}` · {entry.term}" in sheet
     assert sheet.count("### B") == 23

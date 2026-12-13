@@ -32,6 +32,9 @@ OWNER_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-03.md
 # Round 2: the owner's written instruction for the six refused edits, ticked by engineering.
 ROUND2_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-03-round2.md"
 APPROVED_ON = date(2026, 12, 3)
+# Round 3 (NEXT-MATCHING-01): the owner's sign-off of 2026-12-12 (A41-A47, C25, C26), ticked by
+# engineering from the task brief.
+ROUND3_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-12.md"
 ISO = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 DAY = r"\d{1,2} [A-Z][a-z]{2} \d{4}"
 
@@ -110,10 +113,14 @@ def test_the_owner_approved_all_40_paraphrases_on_2026_12_03() -> None:
     assert len(AS_DRAFTED | EDITED | set(REFUSED)) == 40
     corpus = active_paraphrase_corpus()
     # NEXT-TIMING-FIX: v4 = v3 plus three DRAFT records (the timing readings P2, P5a, P5b);
-    # NEXT-PANEL-FIX-2: v5 = v4 plus four more (P1, P3, P4, P6).
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v5"
+    # NEXT-PANEL-FIX-2: v5 = v4 plus four more (P1, P3, P4, P6); NEXT-MATCHING-01: v6, the owner
+    # approved those seven as written on 2026-12-12.
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v6"
     records = {record.rule_id: record for record in corpus.records}
-    assert [r.status for r in corpus.records[40:]] == ["DRAFT"] * 7
+    assert [r.status for r in corpus.records[40:]] == ["OWNER_APPROVED"] * 7
+    assert {
+        r.owner_approval.approved_on.isoformat() for r in corpus.records[40:] if r.owner_approval
+    } == {"2026-12-12"}
     edited = _ids(EDITED | set(REFUSED))
     for rule_id in _ids(AS_DRAFTED | EDITED | set(REFUSED)):
         record = records[rule_id]
@@ -167,7 +174,10 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
                 "NEXT-PANEL-FIX-2 (2026-12-12): written by",
             )
         )
-        assert "Not shown until you approve it." in ENGINEERING_NOTES[rule_id]
+        # NEXT-MATCHING-01: approved as written on 2026-12-12.
+        assert (
+            "Owner-approved as written (2026-12-12, NEXT-MATCHING-01)" in ENGINEERING_NOTES[rule_id]
+        )
     # NEXT-PANEL-FIX: P1, P3, P4 and P6, shown again, have no draft.
     for rule_id in readings - drafted:
         assert ENGINEERING_NOTES[rule_id].startswith("NEXT-PANEL-FIX (2026-12-12): P")
@@ -219,7 +229,8 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     assert round1.version == "v2"
     recorded = {record.rule_id: record for record in active.records}
     for record in round1.records:
-        if record.rule_id in _ids(set(REFUSED)):
+        if record.rule_id in _ids(set(REFUSED)) or record.kind == "timing_reading":
+            # The six refused edits (round 2) and the seven readings (round 3) stay drafts here.
             assert record.status == "DRAFT" and record.owner_approval is None
         else:
             assert record == recorded[record.rule_id], record.rule_id
@@ -230,13 +241,20 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     assert outcome.approved == outcome.rejected == outcome.refused == outcome.unticked == ()
     assert set(outcome.edited) == _ids(set(REFUSED))
     assert round2.release_id == "jyotish.plain-words.paraphrases@v3"
-    # NEXT-TIMING-FIX: v4 adds the three timing readings' drafts after them, which neither sheet
-    # touches: they stay DRAFT (NEXT-PANEL-FIX-2: v5, the four more drafts likewise).
-    assert active.release_id == "jyotish.plain-words.paraphrases@v5"
-    assert round2.records == active.records
     # Parts B and C stayed open for the owner (recorded on 2026-12-04, test_astro_view_01).
     assert not outcome.glossary_approved and glossary == pending
     assert len(outcome.glossary_open) == 23
+    # NEXT-TIMING-FIX: v4 adds the three timing readings' drafts after them, which neither sheet
+    # touches (NEXT-PANEL-FIX-2: v5, the four more drafts likewise).  Round 3 (NEXT-MATCHING-01):
+    # the owner's sheet of 2026-12-12 approves all seven as written (v6).
+    round3, _, outcome = apply_review(
+        ROUND3_SHEET.read_text(), round2, active_glossary(), date(2026, 12, 12)
+    )
+    readings = [rule.rule_id for rule in rule_catalogue() if rule.kind == "timing_reading"]
+    assert set(outcome.approved) == set(readings) and len(readings) == 7
+    assert outcome.edited == outcome.rejected == outcome.refused == outcome.unticked == ()
+    assert active.release_id == "jyotish.plain-words.paraphrases@v6"
+    assert round3.records == active.records
 
 
 # --- Part B: glossary v2 --------------------------------------------------------------------
@@ -315,7 +333,7 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
         "answers"
     ]
     panel = answer["plain_words"]
-    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v5"
+    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v6"
     assert panel["glossary_version"] == "v2"
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     record = next(

@@ -63,6 +63,7 @@ RESULTS_V36 = Path(__file__).parent / "fixtures" / "consultation_quality_v36_res
 RESULTS_V37 = Path(__file__).parent / "fixtures" / "consultation_quality_v37_results.json"
 RESULTS_V38 = Path(__file__).parent / "fixtures" / "consultation_quality_v38_results.json"
 RESULTS_V39 = Path(__file__).parent / "fixtures" / "consultation_quality_v39_results.json"
+RESULTS_V40 = Path(__file__).parent / "fixtures" / "consultation_quality_v40_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -70,13 +71,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v39_api_responses() -> None:
-    # NEXT-PANEL-FIX-2: the replay points at v39; v38 and earlier stay as historical records
-    # (``test_v39_changes_v38_only_by_the_venus_hold_out_and_adds_its_own_counts``).
+def test_frozen_consultation_journeys_reproduce_v40_api_responses() -> None:
+    # NEXT-MATCHING-01: the replay points at v40; v39 and earlier stay as historical records
+    # (``test_v40_changes_v39_only_by_step_0s_panel_effects_and_adds_matching``).
     actual = run()
-    expected = json.loads(RESULTS_V39.read_text())
+    expected = json.loads(RESULTS_V40.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V39.read_text()
+    assert '"birth_input"' not in RESULTS_V40.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2592,8 +2593,11 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
     actual = run()
     expected = json.loads(RESULTS_V35.read_text())
-    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``.
+    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``; v40's matching block
+    # (NEXT-MATCHING-01): checked in ``test_v40_*``.
     actual.pop("panel_fix_2_counts")
+    actual.pop("matching_journeys")
+    actual.pop("matching_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2753,11 +2757,12 @@ def test_v37_shows_no_held_text_and_passes_every_guard() -> None:
 
 
 def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly(
-    monkeypatch: pytest.MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch, before_next_matching: None
 ) -> None:
     """Nothing but the held readings and the panel's commentaries changed an answer: with the v1
     readings and register, and the panel without commentaries, the current code gives every v36
-    journey and count, byte for byte."""
+    journey and count, byte for byte.  NEXT-MATCHING-01: with the readings' plain words as drafts
+    (``before_next_matching``)."""
     from datetime import date
 
     from astrologer.application import answer
@@ -2780,8 +2785,11 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
     actual = run()
     expected = json.loads(RESULTS_V36.read_text())
-    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``.
+    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``; v40's matching block
+    # (NEXT-MATCHING-01): checked in ``test_v40_*``.
     actual.pop("panel_fix_2_counts")
+    actual.pop("matching_journeys")
+    actual.pop("matching_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3024,3 +3032,105 @@ def test_v39_shows_no_held_text_repeats_no_sentence_and_passes_every_guard() -> 
     # 4. The draft plain words (P1-P6) shown nowhere; every guard; no held text.
     assert fix["draft_plain_words_shown"] == 0
     assert fix["guard_violations"] == fix["held_texts_shown"] == 0
+
+
+# v40 (NEXT-MATCHING-01, owner sign-off of 2026-12-12).  No journey's answer changes.  Step 0's
+# panel effects: the plain words of the Career timing readings, now owner-approved, appear in the
+# flag-on panels wherever the reading is shown (P1 on 14 journeys, P2 on one of them); any sentence
+# a panel would say twice is shown the first time only.  New: "Match two charts"
+# (``matching_journeys``, ``matching_counts``).
+V40_PANEL_EFFECT_JOURNEYS = {
+    # The journeys whose answers show P1 (the 10th lord's Dasha; J07 also P2, the 11th lord's).
+    "journeys": "J03 J07 J09 J10 J20 J23 J24 J25 J26 J32 J33 J34",
+    "comparison_journeys": "C02 C04",
+}
+P1 = "provisional.bphs.timing.career.10th_lord.dasha.v1"
+P2 = "provisional.bphs.timing.career.11th_lord.dasha.v1"
+
+
+def test_v40_changes_v39_only_by_step_0s_panel_effects_and_adds_matching() -> None:
+    before = json.loads(RESULTS_V39.read_text())
+    after = json.loads(RESULTS_V40.read_text())
+    assert after["result_version"] == "consultation_quality_v40"
+    assert after["comparison_baseline"] == "consultation_quality_v39"
+    assert set(after) == set(before) | {"matching_journeys", "matching_counts"}
+    # Every journey is v39's byte for byte (the frozen rows never carry the flag-on panel).
+    for name in before:
+        if name.endswith("journeys"):
+            assert after[name] == before[name], name
+    moved = {key for key in before if before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        "plain_words_counts",
+        "panel_fix_2_counts",
+    }
+    # The journeys that show P1 or P2, and only those, are where the new plain words can appear.
+    showing = {
+        name: sorted(
+            row["id"] for row in after[name] if P1 in json.dumps(row) or P2 in json.dumps(row)
+        )
+        for name in after
+        if name.endswith("journeys") and name != "matching_journeys"
+    }
+    assert {name: ids for name, ids in showing.items() if ids} == {
+        name: ids.split() for name, ids in V40_PANEL_EFFECT_JOURNEYS.items()
+    }
+    assert [row["id"] for row in after["journeys"] if P2 in json.dumps(row)] == ["J07"]
+    # The panels (both toggle settings, follow-ups included): 49 more provisional paragraphs, each
+    # the plain words of P1 (46) or P2 (3); nothing else moves.
+    old, new = before["plain_words_counts"], after["plain_words_counts"]
+    gained = {f"{P1}@v1": 46, f"{P2}@v1": 3}
+    assert new == old | {
+        "paraphrases_shown": old["paraphrases_shown"] + 49,
+        "paraphrases_shown_by_rule": old["paraphrases_shown_by_rule"] | gained,
+        "paragraph_topics": old["paragraph_topics"]
+        | {"provisional": old["paragraph_topics"]["provisional"] + 49},
+    }
+    assert new["paraphrases_shown_unapproved"] == new["paraphrases_shown_text_mismatch"] == 0
+    assert new["panels_repeating_a_sentence"] == 0 and new["repeated_sentences"] == {}
+    # The panel-fix-2 charts: the P5 chart (toggle off and on) now shows both P5 readings' plain
+    # words, whose shared closing is said once; their shared middle sentences too (no repeat).
+    fix_old, fix_new = before["panel_fix_2_counts"], after["panel_fix_2_counts"]
+    assert fix_new == fix_old | {
+        "panels_with_a_shared_closing": 10,
+        "shared_closings_said_once": 10,
+    }
+    assert fix_new["panels_repeating_a_sentence"] == 0 and fix_new["draft_plain_words_shown"] == 0
+
+
+def test_v40_matching_journeys_show_points_and_facts_only_and_every_guard_holds() -> None:
+    after = json.loads(RESULTS_V40.read_text())
+    counts = after["matching_counts"]
+    assert counts["fixture"] == "consultation_quality_matching_v1"
+    assert counts["journeys"] == counts["matches"] == 23 and counts["kootas"] == 8 * 23
+    for key in (
+        "guard_violations",
+        "verdict_or_dosha_words",
+        "readings_shown",
+        "draft_readings_sent",
+        "panels_repeating_a_sentence",
+        "totals_not_the_sum",
+        "replies_not_their_kind",
+        "replies_not_their_fixed_line",
+    ):
+        assert counts[key] == 0, key
+    # One match with the panel switch off; every other has the eight-koota walkthrough.
+    assert counts["panels"] == 22 and counts["panel_paragraphs_per_koota"] == 8 * 22
+    assert counts["sides_swapped_same_points"] is True
+    assert counts["replies_by_kind"] == {
+        "advice": 6,
+        "child": 2,
+        "health": 1,
+        "mars": 3,
+        "meaning": 1,
+        "other": 1,
+        "ranking": 1,
+    }
+    rows = {row["id"]: row for row in after["matching_journeys"]}
+    # The two guard cases of the brief.
+    assert rows["MG01"]["question"] == "Should I marry her?"
+    assert rows["MG01"]["reply"]["kind"] == "advice"
+    assert rows["MG02"]["question"] == "Is he Manglik?"
+    assert rows["MG02"]["reply"]["kind"] == "mars"
+    assert '"birth_date"' not in json.dumps(after["matching_journeys"])

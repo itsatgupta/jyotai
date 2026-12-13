@@ -271,6 +271,27 @@ async function profile(page) {
   await page.getByRole("button", { name: "Create My Horoscope" }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
 }
+// NEXT-MATCHING-01: "Match two charts" with a synthetic second birth (UTC 0°/0°), the result, its
+// walkthrough and sources open, and a guard reply.
+async function match(page) {
+  await page.evaluate(() => { location.hash = "#match-charts"; });
+  const scope = page.locator("#match-birth");
+  await scope.waitFor({ timeout: 30000 });
+  await scope.getByLabel("Date of Birth").fill("1962-07-15");
+  await scope.getByLabel("Time of Birth").fill("06:30");
+  await scope.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  await scope.locator(".advanced-details summary").click();
+  await scope.getByLabel("Selected timezone").fill("UTC");
+  await scope.getByLabel("Latitude").fill("0");
+  await scope.getByLabel("Longitude").fill("0");
+  await page.getByLabel("the groom's side").check();
+  await page.locator(".match-permission input").check();
+  await page.getByRole("button", { name: "Calculate the match" }).click();
+  await page.locator(".match-table").waitFor({ timeout: 30000 });
+  await page.locator("#match-question-input").fill("Is he Manglik?");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await page.locator(".match-reply").waitFor({ timeout: 30000 });
+}
 const openDetails = (page) => page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
 
 const browser = await chromium.launch({ executablePath: exe });
@@ -301,6 +322,11 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await openDetails(page);
   await page.waitForTimeout(300);
   await scan(page, `${vp}/${theme}/consultation`, results);
+  // NEXT-MATCHING-01: "Match two charts"
+  await match(page);
+  await openDetails(page);
+  await page.waitForTimeout(300);
+  await scan(page, `${vp}/${theme}/match`, results);
   // NEXT-LAUNCH-02: the About page with the delete confirmation open
   await page.evaluate(() => { location.hash = "#about-your-data"; });
   await page.getByRole("button", { name: "Delete my data" }).click();

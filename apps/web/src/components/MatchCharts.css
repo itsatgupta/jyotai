@@ -1,0 +1,42 @@
+/* NEXT-MATCHING-01: "Match two charts". Colours from the theme tokens only. */
+.match-page { display: grid; gap: 22px; padding: clamp(24px, 5vw, 56px) clamp(4px, 2vw, 20px); max-width: 900px; min-width: 0; }
+.match-page h1 { font-family: 'Playfair Display', Georgia, serif; font-weight: 500; letter-spacing: -.03em; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.05; margin: .2rem 0 1rem; }
+.match-page .section-intro p { color: var(--ui-muted); font-size: 14px; line-height: 1.6; }
+.match-options { display: grid; gap: 12px; margin: 4px 0 16px; padding: 0; border: 0; min-width: 0; }
+.match-options legend { font-weight: 700; color: var(--ui-text); font-size: 14px; line-height: 1.5; padding: 0; margin-bottom: 8px; }
+.match-options label { display: flex; gap: 10px; align-items: flex-start; color: var(--ui-text); font-size: 14px; line-height: 1.5; }
+.match-options input { margin-top: 3px; flex: none; width: auto; }
+.match-permission { display: flex; gap: 10px; align-items: flex-start; color: var(--ui-text); font-size: 13px; line-height: 1.55; margin: 0 0 16px; }
+.match-permission input { margin-top: 3px; flex: none; width: auto; }
+.match-result { padding: clamp(18px, 3vw, 30px); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 24px var(--ui-card-shadow); color: var(--ui-text); min-width: 0; display: grid; gap: 14px; }
+.match-result h2, .match-result h3 { margin: 0; color: var(--ui-text); }
+.match-result h2 { font-size: clamp(1.4rem, 3vw, 1.9rem); }
+.match-result h3 { font-size: 1.05rem; }
+.match-result p { margin: 0; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.match-note { color: var(--ui-muted); font-size: 13px; }
+.match-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; }
+.match-table caption { text-align: left; color: var(--ui-muted); font-size: 13px; padding-bottom: 8px; }
+.match-table th, .match-table td { text-align: left; vertical-align: top; padding: 9px 8px; border-bottom: 1px solid var(--ui-line); color: var(--ui-text); overflow-wrap: anywhere; line-height: 1.45; }
+.match-table thead th { color: var(--ui-muted); font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.match-table .match-koota { width: 27%; font-weight: 700; }
+.match-table .match-points { width: 22%; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.match-table tfoot th, .match-table tfoot td { border-bottom: 0; font-weight: 800; }
+.match-mars { margin: 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.match-mars li { color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.match-sources { border-top: 1px solid var(--ui-line); padding-top: 10px; }
+.match-sources > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.match-sources ul { margin: 10px 0 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.match-sources li { color: var(--ui-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.match-sources a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.match-question { display: grid; gap: 8px; border-top: 1px solid var(--ui-line); padding-top: 12px; }
+.match-question label { display: grid; gap: 6px; color: var(--ui-text); font-size: 14px; font-weight: 700; }
+.match-question-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.match-question-row input { flex: 1 1 200px; min-width: 0; }
+.match-reply { color: var(--ui-text); font-size: 14px; line-height: 1.6; }
+@media (max-width: 480px) {
+  .match-table { font-size: 13px; }
+  .match-table th, .match-table td { padding: 8px 4px; }
+  .match-table .match-koota { width: 30%; }
+  .match-table .match-points { width: 25%; }
+}
+.match-total { font-weight: 700; }

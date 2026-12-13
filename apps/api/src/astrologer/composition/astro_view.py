@@ -105,6 +105,7 @@ from astrologer.composition.models import (
     LanguageModelTransport,
     ShownCommentary,
 )
+from astrologer.composition.no_repeat import say_once
 from astrologer.composition.plain_words import (
     _CARDINAL_RE,
     _CERTAINTY_RE,
@@ -1961,7 +1962,44 @@ def view_problems(
             problems.append(CheckRejection("view_too_short", str(words)))
     if problems:
         return problems, None
+    # NEXT-MATCHING-01 (owner decision, 2026-12-12): a sentence the view would say twice (a rule's
+    # plain words rendered in full beside another's, say) is shown the first time only; a
+    # commentary, shown word for word, is never shortened.
+    rendered_all, segments_all = said_once_in_view(rendered_all, commentary_texts, with_segments=v7)
     return [], CheckedView(tuple(rendered_all), tuple(cites_all), tuple(segments_all))
+
+
+def said_once_in_view(
+    paragraphs: Sequence[str], commentary_texts: Mapping[str, str], *, with_segments: bool
+) -> tuple[list[str], list[tuple[Segment, ...]]]:
+    """NEXT-MATCHING-01: the rendered view's paragraphs with every sentence said earlier in the
+    view left out (``no_repeat.say_once``), each commentary kept whole, and (v7 and later) each
+    paragraph's pieces worked out again.  A paragraph left with no sentence is dropped."""
+    pieces: list[tuple[int, str, bool]] = []
+    for index, paragraph in enumerate(paragraphs):
+        segments = _segments(paragraph, commentary_texts) or ((paragraph, None),)
+        pieces += [(index, text, commentary_id is not None) for text, commentary_id in segments]
+    kept = say_once(
+        [text for _, text, _ in pieces],
+        protected={i for i, (_, _, protected) in enumerate(pieces) if protected},
+        pattern=_SPLIT,
+    )
+    joined: dict[int, list[str]] = {}
+    for (index, _, _), text in zip(pieces, kept, strict=True):
+        joined.setdefault(index, [])
+        if text:
+            joined[index].append(text)
+    result = [" ".join(parts) for _, parts in sorted(joined.items()) if parts]
+    result = [
+        paragraph if " ".join(paragraph.split()) == " ".join(text.split()) else text
+        for paragraph, text in zip(
+            [p for i, p in enumerate(paragraphs) if joined.get(i)], result, strict=True
+        )
+    ]
+    worked = [
+        _segments(paragraph, commentary_texts) if with_segments else () for paragraph in result
+    ]
+    return result, worked
 
 
 def _general_approval_lead_problems(ref: str, lead: str) -> list[CheckRejection]:

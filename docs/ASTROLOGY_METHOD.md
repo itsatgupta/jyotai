@@ -1861,6 +1861,60 @@ session (Claude Opus 5.5, no API call), each passing `paraphrase_violation` and 
 shown nowhere until the owner approves them in `docs/review/plain-words-review.md` (A41–A43); then the panel explains the
 reading with the general-approval lead (C25) and the reading's label.
 
+## Plain words for the timing readings approved; a sentence said once (NEXT-MATCHING-01)
+
+The owner approved the plain words of all seven Career timing readings (A41–A47) as written on 2026-12-12
+("owner-approved, not independently certified"; paraphrase corpus v6), and panel texts C25 and C26. A panel shows each
+under its reading with C25's lead. Any sentence that would appear twice in one "In plain words" panel is shown only the
+first time (panel template v6; the P5a and P5b plain words share two middle sentences); a closing sentence two
+paraphrases share is still said after the last (template v5); a commentary is never shortened. The same rule applies
+to the rendered Astrologer's view (off). No approved text is changed.
+
+## Kundli matching: Ashtakoot Guna Milan (NEXT-MATCHING-01)
+
+**Calculation only.** "Match two charts" reads the eight kootas from the two D1 Moons (sidereal, Lahiri, the
+production chart engine): Varna 1, Vashya 2, Tara 3, Yoni 4, Graha Maitri 5, Gana 6, Bhakoot 7, Nadi 8; 36 in all
+(`astrology/ashtakoot.py`, `ashtakoot-v1`). The tables are written for a bride's side and a groom's side; the reader
+chooses which side their own chart is read on.
+
+| Koota | Read from | Table and source (read 2026-12-13) |
+| --- | --- | --- |
+| Varna | Moon sign | Water Brahmin, fire Kshatriya, earth Vaishya, air Shudra; 1 when the groom's side is the same as the bride's or comes before it. OnlineJyotish (verse numbered 22) |
+| Vashya | Moon sign and degree | Five groups; Sagittarius and Capricorn split at 15° (the source says "half"); the bride-by-groom grid as printed. OnlineJyotish (verse numbered 23) |
+| Tara | Moon nakshatras | Count both ways, inclusively; 1.5 for each count whose remainder after dividing by 9 is not 3, 5 or 7. OnlineJyotish (verse numbered 24), Saravali |
+| Yoni | Moon nakshatras | Fourteen animals; the 14×14 grid of Saravali (Maitreya), its two asymmetric cells read as aaps.space prints them; the seven pairs at 0 as OnlineJyotish lists them (verse 26, named Muhurta Chintamani) |
+| Graha Maitri | Moon-sign lords | The 7×7 grid as printed by OnlineJyotish (verses numbered 27 and 28) |
+| Gana | Moon nakshatras | Deva, Manushya, Rakshasa; the bride-by-groom grid of OnlineJyotish and Saravali (verse numbered 29) |
+| Bhakoot | Moon signs | 0 for the 2/12, 5/9 and 6/8 positions, else 7. OnlineJyotish (verse numbered 31), Saravali |
+| Nadi | Moon nakshatras | Adi, Madhya, Antya; the same nadi 0, else 8. OnlineJyotish (verse 34, named Muhurta Chintamani) |
+
+**Not BPHS.** The Ashtakoot tables are not in the project's BPHS edition; the sources are published pages that print
+the verses of the matching chapter (two of them name Muhurta Chintamani). Pandit Shastri is asked to check each table
+against the edition he uses (`docs/review/matching-review-pack.md`, Part 1).
+
+**No exception applied.** Texts list cancellations (parihara) for single kootas (the Moon-sign lords friends for
+Bhakoot, the same nakshatra in different signs for Nadi, and others); JyotAI applies none: each number is the table's.
+
+**Variants.** Published tables differ: Gana (the asymmetric Deva–Manushya and Deva–Rakshasa cells), Vashya (10 of 25
+cells between the two grids), Varna (the earth and air signs swapped in Saravali), Graha Maitri (a friend with an enemy
+1 or 2, a neutral with an enemy 0.5 or 1), Yoni (two cells). JyotAI uses the cited source's variant; the rest are
+questions for the reviewer. Cross-check: `docs/validation/MATCHING-CROSSCHECK.md` (an AstroSage printout of a real
+couple, private: every chart fact and 7 of 8 kootas match, Gana differs by the variant; two synthetic pairs against
+Saravali: 8 of 8, and 6 of 8 with two explained variants).
+
+**Mars.** For each chart: Mars's sign and its house counted, by whole signs, from the Lagna, the Moon and Venus. No
+dosha or Manglik verdict, no fear wording, no remedy.
+
+**Shown and not shown.** Shown: each koota's points, its maximum and one neutral line saying what it compares; the total
+out of 36; the Mars facts; the "In plain words" walkthrough of how each koota is worked out (fixed texts, no AI). Never
+shown: a verdict on a match ("compatible", "not compatible"), advice to marry or not, a ranking of matches, a threshold
+read into the total, a dosha verdict, a remedy (`composition/matching_guard.py`, with the existing evaluative, ranking
+(comparative words), marriage and children guards). What each koota and the total are traditionally read to mean is
+DRAFT (`knowledge/matching_interpretation.py`, nine readings, each citing its source) and shown only once Pandit
+Shastri approves it: new content, outside his general approval. A question asked beside a match gets one fixed line
+(`application/matching_questions.py`): advice or verdict, Mars, ranking, meaning, other; the child's-sex, health and
+distress lines first, unchanged.
+
 ## BPHS Dasha-phala v.89 candidate methodology
 
 `bphs.timing.vimshottari.career.9th_lord.in_10.md.v1` is a separately governed,
