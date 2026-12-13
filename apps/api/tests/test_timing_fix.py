@@ -38,7 +38,6 @@ from astrologer.knowledge.commentary import (
 )
 from astrologer.knowledge.plain_words_paraphrases import (
     OWNER_APPROVED_LABEL,
-    OwnerApproval,
     ParaphraseCorpus,
     active_paraphrase_corpus,
     paraphrase_violation,
@@ -233,36 +232,34 @@ def test_without_a_library_the_panel_is_the_one_before() -> None:
 # --- plain words for the timing readings still shown (drafts) -----------------------------------
 
 
-def test_the_three_drafts_pass_every_wording_guard_and_wait_for_the_owner() -> None:
+def test_the_three_plain_words_passed_every_wording_guard_and_the_owner_approved_them() -> None:
     corpus = active_paraphrase_corpus()
-    # v5 (NEXT-PANEL-FIX-2) adds the drafts for P1, P3, P4 and P6 (``test_panel_fix_2``).
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v5"
+    # v5 (NEXT-PANEL-FIX-2) added the drafts for P1, P3, P4 and P6 (``test_panel_fix_2``); v6
+    # (NEXT-MATCHING-01) records the owner's approval of all seven as written, 2026-12-12.
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v6"
     rules = {rule.rule_id: rule for rule in rule_catalogue()}
-    drafts = [record for record in corpus.records if record.rule_id in READING_IDS]
-    assert [record.rule_id for record in drafts] == list(READING_IDS)
-    for record in drafts:
-        assert record.status == "DRAFT" and record.owner_approval is None
+    readings = [record for record in corpus.records if record.rule_id in READING_IDS]
+    assert [record.rule_id for record in readings] == list(READING_IDS)
+    for record in readings:
+        assert record.status == "OWNER_APPROVED" and record.owner_approval is not None
+        assert record.owner_approval.approved_on.isoformat() == "2026-12-12"
+        assert not record.owner_approval.edited
         assert record.drafted_by.model_id == "claude-opus-5-5"
         assert paraphrase_violation(record.text, rules[record.rule_id]) is None
         assert strict_statement_violation(record.text) is None
     sheet = (Path(__file__).resolve().parents[3] / "docs/review/plain-words-review.md").read_text()
-    for record in drafts:
+    for record in readings:
         assert record.text in sheet
 
 
-def _approved_readings() -> ParaphraseCorpus:
+def _draft_readings() -> ParaphraseCorpus:
+    """The shipped corpus with the three readings' plain words back to DRAFT (in memory only)."""
     corpus = active_paraphrase_corpus()
     return ParaphraseCorpus.model_validate(
         {
             **corpus.model_dump(),
             "records": [
-                {
-                    **record.model_dump(),
-                    "status": "OWNER_APPROVED",
-                    "owner_approval": OwnerApproval(
-                        approved_on=corpus.records[0].drafted_by.drafted_on
-                    ),
-                }
+                {**record.model_dump(), "status": "DRAFT", "owner_approval": None}
                 if record.rule_id in READING_IDS
                 else record.model_dump()
                 for record in corpus.records
@@ -280,7 +277,7 @@ READING_BIRTHS = {
 
 
 @pytest.mark.parametrize("reading_id", READING_IDS)
-def test_a_reading_gets_its_plain_words_only_once_the_owner_approved_them(
+def test_a_reading_shows_its_approved_plain_words_and_a_draft_would_not(
     reading_id: str,
 ) -> None:
     birth_date, birth_time = READING_BIRTHS[reading_id]
@@ -295,21 +292,30 @@ def test_a_reading_gets_its_plain_words_only_once_the_owner_approved_them(
     (answer,) = answers(test_client, QUESTIONS["career"], birth=birth, token=False)
     assert reading_id in {item["rule_id"] for item in answer["provisional_interpretations"]}
     record = next(r for r in active_paraphrase_corpus().records if r.rule_id == reading_id)
-    # As shipped: a DRAFT, so nothing of it is shown.
-    assert record.text not in json.dumps(answer["plain_words"], ensure_ascii=False)
-    # Once approved (in memory only): shown under the reading, with its label.
-    test_client.app.state.plain_words_panel = PlainWordsPanel(  # type: ignore[attr-defined]
-        paraphrases=_approved_readings(), commentary=CommentaryLibrary()
-    )
-    (after,) = answers(test_client, QUESTIONS["career"], birth=birth, token=False)
-    (paragraph,) = [p for p in after["plain_words"]["paragraphs"] if record.text in p["text"]]
+    # As shipped (owner-approved, NEXT-MATCHING-01): under the reading, with its label; a sentence
+    # an earlier reading's plain words already said is left out (the P5 pair, say).
+    (paragraph,) = [
+        p for p in answer["plain_words"]["paragraphs"] if f"paraphrase:{reading_id}" in p["cites"]
+    ]
     assert paragraph["topic"] == "provisional" and paragraph["general_approval"] is True
     assert paragraph["badge"] == GENERAL_APPROVAL_LABEL
-    assert paragraph["text"] == GENERAL_APPROVAL_LEAD.format(
-        label=OWNER_APPROVED_LABEL, text=record.text
+    lead = GENERAL_APPROVAL_LEAD.format(label=OWNER_APPROVED_LABEL, text="")
+    assert paragraph["text"].startswith(lead)
+    shown = paragraph["text"].removeprefix(lead).split(". ")
+    assert all(part.rstrip(".") in record.text for part in shown)
+    # Were the three drafts again (in memory only), nothing of them would be shown.
+    test_client.app.state.plain_words_panel = PlainWordsPanel(  # type: ignore[attr-defined]
+        paraphrases=_draft_readings(), commentary=CommentaryLibrary()
     )
-    # Everything else is the panel as before (P2 may show on the P5 charts too).
-    readings = {f"paraphrase:{rule_id}" for rule_id in READING_IDS}
-    assert [p for p in after["plain_words"]["paragraphs"] if not readings & set(p["cites"])] == (
-        answer["plain_words"]["paragraphs"]
-    )
+    (before,) = answers(test_client, QUESTIONS["career"], birth=birth, token=False)
+    assert record.text not in json.dumps(before["plain_words"], ensure_ascii=False)
+    # Everything else is the panel as before.  P1 and P2 may show on the P5 charts too, and the
+    # plain words of every reading shown share a closing sentence, said after the last.
+    readings = {
+        f"paraphrase:{rule.rule_id}" for rule in rule_catalogue() if rule.kind == "timing_reading"
+    }
+
+    def rest(panel: dict[str, Any]) -> list[dict[str, Any]]:
+        return [p for p in panel["paragraphs"] if not readings & set(p["cites"])]
+
+    assert rest(answer["plain_words"]) == rest(before["plain_words"])

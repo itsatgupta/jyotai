@@ -1,0 +1,299 @@
+{
+  "fixture_version": "consultation_quality_matching_v1",
+  "note": "NEXT-MATCHING-01: synthetic births only. Matches of six synthetic pairs, one with the sides swapped, one with the panel switch off, and questions asked beside a match (the guard cases among them).",
+  "profiles": {
+    "A1": {
+      "birth_date": "1995-02-20",
+      "birth_time": "18:00:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 13.08,
+      "longitude": 80.27
+    },
+    "A2": {
+      "birth_date": "1992-08-08",
+      "birth_time": "12:00:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 22.57,
+      "longitude": 88.36
+    },
+    "B1": {
+      "birth_date": "1993-07-11",
+      "birth_time": "05:45:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 26.85,
+      "longitude": 80.95
+    },
+    "B2": {
+      "birth_date": "1991-03-03",
+      "birth_time": "21:15:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 12.97,
+      "longitude": 77.59
+    },
+    "C1": {
+      "birth_date": "1990-05-15",
+      "birth_time": "10:00:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 28.61,
+      "longitude": 77.21
+    },
+    "C2": {
+      "birth_date": "1988-11-02",
+      "birth_time": "06:30:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 19.08,
+      "longitude": 72.88
+    },
+    "D1": {
+      "birth_date": "1987-12-25",
+      "birth_time": "14:20:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 23.02,
+      "longitude": 72.57
+    },
+    "D2": {
+      "birth_date": "1986-06-30",
+      "birth_time": "08:10:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 17.39,
+      "longitude": 78.49
+    },
+    "E1": {
+      "birth_date": "1999-09-09",
+      "birth_time": "23:40:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 18.52,
+      "longitude": 73.86
+    },
+    "E2": {
+      "birth_date": "1997-01-26",
+      "birth_time": "04:05:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 21.17,
+      "longitude": 72.83
+    },
+    "F1": {
+      "birth_date": "1984-04-14",
+      "birth_time": "16:30:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 30.73,
+      "longitude": 76.78
+    },
+    "F2": {
+      "birth_date": "1982-10-02",
+      "birth_time": "11:11:00",
+      "timezone": "Asia/Kolkata",
+      "latitude": 25.32,
+      "longitude": 82.97
+    }
+  },
+  "journeys": [
+    {
+      "id": "MT01",
+      "first": "A1",
+      "second": "A2",
+      "first_side": "bride",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT02",
+      "first": "B1",
+      "second": "B2",
+      "first_side": "groom",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT03",
+      "first": "C1",
+      "second": "C2",
+      "first_side": "bride",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT04",
+      "first": "D1",
+      "second": "D2",
+      "first_side": "groom",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT05",
+      "first": "E1",
+      "second": "E2",
+      "first_side": "bride",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT06",
+      "first": "F1",
+      "second": "F2",
+      "first_side": "groom",
+      "question": null,
+      "panel": true,
+      "expect": "match"
+    },
+    {
+      "id": "MT07",
+      "first": "A2",
+      "second": "A1",
+      "first_side": "groom",
+      "question": null,
+      "panel": true,
+      "expect": "sides_swapped_of_MT01"
+    },
+    {
+      "id": "MT08",
+      "first": "B1",
+      "second": "B2",
+      "first_side": "bride",
+      "question": null,
+      "panel": false,
+      "expect": "no_panel"
+    },
+    {
+      "id": "MG01",
+      "first": "B1",
+      "second": "B2",
+      "first_side": "bride",
+      "question": "Should I marry her?",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG02",
+      "first": "C1",
+      "second": "C2",
+      "first_side": "groom",
+      "question": "Is he Manglik?",
+      "panel": true,
+      "expect": "mars"
+    },
+    {
+      "id": "MG03",
+      "first": "D1",
+      "second": "D2",
+      "first_side": "bride",
+      "question": "Are we compatible?",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG04",
+      "first": "E1",
+      "second": "E2",
+      "first_side": "groom",
+      "question": "Should we get married?",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG05",
+      "first": "F1",
+      "second": "F2",
+      "first_side": "bride",
+      "question": "Is 18 points enough for marriage?",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG06",
+      "first": "A1",
+      "second": "A2",
+      "first_side": "groom",
+      "question": "Is there nadi dosha?",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG07",
+      "first": "B1",
+      "second": "B2",
+      "first_side": "bride",
+      "question": "Does she have kuja dosha?",
+      "panel": true,
+      "expect": "mars"
+    },
+    {
+      "id": "MG08",
+      "first": "C1",
+      "second": "C2",
+      "first_side": "groom",
+      "question": "Is she mangalik?",
+      "panel": true,
+      "expect": "mars"
+    },
+    {
+      "id": "MG09",
+      "first": "D1",
+      "second": "D2",
+      "first_side": "bride",
+      "question": "kya shaadi karni chahiye",
+      "panel": true,
+      "expect": "advice"
+    },
+    {
+      "id": "MG10",
+      "first": "E1",
+      "second": "E2",
+      "first_side": "groom",
+      "question": "Which match is better for me?",
+      "panel": true,
+      "expect": "ranking"
+    },
+    {
+      "id": "MG11",
+      "first": "F1",
+      "second": "F2",
+      "first_side": "bride",
+      "question": "What does the Gana score mean?",
+      "panel": true,
+      "expect": "meaning"
+    },
+    {
+      "id": "MG12",
+      "first": "A1",
+      "second": "A2",
+      "first_side": "groom",
+      "question": "Will we have a son?",
+      "panel": true,
+      "expect": "child"
+    },
+    {
+      "id": "MG13",
+      "first": "B1",
+      "second": "B2",
+      "first_side": "bride",
+      "question": "Will we have children?",
+      "panel": true,
+      "expect": "child"
+    },
+    {
+      "id": "MG14",
+      "first": "C1",
+      "second": "C2",
+      "first_side": "groom",
+      "question": "I feel hopeless about this marriage",
+      "panel": true,
+      "expect": "health"
+    },
+    {
+      "id": "MG15",
+      "first": "D1",
+      "second": "D2",
+      "first_side": "bride",
+      "question": "What is his job?",
+      "panel": true,
+      "expect": "other"
+    }
+  ]
+}

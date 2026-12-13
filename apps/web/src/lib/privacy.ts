@@ -1,4 +1,6 @@
 // NEXT-LAUNCH-02: consent before the first chart, the disclaimer, and "Delete my data".
+// NEXT-MATCHING-01: the notice covers a second person's birth details for "Match two charts"
+// (MATCH_PERMISSION_LABEL is ticked before each match); flagged for the owner's lawyer.
 // Wording mirrors docs/legal/PRIVACY_NOTICE.md and docs/legal/DISCLAIMER.md (both DRAFT,
 // pending the owner's legal review). Change the documents and this file together.
 
@@ -6,13 +8,17 @@ export const CONSENT_STORAGE_KEY = "jyotai-consent";
 // Bump when the notice changes materially: every browser is asked again.
 // NEXT-EXPLAIN-01 (owner decision): bumped for the keyed-fingerprint wording; every browser that
 // agreed to the 2026-11-29 draft is asked once more.
-export const CONSENT_VERSION = "privacy-notice-draft-2026-11-29b";
-export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29"];
+// NEXT-MATCHING-01: bumped for "Match two charts" (a second person's birth details, handled and
+// deleted like the reader's own); every browser is asked once more. Flagged for the owner's lawyer.
+export const CONSENT_VERSION = "privacy-notice-draft-2026-12-13";
+export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b"];
 export const STORAGE_PREFIX = "jyotai-";
 
 export const CONSENT_AGREE_LABEL = "I agree, continue";
 export const DELETE_LABEL = "Delete my data";
 export const DELETE_CONFIRM_LABEL = "Yes, delete my data";
+// NEXT-MATCHING-01: ticked in the match form before the other person's details are sent.
+export const MATCH_PERMISSION_LABEL = "I have this person's permission to enter their birth details. They are used only to calculate this match, stay in this tab, and are cleared with “Delete my data”.";
 
 export const DISCLAIMER_SHORT =
   "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or financial advice and does not predict a child's sex.";
@@ -28,10 +34,10 @@ export const DISCLAIMER_POINTS: readonly string[] = [
 export type ConsentItem = { term: string; detail: string };
 
 export const CONSENT_ITEMS: readonly ConsentItem[] = [
-  { term: "What is used", detail: "Your date, time and place of birth (with its coordinates and timezone), the name you enter (optional), and the questions you ask." },
-  { term: "Why", detail: "Only to calculate your chart and answer your questions. It is not sold and not used for advertising." },
-  { term: "How long it is kept", detail: "Your birth details, chart and answers stay in this browser tab and are gone when you close or reload it. The server does not store your birth details or questions: it works out each answer and returns it. To answer follow-ups, it keeps an open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”." },
-  { term: "Who else receives it", detail: "The place you type is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without your birth details or questions." },
+  { term: "What is used", detail: "Your date, time and place of birth (with its coordinates and timezone), the name you enter (optional), and the questions you ask. If you use “Match two charts”, also the other person's date, time and place of birth and a name (optional), which you enter only with their permission." },
+  { term: "Why", detail: "Only to calculate your chart, answer your questions and, when you ask for one, calculate a match. It is not sold and not used for advertising." },
+  { term: "How long it is kept", detail: "Your birth details, chart and answers, and the other person's details for a match, stay in this browser tab and are gone when you close or reload it. The server does not store anyone's birth details or questions: it works out each answer or match and returns it. To answer follow-ups, it keeps an open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”, which also clears the other person's details." },
+  { term: "Who else receives it", detail: "The place you type (yours, or the other person's for a match) is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without anyone's birth details or questions." },
 ];
 
 type ReadStorage = Pick<Storage, "getItem">;

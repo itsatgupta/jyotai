@@ -1833,7 +1833,8 @@ def test_health_shows_the_views_mode_models_counts_latency_and_cost() -> None:
     assert health["acceptance_rate"] == 1.0
     assert health["latency_ms"]["view"]["n"] == 1
     assert health["estimated_cost_usd"] > 0 and health["cost_per_attempted_view_usd"] > 0
-    assert health["panel_mode"] == "preview" and health["paraphrases_approved"] == 40
+    # NEXT-MATCHING-01: the seven timing readings' plain words are approved too (corpus v6).
+    assert health["panel_mode"] == "preview" and health["paraphrases_approved"] == 47
     assert "sk-test" not in json.dumps(health)
     on = client(None, plain_words_enabled=True, astro_view_enabled=True, **settings)
     assert on.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()["mode"] == "on"

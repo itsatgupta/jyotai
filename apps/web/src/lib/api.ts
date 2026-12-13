@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse } from "./contracts";
 import { previewHeaders } from "./preview";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -73,6 +73,9 @@ export const api = {
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
     post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),
+  // NEXT-MATCHING-01: "Match two charts". Stateless on the server: nothing is kept; the preview
+  // token (if this browser stored one) opens the walkthrough as it does for answers.
+  matching: (request: MatchingRequest) => post<MatchingResponse>("/api/v1/matching", request, undefined, previewHeaders()),
   // NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state on the server.
   forgetConsultations: (consultation_ids: string[]) =>
     post<{ status: "deleted" }>("/api/v1/consultation/forget", { consultation_ids }),

@@ -41,6 +41,42 @@ def no_general_approval(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(answer, "active_general_approvals", lambda: NO_GENERAL_APPROVAL)
 
 
+@pytest.fixture
+def before_next_matching(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-MATCHING-01: the panel and the view as they were before the owner approved the plain
+    words of the seven Career timing readings (A41-A47, paraphrase corpus v5, all seven DRAFT) and
+    before a sentence was said once in the view: earlier baselines reproduce byte for byte."""
+    from astrologer.application import plain_words_panel
+    from astrologer.composition import astro_view
+    from astrologer.knowledge.plain_words_paraphrases import (
+        ParaphraseCorpus,
+        active_paraphrase_corpus,
+    )
+
+    corpus = active_paraphrase_corpus()
+    v5 = ParaphraseCorpus.model_validate(
+        {
+            **corpus.model_dump(),
+            "version": "v5",
+            "records": [
+                {**record.model_dump(), "status": "DRAFT", "owner_approval": None}
+                if record.kind == "timing_reading"
+                else record.model_dump()
+                for record in corpus.records
+            ],
+        }
+    )
+    monkeypatch.setattr(plain_words_panel, "active_paraphrase_corpus", lambda: v5)
+
+    def every_sentence(
+        paragraphs: list[str], texts: dict[str, str], *, with_segments: bool
+    ) -> tuple[list[str], list[object]]:
+        segments = [astro_view._segments(p, texts) if with_segments else () for p in paragraphs]
+        return list(paragraphs), segments
+
+    monkeypatch.setattr(astro_view, "said_once_in_view", every_sentence)
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Also before any test module is imported (some build an app at import time)."""
     for name in _FROM_THE_SHELL:

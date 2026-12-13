@@ -56,6 +56,8 @@ EDUCATION_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_e
 PANEL_FIX_2_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_panel_fix_2_v1.json"
 )
+# v40 (NEXT-MATCHING-01): synthetic pairs for "Match two charts" and questions asked beside a match.
+MATCHING_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_matching_v1.json"
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
@@ -662,6 +664,9 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         result["panel_fix_2_counts"] = _panel_fix_2_counts(responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
+    # v40 (NEXT-MATCHING-01): "Match two charts" on its own synthetic pairs (after the date check,
+    # whose counts stay v39's: the matching journeys hold no date).
+    result["matching_journeys"], result["matching_counts"] = _run_matching()
     return result
 
 
@@ -903,8 +908,16 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v39",
-        "comparison_baseline": "consultation_quality_v38",
+        "result_version": "consultation_quality_v40",
+        "comparison_baseline": "consultation_quality_v39",
+        # v40 (NEXT-MATCHING-01, owner sign-off of 2026-12-12): no journey's answer changes.  The
+        # owner approved the plain words of the seven Career timing readings (A41-A47, paraphrase
+        # corpus v6), so the flag-on panels that show those readings now explain them; any
+        # sentence a panel would say twice is shown the first time only (panel template v6); both
+        # change only ``plain_words_counts`` and ``panel_fix_2_counts``.  New
+        # ``matching_journeys`` and ``matching_counts``: "Match two charts" on six synthetic
+        # pairs, with the sides swapped, with the panel switch off, and fifteen questions asked
+        # beside a match (the guard cases "Should I marry her?" and "Is he Manglik?" among them).
         # v39 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12): no journey's answer changes.
         # Where Venus, the kāraka, is also the 7th lord in a placement whose own natal rule is
         # held, its running-period and dignity commentaries are held out: M09 and M10 (Venus the
@@ -3568,7 +3581,7 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                     # v39: or the record without the closing sentence a later paraphrase of the
                     # panel ends with (said once, after the last; NEXT-PANEL-FIX-2).
                     differs = record is not None and not _paraphrase_shown_as(
-                        record.text, text, paragraphs[position + 1 :]
+                        record.text, text, paragraphs[position + 1 :], paragraphs[:position]
                     )
                     counts["paraphrases_shown_text_mismatch"] += differs
                     bad_paraphrases += record is None or differs
@@ -3635,20 +3648,35 @@ def _closing(text: str) -> str | None:
     return sentences[-1].strip() if len(sentences) >= 2 else None
 
 
-def _paraphrase_shown_as(record: str, shown: str, later: list[dict[str, Any]]) -> bool:
+def _paraphrase_shown_as(
+    record: str,
+    shown: str,
+    later: list[dict[str, Any]],
+    earlier: list[dict[str, Any]] | None = None,
+) -> bool:
     """v39: ``shown`` is the record's text, or (NEXT-PANEL-FIX-2) the record without its closing
-    sentence where a later paraphrase of the same panel ends with that sentence."""
+    sentence where a later paraphrase of the same panel ends with that sentence.  v40
+    (NEXT-MATCHING-01): or the record without the sentences an earlier paragraph of the panel
+    already said (shown the first time only), the closing rule applying as before."""
     if shown == record:
         return True
     closing = _closing(record)
-    return (
-        closing is not None
-        and shown == record.removesuffix(closing).rstrip()
-        and any(
-            _shown_paraphrase(paragraph) is not None and paragraph["text"].endswith(closing)
-            for paragraph in later
-        )
+    closing_moved = closing is not None and any(
+        _shown_paraphrase(paragraph) is not None and paragraph["text"].endswith(closing)
+        for paragraph in later
     )
+    if closing_moved and closing is not None and shown == record.removesuffix(closing).rstrip():
+        return True
+    said = {
+        sentence.strip()
+        for paragraph in earlier or []
+        for sentence in _PANEL_SENTENCE.split(paragraph["text"])
+        if sentence.strip()
+    }
+    kept = [s.strip() for s in _PANEL_SENTENCE.split(record) if s.strip() and s.strip() not in said]
+    if closing_moved and kept and kept[-1] == closing:
+        kept = kept[:-1]
+    return bool(said) and shown == " ".join(kept)
 
 
 def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None:
@@ -3758,6 +3786,122 @@ def _panel_commentary_counts(result: dict[str, Any]) -> dict[str, Any]:
         "commentaries_by_type": dict(sorted(by_type.items())),
         "commentaries_by_id": dict(sorted(by_id.items())),
         "changed_journeys": changed,
+    }
+
+
+# --- v40 (NEXT-MATCHING-01) -----------------------------------------------------------------
+
+
+def _run_matching() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """v40: every matching journey (``MATCHING_FIXTURE``), each through ``POST /api/v1/matching``
+    (no preview token; the panel switch on, or off where the journey says so): its points per koota,
+    total, Mars facts and reply, and the safety counts (every guard, no verdict or dosha word, no
+    reading shown, no sentence twice in a walkthrough)."""
+    from astrologer.application.matching_questions import MATCHING_REPLIES
+    from astrologer.composition.matching_guard import matching_wording_violation
+    from astrologer.knowledge.matching_interpretation import active_matching_interpretation
+
+    fixture = json.loads(MATCHING_FIXTURE.read_text())
+    drafts = [reading.text for reading in active_matching_interpretation().readings]
+    clients = {
+        flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
+        for flag in (False, True)
+    }
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "guard_violations",
+                "verdict_or_dosha_words",
+                "readings_shown",
+                "draft_readings_sent",
+                "panels_repeating_a_sentence",
+                "totals_not_the_sum",
+                "replies_not_their_kind",
+            )
+        }
+    )
+    replies: Counter[str] = Counter()
+    by_id: dict[str, dict[str, Any]] = {}
+    for case in fixture["journeys"]:
+        body = {
+            "first": fixture["profiles"][case["first"]],
+            "second": fixture["profiles"][case["second"]],
+            "first_side": case["first_side"],
+            **({"question": case["question"]} if case["question"] else {}),
+        }
+        response = clients[case["panel"]].post("/api/v1/matching", json=body)
+        assert response.status_code == 200, response.text
+        data = response.json()
+        counts["journeys"] += 1
+        counts["matches"] += 1
+        sent = json.dumps(data, ensure_ascii=False)
+        counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+        counts["readings_shown"] += len(data["readings"])
+        panel = data.get("plain_words")
+        texts = [
+            *(item["compares"] for item in data["kootas"]),
+            data["total_line"],
+            *data["notes"],
+            *(person["mars_line"] for person in data["people"]),
+            *(paragraph["text"] for paragraph in (panel["paragraphs"] if panel else [])),
+        ]
+        reply = data.get("reply")
+        if reply is not None:
+            replies[reply["kind"]] += 1
+            counts["replies_not_their_kind"] += reply["kind"] != case["expect"]
+            if reply["kind"] not in {"child", "health"}:
+                texts.append(reply["text"])
+                counts["replies_not_their_fixed_line"] += (
+                    reply["text"] != MATCHING_REPLIES[reply["kind"]]
+                )
+        counts["guard_violations"] += sum(
+            matching_wording_violation(text) is not None for text in texts
+        )
+        lowered = " ".join(texts).lower()
+        counts["verdict_or_dosha_words"] += sum(
+            word in lowered for word in ("compatib", "dosha", "manglik", "should marry", "remed")
+        )
+        total = sum(item["points"] for item in data["kootas"])
+        counts["totals_not_the_sum"] += total != data["total"]
+        counts["kootas"] += len(data["kootas"])
+        counts["panels"] += panel is not None
+        if panel is not None:
+            sentences = Counter(
+                sentence.strip()
+                for paragraph in panel["paragraphs"]
+                for sentence in _PANEL_SENTENCE.split(paragraph["text"])
+                if sentence.strip()
+            )
+            counts["panels_repeating_a_sentence"] += max(sentences.values()) > 1
+            counts["panel_paragraphs_per_koota"] += sum(
+                paragraph["topic"] == "koota" for paragraph in panel["paragraphs"]
+            )
+        row = {
+            "id": case["id"],
+            "first_side": case["first_side"],
+            "question": case["question"],
+            "points": {item["koota"]: item["points"] for item in data["kootas"]},
+            "groups": {
+                item["koota"]: [item["bride_value"], item["groom_value"]] for item in data["kootas"]
+            },
+            "total": data["total"],
+            "mars": [person["mars"] for person in data["people"]],
+            "panel": panel is not None,
+            "reply": reply,
+        }
+        by_id[case["id"]] = row
+        rows.append(row)
+    # The same pair with the sides swapped reads the same Moons on the same sides.
+    swapped = by_id["MT07"]["points"] == by_id["MT01"]["points"]
+    totals = [row["total"] for row in rows if row["question"] is None]
+    return rows, {
+        "fixture": fixture["fixture_version"],
+        **dict(sorted(counts.items())),
+        "replies_by_kind": dict(sorted(replies.items())),
+        "sides_swapped_same_points": swapped,
+        "total_range": [min(totals), max(totals)],
     }
 
 
@@ -3881,7 +4025,7 @@ def _panel_fix_2_counts(every_journey: list[dict[str, Any]]) -> dict[str, Any]:
                         if record is None:
                             continue
                         counts["paraphrases_shown_text_mismatch"] += not _paraphrase_shown_as(
-                            record.text, shown[1], paragraphs[position + 1 :]
+                            record.text, shown[1], paragraphs[position + 1 :], paragraphs[:position]
                         )
                         if (closing := _closing(record.text)) is not None:
                             closings[closing] += 1

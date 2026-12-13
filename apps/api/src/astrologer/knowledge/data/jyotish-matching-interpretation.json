@@ -1,0 +1,206 @@
+{
+  "corpus_id": "jyotish.matching.interpretation",
+  "version": "v1",
+  "scope": "NEXT-MATCHING-01 (2026-12-13): readings of the eight kootas and of the total, drafted in the engineering session (Claude Opus 5.5, no API call); new content outside the reviewer's general approval; every record DRAFT, shown nowhere until Pandit Shastri approves it.",
+  "readings": [
+    {
+      "reading_id": "matching.koota.varna.v1",
+      "version": "v1",
+      "koota": "varna",
+      "text": "Varna is the first koota and carries 1 of the 36 points. It compares the varna groups of the two Moon signs in the order the table uses: Brahmin, Kshatriya, Vaishya, Shudra. The source read for it states the rule for its point but not what the koota is read to show.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.varna",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/varna-kootam.php",
+          "quote": "The groom's Varna should traditionally be equal to or higher than the bride's Varna."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "The source states no reading for Varna; please supply the reading your tradition gives, or keep this description."
+    },
+    {
+      "reading_id": "matching.koota.vashya.v1",
+      "version": "v1",
+      "koota": "vashya",
+      "text": "Vashya carries up to 2 of the 36 points and compares the vashya groups of the two Moon signs. The source describes it as traditionally used to assess mutual attraction, influence and adaptability between the two people.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.vashya",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/vashya-kootam.php",
+          "quote": "This koota is traditionally used to assess mutual attraction, influence and adaptability between the couple."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": ""
+    },
+    {
+      "reading_id": "matching.koota.tara.v1",
+      "version": "v1",
+      "koota": "tara",
+      "text": "Tara carries up to 3 of the 36 points and counts the nakshatras from each Moon to the other, both ways. The source gives 1.5 for each count whose remainder after dividing by 9 is not 3, 5 or 7, and does not state what the koota is read to show.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.tara",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/tara-kootam.php",
+          "quote": "A remainder of 3, 5 or 7 indicates an unfavourable Tara."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "The source names the three remainders Vipat, Pratyak and Naidhana; the draft leaves the names out (fear wording). It states no reading for Tara."
+    },
+    {
+      "reading_id": "matching.koota.yoni.v1",
+      "version": "v1",
+      "koota": "yoni",
+      "text": "Yoni carries up to 4 of the 36 points and compares the animal symbols of the two Moon nakshatras. The source describes it as traditionally associated with physical closeness, intimacy and mutual attraction.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.yoni",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/yoni-kootam.php",
+          "quote": "Yoni Koota is traditionally associated with physical compatibility, intimacy and mutual attraction."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "The source says 'physical compatibility'; the draft says 'physical closeness', because the matching guard bars 'compatibility' in anything the app shows."
+    },
+    {
+      "reading_id": "matching.koota.graha_maitri.v1",
+      "version": "v1",
+      "koota": "graha_maitri",
+      "text": "Graha Maitri carries up to 5 of the 36 points and compares the natural relationship of the two Moon-sign lords. The source describes friendly Moon-sign lords as indicating intellectual rapport and emotional understanding between the two people.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.graha_maitri",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/graha-maitri-kootam.php",
+          "quote": "Friendly Moon-sign lords indicate intellectual rapport and emotional understanding between the couple."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": ""
+    },
+    {
+      "reading_id": "matching.koota.gana.v1",
+      "version": "v1",
+      "koota": "gana",
+      "text": "Gana carries up to 6 of the 36 points and compares the gana groups of the two Moon nakshatras. The source describes it as indicating similarity of temperament, behavioural style and the ability to adjust within family life, and as relating to temperament rather than to health.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.gana",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/gana-kootam.php",
+          "quote": "Gana Koota primarily indicates similarity of temperament, behavioural style and the couple's ability to adjust within family life."
+        },
+        {
+          "source_id": "onlinejyotish.gana",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/gana-kootam.php",
+          "quote": "It relates more directly to psychological compatibility than to health or longevity."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "The source's second sentence also names longevity; the draft leaves the word out (the app bars it as a health term)."
+    },
+    {
+      "reading_id": "matching.koota.bhakoot.v1",
+      "version": "v1",
+      "koota": "bhakoot",
+      "text": "Bhakoot carries up to 7 of the 36 points and compares how far apart the two Moon signs are, counted both ways. The verse the source prints for it names the positions 6 and 8, 5 and 9, and 2 and 12, for which the table gives no points. The source gives no English reading of that verse.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.bhakoota",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/bhakoota-kootam.php",
+          "quote": "मृत्युः षष्ठाष्टके ज्ञेयो ऽपत्यहानिर्नवात्मजे । (verse numbered 31; no English given on the page)"
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "The verse's own words name death for 6/8, loss of children for 5/9 and poverty for 2/12. Under the app's fear and children guards none of that can be shown; the draft names only the positions. Please say whether the tradition you follow reads Bhakoot in other, neutral terms."
+    },
+    {
+      "reading_id": "matching.koota.nadi.v1",
+      "version": "v1",
+      "koota": "nadi",
+      "text": "Nadi carries up to 8 of the 36 points, the largest share, and compares the nadi groups of the two Moon nakshatras. The source describes it as traditionally associated with health, constitution and the prospects of children. JyotAI would show this only as the tradition's view, never as a statement about anyone's health or children.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.nadi",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/nadi-kootam.php",
+          "quote": "Nadi Koota is traditionally associated with health, constitution and the prospects of progeny."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Health and children are high-stakes topics in the app (no medical statement, the children guards). The draft keeps the tradition's words as the tradition's and adds that JyotAI makes no statement about a person. Hold it if you prefer Nadi without a reading."
+    },
+    {
+      "reading_id": "matching.total.v1",
+      "version": "v1",
+      "koota": null,
+      "text": "The eight kootas carry 1 to 8 points, 36 in all. Published guides describe totals in conventional bands; the source cites 18 of 36 as the usual dividing line and Jyotirnibandha for finer bands. JyotAI shows the total without applying any band to a match.",
+      "sources": [
+        {
+          "source_id": "onlinejyotish.intro",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/ashta-kootalu-intro.php",
+          "quote": "A score of 18 or more is generally considered acceptable for marriage."
+        },
+        {
+          "source_id": "onlinejyotish.intro",
+          "url": "https://www.onlinejyotish.com/articles/marriage-matching/english/ashta-kootalu-intro.php",
+          "quote": "Jyotirnibandha states that a score of 16 is unsuitable, 17 to 20 is moderate, 21 to 31 is good, and 31 to 36 is excellent."
+        }
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-matching-01-v1",
+        "drafted_on": "2026-12-13"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Decision for you and the owner: whether the app should mention the conventional bands at all. Engineering recommends Hold: a band read next to a couple's total works as a verdict, which the owner's rules bar."
+    }
+  ]
+}

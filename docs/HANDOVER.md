@@ -1,4 +1,4 @@
-Last refreshed 2026-12-13 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12, **deployed** as `3f4b5ca` on Render and Vercel; no Anthropic call, $0: a **closing sentence two paraphrases share is said once, after the last** (panel template v5; no approved text changed; the no-repeat test now covers every panel with no exception); where **Venus, the kāraka, is also the 7th lord in a held placement**, its running-period and dignity commentaries are **held out** (panel and view); the **Astrologer's view (off) is v8**: a reading under general approval is described with its label, rendered by the app, never as "not yet checked by the expert reviewer" (stand-in tests only, no real gate); **plain words for P1, P3, P4 and P6 drafted** (A44–A47, DRAFT, shown nowhere until the owner approves). Benchmark **v39** (v38 frozen). See "Panel fix 2 (NEXT-PANEL-FIX-2)"). Before it, 2026-12-12 (NEXT-PANEL-FIX, owner decisions of 2026-12-12, **deployed** as `f16a89b` on Render and Vercel; no Anthropic call, $0: **P1, P3, P4 and P6 are shown again** under Pandit Shastri's general approval, as before NEXT-TIMING-FIX (readings corpus `…career-timing@v3` = v1's records, register `jyotish.general-approval@v3` = v1's 40 entries); the owner and Pandit Shastri check them first after launch and the pack still asks about them first. The **7th-lord-in-12th commentary shows by default** (panel and view), as its rule does. A **running-period (Dasha) commentary** about the 10th or 7th lord is **held out wherever that lord's own placement rule is held**, as synthesis points are. The Marriage panel's "Rahu and Ketu rule no sign here" line is **not repeated** (once in every panel checked); a different repeat was found in some Wealth panels and waits for the owner. Benchmark **v38** (v37 frozen). See "Panel fix (NEXT-PANEL-FIX)"). Before it, 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
+Last refreshed 2026-12-13 (NEXT-MATCHING-01, owner sign-off of 2026-12-12 and the matching brief; no Anthropic call, $0: **the owner approved** the plain words of the seven Career timing readings (A41–A47, paraphrase corpus v6), panel texts C25 and C26 and the About page's "Reviewed commentary" wording ("owner-approved, not independently certified"); the readings' plain words are shown; **any sentence a panel (or the Astrologer's view, off) would say twice is shown the first time only** (panel template v6; no approved text changed). **"Match two charts" (Ashtakoot Guna Milan)**, calculation only: the eight kootas from the two Moons with published tables (each cited), the total out of 36, Mars's house from the Lagna, Moon and Venus as facts; no verdict, advice, ranking, dosha or remedy (new matching guard); the readings of the kootas DRAFT for Pandit Shastri (`docs/review/matching-review-pack.md`), shown nowhere; consent notice v`privacy-notice-draft-2026-12-13` for the second person's data, **flagged for the owner's lawyer**; cross-check against the owner's AstroSage printout: every chart fact and 7 of 8 kootas match, Gana differs by a published-table variant. Benchmark **v40** (v39 frozen). See "Kundli matching (NEXT-MATCHING-01)"). Before it, 2026-12-13 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12, **deployed** as `3f4b5ca` on Render and Vercel; no Anthropic call, $0: a **closing sentence two paraphrases share is said once, after the last** (panel template v5; no approved text changed; the no-repeat test now covers every panel with no exception); where **Venus, the kāraka, is also the 7th lord in a held placement**, its running-period and dignity commentaries are **held out** (panel and view); the **Astrologer's view (off) is v8**: a reading under general approval is described with its label, rendered by the app, never as "not yet checked by the expert reviewer" (stand-in tests only, no real gate); **plain words for P1, P3, P4 and P6 drafted** (A44–A47, DRAFT, shown nowhere until the owner approves). Benchmark **v39** (v38 frozen). See "Panel fix 2 (NEXT-PANEL-FIX-2)"). Before it, 2026-12-12 (NEXT-PANEL-FIX, owner decisions of 2026-12-12, **deployed** as `f16a89b` on Render and Vercel; no Anthropic call, $0: **P1, P3, P4 and P6 are shown again** under Pandit Shastri's general approval, as before NEXT-TIMING-FIX (readings corpus `…career-timing@v3` = v1's records, register `jyotish.general-approval@v3` = v1's 40 entries); the owner and Pandit Shastri check them first after launch and the pack still asks about them first. The **7th-lord-in-12th commentary shows by default** (panel and view), as its rule does. A **running-period (Dasha) commentary** about the 10th or 7th lord is **held out wherever that lord's own placement rule is held**, as synthesis points are. The Marriage panel's "Rahu and Ketu rule no sign here" line is **not repeated** (once in every panel checked); a different repeat was found in some Wealth panels and waits for the owner. Benchmark **v38** (v37 frozen). See "Panel fix (NEXT-PANEL-FIX)"). Before it, 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
 no Anthropic call, $0: **P1, P3, P4 and P6 are
 held again** (register `jyotish.general-approval@v2`, readings `…career-timing@v2`), shown nowhere, toggle on or off, until
 Pandit Shastri confirms each; **P2 and P5 stay shown**. The **"In plain words" panel shows up to two of the astrologer's
@@ -55,6 +55,13 @@ P6 first with the corrected quotes and one question each. See "Timing fix and co
 
 ## Current capabilities
 
+- **Kundli matching** (NEXT-MATCHING-01): "Match two charts" (`#match-charts`, once the reader's chart exists;
+  `POST /api/v1/matching`, stateless): the other person's birth details, the side of the traditional tables the
+  reader's chart is read on, a permission tick; the eight kootas with points, maximum and one neutral line each, the
+  total out of 36, Mars's house from the Lagna, Moon and Venus per chart, the "In plain words" walkthrough of each koota
+  (`matching-panel-v1`, fixed texts, behind the same switch as the panel), the sources; a question beside the match gets
+  one fixed line. No verdict, advice, ranking, dosha or remedy. Readings DRAFT. Section "Kundli matching
+  (NEXT-MATCHING-01)".
 - **Career year answers** ("How is my career in 2027?"): direct line (matched timing rule: framing + admitted meaning
   sentence verbatim + pointer to the timing section; no match: the year's MD/AD, the natal indication, "No reviewed
   timing rule applies to <year>."), "<Year> at a glance" (periods, natal with the 10th lord named once, one calculated
@@ -1162,6 +1169,68 @@ closing sentence). Noted on the sheet; tested as the only such pair.
 
 **Benchmark v39**: see "Procedure", item 6.
 
+## Kundli matching (NEXT-MATCHING-01)
+
+**Owner sign-off (Atul, 2026-12-12, "owner-approved, not independently certified"), step 0.** The plain words A41–A47
+approved as written: recorded with `plain_words_review --apply` from the ticked sheet
+`docs/review/plain-words-review.owner-2026-12-12.md` (paraphrase corpus **v6**, 47 of 47 approved), shown under their
+readings with C25's lead; panel texts **C25 and C26** approved (`PANEL_TEXTS_APPROVED_LATER`, Part C complete); the
+About page's "Reviewed commentary" wording approved (noted at the text, `About.tsx`). The sheet re-rendered. **A
+sentence is said once:** `composition/no_repeat.py`, `say_once`; in the panel `plain_words_panel.said_once` runs after
+`shared_closings` (which keeps a shared closing after the last paraphrase), over the whole panel, commentaries never
+shortened (template **v6**); in the view `astro_view.said_once_in_view` on the rendered paragraphs, commentaries kept
+whole (still off). No record changed. The frozen view baseline moves in exactly two of 36 entries, both by these
+decisions (`tests/test_next_matching_step0.py`); with the step-0 state restored (fixture `before_next_matching`) it
+reproduces byte for byte. The test that no panel repeats a sentence has no exception (and now covers the P5 chart).
+
+**Calculation.** `astrology/ashtakoot.py` (`ashtakoot-v1`): the tables as data, each naming its published source
+(`TABLE_SOURCES`, read word for word on 2026-12-13 by a fetch agent: OnlineJyotish's eight koota pages, whose verses
+are numbered 22–34 and two of which name Muhurta Chintamani; Saravali, the Maitreya software's tables; aaps.space for
+two Yoni cells). **These are not BPHS tables:** the project's BPHS edition has no matching chapter; the review pack asks
+Pandit Shastri to check each against his edition. Tara counts inclusively; Vashya splits Sagittarius and Capricorn at
+15°; no exception (parihara) is applied. `mars_placement`: Mars's sign and its house from the Lagna, the Moon and
+Venus. Method: `docs/ASTROLOGY_METHOD.md`, "Kundli matching".
+
+**Wording.** `composition/matching_guard.py`: a verdict ("compatible", "a good match"), advice ("should marry", "go
+ahead", "advisable"), ranking ("best match"), a threshold ("enough points", "minimum"), dosha, Manglik, remedy, fear
+words; plus the evaluative guard, the ranking guard's comparative words (its tally half bars "points", the content
+here), the marriage and children guards. Every text of a match is guarded at runtime (a failing fixed text is a code
+defect: 500, logged without content) and over 60 synthetic matches in the tests. Questions beside a match
+(`application/matching_questions.py`): advice (incl. "Should I marry her?", "Are we compatible?", "Is 18 enough?",
+"nadi dosha", Hinglish), Mars ("Is he Manglik?", kuja, mangalik), ranking, meaning, other; a child's sex, children,
+health and distress first, with their existing lines.
+
+**Readings, DRAFT.** `knowledge/matching_interpretation.py`, data `jyotish-matching-interpretation.json` (`@v1`): nine
+readings (eight kootas and the total), written by Claude Opus 5.5 in the session, each quoting its page; for Varna,
+Tara and Bhakoot the source states no reading, and the drafts say so. Shown only once Pandit Shastri approves
+(`REVIEWER_APPROVED` with `--apply`; the owner alone cannot unlock). Review pack: `docs/review/matching-review-pack.md`
+(`python -m astrologer.knowledge.matching_review_pack --write`), with every table, the variants found and a question
+per koota, the Mars wording, the nine readings with Approve / Edit / Hold / Reject. No PDF yet.
+
+**API and web.** `POST /api/v1/matching` (`api/matching.py`): `first` (the reader's birth), `second`, `first_side`,
+optional `question`; stateless; logs only `matching_answered kootas=8 question=<kind> panel=<bool>`; the walkthrough
+follows `PLAIN_WORDS_ENABLED` or the preview token. Web: `components/MatchCharts.tsx` (nav item "Match two charts",
+hash `#match-charts`, mounted only while open), the other person's form (`BirthProfile variant="match"`), the side
+choice, the permission tick (`MATCH_PERMISSION_LABEL`), the table, Mars, the walkthrough, the sources, "Ask about this
+match". The texts in use await the owner's sign-off: `docs/review/plain-words-review.md`, **Part D** (31 texts).
+
+**Privacy.** The consent notice covers the second person's details (same handling, cleared with "Delete my data");
+version `privacy-notice-draft-2026-12-13` (every browser agrees once more); `PRIVACY_NOTICE.md` and
+`DATA_INVENTORY.md` (rows 1, 4, 6, 9, the deletion steps and a flag) updated. **Flagged for the owner's lawyer**
+(`DATA_INVENTORY.md`, "Open points"): whether the reader's tick suffices for the second person's data.
+
+**Cross-check.** `docs/validation/MATCHING-CROSSCHECK.md`: the owner's AstroSage printout (real couple, git-ignored,
+never printed): every Moon sign, nakshatra, pada, Lagna, Mars and Venus sign and Mars count matches; 7 of 8 kootas;
+Gana 5 against 6 (the published tables disagree on that asymmetric cell); total 22 against 23. Two synthetic pairs
+against Saravali's tables: 8 of 8; and 6 of 8 (Vashya, Graha Maitri: table variants). Harness:
+`python -m astrologer.validation.matching_crosscheck FILE`.
+
+**Benchmark v40:** see "Procedure", item 6.
+
+**Not done here:** a PDF of the matching pack; the reviewer's answers on the variants (the tables stay as cited until
+then); the existing consultation lines for "guna milan" and Mangal questions still say JyotAI reads one chart only
+(unchanged, as the brief keeps existing journeys; a wording that points to "Match two charts" is for the owner).
+
 ## Enable the Astrologer's view later (NEXT-COMMENTARY-02)
 
 The public launch is **panel-only** (owner, 2026-12-06): the deterministic answer and the "In plain words"
@@ -1296,7 +1365,22 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
    apps/api` (compare the short SHA), or a later docs-only commit with an identical tree (`git diff --quiet <render>
    <last apps/api commit> -- apps/api`); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v39** (NEXT-PANEL-FIX-2); v38 stays frozen. **No journey's answer changes** (every journey is v38's byte for
+   Current **v40** (NEXT-MATCHING-01); v39 stays frozen. **No journey's answer changes** (every journey is v39's byte for
+   byte). Step 0's panel effects (flag-on pass, both toggle settings, follow-ups included): the plain words of P1 now
+   appear in the panels of **`journeys` J03 J07 J09 J10 J20 J23 J24 J25 J26 J32 J33 J34 and `comparison_journeys` C02
+   C04** (the journeys that show P1), and of P2 in **J07**: `plain_words_counts` 49 more provisional paragraphs
+   (89 → 138) and paraphrases shown (316 → 365; P1 46, P2 3), nothing else; `panel_fix_2_counts` two more panels with a
+   shared closing said once (8 → 10: the P5 chart, toggle off and on, whose shared middle sentences are said once too).
+   0 paraphrases unapproved or differing from their record (the matcher allows a sentence said earlier in the panel),
+   0 panels repeating a sentence. New **`matching_journeys`** and **`matching_counts`** (fixture
+   `consultation_quality_matching_v1`: six synthetic pairs, one swapped, one with the panel off, fifteen questions):
+   23 matches, 184 kootas, 0 guard violations, 0 verdict or dosha words, 0 readings shown, 0 drafts sent, 0 walkthroughs
+   repeating a sentence, totals 9.5–30; replies advice 6, Mars 3, child 2, health 1, ranking 1, meaning 1, other 1, each
+   its fixed line ("Should I marry her?" advice, "Is he Manglik?" Mars). Tested:
+   `test_v40_changes_v39_only_by_step_0s_panel_effects_and_adds_matching`,
+   `test_v40_matching_journeys_show_points_and_facts_only_and_every_guard_holds`; v35 and v36 still reproduce (the
+   step-0 state restored and the new blocks set aside).
+   Before it, **v39** (NEXT-PANEL-FIX-2); v38 stays frozen. **No journey's answer changes** (every journey is v38's byte for
    byte). **2 journeys' panels (flag-on pass) lose a commentary**: `marriage_journeys` M09 and M10 (profile
    `P_VENUS_SEVENTH`: Venus the 7th lord in the 2nd, a held placement, in its own sign), whose only commentary was the
    Venus own-sign synthesis point, now held out (owner decision 2). `panel_commentary_counts`: 79 commentaries on 41 of
@@ -1512,6 +1596,28 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (NEXT-MATCHING-01, local, branch `next-matching-01`, 2026-12-13)
+
+- Backend: **2398 passed** (`uv run --with pytest-timeout pytest --timeout=300`, 135 s; was 2350): +40
+  `tests/test_matching_01.py` (tables, sources, counts, the Vashya split, the second published table on two synthetic
+  pairs, Mars, 60 synthetic matches through every guard, the endpoint, the switch, the guard cases, no birth detail in
+  the logs, the drafts hidden and an approved reading shown, the reviewer's edit guarded, the pack current, Part D),
+  +6 `tests/test_next_matching_step0.py` (the rule, commentaries whole, the view, the frozen view baseline moved in
+  two entries only), +2 benchmark tests (v40 against v39, matching); the draft-era tests of `test_panel_fix_2`,
+  `test_timing_fix`, `test_plain_words_01/02/03` and `test_astro_view_01` updated to the approved state (each keeps
+  its check, inverted where a draft became approved). Ruff and format clean (269 files), mypy clean (167 source files),
+  `git diff --check` clean.
+- Frontend: **362 passed** (was 354): +4 `MatchCharts.test.tsx`, +1 privacy (the second person), +1 the consent test
+  now for both earlier versions, +2 the token test (no colour literal in the two new files); lint and build clean.
+- Local browser checks on the production build (Chromium 159.0.8154.6; API from a folder without any `.env`, every key
+  variable unset, `PLAIN_WORDS_ENABLED=true`): contrast **0/3,738** below AA (the match view 130–141 elements per
+  viewport), overflow **102/102** (0 overflow; the match form, result and guard reply added), `matching.mjs` 14/14
+  (light and dark: the gate before sending, eight koota rows and a total, eight walkthrough paragraphs, the two guard
+  replies, no verdict/dosha/Manglik/remedy word in JyotAI's text, no overflow; screenshots
+  `docs/design/screenshots/next-matching-01/`), `general-approval.mjs` PASS light and dark, `consolidate-journeys`
+  6/6, `launch-journeys` 5/5, `privacy-journey` 22/22.
+- No Anthropic API call, $0.
 
 ## Test baselines (NEXT-PANEL-FIX-2, local, branch `next-panel-fix-2`, 2026-12-12/13)
 
@@ -1747,6 +1853,9 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 - Ruff check and format clean (214 files); mypy clean (136 source files). Frontend change in NEXT-CHILDREN-GUARD-01: the evidence disclosure shows a held source verse as English text (no `lang="sa"`); contract field `original_text_held`.
 
 ## Known gaps
+
+Kundli matching: the readings of the kootas are DRAFT (none shown); no exception (parihara) is applied; the Gana,
+Vashya, Varna, Graha Maitri and Yoni variants await the reviewer; no PDF of the matching pack.
 
 No ranking method; promotion unsupported; no income, wealth, property, children or education timing rule; no D4, no D7, no D24. Dasha corpus empty. No
 reviewed signification term is tagged for any domain but Career. D9 is shown as facts only. No strength model (X2: sign

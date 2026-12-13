@@ -528,7 +528,7 @@ def test_the_owners_ticks_are_recorded_but_unlock_nothing() -> None:
 
 
 def test_with_no_approval_every_request_and_view_is_v5_byte_for_byte(
-    no_general_approval: None,
+    no_general_approval: None, before_next_matching: None
 ) -> None:
     """The preview is unchanged: the writer's and judge's requests (instructions and payload)
     and the accepted views for three synthetic births, six domains, toggle off and on, hash to

@@ -7,6 +7,8 @@
 // under general approval, shown by default; the toggle on). For each view it compares the document's scrollWidth with the
 // viewport and lists any element that sticks out past the right edge without a clipping or
 // scrolling ancestor. Also checks that the active nav item is scrolled into view on phones.
+// NEXT-MATCHING-01: and "Match two charts" (the form, the result with its walkthrough and sources
+// open, and a guard reply).
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
 import { chromium } from "playwright";
 
@@ -29,6 +31,28 @@ async function makeProfile(page, date = "1960-04-01", time = "12:00") {
   await field(page, "As-of timezone").fill("UTC");
   await page.getByRole("button", { name: "Create My Horoscope" }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
+}
+
+// NEXT-MATCHING-01: "Match two charts": the other person's form (scoped to its own section, since the
+// profile editor shares its labels), synthetic UTC 0°/0°, then the result with the walkthrough and
+// the sources opened, then a guard question.
+export async function makeMatch(page, date = "1962-07-15", time = "06:30") {
+  await page.evaluate(() => { location.hash = "#match-charts"; });
+  const scope = page.locator("#match-birth");
+  await scope.waitFor({ timeout: 30000 });
+  await scope.getByLabel("Date of Birth").fill(date);
+  await scope.getByLabel("Time of Birth").fill(time);
+  await scope.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  await scope.locator(".advanced-details summary").click();
+  await scope.getByLabel("Selected timezone").fill("UTC");
+  await scope.getByLabel("Latitude").fill("0");
+  await scope.getByLabel("Longitude").fill("0");
+  await page.getByLabel("the bride's side").check();
+  await page.locator(".match-permission input").check();
+  await page.getByRole("button", { name: "Calculate the match" }).click();
+  await page.locator(".match-table").waitFor({ timeout: 30000 });
+  await page.locator(".match-plain-words > summary").click();
+  await page.locator(".match-sources > summary").click();
 }
 
 async function measure(page, label) {
@@ -113,6 +137,16 @@ for (const width of widths) {
       return rect.left >= box.left - 1 && rect.right <= box.right + 1;
     });
     if (nav === false) results.push({ tag, view: "active nav item not scrolled into view", overflow: true, offenders: [] });
+    // NEXT-MATCHING-01: "Match two charts", the form and the result (walkthrough and sources open).
+    await page.evaluate(() => { location.hash = "#match-charts"; });
+    await page.locator("#match-birth").waitFor({ timeout: 30000 });
+    results.push({ tag, ...(await measure(page, "match two charts (form)")) });
+    await makeMatch(page);
+    results.push({ tag, ...(await measure(page, "match two charts (result, panel and sources open)")) });
+    await page.locator("#match-question-input").fill("Should I marry her?");
+    await page.getByRole("button", { name: "Ask" }).click();
+    await page.locator(".match-reply").waitFor({ timeout: 30000 });
+    results.push({ tag, ...(await measure(page, "match two charts (guard reply)")) });
     await ctx.close();
     // NEXT-TIMING-FIX: the longer panel (two commentaries), opened, in a fresh session.
     const cctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });

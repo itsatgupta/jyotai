@@ -79,10 +79,11 @@ describe("consent before the first chart", () => {
     expect(screen.getByRole("button", { name: "I agree, continue" })).toBeInTheDocument();
   });
 
-  it("asks again once a browser that agreed to the pre-NEXT-EXPLAIN-01 notice returns", () => {
-    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-11-29b");
-    expect(PREVIOUS_CONSENT_VERSIONS).toContain("privacy-notice-draft-2026-11-29");
-    const storage = installStorage({ [CONSENT_STORAGE_KEY]: "privacy-notice-draft-2026-11-29" });
+  it.each(["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b"])("asks again once a browser that agreed to an earlier notice (%s) returns", (earlier) => {
+    // NEXT-MATCHING-01: the notice now covers a second person's details for a match.
+    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-12-13");
+    expect(PREVIOUS_CONSENT_VERSIONS).toContain(earlier);
+    const storage = installStorage({ [CONSENT_STORAGE_KEY]: earlier });
     render(<App />);
     fireEvent.click(screen.getByRole("button", { name: "I agree, continue" }));
     expect(storage.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);

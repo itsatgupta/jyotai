@@ -36,6 +36,10 @@ what the text says."), that sentence is rendered only after the last of them
 its closing sentence, which the last one then states for both.  The Astrologer's view's reference
 form keeps each paraphrase whole.
 
+NEXT-MATCHING-01 (owner decision, 2026-12-12; template v6): after that, any sentence the panel would
+say twice is shown only the first time (:func:`said_once`; the P5a and P5b plain words share two
+middle sentences).  No record is changed and a commentary is never shortened.
+
 Every value (sign, planet, house, nakshatra, date) comes from the calculated chart, the Dasha
 engine or the finished answer; nothing is interpreted.  The panel fills the same
 ``PlainWordsExplanation`` contract as the live explainer, with model "none".
@@ -79,6 +83,7 @@ from astrologer.composition.models import (
     ProvisionalInterpretation,
     ShownCommentary,
 )
+from astrologer.composition.no_repeat import say_once
 from astrologer.composition.plain_words import PlainWordsPacket, _alias_in, lord_houses
 from astrologer.knowledge.commentary import (
     CommentaryContext,
@@ -522,6 +527,9 @@ class PlainWordsPanel:
         paragraphs[len(walkthroughs) : len(walkthroughs)] = [
             _commentary_paragraph(item, rules_by_default=by_default) for item in commentaries
         ]
+        # NEXT-MATCHING-01 (owner decision, 2026-12-12): any other sentence the panel would say
+        # twice is said the first time only (template v6).
+        paragraphs = said_once(paragraphs)
         explanation = PlainWordsExplanation(
             explainer_version=DETERMINISTIC_EXPLAINER_VERSION,
             prompt_version="none",
@@ -686,6 +694,24 @@ def shared_closings(
                 update={"text": text[: len(text) - len(closing)].rstrip()}
             )
     return result
+
+
+def said_once(paragraphs: Sequence[PlainWordsParagraph]) -> list[PlainWordsParagraph]:
+    """NEXT-MATCHING-01 (owner decision, 2026-12-12; panel template v6): the panel's paragraphs
+    with any sentence said earlier in the panel shown only the first time (the shared middle
+    sentences of the P5a and P5b plain words, say).  It runs after :func:`shared_closings`, which
+    keeps a shared closing sentence after the last paraphrase that ends with it.  No record is
+    changed; a commentary is never shortened (it is shown word for word, with its label); a
+    paragraph left with no sentence is dropped."""
+    texts = say_once(
+        [paragraph.text for paragraph in paragraphs],
+        protected={i for i, paragraph in enumerate(paragraphs) if paragraph.topic == "commentary"},
+    )
+    return [
+        paragraph if text == paragraph.text else paragraph.model_copy(update={"text": text})
+        for paragraph, text in zip(paragraphs, texts, strict=True)
+        if text
+    ]
 
 
 def _rule_paragraph(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CONSENT_ITEMS, CONSENT_STORAGE_KEY, CONSENT_VERSION, DISCLAIMER_POINTS, DISCLAIMER_SHORT, KNOWN_STORAGE_KEYS, clearLocalData, readConsent, writeConsent } from "./privacy";
+import { CONSENT_ITEMS, CONSENT_STORAGE_KEY, CONSENT_VERSION, DISCLAIMER_POINTS, DISCLAIMER_SHORT, KNOWN_STORAGE_KEYS, MATCH_PERMISSION_LABEL, clearLocalData, readConsent, writeConsent } from "./privacy";
 
 function storage(seed: Record<string, string> = {}, enumerable = true) {
   const values = new Map(Object.entries(seed));
@@ -53,6 +53,14 @@ describe("notice and disclaimer wording", () => {
   it("states what is used, why, how long and who else receives it", () => {
     expect(CONSENT_ITEMS.map((item) => item.term)).toEqual(["What is used", "Why", "How long it is kept", "Who else receives it"]);
     expect(CONSENT_ITEMS.find((item) => item.term === "How long it is kept")?.detail).toContain("deleted after 30 minutes");
+  });
+
+  it("covers the other person's details for a match: used, kept in the tab, cleared on deletion", () => {
+    const text = CONSENT_ITEMS.map((item) => item.detail).join(" ");
+    expect(text).toContain("the other person's date, time and place of birth");
+    expect(text).toContain("only with their permission");
+    expect(CONSENT_ITEMS.find((item) => item.term === "How long it is kept")?.detail).toContain("which also clears the other person's details");
+    expect(MATCH_PERMISSION_LABEL).toContain("permission");
   });
 
   it("covers interpretation, advice and a child's sex", () => {
