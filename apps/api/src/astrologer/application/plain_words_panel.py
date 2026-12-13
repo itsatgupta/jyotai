@@ -29,6 +29,13 @@ explains, from code and fixed templates only, what the answer already contains:
    one only with the beta toggle;
    and the timing note says what the Career timing readings under general approval are.
 
+NEXT-PANEL-FIX-2 (owner decision, 2026-12-12; template v5): when two or more of the paraphrases a
+panel shows end with the same closing sentence (two owner-approved Wealth paraphrases end "This is
+what the text says."), that sentence is rendered only after the last of them
+(:func:`shared_closings`).  No approved text is changed: an earlier paraphrase is shown without
+its closing sentence, which the last one then states for both.  The Astrologer's view's reference
+form keeps each paraphrase whole.
+
 Every value (sign, planet, house, nakshatra, date) comes from the calculated chart, the Dasha
 engine or the finished answer; nothing is interpreted.  The panel fills the same
 ``PlainWordsExplanation`` contract as the live explainer, with model "none".
@@ -86,6 +93,7 @@ from astrologer.knowledge.plain_words_paraphrases import (
     approved_paraphrases,
     statement_sha256,
 )
+from astrologer.knowledge.plain_words_paraphrases import _sentences as _paraphrase_sentences
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
 PANEL_PROVIDER_ID: Final = "jyotai-deterministic"
@@ -498,6 +506,11 @@ class PlainWordsPanel:
             for paragraph in paragraphs[len(walkthroughs) :]
         ]
         view_form = PanelViewForm(paragraphs=tuple(forms), values=tuple(values.values()))
+        # NEXT-PANEL-FIX-2: in the panel the reader sees, a closing sentence two paraphrases share
+        # is said once, after the last.  The reference form keeps each paraphrase whole, as the
+        # view renders a rule's plain words in full by its reference (so every view request is
+        # unchanged).
+        paragraphs = shared_closings(paragraphs, self._approved.values())
         # After the walkthroughs (owner, 2026-12-11).  Not part of the view's form: the view
         # carries its own commentaries.
         # NEXT-PANEL-FIX: the provisional rules shown by default (under the general approval).
@@ -628,6 +641,51 @@ class PlainWordsPanel:
             )
             for entry in list(chosen.values())[:MAX_TERMS]
         ]
+
+
+_PARAPHRASE_CITE: Final = "paraphrase:"
+
+
+def closing_sentence(text: str) -> str | None:
+    """The last sentence of a paraphrase of two or more sentences (None for one sentence)."""
+    sentences = _paraphrase_sentences(text)
+    return sentences[-1].strip() if len(sentences) >= 2 else None
+
+
+def shared_closings(
+    paragraphs: Sequence[PlainWordsParagraph], records: Collection[ParaphraseRecord]
+) -> list[PlainWordsParagraph]:
+    """NEXT-PANEL-FIX-2 (owner decision, 2026-12-12): ``paragraphs`` with each closing sentence
+    that two or more of the paraphrases shown end with ("This is what the text says.") rendered
+    only after the last of them.  A paraphrase paragraph is one citing ``paraphrase:<rule id>``
+    (a rule's, a timing rule's or a provisional item's plain words), whose text ends with the
+    record's text; the records themselves are never changed."""
+    by_rule = {record.rule_id: record for record in records}
+    closings: dict[int, str] = {}
+    for index, paragraph in enumerate(paragraphs):
+        record = next(
+            (
+                by_rule[cite.removeprefix(_PARAPHRASE_CITE)]
+                for cite in paragraph.cites
+                if cite.startswith(_PARAPHRASE_CITE)
+                and cite.removeprefix(_PARAPHRASE_CITE) in by_rule
+            ),
+            None,
+        )
+        if record is None or not paragraph.text.endswith(record.text):
+            continue
+        closing = closing_sentence(record.text)
+        if closing is not None and paragraph.text.endswith(" " + closing):
+            closings[index] = closing
+    last = {closing: index for index, closing in closings.items()}
+    result = list(paragraphs)
+    for index, closing in closings.items():
+        if last[closing] != index:
+            text = paragraphs[index].text
+            result[index] = paragraphs[index].model_copy(
+                update={"text": text[: len(text) - len(closing)].rstrip()}
+            )
+    return result
 
 
 def _rule_paragraph(

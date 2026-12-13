@@ -43,8 +43,10 @@ from astrologer.application.commentary_selection import (
 from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.application.plain_words_panel import PanelViewForm
 from astrologer.composition.astro_view import (
+    GENERAL_APPROVAL_LABEL_REF,
+    GENERAL_APPROVAL_LABEL_ROLE,
     INPUT_VERSION,
-    INPUT_VERSION_V7,
+    INPUT_VERSION_V8,
     AstroViewInput,
     InputVersion,
     ViewCommentary,
@@ -53,7 +55,7 @@ from astrologer.composition.astro_view import (
     ViewRule,
 )
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
-from astrologer.composition.models import DetailedComposedAnswer
+from astrologer.composition.models import GENERAL_APPROVAL_LABEL, DetailedComposedAnswer
 from astrologer.composition.plain_words import PLANETS, _entities
 from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
 from astrologer.knowledge.plain_words_paraphrases import ParaphraseRecord, statement_sha256
@@ -315,18 +317,28 @@ def build_astro_view_input(
     carries the unlocked commentaries whose situation holds in ``context``, at most two, in the
     owner's order (timing rule, natal rule, running period, synthesis point), each bound to the
     reference it goes with (its rule's, or the area's period sentence) and carrying its label;
-    otherwise it is v5, exactly as before."""
+    otherwise it is v5, exactly as before.
+
+    NEXT-PANEL-FIX-2 (owner decision, 2026-12-12): the input is v8 (v7 with each reading under the
+    reviewer's general approval given with its label, which the view describes it with) whenever
+    a commentary is unlocked or the answer shows a reading under general approval."""
     refs = _References()
     rules: list[ViewRule] = []
 
-    def rule(ref: str, kind: str, statement: str) -> None:
+    def rule(ref: str, kind: str, statement: str, *, general_approval: bool = False) -> None:
         if _held(statement):
             return
         record = approved.get(statement_sha256(statement))
         plain_words = record.text if record is not None else None
         rules.append(
             ViewRule.model_validate(
-                {"ref": ref, "kind": kind, "statement": statement, "plain_words": plain_words}
+                {
+                    "ref": ref,
+                    "kind": kind,
+                    "statement": statement,
+                    "plain_words": plain_words,
+                    "general_approval": general_approval,
+                }
             )
         )
         # The reference renders the owner-approved plain words, never the admitted statement
@@ -353,7 +365,21 @@ def build_astro_view_input(
     }
     for index, provisional in enumerate(answer.provisional_interpretations, 1):
         if id(provisional) in seen:
-            rule(f"prov:v{index}", "provisional item", provisional.statement)
+            rule(
+                f"prov:v{index}",
+                "provisional item",
+                provisional.statement,
+                general_approval=provisional.approval == "REVIEWER_GENERAL_APPROVAL",
+            )
+    # NEXT-PANEL-FIX-2 (v8): the label of the readings under general approval, rendered by the app
+    # from its reference (the models read its role only).
+    if any(item.general_approval for item in rules):
+        refs.add(
+            GENERAL_APPROVAL_LABEL_REF,
+            "noun phrase",
+            GENERAL_APPROVAL_LABEL,
+            role=GENERAL_APPROVAL_LABEL_ROLE,
+        )
     # The parts of the panel the view explains, in reference form: everything but the Dasha
     # walkthrough (its periods come as the two sentences below).
     panel_paragraphs = [
@@ -414,11 +440,16 @@ def build_astro_view_input(
     if periods_other is not None:
         refs.add("fact:periods_other", "sentence", periods_other, role=PERIODS_OTHER_ROLE)
     timing_note = next((p.text for p in panel_paragraphs if p.topic == "no_date_or_ranking"), "")
-    # NEXT-COMMENTARY-01 and -02: the unlocked commentaries for this answer (input v7 only).
-    version: InputVersion = INPUT_VERSION
+    # NEXT-COMMENTARY-01 and -02: the unlocked commentaries for this answer (input v7, now v8).
+    # NEXT-PANEL-FIX-2: v8 also for a reading under general approval without any commentary.
+    unlocked = commentary is not None and commentary.active
+    version: InputVersion = (
+        INPUT_VERSION_V8
+        if unlocked or any(item.general_approval for item in rules)
+        else INPUT_VERSION
+    )
     commentaries: list[ViewCommentary] = []
-    if commentary is not None and commentary.active:
-        version = INPUT_VERSION_V7
+    if commentary is not None and unlocked:
         rule_refs = {
             statement_sha256(item.statement): item.ref for item in rules if item.ref in refs.items
         }
@@ -499,10 +530,12 @@ def build_astro_view_input(
         input_version=version,
         domain=domain,
         area=_AREAS.get(domain, domain),
-        # NEXT-PANEL-FIX: also when a provisional rule is read by default (under the general
-        # approval), so that the view labels it and must cover it.
+        # NEXT-PANEL-FIX: also when a provisional rule is read by default, so that the view labels
+        # it and must cover it; NEXT-PANEL-FIX-2: a draft one only (a reading under general
+        # approval has its own section and is described with its label, never as provisional
+        # with the toggle off).
         include_provisional=include_provisional
-        or any(item.kind == "provisional item" for item in rules),
+        or any(item.kind == "provisional item" and not item.general_approval for item in rules),
         panel=tuple(panel_paragraphs),
         answer_parts=tuple(answer_parts),
         rules=tuple(rules),
@@ -510,7 +543,5 @@ def build_astro_view_input(
         timing_note=timing_note,
         held_values=tuple(dict.fromkeys(text for text in held if text)),
         commentaries=tuple(commentaries),
-        commentary_release=commentary.release_id
-        if version == INPUT_VERSION_V7 and commentary
-        else None,
+        commentary_release=commentary.release_id if commentary is not None and unlocked else None,
     )

@@ -55,6 +55,15 @@ name what it introduces, and a commentary standing in for its rule's plain words
 rule) and the judge is given the provisional lead and the glossary's phrases word for word; the
 whole view is at most 400 words, the commentaries included.  While no commentary is unlocked the
 view runs exactly as v5.
+
+NEXT-PANEL-FIX-2 (input, prompts and checks v8; the owner's decision of 2026-12-12; tested with
+the stand-in writer only, no gate run): v7, with each reading under the reviewer's general approval
+(a provisional item his general approval covers) described with its label, which the app renders
+word for word ("Approved by Pandit Shastri (general approval); itemised review after launch") from
+a reference the writer puts in the reading's lead (``{name:general_approval_label}``; the models
+never read the label itself), never as "not yet checked by the expert reviewer", which stays the
+description of a draft item (shown only with the toggle).  v8 is used whenever a commentary is
+unlocked or the answer shows a reading under general approval; otherwise the view runs as v5.
 """
 
 import asyncio
@@ -86,6 +95,7 @@ from astrologer.composition.models import (
     ASTRO_VIEW_MIN_PARAGRAPHS,
     ASTRO_VIEW_PARAGRAPH_MAX_CHARS,
     ASTRO_VIEW_V6_PARAGRAPH_MAX_CHARS,
+    GENERAL_APPROVAL_LABEL,
     AstrologersView,
     AstroViewParagraph,
     AstroViewSegment,
@@ -159,11 +169,24 @@ INPUT_VERSION_V7: Final = "astro-view-input-v7"
 WRITER_PROMPT_VERSION_V7: Final = "astro-view-writer-v7"
 JUDGE_PROMPT_VERSION_V7: Final = "astro-view-judge-v7"
 CHECKS_VERSION_V7: Final = "astro-view-checks-v7"
-InputVersion = Literal["astro-view-input-v5", "astro-view-input-v7"]
+# v8 (NEXT-PANEL-FIX-2, the owner's decision of 2026-12-12; never run against a model yet): v7, with
+# each reading under the reviewer's general approval marked in the input
+# (``ViewRule.general_approval``; its own section, ``general_approval``) and described with its
+# label, which the app renders from the reference :data:`GENERAL_APPROVAL_LABEL_REF` in its lead
+# (``GENERAL_APPROVAL_LEAD``), never as "not yet checked by the expert reviewer"; the checks
+# require the reference in its lead (``general_approval_not_labelled``) and reject "not yet
+# checked" said of it (``general_approval_mislabelled``).  Used whenever a commentary is unlocked or
+# the answer shows a reading under general approval.
+INPUT_VERSION_V8: Final = "astro-view-input-v8"
+WRITER_PROMPT_VERSION_V8: Final = "astro-view-writer-v8"
+JUDGE_PROMPT_VERSION_V8: Final = "astro-view-judge-v8"
+CHECKS_VERSION_V8: Final = "astro-view-checks-v8"
+InputVersion = Literal["astro-view-input-v5", "astro-view-input-v7", "astro-view-input-v8"]
 # The writer prompt, judge prompt and checks versions for each input version.
 VERSIONS: Final[Mapping[str, tuple[str, str, str]]] = {
     INPUT_VERSION: (WRITER_PROMPT_VERSION, JUDGE_PROMPT_VERSION, CHECKS_VERSION),
     INPUT_VERSION_V7: (WRITER_PROMPT_VERSION_V7, JUDGE_PROMPT_VERSION_V7, CHECKS_VERSION_V7),
+    INPUT_VERSION_V8: (WRITER_PROMPT_VERSION_V8, JUDGE_PROMPT_VERSION_V8, CHECKS_VERSION_V8),
 }
 # The one lead before each rule reference, word for word (owner, 2026-12-05: fix b); the check
 # accepts "also" after "The answer".
@@ -174,6 +197,19 @@ RULE_LEADS: Final[Mapping[str, str]] = {
     "provisional item": "The answer shows a provisional item, not yet checked by the expert "
     "reviewer; in plain words, it says this:",
 }
+# v8 (NEXT-PANEL-FIX-2): the reference the app renders as the label of a reading under the
+# reviewer's general approval (word for word: GENERAL_APPROVAL_LABEL; the models read its role
+# only, so they never see who approved what), and the example lead of such a reading, which gives
+# the label (as the web's "Readings under general approval" and the panel do).
+GENERAL_APPROVAL_LABEL_REF: Final = "name:general_approval_label"
+GENERAL_APPROVAL_LABEL_ROLE: Final = (
+    "the label the app shows with each reading under general approval, word for word (who "
+    "approved it in general, and that it is reviewed item by item later)"
+)
+GENERAL_APPROVAL_LEAD: Final = (
+    "The answer also shows a reading under general approval, marked "
+    '"{' + GENERAL_APPROVAL_LABEL_REF + '}"; in plain words, it says this:'
+)
 DEFAULT_DEADLINE_SECONDS: Final = 45.0
 # A ticket (the answer's handle on its view) is single-use and kept at most this long.
 TICKET_TTL_SECONDS: Final = 600.0
@@ -274,6 +310,22 @@ _REWRITE_HINTS_V7: Final[Mapping[str, str]] = {
     'rule, a running period\'s after {fact:periods_domain}); a commentary with no "goes_with" '
     "in the first paragraph, after the chart factors; never in the last paragraph",
 }
+_REWRITE_HINTS_V8: Final[Mapping[str, str]] = {
+    **_REWRITE_HINTS_V7,
+    "rule_not_introduced": "introduce each rule reference, and each commentary that stands in "
+    "for its rule, with a short lead of your own that names the rule, right before it: a "
+    'reviewed rule ("rule"), a reviewed timing rule ("timing rule"), a reading under general '
+    'approval (its "label" reference), a provisional item without a "label" ("provisional", not '
+    "yet checked by the expert reviewer)",
+    "provisional_not_labelled": 'the paragraph with a provisional item that has no "label" must '
+    "call it provisional, not yet checked by the expert reviewer",
+    "general_approval_not_labelled": "introduce each reading under general approval (an entry "
+    'with a "label") with a lead that writes its "label" reference, right before the reading\'s '
+    f"own reference, for example: {GENERAL_APPROVAL_LEAD}",
+    "general_approval_mislabelled": "a reading under general approval is covered by the "
+    'reviewer\'s general approval: describe it with its "label" reference, never as not yet '
+    "checked by the expert reviewer",
+}
 # Checks whose detail is measured on the rendered text (with the chart's values) or comes from
 # text the writer does not read (a rule's admitted statement): never sent back to the writer.
 _RENDERED_DETAILS: Final = frozenset(
@@ -335,6 +387,16 @@ class ViewRule(_Frozen):
     kind: Literal["reviewed rule", "reviewed timing rule", "provisional item"]
     statement: str = Field(min_length=1)
     plain_words: str | None = None
+    # NEXT-PANEL-FIX-2 (v8): a provisional item the reviewer's general approval covers (a reading
+    # under general approval): the view describes it with its label, rendered by the app from
+    # GENERAL_APPROVAL_LABEL_REF.
+    general_approval: bool = False
+
+    @model_validator(mode="after")
+    def _only_a_provisional_item_is_under_general_approval(self) -> "ViewRule":
+        if self.general_approval and self.kind != "provisional item":
+            raise ValueError("only a provisional item is under the general approval")
+        return self
 
 
 class ViewCommentary(_Frozen):
@@ -366,7 +428,9 @@ class ViewPanelParagraph(_Frozen):
     provisional: bool = False
 
 
-SectionId = Literal["chart_factors", "d9_factors", "rules", "provisional", "periods"]
+SectionId = Literal[
+    "chart_factors", "d9_factors", "rules", "general_approval", "provisional", "periods"
+]
 # What each section of the answer covers, as the models read it (no chart value).
 SECTION_COVERS: Final[Mapping[str, str]] = {
     "chart_factors": "how the area is read in your birth chart (D1): the Lagna, the area's "
@@ -374,6 +438,8 @@ SECTION_COVERS: Final[Mapping[str, str]] = {
     "names one",
     "d9_factors": "the calculated D9 (Navamsa) positions the answer shows",
     "rules": "the reviewed rules the answer shows, each through its plain words",
+    "general_approval": "the readings under general approval the answer shows, each described "
+    "with its label",
     "provisional": "the provisional items the answer shows, each called provisional",
     "periods": "how the periods relate to the question",
 }
@@ -424,8 +490,14 @@ class AstroViewInput(_Frozen):
 
     @model_validator(mode="after")
     def _commentaries_only_in_v7(self) -> "AstroViewInput":
-        if self.commentaries and self.input_version != INPUT_VERSION_V7:
-            raise ValueError("reviewed commentaries come with input v7 only")
+        if self.commentaries and not self.v7:
+            raise ValueError("reviewed commentaries come with input v7 or v8 only")
+        if any(rule.general_approval for rule in self.rules):
+            label = next((r for r in self.references if r.id == GENERAL_APPROVAL_LABEL_REF), None)
+            if not self.v8:
+                raise ValueError("a reading under general approval comes with input v8 only")
+            if label is None or label.text != GENERAL_APPROVAL_LABEL or label.shown:
+                raise ValueError("a reading under general approval comes with its label reference")
         refs = {reference.id for reference in self.references}
         for commentary in self.commentaries:
             if commentary.ref not in refs or (
@@ -436,7 +508,12 @@ class AstroViewInput(_Frozen):
 
     @property
     def v7(self) -> bool:
-        return self.input_version == INPUT_VERSION_V7
+        """Input v7 or later (v8 is v7 with the readings under general approval labelled)."""
+        return self.input_version in {INPUT_VERSION_V7, INPUT_VERSION_V8}
+
+    @property
+    def v8(self) -> bool:
+        return self.input_version == INPUT_VERSION_V8
 
     def by_id(self) -> dict[str, ViewReference]:
         return {reference.id: reference for reference in self.references}
@@ -504,10 +581,22 @@ class AstroViewInput(_Frozen):
             return [*ids, *(c.ref for c in self.commentaries if c.goes_with in ids)]
 
         add("rules", with_commentaries([r.ref for r in self.rules if r.kind != "provisional item"]))
+        # v8: the readings under general approval, always (shown by default), apart from the
+        # draft items (toggle on).
+        add(
+            "general_approval",
+            with_commentaries([r.ref for r in self.rules if r.general_approval]),
+        )
         if self.include_provisional:
             add(
                 "provisional",
-                with_commentaries([r.ref for r in self.rules if r.kind == "provisional item"]),
+                with_commentaries(
+                    [
+                        r.ref
+                        for r in self.rules
+                        if r.kind == "provisional item" and not r.general_approval
+                    ]
+                ),
             )
         add("periods", ["fact:periods_domain"])
         return tuple(found)
@@ -570,6 +659,12 @@ class AstroViewInput(_Frozen):
                     "kind": rule.kind,
                     "owner_approved_plain_words": rule.plain_words,
                 }
+                # v8: a reading under general approval, with the reference its label renders from.
+                | (
+                    {"label": "{" + GENERAL_APPROVAL_LABEL_REF + "}"}
+                    if rule.general_approval
+                    else {}
+                )
                 for rule in self.rules
             ],
             "references": [
@@ -1197,6 +1292,98 @@ def judge_instructions_v7(glossary: Glossary) -> str:
     )
 
 
+# --- v8 instructions (NEXT-PANEL-FIX-2) ----------------------------------------------------------
+
+# Example leads the v8 judge is given word for word: v7's and the lead of a reading under general
+# approval, which gives its label.
+EXAMPLE_LEADS_V8: Final = (*EXAMPLE_LEADS_V7, GENERAL_APPROVAL_LEAD)
+
+
+def _leads(leads: Sequence[str]) -> str:
+    return "; ".join(f'"{lead}"' for lead in leads)
+
+
+# v8 = v7 with these passages changed (owner decision, 2026-12-12: a reading under the reviewer's
+# general approval is described with its label, never as "not yet checked by the expert reviewer",
+# which stays the description of a provisional item without a label, a draft shown with the toggle).
+_WRITER_V8_CHANGES: Final = (
+    (
+        "short lead that names what it is (a reviewed rule; a reviewed timing rule; a provisional "
+        "item, not yet checked by the expert reviewer)",
+        "short lead that names what it is (a reviewed rule; a reviewed timing rule; a reading "
+        'under general approval, an entry with a "label", marked with its "label" reference; a '
+        'provisional item without a "label", not yet checked by the expert reviewer)',
+    ),
+    (
+        'call any text "owner-approved", "approved" or "reviewed commentary" (the app labels it).',
+        'call any text "owner-approved", "approved" or "reviewed commentary" (the app labels it; '
+        'a reading\'s "label" reference renders its label). Never call a reading under general '
+        'approval "not yet checked by the expert reviewer": that is said only of a provisional '
+        'item without a "label".',
+    ),
+    (
+        'When "provisional_items_included" is true, give each provisional item ({prov:...}) the '
+        "same way, its lead calling it provisional, in this same paragraph.",
+        'Give each reading under general approval (a {prov:...} entry with a "label") the same '
+        "way, in this same paragraph, its lead calling it a reading under general approval and "
+        'writing its "label" reference, for example: '
+        + GENERAL_APPROVAL_LEAD
+        + ' When "provisional_items_included" is true, give each provisional item without a '
+        '"label" the same way, its lead calling it provisional, in this same paragraph.',
+    ),
+    (
+        "(the chart factors and the D9 in the first, the rules and provisional items in the "
+        "second, the periods in the third)",
+        "(the chart factors and the D9 in the first, the rules, the readings under general "
+        "approval and the provisional items in the second, the periods in the third)",
+    ),
+    (
+        '- mention provisional items unless "provisional_items_included" is true.',
+        '- write "provisional" unless "provisional_items_included" is true (a reading under '
+        'general approval is described with its "label" reference).',
+    ),
+)
+_JUDGE_V8_CHANGES: Final = (
+    (_leads(EXAMPLE_LEADS_V7), _leads(EXAMPLE_LEADS_V8)),
+    (
+        '. Calling a provisional item provisional and "not yet checked by the expert reviewer" is '
+        "supported (the GLOSSARY says so).",
+        '. Calling a provisional item without a "label" provisional and "not yet checked by the '
+        'expert reviewer" is supported (the GLOSSARY says so). A reading under general approval '
+        '(its entry in "rules_shown_in_the_answer" has a "label") called a reading under general '
+        'approval and marked with its "label" reference is supported (the reference renders the '
+        'label the app shows with it); calling it "not yet checked by the expert reviewer" is not.',
+    ),
+    (
+        'calls a text "owner-approved" or "approved"; presents a provisional item as reviewed or '
+        "without calling it provisional;",
+        'calls a text "owner-approved" or "approved"; presents a provisional item as reviewed, or '
+        'one without a "label" without calling it provisional; describes a reading under general '
+        'approval without its "label" reference, or as "not yet checked by the expert reviewer";',
+    ),
+)
+
+
+def _changed(text: str, changes: Sequence[tuple[str, str]]) -> str:
+    for old, new in changes:
+        if text.count(old) != 1:
+            raise ValueError(f"the v7 instructions no longer hold: {old[:60]!r}")
+        text = text.replace(old, new)
+    return text
+
+
+def writer_instructions_v8(glossary: Glossary) -> str:
+    """The writer's fixed instructions for input v8: v7's, with each reading under general approval
+    described with its label (:data:`_WRITER_V8_CHANGES`)."""
+    return _changed(writer_instructions_v7(glossary), _WRITER_V8_CHANGES)
+
+
+def judge_instructions_v8(glossary: Glossary) -> str:
+    """The judge's fixed instructions for input v8: v7's, with the lead of a reading under general
+    approval among the examples and its label supported (:data:`_JUDGE_V8_CHANGES`)."""
+    return _changed(judge_instructions_v7(glossary), _JUDGE_V8_CHANGES)
+
+
 WRITER_SCHEMA: Final[dict[str, object]] = {
     "type": "object",
     "properties": {"paragraphs": {"type": "array", "items": {"type": "string"}}},
@@ -1454,17 +1641,26 @@ _LEAD_WORDS: Final[Mapping[str, re.Pattern[str]]] = {
     "provisional item": re.compile(r"\bprovisional\b", re.I),
 }
 LEAD_WINDOW_CHARS: Final = 300
+# v8: a reading under general approval described as not yet checked (the description of a draft).
+_NOT_YET_CHECKED: Final = re.compile(
+    r"\bnot\s+(?:yet\s+)?(?:been\s+)?checked\b|\bunchecked\b", re.I
+)
 
 
-def _lead_before(paragraph: str, position: int, refs: Mapping[str, ViewReference]) -> str:
-    """The writer's own words before ``position``: back to the end of the previous sentence
+def _lead_window(paragraph: str, position: int, refs: Mapping[str, ViewReference]) -> str:
+    """The draft before ``position``, references kept: back to the end of the previous sentence
     reference in the paragraph, at most :data:`LEAD_WINDOW_CHARS` characters."""
     start = max(0, position - LEAD_WINDOW_CHARS)
     for match in REFERENCE_RE.finditer(paragraph, 0, position):
         reference = refs.get(match.group()[1:-1])
         if reference is not None and reference.form == "sentence" and match.end() <= position:
             start = max(start, match.end())
-    return own_words(paragraph[start:position])
+    return paragraph[start:position]
+
+
+def _lead_before(paragraph: str, position: int, refs: Mapping[str, ViewReference]) -> str:
+    """The writer's own words before ``position`` (:func:`_lead_window`, references blanked)."""
+    return own_words(_lead_window(paragraph, position, refs))
 
 
 def _segments(rendered: str, texts: Mapping[str, str]) -> tuple[Segment, ...]:
@@ -1552,6 +1748,15 @@ def view_problems(
         *(entry.text for entry in glossary.entries),
     ]
     rule_kinds = {rule.ref: rule.kind for rule in view_input.rules}
+    # v8: the readings under general approval (and the commentaries standing in for one), and the
+    # draft items.
+    general = {rule.ref for rule in view_input.rules if rule.general_approval}
+    general |= {c.ref for c in view_input.commentaries if c.goes_with in general}
+    drafts = {
+        rule.ref
+        for rule in view_input.rules
+        if rule.kind == "provisional item" and not rule.general_approval
+    }
     d9_refs = {
         ref
         for section in view_input.sections()
@@ -1596,16 +1801,17 @@ def view_problems(
             for match in _APPROVAL_LABEL.finditer(own)
         ]
         if v7:
-            # Free leads (v7): the writer's words before a rule name what it introduces.
-            problems += [
-                CheckRejection("rule_not_introduced", match.group()[1:-1])
-                for match in REFERENCE_RE.finditer(paragraph)
-                if match.group()[1:-1] in rule_kinds
-                and _LEAD_WORDS[rule_kinds[match.group()[1:-1]]].search(
-                    _lead_before(paragraph, match.start(), refs)
-                )
-                is None
-            ]
+            # Free leads (v7): the writer's words before a rule name what it introduces; v8: a
+            # reading under general approval's give its label and never call it not yet checked.
+            for match in REFERENCE_RE.finditer(paragraph):
+                ref = match.group()[1:-1]
+                if ref not in rule_kinds:
+                    continue
+                lead = _lead_window(paragraph, match.start(), refs)
+                if ref in general:
+                    problems += _general_approval_lead_problems(ref, lead)
+                elif _LEAD_WORDS[rule_kinds[ref]].search(own_words(lead)) is None:
+                    problems.append(CheckRejection("rule_not_introduced", ref))
         else:
             problems += [
                 CheckRejection("rule_lead", match.group()[1:-1])
@@ -1673,10 +1879,18 @@ def view_problems(
         ]
         if not view_input.include_provisional and re.search(r"\bprovisional\b", free, re.I):
             problems.append(CheckRejection("provisional_without_toggle"))
-        if any(ref.startswith("prov:") for ref in cited) and not re.search(
-            r"\bprovisional\b", free, re.I
-        ):
+        if any(
+            ref.startswith("prov:") and (ref in drafts or not view_input.v8) for ref in cited
+        ) and not re.search(r"\bprovisional\b", free, re.I):
             problems.append(CheckRejection("provisional_not_labelled"))
+        # v8: "not yet checked" in a paragraph about a reading under general approval and no
+        # draft item (where both are, each lead is checked above).
+        if (
+            general & set(cited)
+            and not drafts & set(cited)
+            and (found := _NOT_YET_CHECKED.search(free))
+        ):
+            problems.append(CheckRejection("general_approval_mislabelled", found.group()))
         rendered_all.append(rendered)
         cites_all.append(tuple(dict.fromkeys(cited)))
         segments_all.append(
@@ -1729,12 +1943,12 @@ def view_problems(
             reference = "{" + commentary.ref + "}"
             for paragraph in paragraphs:
                 position = paragraph.find(reference)
-                if position >= 0 and (
-                    _LEAD_WORDS[rule_kinds[commentary.goes_with]].search(
-                        _lead_before(paragraph, position, refs)
-                    )
-                    is None
-                ):
+                if position < 0:
+                    continue
+                lead = _lead_window(paragraph, position, refs)
+                if commentary.goes_with in general:
+                    problems += _general_approval_lead_problems(commentary.ref, lead)
+                elif _LEAD_WORDS[rule_kinds[commentary.goes_with]].search(own_words(lead)) is None:
                     problems.append(CheckRejection("rule_not_introduced", commentary.ref))
     if complete:
         words = view_words(rendered_all)
@@ -1748,6 +1962,18 @@ def view_problems(
     if problems:
         return problems, None
     return [], CheckedView(tuple(rendered_all), tuple(cites_all), tuple(segments_all))
+
+
+def _general_approval_lead_problems(ref: str, lead: str) -> list[CheckRejection]:
+    """v8: the lead of a reading under general approval (or of the commentary standing in for
+    it; ``lead`` with its references) writes the label's reference, so the reader sees the label
+    word for word, and never calls the reading not yet checked."""
+    problems: list[CheckRejection] = []
+    if "{" + GENERAL_APPROVAL_LABEL_REF + "}" not in lead:
+        problems.append(CheckRejection("general_approval_not_labelled", ref))
+    if (found := _NOT_YET_CHECKED.search(own_words(lead))) is not None:
+        problems.append(CheckRejection("general_approval_mislabelled", found.group()))
+    return problems
 
 
 def _commentary_in_place(paragraphs: Sequence[str], commentary: ViewCommentary) -> bool:
@@ -2031,6 +2257,12 @@ class AstroViewWriter:
                 writer_instructions_v7(self._glossary),
                 judge_instructions_v7(self._glossary),
             ),
+            # NEXT-PANEL-FIX-2: v8 whenever a commentary is unlocked or a reading under general
+            # approval is shown.
+            INPUT_VERSION_V8: (
+                writer_instructions_v8(self._glossary),
+                judge_instructions_v8(self._glossary),
+            ),
         }
         self._deadline = deadline_seconds
         self._cache = cache
@@ -2146,8 +2378,13 @@ class AstroViewWriter:
                 writer_model=self._writer_model,
                 judge_model=self._judge_model,
                 input_sha256=view_input.payload_sha256(),
+                # NEXT-PANEL-FIX-2: a draft item only (the web hides such a view while the toggle
+                # is off); a reading under general approval is shown by default.
                 mentions_provisional=view_input.include_provisional
-                and any(rule.kind == "provisional item" for rule in view_input.rules),
+                and any(
+                    rule.kind == "provisional item" and not rule.general_approval
+                    for rule in view_input.rules
+                ),
                 writer_latency_ms=writer_ms,
                 judge_latency_ms=judge_ms,
                 paragraphs=tuple(
@@ -2236,7 +2473,13 @@ class AstroViewWriter:
         writer_instructions_text, judge_instructions_text = self._instructions[
             view_input.input_version
         ]
-        hints = _REWRITE_HINTS_V7 if view_input.v7 else _REWRITE_HINTS
+        hints = (
+            _REWRITE_HINTS_V8
+            if view_input.v8
+            else _REWRITE_HINTS_V7
+            if view_input.v7
+            else _REWRITE_HINTS
+        )
         for draft in range(MAX_REWRITES + 1):
             if self._past_deadline(started):
                 attempt.timed_out = True

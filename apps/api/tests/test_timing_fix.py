@@ -235,9 +235,10 @@ def test_without_a_library_the_panel_is_the_one_before() -> None:
 
 def test_the_three_drafts_pass_every_wording_guard_and_wait_for_the_owner() -> None:
     corpus = active_paraphrase_corpus()
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v4"
+    # v5 (NEXT-PANEL-FIX-2) adds the drafts for P1, P3, P4 and P6 (``test_panel_fix_2``).
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v5"
     rules = {rule.rule_id: rule for rule in rule_catalogue()}
-    drafts = [record for record in corpus.records if record.kind == "timing_reading"]
+    drafts = [record for record in corpus.records if record.rule_id in READING_IDS]
     assert [record.rule_id for record in drafts] == list(READING_IDS)
     for record in drafts:
         assert record.status == "DRAFT" and record.owner_approval is None
@@ -262,7 +263,7 @@ def _approved_readings() -> ParaphraseCorpus:
                         approved_on=corpus.records[0].drafted_by.drafted_on
                     ),
                 }
-                if record.kind == "timing_reading"
+                if record.rule_id in READING_IDS
                 else record.model_dump()
                 for record in corpus.records
             ],

@@ -88,6 +88,16 @@ _MODEL_NAMES: Final = {"claude-haiku-5-5": "Claude Haiku 5.5", "claude-opus-5-5"
 # ticked by engineering into ``docs/review/plain-words-review.owner-2026-12-03-round2.md`` and
 # recorded with ``--apply`` (corpus v3, 40 of 40 owner-approved).  Keyed by rule id.
 _ROUND2: Final = "Round 2 (2026-12-03): recorded as the owner's edit"
+# NEXT-PANEL-FIX-2 (found while checking the new drafts): P5a and P5b share two sentences besides
+# their closing one, which the panel says once (owner decision, 2026-12-12); these two it would say
+# twice in a Career answer showing both readings, once both are approved.
+_P5_SHARED: Final = (
+    "Note (NEXT-PANEL-FIX-2): its middle sentences ('That word is about the quality of the "
+    "period.' and 'The text names no result for work or status, so read it as context only.') are "
+    "the same as the other P5 reading's. A Career answer can show both readings; once both are "
+    "approved, the panel would say these two sentences twice (only a shared closing sentence is "
+    "said once). You may want to edit one of the two before approving."
+)
 ENGINEERING_NOTES: Final[dict[str, str]] = {
     "bphs.d1.house_lord.10.equals_9.v1": (
         f"{_ROUND2}, with engineering's fix 'family support, companions or friends, maternal "
@@ -124,27 +134,54 @@ ENGINEERING_NOTES: Final[dict[str, str]] = {
                 "provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1",
                 "P5 (fourth lord): शुभ is left untranslated, as in the reading itself: the "
                 "wording guard does not allow its English word ('auspicious') in any text the app "
-                "writes, so the reader is pointed to the translation in the evidence.",
+                "writes, so the reader is pointed to the translation in the evidence. "
+                + _P5_SHARED,
             ),
             (
                 "provisional.bphs.timing.career.exchange_4_10.10th_lord.md.v1",
-                "P5 (tenth lord): as for the fourth lord; the two readings stay separate.",
+                "P5 (tenth lord): as for the fourth lord; the two readings stay separate. "
+                + _P5_SHARED,
             ),
         )
     },
-    # NEXT-PANEL-FIX (owner decision, 2026-12-12): P1, P3, P4 and P6 shown again (A44-A47).
+    # NEXT-PANEL-FIX (owner decision, 2026-12-12): P1, P3, P4 and P6 shown again (A44-A47);
+    # NEXT-PANEL-FIX-2 (owner decision, the same day): their plain words drafted, DRAFT.
     **{
         rule_id: (
-            f"NEXT-PANEL-FIX (2026-12-12): {code} is shown again under the reviewer's general "
-            "approval, as before NEXT-TIMING-FIX. No plain words have been drafted for it (the "
-            "task did not ask for them), so the panel shows nothing for it; a draft can be "
-            "written on request and would wait here for your approval."
+            "NEXT-PANEL-FIX-2 (2026-12-12): written by Claude Opus 5.5 in the engineering "
+            f"session, without an API call, for {code}, shown again under the reviewer's general "
+            "approval "
+            "since NEXT-PANEL-FIX; it passed every check below and every wording guard strictly, "
+            "at the first attempt. **Not shown until you approve it.** " + note
         )
-        for code, rule_id in (
-            ("P1", "provisional.bphs.timing.career.10th_lord.dasha.v1"),
-            ("P3", "provisional.bphs.timing.career.9th_lord.in_10.md.v1"),
-            ("P4", "provisional.bphs.timing.career.5th_lord.in_10.md.v1"),
-            ("P6", "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1"),
+        for code, rule_id, note in (
+            (
+                "P1",
+                "provisional.bphs.timing.career.10th_lord.dasha.v1",
+                "The planet that rules the 10th house is named by its role, never by name. The "
+                "question for Pandit Shastri (whether the verse speaks of the 8th lord) is "
+                "unchanged: these plain words follow the wording the app shows.",
+            ),
+            (
+                "P3",
+                "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
+                "राज्य is kept with its reading (authority, office or status), as in the wording "
+                "the app shows.",
+            ),
+            (
+                "P4",
+                "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
+                "सम्पत् is kept with its reading (prosperity, wealth or resources), as in the "
+                "wording the app shows.",
+            ),
+            (
+                "P6",
+                "provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1",
+                "As for P5: शुभ is left untranslated (the wording guard does not allow its English "
+                "word in any text the app writes), and 'as the edition's Hindi reads it' is kept. "
+                "Its middle sentence is worded differently from P5's, so a panel showing both "
+                "repeats no sentence.",
+            ),
         )
     },
     "bphs.d1.house_lord.10.equals_1.v1": (

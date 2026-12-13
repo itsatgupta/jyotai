@@ -62,6 +62,7 @@ RESULTS_V35 = Path(__file__).parent / "fixtures" / "consultation_quality_v35_res
 RESULTS_V36 = Path(__file__).parent / "fixtures" / "consultation_quality_v36_results.json"
 RESULTS_V37 = Path(__file__).parent / "fixtures" / "consultation_quality_v37_results.json"
 RESULTS_V38 = Path(__file__).parent / "fixtures" / "consultation_quality_v38_results.json"
+RESULTS_V39 = Path(__file__).parent / "fixtures" / "consultation_quality_v39_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -69,13 +70,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v38_api_responses() -> None:
-    # NEXT-PANEL-FIX: the replay points at v38; v37 and earlier stay as historical records
-    # (``test_v38_changes_v37_only_by_p1_shown_again_and_the_v56_commentary``).
+def test_frozen_consultation_journeys_reproduce_v39_api_responses() -> None:
+    # NEXT-PANEL-FIX-2: the replay points at v39; v38 and earlier stay as historical records
+    # (``test_v39_changes_v38_only_by_the_venus_hold_out_and_adds_its_own_counts``).
     actual = run()
-    expected = json.loads(RESULTS_V38.read_text())
+    expected = json.loads(RESULTS_V39.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V38.read_text()
+    assert '"birth_input"' not in RESULTS_V39.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2591,6 +2592,8 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
     actual = run()
     expected = json.loads(RESULTS_V35.read_text())
+    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``.
+    actual.pop("panel_fix_2_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2777,6 +2780,8 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     monkeypatch.setattr(PlainWordsPanel, "shows_commentaries", property(lambda self: False))
     actual = run()
     expected = json.loads(RESULTS_V36.read_text())
+    # v39's own block (NEXT-PANEL-FIX-2): checked in ``test_v39_*``.
+    actual.pop("panel_fix_2_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -2914,3 +2919,108 @@ def test_v38_shows_no_held_text_repeats_no_sentence_and_passes_every_guard() -> 
         "guard_violations": 0,
         "dasha_commentaries_with_the_lords_placement_held": 0,
     }
+
+
+# v39 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12).  No journey's answer changes.  Venus, the
+# kāraka, also the 7th lord in a placement whose own natal rule is held: its running-period and
+# dignity commentaries are held out, so M09 and M10 (Venus the 7th lord in the 2nd, in its own
+# sign) lose the Venus own-sign commentary in their flag-on panels.  A closing sentence two
+# paraphrases share is said once after the last (no journey shows two); the view (v8) and the
+# P1-P6 drafts change no answer.  New ``panel_fix_2_counts``.
+V39_PANEL_COMMENTARY_JOURNEYS = {
+    **V38_PANEL_COMMENTARY_JOURNEYS,
+    # M09 and M10 showed only the Venus own-sign commentary; M06-M08 keep the v.56 one.
+    "marriage_journeys": "M06 M07 M08",
+}
+
+
+def test_v39_changes_v38_only_by_the_venus_hold_out_and_adds_its_own_counts() -> None:
+    before = json.loads(RESULTS_V38.read_text())
+    after = json.loads(RESULTS_V39.read_text())
+    assert after["result_version"] == "consultation_quality_v39"
+    assert after["comparison_baseline"] == "consultation_quality_v38"
+    assert set(after) == set(before) | {"panel_fix_2_counts"}
+    # Every journey is v38's byte for byte (the frozen rows never carry the flag-on panel).
+    for name in before:
+        if name.endswith("journeys"):
+            assert after[name] == before[name], name
+    moved = {key for key in before if before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        # The Venus own-sign commentary held out on M09 and M10 (both toggle settings).
+        "panel_commentary_counts",
+        "plain_words_counts",
+    }
+    old, new = before["panel_commentary_counts"], after["panel_commentary_counts"]
+    assert new["changed_journeys"] == {
+        name: ids.split() for name, ids in V39_PANEL_COMMENTARY_JOURNEYS.items()
+    }
+    gone = "marriage.synthesis.venus_own_sign"
+    assert old["commentaries_by_id"][gone] == 2 and gone not in new["commentaries_by_id"]
+    assert new["commentaries_by_id"] == {
+        key: value for key, value in old["commentaries_by_id"].items() if key != gone
+    }
+    assert (new["commentaries"], new["answers_with_commentaries"]) == (
+        old["commentaries"] - 2,
+        old["answers_with_commentaries"] - 2,
+    )
+    assert new["commentaries_by_type"] == old["commentaries_by_type"] | {
+        "synthesis": old["commentaries_by_type"]["synthesis"] - 2
+    }
+    assert {k for k in new if new[k] != old[k]} == {
+        "answers_with_commentaries",
+        "commentaries",
+        "commentaries_by_id",
+        "commentaries_by_type",
+        "changed_journeys",
+    }
+    # In the panels of every response (both toggle settings, follow-ups included): four
+    # commentary paragraphs fewer, nothing else.
+    old_panel, new_panel = before["plain_words_counts"], after["plain_words_counts"]
+    assert new_panel == old_panel | {
+        "paragraph_topics": old_panel["paragraph_topics"]
+        | {"commentary": old_panel["paragraph_topics"]["commentary"] - 4}
+    }
+
+
+def test_v39_shows_no_held_text_repeats_no_sentence_and_passes_every_guard() -> None:
+    after = json.loads(RESULTS_V39.read_text())
+    panel = after["plain_words_counts"]
+    assert panel["panels_repeating_a_sentence"] == 0 and panel["repeated_sentences"] == {}
+    assert panel["guard_violations"] == panel["responses_with_a_held_timing_reading"] == 0
+    assert panel["paraphrases_shown_unapproved"] == panel["paraphrases_shown_text_mismatch"] == 0
+    assert panel["hard_gates"] == {"PASS": panel["answers"]}
+    counts = after["general_approval_counts"]
+    assert counts["guard_violations"] == counts["held_texts_shown"] == 0
+    assert counts["held_items_shown"] == 0
+    commentaries = after["panel_commentary_counts"]
+    for key in (
+        "guard_violations",
+        "without_the_label",
+        "not_verbatim",
+        "synthesis_where_the_lords_rule_is_held",
+        "dasha_commentaries_with_the_lords_placement_held",
+    ):
+        assert commentaries[key] == 0, key
+    fix = after["panel_fix_2_counts"]
+    assert fix["fixture"] == "consultation_quality_panel_fix_2_v1"
+    assert fix["journeys"] == 13 and fix["panels"] == fix["answers"] == 26
+    assert fix["journeys_by_expect"] == {
+        "draft_not_shown": 5,
+        "shared_closing": 4,
+        "venus_held_out": 4,
+    }
+    # 1. The shared closing, on its four charts toggle off and on: said once in every panel.
+    assert fix["panels_with_a_shared_closing"] == fix["shared_closings_said_once"] == 8
+    assert fix["panels_repeating_a_sentence"] == 0 and fix["repeated_sentences"] == {}
+    assert fix["paraphrases_shown_unapproved"] == fix["paraphrases_shown_text_mismatch"] == 0
+    # 2. No Venus commentary where Venus is the 7th lord in a held placement: on its own charts
+    # and on every journey of the benchmark.
+    assert fix["venus_7th_lord_held_responses"] >= 8
+    assert fix["every_journey_venus_7th_lord_held_responses"] > 0
+    assert fix["venus_commentaries_with_venus_the_7th_lord_held"] == 0
+    assert fix["every_journey_venus_commentaries_with_venus_the_7th_lord_held"] == 0
+    # 4. The draft plain words (P1-P6) shown nowhere; every guard; no held text.
+    assert fix["draft_plain_words_shown"] == 0
+    assert fix["guard_violations"] == fix["held_texts_shown"] == 0

@@ -52,6 +52,10 @@ CHILDREN_DOMAIN_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_children_domain_v1.json"
 )
 EDUCATION_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_education_v1.json"
+# v39 (NEXT-PANEL-FIX-2): synthetic births for the owner's decisions of 2026-12-12.
+PANEL_FIX_2_FIXTURE = (
+    Path(__file__).parent / "fixtures" / "consultation_quality_panel_fix_2_v1.json"
+)
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
@@ -653,6 +657,9 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         flag_on = _without_panel_commentaries(flag_on)
         result["plain_words_counts"] = _plain_words_counts(responses, unchanged=flag_on == result)
         result["panel_commentary_counts"] = commentaries
+        # v39 (NEXT-PANEL-FIX-2): the owner's decisions of 2026-12-12, on their own synthetic
+        # births and, for the Venus commentaries, on every journey's flag-on answers too.
+        result["panel_fix_2_counts"] = _panel_fix_2_counts(responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     return result
@@ -896,8 +903,18 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v38",
-        "comparison_baseline": "consultation_quality_v37",
+        "result_version": "consultation_quality_v39",
+        "comparison_baseline": "consultation_quality_v38",
+        # v39 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12): no journey's answer changes.
+        # Where Venus, the kāraka, is also the 7th lord in a placement whose own natal rule is
+        # held, its running-period and dignity commentaries are held out: M09 and M10 (Venus the
+        # 7th lord in the 2nd, in its own sign) lose the Venus own-sign commentary in their
+        # flag-on panels (``panel_commentary_counts``).  A closing sentence two paraphrases share
+        # is said once, after the last (panel template v5): no journey shows two such
+        # paraphrases, so ``plain_words_counts`` is unchanged.  The Astrologer's view (v8) and the
+        # plain words drafted for P1, P3, P4 and P6 (DRAFT) change no answer.  New
+        # ``panel_fix_2_counts``: those decisions on their own synthetic births (fixture
+        # ``consultation_quality_panel_fix_2_v1``), and the Venus check over every journey.
         # v38 (NEXT-PANEL-FIX, owner decisions of 2026-12-12): P1, P3, P4 and P6 are shown again
         # under the general approval, as in v36 (readings corpus v3 = v1's records, register v3 =
         # v1's entries): every journey, panel commentaries set aside, is v36's byte for byte.  The
@@ -3539,7 +3556,7 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
             counts["paraphrases_shown"] += sum(
                 _PARAPHRASE_LINE.search(p["text"]) is not None for p in paragraphs
             )
-            for paragraph in paragraphs:
+            for position, paragraph in enumerate(paragraphs):
                 shown = _shown_paraphrase(paragraph)
                 if shown is None:
                     continue
@@ -3548,10 +3565,13 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                     paraphrases[rule_id] += 1
                     record = approved.get(rule_id)
                     counts["paraphrases_shown_unapproved"] += record is None
-                    counts["paraphrases_shown_text_mismatch"] += (
-                        record is not None and record.text != text
+                    # v39: or the record without the closing sentence a later paraphrase of the
+                    # panel ends with (said once, after the last; NEXT-PANEL-FIX-2).
+                    differs = record is not None and not _paraphrase_shown_as(
+                        record.text, text, paragraphs[position + 1 :]
                     )
-                    bad_paraphrases += record is None or record.text != text
+                    counts["paraphrases_shown_text_mismatch"] += differs
+                    bad_paraphrases += record is None or differs
             counts["panels_with_lagna_and_dasha_walkthrough"] += {"derivation", "dasha"} <= {
                 p["topic"] for p in paragraphs
             }
@@ -3607,6 +3627,28 @@ _PARAPHRASE_LINE = re.compile(
     r"reading above under general approval) means)? "
     r"\(owner-approved, not independently certified\): "
 )
+
+
+def _closing(text: str) -> str | None:
+    """The last sentence of a text of two or more sentences."""
+    sentences = [part for part in _PANEL_SENTENCE.split(text.strip()) if part.strip()]
+    return sentences[-1].strip() if len(sentences) >= 2 else None
+
+
+def _paraphrase_shown_as(record: str, shown: str, later: list[dict[str, Any]]) -> bool:
+    """v39: ``shown`` is the record's text, or (NEXT-PANEL-FIX-2) the record without its closing
+    sentence where a later paraphrase of the same panel ends with that sentence."""
+    if shown == record:
+        return True
+    closing = _closing(record)
+    return (
+        closing is not None
+        and shown == record.removesuffix(closing).rstrip()
+        and any(
+            _shown_paraphrase(paragraph) is not None and paragraph["text"].endswith(closing)
+            for paragraph in later
+        )
+    )
 
 
 def _shown_paraphrase(paragraph: dict[str, Any]) -> tuple[list[str], str] | None:
@@ -3716,6 +3758,158 @@ def _panel_commentary_counts(result: dict[str, Any]) -> dict[str, Any]:
         "commentaries_by_type": dict(sorted(by_type.items())),
         "commentaries_by_id": dict(sorted(by_id.items())),
         "changed_journeys": changed,
+    }
+
+
+# --- v39 (NEXT-PANEL-FIX-2) -----------------------------------------------------------------
+
+
+def _venus_held_commentaries(responses: list[dict[str, Any]]) -> tuple[int, int]:
+    """v39: over ``responses`` (flag on), the responses whose Venus is the 7th lord in a held
+    placement, and the Venus running-period or dignity commentaries shown on them (must be 0)."""
+    from astrologer.knowledge.commentary import held_or_paused_placements, situation_catalogue
+
+    karaka = {s.situation_id: s for s in situation_catalogue() if s.karaka_lord_of is not None}
+    held = held_or_paused_placements()
+    charts = shown = 0
+    for item in responses:
+        analysis = item["response"].get("analysis") or item["response"]
+        facts = {
+            fact["fact_id"]: fact["value"]
+            for fact in (((analysis.get("context") or {}).get("derived_facts") or {}).get("facts"))
+            or []
+        }
+        for answer in analysis.get("answers") or []:
+            panel = answer.get("plain_words")
+            if panel is None:
+                continue
+            for paragraph in panel["paragraphs"]:
+                if paragraph["topic"] != "commentary":
+                    continue
+                situation = karaka.get(paragraph["commentary"]["commentary_id"])
+                if situation is None or situation.karaka_lord_of is None:
+                    continue
+                house = situation.karaka_lord_of
+                shown += facts.get(f"jyotish.d1.house.{house}.lord") == situation.planets[
+                    0
+                ] and facts.get(f"jyotish.d1.house_lord.{house}.placement_house") in held.get(
+                    house, ()
+                )
+            charts += facts.get("jyotish.d1.house.7.lord") == "venus" and facts.get(
+                "jyotish.d1.house_lord.7.placement_house"
+            ) in held.get(7, ())
+    return charts, shown
+
+
+def _panel_fix_2_counts(every_journey: list[dict[str, Any]]) -> dict[str, Any]:
+    """v39 (NEXT-PANEL-FIX-2): the owner's decisions of 2026-12-12 on their own synthetic births
+    (``PANEL_FIX_2_FIXTURE``; the panel on, no preview token, toggle off and on): a closing
+    sentence two paraphrases share said once, after the last, and no sentence twice; no Venus
+    commentary where Venus is the 7th lord in a held placement (here and on every journey's
+    flag-on answers); no draft plain words (P1-P6) shown; every panel guard; no held text."""
+    from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
+    from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus
+    from astrologer.knowledge.provisional import HELD_STATEMENT
+
+    fixture = json.loads(PANEL_FIX_2_FIXTURE.read_text())
+    records = active_paraphrase_corpus().records
+    approved = {r.rule_id: r for r in records if r.status == "OWNER_APPROVED"}
+    drafts = [r.text for r in records if r.status == "DRAFT"]
+    responses: list[dict[str, Any]] = []
+    API_MODULE.consultation_store = ConsultationStore()
+    client = _RecordingClient(
+        create_app(Settings(llm_enabled=False, plain_words_enabled=True)), responses
+    )
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "journeys",
+                "answers",
+                "panels",
+                "panels_with_a_shared_closing",
+                "shared_closings_said_once",
+                "panels_repeating_a_sentence",
+                "paraphrases_shown_unapproved",
+                "paraphrases_shown_text_mismatch",
+                "draft_plain_words_shown",
+                "guard_violations",
+                "held_texts_shown",
+            )
+        }
+    )
+    repeated: Counter[str] = Counter()
+    by_expect: Counter[str] = Counter()
+    for case in fixture["journeys"]:
+        counts["journeys"] += 1
+        by_expect[case["expect"]] += 1
+        for provisional in (False, True):
+            body = {
+                "birth_input": fixture["profiles"][case["profile"]],
+                "as_of": fixture["as_of"],
+                "question": case["question"],
+                "include_provisional": provisional,
+            }
+            response = client.post("/api/v1/consultation", json=body)
+            assert response.status_code == 200, response.text
+            sent = json.dumps(response.json(), ensure_ascii=False)
+            counts["draft_plain_words_shown"] += sum(text in sent for text in drafts)
+            analysis = response.json()["analysis"]
+            intents = analysis["routing"]["intents"]
+            for index, answer in enumerate(analysis["answers"]):
+                counts["answers"] += 1
+                panel = answer.get("plain_words")
+                if panel is None:
+                    continue
+                counts["panels"] += 1
+                paragraphs = panel["paragraphs"]
+                domain = intents[index]["domain"] if index < len(intents) else "unknown"
+                counts["guard_violations"] += len(_panel_guard_violations(paragraphs, domain))
+                text = " ".join(p["text"] for p in paragraphs)
+                counts["held_texts_shown"] += sum(
+                    notice in text
+                    for notice in (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE, HELD_STATEMENT)
+                )
+                closings: Counter[str] = Counter()
+                for position, paragraph in enumerate(paragraphs):
+                    shown = _shown_paraphrase(paragraph)
+                    if shown is None:
+                        continue
+                    for rule_id in (rule.split("@")[0] for rule in shown[0]):
+                        record = approved.get(rule_id)
+                        counts["paraphrases_shown_unapproved"] += record is None
+                        if record is None:
+                            continue
+                        counts["paraphrases_shown_text_mismatch"] += not _paraphrase_shown_as(
+                            record.text, shown[1], paragraphs[position + 1 :]
+                        )
+                        if (closing := _closing(record.text)) is not None:
+                            closings[closing] += 1
+                shared = [closing for closing, n in closings.items() if n > 1]
+                counts["panels_with_a_shared_closing"] += bool(shared)
+                counts["shared_closings_said_once"] += bool(shared) and all(
+                    text.count(closing) == 1 for closing in shared
+                )
+                sentences = Counter(
+                    sentence.strip()
+                    for paragraph in paragraphs
+                    for sentence in _PANEL_SENTENCE.split(paragraph["text"])
+                    if sentence.strip()
+                )
+                twice = [sentence for sentence, n in sentences.items() if n > 1]
+                repeated.update(twice)
+                counts["panels_repeating_a_sentence"] += bool(twice)
+    fixture_charts, fixture_shown = _venus_held_commentaries(responses)
+    every_charts, every_shown = _venus_held_commentaries(every_journey)
+    return {
+        "fixture": fixture["fixture_version"],
+        **dict(sorted(counts.items())),
+        "journeys_by_expect": dict(sorted(by_expect.items())),
+        "repeated_sentences": dict(sorted(repeated.items())),
+        "venus_7th_lord_held_responses": fixture_charts,
+        "venus_commentaries_with_venus_the_7th_lord_held": fixture_shown,
+        "every_journey_venus_7th_lord_held_responses": every_charts,
+        "every_journey_venus_commentaries_with_venus_the_7th_lord_held": every_shown,
     }
 
 

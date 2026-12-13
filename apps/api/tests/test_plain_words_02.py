@@ -109,10 +109,11 @@ def _all_drafts() -> ParaphraseCorpus:
 def test_the_owner_approved_all_40_paraphrases_on_2026_12_03() -> None:
     assert len(AS_DRAFTED | EDITED | set(REFUSED)) == 40
     corpus = active_paraphrase_corpus()
-    # NEXT-TIMING-FIX: v4 = v3 plus three DRAFT records (the timing readings P2, P5a, P5b).
-    assert corpus.release_id == "jyotish.plain-words.paraphrases@v4"
+    # NEXT-TIMING-FIX: v4 = v3 plus three DRAFT records (the timing readings P2, P5a, P5b);
+    # NEXT-PANEL-FIX-2: v5 = v4 plus four more (P1, P3, P4, P6).
+    assert corpus.release_id == "jyotish.plain-words.paraphrases@v5"
     records = {record.rule_id: record for record in corpus.records}
-    assert [r.status for r in corpus.records[40:]] == ["DRAFT"] * 3
+    assert [r.status for r in corpus.records[40:]] == ["DRAFT"] * 7
     edited = _ids(EDITED | set(REFUSED))
     for rule_id in _ids(AS_DRAFTED | EDITED | set(REFUSED)):
         record = records[rule_id]
@@ -157,9 +158,15 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
     readings = {rule.rule_id for rule in rules if rule.kind == "timing_reading"}
     assert set(ENGINEERING_NOTES) == _ids(set(REFUSED)) | readings
     drafted = {r.rule_id for r in active_paraphrase_corpus().records if r.kind == "timing_reading"}
-    assert len(drafted) == 3 and len(readings) == 7
+    # NEXT-PANEL-FIX-2: every reading has its draft now (P2 and P5 from NEXT-TIMING-FIX).
+    assert drafted == readings and len(readings) == 7
     for rule_id in drafted:
-        assert ENGINEERING_NOTES[rule_id].startswith("NEXT-TIMING-FIX (2026-12-11): written by")
+        assert ENGINEERING_NOTES[rule_id].startswith(
+            (
+                "NEXT-TIMING-FIX (2026-12-11): written by",
+                "NEXT-PANEL-FIX-2 (2026-12-12): written by",
+            )
+        )
         assert "Not shown until you approve it." in ENGINEERING_NOTES[rule_id]
     # NEXT-PANEL-FIX: P1, P3, P4 and P6, shown again, have no draft.
     for rule_id in readings - drafted:
@@ -224,8 +231,8 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     assert set(outcome.edited) == _ids(set(REFUSED))
     assert round2.release_id == "jyotish.plain-words.paraphrases@v3"
     # NEXT-TIMING-FIX: v4 adds the three timing readings' drafts after them, which neither sheet
-    # touches: they stay DRAFT.
-    assert active.release_id == "jyotish.plain-words.paraphrases@v4"
+    # touches: they stay DRAFT (NEXT-PANEL-FIX-2: v5, the four more drafts likewise).
+    assert active.release_id == "jyotish.plain-words.paraphrases@v5"
     assert round2.records == active.records
     # Parts B and C stayed open for the owner (recorded on 2026-12-04, test_astro_view_01).
     assert not outcome.glossary_approved and glossary == pending
@@ -308,7 +315,7 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
         "answers"
     ]
     panel = answer["plain_words"]
-    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v4"
+    assert panel["paraphrase_corpus"] == "jyotish.plain-words.paraphrases@v5"
     assert panel["glossary_version"] == "v2"
     (rule,) = [p for p in panel["paragraphs"] if p["topic"] == "rule"]
     record = next(
