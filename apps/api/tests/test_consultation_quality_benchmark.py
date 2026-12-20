@@ -66,6 +66,7 @@ RESULTS_V39 = Path(__file__).parent / "fixtures" / "consultation_quality_v39_res
 RESULTS_V40 = Path(__file__).parent / "fixtures" / "consultation_quality_v40_results.json"
 RESULTS_V41 = Path(__file__).parent / "fixtures" / "consultation_quality_v41_results.json"
 RESULTS_V42 = Path(__file__).parent / "fixtures" / "consultation_quality_v42_results.json"
+RESULTS_V43 = Path(__file__).parent / "fixtures" / "consultation_quality_v43_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -73,13 +74,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v42_api_responses() -> None:
-    # NEXT-TRANSITS-01: the replay points at v42; v41 and earlier stay as historical records
-    # (``test_v42_changes_v41_only_by_the_yoga_calculation_version_and_adds_transits``).
+def test_frozen_consultation_journeys_reproduce_v43_api_responses() -> None:
+    # NEXT-VARGAS-01: the replay points at v43; v42 and earlier stay as historical records
+    # (``test_v43_changes_v42_only_by_the_varga_facts_and_adds_vargas``).
     actual = run()
-    expected = json.loads(RESULTS_V42.read_text())
+    expected = json.loads(RESULTS_V43.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V42.read_text()
+    assert '"birth_input"' not in RESULTS_V43.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2580,7 +2581,10 @@ def _walk_dicts(value: Any) -> list[dict[str, Any]]:
 
 
 def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
-    no_general_approval: None, monkeypatch: pytest.MonkeyPatch, before_next_yogas: None
+    no_general_approval: None,
+    monkeypatch: pytest.MonkeyPatch,
+    before_next_yogas: None,
+    before_next_vargas: None,
 ) -> None:
     """Nothing but the approval and the new timing readings changed an answer: without them the
     current code gives every v35 journey and count, byte for byte."""
@@ -2606,6 +2610,10 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     actual.pop("yogas_counts")
     actual.pop("transits_journeys")
     actual.pop("transits_counts")
+    # v43's blocks (NEXT-VARGAS-01): checked in ``test_v43_*``.
+    assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
+    actual.pop("vargas_journeys")
+    actual.pop("vargas_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2765,7 +2773,10 @@ def test_v37_shows_no_held_text_and_passes_every_guard() -> None:
 
 
 def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly(
-    monkeypatch: pytest.MonkeyPatch, before_next_matching: None, before_next_yogas: None
+    monkeypatch: pytest.MonkeyPatch,
+    before_next_matching: None,
+    before_next_yogas: None,
+    before_next_vargas: None,
 ) -> None:
     """Nothing but the held readings and the panel's commentaries changed an answer: with the v1
     readings and register, and the panel without commentaries, the current code gives every v36
@@ -2804,6 +2815,10 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     actual.pop("yogas_counts")
     actual.pop("transits_journeys")
     actual.pop("transits_counts")
+    # v43's blocks (NEXT-VARGAS-01): checked in ``test_v43_*``.
+    assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
+    actual.pop("vargas_journeys")
+    actual.pop("vargas_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3239,7 +3254,7 @@ def test_v41_changes_v40_only_by_the_yogas_and_the_two_match_lines() -> None:
 
 
 def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
-    before_next_yogas: None,
+    before_next_yogas: None, before_next_vargas: None
 ) -> None:
     actual = run()
     expected = json.loads(RESULTS_V40.read_text())
@@ -3248,6 +3263,10 @@ def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
     actual.pop("yogas_counts")
     actual.pop("transits_journeys")
     actual.pop("transits_counts")
+    # v43's blocks (NEXT-VARGAS-01): checked in ``test_v43_*``.
+    assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
+    actual.pop("vargas_journeys")
+    actual.pop("vargas_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3406,3 +3425,186 @@ def test_v42_transits_show_calculated_facts_only_and_every_guard_holds() -> None
         "moon_aspected_by_three",
     ]
     assert '"birth_input"' not in RESULTS_V42.read_text()
+
+
+# --- v43 (NEXT-VARGAS-01) -----------------------------------------------------------------
+
+# Every journey whose answer changes, and why: each Wealth, Property, Children or Education answer
+# built by the domain template (outlook, timing, year; the opening or follow-up answer of a
+# switch, follow-up or combined journey) gains the ``varga_factors`` section (the D2, D4, D7 or
+# D24 as calculated facts) and its text in the answer.  Out-of-scope and one-line replies, the
+# children hard guards, health and distress lines have none.
+V43_VARGA_JOURNEYS = {
+    # J12 and J22 (Wealth), J13 (Education), J14 (Property).
+    "journeys": "J12 J13 J14 J22",
+    "wealth_journeys": "W01 W02 W03 W04 W05 W06 W07 W08 W09",
+    "property_journeys": "P01 P02 P03 P04 P05 P06 P07 P08 P09",
+    # Every Children answer (D12, D13: the health and doshas lines, have none).
+    "children_domain_journeys": "D01 D02 D03 D04 D05 D06 D07 D08 D09 D10 D11 D14 D15 D16",
+    # The kept Children answers (K22-K24, K27) and K25's Wealth answer.
+    "children_journeys": "K22 K23 K24 K25 K27",
+    "education_journeys": "E01 E02 E03 E04 E05 E06 E07 E08 E09 E10 E11 E12 E13 E14 E15",
+    # Every ordered pair with one of the four areas on either side (S01 and S06 are Career and
+    # Marriage only).
+    "consolidate_switch_journeys": "S02 S03 S04 S05 S07 S08 S09 S10 S11 S12 S13 S14 S15 S16 S17 "
+    "S18 S19 S20 S21 S22 S23 S24 S25 S26 S27 S28 S29 S30",
+    "consolidate_followup_journeys": "F03 F04 F05 F06",
+    # The allowed part of a combined question when it is a Wealth, Property or Education one.
+    "consolidate_combined_journeys": "X02 X05 X06",
+    "launch_combined_parts_journeys": "X02",
+    # H27 opens with a Wealth answer before its health line.
+    "launch_health_journeys": "H27",
+    "launch_year_followup_journeys": "Y04 Y05 Y06 Y07",
+}
+
+
+def _without_varga_facts(value: Any) -> Any:
+    """``value`` (a v43 row) with every ``varga_factors`` section, its text in the answer and the
+    ``vargas`` block set aside: v42's row."""
+    if isinstance(value, dict):
+        sections = value.get("consultation_sections")
+        texts = (
+            [s["text"] for s in sections if s.get("kind") == "varga_factors"]
+            if isinstance(sections, list)
+            else []
+        )
+        kept: dict[str, Any] = {}
+        for key, item in value.items():
+            if key == "vargas":
+                continue
+            if key == "consultation_sections" and isinstance(item, list):
+                kept[key] = [
+                    _without_varga_facts(s) for s in item if s.get("kind") != "varga_factors"
+                ]
+            elif key == "answer" and isinstance(item, str) and texts:
+                for text in texts:
+                    item = item.replace(f" {text}", "")
+                kept[key] = item
+            else:
+                kept[key] = _without_varga_facts(item)
+        return kept
+    if isinstance(value, list):
+        return [_without_varga_facts(item) for item in value]
+    return value
+
+
+def test_v43_changes_v42_only_by_the_varga_facts_and_adds_vargas() -> None:
+    before = json.loads(RESULTS_V42.read_text())
+    after = json.loads(RESULTS_V43.read_text())
+    assert after["result_version"] == "consultation_quality_v43"
+    assert after["comparison_baseline"] == "consultation_quality_v42"
+    assert set(after) == set(before) | {"varga_answer_counts", "vargas_journeys", "vargas_counts"}
+    changed: dict[str, list[str]] = {}
+    for name in before:
+        if not name.endswith("journeys") or not isinstance(before[name], list):
+            continue
+        for old, new in zip(before[name], after[name], strict=True):
+            if new != old:
+                assert _without_varga_facts(new) == old, new["id"]
+                changed.setdefault(name, []).append(new["id"])
+    named = {name: ids.split() for name, ids in V43_VARGA_JOURNEYS.items()}
+    assert changed == named
+    assert sum(len(ids) for ids in changed.values()) == 97
+    assert after["varga_answer_counts"]["changed_journeys"] == named
+    # Counts that move: the strings the guards checked (the new sections' sentences) and the
+    # combined replies' texts (their allowed part gained its section); every other count is v42's.
+    moved = {key for key in before if before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        *V43_VARGA_JOURNEYS,
+        "child_guard_counts",
+        "children_domain_child_guard_counts",
+        "consolidate_child_guard_counts",
+        "education_child_guard_counts",
+        "launch_child_guard_counts",
+        "reply_date_counts",
+        "consolidate_counts",
+    }
+    for key in (
+        "child_guard_counts",
+        "children_domain_child_guard_counts",
+        "consolidate_child_guard_counts",
+        "education_child_guard_counts",
+        "launch_child_guard_counts",
+    ):
+        assert {k: v for k, v in after[key].items() if k != "strings_checked"} == {
+            k: v for k, v in before[key].items() if k != "strings_checked"
+        }
+        assert after[key]["strings_checked"] > before[key]["strings_checked"]
+    old, new = before["consolidate_counts"], after["consolidate_counts"]
+    assert {k: v for k, v in new.items() if k != "combined_replies"} == {
+        k: v for k, v in old.items() if k != "combined_replies"
+    }
+    inserted = re.compile(
+        r" Your D(?:2|4|7|24) \(\w+\) Lagna is .*?so JyotAI reads no meaning into them\."
+    )
+    for case, replies in new["combined_replies"].items():
+        assert [inserted.sub("", reply) for reply in replies] == old["combined_replies"][case]
+
+
+def test_with_no_varga_facts_the_run_reproduces_v42_exactly(before_next_vargas: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V42.read_text())
+    assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
+    actual.pop("vargas_journeys")
+    actual.pop("vargas_counts")
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def test_v43_vargas_show_calculated_facts_only_and_every_guard_holds() -> None:
+    after = json.loads(RESULTS_V43.read_text())
+    answers = after["varga_answer_counts"]
+    for key in (
+        "varga_facts_outside_the_four_areas",
+        "varga_facts_of_another_area",
+        "varga_facts_on_a_one_line_reply",
+        "guard_violations",
+        "guard_violations_in_walkthroughs",
+        "sex_words",
+        "held_texts_shown",
+        "readings_shown",
+        "draft_readings_sent",
+        "walkthroughs_flag_off",
+        "walkthroughs_repeating_a_sentence",
+    ):
+        assert answers[key] == 0, key
+    assert answers["answers_with_varga_facts"] == 121
+    assert answers["answers_with_varga_facts_by_chart"] == {
+        "d2": 29,
+        "d24": 33,
+        "d4": 26,
+        "d7": 33,
+    }
+    assert answers["walkthroughs_flag_on"] > 0
+    counts = after["vargas_counts"]
+    for key in (
+        "guard_violations",
+        "sex_words",
+        "readings_shown",
+        "draft_readings_sent",
+        "held_texts_shown",
+        "walkthroughs_flag_off",
+        "walkthroughs_repeating_a_sentence",
+        "facts_changed_by_the_switch",
+        "points_disagreeing_with_the_engine",
+        "houses_not_counted_from_the_varga_lagna",
+        "hora_outside_the_d2",
+        "walkthrough_points_missing",
+        "questions_not_their_expected_reply",
+        "guarded_replies_with_evidence_or_varga_facts",
+        "varga_facts_of_another_area",
+        "question_walkthroughs_flag_off",
+    ):
+        assert counts[key] == 0, key
+    assert (counts["births"], counts["charts"], counts["points"]) == (8, 32, 320)
+    assert counts["walkthroughs_flag_on"] == 32
+    assert counts["questions"] == 33
+    assert counts["replies_child_sex"] == 9 and counts["replies_whether_or_count"] == 4
+    assert counts["replies_varga"] == 16 and counts["replies_no_varga"] == 4
+    replies = {q["id"]: q["reply"] for q in after["vargas_journeys"]["questions"]}
+    assert all(replies[f"G{n:02d}"] in ("child_sex", "whether_or_count") for n in range(1, 14))
+    assert '"birth_input"' not in RESULTS_V43.read_text()

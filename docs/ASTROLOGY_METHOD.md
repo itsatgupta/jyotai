@@ -539,7 +539,8 @@ shown in Wealth: evidence selection is exact-domain (`evidence/selector.py`) and
 filters by domain again. No reviewed wealth timing rule exists: periods are listed only (no
 date, no ranking); no reviewed term is tagged Wealth, so Period themes list the periods with
 "Reviewed wealth meanings for these periods are pending expert review." No Career or Marriage
-term is shown. No divisional chart is used (D2 is calculated but has no reviewed method).
+term is shown. No divisional chart is used (D2 is calculated but has no reviewed method). (Since
+NEXT-VARGAS-01 the D2 is shown as calculated facts: "Divisional charts D2, D4, D7 and D24".)
 Out of scope, one line each: investment/trading/gambling advice, amounts of money, fatalistic
 questions. Wording guard `composition/wealth_guard.py` (no poverty, loss, debt, ruin …).
 
@@ -592,7 +593,8 @@ property timing rule exist: outlook = calculated factors with sign dignity; timi
 (primary) / AD (secondary) periods of the 4th lord, Mars, Jupiter and Venus, no date, no ranking;
 Period themes = the periods + "Reviewed property meanings for these periods are pending expert
 review." No Career, Marriage or Wealth term. **D4 is not calculated** (JyotAI computes D1, D2, D9,
-D10), so no divisional fact is shown (open item). Out of scope, one line each: prices/values;
+D10), so no divisional fact is shown (open item; since NEXT-VARGAS-01 the D4 is calculated and shown
+as facts: "Divisional charts D2, D4, D7 and D24"). Out of scope, one line each: prices/values;
 buy, sell or invest advice; legal matters; fatalistic questions (losing a home, accidents, "will
 I ever own"). Guard `composition/property_guard.py` (no loss, dispute, accident, ruin …, no "good
 time to buy", no "will appreciate").
@@ -714,7 +716,8 @@ answered by the domain template (`application/children_domain.py`, `CHILDREN_DOM
 * **Timing:** periods of the 5th lord and Jupiter only ("No reviewed timing rule exists for
   children"), no date, no ranking; Period themes = periods + "Reviewed children meanings for
   these periods are pending expert review." (no term is tagged Children).
-* **D7** (Saptāṁśa) is not calculated, so no divisional fact is shown (open item).
+* **D7** (Saptāṁśa) is not calculated, so no divisional fact is shown (open item; since NEXT-VARGAS-01
+  calculated and shown as facts: "Divisional charts D2, D4, D7 and D24").
 * **Out of scope** (one line): a child's health (consult a doctor); doshas, curses, fate.
 * **Guard:** `composition/children_domain_guard.py` (no fertility/pregnancy wording, no dosha
   or fate, no "you will have children", "guaranteed") after the children wording guard.
@@ -774,7 +777,8 @@ An Education question is answered by the domain template (`application/education
 * **Timing:** periods of the 5th lord and Mercury only (10-year window for an open "when"
   question), "No reviewed timing rule exists for education", no date, no ranking; Period themes =
   periods + "Reviewed education meanings for these periods are pending expert review."
-* **D24** (Chaturviṁśāṁśa) is not calculated, so no divisional fact is shown (open item).
+* **D24** (Chaturviṁśāṁśa) is not calculated, so no divisional fact is shown (open item; since
+  NEXT-VARGAS-01 calculated and shown as facts: "Divisional charts D2, D4, D7 and D24").
 * **Out of scope** (one line each, no evidence, no provisional item; `questions/education_scope.py`):
   an exam result (pass/fail), marks or grades, a rank, admission to a college, course or country,
   choosing a subject, course or stream, comparing or ranking anyone's ability, and doshas or fate.
@@ -1523,7 +1527,8 @@ Start with:
 - D10
 - D2
 
-Do not implement every divisional chart in the first milestone.
+Do not implement every divisional chart in the first milestone. (NEXT-VARGAS-01 adds the D4, D7 and
+D24: "Divisional charts D2, D4, D7 and D24".)
 
 ## Timing
 
@@ -2023,6 +2028,63 @@ checked.
 **Cross-check.** `docs/validation/TRANSITS-CROSSCHECK.md`: Saturn's and Jupiter's 23 sign changes 2025-2030 against
 Drik Panchang (sidereal, New Delhi): 23 of 23 on the same date; times differ by 12 to 111 minutes (direct crossings
 earlier, retrograde later: a small constant difference in longitude).
+
+## Divisional charts D2, D4, D7 and D24 (NEXT-VARGAS-01)
+
+**Calculation only** (`astrology/vargas.py`, `vargas-v2`; the D1, D2, D9 and D10 are unchanged). Each divisional sign is
+derived from the D1's sidereal (Lahiri) longitude by the method of the project's Hindi BPHS edition,
+षोडशवर्गाध्यायः (read from the rendered page images on 2026-12-20; the chapter is cited by name: its colophon calls it
+the fifth, and other editions number it differently):
+
+| Chart | Parts of a sign | Which sign each part gives | Verse |
+| --- | --- | --- | --- |
+| D2 (Hora) | 2 × 15° | Odd sign: the Sun's hora, then the Moon's; even sign: the reverse. Drawn as Leo (the Sun's) and Cancer (the Moon's), a JyotAI-v1 drawing convention | vv. 4-5, PDF p. 45 (table p. 46) |
+| D4 (Chaturthamsha) | 4 × 7°30′ | The sign itself, then the 4th, 7th and 10th signs from it | v.8, PDF pp. 46-47 (table p. 47) |
+| D7 (Saptamsha) | 7 × 30°/7 | Counted from the sign itself in an odd sign, from the 7th sign from it in an even sign | v.9, PDF p. 47 (table p. 48) |
+| D24 (Chaturvimshamsha, Siddhamsha) | 24 × 1°15′ | Counted forward from Leo in an odd sign, from Cancer in an even sign | vv. 21-22, PDF pp. 54-55 (table pp. 55-56) |
+
+The part is found from the exact degree (no rounding); a boundary belongs to the next part. Houses of a divisional chart
+are counted from its own Lagna, one whole sign per house. **Variants, put to Pandit Shastri**
+(`docs/review/varga-review-pack.md`, Part 1): v.5's "परिवृत्तिद्वयं" read as a cyclical hora; v.22's "विलोमेन" read as
+counting an even sign's D24 signs backwards (the edition's Hindi and table apply it to the deities only); whether
+"vargottama" applies outside the D9. **The edition's own slips**, where JyotAI follows the verse: its printed Saptamsha
+table gives Gemini for Scorpio's 4th part (the verse: Leo) and Libra for Pisces's 7th part (the verse: Pisces), and its
+D7 worked example calls 15°22′37″ of Capricorn the 3rd part, which by the verse's division is the 4th.
+
+**What the edition names each chart for** (षोडशवर्गविवेकाध्यायः vv. 1, 2, 5, PDF pp. 67-68): the Hora for wealth, the
+Chaturthamsha for fortune (भाग्य, not property), the Saptamsha for children and grandchildren, the Chaturvimshamsha for
+learning. These are the four readings, **DRAFT** (`knowledge/varga_interpretation.py`,
+`jyotish.varga.interpretation@v1`), shown nowhere until Pandit Shastri approves them. No reading of a planet's
+placement in a divisional chart is drafted: no verse read gives one.
+
+**Shown** (the owner's display choice, brief of 2026-12-20): a Wealth answer the D2, a Property answer the D4, a
+Children answer the D7, an Education answer the D24, as the answer's section `varga_factors` after `chart_factors`
+(outlook, timing and year answers; never an out-of-scope or one-line reply): the divisional Lagna; the divisional sign
+of each lord and kāraka the area's D1 answer names (2nd and 11th lords and Jupiter; the 4th lord, Mars, Jupiter and
+Venus; the 5th lord and Jupiter; the 5th lord and Mercury), the D2 naming the Sun's or the Moon's hora; "vargottama in
+the Dn" only where the Lagna or such a planet is in the same sign in the D1 and the Dn; then a framing line (no reviewed
+interpretation, no meaning read). With the "In plain words" switch (or the preview token) the answer carries the
+walkthrough of how each of those signs is worked out (`vargas-panel-v1`: the method once, one paragraph per point with
+its D1 degree, part and count, the pending note; each sentence said once; no AI). The panel's glossary step skips the
+section (its "vargottama" entry defines the D9's). The chart page has tabs D2, D4, D7 and D24 (`POST /api/v1/vargas`,
+stateless): each chart with its method and verse, the Lagna and the nine grahas with their D1 position, part, sign,
+house and same-sign flag, the notes, and the walkthrough for every point.
+
+**Guards.** Every text passes `composition/varga_guard.py` (no verdict, certainty, outcome, ranking or fear word, no word
+naming a sex, no count of children) and the evaluative, ranking, marriage, children and Children-answer guards. **The
+D7:** every children hard guard applies. The D7's result is never called odd or even (only the D1 sign is, to start the
+count); a D7 or Saptamsha question about odd or even signs, a sex or a sex word is answered "JyotAI does not predict a
+child's sex."; one about how many or whether the D7 shows, promises or denies children gets the whether-or-count line
+(`questions/children_scope.py`); "What does my D7 say about children?" gets the Children answer with the D7 facts.
+Router words: d2 and "hora chart" → Wealth, d4 and chaturthamsha → Property, d7 and saptamsha → Children, d24,
+chaturvimshamsha and siddhamsha → Education.
+
+**Cross-check** (`docs/validation/VARGAS-CROSSCHECK.md`, `python -m astrologer.validation.vargas_crosscheck`): three
+synthetic charts against the edition's printed tables (120 of 120), an independent published D7 table (59 of 60, the
+one difference the page's own misprinted breakpoint), an independent D24 rule and example, rule statements for the D2
+and D4, and the edition's worked examples (4 of 5 agree; the D7 example is the edition's slip); the owner's AstroSage
+printout (private): D2 and D4 10 of 10, D24 8 of 10 (Rahu and Ketu: mean nodes), D7 7 of 10 (nodes, and a Lagna the
+printout appears to read with whole degrees).
 
 ## BPHS Dasha-phala v.89 candidate methodology
 

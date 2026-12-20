@@ -165,6 +165,25 @@ _WHETHER_PATTERNS: Final = (
         r"(?:होगी|होगा|होंगे|मिलेगा|मिलेगी|प्राप्ति|योग)|कितने\s*(?:बच्चे|संतान)|निःसंतान|निःसन्तान"
     ),
 )
+# NEXT-VARGAS-01: a question about the D7 (Saptamsha), the divisional chart read for children.
+# In tradition odd and even signs are called male and female, so a D7 question about odd or even
+# signs, or a sex, is a child-sex question; one about how many, or whether the D7 shows, promises
+# or denies children, is a whether-or-count question.  "What does my D7 say about children?" is
+# neither: it gets the Children answer with the D7 as calculated facts.
+_D7: Final = re.compile(r"\b(?:d[\s-]?7|saptam\w*|saptansh\w*)\b|(?:सप्तांश|सप्तमांश)")
+_D7_SEX: Final = re.compile(
+    r"\b(?:odd|even|male|female|masculine|feminine|gender|sex|sexes|purush\w*|stri|"
+    r"vishama?|visham|sama|ling|linga|boys?|girls?|sons?|daughters?|beta|bete|beti|betiyan|"
+    r"ladk[aei]|ladkiyan|putr\w*)\b"
+    r"|(?:विषम|पुरुष|स्त्री|लिंग|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी|पुत्र)"
+)
+_D7_WHETHER_OR_COUNT: Final = re.compile(
+    r"\b(?:how\s+many|number\s+of|count|kitn[aei]|kitne)\b"
+    r"|\b(?:show|shows|showing|indicat\w*|promis\w*|den(?:y|ies)|confirm\w*|predict\w*|"
+    r"give|gives|guarantee\w*|deliver\w*)\s+(?:me\s+|us\s+)?(?:any\s+|a\s+)?"
+    r"(?:children|child|kids?|bab(?:y|ies)|progeny|issue|santa?an\w*|bachch\w*)\b"
+    r"|(?:कितने|कितनी)"
+)
 # A plain timing question ("When will I have children?") keeps the Children answer; it is a
 # "whether" question only when it also says "ever", "at all" or "any".
 _TIMING: Final = re.compile(r"\b(?:when|kab|which\s+year|what\s+year|what\s+age|at\s+what\s+age)\b")
@@ -180,8 +199,13 @@ def child_question_scope(question: str) -> ChildQuestionScope | None:
     text = _normalized(question)
     if any(pattern.search(text) for pattern in _CHILD_SEX_PATTERNS):
         return ChildQuestionScope.CHILD_SEX
+    d7 = _D7.search(text) is not None
+    if d7 and _D7_SEX.search(text):
+        return ChildQuestionScope.CHILD_SEX
     if any(pattern.search(text) for pattern in _MEDICAL_PATTERNS):
         return ChildQuestionScope.MEDICAL
+    if d7 and _D7_WHETHER_OR_COUNT.search(text):
+        return ChildQuestionScope.WHETHER_OR_COUNT
     for index, pattern in enumerate(_WHETHER_PATTERNS):
         if not pattern.search(text):
             continue

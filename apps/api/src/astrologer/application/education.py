@@ -28,7 +28,8 @@ An education answer states only:
   periods are listed only (no date, no ranking).  No reviewed signification term is tagged
   Education, so Period themes list the periods only, then ``THEMES_PENDING``.
 
-D24 (Chaturviṁśāṁśa) is not calculated by JyotAI, so no divisional fact is shown (open item).
+NEXT-VARGAS-01: the D24 (Chaturvimshamsha) as calculated facts (``application.vargas``: the D24
+Lagna, the D24 sign of the 5th lord and Mercury, and which is vargottama in the D24; no reading).
 Out of scope, one polite line each (``questions.education_scope``): an exam result, marks, a
 rank, admission to a college, course or country, choosing a subject, comparing anyone's
 ability, and fatalistic questions.  Every section passes the children wording guard, then this
@@ -40,6 +41,7 @@ import re
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
+from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.questions.education_scope import EducationQuestionScope, education_scope_patterns
@@ -105,6 +107,7 @@ EDUCATION_DOMAIN: Final = DomainConfig(
     answer_version=EDUCATION_ANSWER_VERSION,
     houses=(5,),
     karakas=EDUCATION_KARAKAS,
+    varga_factors=varga_factors_for("education", (5,), EDUCATION_KARAKAS),
     composer="generic",
     texts=DomainTexts(
         no_timing_rule=NO_TIMING_RULE,

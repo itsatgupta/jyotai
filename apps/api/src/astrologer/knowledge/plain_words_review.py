@@ -647,6 +647,97 @@ def transit_texts() -> list[tuple[str, str]]:
     return texts
 
 
+# Part G (NEXT-VARGAS-01): the web's own texts of the divisional charts
+# (``apps/web/src/components/Vargas.tsx`` and ``QuestionAnalysis.tsx``; tested to occur there).
+WEB_VARGA_TEXTS: Final[tuple[tuple[str, str], ...]] = (
+    ("Chart page: tabs (web)", "D2 · D4 · D7 · D24"),
+    ("Chart page: while loading (web)", "Calculating the divisional charts…"),
+    (
+        "Chart page: if the charts cannot be loaded (web)",
+        "The divisional charts are temporarily unavailable.",
+    ),
+    ("Chart page: the note's heading (web)", "{name} · calculated facts"),
+    ("Chart page: the verse (web)", "Calculated by · The verse"),
+    ("Chart page: the table's heading (web)", "{name} positions"),
+    (
+        "Chart page: table columns (web)",
+        "Body · In the D1 · Part · Sign · House · Same sign as in the D1",
+    ),
+    (
+        "Chart page: the part and same-sign cells (web)",
+        "First half · Second half · the Sun's hora · the Moon's hora · {n} of {parts} · "
+        "Yes (vargottama) · No",
+    ),
+    (
+        "Answer: section headings (web)",
+        "Calculated D2 (Hora) factors · Calculated D4 (Chaturthamsha) factors · Calculated D7 "
+        "(Saptamsha) factors · Calculated D24 (Chaturvimshamsha) factors",
+    ),
+    (
+        "Answer and chart page: walkthrough heading (web)",
+        "In plain words: how each sign is worked out",
+    ),
+)
+VARGA_EXAMPLE_BIRTH: Final = TRANSIT_EXAMPLE_BIRTH
+VARGA_EXAMPLE_AREAS: Final = (
+    ("wealth", (2, 11), ("jupiter",)),
+    ("property", (4,), ("mars", "jupiter", "venus")),
+    ("children", (5,), ("jupiter",)),
+    ("education", (5,), ("mercury",)),
+)
+
+
+def varga_texts() -> list[tuple[str, str]]:
+    """Part G (NEXT-VARGAS-01, DRAFT): the fixed texts of the divisional charts, the web's own
+    texts, then for each area the answer's section and its walkthrough filled from a synthetic
+    chart."""
+    from astrologer.application.answer import _d1_fact_values
+    from astrologer.application.vargas import (
+        DOMAIN_VARGAS,
+        SHORT,
+        answer_vargas,
+        fixed_texts,
+        varga_answer_sentences,
+    )
+    from astrologer.astrology.chart import ChartEngine
+    from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+    from astrologer.birth.models import BirthInput
+
+    texts = [(f"Vargas: {title}", text) for title, text in fixed_texts()]
+    texts += [(f"Vargas: {title}", text) for title, text in WEB_VARGA_TEXTS]
+    chart = ChartEngine(SwissEphemerisProvider()).calculate(
+        BirthInput.model_validate(VARGA_EXAMPLE_BIRTH)
+    )
+    facts = _d1_fact_values(chart)
+    day = VARGA_EXAMPLE_BIRTH["birth_date"]
+    for area, houses, karakas in VARGA_EXAMPLE_AREAS:
+        kind = DOMAIN_VARGAS[area]
+        short = SHORT[kind]
+        section = varga_answer_sentences(kind, area, chart, facts, houses, karakas)
+        texts.append(
+            (
+                f"Vargas: {area.title()} answer, the {short} section (example: {day})",
+                " ".join(sentence.text for sentence in section),
+            )
+        )
+        block = answer_vargas(chart, area, facts, houses, karakas, include_panel=True)
+        assert block is not None and block.plain_words is not None
+        for paragraph in block.plain_words.paragraphs:
+            if paragraph.topic == "point":
+                body = paragraph.body or ""
+                who = {"lagna": "the Lagna", "sun": "the Sun", "moon": "the Moon"}.get(
+                    body, body.title()
+                )
+                texts.append(
+                    (
+                        f"Vargas: {area.title()} walkthrough, {who} in the {short} "
+                        f"(example: {day})",
+                        paragraph.text,
+                    )
+                )
+    return texts
+
+
 def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
@@ -675,6 +766,9 @@ def render(
     transits = transit_texts()
     transit_dates = [matching_text_approved_on(t, x, approvals) for t, x in transits]
     transits_open = sum(day is None for day in transit_dates)
+    vargas = varga_texts()
+    varga_dates = [matching_text_approved_on(t, x, approvals) for t, x in vargas]
+    vargas_open = sum(day is None for day in varga_dates)
     lines = [
         '# "In plain words": owner review of paraphrases, glossary and panel texts',
         "",
@@ -771,17 +865,33 @@ def render(
             )
         ),
         (
-            '6. **Part F** (NEXT-TRANSITS-01, DRAFT): the texts of "Transits now", the '
+            '6. **Part F** (NEXT-TRANSITS-01): the texts of "Transits now", the '
             "consultation's transit lines and combustion on the planet cards, in use: "
             f"{len(transits) - transits_open} of {len(transits)} owner-approved"
+            + (
+                f" ({', '.join(sorted({day for day in transit_dates if day}))})"
+                if transits_open < len(transits)
+                else ""
+            )
             + (
                 f"; {transits_open} await your sign-off: tick `Approve` or `Change requested`."
                 if transits_open
                 else ". Nothing to tick."
             )
         ),
-        "7. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
-        "that date, re-renders this sheet and records Parts C to F in "
+        (
+            "7. **Part G** (NEXT-VARGAS-01, DRAFT): the texts of the divisional charts D2, D4, "
+            "D7 and D24 (the chart page's tabs and the facts beside Wealth, Property, Children "
+            f"and Education answers), in use: {len(vargas) - vargas_open} of {len(vargas)} "
+            "owner-approved"
+            + (
+                f"; {vargas_open} await your sign-off: tick `Approve` or `Change requested`."
+                if vargas_open
+                else ". Nothing to tick."
+            )
+        ),
+        "8. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Parts C to G in "
         "`docs/LAUNCH_CHECKLIST.md`.",
         "",
         "Every draft below already passed the automated checks: two to four sentences; no "
@@ -905,7 +1015,7 @@ def render(
         "Career and Wealth answers, and in use; E1 to E57 owner-approved on 2026-12-20 with the "
         "display choice (Raja families beside Career, Dhana yogas beside Wealth, every yoga on "
         "the chart page). The last three (NEXT-TRANSITS-01) word Gajakesari yoga's second "
-        "condition, now checked with combustion; DRAFT, in use. "
+        "condition, now checked with combustion; owner-approved on 2026-12-20 (NEXT-VARGAS-01). "
         "Every one passes the yoga guard (no strength verdict, outcome, certainty, ranking or "
         "fear-based word) and the existing guards. The conditions are the yogas' own (their "
         "sources are in `docs/review/yoga-review-pack.md`, with Pandit Shastri). The worked "
@@ -922,12 +1032,12 @@ def render(
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     lines += [
-        f'## Part F. "Transits now" texts ({len(transits)}; NEXT-TRANSITS-01, DRAFT, in use)',
+        f'## Part F. "Transits now" texts ({len(transits)}; NEXT-TRANSITS-01, in use)',
         "",
         'Written by engineering (2026-12-20) for the "Transits now" section on the chart page, '
         'the consultation\'s one-line replies to transit questions ("Am I in Sade Sati?", "Is '
         'Saturn bad for me?", "Where is Jupiter now?") and combustion on the planet cards, and '
-        "in use, as the matching and yoga texts were before your sign-off. Every one passes the "
+        "in use; owner-approved on 2026-12-20 (NEXT-VARGAS-01 step 0). Every one passes the "
         "transit guard (no dosha, warning, fear, remedy, verdict or certainty word) and the "
         'existing guards; "Sade Sati" appears only in the neutral reply that says which signs '
         "from the Moon tradition gives that name. The walkthrough is filled from a synthetic birth "
@@ -943,6 +1053,27 @@ def render(
             lines += [f"Owner-approved ({day}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    lines += [
+        f"## Part G. Divisional chart texts ({len(vargas)}; NEXT-VARGAS-01, DRAFT, in use)",
+        "",
+        "Written by engineering (2026-12-20) for the D2, D4, D7 and D24: the chart page's tabs "
+        "(each chart with its method and verse) and the calculated facts beside a Wealth (D2), "
+        "Property (D4), Children (D7) or Education (D24) answer, with the walkthrough of how "
+        "each sign is worked out; in use, as the earlier sections' texts were before your "
+        "sign-off. Every one passes the varga guard (no verdict, outcome, certainty, ranking or "
+        "fear word, and no word naming a sex or a count of children) and the existing guards, "
+        "the children hard guards included. The examples are filled from a synthetic birth "
+        f"({VARGA_EXAMPLE_BIRTH['birth_date']} 12:00 New Delhi); their values change with each "
+        "chart. What each divisional chart is read to mean is not here: those readings are "
+        "DRAFT for Pandit Shastri (`docs/review/varga-review-pack.md`) and shown nowhere.",
+        "",
+    ]
+    for index, ((title, text), day) in enumerate(zip(vargas, varga_dates, strict=True), 1):
+        lines += [f"### G{index}. {title}", "", f"> {_cell(text)}", ""]
+        if day is not None:
+            lines += [f"Owner-approved ({day}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -952,7 +1083,7 @@ _RULE_HEADING: Final = re.compile(r"^### A\d+\. .*?`(?P<rule_id>[^`]+)`", re.M)
 _ENTRY_HEADING: Final = re.compile(r"^### B\d+\. `(?P<entry_id>[^`]+)`", re.M)
 _TICK: Final = re.compile(r"^- \[[xX]\] (?P<choice>.+?)\s*$", re.M)
 _EDIT: Final = re.compile(r"^Edit:[ \t]*(?P<text>.*)$", re.M)
-_TEXT_HEADING: Final = re.compile(r"^### [DEF]\d+\. (?P<title>.+?)\s*$", re.M)
+_TEXT_HEADING: Final = re.compile(r"^### [DEFG]\d+\. (?P<title>.+?)\s*$", re.M)
 _CHANGE: Final = re.compile(r"^Change:[ \t]*(?P<text>.*)$", re.M)
 
 
@@ -974,7 +1105,9 @@ def apply_matching_texts(
     "Approve" is recorded with ``approved_on`` and its SHA-256 (as the code has it now); one
     already approved as it reads now keeps its date; "Change requested" records nothing."""
     current = dict(
-        texts if texts is not None else [*matching_texts(), *yoga_texts(), *transit_texts()]
+        texts
+        if texts is not None
+        else [*matching_texts(), *yoga_texts(), *transit_texts(), *varga_texts()]
     )
     updated = dict(approvals)
     approved: list[str] = []
@@ -1010,7 +1143,9 @@ def apply_matching_texts(
 
 def matching_texts_record(approvals: dict[str, dict[str, str]]) -> dict[str, object]:
     """The JSON record of the Part D approvals (in the sheet's order, then any other title)."""
-    order = [title for title, _ in (*matching_texts(), *yoga_texts(), *transit_texts())]
+    order = [
+        title for title, _ in (*matching_texts(), *yoga_texts(), *transit_texts(), *varga_texts())
+    ]
     titles = sorted(approvals, key=lambda t: (order.index(t) if t in order else len(order), t))
     return {
         "record_id": "jyotish.plain-words.texts",

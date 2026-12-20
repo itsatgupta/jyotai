@@ -111,6 +111,23 @@ def before_next_yogas(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(domains.DOMAIN_CONFIGS, config.domain, config)
 
 
+@pytest.fixture
+def before_next_vargas(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-VARGAS-01: answers as they were before the divisional facts: no ``varga_factors``
+    section in a Wealth, Property, Children or Education answer and no walkthrough beside it;
+    earlier baselines reproduce byte for byte."""
+    import dataclasses
+
+    from astrologer.application import answer, domains
+
+    monkeypatch.setattr(answer, "answer_vargas", lambda *args, **kwargs: None)
+    for domain, config in list(domains.DOMAIN_CONFIGS.items()):
+        if config.varga_factors is not None:
+            monkeypatch.setitem(
+                domains.DOMAIN_CONFIGS, domain, dataclasses.replace(config, varga_factors=None)
+            )
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Also before any test module is imported (some build an app at import time)."""
     for name in _FROM_THE_SHELL:

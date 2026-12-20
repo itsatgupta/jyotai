@@ -392,6 +392,11 @@ def _without_walkthroughs(answer: dict[str, Any]) -> dict[str, Any]:
     rest = {k: v for k, v in answer.items() if k != "plain_words"}
     if "yogas" in rest:
         rest["yogas"] = {k: v for k, v in rest["yogas"].items() if k != "plain_words"}
+    # NEXT-VARGAS-01: the divisional facts' walkthrough follows the same switch; with no approved
+    # reading the block holds nothing else, so the answer without the switch has none.
+    if "vargas" in rest and not rest["vargas"].get("readings"):
+        assert "plain_words" in rest["vargas"]
+        del rest["vargas"]
     return rest
 
 

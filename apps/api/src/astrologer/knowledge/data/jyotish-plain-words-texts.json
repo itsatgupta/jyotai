@@ -457,6 +457,221 @@
       "title": "Yogas: walkthrough, Malavya yoga (example: 1990-11-04)",
       "text_sha256": "388236851436d3f3abe21512d2104e015491aa0f88f2a95c2f0c197d1a41edf0",
       "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Gajakesari yoga, the verse's second condition",
+      "text_sha256": "3c1d58af0f4c6ffe753079196ce60f5301e341117555c02a6ac73856a2429582",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Gajakesari yoga's second condition (example: 1990-06-04)",
+      "text_sha256": "cb264242189d8eafcdcf88168aa7c3c4da873454a1b3d37834d4429cfa589df6",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Gajakesari yoga's second condition (example: 1990-06-04)",
+      "text_sha256": "a127a9b8c1f7e00f50c495e9bf21e0ea38840a4ba359232b534670c1a2b2f305",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Section lead",
+      "text_sha256": "8e3859dc21a39b4a152a9142bc423a59538401883cbeea75db03c2611b3629e5",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Note: Saturn and Jupiter first",
+      "text_sha256": "cbfb658e926302cc8458a39f4dd93f8e2fdeee118c5e9d52ba335fa02796fc6f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Each planet's line",
+      "text_sha256": "0a895fbc6bd7055544c6b47d81ccbbdfb23baa1532cf5ddfaf680fc0bb66d09a",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: A retrograde planet",
+      "text_sha256": "241ab7f6b4d865d51bd7ae596fba5ac79233d01977c781076d10aef96ee8543c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Saturn's and Jupiter's line from the Moon",
+      "text_sha256": "d72e5c3c013e9e074c7e2d3163172391f8e9a4494bc1b2d79b90d6291fe605fa",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Note: no verdict",
+      "text_sha256": "06a0e9705b76566b74ff1c7176b73605d04a7c0317e48b7ca9ab3623fcfc29f3",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Note: readings pending",
+      "text_sha256": "cebe15d6c0ca2b2ca480b5ae90657415271e0c2d0e0b02c5d957ae7905f08fa5",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Note: time zone",
+      "text_sha256": "71a4bf840130479fdee18fffaf4d42f3f1befaa446b2e34ae19136bdb63fd000",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Note: method",
+      "text_sha256": "c73465054ab823a00ac878bbb329de0fda3f36f0c5ff1b552156270e313757fb",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Panel label (under 'In plain words')",
+      "text_sha256": "99429a8c1784013616c5d6180d7629ab1f8424d7cab3a98c1c16aa91c30a3baa",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: the Lagna and the Moon",
+      "text_sha256": "f7d6649245d4752c4d7af5c0dbe26de6f882f8f38356cee44873c5cc24839e47",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: the Lagna and the Moon in one sign",
+      "text_sha256": "089efe086f70abb09475a13cd7dbeecd542552bdca230fe1c9678c16f74f2d6e",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: a sign's count",
+      "text_sha256": "b65d610971f11d68ed11feb13bd5663c603a3cfad3bfe04d8924d8434f52fcfc",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: a sign's count (the Lagna and the Moon in one sign)",
+      "text_sha256": "f6af334e074024458c17fac1c8e6dc0502403e650ec8ac24f4f7ad7a024d0b87",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: the dates",
+      "text_sha256": "377775e3d3f9463a716b503a508a8031ce1beff9e7a9e7b6b779fa3354a641da",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Walkthrough: Rahu and Ketu",
+      "text_sha256": "2eb52c85b83bb1bfdf0138f61a0bdd521f715f14f5c3dceaabb13eeb8cab4173",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Consultation: Sade Sati question",
+      "text_sha256": "a9d125087570d121be2ca9463e958f11cb86305380ce9cab8ca93aab8a38eea7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Consultation: a verdict on a planet or transit",
+      "text_sha256": "fb5c2aa75830c0efebc5610b28b65a410684ecdc0053169546fcd9bb008ff4c0",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Consultation: where a planet is",
+      "text_sha256": "e4f528a996287184eb42cd02bbcb32d33311441ae4b280d3c4d9eab5bd2717f3",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Consultation: transit unavailable",
+      "text_sha256": "d46e128e22fa564f33807057734cf2e418bb183605835939c4563f2344583cb7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Section heading (web)",
+      "text_sha256": "39b37519c0b92e08f1bb9dc1339f72af23630f79a088831437fd5330b3924a1f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Section eyebrow (web)",
+      "text_sha256": "5183f925701f93c577ce58c1aec945906aca3663c520937bcd66e399eb4de120",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Date field and buttons (web)",
+      "text_sha256": "ba5bed305bdf61ea99d97c47bdfd34a061499e3bcb8a81193625f558e3db2f0d",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: While loading (web)",
+      "text_sha256": "856da71378d98f26a2d711f1f07c83e483d3c9fafe91581238c1dad67a145573",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: If the transits cannot be loaded (web)",
+      "text_sha256": "0c6bfe4ed6ca426808dbb741264994b76d3b5ec944ca0d22f4128da7e6086a69",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Headings of the two groups (web)",
+      "text_sha256": "7c55c2d8cef0fd1ef250eb318e6fcc16b72e1f1d4d87620bd5b668bcb0efc996",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Labels of each planet (web)",
+      "text_sha256": "6f8dfa4ba836f26c984bb883c5640bd8a066256b3d676cc060802fb82ec59d04",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Pointer in the Transits tab (web)",
+      "text_sha256": "3648011d4d1fc7dc1982f72f5230242c181a2ed1a0e800f8ad723797efd66049",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Planet card: combustion (web)",
+      "text_sha256": "7f1713b5ae7e10a2d301ed472a49b906261514c4bbd792233e7069fd76d024b0",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Planet card: what combust means (web)",
+      "text_sha256": "f419a178dd67a4e62a6812ca1b0addb6a7840d83e2809ffe51d9d2220234d851",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: Planet details: combustion column (web)",
+      "text_sha256": "2b57213da76f33295300e8d887eb19c4f82face3b22523c51a674eee25de481c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, basis (example: 2026-12-20)",
+      "text_sha256": "19073cc4ab0ff56dfd19274306efe52a5d0ea4e568c890594b2ce7ca89dc5d77",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Pisces: Saturn (example: 2026-12-20)",
+      "text_sha256": "c471be5638fe212ffe2372e10d0be9b13579b83b89ba47616d34b45a7bc538af",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Leo: Jupiter and Mars (example: 2026-12-20)",
+      "text_sha256": "51fb15f111b0dfc7f00b54c27129528e1ab86d94f88ed0a9fcffab451b2cdd01",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Sagittarius: The Sun (example: 2026-12-20)",
+      "text_sha256": "bfb4e750d83354fde19f56c8a8fa58e880ba0ad4566361878f409d67efe60ba8",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Aries: The Moon (example: 2026-12-20)",
+      "text_sha256": "78c3669735874bbf4bbd9eefa790dc536733fc7ffb6e90da70b1d63f65f75a79",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Scorpio: Mercury (example: 2026-12-20)",
+      "text_sha256": "8b4696ae8cd93b4ccddd030ccea2db5d8744df1e1bf127935c3618d5fee77b78",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Libra: Venus (example: 2026-12-20)",
+      "text_sha256": "acf1378cc91bc95b5c0c90da998e6c177560ec205c0acab55f8d086bc7127622",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Capricorn: Rahu (example: 2026-12-20)",
+      "text_sha256": "31fcfa490846e7de03a864f2f0af24ef511a8dcbde9d12af056f8c846930c43f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Transits: walkthrough, Cancer: Ketu (example: 2026-12-20)",
+      "text_sha256": "0ff134a6a74ec7b8e1e4a09b6182336ccf7799daf27b76e4fcf4531ca28d0e7c",
+      "approved_on": "2026-12-20"
     }
   ]
 }

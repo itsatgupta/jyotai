@@ -4,6 +4,7 @@ import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { PlainWords } from "./PlainWords";
 import { YogasInAnswer } from "./Yogas";
+import { VargasInAnswer } from "./Vargas";
 import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
@@ -222,6 +223,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
     {approved.length > 0 && <GeneralApprovalReadings items={approved} />}
     {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
     <YogasInAnswer result={answer.yogas} />
+    <VargasInAnswer result={answer.vargas} />
     <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} />
     <AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} />
     <details className="evidence-details"><summary>View governed evidence &amp; methodology</summary>
@@ -284,7 +286,7 @@ function RuleDiagnostics({ selection }: { selection: Selection }) {
 const CHART_DETAILS_HEADING = "Chart details";
 const CHART_DETAIL_KINDS = new Set<ConsultationSection["kind"]>(["dasha", "dasha_context"]);
 // Sections whose server sentences are shown one per line (nothing is reworded here).
-const LIST_KINDS = new Set<ConsultationSection["kind"]>(["chart_factors", "periods", "dasha", "d9_factors"]);
+const LIST_KINDS = new Set<ConsultationSection["kind"]>(["chart_factors", "periods", "dasha", "d9_factors", "varga_factors"]);
 
 function ConsultationBlock({ section, domain }: { section: ConsultationSection; domain?: string }) {
   const lines = LIST_KINDS.has(section.kind) && section.synthesis_sentences?.length ? section.synthesis_sentences.map((sentence) => sentence.text) : null;

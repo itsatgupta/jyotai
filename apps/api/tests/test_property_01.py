@@ -234,9 +234,10 @@ def test_property_domain_config() -> None:
     assert PROPERTY_DOMAIN.karakas == ("mars", "jupiter", "venus")
     assert PROPERTY_DOMAIN.tag_domain is JyotishDomain.PROPERTY
     assert PROPERTY_DOMAIN.composer == "generic"
-    # D4 is not calculated, so no divisional facts are shown (open item).
+    # NEXT-VARGAS-01: the D4 is calculated and shown as facts (``varga_factors``); no D9.
     assert PROPERTY_DOMAIN.divisional is None
-    assert "d4" not in {chart.value for chart in DivisionalChartType}
+    assert "d4" in {chart.value for chart in DivisionalChartType}
+    assert PROPERTY_DOMAIN.varga_factors is not None
     # No reviewed signification term is tagged Property.
     view = domain_view(
         ACTIVE_SIGNIFICATION_CORPUS, JyotishDomain.PROPERTY, ACTIVE_SIGNIFICATION_TAG_SET
@@ -246,7 +247,12 @@ def test_property_domain_config() -> None:
 
 def test_property_outlook_states_calculated_factors_only() -> None:
     answer = _answer(PROFILES["match"], OUTLOOK)
-    assert [s.kind for s in answer.consultation_sections] == ["direct", "chart_factors", "limit"]
+    assert [s.kind for s in answer.consultation_sections] == [
+        "direct",
+        "chart_factors",
+        "varga_factors",
+        "limit",
+    ]
     assert answer.answer.startswith("No reviewed Property interpretation is shown for your chart")
     assert "your 4th lord, Mercury, is in the 9th house" in answer.answer
     assert "Mars is in the 5th house, Jupiter is in the 4th house and Venus" in answer.answer
@@ -270,6 +276,7 @@ def test_property_timing_lists_periods_only() -> None:
         "periods",
         "period_themes",
         "chart_factors",
+        "varga_factors",
         "timing_status",
         "limit",
     ]

@@ -37,6 +37,7 @@ from astrologer.application.provisional import (
 )
 from astrologer.application.review_types import rule_review_types
 from astrologer.application.transits import transit_line
+from astrologer.application.vargas import answer_vargas
 from astrologer.application.yogas import answer_yogas
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.dasha import DashaChain, DashaTimeline
@@ -525,6 +526,19 @@ class AskJyotAIService:
                 update["yogas"] = answer_yogas(
                     chart, domain, include_panel=self._plain_words_panel is not None
                 )
+                # NEXT-VARGAS-01: the walkthrough of the answer's divisional facts (Wealth D2,
+                # Property D4, Children D7, Education D24), when the answer states them.
+                if config is not None and any(
+                    section.kind == "varga_factors" for section in finished.consultation_sections
+                ):
+                    update["vargas"] = answer_vargas(
+                        chart,
+                        domain,
+                        facts,
+                        config.houses,
+                        config.karakas,
+                        include_panel=self._plain_words_panel is not None,
+                    )
         # NEXT-CHILDREN-GUARD-01: every domain's sections and answer line pass the children
         # wording guard; held text shows the held notice.
         return child_clean_answer(

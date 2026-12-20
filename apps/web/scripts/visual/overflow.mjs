@@ -111,6 +111,11 @@ for (const width of widths) {
       const tab = tabs.nth(index);
       const name = (await tab.textContent())?.trim();
       await tab.click();
+      // NEXT-VARGAS-01: a divisional tab loads its charts, then its walkthrough and verse open.
+      if (["D2", "D4", "D7", "D24"].includes(name)) {
+        await page.locator(".varga-chart").waitFor({ timeout: 30000 });
+        await page.evaluate(() => document.querySelectorAll(".varga-chart details").forEach((d) => { d.open = true; }));
+      }
       results.push({ tag, ...(await measure(page, `tab ${name}`)) });
       const visible = await tab.evaluate((element) => {
         const list = element.closest(".tablist").getBoundingClientRect();

@@ -37,7 +37,9 @@ A children answer states only:
   the periods are listed only (no date, no ranking).  No reviewed signification term is tagged
   Children, so Period themes list the periods only, then ``THEMES_PENDING``.
 
-D7 (Saptāṁśa) is not calculated by JyotAI, so no divisional fact is shown (open item).  Out of
+NEXT-VARGAS-01: the D7 (Saptamsha) as calculated facts (``application.vargas``: the D7 Lagna,
+the D7 sign of the 5th lord and Jupiter, and which is vargottama in the D7); no reading, and
+every children hard guard applies (no child's sex, count or whether, in any wording).  Out of
 scope, one polite line each: a child's health; fatalistic questions (doshas, curses).
 Provisional Children rules and significations are attached separately, only on request
 (``application.provisional``).
@@ -47,6 +49,7 @@ import re
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
+from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.questions.models import QuestionDomain
@@ -115,6 +118,7 @@ CHILDREN_DOMAIN: Final = DomainConfig(
     answer_version=CHILDREN_ANSWER_VERSION,
     houses=(5,),
     karakas=CHILDREN_KARAKAS,
+    varga_factors=varga_factors_for("children", (5,), CHILDREN_KARAKAS),
     composer="generic",
     texts=DomainTexts(
         no_timing_rule=NO_TIMING_RULE,

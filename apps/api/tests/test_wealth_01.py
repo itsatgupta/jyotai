@@ -188,7 +188,7 @@ def test_domain_registry() -> None:
 
 def test_outlook_and_timing_layout(answers: dict) -> None:  # type: ignore[type-arg]
     outlook = answers[("no_reviewed", OUTLOOK)]
-    assert _kinds(outlook) == ["direct", "chart_factors", "limit"]
+    assert _kinds(outlook) == ["direct", "chart_factors", "varga_factors", "limit"]
     assert outlook.consultation_sections[-1].text == LIMIT_OUTLOOK
     timing = answers[("no_reviewed", TIMING)]
     assert _kinds(timing) == [
@@ -196,6 +196,7 @@ def test_outlook_and_timing_layout(answers: dict) -> None:  # type: ignore[type-
         "periods",
         "period_themes",
         "chart_factors",
+        "varga_factors",
         "timing_status",
         "limit",
     ]

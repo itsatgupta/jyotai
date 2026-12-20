@@ -287,9 +287,10 @@ def test_children_runs_on_the_domain_template() -> None:
     assert CHILDREN_DOMAIN.houses == (5,)
     assert CHILDREN_DOMAIN.karakas == ("jupiter",)
     assert CHILDREN_DOMAIN.tag_domain is JyotishDomain.CHILDREN
-    # D7 is not calculated, so no divisional fact is shown (open item).
-    assert "d7" not in {chart.value for chart in DivisionalChartType}
+    # NEXT-VARGAS-01: the D7 is calculated and shown as facts (``varga_factors``); no D9.
+    assert "d7" in {chart.value for chart in DivisionalChartType}
     assert CHILDREN_DOMAIN.divisional is None
+    assert CHILDREN_DOMAIN.varga_factors is not None
 
 
 def test_the_karaka_cites_the_verses_that_name_jupiter_for_children() -> None:
@@ -327,7 +328,7 @@ def test_router_does_not_take_left_over_words_as_children(question: str) -> None
 
 def test_outlook_lists_the_fifth_lord_and_jupiter_as_calculated_facts() -> None:
     answer = _answer("tenth_in_11", OUTLOOK)
-    assert _kinds(answer) == ["direct", "chart_factors", "limit"]
+    assert _kinds(answer) == ["direct", "chart_factors", "varga_factors", "limit"]
     direct = _section(answer, "direct")
     assert direct.startswith("No reviewed Children interpretation is shown for your chart")
     assert "your 5th lord, Mars, is in the 7th house and Jupiter is in the 1st house." in direct
@@ -394,6 +395,7 @@ def test_timing_lists_periods_only_with_the_pending_line() -> None:
         "period_themes",
         "natal",
         "chart_factors",
+        "varga_factors",
         "timing_status",
         "limit",
     ]

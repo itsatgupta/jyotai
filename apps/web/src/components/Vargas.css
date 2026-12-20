@@ -1,0 +1,19 @@
+/* NEXT-VARGAS-01: the D2, D4, D7 and D24. Colours from the theme tokens only. */
+.varga-chart { display: grid; gap: 1.2rem; min-width: 0; }
+.varga-chart .varga-source { margin: .4rem 0 0; font-size: .82rem; }
+/* The table reuses the D1 table's rows (.planet-head, .planet-row: six columns, two on phones). */
+.varga-row span { overflow-wrap: anywhere; min-width: 0; }
+.vargas-notes { display: grid; gap: .7rem; min-width: 0; padding: clamp(14px, 3vw, 22px); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 14px; color: var(--ui-text); }
+.vargas-notes .vargas-note { margin: 0; color: var(--ui-muted); font-size: .88rem; line-height: 1.55; overflow-wrap: anywhere; }
+.vargas-reading { margin: 0; overflow-wrap: anywhere; }
+/* The walkthrough looks like the "In plain words" panel (PlainWords.css) with its own classes, so
+   the answer's panel stays the only .plain-words. */
+.vargas-plain-words { padding: .8rem 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); color: var(--ui-text); min-width: 0; }
+.vargas-plain-words > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.vargas-plain-words .vargas-plain-words-label { margin: .6rem 0 .8rem; font-size: .82rem; color: var(--ui-muted); }
+.vargas-plain-words .vargas-plain-words-paragraph { margin: 0 0 .7rem; color: var(--ui-text); line-height: 1.55; overflow-wrap: anywhere; }
+.vargas-sources { padding: .8rem 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); color: var(--ui-text); min-width: 0; }
+.vargas-sources > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.vargas-sources ul { margin: 10px 0 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.vargas-sources li { color: var(--ui-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.vargas-in-answer { display: grid; gap: 10px; min-width: 0; }

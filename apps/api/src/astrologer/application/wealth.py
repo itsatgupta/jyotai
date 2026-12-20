@@ -14,7 +14,9 @@ their lords, and Jupiter as kāraka.  A wealth answer states only:
   term is tagged Wealth, so Period themes list the periods only, then ``THEMES_PENDING``;
   a Wealth answer never shows a Career or Marriage term.
 
-No divisional chart is shown for wealth (no reviewed method; D2 is calculated but not used).
+NEXT-VARGAS-01: the D2 (Hora) as calculated facts (``application.vargas``): the D2 Lagna, the D2
+sign of the 2nd lord, the 11th lord and Jupiter, and which of them is vargottama in the D2; no
+reading (the edition's method, षोडशवर्गाध्यायः vv. 4-5; the readings are DRAFT for the reviewer).
 Out of scope, one polite line each: investment, trading or gambling advice; amounts of money;
 fatalistic questions (poverty, losses, debt, "will I ever be rich").  Provisional Wealth
 rules and significations are attached separately, only on request
@@ -25,6 +27,7 @@ import re
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
+from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.wealth_guard import wealth_wording_violation
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.questions.models import QuestionDomain
@@ -105,6 +108,7 @@ WEALTH_DOMAIN: Final = DomainConfig(
     answer_version=WEALTH_ANSWER_VERSION,
     houses=(2, 11),
     karakas=("jupiter",),
+    varga_factors=varga_factors_for("wealth", (2, 11), ("jupiter",)),
     composer="generic",
     texts=DomainTexts(
         no_timing_rule=NO_TIMING_RULE,
