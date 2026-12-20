@@ -354,6 +354,10 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
     if "yogas" in rest:
         assert "plain_words" in rest["yogas"] and "plain_words" not in off["yogas"]
         rest["yogas"] = {k: v for k, v in rest["yogas"].items() if k != "plain_words"}
+    # NEXT-VARGAS-01: the D2's walkthrough too (no reading is approved, so nothing else is left).
+    if "vargas" in rest:
+        assert "plain_words" in rest["vargas"] and "vargas" not in off
+        del rest["vargas"]
     assert rest == off
 
 

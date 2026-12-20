@@ -289,6 +289,10 @@ export type DetailedComposedAnswer = ComposedAnswer & {
   /** NEXT-YOGAS-01: beside a Career answer the Raja yogas met in the D1, beside a Wealth answer the
    * Dhana yogas, as calculated facts; present only when one is met. Never part of the answer. */
   yogas?: YogasResponse;
+  /** NEXT-VARGAS-01: beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer,
+   * the walkthrough of its divisional facts (the answer's ``varga_factors`` section); present only
+   * with the "In plain words" switch or an approved reading. */
+  vargas?: VargaInAnswer;
   rule_review_types?: RuleReviewType[];
   plain_words?: PlainWordsExplanation;
   /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
@@ -407,7 +411,7 @@ export type CareerSynthesis = {
 };
 
 export type ConsultationSection = {
-  kind: "direct" | "glance" | "why" | "period_themes" | "natal" | "dasha" | "dasha_context" | "timing" | "limit" | "chart_factors" | "periods" | "timing_status" | "d9_factors";
+  kind: "direct" | "glance" | "why" | "period_themes" | "natal" | "dasha" | "dasha_context" | "timing" | "limit" | "chart_factors" | "periods" | "timing_status" | "d9_factors" | "varga_factors";
   text: string;
   fact_sentences?: DashaContextSentence[];
   framing?: string | null;
@@ -676,6 +680,62 @@ export type YogasResponse = {
   plain_words?: YogasPanel | null;
   interpretation_release: string;
   readings: ShownYogaReading[];
+};
+
+// NEXT-VARGAS-01: the D2, D4, D7 and D24 (POST /api/v1/vargas and beside four areas' answers).
+export type VargaKey = "d2" | "d4" | "d7" | "d24";
+
+export type VargaPoint = {
+  body: string;
+  d1_sign: string;
+  d1_degree: string;
+  parts: number;
+  part_number: number;
+  sign: string;
+  house_number: number;
+  hora?: "sun" | "moon" | null;
+  same_sign: boolean;
+};
+
+export type VargaParagraph = { topic: "method" | "point" | "pending"; text: string; body?: string | null };
+
+export type VargaPanel = { template_version: string; label: string; model_id: "none"; chart_type: VargaKey; paragraphs: VargaParagraph[] };
+
+export type ShownVargaReading = { reading_id: string; chart_type: VargaKey; text: string; label: string; source_ids: string[] };
+
+export type VargaSource = { source_id: string; work: string; locator: string; quote: string; url?: string | null; cite: string; note?: string };
+
+export type VargaChartShown = {
+  chart_type: VargaKey;
+  name: string;
+  method: string;
+  source_ids: string[];
+  lagna: VargaPoint;
+  planets: VargaPoint[];
+  houses: { number: number; sign: string }[];
+  plain_words?: VargaPanel | null;
+  readings: ShownVargaReading[];
+};
+
+export type VargasResponse = {
+  response_version: string;
+  calculation_version: string;
+  lead: string;
+  charts: VargaChartShown[];
+  notes: string[];
+  sources: VargaSource[];
+  interpretation_release: string;
+};
+
+export type VargaInAnswer = {
+  response_version: string;
+  calculation_version: string;
+  domain: "wealth" | "property" | "children" | "education";
+  chart_type: VargaKey;
+  name: string;
+  plain_words?: VargaPanel | null;
+  readings: ShownVargaReading[];
+  interpretation_release: string;
 };
 
 // NEXT-TRANSITS-01: "Transits now" (POST /api/v1/transits). Calculated facts; fixed texts.

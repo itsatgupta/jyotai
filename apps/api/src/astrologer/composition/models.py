@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.astrology.dasha_linkage import DashaPairLinkage
 from astrologer.composition.career_claims import CareerClaimLedger
+from astrologer.composition.varga_models import VargaInAnswer
 from astrologer.composition.yoga_models import YogasResponse
 from astrologer.questions.models import QuestionIntent, ResolvedTimeRange
 
@@ -382,6 +383,9 @@ class ConsultationSection(_FrozenModel):
         "timing_status",
         # NEXT-MARRIAGE-02: calculated D9 (Navamsa) factors in marriage answers (facts only).
         "d9_factors",
+        # NEXT-VARGAS-01: the area's divisional chart (Wealth D2, Property D4, Children D7,
+        # Education D24) as calculated facts.
+        "varga_factors",
     ]
     text: str = Field(min_length=1)
     fact_sentences: tuple[DashaContextSentence, ...] = ()
@@ -827,3 +831,8 @@ class DetailedComposedAnswer(ComposedAnswer):
     # only with the "In plain words" panel.  Never part of the answer's text; serialized only when
     # present, so every other response is unchanged.
     yogas: YogasResponse | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-VARGAS-01: beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer
+    # with a ``varga_factors`` section: the "In plain words" walkthrough of how each of its signs
+    # is worked out (only with the panel) and any reading the expert reviewer approved (none yet).
+    # Serialized only when present, so every other response is unchanged.
+    vargas: VargaInAnswer | None = Field(default=None, exclude_if=lambda value: value is None)

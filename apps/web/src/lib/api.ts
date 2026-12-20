@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, YogasResponse } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
@@ -79,6 +79,8 @@ export const api = {
   // NEXT-YOGAS-01: the yogas met in the reader's D1 (the walkthrough where the panel is on).
   yogas: (birth_input: BirthInput) => post<YogasResponse>("/api/v1/yogas", { birth_input }, undefined, previewHeaders()),
   // NEXT-TRANSITS-01: "Transits now" for today (no date) or a chosen date (YYYY-MM-DD).
+  // NEXT-VARGAS-01: the D2, D4, D7 and D24 (the walkthrough where the panel is on).
+  vargas: (birth_input: BirthInput) => post<VargasResponse>("/api/v1/vargas", { birth_input }, undefined, previewHeaders()),
   transits: (birth_input: BirthInput, date?: string) =>
     post<TransitsResponse>("/api/v1/transits", { birth_input, ...(date ? { date } : {}) }, undefined, previewHeaders()),
   // NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state on the server.

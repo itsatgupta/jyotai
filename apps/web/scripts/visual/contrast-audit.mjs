@@ -1,6 +1,6 @@
 // node scripts/visual/contrast-audit.mjs <outJson> [baseUrl]
 // WCAG AA text-contrast audit (NEXT-UI-VIOLET-02 method), light + dark, 1440 x 900 + 390 x 844, on
-// home, the chart dashboard (every <details> open; NEXT-YOGAS-01: with "Yogas in your chart"; NEXT-TRANSITS-01: and "Transits now"), a Career answer with a follow-up typed, and a
+// home, the chart dashboard (every <details> open; NEXT-YOGAS-01: with "Yogas in your chart"; NEXT-TRANSITS-01: and "Transits now"; NEXT-VARGAS-01: and its D2 and D7 tabs), a Career answer with a follow-up typed, and a
 // Wealth answer with the provisional toggle on. Synthetic birth only. Needs the API + Vite.
 //
 // Browser: pinned in audit-browser.json (Playwright's bundled Chromium); any other version aborts
@@ -236,7 +236,15 @@ async function scan(page, label, results) {
   for (let y = 0; y < height; y += Math.floor(vh * 0.8)) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    const items = await page.evaluate(collectInPage);
+    let items = await page.evaluate(collectInPage);
+    // NEXT-VARGAS-01: a filled input of the match form can read a fully transparent text colour
+    // for a frame right after a scroll (intermittent; never when observed a moment later, and its
+    // settled colour is the theme's). Re-read the viewport once; a text that stays transparent is
+    // still reported.
+    if (items.some((it) => it.colorStr === "rgba(0, 0, 0, 0)")) {
+      await page.waitForTimeout(250);
+      items = await page.evaluate(collectInPage);
+    }
     await pixelBackdrops(page, items);
     for (const it of items) results.push(score(it, label));
   }
@@ -317,6 +325,14 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await profile(page);
   await openDetails(page);
   await scan(page, `${vp}/${theme}/chart`, results);
+  // NEXT-VARGAS-01: the D2 and D7 tabs (the charts, their walkthroughs and verses open).
+  for (const tab of ["D2", "D7"]) {
+    await page.getByRole("tab", { name: tab, exact: true }).click();
+    await page.locator(".varga-chart").waitFor({ timeout: 30000 });
+    await openDetails(page);
+    await page.waitForTimeout(300);
+    await scan(page, `${vp}/${theme}/chart-${tab.toLowerCase()}`, results);
+  }
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   await page.locator("#question").fill("How will my career be in 2027?");
   await page.locator("#question").press("Enter");

@@ -25,17 +25,19 @@ A property answer states only:
   term is tagged Property, so Period themes list the periods only, then ``THEMES_PENDING``;
   a Property answer never shows a Career, Marriage or Wealth term.
 
-No reviewed natal Property rule exists.  No divisional chart is shown: D4 (Chaturthāṁśa) is
-not calculated by JyotAI (open item).  Out of scope, one polite line each: prices and values;
-advice to buy, sell or invest; legal matters; fatalistic questions (losing a home, accidents,
-"will I ever own a house").  Provisional Property rules and significations are attached
-separately, only on request (``application.provisional``).
+No reviewed natal Property rule exists.  NEXT-VARGAS-01: the D4 (Chaturthamsha) as calculated
+facts (``application.vargas``: the D4 Lagna, the D4 sign of the 4th lord, Mars, Jupiter and
+Venus, and which is vargottama in the D4; no reading).  Out of scope, one polite line each:
+prices and values; advice to buy, sell or invest; legal matters; fatalistic questions (losing a
+home, accidents, "will I ever own a house").  Provisional Property rules and significations are
+attached separately, only on request (``application.provisional``).
 """
 
 import re
 from typing import Final
 
 from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
+from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.questions.models import QuestionDomain
@@ -126,6 +128,7 @@ PROPERTY_DOMAIN: Final = DomainConfig(
     answer_version=PROPERTY_ANSWER_VERSION,
     houses=(4,),
     karakas=PROPERTY_KARAKAS,
+    varga_factors=varga_factors_for("property", (4,), PROPERTY_KARAKAS),
     composer="generic",
     texts=DomainTexts(
         no_timing_rule=NO_TIMING_RULE,

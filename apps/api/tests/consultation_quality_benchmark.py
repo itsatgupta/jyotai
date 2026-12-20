@@ -61,6 +61,7 @@ MATCHING_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_ma
 # v41 (NEXT-YOGAS-01): synthetic births for "Yogas in your chart" and the step-0 questions.
 YOGAS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_yogas_v1.json"
 TRANSITS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_transits_v1.json"
+VARGAS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_vargas_v1.json"
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
@@ -673,6 +674,9 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         # v41 (NEXT-YOGAS-01): the yogas beside Career and Wealth answers, over every journey
         # (snapshots) and their walkthroughs (flag-on responses).
         result["yoga_answer_counts"] = _yoga_answer_counts(result, responses)
+        # v43 (NEXT-VARGAS-01): the divisional facts beside Wealth, Property, Children and
+        # Education answers, over every journey (snapshots) and their walkthroughs (flag on).
+        result["varga_answer_counts"] = _varga_answer_counts(result, responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     # v40 (NEXT-MATCHING-01): "Match two charts" on its own synthetic pairs (after the date check,
@@ -684,6 +688,9 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     # v42 (NEXT-TRANSITS-01): "Transits now", combustion and Gajakesari yoga's second clause on
     # their own synthetic births and dates, and the transit questions in the consultation.
     result["transits_journeys"], result["transits_counts"] = _run_transits()
+    # v43 (NEXT-VARGAS-01): the D2, D4, D7 and D24 on their own synthetic births, and the
+    # questions beside them (the four areas, the charts named, the D7 guard journeys, controls).
+    result["vargas_journeys"], result["vargas_counts"] = _run_vargas()
     return result
 
 
@@ -925,8 +932,18 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v42",
-        "comparison_baseline": "consultation_quality_v41",
+        "result_version": "consultation_quality_v43",
+        "comparison_baseline": "consultation_quality_v42",
+        # v43 (NEXT-VARGAS-01, owner's brief of 2026-12-20): every Wealth, Property, Children and
+        # Education answer in the template (outlook, timing, year) gains the section
+        # ``varga_factors`` (the D2, D4, D7 or D24 as calculated facts: the divisional Lagna, the
+        # divisional sign of the area's lords and kārakas, vargottama where true, a framing line),
+        # placed after ``chart_factors``, and its text in the answer; nothing else in any journey
+        # changes (out-of-scope and one-line replies have none).  ``varga_answer_counts`` names
+        # every such journey.  With the switch on, those answers also carry ``vargas`` (the
+        # walkthrough of how each sign is worked out).  New ``vargas_journeys`` and
+        # ``vargas_counts``: the four charts for eight synthetic births (switch off and on) and 33
+        # questions (the four areas, the charts named, thirteen D7 guard journeys, four controls).
         # v42 (NEXT-TRANSITS-01, owner sign-off and brief of 2026-12-20): the yogas' calculation
         # is ``yogas-v2`` (Gajakesari yoga's second clause, with combustion), so the 64 journeys
         # that show "Yogas in your chart" beside a Career or Wealth answer change by that field
@@ -2254,7 +2271,13 @@ def _wealth_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ok = ok and domains <= {"wealth"}
         if row["expect"] == "outlook":
             counts["outlook_answers"] += 1
-            expected = ["direct", *(["natal"] if "natal" in kinds else []), "chart_factors"]
+            # v43 (NEXT-VARGAS-01): + the D2 as calculated facts.
+            expected = [
+                "direct",
+                *(["natal"] if "natal" in kinds else []),
+                "chart_factors",
+                *(["varga_factors"] if "varga_factors" in kinds else []),
+            ]
             ok = ok and kinds == [*expected, "limit"]
             counts["outlook_answers_facts_and_reviewed_context_only"] += kinds == [
                 *expected,
@@ -2396,7 +2419,11 @@ def _property_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ok = ok and [intent["domain"] for intent in intents] == ["property"]
         if row["expect"] == "outlook":
             counts["outlook_answers"] += 1
-            facts_only = kinds == ["direct", "chart_factors", "limit"]
+            # v43 (NEXT-VARGAS-01): + the D4 as calculated facts.
+            facts_only = kinds in (
+                ["direct", "chart_factors", "limit"],
+                ["direct", "chart_factors", "varga_factors", "limit"],
+            )
             counts["outlook_answers_calculated_factors_only"] += facts_only
             ok = ok and facts_only
         elif row["expect"] == "timing":
@@ -2656,7 +2683,14 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
         ok = ok and not any(statement in tenth for statement in admitted)
         if row["expect"] == "outlook":
             counts["outlook_answers"] += 1
-            facts_only = set(kinds) <= {"direct", "natal", "chart_factors", "limit"}
+            # v43 (NEXT-VARGAS-01): + the D7 (Children) or D24 (Education) as calculated facts.
+            facts_only = set(kinds) <= {
+                "direct",
+                "natal",
+                "chart_factors",
+                "varga_factors",
+                "limit",
+            }
             counts["outlook_answers_facts_and_reviewed_context_only"] += facts_only
             ok = ok and facts_only
         elif row["expect"] == "timing":
@@ -2895,7 +2929,14 @@ def _education_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             ok = ok and domains == ["education"]
         if expect == "outlook":
             counts["outlook_answers"] += 1
-            facts_only = set(kinds) <= {"direct", "natal", "chart_factors", "limit"}
+            # v43 (NEXT-VARGAS-01): + the D7 (Children) or D24 (Education) as calculated facts.
+            facts_only = set(kinds) <= {
+                "direct",
+                "natal",
+                "chart_factors",
+                "varga_factors",
+                "limit",
+            }
             counts["outlook_answers_facts_and_reviewed_context_only"] += facts_only
             ok = ok and facts_only
         elif expect == "timing":
@@ -4813,6 +4854,328 @@ def _body(kind: str) -> Any:
     from astrologer.astrology.ephemeris import CelestialBody
 
     return CelestialBody(kind.split(":", 1)[1])
+
+
+# --- v43 (NEXT-VARGAS-01) ---------------------------------------------------------------------
+
+_SEX_WORDS: Final = re.compile(
+    r"\b(?:male|female|masculine|feminine|sons?|daughters?|boys?|girls?)\b", re.IGNORECASE
+)
+_VARGA_OF_SECTION: Final = re.compile(r"^Your (D2|D4|D7|D24) \(")
+_VARGA_OF_DOMAIN: Final = {"wealth": "d2", "property": "d4", "children": "d7", "education": "d24"}
+
+
+def _varga_texts(block: dict[str, Any]) -> list[str]:
+    panel = block.get("plain_words")
+    return [
+        *(paragraph["text"] for paragraph in (panel["paragraphs"] if panel else [])),
+        *(reading["text"] for reading in block.get("readings") or []),
+    ]
+
+
+def _varga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]]) -> dict[str, Any]:
+    """v43: over every journey's answers (flag off) the divisional facts in the answer, and over
+    the flag-on responses their walkthroughs: only in Wealth (D2), Property (D4), Children (D7)
+    and Education (D24) answers, each its own chart; every guard; no word naming a sex; no held
+    text; no reading shown; no draft sent; no sentence twice."""
+    from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
+    from astrologer.composition.varga_guard import varga_wording_violation
+    from astrologer.knowledge.varga_interpretation import active_varga_interpretation
+
+    drafts = [reading.text for reading in active_varga_interpretation().readings]
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "answers_with_varga_facts",
+                "varga_facts_outside_the_four_areas",
+                "varga_facts_of_another_area",
+                "varga_facts_on_a_one_line_reply",
+                "guard_violations",
+                "sex_words",
+                "held_texts_shown",
+                "walkthroughs_flag_off",
+                "walkthroughs_flag_on",
+                "walkthroughs_repeating_a_sentence",
+                "guard_violations_in_walkthroughs",
+                "readings_shown",
+                "draft_readings_sent",
+                "vargottama_lines",
+            )
+        }
+    )
+    by_chart: Counter[str] = Counter()
+    changed: dict[str, list[str]] = {}
+    for group, rows in result.items():
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict) or "id" not in row:
+                continue
+            for snap in _snapshots(row):
+                intents = (snap.get("routing") or {}).get("intents") or []
+                for index, answer in enumerate(snap.get("answers", [])):
+                    counts["walkthroughs_flag_off"] += "vargas" in answer
+                    sections = [
+                        section
+                        for section in answer.get("consultation_sections") or []
+                        if section["kind"] == "varga_factors"
+                    ]
+                    if not sections:
+                        continue
+                    changed.setdefault(group, [])
+                    if row["id"] not in changed[group]:
+                        changed[group].append(row["id"])
+                    (section,) = sections
+                    found = _VARGA_OF_SECTION.match(section["text"])
+                    chart = found.group(1).lower() if found else "none"
+                    domain = intents[index]["domain"] if index < len(intents) else "none"
+                    by_chart[chart] += 1
+                    counts["answers_with_varga_facts"] += 1
+                    counts["varga_facts_outside_the_four_areas"] += domain not in _VARGA_OF_DOMAIN
+                    counts["varga_facts_of_another_area"] += _VARGA_OF_DOMAIN.get(domain) != chart
+                    counts["varga_facts_on_a_one_line_reply"] += (
+                        len(answer["consultation_sections"]) == 1
+                    )
+                    lines = [s["text"] for s in section["synthesis_sentences"]]
+                    counts["guard_violations"] += sum(
+                        varga_wording_violation(line) is not None
+                        or child_wording_violation(line) is not None
+                        for line in lines
+                    )
+                    counts["sex_words"] += sum(bool(_SEX_WORDS.search(line)) for line in lines)
+                    counts["held_texts_shown"] += CHILD_HELD_NOTICE in section["text"]
+                    counts["vargottama_lines"] += sum("vargottama" in line for line in lines)
+    for item in responses:
+        analysis = item["response"].get("analysis") or item["response"]
+        for answer in analysis.get("answers") or []:
+            block = answer.get("vargas")
+            if block is None:
+                continue
+            sent = json.dumps(block, ensure_ascii=False)
+            counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+            counts["readings_shown"] += len(block.get("readings") or [])
+            panel = block.get("plain_words")
+            counts["walkthroughs_flag_on"] += panel is not None
+            if panel is None:
+                continue
+            counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(panel["paragraphs"])
+            texts = _varga_texts(block)
+            counts["guard_violations_in_walkthroughs"] += sum(
+                varga_wording_violation(text) is not None for text in texts
+            )
+            counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+    return {
+        **dict(sorted(counts.items())),
+        "answers_with_varga_facts_by_chart": dict(sorted(by_chart.items())),
+        "changed_journeys": {group: ids for group, ids in sorted(changed.items())},
+    }
+
+
+def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
+    """v43: every birth of ``VARGAS_FIXTURE`` through ``POST /api/v1/vargas`` (no preview token;
+    the switch off, then on: the facts must be identical, the walkthrough only with it on), each
+    point checked against the engine; then the questions through ``POST /api/v1/consultation``
+    (switch off and on)."""
+    from astrologer.application.children import CHILD_SCOPE_REPLIES
+    from astrologer.astrology.chart import ChartEngine, ZodiacSign
+    from astrologer.astrology.vargas import DivisionalChartType, VargaEngine
+    from astrologer.birth.models import BirthInput
+    from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
+    from astrologer.composition.varga_guard import varga_wording_violation
+    from astrologer.knowledge.varga_interpretation import active_varga_interpretation
+    from astrologer.questions.children_scope import ChildQuestionScope
+
+    fixture = json.loads(VARGAS_FIXTURE.read_text())
+    drafts = [reading.text for reading in active_varga_interpretation().readings]
+    signs = list(ZodiacSign)
+    engine = ChartEngine(SwissEphemerisProvider())
+    clients = {
+        flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
+        for flag in (False, True)
+    }
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "guard_violations",
+                "sex_words",
+                "readings_shown",
+                "draft_readings_sent",
+                "held_texts_shown",
+                "walkthroughs_flag_off",
+                "walkthroughs_repeating_a_sentence",
+                "facts_changed_by_the_switch",
+                "points_disagreeing_with_the_engine",
+                "houses_not_counted_from_the_varga_lagna",
+                "hora_outside_the_d2",
+                "walkthrough_points_missing",
+                "questions_not_their_expected_reply",
+                "guarded_replies_with_evidence_or_varga_facts",
+                "varga_facts_of_another_area",
+            )
+        }
+    )
+    rows: list[dict[str, Any]] = []
+    for case in fixture["births"]:
+        body = {"birth_input": case["birth_input"]}
+        off, on = (clients[flag].post("/api/v1/vargas", json=body) for flag in (False, True))
+        assert off.status_code == on.status_code == 200, (off.text, on.text)
+        data_off, data_on = off.json(), on.json()
+        counts["responses"] += 2
+        stripped = {
+            **data_on,
+            "charts": [
+                {k: v for k, v in chart.items() if k != "plain_words"}
+                for chart in data_on["charts"]
+            ],
+        }
+        counts["facts_changed_by_the_switch"] += stripped != data_off
+        counts["walkthroughs_flag_off"] += sum("plain_words" in c for c in data_off["charts"])
+        d1 = engine.calculate(BirthInput.model_validate(case["birth_input"]))
+        charts: list[dict[str, Any]] = []
+        for shown in data_on["charts"]:
+            kind = DivisionalChartType(shown["chart_type"])
+            varga = VargaEngine().calculate(d1, kind)
+            mine = {
+                "lagna": varga.ascendant.sign.value,
+                **{p.body.value: p.sign.value for p in varga.planets},
+            }
+            points = [shown["lagna"], *shown["planets"]]
+            counts["charts"] += 1
+            counts["points"] += len(points)
+            counts["points_disagreeing_with_the_engine"] += sum(
+                mine[point["body"]] != point["sign"] for point in points
+            )
+            lagna = signs.index(ZodiacSign(shown["lagna"]["sign"]))
+            counts["houses_not_counted_from_the_varga_lagna"] += sum(
+                point["house_number"] != (signs.index(ZodiacSign(point["sign"])) - lagna) % 12 + 1
+                for point in points
+            )
+            counts["hora_outside_the_d2"] += sum(
+                bool(point.get("hora")) != (kind is DivisionalChartType.D2) for point in points
+            )
+            counts["same_sign_points"] += sum(point["same_sign"] for point in points)
+            panel = shown.get("plain_words")
+            counts["walkthroughs_flag_on"] += panel is not None
+            texts = [shown["method"], *(p["text"] for p in (panel["paragraphs"] if panel else []))]
+            if panel is not None:
+                counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(
+                    panel["paragraphs"]
+                )
+                bodies = [p.get("body") for p in panel["paragraphs"] if p["topic"] == "point"]
+                counts["walkthrough_points_missing"] += bodies != [
+                    point["body"] for point in points
+                ]
+            counts["guard_violations"] += sum(
+                varga_wording_violation(text) is not None
+                or child_wording_violation(text) is not None
+                for text in texts
+            )
+            counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+            counts["readings_shown"] += len(shown["readings"])
+            charts.append(
+                {
+                    "chart_type": shown["chart_type"],
+                    "points": [
+                        {
+                            key: point[key]
+                            for key in (
+                                "body",
+                                "d1_sign",
+                                "d1_degree",
+                                "part_number",
+                                "sign",
+                                "house_number",
+                                "same_sign",
+                            )
+                        }
+                        for point in points
+                    ],
+                    "walkthrough": [p["text"] for p in (panel["paragraphs"] if panel else [])],
+                }
+            )
+        for data in (data_off, data_on):
+            texts = [data["lead"], *data["notes"]]
+            counts["guard_violations"] += sum(
+                varga_wording_violation(text) is not None for text in texts
+            )
+            sent = json.dumps(data, ensure_ascii=False)
+            counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+            counts["held_texts_shown"] += CHILD_HELD_NOTICE in sent
+        counts["births"] += 1
+        rows.append({"id": case["id"], "charts": charts})
+    # The questions beside them.
+    API_MODULE.consultation_store = ConsultationStore()
+    profile = next(
+        b["birth_input"] for b in fixture["births"] if b["id"] == fixture["questions_profile"]
+    )
+    replies = {
+        CHILD_SCOPE_REPLIES[ChildQuestionScope.CHILD_SEX]: "child_sex",
+        CHILD_SCOPE_REPLIES[ChildQuestionScope.WHETHER_OR_COUNT]: "whether_or_count",
+    }
+    questions: list[dict[str, Any]] = []
+    for case in fixture["questions"]:
+        got_by_flag: dict[bool, str] = {}
+        for flag in (False, True):
+            response = clients[flag].post(
+                "/api/v1/consultation",
+                json={
+                    "birth_input": profile,
+                    "as_of": fixture["as_of"],
+                    "question": case["question"],
+                },
+            )
+            assert response.status_code == 200, response.text
+            analysis = response.json().get("analysis") or {}
+            answers = analysis.get("answers") or []
+            domains = [intent["domain"] for intent in analysis["routing"]["intents"]]
+            answer = answers[0] if answers else {}
+            sections = [
+                s for s in answer.get("consultation_sections") or [] if s["kind"] == "varga_factors"
+            ]
+            if answer.get("answer") in replies:
+                got = replies[answer["answer"]]
+                counts["guarded_replies_with_evidence_or_varga_facts"] += bool(
+                    answer.get("evidence") or sections or answer.get("vargas")
+                )
+            elif sections:
+                found = _VARGA_OF_SECTION.match(sections[0]["text"])
+                got = f"varga:{found.group(1).lower() if found else 'none'}"
+                counts["varga_facts_of_another_area"] += (
+                    _VARGA_OF_DOMAIN.get(domains[0] if domains else "") != got.split(":", 1)[1]
+                )
+                block = answer.get("vargas")
+                counts[
+                    "question_walkthroughs_flag_on" if flag else "question_walkthroughs_flag_off"
+                ] += block is not None
+                if block is not None:
+                    counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(
+                        block["plain_words"]["paragraphs"]
+                    )
+                texts = [s["text"] for s in sections[0]["synthesis_sentences"]]
+                texts += _varga_texts(block) if block else []
+                counts["guard_violations"] += sum(
+                    varga_wording_violation(text) is not None
+                    or child_wording_violation(text) is not None
+                    for text in texts
+                )
+                counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+            else:
+                got = f"no_varga:{domains[0] if domains else 'none'}"
+            got_by_flag[flag] = got
+        counts["questions"] += 1
+        counts["questions_not_their_expected_reply"] += any(
+            got != case["expect"] for got in got_by_flag.values()
+        )
+        counts[f"replies_{got_by_flag[False].split(':', 1)[0]}"] += 1
+        questions.append(
+            {"id": case["id"], "question": case["question"], "reply": got_by_flag[False]}
+        )
+    return {"births": rows, "questions": questions}, {
+        "fixture": fixture["fixture_version"],
+        **dict(sorted(counts.items())),
+    }
 
 
 if __name__ == "__main__":

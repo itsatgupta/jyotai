@@ -59,9 +59,29 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "siksha",
             "vidya",
             "vidhya",
+            # NEXT-VARGAS-01: the D24 is shown beside Education answers.
+            "d24",
+            "chaturvimsamsa",
+            "chaturvimshamsa",
+            "chaturvimshamsha",
+            "siddhamsa",
+            "siddhamsha",
         ),
     ),
-    (QuestionDomain.WEALTH, ("wealth", "finance", "financial", "finances", "profit", "profits")),
+    (
+        QuestionDomain.WEALTH,
+        (
+            "wealth",
+            "finance",
+            "financial",
+            "finances",
+            "profit",
+            "profits",
+            # NEXT-VARGAS-01: the D2 is shown beside Wealth answers.
+            "d2",
+            "hora chart",
+        ),
+    ),
     # NEXT-CHILDREN-01: + kids and the Hinglish santan / bachcha (not "bacha"/"bache", which
     # also mean "left over").
     (
@@ -79,6 +99,15 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "bachchon",
             "baccha",
             "bacche",
+            # NEXT-VARGAS-01: the D7 is shown beside Children answers (every children hard guard
+            # still decides first: ``questions.children_scope``).
+            "d7",
+            "saptamsa",
+            "saptamsha",
+            "saptamamsa",
+            "saptamamsha",
+            "saptamansh",
+            "saptansh",
         ),
     ),
     (
@@ -135,7 +164,21 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
         ),
     ),
     (QuestionDomain.HEALTH, ("health",)),
-    (QuestionDomain.PROPERTY, ("property", "properties", "house", "home", "real estate")),
+    (
+        QuestionDomain.PROPERTY,
+        (
+            "property",
+            "properties",
+            "house",
+            "home",
+            "real estate",
+            # NEXT-VARGAS-01: the D4 is shown beside Property answers.
+            "d4",
+            "chaturthamsa",
+            "chaturthamsha",
+            "chaturthansh",
+        ),
+    ),
 )
 # NEXT-PROPERTY-01: everyday words (English and Hinglish) that name a domain only when the
 # question names no domain above, so a Career question that mentions money, income or a car

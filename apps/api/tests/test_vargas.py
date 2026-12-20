@@ -164,6 +164,10 @@ def test_varga_engine_derives_all_supported_charts_without_a_provider() -> None:
         VargaMappingVariant.PARASHARI_SUN_MOON_HORA,
         VargaMappingVariant.PARASHARI_NAVAMSA,
         VargaMappingVariant.PARASHARI_DASAMSA,
+        # NEXT-VARGAS-01
+        VargaMappingVariant.PARASHARI_CHATURTHAMSA,
+        VargaMappingVariant.PARASHARI_SAPTAMSA,
+        VargaMappingVariant.PARASHARI_CHATURVIMSAMSA,
     }
     for chart in charts:
         assert chart.birth_input == source_chart.birth_input

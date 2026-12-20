@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NorthIndianChart } from "./NorthIndianChart";
+import { VARGA_TABS, VARGAS_LOADING, VARGAS_UNAVAILABLE, VargaChartPanel } from "./Vargas";
+import { isVargas } from "../lib/vargas";
+import type { VargaTab } from "./Vargas";
+import { api } from "../lib/api";
 import { AstroGlyph, GlyphTile } from "./AstroGlyph";
-import type { Chart, CombustionFact, Context, Planet } from "../lib/contracts";
+import type { Chart, CombustionFact, Context, Planet, VargasResponse } from "../lib/contracts";
 import { formatDegree, formatNakshatra, planetCardSummary, titleCase } from "../lib/format";
 
-const tabs = ["Overview", "D1", "D9", "D10", "Dasha", "Transits"] as const;
+// NEXT-VARGAS-01: the D2, D4, D7 and D24 in their numeric place among the divisional charts.
+const tabs = ["Overview", "D1", "D2", "D4", "D7", "D9", "D10", "D24", "Dasha", "Transits"] as const;
 export type WorkspaceTab = (typeof tabs)[number];
 const chartInfo: Record<"D9" | "D10", { title: string }> = {
   D9: { title: "D9 / Navamsha" },
@@ -14,6 +19,15 @@ const chartInfo: Record<"D9" | "D10", { title: string }> = {
 export function Workspace({ context, active, onActiveChange }: { context: Context; active: WorkspaceTab; onActiveChange: (tab: WorkspaceTab) => void }) {
   const [selectedBody, setSelectedBody] = useState<string | null>(null);
   const selected = active;
+  // NEXT-VARGAS-01: the four divisional charts, fetched once per profile when a tab first needs them.
+  const [vargas, setVargas] = useState<VargasResponse | "error" | null>(null);
+  const vargaTab = (VARGA_TABS as readonly string[]).includes(selected) ? (selected as VargaTab) : null;
+  useEffect(() => {
+    if (!vargaTab || vargas !== null) return;
+    let live = true;
+    api.vargas(context.birth_input).then((response) => { if (live) setVargas(isVargas(response) ? response : "error"); }).catch(() => { if (live) setVargas("error"); });
+    return () => { live = false; };
+  }, [vargaTab, vargas, context.birth_input]);
   function setSelected(tab: WorkspaceTab) { setSelectedBody(null); onActiveChange(tab); }
   function onTabKeyDown(event: React.KeyboardEvent<HTMLButtonElement>, index: number) {
     const next = event.key === "ArrowRight" ? index + 1 : event.key === "ArrowLeft" ? index - 1 : event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : null;
@@ -26,6 +40,7 @@ export function Workspace({ context, active, onActiveChange }: { context: Contex
   return <section className="workspace" aria-labelledby="workspace-heading"><div className="workspace-title"><span className="section-kicker">01 / THE FOUNDATION</span><h2 id="workspace-heading">Your sky, <em>mapped beautifully.</em></h2><p>Explore traditional fixed house geometry, calculated planetary placements, Vimshottari periods, and the as-of transit snapshot.</p></div><div className="tablist" role="tablist" aria-label="Astrology data">{tabs.map((tab, index) => <button key={tab} id={`tab-${tab}`} type="button" role="tab" aria-controls="chart-panel" tabIndex={selected === tab ? 0 : -1} aria-selected={selected === tab} className={selected === tab ? "active" : ""} onKeyDown={(event) => onTabKeyDown(event, index)} onClick={() => setSelected(tab)}>{tab}</button>)}</div><div id="chart-panel" className="tab-panel" role="tabpanel" aria-labelledby={`tab-${selected}`} tabIndex={0}>
     {selected === "Overview" && <div className="overview"><ChartExplorer chart={context.d1} combustion={combustionOf(context)} selectedBody={selectedBody} onSelect={setSelectedBody} /><div className="context-heading"><span className="eyebrow">The active cycle</span><h3>Where you are in time</h3><p>These periods and transits are calculated state displays, not automatic predictions.</p></div><Dasha context={context} /><Transits context={context} /></div>}
     {selected === "D1" && <div className="overview"><ChartExplorer chart={context.d1} combustion={combustionOf(context)} selectedBody={selectedBody} onSelect={setSelectedBody} /><ChartTable title="D1 planetary details" chart={context.d1} combustion={combustionOf(context)} ascendant /></div>}
+    {vargaTab && (vargas === "error" ? <p className="section-status" role="status">{VARGAS_UNAVAILABLE}</p> : vargas ? <VargaChartPanel result={vargas} tab={vargaTab} /> : <p className="section-status">{VARGAS_LOADING}</p>)}
     {selected === "D9" && <SecondaryChart chart={context.d9} chartKey="D9" selectedBody={selectedBody} onSelect={setSelectedBody} />}
     {selected === "D10" && <SecondaryChart chart={context.d10} chartKey="D10" selectedBody={selectedBody} onSelect={setSelectedBody} />}
     {selected === "Dasha" && <Dasha context={context} />}{selected === "Transits" && <Transits context={context} />}

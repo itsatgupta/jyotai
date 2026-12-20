@@ -175,9 +175,10 @@ def test_education_runs_on_the_domain_template() -> None:
     assert EDUCATION_DOMAIN.houses == (5,)
     # Mercury: the kāraka the text names for learning (कारकत्वमाह v.4).
     assert EDUCATION_DOMAIN.karakas == ("mercury",)
-    # D24 is not calculated, so no divisional fact is shown (open item).
+    # NEXT-VARGAS-01: the D24 is calculated and shown as facts (``varga_factors``); no D9.
     assert EDUCATION_DOMAIN.divisional is None
-    assert "d24" not in {member.value for member in DivisionalChartType}
+    assert "d24" in {member.value for member in DivisionalChartType}
+    assert EDUCATION_DOMAIN.varga_factors is not None
 
 
 def test_the_factors_cite_the_verses_that_name_them() -> None:
@@ -408,7 +409,7 @@ def test_a_guard_follow_up_is_a_new_turn_with_its_line(consultation: Consultatio
 
 def test_outlook_lists_the_fifth_lord_and_mercury_as_calculated_facts() -> None:
     answer = _answer("fifth_in_9", OUTLOOK)
-    assert _kinds(answer) == ["direct", "chart_factors", "limit"]
+    assert _kinds(answer) == ["direct", "chart_factors", "varga_factors", "limit"]
     factors = _section(answer, "chart_factors")
     assert factors.startswith("Your 5th lord is Venus, placed in the 9th house.")
     assert "Mercury is placed in the 9th house." in factors
@@ -487,6 +488,7 @@ def test_timing_lists_periods_of_the_fifth_lord_and_mercury_only() -> None:
         "periods",
         "period_themes",
         "chart_factors",
+        "varga_factors",
         "timing_status",
         "dasha",
         "limit",
@@ -825,7 +827,12 @@ def _domain_lords(name: str, houses: tuple[int, ...]) -> set[str]:
 @pytest.mark.parametrize("domain", list(_DOMAIN_QUESTIONS))
 def test_a3_each_domain_answer_carries_only_its_own_sections(domain: QuestionDomain) -> None:
     config = DOMAIN_CONFIGS[domain]
-    allowed = _GENERIC_KINDS | ({"d9_factors"} if config.divisional is not None else set())
+    allowed = (
+        _GENERIC_KINDS
+        | ({"d9_factors"} if config.divisional is not None else set())
+        # NEXT-VARGAS-01: the area's divisional chart (D2, D4, D7, D24).
+        | ({"varga_factors"} if config.varga_factors is not None else set())
+    )
     for name in ("fifth_in_11", "fifth_in_9", "fourth_in_7"):
         targets = _domain_lords(name, config.houses) | {k.title() for k in config.karakas}
         for question in _DOMAIN_QUESTIONS[domain]:

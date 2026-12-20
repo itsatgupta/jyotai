@@ -448,7 +448,14 @@ class PlainWordsPanel:
         )
         if packet is None:
             return None
-        answer_text = " ".join(item.text for item in packet.items if item.kind != "gloss")
+        # NEXT-VARGAS-01: the answer's divisional facts (Wealth D2, Property D4, Children D7,
+        # Education D24) have their own walkthrough (``application.vargas``); the panel neither
+        # explains them nor picks a glossary term from them (its "vargottama" entry is the D9's).
+        answer_text = " ".join(
+            item.text
+            for item in packet.items
+            if item.kind != "gloss" and item.label != "varga_factors"
+        )
         derivation_parts = _derivation(chart, facts, config, answer_text, domain)
         dasha_parts = _dasha(chart, packet, active_dasha, as_of)
         walkthroughs = [

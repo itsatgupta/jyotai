@@ -111,6 +111,7 @@ _ANSWER_ROLES: Final[Mapping[str, str]] = {
     "timing_status": "the answer's timing line",
     "timing status": "the timing status line",
     "d9_factors": "a sentence on the calculated Navamsa factors",
+    "varga_factors": "a sentence on the calculated divisional-chart factors",
     "comparison": "a sentence of the side-by-side comparison",
 }
 _ANSWER_ROLE: Final = "a sentence of the answer"

@@ -14,7 +14,8 @@ relevant, a divisional-chart fact builder.  The pipeline then states only:
   and kārakas overlapping the asked range (Mahadasha primary, Antardasha "(secondary)"); a
   period that runs past the range is marked ``CONTINUES``; their reviewed **Period themes**
   from the domain's tagged terms, or the periods only with the domain's pending line;
-* **divisional facts** where the domain has them (Marriage: D9), facts only;
+* **divisional facts** where the domain has them (Marriage: D9; since NEXT-VARGAS-01 Wealth: D2,
+  Property: D4, Children: D7, Education: D24, the ``varga_factors`` section), facts only;
 * the **timing status** (no reviewed timing rule; no date; no ranking) and one **limit**.
 
 Every section passes the domain wording guard and the ranking and evaluative guards;
@@ -76,7 +77,9 @@ OUTLOOK: Final = "outlook"
 TIMING: Final = "timing"
 _DASHA_YEAR_DAYS: Final = 365.25
 _LOGGER = logging.getLogger(__name__)
-_ListKind = Literal["chart_factors", "periods", "period_themes", "dasha", "d9_factors", "natal"]
+_ListKind = Literal[
+    "chart_factors", "periods", "period_themes", "dasha", "d9_factors", "varga_factors", "natal"
+]
 Guard = Callable[[str], str | None]
 DivisionalFacts = Callable[[Chart, Mapping[str, object]], tuple[SynthesisSentence, ...]]
 
@@ -166,6 +169,9 @@ class DomainConfig:
     # Checked in order, the first match decides; each pattern's reply is one polite line.
     out_of_scope: tuple[tuple[str, re.Pattern[str], str], ...] = ()
     divisional: DivisionalFacts | None = None
+    # NEXT-VARGAS-01: the area's divisional chart (Wealth D2, Property D4, Children D7, Education
+    # D24) as calculated facts, the answer's ``varga_factors`` section (``application.vargas``).
+    varga_factors: DivisionalFacts | None = None
     stages: DomainStages | None = None
 
     def out_of_scope_reply(self, question: str) -> str | None:
@@ -274,6 +280,7 @@ def answer_domain(
     factors = _chart_factors(config, facts, lords)
     natal, admitted_natal = _natal_section(answer, config.domain.value)
     divisional = config.divisional(chart, facts) if config.divisional is not None else ()
+    vargas = config.varga_factors(chart, facts) if config.varga_factors is not None else ()
     reviewed = bool(natal)
     window = (
         _window(intent, as_of, config.timing_horizon_years)
@@ -290,6 +297,7 @@ def answer_domain(
         sections += natal
         sections += _sentences_section("chart_factors", factors)
         sections += _sentences_section("d9_factors", divisional)
+        sections += _sentences_section("varga_factors", vargas)
         sections.append(ConsultationSection(kind="limit", text=texts.limit_outlook))
         return _finish(config, answer, tuple(sections), admitted_natal)
 
@@ -309,6 +317,7 @@ def answer_domain(
     sections += natal
     sections += _sentences_section("chart_factors", factors)
     sections += _sentences_section("d9_factors", divisional)
+    sections += _sentences_section("varga_factors", vargas)
     status = texts.timing_status_periods if listed else texts.timing_status
     sections.append(ConsultationSection(kind="timing_status", text=status))
     if running:

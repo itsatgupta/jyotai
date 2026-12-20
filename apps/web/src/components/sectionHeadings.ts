@@ -21,6 +21,8 @@ export const SECTION_HEADINGS: Record<ConsultationSection["kind"], string> = {
   timing_status: "Timing status",
   // NEXT-MARRIAGE-02: calculated D9 positions only (no interpretation)
   d9_factors: "Calculated D9 (Navamsa) factors",
+  // NEXT-VARGAS-01: a neutral default; each domain names its own divisional chart below.
+  varga_factors: "Calculated divisional chart factors",
 };
 // NEXT-WEALTH-01: the same section kinds carry another domain's facts; only the heading changes.
 export const DOMAIN_SECTION_HEADINGS: Partial<Record<string, Partial<Record<ConsultationSection["kind"], string>>>> = {
@@ -32,20 +34,24 @@ export const DOMAIN_SECTION_HEADINGS: Partial<Record<string, Partial<Record<Cons
   wealth: {
     chart_factors: "Calculated wealth factors",
     periods: "Periods of your 2nd lord, 11th lord and Jupiter",
+    varga_factors: "Calculated D2 (Hora) factors",
   },
   // NEXT-PROPERTY-01
   property: {
     chart_factors: "Calculated property factors",
     periods: "Periods of your 4th lord, Mars, Jupiter and Venus",
+    varga_factors: "Calculated D4 (Chaturthamsha) factors",
   },
   // NEXT-CHILDREN-01
   children: {
     chart_factors: "Calculated children factors",
     periods: "Periods of your 5th lord and Jupiter",
+    varga_factors: "Calculated D7 (Saptamsha) factors",
   },
   // NEXT-EDUCATION-01
   education: {
     chart_factors: "Calculated education factors",
     periods: "Periods of your 5th lord and Mercury",
+    varga_factors: "Calculated D24 (Chaturvimshamsha) factors",
   },
 };

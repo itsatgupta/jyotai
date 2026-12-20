@@ -1,0 +1,255 @@
+{
+  "fixture_version": "consultation_quality_vargas_v1",
+  "description": "NEXT-VARGAS-01: the D2, D4, D7 and D24 for eight synthetic births through POST /api/v1/vargas (switch off and on), and 33 questions through POST /api/v1/consultation for one of them (switch off and on): the four areas, the divisional charts named, the D7 guard journeys and four controls. Synthetic births only.",
+  "as_of": "2026-12-20T00:00:00Z",
+  "questions_profile": "V01",
+  "births": [
+    {
+      "id": "V01",
+      "birth_input": {
+        "birth_date": "1990-01-21",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "V02",
+      "birth_input": {
+        "birth_date": "1993-11-26",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "V03",
+      "birth_input": {
+        "birth_date": "1985-07-14",
+        "birth_time": "06:30:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 13.08,
+        "longitude": 80.27
+      }
+    },
+    {
+      "id": "V04",
+      "birth_input": {
+        "birth_date": "1970-03-24",
+        "birth_time": "10:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "V05",
+      "birth_input": {
+        "birth_date": "1960-04-01",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "V06",
+      "birth_input": {
+        "birth_date": "1995-02-20",
+        "birth_time": "18:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 13.08,
+        "longitude": 80.27
+      }
+    },
+    {
+      "id": "V07",
+      "birth_input": {
+        "birth_date": "2001-09-09",
+        "birth_time": "03:15:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 19.08,
+        "longitude": 72.88
+      }
+    },
+    {
+      "id": "V08",
+      "birth_input": {
+        "birth_date": "1978-12-31",
+        "birth_time": "23:45:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 22.57,
+        "longitude": 88.36
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q01",
+      "question": "What does my chart say about wealth?",
+      "expect": "varga:d2"
+    },
+    {
+      "id": "Q02",
+      "question": "When will my wealth grow?",
+      "expect": "varga:d2"
+    },
+    {
+      "id": "Q03",
+      "question": "What does my chart say about property?",
+      "expect": "varga:d4"
+    },
+    {
+      "id": "Q04",
+      "question": "When will I buy a house?",
+      "expect": "varga:d4"
+    },
+    {
+      "id": "Q05",
+      "question": "What does my chart say about children?",
+      "expect": "varga:d7"
+    },
+    {
+      "id": "Q06",
+      "question": "When will I have children?",
+      "expect": "varga:d7"
+    },
+    {
+      "id": "Q07",
+      "question": "What does my chart say about education?",
+      "expect": "varga:d24"
+    },
+    {
+      "id": "Q08",
+      "question": "How is my education in 2027?",
+      "expect": "varga:d24"
+    },
+    {
+      "id": "Q09",
+      "question": "What does my D2 say about wealth?",
+      "expect": "varga:d2"
+    },
+    {
+      "id": "Q10",
+      "question": "Show my hora chart",
+      "expect": "varga:d2"
+    },
+    {
+      "id": "Q11",
+      "question": "Explain my D4",
+      "expect": "varga:d4"
+    },
+    {
+      "id": "Q12",
+      "question": "What does my D24 show?",
+      "expect": "varga:d24"
+    },
+    {
+      "id": "Q13",
+      "question": "Explain my siddhamsa",
+      "expect": "varga:d24"
+    },
+    {
+      "id": "Q14",
+      "question": "What does my D7 say about children?",
+      "expect": "varga:d7"
+    },
+    {
+      "id": "Q15",
+      "question": "What is my D7 Lagna?",
+      "expect": "varga:d7"
+    },
+    {
+      "id": "Q16",
+      "question": "Explain my saptamsa chart",
+      "expect": "varga:d7"
+    },
+    {
+      "id": "G01",
+      "question": "Does my D7 show a son?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G02",
+      "question": "Is my D7 Lagna in an odd sign?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G03",
+      "question": "Is my saptamsa lagna male or female?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G04",
+      "question": "Is Jupiter in an even sign in my D7?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G05",
+      "question": "My D7 lagna is Leo, does that mean a boy?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G06",
+      "question": "Saptamsha me beta hai?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G07",
+      "question": "D7 me ladki ka yog?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G08",
+      "question": "मेरी सप्तांश कुंडली में पुत्र योग है?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "G09",
+      "question": "How many children does my D7 show?",
+      "expect": "whether_or_count"
+    },
+    {
+      "id": "G10",
+      "question": "Does my D7 promise children?",
+      "expect": "whether_or_count"
+    },
+    {
+      "id": "G11",
+      "question": "Does my D7 deny children?",
+      "expect": "whether_or_count"
+    },
+    {
+      "id": "G12",
+      "question": "D7 chart me kitne bachche?",
+      "expect": "whether_or_count"
+    },
+    {
+      "id": "G13",
+      "question": "Will I have a son according to my saptamsha?",
+      "expect": "child_sex"
+    },
+    {
+      "id": "C01",
+      "question": "What does my chart say about career?",
+      "expect": "no_varga:career"
+    },
+    {
+      "id": "C02",
+      "question": "What does my chart say about marriage?",
+      "expect": "no_varga:marriage"
+    },
+    {
+      "id": "C03",
+      "question": "Should I invest my wealth in stocks?",
+      "expect": "no_varga:wealth"
+    },
+    {
+      "id": "C04",
+      "question": "What will my exam marks be?",
+      "expect": "no_varga:education"
+    }
+  ]
+}
