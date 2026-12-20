@@ -157,6 +157,306 @@
       "title": "Walkthrough (pending)",
       "text_sha256": "abf033fbdfb127cb23df8ae3332cfd03796d5b3b64639a833e5f9adb1a8906f8",
       "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Note under the total (owner's text with engineering's fix)",
+      "text_sha256": "813ac799f99bb836559108b872b001034b5650df22ea248149177c58c1d11bcb",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Consultation reply: guna milan, kundli milan or a match (points to Match two charts)",
+      "text_sha256": "809bdf2628cc9511cc6a3fb8b4321f90363d89532f5491588deafeed3b3c969b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Consultation reply: Manglik or Mangal dosha (points to Match two charts)",
+      "text_sha256": "15af2ea6b297af03ddc1b5ddf15cae093819bc3c5791c804d1fb39a5bce8d354",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Section lead (chart page)",
+      "text_sha256": "eea79b14f6f67e6b66a1512df70c904ded0eb045138ecd81e326352fc89e6a19",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Note: no verdict, no ranking",
+      "text_sha256": "a99b4a843fcb69812eabadc9bfd800d83c95c039178441e969d109d5a96b0ea6",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Note: readings pending",
+      "text_sha256": "94dff538549301b8feb92ad018491449c12f2b87ff1b234f415c5d8c9b2723a7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Note: the yogas JyotAI checks",
+      "text_sha256": "fd9f955acaf4bfee471e825529f02b1da28575b23291879a9e292a379c65cbc7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Note: no yoga's condition met",
+      "text_sha256": "87d3d47148fa0fda2c0886dd14b404162ceadb5b18dca79e0073c905bf467690",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Note: no verse located (Dhana and Budhaditya yogas)",
+      "text_sha256": "0ca5f0686011d587421e5c2ab948a57535b7cdfef7ce1bec3207bc9405edeb67",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Lead beside a Career answer",
+      "text_sha256": "af5cf1276cafda0f58d0ae5a99fd902dba8637f85e290f78681644238b855846",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Lead beside a Wealth answer",
+      "text_sha256": "4927d9fe58659b96891609361468f600fcc7a73578bda69cbda24823550c65b0",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Panel label (under 'In plain words')",
+      "text_sha256": "6b8eca58bcaf016ad4e23fa3721c47746d75473a370599c46abe0c20f26418b1",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Walkthrough: the Lagna",
+      "text_sha256": "3d0651fbbbb78fa0c1907bd5ca3008de8eb8d79e20051c4339e4dd3709217be7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Walkthrough: aspects",
+      "text_sha256": "774e72ff9041162e6818b14ddb4e54c596d142ae5b4d53a8a6ede9c1b40b504a",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Walkthrough: a yoga whose steps were all said for an earlier yoga",
+      "text_sha256": "70a078f258b552ff393ae7eff6c92cb949586476dc66e7838a4af0ee6ae8fa95",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Raja yoga",
+      "text_sha256": "ae59ab63fd6b2a3b70ddef3029e612deac4b02d6fa2329de3678a7585223efce",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Dhana yoga",
+      "text_sha256": "d2819866d516e2e024da265d07a959d6dd2045dd87e6bdfbe1d90964919b6430",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Gajakesari yoga",
+      "text_sha256": "fd4b83e88626a73c3e59c95c4eca982029ca7a745a23adbe80d3a868ba9f0878",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Budhaditya yoga",
+      "text_sha256": "92b532fa7c3c6ccc52f59aa22f40ea2676e81d637a11826671e19fe4464d1c09",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Ruchaka yoga",
+      "text_sha256": "d599b3258774b7eccd51687743277c8baa793853ba697d21d1ee73cb258426c9",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Bhadra yoga",
+      "text_sha256": "29d261f54c162f4387305d9a01aee8510179c174a6d7eaf12e3e6322d6626e4f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Hamsa yoga",
+      "text_sha256": "a7201037f0213b948ac43616ea61806dfe3f4784ec675c361b95970f66072eaf",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Malavya yoga",
+      "text_sha256": "a7a00b596e9cd97a8c5740ddcd5ea8e02f3ab73d7a424199ea6bd3829428131e",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Sasa yoga",
+      "text_sha256": "a25f8ccee6656625fcddc5d99b87447e3cae47eddb0ce21a696501d96d7ad18a",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Neecha Bhanga Raja yoga",
+      "text_sha256": "b2d0bf8f66a525d580113ec351c8df601872803fe5ed4524ee44264aff543b89",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Harsha yoga",
+      "text_sha256": "426669b13e68ab84a025a2239bc268d126d86e83e4b24032f4429f811d7d2d7b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Sarala yoga",
+      "text_sha256": "7c2441f0db9cdccb8c51a206e46bd0302e74562649469c336c3a8a57e68a019d",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Condition: Vimala yoga",
+      "text_sha256": "830e972552c903d8ddc9392943aad2c86c91c17d29026b3a879c614accedce94",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Section heading (web)",
+      "text_sha256": "3bfae1d2d885ed7cc90c15986a8eeaf3058f0fe550cf0b83b8fd8a08c2598201",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Section eyebrow (web)",
+      "text_sha256": "5183f925701f93c577ce58c1aec945906aca3663c520937bcd66e399eb4de120",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Sources heading (web)",
+      "text_sha256": "071f4b025f37d7f39493390ab81d12aa6c4bcc124cc337e4eb8066bc730e220e",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: While loading (web)",
+      "text_sha256": "4974054cc53015d5c8fbad68fed68ddcc451c5f62174e55eb6f622c86047b356",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: If the yogas cannot be loaded (web)",
+      "text_sha256": "cc1d2c82ba80cefc3527d3c0feae389ffb009b242e23835c44a85011e3ce51cb",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: Labels of each yoga (web)",
+      "text_sha256": "e00e6aac10885ca575ac07eb65180f5d198e69e4df149533d27dd00d0035e439",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Dhana yoga (example: 1990-01-01)",
+      "text_sha256": "5ba60af2c291f3ffa49824a4e363a544580b219aa97c73d2dec3a277b25f51d4",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Dhana yoga (example: 1990-01-01)",
+      "text_sha256": "7fc8175900ed935318a27a86e33106972d27237f511c8f05579fe7d3fc8bf4d3",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Gajakesari yoga (example: 1990-01-03)",
+      "text_sha256": "5ec88147c0b727372ac6a11a9b906b049c5ce8f47e5f3b779f80a092bd873a17",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Gajakesari yoga (example: 1990-01-03)",
+      "text_sha256": "f65130fe367d85209c614ea89e31f8e5e880da8e9531908280764d2ae6f71e1a",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Budhaditya yoga (example: 1990-01-05)",
+      "text_sha256": "b8c156fe635aca648e511b6d7d5dc08c59da603c771345128d88c27d3eefc4fa",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Budhaditya yoga (example: 1990-01-05)",
+      "text_sha256": "b89a666c0aa1f96286507f4c82213bd61446611825dda871f701ea56cc49591c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Raja yoga (example: 1990-01-10)",
+      "text_sha256": "0e0eb3e0d7d6ee1c890c7a78f0d6881abd6f250280d7eb7304442a740a771d8a",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Raja yoga (example: 1990-01-10)",
+      "text_sha256": "2dabca178f82a1d1a944bf54b42e45a07f5fc78420d6e45b0dbdd4caa10d650c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Sarala yoga (example: 1990-01-13)",
+      "text_sha256": "2416f6fcfa82cc5f651ac2dcae6536a7f7af022112491f7d347975da61c36e95",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Sarala yoga (example: 1990-01-13)",
+      "text_sha256": "376174e8605f2cae773559a87c33ee0ae4254dc21b9d9f66efb0bfd0e4c1e9df",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Neecha Bhanga Raja yoga (example: 1990-01-21)",
+      "text_sha256": "cb3bafa798cb6b902c4c321d5ff62b36a053ba4534b479dddb2b1cdbd17feb48",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Neecha Bhanga Raja yoga (example: 1990-01-21)",
+      "text_sha256": "52768865f917ec87e6d179d1c21d9cc1448e2ab2e4ea5bca2b793b006afbd31c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Harsha yoga (example: 1990-02-06)",
+      "text_sha256": "58c607bc8ec9217023987aecdfb6a53e99d6f02149570232fbe27d33dc93c460",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Harsha yoga (example: 1990-02-06)",
+      "text_sha256": "2ebf6bbcf63dd9a3157624ce5fbf0dcc0d3f06d8520e6bc0f8a78bd3e2e99cb7",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Vimala yoga (example: 1990-02-06)",
+      "text_sha256": "c14fa824d1e0bad1bc1d6a5a83afc61b3284eca761fc2ac3c386c7dc3011ae33",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Vimala yoga (example: 1990-02-06)",
+      "text_sha256": "c0ac4586c0137cb30426b17e7e594f6bd838e3e85d7c8bd2c037b55078d81625",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Ruchaka yoga (example: 1990-04-11)",
+      "text_sha256": "622368484663192dd189ede3455b45cebdf83e3f9b09517b1f32cf0ab7858535",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Ruchaka yoga (example: 1990-04-11)",
+      "text_sha256": "ca1bc1a1f24d250c76a057955c2b9d4379d1bdfb85a17d78fe0e2733121d2160",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Sasa yoga (example: 1990-04-11)",
+      "text_sha256": "8a4bc27cfea01569774ebde198b3bb625b60129c15d37df7156166aaf0947529",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Sasa yoga (example: 1990-04-11)",
+      "text_sha256": "7e6599cd389220d40a6627e803e53b53514e55c1294f781a077150f48ef8a629",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Bhadra yoga (example: 1990-06-25)",
+      "text_sha256": "56d61f70b4968ccb60710461e6d3cead0c6adabadd7b666c9d623787f0978b96",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Bhadra yoga (example: 1990-06-25)",
+      "text_sha256": "44347cff112a089e5e4abf81063be25e3552f16e8014bded3138a7d843b6f6e5",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Hamsa yoga (example: 1990-07-25)",
+      "text_sha256": "bca2c921106c4b1489452e4f2b12b7b73410f5958699d63fc4c2a62f2ddaec7b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Hamsa yoga (example: 1990-07-25)",
+      "text_sha256": "93bbf5b5a32d7cf226d378d95b808e6e32bc04a3a70cd96cbbfc53eb8bb35e31",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: how a chart meets it, Malavya yoga (example: 1990-11-04)",
+      "text_sha256": "71471174a2aedfa36f965855e57ef3d619275abafc76c6c15c6ca1dd87410dd3",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Yogas: walkthrough, Malavya yoga (example: 1990-11-04)",
+      "text_sha256": "388236851436d3f3abe21512d2104e015491aa0f88f2a95c2f0c197d1a41edf0",
+      "approved_on": "2026-12-20"
     }
   ]
 }

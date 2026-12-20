@@ -1924,7 +1924,8 @@ no-verdict wording).
 
 ## Yogas in the chart (NEXT-YOGAS-01)
 
-**Calculation only** (`astrology/yogas.py`, `yogas-v1`). Standard Parashari yogas are detected from the D1 (sidereal,
+**Calculation only** (`astrology/yogas.py`, `yogas-v1`; `yogas-v2` since NEXT-TRANSITS-01, which adds Gajakesari
+yoga's second clause with combustion). Standard Parashari yogas are detected from the D1 (sidereal,
 Lahiri, whole-sign houses from the D1 Lagna) with the sign rulers, exaltation and debilitation signs and the
 seven-planet graha drishti already used for the derived facts (7th for all; Mars also 4th and 8th, Jupiter 5th and
 9th, Saturn 3rd and 10th). Rahu and Ketu rule no sign and cast no aspect here, so they form no yoga. A yoga is shown as
@@ -1935,14 +1936,15 @@ No yoga is weighed, ranked, called strong or weak, or cancelled; the list's orde
 | --- | --- | --- |
 | Raja | A kendra lord (1st, 4th, 7th, 10th) and a trikona lord (5th, 9th), two different planets, related: in one sign, aspecting each other, or each in the other's sign | BPHS, the project's Hindi edition, राजयोगादिफलाध्यायः v.24 (the Hindi glosses त्रिकोण "९।५"), with the kinds of relation of v.11 (three of its four; the one-way aspect is not used). Variant: Santhanam Ch. 34 vv. 11-12, 15 |
 | Dhana | A lord of the 2nd or 11th and a lord of the 1st, 5th or 9th, two different planets, related in the same three ways | The owner's brief; **no verse located** (the edition's धनयोगाध्यायः gives twelve other combinations; v.26 of राजयोगादिफलाध्यायः says no yoga arises from the Lagna lord with the 2nd lord: a question for the reviewer) |
-| Gajakesari | Jupiter in the 1st, 4th, 7th or 10th sign from the Moon's sign (inclusive) | The edition's अनेकयोगाध्यायः v.1, first clause (the second needs combustion, not calculated). Variant: Santhanam Ch. 36 vv. 3-4 |
+| Gajakesari | Jupiter in the 1st, 4th, 7th or 10th sign from the Moon's sign (inclusive); or (since NEXT-TRANSITS-01) the Moon aspected by Venus, Jupiter and Mercury, none of the three in its debilitation sign or combust (all three, as the edition's Hindi reads it: शुक्र, गुरु और बुध से; a planet in the Moon's own sign does not aspect it) | The edition's अनेकयोगाध्यायः v.1, both clauses; combustion: the Surya Siddhanta's orbs (below). Variant: Santhanam Ch. 36 vv. 3-4 |
 | Budhaditya | The Sun and Mercury in one sign | **No verse located** |
 | Pancha Mahapurusha: Ruchaka (Mars), Bhadra (Mercury), Hamsa (Jupiter), Malavya (Venus), Sasa (Saturn) | The planet in its own or exaltation sign, in a kendra from the Lagna | Santhanam Ch. 75 vv. 1-2 (no chapter found in the Hindi edition). Phaladeepika 6.4 also counts from the Moon; JyotAI counts from the Lagna only |
 | Neecha Bhanga Raja | A planet in its debilitation sign, and the lord of that sign or of the planet's exaltation sign in a kendra from the Lagna or the Moon (the debilitated planet is never its own lord here; the Moon is not counted from itself) | Phaladeepika 7.26 (slokas 27-29 give further forms, not checked) |
 | Viparita Raja: Harsha (6th lord), Sarala (8th lord), Vimala (12th lord) | That lord in the 6th, 8th or 12th | Phaladeepika 6.57 (results 63, 65, 69); the name "Viparita Raja yoga" is not on those pages |
 
 **Left out on the owner's instruction:** yogas whose traditional meaning is fear-based (Kemadruma, Daridra, Shakata and
-the like) are not detected or shown. **Not checked:** combustion, strength, a lord that also owns a dusthana (Santhanam
+the like) are not detected or shown. **Not checked:** combustion (except in Gajakesari yoga's second clause, whose verse
+names it), strength, a lord that also owns a dusthana (Santhanam
 Ch. 34 v.15), a single planet that rules both a kendra and a trikona (no Raja yoga by itself here), and every further
 form or variant above. Each is a question for Pandit Shastri (`docs/review/yoga-review-pack.md`, Part 1).
 
@@ -1964,6 +1966,63 @@ the label "Reviewed by Pandit Shastri"); the owner's approval alone does not unl
 **Cross-check.** `docs/validation/YOGAS-CROSSCHECK.md`: one synthetic chart per type against a published example (the
 edition's vv. 27-28 for Raja; worked examples for Gajakesari, Hamsa and Neecha Bhanga; diagrams for Budhaditya and
 Viparita; a rule statement for Dhana, no worked example found): 8 of 8.
+
+## Combustion (NEXT-TRANSITS-01)
+
+**Calculation only** (`astrology/combustion.py`, `combustion-v1`). A planet of the D1 is **combust** when its distance
+from the Sun, measured in sidereal longitude the shorter way round (0 to 180 degrees), is **less than** its orb (a
+distance equal to the orb is not combust). The orbs are the Surya Siddhanta's degrees of setting (Burgess's translation,
+1860, on swaveda.com: 9.6 Jupiter 11, Saturn 15, Mars 17; 9.7 Venus 10, or 8 when it sets in the west and rises in the
+east, as it does when retrograde, 9.2; 9.8 Mercury 14, or 12 when retrograding; 10.1 the Moon 12):
+
+| Planet | Orb (degrees) | When retrograde |
+| --- | --- | --- |
+| Moon | 12 | — |
+| Mars | 17 | 17 |
+| Mercury | 14 | 12 |
+| Jupiter | 11 | 11 |
+| Venus | 10 | 8 |
+| Saturn | 15 | 15 |
+
+The text's degrees are degrees of time (kālāṃśa, 9.9; oblique ascension); JyotAI uses longitude, a simplification put
+to Pandit Shastri (`docs/review/transit-review-pack.md`, 1.1). The Sun is never combust; Rahu and Ketu are points and
+never combust. Shown as a calculated fact on the D1 planet cards and planet details ("Combust"; never on the D9 or D10);
+used only where a cited condition names it: Gajakesari yoga's second clause. Never a verdict on the planet.
+
+## Transits, gochara (NEXT-TRANSITS-01)
+
+**Calculation only** (`astrology/gochara.py`, `gochara-v1`). For one instant (now, or 12:00 noon in the birthplace's
+time zone on a chosen date, 1900 to 2100): the nine grahas' sidereal (Lahiri) positions from the Swiss Ephemeris, true
+nodes, Ketu opposite Rahu; each planet's sign, degree, nakshatra and pada, and motion; the house that sign is counted
+from the natal Lagna and from the natal Moon's sign (whole signs, the starting sign the 1st; Phaladeepika 26.1 counts
+transits from the Moon); and the instants it entered that sign and leaves it. **Finding the sign changes:** steps short
+enough that the planet cannot reach either edge of its sign (the distance to the nearer edge over the planet's greatest
+speed, about 20% above the fastest found 1900-2100, never under an hour), then halving to the first whole UTC second in
+the new sign; a retrograde planet can leave into the sign before, and the entry and exit name the sign on the other
+side. The older `transit-v1` engine (Jupiter, Saturn and the nodes, hourly scans) still serves the context snapshot's
+"As-of transits" and is unchanged.
+
+**Where shown.** The chart page's "Transits now" (`POST /api/v1/transits`, stateless): Saturn and Jupiter first, each
+with the plain fact of its passage from the Moon ("Saturn is moving through the 12th sign from your Moon, from <date> to
+<date>."), then the other seven; dates in the birthplace's time zone; with "In plain words" on (or the preview token) a
+walkthrough of how each transit house is counted (`transits-panel-v1`, one paragraph per occupied sign, each sentence
+said once). In the consultation, a transit question gets one line of calculated fact at the consultation's date, routed
+to General only (`questions/transit_scope.py`): "Am I in Sade Sati?" (and Dhaiya, साढ़े साती, panoti) gives Saturn's sign
+from the Moon with one neutral sentence naming the signs tradition calls Sade Sati and Dhaiya; "Is Saturn bad for me?"
+gives no verdict and the planet's transit; "Where is Jupiter now?" the transit. A question naming a Dasha, a natal
+placement, a house or a domain is not a transit question unless it says "transit" or "gochar"; health, distress and the
+children guards still win. **Never** "Sade Sati dosha", a warning, fear wording, a remedy or a verdict: every text passes
+the transit guard (`composition/transit_guard.py`) and the evaluative, comparative-ranking, marriage and children guards.
+
+**Readings, DRAFT.** Saturn's and Jupiter's transit through each sign from the Moon (24,
+`jyotish.transit.interpretation@v1`), from Phaladeepika ch. 26 (slokas 18-20 and 22-23), written in the session; where
+the verse's result is about illness, death or loss, the reading names its area only and the pack records what was left
+out. Shown only once Pandit Shastri approves it (`docs/review/transit-review-pack.md`/`.pdf`). Vedha (26.5, 26.7) is not
+checked.
+
+**Cross-check.** `docs/validation/TRANSITS-CROSSCHECK.md`: Saturn's and Jupiter's 23 sign changes 2025-2030 against
+Drik Panchang (sidereal, New Delhi): 23 of 23 on the same date; times differ by 12 to 111 minutes (direct crossings
+earlier, retrograde later: a small constant difference in longitude).
 
 ## BPHS Dasha-phala v.89 candidate methodology
 

@@ -28,7 +28,7 @@ from datetime import date
 from pathlib import Path
 from typing import Final
 
-from astrologer.application.yogas import CONDITIONS, NAMES
+from astrologer.application.yogas import CONDITIONS, GAJAKESARI_SECOND_CONDITION, NAMES
 from astrologer.astrology.yogas import YogaKind
 from astrologer.composition.yoga_guard import reading_violation
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
@@ -67,14 +67,18 @@ QUESTIONS: Final[dict[str, str]] = {
         "the 2nd lord) set aside a 1st-lord with 2nd-lord Dhana yoga?"
     ),
     "gajakesari": (
-        "JyotAI checks the first clause of अनेकयोगाध्यायः v.1 (Jupiter in the 1st, 4th, 7th or "
-        "10th sign from the Moon, the 1st included). Should the 1st (Jupiter with the Moon) "
-        "count? Should the second clause, or the Santhanam variant (from the Lagna too; a benefic "
-        "conjunction or aspect; not debilitated, combust or in an enemy's sign), be checked?"
+        "JyotAI checks both clauses of अनेकयोगाध्यायः v.1: Jupiter in the 1st, 4th, 7th or 10th "
+        "sign from the Moon, the 1st included; and (since NEXT-TRANSITS-01) the Moon aspected by "
+        "Venus, Jupiter and Mercury, none of them debilitated or combust, all three as the "
+        "edition's Hindi reads it (शुक्र, गुरु और बुध से; combustion orbs in the transit pack, "
+        "1.1). Should the 1st (Jupiter with the Moon) count? Is 'all three' right? Should the "
+        "Santhanam variant (from the Lagna too; a benefic conjunction or aspect; not "
+        "debilitated, combust or in an enemy's sign) be checked?"
     ),
     "budhaditya": (
         "No verse naming this yoga was found. Which source does your tradition use, and with what "
-        "condition (a degree limit; Mercury not combust)? Since Mercury stays within about 28 "
+        "condition (a degree limit; Mercury not combust: JyotAI now calculates combustion, but "
+        "applies it only where a cited condition names it)? Since Mercury stays within about 28 "
         "degrees of the Sun, the two share a sign in many charts: should JyotAI show it at all "
         "without a further condition?"
     ),
@@ -167,7 +171,8 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
         f"{statuses.count('DRAFT')} DRAFT, {statuses.count('REVIEWER_APPROVED')} approved, "
         f"{statuses.count('HELD')} held, {statuses.count('REJECTED')} rejected.",
-        "- Calculation: `yogas-v1` (`apps/api/src/astrologer/astrology/yogas.py`): sidereal, "
+        "- Calculation: `yogas-v2` (`apps/api/src/astrologer/astrology/yogas.py`; v2 adds "
+        "Gajakesari yoga's second clause, NEXT-TRANSITS-01): sidereal, "
         "Lahiri, whole-sign houses from the D1 Lagna; the sign rulers, exaltation and "
         "debilitation signs and the seven-planet aspects (7th for all; Mars 4th and 8th, Jupiter "
         "5th and 9th, Saturn 3rd and 10th) already used for the chart's derived facts; Rahu and "
@@ -193,6 +198,11 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         lines += [f"### 1.{index}. {FAMILY_TITLES[family]}", ""]
         for kind in kinds:
             lines += [f"- **{NAMES[kind]}**: {CONDITIONS[kind]}"]
+            if kind is YogaKind.GAJAKESARI:
+                lines += [
+                    f"- **{NAMES[kind]}** (the verse's second condition): "
+                    f"{GAJAKESARI_SECOND_CONDITION}"
+                ]
         lines.append("")
         sources = CONDITION_SOURCES[kinds[0]]
         if sources:

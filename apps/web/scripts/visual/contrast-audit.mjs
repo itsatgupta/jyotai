@@ -1,6 +1,6 @@
 // node scripts/visual/contrast-audit.mjs <outJson> [baseUrl]
 // WCAG AA text-contrast audit (NEXT-UI-VIOLET-02 method), light + dark, 1440 x 900 + 390 x 844, on
-// home, the chart dashboard (every <details> open; NEXT-YOGAS-01: with "Yogas in your chart"), a Career answer with a follow-up typed, and a
+// home, the chart dashboard (every <details> open; NEXT-YOGAS-01: with "Yogas in your chart"; NEXT-TRANSITS-01: and "Transits now"), a Career answer with a follow-up typed, and a
 // Wealth answer with the provisional toggle on. Synthetic birth only. Needs the API + Vite.
 //
 // Browser: pinned in audit-browser.json (Playwright's bundled Chromium); any other version aborts
@@ -272,6 +272,7 @@ async function profile(page) {
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
   // NEXT-YOGAS-01: the chart page's "Yogas in your chart" loads after the profile.
   await page.locator("#yogas .yogas").waitFor({ timeout: 30000 });
+  await page.locator("#transits-now .transits").waitFor({ timeout: 30000 }); // NEXT-TRANSITS-01
 }
 // NEXT-MATCHING-01: "Match two charts" with a synthetic second birth (UTC 0°/0°), the result, its
 // walkthrough and sources open, and a guard reply.

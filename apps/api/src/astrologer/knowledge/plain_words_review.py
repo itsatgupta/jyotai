@@ -20,6 +20,7 @@ checkboxes for the owner.
 * Part D (NEXT-YOGAS-01): each text of "Match two charts" ticked "Approve" is recorded in
   :data:`MATCHING_TEXTS_FILE` with the date and the SHA-256 of the text as the sheet shows it, so a
   text that changes later shows on the sheet again; "Change requested" is listed, nothing else.
+  Parts E (NEXT-YOGAS-01) and F (NEXT-TRANSITS-01, "Transits now") are recorded the same way.
 
 Owner-only approval of astrology wording is labelled "owner-approved, not independently
 certified" (owner decision, 2026-12-02).
@@ -32,7 +33,7 @@ import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date
+from datetime import UTC, date, datetime
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Final
@@ -262,22 +263,20 @@ CONSULTATION_MANGAL_TITLE: Final = (
 MATCHING_TEXT_NOTES: Final[dict[str, str]] = {
     CONSULTATION_COMPATIBILITY_TITLE: (
         "NEXT-YOGAS-01 (owner, 2026-12-14: route these questions to a one-line reply pointing to "
-        "'Match two charts'): written by engineering, in use, awaiting your sign-off. It replaces "
-        "\"Compatibility and guna milan need both partners' charts, and JyotAI reads one chart "
-        "only, so it can't assess a match.\" It passes the marriage and matching guards."
+        "'Match two charts'): written by engineering. It replaced \"Compatibility and guna milan "
+        "need both partners' charts, and JyotAI reads one chart only, so it can't assess a "
+        'match." It passes the marriage and matching guards.'
     ),
     CONSULTATION_MANGAL_TITLE: (
         "NEXT-YOGAS-01: as above, keeping the no-verdict wording of the match view's own Mars "
-        "reply (D16). It replaces \"JyotAI doesn't offer Mangal (Mars) checks for marriage; no "
+        "reply (D16). It replaced \"JyotAI doesn't offer Mangal (Mars) checks for marriage; no "
         'reviewed method for them is in the app." It passes the marriage and matching guards.'
     ),
     MATCHING_TOTAL_NOTE_TITLE: (
-        "NEXT-YOGAS-01: the owner's text (2026-12-14, owner-approved) read 'Traditional tables "
-        "differ slightly between sources, so other software may show a point or so more or "
-        "less.' It fails the ranking guard (`ranking_wording:more`, and 'less' too), and the "
-        "owner asked that it pass every guard, so engineering's fix keeps every other word and "
-        "reads 'either way'. The fix is shown under the total; tick Approve to accept it, or "
-        "write another wording after Change:."
+        "NEXT-YOGAS-01: the owner's text (2026-12-14) read 'Traditional tables differ slightly "
+        "between sources, so other software may show a point or so more or less.' It failed the "
+        "ranking guard (`ranking_wording:more`, and 'less' too), so engineering's fix kept every "
+        "other word and reads 'either way'; the owner approved the fix on 2026-12-20."
     ),
 }
 
@@ -528,6 +527,123 @@ def yoga_texts() -> list[tuple[str, str]]:
             (f"Yogas: how a chart meets it, {name} (example: {day.isoformat()})", _met(fact)),
             (f"Yogas: walkthrough, {name} (example: {day.isoformat()})", _walkthrough(chart, fact)),
         ]
+    # NEXT-TRANSITS-01 (DRAFT): Gajakesari yoga's second clause, last so E1-E57 keep their numbers.
+    from astrologer.application.yogas import GAJAKESARI_SECOND_CONDITION
+
+    day, chart, fact = gajakesari_second_clause_example()
+    texts += [
+        (
+            "Yogas: Condition: Gajakesari yoga, the verse's second condition",
+            GAJAKESARI_SECOND_CONDITION,
+        ),
+        (
+            f"Yogas: how a chart meets it, Gajakesari yoga's second condition (example: "
+            f"{day.isoformat()})",
+            _met(fact),
+        ),
+        (
+            f"Yogas: walkthrough, Gajakesari yoga's second condition (example: {day.isoformat()})",
+            _walkthrough(chart, fact),
+        ),
+    ]
+    return texts
+
+
+@cache
+def gajakesari_second_clause_example() -> tuple[date, "Chart", "YogaFact"]:
+    """The first synthetic birth (noon at New Delhi, day by day from 1990-01-01) whose D1 meets
+    Gajakesari yoga's second clause only (the Moon aspected by Venus, Jupiter and Mercury)."""
+    from datetime import timedelta
+
+    from astrologer.astrology.chart import ChartEngine
+    from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+    from astrologer.astrology.yogas import gajakesari_yoga
+    from astrologer.birth.models import BirthInput
+
+    engine = ChartEngine(SwissEphemerisProvider())
+    day = YOGA_EXAMPLE_START
+    while day.year < 1995:
+        chart = engine.calculate(
+            BirthInput.model_validate(
+                {
+                    "birth_date": day.isoformat(),
+                    "birth_time": "12:00:00",
+                    "timezone": "Asia/Kolkata",
+                    "latitude": 28.61,
+                    "longitude": 77.21,
+                }
+            )
+        )
+        facts = gajakesari_yoga(chart)
+        if facts and facts[0].gajakesari_clauses == ("moon_aspected_by_three",):
+            return day, chart, facts[0]
+        day += timedelta(days=1)
+    raise LookupError("no second-clause example before 1995")
+
+
+# Part F (NEXT-TRANSITS-01): the web's own texts of "Transits now" and of combustion on the planet
+# cards (``apps/web/src/components/Transits.tsx`` and ``Workspace.tsx``; tested to occur there).
+WEB_TRANSIT_TEXTS: Final[tuple[tuple[str, str], ...]] = (
+    ("Section heading (web)", "Transits now"),
+    ("Section eyebrow (web)", "Calculated facts"),
+    ("Date field and buttons (web)", "Date · Show transits · Today"),
+    ("While loading (web)", "Calculating the transits…"),
+    ("If the transits cannot be loaded (web)", "The transits are temporarily unavailable."),
+    ("Headings of the two groups (web)", "Saturn and Jupiter · The other planets"),
+    ("Labels of each planet (web)", "From your Lagna: · From your Moon: · Entered: · Leaves:"),
+    (
+        "Pointer in the Transits tab (web)",
+        "Each planet's house from your Lagna and your Moon, with its dates: see Transits now "
+        "below.",
+    ),
+    ("Planet card: combustion (web)", "Combust"),
+    (
+        "Planet card: what combust means (web)",
+        "Combust: within {orb}° of the Sun (calculated fact)",
+    ),
+    ("Planet details: combustion column (web)", "Combust · Not combust"),
+)
+TRANSIT_EXAMPLE_BIRTH: Final = {
+    "birth_date": "1990-01-21",
+    "birth_time": "12:00:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 28.61,
+    "longitude": 77.21,
+}
+TRANSIT_EXAMPLE_DATE: Final = date(2026, 12, 20)
+# Unused for a dated example (the date's noon is the instant); kept explicit for instant_for.
+TRANSIT_EXAMPLE_DATE_NOW: Final = datetime(2026, 12, 20, tzinfo=UTC)
+
+
+def transit_texts() -> list[tuple[str, str]]:
+    """Part F (NEXT-TRANSITS-01, DRAFT): the fixed texts of "Transits now" and the consultation's
+    transit lines, the web's own texts, then the walkthrough filled from a synthetic chart."""
+    from astrologer.application.transits import build_transits, fixed_texts, instant_for
+    from astrologer.astrology.chart import ChartEngine
+    from astrologer.astrology.gochara import GocharaEngine
+    from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+    from astrologer.birth.models import BirthInput
+
+    texts = [(f"Transits: {title}", text) for title, text in fixed_texts()]
+    texts += [(f"Transits: {title}", text) for title, text in WEB_TRANSIT_TEXTS]
+    provider = SwissEphemerisProvider()
+    birth = BirthInput.model_validate(TRANSIT_EXAMPLE_BIRTH)
+    example = build_transits(
+        ChartEngine(provider).calculate(birth),
+        GocharaEngine(provider),
+        instant=instant_for(TRANSIT_EXAMPLE_DATE, birth.timezone, TRANSIT_EXAMPLE_DATE_NOW),
+        requested_date=TRANSIT_EXAMPLE_DATE,
+    )
+    assert example.plain_words is not None
+    texts += [
+        (
+            f"Transits: walkthrough, {paragraph.heading or paragraph.topic} (example: "
+            f"{TRANSIT_EXAMPLE_DATE.isoformat()})",
+            paragraph.text,
+        )
+        for paragraph in example.plain_words.paragraphs
+        if paragraph.topic in ("basis", "sign")
+    ]
     return texts
 
 
@@ -556,6 +672,9 @@ def render(
     yogas = yoga_texts()
     yoga_dates = [matching_text_approved_on(t, x, approvals) for t, x in yogas]
     yogas_open = sum(day is None for day in yoga_dates)
+    transits = transit_texts()
+    transit_dates = [matching_text_approved_on(t, x, approvals) for t, x in transits]
+    transits_open = sum(day is None for day in transit_dates)
     lines = [
         '# "In plain words": owner review of paraphrases, glossary and panel texts',
         "",
@@ -634,17 +753,35 @@ def render(
             )
         ),
         (
-            '5. **Part E** (NEXT-YOGAS-01, DRAFT): the texts of "Yogas in your chart", in use '
-            f"on the chart page and beside Career and Wealth answers: {len(yogas) - yogas_open} "
-            f"of {len(yogas)} owner-approved"
+            '5. **Part E** (NEXT-YOGAS-01): the texts of "Yogas in your chart", in use on the '
+            f"chart page and beside Career and Wealth answers: {len(yogas) - yogas_open} of "
+            f"{len(yogas)} owner-approved"
             + (
-                f"; {yogas_open} await your sign-off: tick `Approve` or `Change requested`."
+                f" ({', '.join(sorted({day for day in yoga_dates if day}))})"
+                if yogas_open < len(yogas)
+                else ""
+            )
+            + (
+                f"; {yogas_open} await"
+                + ("s" if yogas_open == 1 else "")
+                + " your sign-off (Gajakesari yoga's second condition, NEXT-TRANSITS-01): tick "
+                "`Approve` or `Change requested`."
                 if yogas_open
                 else ". Nothing to tick."
             )
         ),
-        "6. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
-        "that date, re-renders this sheet and records Parts C, D and E in "
+        (
+            '6. **Part F** (NEXT-TRANSITS-01, DRAFT): the texts of "Transits now", the '
+            "consultation's transit lines and combustion on the planet cards, in use: "
+            f"{len(transits) - transits_open} of {len(transits)} owner-approved"
+            + (
+                f"; {transits_open} await your sign-off: tick `Approve` or `Change requested`."
+                if transits_open
+                else ". Nothing to tick."
+            )
+        ),
+        "7. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Parts C to F in "
         "`docs/LAUNCH_CHECKLIST.md`.",
         "",
         "Every draft below already passed the automated checks: two to four sentences; no "
@@ -762,10 +899,13 @@ def render(
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     lines += [
-        f'## Part E. "Yogas in your chart" texts ({len(yogas)}; NEXT-YOGAS-01, DRAFT, in use)',
+        f'## Part E. "Yogas in your chart" texts ({len(yogas)}; NEXT-YOGAS-01, in use)',
         "",
         "Written by engineering (2026-12-14) for the yogas section on the chart page and beside "
-        "Career and Wealth answers, and in use, as the matching texts were before your sign-off. "
+        "Career and Wealth answers, and in use; E1 to E57 owner-approved on 2026-12-20 with the "
+        "display choice (Raja families beside Career, Dhana yogas beside Wealth, every yoga on "
+        "the chart page). The last three (NEXT-TRANSITS-01) word Gajakesari yoga's second "
+        "condition, now checked with combustion; DRAFT, in use. "
         "Every one passes the yoga guard (no strength verdict, outcome, certainty, ranking or "
         "fear-based word) and the existing guards. The conditions are the yogas' own (their "
         "sources are in `docs/review/yoga-review-pack.md`, with Pandit Shastri). The worked "
@@ -781,6 +921,28 @@ def render(
             lines += [f"Owner-approved ({day}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    lines += [
+        f'## Part F. "Transits now" texts ({len(transits)}; NEXT-TRANSITS-01, DRAFT, in use)',
+        "",
+        'Written by engineering (2026-12-20) for the "Transits now" section on the chart page, '
+        'the consultation\'s one-line replies to transit questions ("Am I in Sade Sati?", "Is '
+        'Saturn bad for me?", "Where is Jupiter now?") and combustion on the planet cards, and '
+        "in use, as the matching and yoga texts were before your sign-off. Every one passes the "
+        "transit guard (no dosha, warning, fear, remedy, verdict or certainty word) and the "
+        'existing guards; "Sade Sati" appears only in the neutral reply that says which signs '
+        "from the Moon tradition gives that name. The walkthrough is filled from a synthetic birth "
+        f"({TRANSIT_EXAMPLE_BIRTH['birth_date']} 12:00 New Delhi) on "
+        f"{TRANSIT_EXAMPLE_DATE.isoformat()}; its values change with each chart and date. What a "
+        "transit is read to mean is not here: those readings are DRAFT for Pandit Shastri "
+        "(`docs/review/transit-review-pack.md`) and shown nowhere.",
+        "",
+    ]
+    for index, ((title, text), day) in enumerate(zip(transits, transit_dates, strict=True), 1):
+        lines += [f"### F{index}. {title}", "", f"> {_cell(text)}", ""]
+        if day is not None:
+            lines += [f"Owner-approved ({day}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -790,7 +952,7 @@ _RULE_HEADING: Final = re.compile(r"^### A\d+\. .*?`(?P<rule_id>[^`]+)`", re.M)
 _ENTRY_HEADING: Final = re.compile(r"^### B\d+\. `(?P<entry_id>[^`]+)`", re.M)
 _TICK: Final = re.compile(r"^- \[[xX]\] (?P<choice>.+?)\s*$", re.M)
 _EDIT: Final = re.compile(r"^Edit:[ \t]*(?P<text>.*)$", re.M)
-_TEXT_HEADING: Final = re.compile(r"^### [DE]\d+\. (?P<title>.+?)\s*$", re.M)
+_TEXT_HEADING: Final = re.compile(r"^### [DEF]\d+\. (?P<title>.+?)\s*$", re.M)
 _CHANGE: Final = re.compile(r"^Change:[ \t]*(?P<text>.*)$", re.M)
 
 
@@ -811,7 +973,9 @@ def apply_matching_texts(
     """Part D: the approvals with the sheet's ticks recorded, and what happened.  A text ticked
     "Approve" is recorded with ``approved_on`` and its SHA-256 (as the code has it now); one
     already approved as it reads now keeps its date; "Change requested" records nothing."""
-    current = dict(texts if texts is not None else [*matching_texts(), *yoga_texts()])
+    current = dict(
+        texts if texts is not None else [*matching_texts(), *yoga_texts(), *transit_texts()]
+    )
     updated = dict(approvals)
     approved: list[str] = []
     changes: list[tuple[str, str]] = []
@@ -846,7 +1010,7 @@ def apply_matching_texts(
 
 def matching_texts_record(approvals: dict[str, dict[str, str]]) -> dict[str, object]:
     """The JSON record of the Part D approvals (in the sheet's order, then any other title)."""
-    order = [title for title, _ in (*matching_texts(), *yoga_texts())]
+    order = [title for title, _ in (*matching_texts(), *yoga_texts(), *transit_texts())]
     titles = sorted(approvals, key=lambda t: (order.index(t) if t in order else len(order), t))
     return {
         "record_id": "jyotish.plain-words.texts",

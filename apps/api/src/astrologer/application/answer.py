@@ -28,6 +28,7 @@ from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
 from astrologer.application.marriage_d9 import d9_fact_values, d9_marriage_view_form
+from astrologer.application.one_line import one_line_answer
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import (
     career_timing_reading_items,
@@ -35,10 +36,12 @@ from astrologer.application.provisional import (
     provisional_signification_items,
 )
 from astrologer.application.review_types import rule_review_types
+from astrologer.application.transits import transit_line
 from astrologer.application.yogas import answer_yogas
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.dasha import DashaChain, DashaTimeline
 from astrologer.astrology.derived_facts import DerivedFactsEngine
+from astrologer.astrology.gochara import GocharaEngine
 from astrologer.composition import (
     AnswerComposer,
     AnswerCompositionError,
@@ -96,6 +99,7 @@ from astrologer.questions.models import (
     QuestionDomain,
     TimeRangeKind,
 )
+from astrologer.questions.transit_scope import transit_question
 from astrologer.timing_rules import CareerTimingAnalysisService
 
 # Kept importable from here (NEXT-CONSOLIDATE-01 moved them to ``application.career_domain``).
@@ -164,8 +168,12 @@ class AskJyotAIService:
         commentary: CommentaryLibrary | None = None,
         general_approvals: GeneralApprovalRegister | None = None,
         career_timing_readings: CareerTimingReadingCorpus | None = None,
+        gochara_engine: GocharaEngine | None = None,
     ) -> None:
         self._analysis_service = analysis_service
+        # NEXT-TRANSITS-01: the transit engine for a transit question's one line (None: the Swiss
+        # Ephemeris, built when first needed).
+        self._gochara_engine = gochara_engine
         # NEXT-PLAINWORDS-01: the deterministic panel (no language model); None (the default)
         # means no panel.
         self._plain_words_panel = plain_words_panel
@@ -323,10 +331,24 @@ class AskJyotAIService:
         if health is not None:
             self._logger.info("health_scope_reply scope=%s", health.value)
             return health_scope_answer(deterministic, health)
+        # NEXT-TRANSITS-01: a transit question ("Am I in Sade Sati?", "Is Saturn bad for me?")
+        # gets one line of calculated fact at the consultation's date: no verdict, no evidence.
+        transit = transit_question(request.question)
+        if transit is not None:
+            self._logger.info("transit_scope_reply kind=%s", transit.kind.value)
+            line = transit_line(chart, self._gochara(), transit, request.as_of)
+            return one_line_answer(deterministic, line)
         # The guarded paths above return before this point: they never reach the panel or the
         # Astrologer's view.
         answer = self._compose(request, selection, evidence, deterministic, chart)
         return self._with_plain_words(request, selection, answer, chart, active_dasha)
+
+    def _gochara(self) -> GocharaEngine:
+        if self._gochara_engine is None:
+            from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+
+            self._gochara_engine = GocharaEngine(SwissEphemerisProvider())
+        return self._gochara_engine
 
     def _compose(
         self,
@@ -559,6 +581,7 @@ def _not_explainable(
         health_question_scope(question) is not None
         or child_question_scope(question) is not None
         or education_question_scope(question) is not None
+        or transit_question(question) is not None
     ):
         return "guarded_question"
     config = domain_config(intent.domain)

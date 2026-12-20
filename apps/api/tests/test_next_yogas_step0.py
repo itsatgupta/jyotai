@@ -43,6 +43,7 @@ from astrologer.main import create_app
 
 REPO = Path(__file__).resolve().parents[3]
 OWNER_SHEET = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-14.md"
+OWNER_SHEET_2026_12_20 = REPO / "docs" / "review" / "plain-words-review.owner-2026-12-20.md"
 RECORD = REPO / "apps/api/src/astrologer/knowledge/data/jyotish-plain-words-texts.json"
 MATCHING_PDF = REPO / "docs" / "review" / "matching-review-pack.pdf"
 BIRTH = {
@@ -76,16 +77,17 @@ def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -
     approvals = matching_text_approvals()
     dates = [matching_text_approved_on(title, text, approvals) for title, text in texts]
     assert dates[:31] == ["2026-12-14"] * 31
-    # D32-D34 are new in NEXT-YOGAS-01 and await the owner.
+    # D32-D34 were new in NEXT-YOGAS-01; the owner approved them on 2026-12-20 (NEXT-TRANSITS-01).
     assert [title for title, _ in texts[31:]] == [
         MATCHING_TOTAL_NOTE_TITLE,
         CONSULTATION_COMPATIBILITY_TITLE,
         CONSULTATION_MANGAL_TITLE,
     ]
-    assert dates[31:] == [None, None, None]
+    assert dates[31:] == ["2026-12-20"] * 3
     record = json.loads(RECORD.read_text())
     assert record["label"] == "owner-approved, not independently certified"
-    assert len(record["approvals"]) == 31
+    # 34 match-view texts and the 57 yoga texts of Part E (2026-12-20).
+    assert len(record["approvals"]) == 34 + 57
 
 
 def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
@@ -94,6 +96,10 @@ def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     approvals, outcome = apply_matching_texts(sheet, date(2026, 12, 14), {})
     assert len(outcome.approved) == 31 and outcome.unknown == ()
     assert outcome.unticked == (MATCHING_TOTAL_NOTE_TITLE,)  # D32 left open on the sheet
+    # NEXT-TRANSITS-01: the owner's sheet of 2026-12-20 (D32-D34 and the 57 yoga texts) on top.
+    later = OWNER_SHEET_2026_12_20.read_text()
+    approvals, outcome = apply_matching_texts(later, date(2026, 12, 20), approvals)
+    assert len(outcome.approved) == 3 + 57 and outcome.unknown == ()
     assert matching_texts_record(approvals) == json.loads(RECORD.read_text())
 
 

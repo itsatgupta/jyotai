@@ -65,6 +65,7 @@ RESULTS_V38 = Path(__file__).parent / "fixtures" / "consultation_quality_v38_res
 RESULTS_V39 = Path(__file__).parent / "fixtures" / "consultation_quality_v39_results.json"
 RESULTS_V40 = Path(__file__).parent / "fixtures" / "consultation_quality_v40_results.json"
 RESULTS_V41 = Path(__file__).parent / "fixtures" / "consultation_quality_v41_results.json"
+RESULTS_V42 = Path(__file__).parent / "fixtures" / "consultation_quality_v42_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -72,13 +73,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v41_api_responses() -> None:
-    # NEXT-YOGAS-01: the replay points at v41; v40 and earlier stay as historical records
-    # (``test_v41_changes_v40_only_by_the_yogas_and_the_two_match_lines``).
+def test_frozen_consultation_journeys_reproduce_v42_api_responses() -> None:
+    # NEXT-TRANSITS-01: the replay points at v42; v41 and earlier stay as historical records
+    # (``test_v42_changes_v41_only_by_the_yoga_calculation_version_and_adds_transits``).
     actual = run()
-    expected = json.loads(RESULTS_V41.read_text())
+    expected = json.loads(RESULTS_V42.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V41.read_text()
+    assert '"birth_input"' not in RESULTS_V42.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2603,6 +2604,8 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
     actual.pop("yogas_journeys")
     actual.pop("yogas_counts")
+    actual.pop("transits_journeys")
+    actual.pop("transits_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2799,6 +2802,8 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
     actual.pop("yogas_journeys")
     actual.pop("yogas_counts")
+    actual.pop("transits_journeys")
+    actual.pop("transits_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3241,6 +3246,8 @@ def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
     assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
     actual.pop("yogas_journeys")
     actual.pop("yogas_counts")
+    actual.pop("transits_journeys")
+    actual.pop("transits_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3298,3 +3305,104 @@ def test_v41_yogas_show_calculated_facts_only_and_every_guard_holds() -> None:
     controls = {row["id"]: row["reply"] for row in after["yogas_journeys"]["questions"]}
     assert controls["YQ12"] == "career"  # "Does my career match my skills?" stays Career.
     assert '"birth_input"' not in RESULTS_V41.read_text()
+
+
+# --- v42 (NEXT-TRANSITS-01) -----------------------------------------------------------------
+
+
+def _yogas_v1(row: Any) -> Any:
+    """``row`` with every yoga block's calculation version read as v41's ("yogas-v1")."""
+    if isinstance(row, dict):
+        return {
+            key: "yogas-v1"
+            if key == "calculation_version" and value == "yogas-v2"
+            else _yogas_v1(value)
+            for key, value in row.items()
+        }
+    if isinstance(row, list):
+        return [_yogas_v1(value) for value in row]
+    return row
+
+
+def test_v42_changes_v41_only_by_the_yoga_calculation_version_and_adds_transits() -> None:
+    before = json.loads(RESULTS_V41.read_text())
+    after = json.loads(RESULTS_V42.read_text())
+    assert after["result_version"] == "consultation_quality_v42"
+    assert after["comparison_baseline"] == "consultation_quality_v41"
+    assert set(after) == set(before) | {"transits_journeys", "transits_counts"}
+    # Every journey that shows "Yogas in your chart" beside a Career or Wealth answer changes by
+    # the yogas' calculation version only (yogas-v2: Gajakesari yoga's second clause); those are
+    # exactly v41's 64 journeys with yogas, and nothing else in any journey changes.
+    changed: dict[str, list[str]] = {}
+    for name in before:
+        if not name.endswith("journeys") or not isinstance(before[name], list):
+            continue
+        for old, new in zip(before[name], after[name], strict=True):
+            if new != old:
+                assert _yogas_v1(new) == old, new["id"]
+                changed.setdefault(name, []).append(new["id"])
+    named = {name: ids.split() for name, ids in V41_YOGA_JOURNEYS.items()}
+    assert changed == named
+    assert sum(len(ids) for ids in changed.values()) == 64
+    # No yoga shown anywhere changes: the 23 births of ``yogas_journeys`` (none meets the second
+    # clause), their counts, and every count over every journey are v41's.
+    moved = {key for key in before if before[key] != after[key]}
+    assert moved == {"result_version", "comparison_baseline", *V41_YOGA_JOURNEYS}
+    assert after["yogas_journeys"] == before["yogas_journeys"]
+    assert after["yoga_answer_counts"] == before["yoga_answer_counts"]
+    # No earlier journey asked a transit question: none of their answers is a transit line.
+    text = RESULTS_V41.read_text()
+    assert "Tradition names Saturn's passage" not in text
+    assert "JyotAI gives no verdict on any planet or transit" not in text
+
+
+def test_v42_transits_show_calculated_facts_only_and_every_guard_holds() -> None:
+    after = json.loads(RESULTS_V42.read_text())
+    counts = after["transits_counts"]
+    assert counts["fixture"] == "consultation_quality_transits_v1"
+    for key in (
+        "guard_violations",
+        "dosha_remedy_warning_or_fear_words",
+        "readings_shown",
+        "draft_readings_sent",
+        "held_texts_shown",
+        "walkthroughs_flag_off",
+        "walkthroughs_repeating_a_sentence",
+        "facts_changed_by_the_switch",
+        "houses_not_counted_from_the_lagna_and_the_moon",
+        "planets_not_between_their_entry_and_exit",
+        "sign_changes_not_into_a_neighbouring_sign",
+        "combustion_facts_inconsistent",
+        "combust_sun_rahu_or_ketu",
+        "questions_not_their_expected_reply",
+        "transit_lines_with_evidence",
+        "transit_lines_with_a_panel",
+        "transit_lines_failing_the_guard",
+        "transit_lines_with_dosha_remedy_warning_or_fear",
+        "transit_lines_disagreeing_with_transits_now",
+        "sade_sati_named_outside_the_neutral_sentence",
+    ):
+        assert counts[key] == 0, key
+    assert counts["births"] == 11 and counts["dates"] == 4
+    assert counts["responses"] == 2 * 11 * 4
+    assert counts["planets_shown"] == 9 * 11 * 4
+    assert counts["saturn_and_jupiter_first"] == counts["walkthroughs_flag_on"] == 11 * 4
+    assert counts["moon_lines"] == 2 * 11 * 4
+    assert counts["combustion_planets_checked"] == 6 * 11
+    assert counts["combust_with_the_retrograde_orb"] >= 2  # the fixture's T10 and T11
+    assert counts["gajakesari_second_clause"] == 2  # T04 (alone) and T05 (both clauses)
+    assert counts["gajakesari_by_the_second_clause_only"] == 1
+    assert counts["gajakesari_combustion_source_cited"] == 2
+    assert counts["questions"] == 16 and counts["transit_lines"] == 12
+    replies = {row["id"]: row["reply"] for row in after["transits_journeys"]["questions"]}
+    assert replies["TQ01"] == "sade_sati:saturn"  # "Am I in Sade Sati?"
+    assert replies["TQ02"] == "verdict:saturn"  # "Is Saturn bad for me?"
+    assert replies["TQ13"] == "marriage"  # "Is Mars good for marriage?" stays Marriage.
+    assert replies["TQ15"] == "health"  # health still wins over a transit word.
+    births = {row["id"]: row for row in after["transits_journeys"]["births"]}
+    assert births["T04"]["gajakesari_clauses"] == ["moon_aspected_by_three"]
+    assert births["T05"]["gajakesari_clauses"] == [
+        "jupiter_kendra_from_moon",
+        "moon_aspected_by_three",
+    ]
+    assert '"birth_input"' not in RESULTS_V42.read_text()

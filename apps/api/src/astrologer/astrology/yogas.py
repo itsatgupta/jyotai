@@ -1,4 +1,5 @@
-"""NEXT-YOGAS-01: standard Parashari yogas detected from the D1, calculation only (``yogas-v1``).
+"""NEXT-YOGAS-01: standard Parashari yogas detected from the D1, calculation only (``yogas-v1``;
+``yogas-v2`` since NEXT-TRANSITS-01: Gajakesari yoga's second clause, with combustion).
 
 Every yoga here is a condition on the D1 chart, checked by deterministic code from the chart's
 whole-sign houses, the sign rulers and the seven-planet graha drishti already approved for the
@@ -20,8 +21,11 @@ The conditions, each with its source (the full citations are in ``application.yo
 * **Dhana yoga** (the owner's brief; no verse located, see ``application.yogas``): a lord of the
   2nd or 11th house and a lord of the 1st, 5th or 9th house, two different planets, related in one
   of the same three ways.
-* **Gajakesari yoga** (अनेकयोगाध्यायः v.1, first clause): Jupiter in the 1st, 4th, 7th or 10th sign
-  counted from the Moon's sign (inclusive).
+* **Gajakesari yoga** (अनेकयोगाध्यायः v.1): Jupiter in the 1st, 4th, 7th or 10th sign counted from
+  the Moon's sign (inclusive; the first clause), or, since NEXT-TRANSITS-01 (``yogas-v2``), the
+  Moon aspected by Venus, Jupiter and Mercury, none of the three in its debilitation sign or combust
+  (the second clause: "दृष्टे सितार्येन्दुसुतैः शशाङ्के नीचास्तहीनैः"; the edition's Hindi reads it as all
+  three: "शुक्र, गुरु और बुध से देखा जाता हो"; combustion: ``astrology.combustion``).
 * **Budhaditya yoga** (no verse located): the Sun and Mercury in the same sign.
 * **Pancha Mahapurusha yogas** (BPHS, Santhanam numbering, Ch. 75 vv. 1-2): Mars (Ruchaka),
   Mercury (Bhadra), Jupiter (Hamsa), Venus (Malavya) or Saturn (Sasa) in its own sign or its
@@ -36,6 +40,7 @@ The conditions, each with its source (the full citations are in ``application.yo
 Fear-based yogas (Kemadruma, Daridra, Shakata and the like) are not detected (owner, 2026-12-14).
 """
 
+from decimal import Decimal
 from enum import StrEnum
 from itertools import combinations
 from typing import Final, Literal
@@ -43,6 +48,7 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict
 
 from astrologer.astrology.chart import Chart, ChartPlanet, ZodiacSign
+from astrologer.astrology.combustion import chart_combustion
 from astrologer.astrology.derived_facts import (
     DEBILITATION_SIGNS,
     EXALTATION_SIGNS,
@@ -51,7 +57,7 @@ from astrologer.astrology.derived_facts import (
 )
 from astrologer.astrology.ephemeris import CelestialBody
 
-YOGAS_VERSION: Final = "yogas-v1"
+YOGAS_VERSION: Final = "yogas-v2"
 
 KENDRA_HOUSES: Final = (1, 4, 7, 10)
 TRIKONA_HOUSES: Final = (5, 9)  # the edition's Hindi gloss of त्रिकोण (v.24): "९।५"
@@ -155,6 +161,26 @@ class KendraCount(BaseModel):
     count: int
 
 
+GajakesariClause = Literal["jupiter_kendra_from_moon", "moon_aspected_by_three"]
+GAJAKESARI_ASPECTING: Final[tuple[CelestialBody, ...]] = (
+    CelestialBody.VENUS,
+    CelestialBody.JUPITER,
+    CelestialBody.MERCURY,
+)
+"""The verse's order: सित (Venus), आर्य (Jupiter), इन्दुसुत (Mercury)."""
+
+
+class MoonAspect(BaseModel):
+    """Gajakesari's second clause: a planet that aspects the Moon, not debilitated or combust."""
+
+    model_config = ConfigDict(frozen=True)
+
+    planet: CelestialBody
+    moon_counted_from_planet: int  # the Moon's sign counted from the planet's sign
+    separation_from_sun: Decimal  # degrees from the Sun in sidereal longitude
+    orb: Decimal
+
+
 class YogaFact(BaseModel):
     """One yoga whose condition is met in the D1, as a calculated fact."""
 
@@ -169,6 +195,8 @@ class YogaFact(BaseModel):
     count_from_moon: int | None = None
     dignities: tuple[Literal["own_sign", "exaltation_sign"], ...] = ()
     kendra_counts: tuple[KendraCount, ...] = ()
+    gajakesari_clauses: tuple[GajakesariClause, ...] = ()
+    moon_aspects: tuple[MoonAspect, ...] = ()
 
 
 def house_signs(chart: Chart) -> dict[int, ZodiacSign]:
@@ -274,22 +302,62 @@ def dhana_yogas(chart: Chart) -> list[YogaFact]:
     return _lord_pairs(chart, YogaKind.DHANA, DHANA_HOUSES, DHANA_PARTNER_HOUSES)
 
 
+def _moon_aspected_by_three(
+    chart: Chart, planets: dict[CelestialBody, ChartPlanet], moon: ChartPlanet
+) -> tuple[MoonAspect, ...] | None:
+    """The second clause: Venus, Jupiter and Mercury each aspect the Moon, and none of them is in
+    its debilitation sign or combust; None when any part fails."""
+    combustion = chart_combustion(chart).by_body()
+    aspects: list[MoonAspect] = []
+    for body in GAJAKESARI_ASPECTING:
+        planet = planets.get(body)
+        if (
+            planet is None
+            or moon.house_number not in aspected_houses(planet)
+            or planet.sign == DEBILITATION_SIGNS[body]
+            or combustion[body].combust
+        ):
+            return None
+        aspects.append(
+            MoonAspect(
+                planet=body,
+                moon_counted_from_planet=count_from(planet.house_number, moon.house_number),
+                separation_from_sun=combustion[body].separation,
+                orb=combustion[body].orb,
+            )
+        )
+    return tuple(aspects)
+
+
 def gajakesari_yoga(chart: Chart) -> list[YogaFact]:
     planets = _planets(chart)
     moon, jupiter = planets.get(CelestialBody.MOON), planets.get(CelestialBody.JUPITER)
     if moon is None or jupiter is None:
         return []
     count = count_from(moon.house_number, jupiter.house_number)
-    if count not in KENDRA_HOUSES:
+    clauses: list[GajakesariClause] = []
+    if count in KENDRA_HOUSES:
+        clauses.append("jupiter_kendra_from_moon")
+    aspects = _moon_aspected_by_three(chart, planets, moon)
+    if aspects is not None:
+        clauses.append("moon_aspected_by_three")
+    if not clauses:
         return []
+    members = [_yoga_planet(jupiter), _yoga_planet(moon)]
+    if aspects is not None:
+        members += [
+            _yoga_planet(planets[body]) for body in (CelestialBody.VENUS, CelestialBody.MERCURY)
+        ]
     return [
         YogaFact(
             yoga_id="gajakesari:jupiter+moon",
             kind=YogaKind.GAJAKESARI,
             family=YogaFamily.GAJAKESARI,
-            planets=(_yoga_planet(jupiter), _yoga_planet(moon)),
-            houses=_houses((jupiter.house_number, moon.house_number)),
+            planets=tuple(members),
+            houses=_houses(tuple(member.house for member in members)),
             count_from_moon=count,
+            gajakesari_clauses=tuple(clauses),
+            moon_aspects=aspects or (),
         )
     ]
 

@@ -1,0 +1,535 @@
+{
+  "corpus_id": "jyotish.transit.interpretation",
+  "version": "v1",
+  "scope": "NEXT-TRANSITS-01 (2026-12-20): readings of Saturn's and Jupiter's transit through each sign counted from the Moon (Phaladeepika ch. 26), drafted in the engineering session (Claude Opus 5.5, no API call); where the verse's result is fear-based or about health, the reading names its area only and the pack records what is left out; new content outside the reviewer's general approval; every record DRAFT, shown nowhere until Pandit Shastri approves it.",
+  "readings": [
+    {
+      "reading_id": "transit.jupiter.moon_1.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 1,
+      "text": "Phaladeepika (26.18) links Jupiter's transit through the Moon's own sign (the 1st from the Moon) with leaving one's country and with heavy expense. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.18",
+      "verse_quote": "During Jupiter's transit through the Janma Rasi, the person concerned may have to leave his country, incur heavy",
+      "left_out": "The rest of the sentence (ill-will) is left out.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_2.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 2,
+      "text": "Phaladeepika (26.18) links Jupiter's transit through the 2nd sign from the Moon with gaining money and with happiness at home. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.18",
+      "verse_quote": "When Jupiter passes through the 2 nd house, the native will acquire money and will have domestic happiness.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_3.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 3,
+      "text": "Phaladeepika (26.18) gives a result for Jupiter's transit through the 3rd sign from the Moon that concerns position, friendships, business and health. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.18",
+      "verse_quote": "In the 3 rd house, loss of position, separation from one's friends, obstacle to business, and disease will result.",
+      "left_out": "Loss of position, separation from friends, obstacles to business and disease are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_4.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 4,
+      "text": "Phaladeepika (26.18) gives a result for Jupiter's transit through the 4th sign from the Moon that concerns relatives and standing. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.18",
+      "verse_quote": "When Jupiter transits the 4 th house, there will be sorrow through relations;",
+      "left_out": "Sorrow through relations (and, in the rest of the sentence, humiliation and danger from cattle) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_5.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 5,
+      "text": "Phaladeepika (26.19) links Jupiter's transit through the 5th sign from the Moon with children, friendships and the regard of those in authority. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.19",
+      "verse_quote": "Acquisition of children, friendship with the good and royal favour will mark Jupiter's passage through the 5 th house.",
+      "left_out": "'Friendship with the good' is given as 'friendships' and 'royal favour' as 'the regard of those in authority' (JyotAI's wording guards bar 'good' and 'favour').",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_6.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 6,
+      "text": "Phaladeepika (26.19) gives a result for Jupiter's transit through the 6th sign from the Moon that concerns opponents, cousins and health. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.19",
+      "verse_quote": "In the 6 th house, the native will have trouble from his enemies and cousins.",
+      "left_out": "Trouble from enemies and cousins (and disease) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_7.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 7,
+      "text": "Phaladeepika (26.19) links Jupiter's transit through the 7th sign from the Moon with travel on an undertaking and with happiness with one's spouse and children. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.19",
+      "verse_quote": "When Jupiter transits the 7 th house, the person will travel on an auspicious undertaking, will be happy with his wife",
+      "left_out": "The word 'auspicious' is not repeated (JyotAI shows no such verdict word).",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_8.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 8,
+      "text": "Phaladeepika (26.19) gives a result for Jupiter's transit through the 8th sign from the Moon that concerns journeys and money. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.19",
+      "verse_quote": "In the 8 th house, he will have fatigue by wearisome journeys, will be unlucky, suffer loss of money and will be miserable.",
+      "left_out": "Fatigue from journeys, ill luck, loss of money and misery are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_9.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 9,
+      "text": "Phaladeepika (26.20) links Jupiter's transit through the 9th sign from the Moon with prosperity of every kind. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.20",
+      "verse_quote": "During Jupiter's passage through the 9 th house, the person concerned will succeed in enjoying all prosperity.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_10.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 10,
+      "text": "Phaladeepika (26.20) gives a result for Jupiter's transit through the 10th sign from the Moon that concerns property, position and children. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.20",
+      "verse_quote": "In the 10 th house, danger to one's property, position and children is expected.",
+      "left_out": "Danger to property, position and children is not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_11.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 11,
+      "text": "Phaladeepika (26.20) links Jupiter's transit through the 11th sign from the Moon with children, a new position and honour. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.20",
+      "verse_quote": "Acquisition of children, new position, honour and the like may be expected during Jupiter's transit through the 11 th house.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.jupiter.moon_12.v1",
+      "version": "v1",
+      "body": "jupiter",
+      "house_from_moon": 12,
+      "text": "Phaladeepika (26.20) gives a result for Jupiter's transit through the 12th sign from the Moon that concerns property. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.18-20"
+      ],
+      "sloka": "26.20",
+      "verse_quote": "In the 12 th house, there will be grief and fear caused through property.",
+      "left_out": "Grief and fear through property are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_1.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 1,
+      "text": "Phaladeepika (26.22) gives a result for Saturn's transit through the Moon's own sign (the 1st from the Moon) that concerns health and family rites. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "During Saturn's transit through the Janmarasi, the native will suffer from disease; he will perform funeral rites;",
+      "left_out": "Disease and funeral rites are not restated (health is outside JyotAI's scope).",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_2.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 2,
+      "text": "Phaladeepika (26.22) gives a result for Saturn's transit through the 2nd sign from the Moon that concerns wealth and children. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "in the 2 nd house he will suffer trouble to wealth and children;",
+      "left_out": "Trouble to wealth and children is not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_3.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 3,
+      "text": "Phaladeepika (26.22) links Saturn's transit through the 3rd sign from the Moon with gaining position or employment, servants and money. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "in the 3 rd house, there will be acquisition of position or employment, servants and money.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_4.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 4,
+      "text": "Phaladeepika (26.22) gives a result for Saturn's transit through the 4th sign from the Moon that concerns spouse, relatives and wealth. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "During Saturn's transit in the 4 th house, there will be loss of wife, relation and wealth.",
+      "left_out": "Loss of wife, relations and wealth is not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_5.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 5,
+      "text": "Phaladeepika (26.22) gives a result for Saturn's transit through the 5th sign from the Moon that concerns wealth, children and the mind. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "In his transit through the 5 th house, wealth will decline, there will be loss of children",
+      "left_out": "Decline of wealth, loss of children (and confusion) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_6.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 6,
+      "text": "Phaladeepika (26.22) links Saturn's transit through the 6th sign from the Moon with happiness all round. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "In the 6 th, Saturn causes happiness all round.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_7.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 7,
+      "text": "Phaladeepika (26.22) links Saturn's transit through the 7th sign from the Moon with travelling; JyotAI does not restate the rest of that result, which concerns one's spouse and state of mind. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "In the 7 th, the native's wife will suffer; there will be travelling; he will be depressed by fear.",
+      "left_out": "The wife's suffering and being \"depressed by fear\" are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_8.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 8,
+      "text": "Phaladeepika (26.22) gives a result for Saturn's transit through the 8th sign from the Moon that concerns children, cattle, friends and wealth. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.22",
+      "verse_quote": "In the 8 th house, there will be loss in children, catile, friends and wealth.",
+      "left_out": "Loss in children, cattle, friends and wealth (and disease) is not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_9.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 9,
+      "text": "Phaladeepika (26.23) gives a result for Saturn's transit through the 9th sign from the Moon that concerns finances and work. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.23",
+      "verse_quote": "In his passage through the 9 th house. Saturn will bring about loss in finance.",
+      "left_out": "Loss in finance (and obstacles, and the death of an elder, in the rest of the sloka) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_10.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 10,
+      "text": "Phaladeepika (26.23) gives a result for Saturn's transit through the 10th sign from the Moon that concerns conduct and honour. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.23",
+      "verse_quote": "In his transit through the 10 th house, Saturn will make the native do a sinful deed.",
+      "left_out": "A sinful deed (and loss of honour and disease, in the rest of the sloka) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_11.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 11,
+      "text": "Phaladeepika (26.23) links Saturn's transit through the 11th sign from the Moon with happiness and wealth of every kind and with unique honour. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.23",
+      "verse_quote": "Saturn in the 11 th house confers all kinds of happiness and wealth on the native, who will also receive unique honour.",
+      "left_out": "",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    },
+    {
+      "reading_id": "transit.saturn.moon_12.v1",
+      "version": "v1",
+      "body": "saturn",
+      "house_from_moon": 12,
+      "text": "Phaladeepika (26.23) gives a result for Saturn's transit through the 12th sign from the Moon that concerns business and expenses. JyotAI does not restate that result. A transit is read together with the whole chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.26.1",
+        "phaladeepika.26.22-23"
+      ],
+      "sloka": "26.23",
+      "verse_quote": "When Saturn is in the 12 th house, the native will be wearied by being engaged in a worthless and fruitless business.",
+      "left_out": "Being wearied by worthless, fruitless business (and, in the rest of the sloka, theft and the family's sickness) are not restated.",
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-transits-01-v1",
+        "drafted_on": "2026-12-20"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked."
+    }
+  ]
+}
