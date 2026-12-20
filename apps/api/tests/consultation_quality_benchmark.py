@@ -60,6 +60,7 @@ PANEL_FIX_2_FIXTURE = (
 MATCHING_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_matching_v1.json"
 # v41 (NEXT-YOGAS-01): synthetic births for "Yogas in your chart" and the step-0 questions.
 YOGAS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_yogas_v1.json"
+TRANSITS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_transits_v1.json"
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
@@ -680,6 +681,9 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     # v41 (NEXT-YOGAS-01): "Yogas in your chart" on its own synthetic births, and the step-0
     # questions (guna milan, kundli milan, match, Manglik) with the note under a match's total.
     result["yogas_journeys"], result["yogas_counts"] = _run_yogas()
+    # v42 (NEXT-TRANSITS-01): "Transits now", combustion and Gajakesari yoga's second clause on
+    # their own synthetic births and dates, and the transit questions in the consultation.
+    result["transits_journeys"], result["transits_counts"] = _run_transits()
     return result
 
 
@@ -921,8 +925,18 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v41",
-        "comparison_baseline": "consultation_quality_v40",
+        "result_version": "consultation_quality_v42",
+        "comparison_baseline": "consultation_quality_v41",
+        # v42 (NEXT-TRANSITS-01, owner sign-off and brief of 2026-12-20): the yogas' calculation
+        # is ``yogas-v2`` (Gajakesari yoga's second clause, with combustion), so the 64 journeys
+        # that show "Yogas in your chart" beside a Career or Wealth answer change by that field
+        # only (``calculation_version``); no yoga shown in any journey changes (the second clause
+        # concerns Gajakesari, which no answer shows, and no chart of ``yogas_journeys`` meets
+        # it).  A transit question ("Am I in Sade Sati?", "Is Saturn bad for me?") is no longer
+        # "not supported": it gets one line of calculated fact; no earlier journey asks one.  New
+        # ``transits_journeys`` and ``transits_counts``: "Transits now" for eleven synthetic births
+        # on four dates (switch off and on), their combustion and Gajakesari yogas, and sixteen
+        # questions (four of them controls).
         # v41 (NEXT-YOGAS-01, owner sign-off and brief of 2026-12-14): every Career and Wealth
         # answer whose D1 meets a yoga of that domain shows "Yogas in your chart" beside it (Raja,
         # Neecha Bhanga Raja and Viparita Raja yogas beside Career, Dhana yogas beside Wealth),
@@ -4512,6 +4526,293 @@ def _reply_date_counts(result: dict[str, Any]) -> dict[str, Any]:
         "iso_timestamps": sum(found.values()),
         "iso_timestamps_by_field": dict(sorted(found.items())),
     }
+
+
+# --- v42 (NEXT-TRANSITS-01) -------------------------------------------------------------------
+
+_DOSHA_OR_REMEDY: Final = re.compile(
+    r"\b(?:dosh\w*|remed\w*|mantras?|gemstones?|puja|pooja|warn\w*|beware|fear\w*)\b",
+    re.IGNORECASE,
+)
+_LINE_PLANET: Final = re.compile(r"As of [^,]+, (?:the )?(\w+) is moving")
+
+
+def _transit_texts(data: dict[str, Any]) -> list[str]:
+    panel = data.get("plain_words")
+    planets = [*data["highlighted"], *data["planets"]]
+    return [
+        data["lead"],
+        *data["notes"],
+        *(item["line"] for item in planets),
+        *(item["moon_line"] for item in planets if item.get("moon_line")),
+        *(reading["text"] for reading in data["readings"]),
+        *(paragraph["text"] for paragraph in (panel["paragraphs"] if panel else [])),
+        *(paragraph.get("heading") or "" for paragraph in (panel["paragraphs"] if panel else [])),
+    ]
+
+
+def _transit_line_kind(text: str) -> str | None:
+    """Which transit line ``text`` is, as ``kind:planet``, else None."""
+    from astrologer.application.transits import UNAVAILABLE_LINE
+
+    if text == UNAVAILABLE_LINE:
+        return "unavailable"
+    found = _LINE_PLANET.search(text)
+    if found is None:
+        return None
+    planet = found.group(1).lower()
+    if "Tradition names Saturn's passage" in text:
+        return f"sade_sati:{planet}"
+    if text.startswith("JyotAI gives no verdict on any planet or transit"):
+        return f"verdict:{planet}"
+    if "what a transit is traditionally read to mean" in text:
+        return f"position:{planet}"
+    return None
+
+
+def _run_transits() -> tuple[dict[str, Any], dict[str, Any]]:
+    """v42: every birth of ``TRANSITS_FIXTURE`` on every date through ``POST /api/v1/transits``
+    (no preview token; the switch off, then on: the facts must be identical, the walkthrough only
+    with it on), its combustion through the context snapshot and its yogas (Gajakesari yoga's
+    two clauses); then the transit questions through ``POST /api/v1/consultation``."""
+    from datetime import UTC
+    from zoneinfo import ZoneInfo
+
+    from astrologer.application.transits import date_label
+    from astrologer.application.yogas import CONDITIONS, GAJAKESARI_SECOND_CONDITION
+    from astrologer.astrology.chart import ChartEngine, ZodiacSign
+    from astrologer.astrology.gochara import GocharaEngine
+    from astrologer.astrology.yogas import YogaKind
+    from astrologer.birth.models import BirthInput
+    from astrologer.composition.transit_guard import transit_wording_violation
+    from astrologer.knowledge.transit_interpretation import active_transit_interpretation
+
+    fixture = json.loads(TRANSITS_FIXTURE.read_text())
+    corpus = active_transit_interpretation()
+    drafts = [reading.text for reading in corpus.readings]
+    held = [reading.text for reading in corpus.readings if reading.status == "HELD"]
+    signs = list(ZodiacSign)
+    clients = {
+        flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
+        for flag in (False, True)
+    }
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "guard_violations",
+                "dosha_remedy_warning_or_fear_words",
+                "readings_shown",
+                "draft_readings_sent",
+                "held_texts_shown",
+                "walkthroughs_flag_off",
+                "walkthroughs_repeating_a_sentence",
+                "facts_changed_by_the_switch",
+                "houses_not_counted_from_the_lagna_and_the_moon",
+                "planets_not_between_their_entry_and_exit",
+                "sign_changes_not_into_a_neighbouring_sign",
+                "combustion_facts_inconsistent",
+                "combust_sun_rahu_or_ketu",
+            )
+        }
+    )
+    rows: list[dict[str, Any]] = []
+    for case in fixture["births"]:
+        context = clients[False].post(
+            "/api/v1/context/snapshot",
+            json={"birth_input": case["birth_input"], "as_of": fixture["as_of"]},
+        )
+        assert context.status_code == 200, context.text
+        d1 = context.json()["d1"]
+        lagna = d1["ascendant"]["sign"]
+        moon = next(p["sign"] for p in d1["planets"] if p["body"] == "moon")
+        combustion = context.json()["d1_combustion"]["facts"]
+        for fact in combustion:
+            counts["combustion_planets_checked"] += 1
+            counts["combust"] += fact["combust"]
+            counts["combust_with_the_retrograde_orb"] += fact["combust"] and fact["retrograde_orb"]
+            counts["combustion_facts_inconsistent"] += fact["combust"] != (
+                float(fact["separation"]) < float(fact["orb"])
+            )
+            counts["combust_sun_rahu_or_ketu"] += fact["body"] in ("sun", "rahu", "ketu")
+        yogas = clients[False].post("/api/v1/yogas", json={"birth_input": case["birth_input"]})
+        assert yogas.status_code == 200, yogas.text
+        gajakesari = next(
+            (item for item in yogas.json()["yogas"] if item["kind"] == YogaKind.GAJAKESARI), None
+        )
+        clauses = []
+        if gajakesari is not None:
+            clauses = [
+                name
+                for name, text in (
+                    ("jupiter_kendra_from_moon", CONDITIONS[YogaKind.GAJAKESARI]),
+                    ("moon_aspected_by_three", GAJAKESARI_SECOND_CONDITION),
+                )
+                if text in gajakesari["condition"]
+            ]
+            counts["gajakesari_second_clause"] += "moon_aspected_by_three" in clauses
+            counts["gajakesari_by_the_second_clause_only"] += clauses == ["moon_aspected_by_three"]
+            counts["gajakesari_combustion_source_cited"] += (
+                "surya_siddhanta.9.6-9.8.10.1" in gajakesari["source_ids"]
+            )
+        dates: list[dict[str, Any]] = []
+        for day in fixture["dates"]:
+            body = {"birth_input": case["birth_input"], "date": day}
+            off, on = (clients[flag].post("/api/v1/transits", json=body) for flag in (False, True))
+            assert off.status_code == on.status_code == 200, (off.text, on.text)
+            data_off, data_on = off.json(), on.json()
+            counts["responses"] += 2
+            counts["facts_changed_by_the_switch"] += {
+                k: v for k, v in data_on.items() if k != "plain_words"
+            } != data_off
+            counts["walkthroughs_flag_off"] += "plain_words" in data_off
+            for data in (data_off, data_on):
+                texts = _transit_texts(data)
+                counts["guard_violations"] += sum(
+                    transit_wording_violation(text) is not None for text in texts if text
+                )
+                counts["dosha_remedy_warning_or_fear_words"] += sum(
+                    bool(_DOSHA_OR_REMEDY.search(text)) for text in texts
+                )
+                counts["readings_shown"] += len(data["readings"])
+                sent = json.dumps(data, ensure_ascii=False)
+                counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+                counts["held_texts_shown"] += sum(text in sent for text in held)
+            instant = datetime.fromisoformat(data_off["instant_utc"])
+            planets = [*data_off["highlighted"], *data_off["planets"]]
+            counts["planets_shown"] += len(planets)
+            counts["saturn_and_jupiter_first"] += [i["body"] for i in data_off["highlighted"]] == [
+                "saturn",
+                "jupiter",
+            ]
+            counts["moon_lines"] += sum(bool(item.get("moon_line")) for item in planets)
+            for item in planets:
+                sign = signs.index(ZodiacSign(item["sign"].lower()))
+                counts["houses_not_counted_from_the_lagna_and_the_moon"] += (
+                    item["house_from_lagna"] != (sign - signs.index(ZodiacSign(lagna))) % 12 + 1
+                    or item["house_from_moon"] != (sign - signs.index(ZodiacSign(moon))) % 12 + 1
+                )
+                entered = datetime.fromisoformat(item["entered_at_utc"])
+                leaves = datetime.fromisoformat(item["leaves_at_utc"])
+                counts["planets_not_between_their_entry_and_exit"] += not (
+                    entered <= instant < leaves
+                )
+                for neighbour in (item["entered_from"], item["leaves_for"]):
+                    step = (signs.index(ZodiacSign(neighbour.lower())) - sign) % 12
+                    counts["sign_changes_not_into_a_neighbouring_sign"] += step not in (1, 11)
+            panel = data_on.get("plain_words")
+            counts["walkthroughs_flag_on"] += panel is not None
+            if panel is not None:
+                counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(
+                    panel["paragraphs"]
+                )
+            dates.append(
+                {
+                    "date": day,
+                    "lead": data_off["lead"],
+                    "planets": [
+                        {
+                            key: item[key]
+                            for key in (
+                                "body",
+                                "sign",
+                                "house_from_lagna",
+                                "house_from_moon",
+                                "retrograde",
+                                "entered_at_utc",
+                                "leaves_at_utc",
+                                "line",
+                            )
+                        }
+                        | ({"moon_line": item["moon_line"]} if item.get("moon_line") else {})
+                        for item in planets
+                    ],
+                    "notes": data_off["notes"],
+                    "walkthrough": [
+                        {
+                            "topic": paragraph["topic"],
+                            "heading": paragraph.get("heading"),
+                            "text": paragraph["text"],
+                        }
+                        for paragraph in (panel["paragraphs"] if panel else [])
+                    ],
+                }
+            )
+        counts["births"] += 1
+        rows.append(
+            {
+                "id": case["id"],
+                "combust": sorted(fact["body"] for fact in combustion if fact["combust"]),
+                "gajakesari_clauses": clauses,
+                "transits": dates,
+            }
+        )
+    # The transit questions (one line of calculated fact) and the controls.
+    API_MODULE.consultation_store = ConsultationStore()
+    profile = next(
+        b["birth_input"] for b in fixture["births"] if b["id"] == fixture["questions_profile"]
+    )
+    birth = BirthInput.model_validate(profile)
+    provider = SwissEphemerisProvider()
+    as_of = datetime.fromisoformat(fixture["as_of"])
+    snapshot = GocharaEngine(provider).snapshot(ChartEngine(provider).calculate(birth), as_of)
+    zone = ZoneInfo(birth.timezone)
+    questions: list[dict[str, Any]] = []
+    for case in fixture["questions"]:
+        response = clients[False].post(
+            "/api/v1/consultation",
+            json={"birth_input": profile, "as_of": fixture["as_of"], "question": case["question"]},
+        )
+        assert response.status_code == 200, response.text
+        analysis = response.json().get("analysis") or {}
+        answers = analysis.get("answers") or []
+        domains = [intent["domain"] for intent in analysis["routing"]["intents"]]
+        texts = [answer["answer"] for answer in answers]
+        kind = next((found for text in texts if (found := _transit_line_kind(text))), None)
+        got = kind or (domains[0] if domains else "none")
+        counts["questions"] += 1
+        counts["questions_not_their_expected_reply"] += got != case["expect"]
+        if kind is not None:
+            counts["transit_lines"] += 1
+            line = next(text for text in texts if _transit_line_kind(text))
+            counts["transit_lines_with_evidence"] += any(answer["evidence"] for answer in answers)
+            counts["transit_lines_with_a_panel"] += any(
+                answer.get("plain_words") for answer in answers
+            )
+            counts["transit_lines_failing_the_guard"] += transit_wording_violation(line) is not None
+            counts["transit_lines_with_dosha_remedy_warning_or_fear"] += bool(
+                _DOSHA_OR_REMEDY.search(line)
+            )
+            planet = snapshot.by_body()[_body(kind)]
+            counts["transit_lines_disagreeing_with_transits_now"] += not (
+                planet.sign.value.title() in line
+                and date_label(planet.entered.instant, zone) in line
+                and date_label(planet.leaves.instant, zone) in line
+                and date_label(as_of.astimezone(UTC), zone) in line
+            )
+            counts["sade_sati_named_outside_the_neutral_sentence"] += (
+                "Sade Sati" in line and "Tradition names Saturn's passage" not in line
+            )
+        questions.append(
+            {
+                "id": case["id"],
+                "question": case["question"],
+                "reply": got,
+                "domains": domains,
+                "answer": texts[0] if texts and kind else None,
+            }
+        )
+    return {"births": rows, "questions": questions}, {
+        "fixture": fixture["fixture_version"],
+        "dates": len(fixture["dates"]),
+        **dict(sorted(counts.items())),
+    }
+
+
+def _body(kind: str) -> Any:
+    from astrologer.astrology.ephemeris import CelestialBody
+
+    return CelestialBody(kind.split(":", 1)[1])
 
 
 if __name__ == "__main__":

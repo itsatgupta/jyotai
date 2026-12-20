@@ -12,20 +12,25 @@ ranking of yogas, a fear-based yoga, or a reading the expert reviewer has not ap
 reading is DRAFT: ``knowledge.yoga_interpretation``).  Every text is guarded at runtime
 (``composition.yoga_guard``): a failing fixed text is a code defect, never shown.
 
-The texts are engineering's, in use, and await the owner's sign-off (``docs/review/
-plain-words-review.md``, Part E, DRAFT).  Which yogas a domain answer shows (Raja, Neecha Bhanga
-Raja and Viparita Raja yogas beside Career; Dhana yogas beside Wealth) is a display choice the
-owner may change; the answer's own text never uses them.
+The texts are engineering's; the 57 of Part E (``docs/review/plain-words-review.md``) are
+owner-approved (2026-12-20, "owner-approved, not independently certified"); the texts of Gajakesari
+yoga's second clause (NEXT-TRANSITS-01) are new, in use, and DRAFT for the owner (Part E, last).
+Which yogas a domain answer shows (Raja, Neecha Bhanga Raja and Viparita Raja yogas beside Career;
+Dhana yogas beside Wealth; every yoga on the chart page) is the owner's approved display choice
+(:data:`DISPLAY_CHOICE_APPROVED_ON`); the answer's own text never uses them.
 """
 
 import logging
 from collections.abc import Iterable, Sequence
+from datetime import date
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Final, Literal
 
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.derived_facts import DEBILITATION_SIGNS, EXALTATION_SIGNS, SIGN_RULERS
 from astrologer.astrology.ephemeris import CelestialBody
 from astrologer.astrology.yogas import (
+    MoonAspect,
     Relation,
     YogaFact,
     YogaFamily,
@@ -47,6 +52,7 @@ from astrologer.composition.yoga_models import (
     YogasResponse,
 )
 from astrologer.knowledge.yoga_interpretation import (
+    COMBUSTION_SOURCE_ID,
     CONDITION_SOURCES,
     NO_VERSE_LOCATED,
     YOGA_SOURCES,
@@ -57,6 +63,9 @@ from astrologer.knowledge.yoga_interpretation import (
 _LOGGER = logging.getLogger(__name__)
 
 READING_LABEL: Final = "Reviewed by Pandit Shastri"
+DISPLAY_CHOICE_APPROVED_ON: Final = date(2026, 12, 20)
+"""The owner approved the display choice (Raja families beside Career, Dhana yogas beside Wealth,
+every yoga on the chart page) on this date, with the 57 Part E texts (NEXT-TRANSITS-01 step 0)."""
 
 NAMES: Final[dict[YogaKind, str]] = {
     YogaKind.RAJA: "Raja yoga",
@@ -124,6 +133,11 @@ CONDITIONS: Final[dict[YogaKind, str]] = {
     YogaKind.SARALA: "The lord of the 8th house is in the 6th, 8th or 12th house.",
     YogaKind.VIMALA: "The lord of the 12th house is in the 6th, 8th or 12th house.",
 }
+GAJAKESARI_SECOND_CONDITION: Final = (
+    "The Moon is aspected by Venus, Jupiter and Mercury, and none of the three is in its "
+    "debilitation sign or combust (closer to the Sun than its orb)."
+)
+"""NEXT-TRANSITS-01 (DRAFT for the owner): the verse's second clause, shown when it is met."""
 YOGAS_LEAD: Final = (
     "Yogas whose condition is met in your D1 chart, as calculated facts: each shows the "
     "condition, how your chart meets it, and the planets and houses involved."
@@ -264,17 +278,28 @@ def _met(fact: YogaFact) -> str:
             f"{_houses_phrase(b.rules)}, {_and(clauses)}."
         )
     if fact.kind is YogaKind.GAJAKESARI:
-        jupiter, moon = fact.planets
+        jupiter, moon = fact.planets[:2]
         assert fact.count_from_moon is not None
-        if fact.count_from_moon == 1:
-            return (
+        parts: list[str] = []
+        if "jupiter_kendra_from_moon" in fact.gajakesari_clauses:
+            parts.append(
                 f"Jupiter and the Moon are both in {_where(jupiter)}: Jupiter is in the 1st sign "
                 "counted from the Moon's sign."
+                if fact.count_from_moon == 1
+                else f"Jupiter, in {_where(jupiter)}, is in the {_ordinal(fact.count_from_moon)} "
+                f"sign counted from the Moon's sign, {_where(moon)}."
             )
-        return (
-            f"Jupiter, in {_where(jupiter)}, is in the {_ordinal(fact.count_from_moon)} sign "
-            f"counted from the Moon's sign, {_where(moon)}."
-        )
+        if "moon_aspected_by_three" in fact.gajakesari_clauses:
+            where = {member.planet: member for member in fact.planets}
+            places = [
+                f"{_p(aspect.planet)} ({_where(where[aspect.planet])})"
+                for aspect in fact.moon_aspects
+            ]
+            parts.append(
+                f"{_and(places)} each aspect the Moon in {_where(moon)}, and none of the three is "
+                "debilitated or combust."
+            )
+        return " ".join(parts)
     if fact.kind is YogaKind.BUDHADITYA:
         return f"The Sun and Mercury are both in {_where(fact.planets[0])}."
     if fact.family is YogaFamily.PANCHA_MAHAPURUSHA:
@@ -361,6 +386,39 @@ _PAIR_CLOSINGS: Final[dict[YogaKind, str]] = {
 }
 
 
+def _degrees(value: Decimal) -> str:
+    """A distance in degrees to one decimal ("12.3°")."""
+    return f"{value.quantize(Decimal('0.1'), rounding=ROUND_HALF_EVEN)}°"
+
+
+def _second_clause_walkthrough(moon: YogaPlanet, aspects: Sequence[MoonAspect]) -> str:
+    """Why Gajakesari yoga's second clause is met, step by step."""
+    counts = [
+        f"the {_ordinal(aspect.moon_counted_from_planet)} from {_p(aspect.planet)}"
+        for aspect in aspects
+    ]
+    distances = [
+        f"{_p(aspect.planet)} is {_degrees(aspect.separation_from_sun)} from the Sun (its orb "
+        f"{format(aspect.orb.normalize(), 'f')}°)"
+        if index == 0
+        else f"{_p(aspect.planet)} {_degrees(aspect.separation_from_sun)} "
+        f"(orb {format(aspect.orb.normalize(), 'f')}°)"
+        for index, aspect in enumerate(aspects)
+    ]
+    lows = _and(
+        [
+            f"{_title(DEBILITATION_SIGNS[aspect.planet].value)} for {_p(aspect.planet)}"
+            for aspect in aspects
+        ]
+    )
+    return (
+        "Venus and Mercury aspect the 7th sign from their own, and Jupiter the 5th, 7th and 9th. "
+        f"The Moon's sign, {_title(moon.sign.value)}, is {_and(counts)}, so all three aspect the "
+        f"Moon. None of the three is in its debilitation sign ({lows}), and none is combust: "
+        f"{_and(distances)}. This is the verse's second condition for Gajakesari yoga."
+    )
+
+
 def _walkthrough(chart: Chart, fact: YogaFact) -> str:
     """Why the condition is met, sentence by sentence (the yoga's name is shown above it)."""
     if fact.kind in (YogaKind.RAJA, YogaKind.DHANA):
@@ -374,15 +432,20 @@ def _walkthrough(chart: Chart, fact: YogaFact) -> str:
             ]
         )
     if fact.kind is YogaKind.GAJAKESARI:
-        jupiter, moon = fact.planets
+        jupiter, moon = fact.planets[:2]
         assert fact.count_from_moon is not None
-        return (
-            f"Counting signs from the Moon's sign, {_title(moon.sign.value)}, as the 1st, "
-            f"Jupiter's sign, {_title(jupiter.sign.value)}, is the "
-            f"{_ordinal(fact.count_from_moon)}. The 1st, 4th, 7th and 10th signs from the Moon are "
-            "its kendras, so Jupiter is in a kendra from the Moon, the condition of Gajakesari "
-            "yoga."
-        )
+        steps: list[str] = []
+        if "jupiter_kendra_from_moon" in fact.gajakesari_clauses:
+            steps.append(
+                f"Counting signs from the Moon's sign, {_title(moon.sign.value)}, as the 1st, "
+                f"Jupiter's sign, {_title(jupiter.sign.value)}, is the "
+                f"{_ordinal(fact.count_from_moon)}. The 1st, 4th, 7th and 10th signs from the Moon "
+                "are its kendras, so Jupiter is in a kendra from the Moon, the condition of "
+                "Gajakesari yoga."
+            )
+        if "moon_aspected_by_three" in fact.gajakesari_clauses:
+            steps.append(_second_clause_walkthrough(moon, fact.moon_aspects))
+        return " ".join(steps)
     if fact.kind is YogaKind.BUDHADITYA:
         return (
             f"The Sun and Mercury are both in {_title(fact.planets[0].sign.value)}, and being in "
@@ -498,15 +561,29 @@ def _guarded(texts: Iterable[str], check: object = yoga_wording_violation) -> No
             raise YogaWordingError(problem)
 
 
+def condition_text(fact: YogaFact) -> str:
+    """The condition shown for ``fact``: Gajakesari yoga shows each clause the chart meets."""
+    if fact.kind is not YogaKind.GAJAKESARI:
+        return CONDITIONS[fact.kind]
+    clauses = []
+    if "jupiter_kendra_from_moon" in fact.gajakesari_clauses:
+        clauses.append(CONDITIONS[fact.kind])
+    if "moon_aspected_by_three" in fact.gajakesari_clauses:
+        clauses.append(GAJAKESARI_SECOND_CONDITION)
+    return " ".join(clauses)
+
+
 def _shown(fact: YogaFact) -> YogaShown:
     sources = CONDITION_SOURCES[fact.kind]
+    if "moon_aspected_by_three" in fact.gajakesari_clauses:
+        sources = (*sources, COMBUSTION_SOURCE_ID)
     return YogaShown(
         yoga_id=fact.yoga_id,
         kind=fact.kind,
         family=fact.family,
         name=NAMES[fact.kind],
         family_name=FAMILY_NAMES[fact.family],
-        condition=CONDITIONS[fact.kind],
+        condition=condition_text(fact),
         met=_met(fact),
         planets=tuple(planet.planet.value for planet in fact.planets),
         houses=fact.houses,

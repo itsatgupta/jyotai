@@ -19,6 +19,7 @@ import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { MatchCharts } from "./components/MatchCharts";
 import { OrbitArtwork } from "./components/OrbitArtwork";
+import { TransitsSection } from "./components/Transits";
 import { YogasSection } from "./components/Yogas";
 
 // The About page's sections a link can open directly (each is an element id there).
@@ -116,7 +117,7 @@ export default function App() {
         {error && !questionError && <div className="notice error" role="alert"><strong>We couldn’t create your chart.</strong><span>{error}</span></div>}
         {!context && !consented && <ConsentNotice onAgree={agree} />}
         {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
-        {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>Edit birth details</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}`} context={context} active={workspaceTab} onActiveChange={setWorkspaceTab} /><YogasSection key={`yogas:${profileKey}:${deletions}`} birth={birth} /><GovernedInsights key={`insights:${profileKey}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} /></div>}
+        {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>Edit birth details</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}`} context={context} active={workspaceTab} onActiveChange={setWorkspaceTab} /><YogasSection key={`yogas:${profileKey}:${deletions}`} birth={birth} /><TransitsSection key={`transits:${profileKey}:${deletions}`} birth={birth} /><GovernedInsights key={`insights:${profileKey}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} /></div>}
         </div>
         {previewActive && <PreviewBadge />}
         <footer className="preview-footer"><span>✦ JyotishAI</span><p>Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations</p><p className="footer-disclaimer">{DISCLAIMER_SHORT}</p><nav className="footer-links" aria-label="About and privacy"><a href="#about" onClick={() => setAboutView(true)}>About, privacy and disclaimer</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{DELETE_LABEL}</a></nav></footer>

@@ -33,6 +33,7 @@ from astrologer.application.context import (
     DeterministicContextInputError,
 )
 from astrologer.application.fallback import with_answer_fallback, with_consultation_fallback
+from astrologer.astrology.gochara import GocharaEngine
 from astrologer.astrology.swiss_ephemeris import (
     SwissEphemerisCalculationError,
     SwissEphemerisProvider,
@@ -93,6 +94,7 @@ def get_ask_jyotai_service(
         plain_words_panel=request.app.state.plain_words_panel if panel else None,
         astro_view=view,
         commentary=getattr(request.app.state, "commentary_library", None) if view else None,
+        gochara_engine=GocharaEngine(SwissEphemerisProvider()),
     )
 
 

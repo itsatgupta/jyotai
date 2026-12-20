@@ -1,4 +1,4 @@
-Last refreshed 2026-12-20 (NEXT-YOGAS-01, the owner's sign-off and brief of 2026-12-14; no Anthropic call, $0: **the owner approved** the 31 "Match two charts" texts (Part D) as written, recorded with `--apply`; under a match's total the owner's note with one fixed word ("either way" for "more or less", which failed the ranking guard; D32 awaits the owner's OK); guna milan, kundli milan, match, Manglik and Mangal dosha questions get one line pointing to "Match two charts" (M11, M12 changed); the matching pack as a PDF. **"Yogas in your chart"**, calculation only: Raja, Dhana, Gajakesari, Budhaditya, the five Pancha Mahapurusha, Neecha Bhanga Raja and Viparita Raja (Harsha, Sarala, Vimala) yogas from the D1, each with its cited condition, how the chart meets it and the planets and houses involved; on the chart page and beside Career (Raja families) and Wealth (Dhana) answers; an "In plain words" walkthrough; no verdict, ranking or fear-based yoga; the thirteen readings DRAFT for Pandit Shastri (`docs/review/yoga-review-pack.md`/`.pdf`), shown nowhere; the section's texts DRAFT for the owner (Part E); cross-check 8 of 8 against published examples. Benchmark **v41** (v40 frozen). **Deployed** as `95b9f83` on Render and Vercel, live check 31/31, browser checks 22/22 and 14/14. See "Yogas (NEXT-YOGAS-01)"). Before it, 2026-12-13 (NEXT-MATCHING-01, owner sign-off of 2026-12-12 and the matching brief; no Anthropic call, $0: **the owner approved** the plain words of the seven Career timing readings (A41–A47, paraphrase corpus v6), panel texts C25 and C26 and the About page's "Reviewed commentary" wording ("owner-approved, not independently certified"); the readings' plain words are shown; **any sentence a panel (or the Astrologer's view, off) would say twice is shown the first time only** (panel template v6; no approved text changed). **"Match two charts" (Ashtakoot Guna Milan)**, calculation only: the eight kootas from the two Moons with published tables (each cited), the total out of 36, Mars's house from the Lagna, Moon and Venus as facts; no verdict, advice, ranking, dosha or remedy (new matching guard); the readings of the kootas DRAFT for Pandit Shastri (`docs/review/matching-review-pack.md`), shown nowhere; consent notice v`privacy-notice-draft-2026-12-13` for the second person's data, **flagged for the owner's lawyer**; cross-check against the owner's AstroSage printout: every chart fact and 7 of 8 kootas match, Gana differs by a published-table variant. Benchmark **v40** (v39 frozen). **Deployed** as `a0ee2b7` on Render and Vercel, live check 42/42. See "Kundli matching (NEXT-MATCHING-01)"). Before it, 2026-12-13 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12, **deployed** as `3f4b5ca` on Render and Vercel; no Anthropic call, $0: a **closing sentence two paraphrases share is said once, after the last** (panel template v5; no approved text changed; the no-repeat test now covers every panel with no exception); where **Venus, the kāraka, is also the 7th lord in a held placement**, its running-period and dignity commentaries are **held out** (panel and view); the **Astrologer's view (off) is v8**: a reading under general approval is described with its label, rendered by the app, never as "not yet checked by the expert reviewer" (stand-in tests only, no real gate); **plain words for P1, P3, P4 and P6 drafted** (A44–A47, DRAFT, shown nowhere until the owner approves). Benchmark **v39** (v38 frozen). See "Panel fix 2 (NEXT-PANEL-FIX-2)"). Before it, 2026-12-12 (NEXT-PANEL-FIX, owner decisions of 2026-12-12, **deployed** as `f16a89b` on Render and Vercel; no Anthropic call, $0: **P1, P3, P4 and P6 are shown again** under Pandit Shastri's general approval, as before NEXT-TIMING-FIX (readings corpus `…career-timing@v3` = v1's records, register `jyotish.general-approval@v3` = v1's 40 entries); the owner and Pandit Shastri check them first after launch and the pack still asks about them first. The **7th-lord-in-12th commentary shows by default** (panel and view), as its rule does. A **running-period (Dasha) commentary** about the 10th or 7th lord is **held out wherever that lord's own placement rule is held**, as synthesis points are. The Marriage panel's "Rahu and Ketu rule no sign here" line is **not repeated** (once in every panel checked); a different repeat was found in some Wealth panels and waits for the owner. Benchmark **v38** (v37 frozen). See "Panel fix (NEXT-PANEL-FIX)"). Before it, 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
+Last refreshed 2026-12-20 (NEXT-TRANSITS-01, the owner's sign-off and brief of 2026-12-20; no Anthropic call, $0: **the owner approved** D32 ("…may show a point or so either way."), D33, D34, the 57 yoga texts of Part E and the display choice (Raja families beside Career, Dhana beside Wealth, every yoga on the chart page), recorded with `--apply`. **Combustion** (`combustion-v1`, the Surya Siddhanta's orbs) shown on the D1 planet cards and used in **Gajakesari yoga's second clause** (`yogas-v2`; no yoga in any benchmark chart changes). **"Transits now"** (`gochara-v1`, `POST /api/v1/transits`): every planet's sign, house from the Lagna and the Moon and the dates it entered and leaves the sign, for today or any date, Saturn and Jupiter first; transit questions ("Am I in Sade Sati?", "Is Saturn bad for me?") get one line of calculated fact, never "Sade Sati dosha", a warning, fear wording or a remedy (transit guard). The 24 transit readings DRAFT for Pandit Shastri (`docs/review/transit-review-pack.md`/`.pdf`), shown nowhere; the new texts DRAFT for the owner (Part F, E58-E60). Cross-check 23 of 23 against Drik Panchang. Benchmark **v42** (v41 frozen). See "Transits (NEXT-TRANSITS-01)"). Before it, 2026-12-20 (NEXT-YOGAS-01, the owner's sign-off and brief of 2026-12-14; no Anthropic call, $0: **the owner approved** the 31 "Match two charts" texts (Part D) as written, recorded with `--apply`; under a match's total the owner's note with one fixed word ("either way" for "more or less", which failed the ranking guard; D32 awaits the owner's OK); guna milan, kundli milan, match, Manglik and Mangal dosha questions get one line pointing to "Match two charts" (M11, M12 changed); the matching pack as a PDF. **"Yogas in your chart"**, calculation only: Raja, Dhana, Gajakesari, Budhaditya, the five Pancha Mahapurusha, Neecha Bhanga Raja and Viparita Raja (Harsha, Sarala, Vimala) yogas from the D1, each with its cited condition, how the chart meets it and the planets and houses involved; on the chart page and beside Career (Raja families) and Wealth (Dhana) answers; an "In plain words" walkthrough; no verdict, ranking or fear-based yoga; the thirteen readings DRAFT for Pandit Shastri (`docs/review/yoga-review-pack.md`/`.pdf`), shown nowhere; the section's texts DRAFT for the owner (Part E); cross-check 8 of 8 against published examples. Benchmark **v41** (v40 frozen). **Deployed** as `95b9f83` on Render and Vercel, live check 31/31, browser checks 22/22 and 14/14. See "Yogas (NEXT-YOGAS-01)"). Before it, 2026-12-13 (NEXT-MATCHING-01, owner sign-off of 2026-12-12 and the matching brief; no Anthropic call, $0: **the owner approved** the plain words of the seven Career timing readings (A41–A47, paraphrase corpus v6), panel texts C25 and C26 and the About page's "Reviewed commentary" wording ("owner-approved, not independently certified"); the readings' plain words are shown; **any sentence a panel (or the Astrologer's view, off) would say twice is shown the first time only** (panel template v6; no approved text changed). **"Match two charts" (Ashtakoot Guna Milan)**, calculation only: the eight kootas from the two Moons with published tables (each cited), the total out of 36, Mars's house from the Lagna, Moon and Venus as facts; no verdict, advice, ranking, dosha or remedy (new matching guard); the readings of the kootas DRAFT for Pandit Shastri (`docs/review/matching-review-pack.md`), shown nowhere; consent notice v`privacy-notice-draft-2026-12-13` for the second person's data, **flagged for the owner's lawyer**; cross-check against the owner's AstroSage printout: every chart fact and 7 of 8 kootas match, Gana differs by a published-table variant. Benchmark **v40** (v39 frozen). **Deployed** as `a0ee2b7` on Render and Vercel, live check 42/42. See "Kundli matching (NEXT-MATCHING-01)"). Before it, 2026-12-13 (NEXT-PANEL-FIX-2, owner decisions of 2026-12-12, **deployed** as `3f4b5ca` on Render and Vercel; no Anthropic call, $0: a **closing sentence two paraphrases share is said once, after the last** (panel template v5; no approved text changed; the no-repeat test now covers every panel with no exception); where **Venus, the kāraka, is also the 7th lord in a held placement**, its running-period and dignity commentaries are **held out** (panel and view); the **Astrologer's view (off) is v8**: a reading under general approval is described with its label, rendered by the app, never as "not yet checked by the expert reviewer" (stand-in tests only, no real gate); **plain words for P1, P3, P4 and P6 drafted** (A44–A47, DRAFT, shown nowhere until the owner approves). Benchmark **v39** (v38 frozen). See "Panel fix 2 (NEXT-PANEL-FIX-2)"). Before it, 2026-12-12 (NEXT-PANEL-FIX, owner decisions of 2026-12-12, **deployed** as `f16a89b` on Render and Vercel; no Anthropic call, $0: **P1, P3, P4 and P6 are shown again** under Pandit Shastri's general approval, as before NEXT-TIMING-FIX (readings corpus `…career-timing@v3` = v1's records, register `jyotish.general-approval@v3` = v1's 40 entries); the owner and Pandit Shastri check them first after launch and the pack still asks about them first. The **7th-lord-in-12th commentary shows by default** (panel and view), as its rule does. A **running-period (Dasha) commentary** about the 10th or 7th lord is **held out wherever that lord's own placement rule is held**, as synthesis points are. The Marriage panel's "Rahu and Ketu rule no sign here" line is **not repeated** (once in every panel checked); a different repeat was found in some Wealth panels and waits for the owner. Benchmark **v38** (v37 frozen). See "Panel fix (NEXT-PANEL-FIX)"). Before it, 2026-12-12 (NEXT-TIMING-FIX, owner decision of 2026-12-11, **deployed** as `4fcea48` on Render and Vercel;
 no Anthropic call, $0: **P1, P3, P4 and P6 are
 held again** (register `jyotish.general-approval@v2`, readings `…career-timing@v2`), shown nowhere, toggle on or off, until
 Pandit Shastri confirms each; **P2 and P5 stay shown**. The **"In plain words" panel shows up to two of the astrologer's
@@ -55,6 +55,12 @@ P6 first with the corrected quotes and one question each. See "Timing fix and co
 
 ## Current capabilities
 
+- **Transits now and combustion** (NEXT-TRANSITS-01): on the chart page (`#transits-now`, `POST /api/v1/transits`,
+  stateless) every planet's sign, house from the Lagna and from the Moon, and the dates it entered and leaves the sign,
+  for today or any date, Saturn and Jupiter first with their passage from the Moon; the walkthrough behind the panel's
+  switch (`transits-panel-v1`); transit questions in the consultation get one line of calculated fact; combustion on the
+  D1 planet cards. No verdict, warning, fear wording, remedy or "dosha". Readings DRAFT. Section "Transits
+  (NEXT-TRANSITS-01)".
 - **Yogas in your chart** (NEXT-YOGAS-01): on the chart page (`#yogas`, `POST /api/v1/yogas`, stateless) every yoga of
   thirteen kinds whose D1 condition is met (Raja, Dhana, Gajakesari, Budhaditya, Ruchaka, Bhadra, Hamsa, Malavya, Sasa,
   Neecha Bhanga Raja, Harsha, Sarala, Vimala), each with its name, the condition, how this chart meets it, the planets and
@@ -1310,6 +1316,79 @@ non-example, Neecha Bhanga: worked examples; Budhaditya, Viparita: diagrams; Dha
 Property, Children, Education show none); any reading shown; combustion (needed for Gajakesari's second clause and
 several variants).
 
+## Transits (NEXT-TRANSITS-01)
+
+**Step 0, owner sign-off (Atul, 2026-12-20, "owner-approved, not independently certified").** D32 as "…may show a point
+or so either way.", D33, D34, all 57 Part E yoga texts and the display choice (Raja families beside Career, Dhana beside
+Wealth, every yoga on the chart page), ticked by engineering on the owner's written instruction in
+`docs/review/plain-words-review.owner-2026-12-20.md` and recorded with `plain_words_review --apply ... --approved-on
+2026-12-20` (record `jyotish-plain-words-texts.json`: 34 + 57 approvals, each bound to its text's SHA-256); the sheet
+re-rendered: **Part D 34 of 34, Part E 57 of 60** (E58-E60 new, below), **Part F 0 of 40** (new). The display choice:
+`application/yogas.py`, `DISPLAY_CHOICE_APPROVED_ON`.
+
+**Combustion** (`astrology/combustion.py`, `combustion-v1`): a planet closer to the Sun than its orb, in sidereal
+longitude, the shorter way round; orbs from the Surya Siddhanta (Burgess, 1860, on swaveda.com; 9.6-9.8 and 10.1, quotes
+read by a fetch agent on 2026-12-20): Moon 12, Mars 17, Mercury 14 (12 retrograde), Jupiter 11, Venus 10 (8 retrograde),
+Saturn 15; a distance equal to the orb is not combust; never the Sun, Rahu or Ketu. The text's degrees are degrees of
+time; JyotAI uses longitude (a question in the transit pack). Shown: the context snapshot's `d1_combustion`, a "Combust"
+badge on the D1 planet cards (its title "Combust: within N° of the Sun (calculated fact)") and "Combust"/"Not combust" in
+the D1 planet details; never on D9/D10.
+
+**Gajakesari yoga's second clause** (`yogas-v2`): the Moon aspected by Venus, Jupiter and Mercury, none of the three in
+its debilitation sign or combust (all three: the edition's Hindi, p. 205, read from the rendered page: "शुक्र, गुरु और
+बुध से देखा जाता हो"; the same seven-planet drishti; a planet in the Moon's own sign does not aspect it). Its condition,
+"In your chart" line and walkthrough are new texts (E58-E60, DRAFT, in use), with the combustion source cited. **Yoga
+results that change:** none in any benchmark chart (64 journeys change by `calculation_version` only); over 3,652 noon
+births at New Delhi (1990-1999) the clause holds on 8 days, 3 of them a Gajakesari yoga the first clause did not give
+(e.g. 1990-06-04; both clauses: 1993-11-26). The yoga pack's Gajakesari question and the reading's note were updated, and
+the pack reprinted (`yoga-review-pack.pdf`, 16 pages).
+
+**Transits** (`astrology/gochara.py`, `gochara-v1`): for one instant (now, or 12:00 noon in the birthplace's time zone
+on a chosen date, 1900-2100), the nine grahas' sidereal (Lahiri) positions, each planet's sign, house from the natal
+Lagna and from the natal Moon's sign, and the instants it entered that sign and leaves it (steps bounded by each planet's
+greatest speed, then halving to the first whole UTC second in the new sign; a retrograde planet can leave into the sign
+before). `POST /api/v1/transits` (`api/transits.py`; stateless; logs only `transits_answered dated=<bool>
+panel=<bool>`; 503 if it cannot be calculated, 500 if a fixed text fails its guard, 422 outside 1900-01-02..2100-12-30).
+`application/transits.py` builds the texts (Part F, DRAFT, in use): the lead, Saturn and Jupiter first, each with
+"Saturn is moving through the 12th sign from your Moon, from <date> to <date>.", each planet's line, a retrograde
+sentence (not for Rahu and Ketu), notes (Saturn and Jupiter first; no verdict; readings pending; dates in the birthplace's
+time zone; method), and the walkthrough (`transits-panel-v1`: the Lagna and the Moon, one paragraph per occupied sign,
+the dates, Rahu and Ketu, readings pending; each sentence once) behind the panel's switch. Web:
+`components/Transits.tsx` ("Transits now", `#transits-now`, after the yogas; a date field, "Show transits", "Today"); the
+Transits tab points to it. The older "As-of transits" tab (`transit-v1`) is unchanged.
+
+**Transit questions** (`questions/transit_scope.py`): Sade Sati (also Dhaiya, साढ़े साती, panoti, ashtama/kantaka shani),
+a verdict on a planet or transit, or where a planet is: routed to General only, answered with one line at the
+consultation's date (`transit_line`): Sade Sati: "As of <date>, Saturn is moving through the <n> sign from your Moon
+(<sign>), from <date> to <date>. Tradition names Saturn's passage through the 12th, 1st and 2nd signs from the Moon "Sade
+Sati", and through the 4th or the 8th "Dhaiya"; JyotAI shows it as a calculated fact, with no verdict, in "Transits now"
+on your chart page."; a verdict: "JyotAI gives no verdict on any planet or transit for you. As of ..."; no evidence, no
+panel. A Dasha, natal placement, house or domain question is not a transit question unless it says "transit"/"gochar"
+("Is Mars good for marriage?" stays Marriage); health, distress and the children guards still win. Follow-ups too.
+**Guard:** `composition/transit_guard.py` (dosha, warning, fear, remedy, verdict, certainty words; plus the evaluative,
+comparative-ranking, marriage and children guards).
+
+**Readings, DRAFT.** `jyotish.transit.interpretation@v1`: 24 (Saturn and Jupiter in each sign from the Moon), from
+Phaladeepika ch. 26 (wisdomlib, OCR not proofread; slokas 18-20, 22-23; quotes of at most 125 characters, read by a fetch
+agent), written by Claude Opus 5.5 in the session; where the verse is about illness, death or loss the reading names its
+area only and `left_out` records what was left out. Shown only once Pandit Shastri approves it
+(`python -m astrologer.knowledge.transit_review_pack --apply SHEET --approved-on YYYY-MM-DD`), with "Reviewed by Pandit
+Shastri". Pack: `docs/review/transit-review-pack.md` and `.pdf` (20 pages; copy `~/Desktop/jyotai-review/transit-pack.pdf`):
+Part 1, seven questions (orbs, longitude for time-degrees, Gajakesari's "all three", counting from the Lagna too, Sade
+Sati by sign, vedha, the other planets); Part 2, the readings with Approve / Approve with my edit / Hold / Reject.
+
+**Cross-check.** `docs/validation/TRANSITS-CROSSCHECK.md` (`python -m astrologer.validation.transits_crosscheck`):
+Saturn's 7 and Jupiter's 16 sign changes 2025-2030 against Drik Panchang (pages read 2026-12-20; sidereal "Nirayana",
+New Delhi times; **the ayanamsa is not named on the pages**): 23 of 23 on the same date, 0 extra; times differ by 12 to
+111 minutes (direct crossings earlier, retrograde later: a small constant difference in longitude).
+
+**Fixed in passing:** the sign-change search first returned the second after the bound halving stopped at, up to a
+second late; it now returns the first whole second after the earlier bound (tested one second either side). The older
+`transit-v1` engine rounds the same way and was left as it is (frozen, used by the context snapshot only).
+
+**Benchmark v42:** see "Procedure", item 6. **Not done here:** the reviewer's answers; readings for the other planets;
+vedha; any reading shown; combustion in other yogas' conditions (no cited condition names it).
+
 ## Enable the Astrologer's view later (NEXT-COMMENTARY-02)
 
 The public launch is **panel-only** (owner, 2026-12-06): the deterministic answer and the "In plain words"
@@ -1444,7 +1523,20 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
    apps/api` (compare the short SHA), or a later docs-only commit with an identical tree (`git diff --quiet <render>
    <last apps/api commit> -- apps/api`); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v41** (NEXT-YOGAS-01); v40 stays frozen. **Journeys whose answer changes:** (a) **66 journeys gain
+   Current **v42** (NEXT-TRANSITS-01); v41 stays frozen. **Journeys whose answer changes: the 64 that show "Yogas in your
+   chart" beside a Career or Wealth answer, each by the yogas' `calculation_version` only** (`yogas-v1` → `yogas-v2`:
+   Gajakesari yoga's second clause, which no answer shows): exactly v41's list below (NEXT-YOGAS-01's text said 66; its
+   own list has 64). No yoga shown in any journey changes; `yogas_journeys`, `yogas_counts`, `yoga_answer_counts` and
+   every other count are v41's (tested: `test_v42_changes_v41_only_by_the_yoga_calculation_version_and_adds_transits`).
+   No earlier journey asks a transit question. New **`transits_journeys`** and **`transits_counts`** (fixture
+   `consultation_quality_transits_v1`: 11 synthetic births, 4 dates, switch off and on, 16 questions with 4 controls):
+   88 responses, 396 planets, Saturn and Jupiter first 44 of 44, 88 lines from the Moon; combustion 66 planets checked, 13
+   combust (5 with the retrograde orb), 0 inconsistent, 0 Sun/Rahu/Ketu; Gajakesari's second clause 2 (1 alone); 12
+   transit lines, every question its expected reply; **0 guard violations, 0 dosha/remedy/warning/fear words, 0 readings
+   shown, 0 drafts sent, 0 held texts shown, 0 walkthroughs with the switch off, 0 repeating a sentence**, 0 facts changed
+   by the switch, 0 houses miscounted, 0 planets outside their entry and exit, 0 lines disagreeing with "Transits now"
+   (`test_v42_transits_show_calculated_facts_only_and_every_guard_holds`).
+   Before it, **v41** (NEXT-YOGAS-01); v40 stays frozen. **Journeys whose answer changes:** (a) **66 journeys gain
    "Yogas in your chart" beside a Career or Wealth answer**, each by that block only (calculated facts; the answer's
    text, claims, evidence and every other field are v40's byte for byte): `journeys` J02 J03 J04 J06 J07 J08 J09 J10
    J12 J16 J18–J26 J30 J32 J33 J34; `comparison_journeys` C01 C02 C04 (their opening Career answer); `wealth_journeys`
@@ -1699,6 +1791,30 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 **Protected:** never open or stage `jyotai-marriage-pack-research.txt` (git-ignored; `.claude/settings.json` denies reading it); never open or stage any `.env` file (git-ignored; reading denied in `.claude/settings.json` since NEXT-LAUNCH-01); never stage `google-adk/` (git-ignored since NEXT-LAUNCH-01); do not read
 `research/next_08d/`; do not modify the BPHS PDF (SHA-256 `d333ebe1…6108`); synthetic births only; no secrets.
+
+## Test baselines (NEXT-TRANSITS-01, local, branch `next-transits-01`, 2026-12-20)
+
+- Backend: **2547 passed** (`uv run --with pytest-timeout pytest --timeout=600`, 177 s; was 2469): +76
+  `tests/test_transits_01.py` (the orbs and their edges, retrograde orbs, the shorter way round; the second clause alone,
+  with both, and each way it fails; a planet with the Moon does not aspect it; 8 and 3 over 1990-1999; the engine's nine
+  planets between their entry and exit, to the second; the speed bound; the cross-check 23/23 and a wrong date caught;
+  22 question cases; the consultation lines, a follow-up, the unavailable line; "Transits now", its walkthrough, the
+  Lagna and the Moon in one sign, an approved reading shown with its label; the guard; the endpoint, its switch, its log;
+  24 DRAFT readings, none sent; the pack current and only the reviewer's ticks unlocking; Part F's texts and the web's),
+  +2 benchmark tests (v42 against v41, v42 safety; the replay points at v42); `test_plain_words_03`,
+  `test_next_yogas_step0` and the v35/v36/v40 replays updated (the 2026-12-20 approvals; the transits block set aside).
+  Ruff and format clean (290 files), mypy clean (185 source files), `git diff --check` clean.
+- Frontend: **373 passed** (was 367): +3 `Transits.test.tsx`, +1 the combust badge (`App.test.tsx`), +2 the token test
+  (no colour literal in the two new files); the preview test lets `/api/v1/transits` carry the token, as the yogas do;
+  lint and build clean.
+- Local browser checks on the production build (Chromium 159.0.8154.6; API from a folder without any `.env`, every key
+  variable unset, `PLAIN_WORDS_ENABLED=true`): **`transits.mjs` 34/34** (light and dark, 390 px: the D1 cards' combust
+  badges for 1990-01-21 12:00 New Delhi (Venus, Saturn); nine planets, Saturn and Jupiter first, houses and dates; a
+  chosen date and back to today; the walkthrough once per occupied sign; "Am I in Sade Sati?" and "Is Saturn bad for
+  me?"; no banned word; no overflow; screenshots `docs/design/screenshots/next-transits-01/`), contrast **0/5,552** below
+  AA (with "Transits now"), overflow **114/114** (0 overflow), `yogas.mjs` 22/22, `matching.mjs` 14/14,
+  `general-approval.mjs` PASS light and dark, `privacy-journey` 22/22, `launch-journeys` 5/5, `consolidate-journeys` 6/6.
+- No Anthropic API call, $0.
 
 ## Test baselines (NEXT-YOGAS-01, local, branch `next-yogas-01`, 2026-12-20)
 

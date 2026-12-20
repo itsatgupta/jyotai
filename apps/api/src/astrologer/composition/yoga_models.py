@@ -77,7 +77,7 @@ class YogasResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
 
     response_version: Literal["yogas-response-v1"] = YOGAS_RESPONSE_VERSION
-    calculation_version: Literal["yogas-v1"] = YOGAS_VERSION
+    calculation_version: Literal["yogas-v2"] = YOGAS_VERSION
     domain: Literal["career", "wealth"] | None = None
     lead: str
     yogas: tuple[YogaShown, ...]

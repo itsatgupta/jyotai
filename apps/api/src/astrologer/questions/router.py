@@ -26,6 +26,7 @@ from astrologer.questions.models import (
     TimeRangeKind,
     TimeRangeSource,
 )
+from astrologer.questions.transit_scope import transit_question
 
 ROUTER_VERSION = "question-intent-router-v1"
 
@@ -257,6 +258,11 @@ class QuestionIntentRouter:
         # Education question only (the answer layer replies with one fixed line).
         if QuestionDomain.EDUCATION in domains:
             domains = tuple(domain for domain in domains if domain is not QuestionDomain.CHILDREN)
+        # NEXT-TRANSITS-01: a transit question ("Am I in Sade Sati?", "Is Saturn bad for me?") is
+        # a General question only (the answer layer replies with one line of calculated fact);
+        # the education, health, children and distress rules below still win.
+        if transit_question(request.question) is not None:
+            domains = (QuestionDomain.GENERAL,)
         if education_question_scope(request.question) is not None:
             domains = (QuestionDomain.EDUCATION,)
         # NEXT-LAUNCH-01: a health, illness, longevity, medical or mental-health question is a

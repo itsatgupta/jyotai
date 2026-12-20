@@ -38,6 +38,7 @@ from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import health_question_scope
 from astrologer.questions.models import QuestionDomain, QuestionIntent, TimeRangeKind
 from astrologer.questions.router import bare_year_comparison, question_domains
+from astrologer.questions.transit_scope import transit_question
 from astrologer.timing_rules.registry import get_active_timing_release
 
 logger = logging.getLogger(__name__)
@@ -267,11 +268,13 @@ def _covers_year(anchor: "_Anchor", year: int, as_of: datetime) -> bool:
 
 def _one_line_scope(question: str) -> bool:
     """A question answered with one fixed line in any flow: the children hard guards, an
-    education out-of-scope question, a health or distress message (language only)."""
+    education out-of-scope question, a health or distress message, a transit question
+    (language only)."""
     return (
         child_question_scope(question) is not None
         or education_question_scope(question) is not None
         or health_question_scope(question) is not None
+        or transit_question(question) is not None
     )
 
 

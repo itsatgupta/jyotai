@@ -26,6 +26,12 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from astrologer.astrology.combustion import (
+    COMBUSTION_CITE,
+    COMBUSTION_SOURCE_URLS,
+    COMBUSTION_SOURCE_WORK,
+    COMBUSTION_SOURCES,
+)
 from astrologer.astrology.yogas import YogaKind
 
 CORPUS_FILE: Final = "jyotish-yoga-interpretation.json"
@@ -135,14 +141,17 @@ YOGA_SOURCES: Final[dict[str, YogaSource]] = {
                 "केन्द्रस्थिते देवगुरौ शशाङ्काद्योगस्तदाहुर्गजकेसरीति। दृष्टे सितार्येन्दुसुतैः "
                 "शशाङ्के नीचास्तहीनैर्गजकेसरीति॥१॥ गजकेसरिसञ्जातस्तेजस्वी धनवान् भवेत्। मेधावी "
                 "गुणसम्पन्नो राजप्रियकरो भवेत्॥२॥ (Hindi: चन्द्रमा से केन्द्र में गुरु हो तो "
-                "गजकेसरी योग होता है ... इस योग में उत्पन्न पुरुष धनी, मेधावी, गुणी एवं राजा का "
-                "प्रिय करने वाला होता है।)"
+                "गजकेसरी योग होता है और चन्द्रमा नीच-अस्तादि में न गये हुए शुक्र, गुरु और बुध से "
+                "देखा जाता हो तो गजकेसरी योग होता है ... इस योग में उत्पन्न पुरुष धनी, मेधावी, "
+                "गुणी एवं राजा का प्रिय करने वाला होता है।)"
             ),
             cite="BPHS (the Hindi edition JyotAI uses), अनेकयोगाध्यायः v.1, PDF p. 205",
             note=(
-                "JyotAI checks the first clause (Jupiter in a kendra from the Moon). The second "
-                "clause (the Moon aspected by Venus, Jupiter and Mercury, none debilitated or "
-                "combust) needs combustion, which JyotAI does not calculate."
+                "JyotAI checks both clauses: Jupiter in a kendra from the Moon, or (since "
+                "NEXT-TRANSITS-01) the Moon aspected by Venus, Jupiter and Mercury, none of them "
+                "debilitated or combust, all three as the edition's Hindi reads it (शुक्र, गुरु और "
+                "बुध से). Combustion: the Surya Siddhanta's orbs (see that source). The 'and the "
+                "like' (आदि) of the Hindi is not checked further."
             ),
         ),
         _source(
@@ -254,6 +263,21 @@ YOGA_SOURCES: Final[dict[str, YogaSource]] = {
         ),
     )
 }
+COMBUSTION_SOURCE_ID: Final = "surya_siddhanta.9.6-9.8.10.1"
+YOGA_SOURCES[COMBUSTION_SOURCE_ID] = YogaSource(
+    source_id=COMBUSTION_SOURCE_ID,
+    work=COMBUSTION_SOURCE_WORK,
+    locator="Chapter IX (heliacal risings and settings), verses 2, 6-9; chapter X, verse 1",
+    url=COMBUSTION_SOURCE_URLS[0],
+    quote=" ... ".join(f"({verse}) {words}" for verse, words in COMBUSTION_SOURCES),
+    cite=COMBUSTION_CITE,
+    note=(
+        "The orbs JyotAI uses for combustion: the Moon 12, Mars 17, Mercury 14 (12 when "
+        "retrograde), Jupiter 11, Venus 10 (8 when retrograde), Saturn 15 degrees. The text's "
+        "degrees are degrees of time; JyotAI measures the distance from the Sun in sidereal "
+        "longitude. Gajakesari yoga's second clause uses it."
+    ),
+)
 CONDITION_SOURCES: Final[dict[YogaKind, tuple[str, ...]]] = {
     YogaKind.RAJA: ("bphs.hi.rajayogadi.v24", "bphs.hi.rajayogadi.v11"),
     YogaKind.DHANA: (),

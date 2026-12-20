@@ -85,8 +85,28 @@ describe("JyotishAI consumer experience", () => {
     const details = screen.getByText("D1 planetary details").closest("article")!;
     expect(within(details).getAllByText("12°20′")).toHaveLength(4);
     expect(within(details).queryByText("12.34°")).not.toBeInTheDocument();
-    // Calculated facts only: no combustion, orb, avastha or strength wording.
+    // Calculated facts only: no avastha or strength wording; combustion shows only when the API
+    // sends it (NEXT-TRANSITS-01, tested below), and this fixture has none.
     expect(document.body.textContent).not.toMatch(/combust|avastha|\borb\b|strength/i);
+  });
+  it("marks a combust planet on the D1 cards and details as a calculated fact (NEXT-TRANSITS-01)", async () => {
+    const d1_combustion = { facts: [{ body: "moon", separation: "8.5", orb: "12", retrograde_orb: false, combust: true }, { body: "mars", separation: "40", orb: "17", retrograde_orb: false, combust: false }] };
+    vi.mocked(fetch).mockImplementation((url: RequestInfo | URL) => Promise.resolve({ ok: true, json: async () => String(url).includes("locations") ? { results: [suggestion] } : String(url).includes("insights/dashboard") ? dashboard : { ...context, d1_combustion } } as Response));
+    await profile();
+    const moon = screen.getByRole("button", { name: "Moon, Taurus, house 2; highlight in chart" });
+    expect(screen.getByTestId("planet-card-combust-moon")).toHaveTextContent("Combust");
+    expect(screen.getByTestId("planet-card-combust-moon")).toHaveAttribute("title", "Combust: within 12° of the Sun (calculated fact)");
+    expect(moon.getAttribute("title")).toMatch(/ · Combust$/);
+    expect(screen.queryByTestId("planet-card-combust-sun")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "D1" }));
+    const details = screen.getByText("D1 planetary details").closest("article")!;
+    expect(within(details).getAllByText("Combust")).toHaveLength(1);
+    // The D9 and D10 cards never show it (combustion is a D1 fact).
+    fireEvent.click(screen.getByRole("tab", { name: "D9" }));
+    expect(screen.queryByTestId("planet-card-combust-moon")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "Transits" }));
+    expect(screen.getByText(/Each planet's house from your Lagna and your Moon, with its dates: see/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Transits now" })).toHaveAttribute("href", "#transits-now");
   });
   it("shows an unavailable state for incomplete Dasha data", async () => {
     vi.mocked(fetch).mockImplementation((url: RequestInfo | URL) => Promise.resolve({ ok: true, json: async () => String(url).includes("locations") ? { results: [suggestion] } : String(url).includes("insights/dashboard") ? dashboard : { ...context, active_dasha: undefined } } as Response));
@@ -200,6 +220,8 @@ describe("JyotishAI consumer experience", () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ ...context, birth_input: { ...context.birth_input, birth_date: "1991-01-15" } }) } as Response);
     // NEXT-YOGAS-01: the chart page asks for the yogas before the dashboard insights.
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ yogas: [], notes: [], sources: [], readings: [], lead: "" }) } as Response);
+    // NEXT-TRANSITS-01: then "Transits now", then the dashboard insights.
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ highlighted: [], planets: [], notes: [], readings: [], lead: "" }) } as Response);
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => dashboard } as Response);
     fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
     await waitFor(() => expect(screen.queryByRole("log")).not.toBeInTheDocument());

@@ -47,7 +47,12 @@ export type Context = {
     antardasha: { lord: string; start: string; end: string };
   };
   transit_snapshot: { normalized_utc_instant: string; positions: TransitPlanet[] };
+  /** NEXT-TRANSITS-01: combustion of the D1's planets (absent from an older API). */
+  d1_combustion?: { facts: CombustionFact[] } | null;
 };
+
+/** NEXT-TRANSITS-01: whether a planet is closer to the Sun than its orb (a calculated fact). */
+export type CombustionFact = { body: string; separation: string | number; orb: string | number; retrograde_orb: boolean; combust: boolean };
 
 export type Intent = {
   intent_id: string;
@@ -671,4 +676,49 @@ export type YogasResponse = {
   plain_words?: YogasPanel | null;
   interpretation_release: string;
   readings: ShownYogaReading[];
+};
+
+// NEXT-TRANSITS-01: "Transits now" (POST /api/v1/transits). Calculated facts; fixed texts.
+export type TransitShown = {
+  body: string;
+  name: string;
+  sign: string;
+  degree_in_sign_dms: string;
+  nakshatra: string;
+  pada: number;
+  retrograde: boolean;
+  house_from_lagna: number;
+  house_from_moon: number;
+  entered_on: string;
+  entered_from: string;
+  entered_at_utc: string;
+  leaves_on: string;
+  leaves_for: string;
+  leaves_at_utc: string;
+  line: string;
+  moon_line?: string | null;
+};
+
+export type TransitParagraph = { topic: "basis" | "sign" | "dates" | "nodes" | "pending"; text: string; heading?: string | null };
+
+export type TransitsPanel = { template_version: string; label: string; model_id: "none"; paragraphs: TransitParagraph[] };
+
+export type ShownTransitReading = { reading_id: string; body: string; house_from_moon: number; text: string; label: string; source_ids: string[] };
+
+export type TransitsResponse = {
+  response_version: string;
+  calculation_version: string;
+  instant_utc: string;
+  date_label: string;
+  requested_date?: string | null;
+  timezone: string;
+  natal_lagna_sign: string;
+  natal_moon_sign: string;
+  lead: string;
+  highlighted: TransitShown[];
+  planets: TransitShown[];
+  notes: string[];
+  plain_words?: TransitsPanel | null;
+  interpretation_release: string;
+  readings: ShownTransitReading[];
 };

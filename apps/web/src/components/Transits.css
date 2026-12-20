@@ -1,0 +1,30 @@
+/* NEXT-TRANSITS-01: "Transits now". Colours from the theme tokens only. */
+.transits-section { display: grid; gap: 16px; margin-top: clamp(28px, 5vw, 48px); min-width: 0; }
+.transits-date { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.transits-date label { font-weight: 700; color: var(--ui-text); }
+.transits-date input { min-width: 0; max-width: 100%; padding: 8px 10px; border: 1px solid var(--ui-line); border-radius: 10px; background: var(--ui-surface); color: var(--ui-text); font: inherit; }
+.preview-app[data-preview-theme] .button.transits-today { background: transparent; color: var(--ui-text); border: 1px solid var(--ui-line); }
+.transits { display: grid; gap: 12px; min-width: 0; color: var(--ui-text); padding: clamp(18px, 3vw, 30px); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 24px var(--ui-card-shadow); }
+.transits p { margin: 0; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.transits-lead { font-weight: 600; }
+.transits .transits-group { margin: 6px 0 0; font-size: 1.05rem; color: var(--ui-text); }
+.transits-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+.transit-now { display: grid; gap: 6px; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 14px; min-width: 0; }
+.transit-now-highlighted { border-width: 2px; border-color: var(--ui-accent-text); }
+.transit-now-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.transit-now-head strong { font-size: 1rem; color: var(--ui-text); }
+.transit-now-head span { color: var(--ui-muted); font-size: 13px; }
+.transits .transit-now-moon-line { font-weight: 600; }
+.transits .transit-now-facts, .transits .transits-note { color: var(--ui-muted); font-size: 13px; }
+.transit-now-label { font-weight: 700; }
+.transit-walkthrough-heading { font-weight: 700; }
+/* The walkthrough looks like the "In plain words" panel (PlainWords.css) with its own classes, so
+   the answer's panel stays the only .plain-words. */
+.transits-plain-words { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+.transits-plain-words > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.transits .transits-plain-words-label { margin: .6rem 0 .8rem; font-size: .82rem; color: var(--ui-muted); }
+.transits .transits-plain-words-paragraph { margin: 0 0 .7rem; color: var(--ui-text); line-height: 1.55; overflow-wrap: anywhere; }
+/* Combustion on the D1 planet cards and in the planet details (a calculated fact). */
+.planet-card-combust, .planet-combustion { font-size: 12px; font-weight: 700; color: var(--ui-muted); }
+.transit-section .transit-pointer { margin: 0 0 1rem; color: var(--ui-muted); font-size: 14px; }
+.transit-section .transit-pointer a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }

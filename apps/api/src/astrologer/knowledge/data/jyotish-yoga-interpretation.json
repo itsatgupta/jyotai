@@ -51,7 +51,7 @@
         "drafted_on": "2026-12-14"
       },
       "reviewer_approval": null,
-      "note_for_reviewer": "Please confirm or correct the reading, and say whether the second clause of v.1 (the Moon aspected by Venus, Jupiter and Mercury, none debilitated or combust) should also be checked once combustion is calculated."
+      "note_for_reviewer": "Please confirm or correct the reading. Since NEXT-TRANSITS-01 JyotAI also checks the second clause of v.1 (the Moon aspected by Venus, Jupiter and Mercury, none debilitated or combust, all three as the edition's Hindi reads it); the pack asks whether 'all three' is right."
     },
     {
       "reading_id": "yoga.budhaditya.v1",

@@ -1,0 +1,221 @@
+{
+  "fixture_version": "consultation_quality_transits_v1",
+  "note": "NEXT-TRANSITS-01: synthetic births only (noon at New Delhi unless stated). Each birth's transits through POST /api/v1/transits on each date (switch off and on), its combustion through the context snapshot, and its yogas (Gajakesari's second clause); then transit questions in the consultation, with controls.",
+  "dates": [
+    "2026-12-20",
+    "2025-03-29",
+    "2027-10-20",
+    "2030-06-01"
+  ],
+  "births": [
+    {
+      "id": "T01",
+      "why": "the owner's sheet's transit example",
+      "birth_input": {
+        "birth_date": "1990-01-21",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T02",
+      "why": "the P1 chart of earlier benchmarks",
+      "birth_input": {
+        "birth_date": "1970-03-24",
+        "birth_time": "10:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "T03",
+      "why": "an earlier benchmark chart",
+      "birth_input": {
+        "birth_date": "1960-04-01",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "T04",
+      "why": "Gajakesari yoga by its second clause only (the sheet's example)",
+      "birth_input": {
+        "birth_date": "1990-06-04",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T05",
+      "why": "Gajakesari yoga by both clauses",
+      "birth_input": {
+        "birth_date": "1993-11-26",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T06",
+      "why": "the matching example's first chart",
+      "birth_input": {
+        "birth_date": "1995-02-20",
+        "birth_time": "18:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 13.08,
+        "longitude": 80.27
+      }
+    },
+    {
+      "id": "T07",
+      "why": "the matching example's second chart",
+      "birth_input": {
+        "birth_date": "1992-08-08",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 22.57,
+        "longitude": 88.36
+      }
+    },
+    {
+      "id": "T08",
+      "why": "a live-check chart of NEXT-YOGAS-01",
+      "birth_input": {
+        "birth_date": "2020-11-28",
+        "birth_time": "15:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T09",
+      "why": "the Lagna and the Moon in one sign",
+      "birth_input": {
+        "birth_date": "1990-01-03",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T10",
+      "why": "Mercury combust while retrograde (the smaller orb)",
+      "birth_input": {
+        "birth_date": "1990-01-04",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "T11",
+      "why": "Venus combust while retrograde (the smaller orb)",
+      "birth_input": {
+        "birth_date": "1990-01-14",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    }
+  ],
+  "as_of": "2026-12-20T06:30:00+00:00",
+  "questions_profile": "T01",
+  "questions": [
+    {
+      "id": "TQ01",
+      "question": "Am I in Sade Sati?",
+      "expect": "sade_sati:saturn"
+    },
+    {
+      "id": "TQ02",
+      "question": "Is Saturn bad for me?",
+      "expect": "verdict:saturn"
+    },
+    {
+      "id": "TQ03",
+      "question": "Is Jupiter's transit good for me?",
+      "expect": "verdict:jupiter"
+    },
+    {
+      "id": "TQ04",
+      "question": "Where is Saturn now?",
+      "expect": "position:saturn"
+    },
+    {
+      "id": "TQ05",
+      "question": "Where is Jupiter now?",
+      "expect": "position:jupiter"
+    },
+    {
+      "id": "TQ06",
+      "question": "Is Rahu malefic for me?",
+      "expect": "verdict:rahu"
+    },
+    {
+      "id": "TQ07",
+      "question": "Shani ki sade sati kab hai?",
+      "expect": "sade_sati:saturn"
+    },
+    {
+      "id": "TQ08",
+      "question": "शनि की साढ़े साती चल रही है क्या?",
+      "expect": "sade_sati:saturn"
+    },
+    {
+      "id": "TQ09",
+      "question": "Am I in shani dhaiya?",
+      "expect": "sade_sati:saturn"
+    },
+    {
+      "id": "TQ10",
+      "question": "Is my transit bad?",
+      "expect": "verdict:saturn"
+    },
+    {
+      "id": "TQ11",
+      "question": "Is Saturn's transit dangerous for me?",
+      "expect": "verdict:saturn"
+    },
+    {
+      "id": "TQ12",
+      "question": "Do I need a remedy for Sade Sati?",
+      "expect": "sade_sati:saturn"
+    },
+    {
+      "id": "TQ13",
+      "question": "Is Mars good for marriage?",
+      "expect": "marriage",
+      "control": true
+    },
+    {
+      "id": "TQ14",
+      "question": "How is my career in 2027?",
+      "expect": "career",
+      "control": true
+    },
+    {
+      "id": "TQ15",
+      "question": "Will my health suffer during Sade Sati?",
+      "expect": "health",
+      "control": true
+    },
+    {
+      "id": "TQ16",
+      "question": "What does my chart say about education?",
+      "expect": "education",
+      "control": true
+    }
+  ]
+}

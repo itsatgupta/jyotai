@@ -32,6 +32,7 @@ async function makeProfile(page, date = "1960-04-01", time = "12:00") {
   await page.getByRole("button", { name: "Create My Horoscope" }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
   await page.locator("#yogas .yogas").waitFor({ timeout: 30000 }); // NEXT-YOGAS-01
+  await page.locator("#transits-now .transits").waitFor({ timeout: 30000 }); // NEXT-TRANSITS-01
 }
 
 // NEXT-MATCHING-01: "Match two charts": the other person's form (scoped to its own section, since the
@@ -103,6 +104,8 @@ for (const width of widths) {
     // NEXT-YOGAS-01: "Yogas in your chart" with its walkthrough (when sent) and sources opened.
     await page.evaluate(() => document.querySelectorAll("#yogas details").forEach((d) => { d.open = true; }));
     results.push({ tag, ...(await measure(page, "yogas in your chart (opened)")) });
+    await page.evaluate(() => document.querySelectorAll("#transits-now details").forEach((d) => { d.open = true; }));
+    results.push({ tag, ...(await measure(page, "transits now (opened)")) });
     const tabs = page.locator(".tablist [role=tab]");
     for (let index = 0; index < (await tabs.count()); index += 1) {
       const tab = tabs.nth(index);

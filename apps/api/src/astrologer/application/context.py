@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, field_validator
 
 from astrologer.astrology.chart import Chart, ChartEngine, ChartMethodology
+from astrologer.astrology.combustion import CombustionBundle, chart_combustion
 from astrologer.astrology.dasha import DashaChain, VimshottariDashaEngine, VimshottariMethodology
 from astrologer.astrology.derived_facts import (
     DerivedFactBundle,
@@ -81,6 +82,8 @@ class DeterministicAstrologyContext(BaseModel):
     active_dasha: DashaChain
     transit_snapshot: TransitSnapshot
     derived_facts: DerivedFactBundle
+    # NEXT-TRANSITS-01: combustion of the D1's planets, a calculated fact for the planet cards.
+    d1_combustion: CombustionBundle
     provenance: DeterministicAstrologyContextProvenance
 
 
@@ -134,6 +137,7 @@ class DeterministicAstrologyContextService:
             active_dasha=active_dasha,
             transit_snapshot=transit_snapshot,
             derived_facts=derived_facts,
+            d1_combustion=chart_combustion(d1),
             provenance=DeterministicAstrologyContextProvenance(
                 requested_as_of=request.as_of,
                 normalized_as_of_utc=normalized_as_of,
