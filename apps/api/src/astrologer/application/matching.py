@@ -60,6 +60,18 @@ MATCHING_PANEL_LABEL: Final = (
     "source of truth."
 )
 TOTAL_LINE: Final = "Total: {total} of 36 points."
+# NEXT-YOGAS-01 (owner, 2026-12-14): shown under the total.  The owner's text read "... may show a
+# point or so more or less."; "more" and "less" fail the ranking guard's comparative words, and
+# the owner asked that the text pass every guard, so engineering's fix keeps every other word and
+# reads "either way" (Part D, D32: the fix awaits the owner's OK).
+TOTAL_NOTE_OWNER_TEXT: Final = (
+    "Traditional tables differ slightly between sources, so other software may show a point or "
+    "so more or less."
+)
+TOTAL_NOTE_LINE: Final = (
+    "Traditional tables differ slightly between sources, so other software may show a point or "
+    "so either way."
+)
 NO_EXCEPTIONS_LINE: Final = (
     "Each number is the table's, as published; JyotAI applies none of the exceptions some texts "
     "give for single kootas."
@@ -185,6 +197,8 @@ class MatchingResponse(BaseModel):
     total: float
     max_total: float = 36.0
     total_line: str
+    # NEXT-YOGAS-01: the line shown under the total (the published tables differ slightly).
+    total_note: str = TOTAL_NOTE_LINE
     notes: tuple[str, ...]
     exceptions_applied: Literal[False] = False
     sources: tuple[TableSource, ...]
@@ -403,6 +417,7 @@ def build_matching(
         [
             *(item.compares for item in result.kootas),
             total_line,
+            TOTAL_NOTE_LINE,
             *notes,
             *(person.mars_line for person in people),
             *(paragraph.text for paragraph in (panel.paragraphs if panel else ())),

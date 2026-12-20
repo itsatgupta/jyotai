@@ -77,6 +77,40 @@ def before_next_matching(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(astro_view, "said_once_in_view", every_sentence)
 
 
+@pytest.fixture
+def before_next_yogas(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-YOGAS-01: answers as they were before the yogas and step 0: no yogas beside a Career
+    or Wealth answer, and the guna milan and Mangal lines as they read in NEXT-MATCHING-01 (they
+    pointed nowhere); earlier baselines reproduce byte for byte."""
+    import dataclasses
+
+    from astrologer.application import answer, domains, marriage
+
+    monkeypatch.setattr(answer, "answer_yogas", lambda *args, **kwargs: None)
+    old = {
+        marriage.MarriageScope.COMPATIBILITY: (
+            "Compatibility and guna milan need both partners' charts, and JyotAI reads one chart "
+            "only, so it can't assess a match."
+        ),
+        marriage.MarriageScope.MANGAL: (
+            "JyotAI doesn't offer Mangal (Mars) checks for marriage; no reviewed method for them "
+            "is in the app."
+        ),
+    }
+    for scope, line in old.items():
+        monkeypatch.setitem(marriage.OUT_OF_SCOPE_REPLIES, scope, line)
+    # The domain's configuration holds the replies it was built with: rebuild it with these.
+    config = dataclasses.replace(
+        marriage.MARRIAGE_DOMAIN,
+        out_of_scope=tuple(
+            (scope, pattern, old.get(marriage.MarriageScope(scope), reply))
+            for scope, pattern, reply in marriage.MARRIAGE_DOMAIN.out_of_scope
+        ),
+    )
+    monkeypatch.setattr(marriage, "MARRIAGE_DOMAIN", config)
+    monkeypatch.setitem(domains.DOMAIN_CONFIGS, config.domain, config)
+
+
 def pytest_configure(config: pytest.Config) -> None:
     """Also before any test module is imported (some build an app at import time)."""
     for name in _FROM_THE_SHELL:

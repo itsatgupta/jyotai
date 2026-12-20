@@ -8,7 +8,7 @@
 // viewport and lists any element that sticks out past the right edge without a clipping or
 // scrolling ancestor. Also checks that the active nav item is scrolled into view on phones.
 // NEXT-MATCHING-01: and "Match two charts" (the form, the result with its walkthrough and sources
-// open, and a guard reply).
+// open, and a guard reply). NEXT-YOGAS-01: the chart page waits for "Yogas in your chart".
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
 import { chromium } from "playwright";
 
@@ -31,6 +31,7 @@ async function makeProfile(page, date = "1960-04-01", time = "12:00") {
   await field(page, "As-of timezone").fill("UTC");
   await page.getByRole("button", { name: "Create My Horoscope" }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
+  await page.locator("#yogas .yogas").waitFor({ timeout: 30000 }); // NEXT-YOGAS-01
 }
 
 // NEXT-MATCHING-01: "Match two charts": the other person's form (scoped to its own section, since the
@@ -99,6 +100,9 @@ for (const width of widths) {
     await page.evaluate(() => { location.hash = "#top"; });
     await makeProfile(page);
     results.push({ tag, ...(await measure(page, "profile")) });
+    // NEXT-YOGAS-01: "Yogas in your chart" with its walkthrough (when sent) and sources opened.
+    await page.evaluate(() => document.querySelectorAll("#yogas details").forEach((d) => { d.open = true; }));
+    results.push({ tag, ...(await measure(page, "yogas in your chart (opened)")) });
     const tabs = page.locator(".tablist [role=tab]");
     for (let index = 0; index < (await tabs.count()); index += 1) {
       const tab = tabs.nth(index);

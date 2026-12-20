@@ -35,6 +35,7 @@ from astrologer.application.provisional import (
     provisional_signification_items,
 )
 from astrologer.application.review_types import rule_review_types
+from astrologer.application.yogas import answer_yogas
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.dasha import DashaChain, DashaTimeline
 from astrologer.astrology.derived_facts import DerivedFactsEngine
@@ -492,6 +493,16 @@ class AskJyotAIService:
                     self._provisional_significations, facts, domain, approvals, drafts
                 ),
             )
+            # NEXT-YOGAS-01: the domain's yogas beside a Career or Wealth answer, as calculated
+            # facts; never part of the answer's text.  Not beside a comparison of years, a
+            # one-line reply or a guarded or held answer (the panel's own rule).
+            if (
+                finished.career_comparison is None
+                and _not_explainable(request.question, selection, finished) is None
+            ):
+                update["yogas"] = answer_yogas(
+                    chart, domain, include_panel=self._plain_words_panel is not None
+                )
         # NEXT-CHILDREN-GUARD-01: every domain's sections and answer line pass the children
         # wording guard; held text shows the held notice.
         return child_clean_answer(

@@ -119,6 +119,18 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "mangalik",
             "mangal dosha",
             "kuja dosha",
+            # NEXT-YOGAS-01: these route to the Marriage line that points to "Match two charts".
+            "kundli milan",
+            "kundali milan",
+            "kundli match",
+            "kundali match",
+            "horoscopes match",
+            "charts match",
+            "guna",
+            "gunas",
+            "mangal dosh",
+            "manglik dosh",
+            "kuja dosh",
         ),
     ),
     (QuestionDomain.HEALTH, ("health",)),
@@ -151,6 +163,9 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "bachat",
         ),
     ),
+    # NEXT-YOGAS-01: "match" is a Marriage word only when no other domain is named ("Do we match?",
+    # "Is this match good?"); "Does my career match my skills?" stays Career.
+    (QuestionDomain.MARRIAGE, ("match", "matches", "matching")),
     (
         QuestionDomain.PROPERTY,
         (

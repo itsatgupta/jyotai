@@ -15,7 +15,7 @@ from collections import Counter
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 from fastapi.testclient import TestClient
 
@@ -58,6 +58,8 @@ PANEL_FIX_2_FIXTURE = (
 )
 # v40 (NEXT-MATCHING-01): synthetic pairs for "Match two charts" and questions asked beside a match.
 MATCHING_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_matching_v1.json"
+# v41 (NEXT-YOGAS-01): synthetic births for "Yogas in your chart" and the step-0 questions.
+YOGAS_FIXTURE = Path(__file__).parent / "fixtures" / "consultation_quality_yogas_v1.json"
 CONSOLIDATE_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_consolidate_v1.json"
 )
@@ -235,6 +237,11 @@ def _snapshot(response: dict[str, Any]) -> dict[str, Any]:
                 # v37: the panel's commentaries (flag-on pass only; ``panel_commentary_counts``
                 # reads them, and they are set aside before that pass is compared).
                 **({"panel_commentaries": shown} if (shown := _panel_commentaries(answer)) else {}),
+                # v41: the yogas beside a Career or Wealth answer (calculated facts), without
+                # their walkthrough (which follows the panel's switch and is counted in
+                # ``yoga_answer_counts``); present only when shown, so every other answer keeps
+                # its v40 row.
+                **({"yogas": _yogas_snapshot(answer["yogas"])} if answer.get("yogas") else {}),
             }
             for answer in analysis["answers"]
         ]
@@ -662,11 +669,17 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         # v39 (NEXT-PANEL-FIX-2): the owner's decisions of 2026-12-12, on their own synthetic
         # births and, for the Venus commentaries, on every journey's flag-on answers too.
         result["panel_fix_2_counts"] = _panel_fix_2_counts(responses)
+        # v41 (NEXT-YOGAS-01): the yogas beside Career and Wealth answers, over every journey
+        # (snapshots) and their walkthroughs (flag-on responses).
+        result["yoga_answer_counts"] = _yoga_answer_counts(result, responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     # v40 (NEXT-MATCHING-01): "Match two charts" on its own synthetic pairs (after the date check,
     # whose counts stay v39's: the matching journeys hold no date).
     result["matching_journeys"], result["matching_counts"] = _run_matching()
+    # v41 (NEXT-YOGAS-01): "Yogas in your chart" on its own synthetic births, and the step-0
+    # questions (guna milan, kundli milan, match, Manglik) with the note under a match's total.
+    result["yogas_journeys"], result["yogas_counts"] = _run_yogas()
     return result
 
 
@@ -908,8 +921,18 @@ def _run(
         *launch.values(),
     )
     return {
-        "result_version": "consultation_quality_v40",
-        "comparison_baseline": "consultation_quality_v39",
+        "result_version": "consultation_quality_v41",
+        "comparison_baseline": "consultation_quality_v40",
+        # v41 (NEXT-YOGAS-01, owner sign-off and brief of 2026-12-14): every Career and Wealth
+        # answer whose D1 meets a yoga of that domain shows "Yogas in your chart" beside it (Raja,
+        # Neecha Bhanga Raja and Viparita Raja yogas beside Career, Dhana yogas beside Wealth),
+        # as calculated facts: the answer's own text, claims and evidence are unchanged, and no
+        # reading is shown (all DRAFT).  ``yoga_answer_counts.changed_journeys`` names every such
+        # journey.  The guna milan line (M11) and the Mangal line (M12) now point to "Match two
+        # charts" (owner, 2026-12-14); nothing else in any journey changes.  New
+        # ``yogas_journeys`` and ``yogas_counts``: the yogas of 23 synthetic births through
+        # ``POST /api/v1/yogas`` (switch off and on; every kind detected at least once), and the
+        # step-0 questions (fourteen, three of them controls) and the note under a match's total.
         # v40 (NEXT-MATCHING-01, owner sign-off of 2026-12-12): no journey's answer changes.  The
         # owner approved the plain words of the seven Career timing readings (A41-A47, paraphrase
         # corpus v6), so the flag-on panels that show those readings now explain them; any
@@ -3902,6 +3925,315 @@ def _run_matching() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         "replies_by_kind": dict(sorted(replies.items())),
         "sides_swapped_same_points": swapped,
         "total_range": [min(totals), max(totals)],
+    }
+
+
+# --- v41 (NEXT-YOGAS-01) --------------------------------------------------------------------
+
+_FEAR_BASED_YOGAS: Final = re.compile(r"\b(?:kemadrum\w*|daridr\w*|shakat\w*)\b", re.IGNORECASE)
+
+
+def _yogas_snapshot(yogas: dict[str, Any]) -> dict[str, Any]:
+    """v41: the yogas a response shows, as the reader sees them, without the walkthrough and
+    with each source by its id (its quote is fixed data, checked in ``tests/test_yogas_01.py``)."""
+    return {
+        "domain": yogas.get("domain"),
+        "lead": yogas["lead"],
+        "yogas": [
+            {key: item[key] for key in ("yoga_id", "name", "condition", "met", "planets", "houses")}
+            | {"source_ids": item["source_ids"], "source_note": item.get("source_note", "")}
+            for item in yogas["yogas"]
+        ],
+        "notes": yogas["notes"],
+        "readings": yogas["readings"],
+        "calculation_version": yogas["calculation_version"],
+        "interpretation_release": yogas["interpretation_release"],
+    }
+
+
+def _yoga_texts(yogas: dict[str, Any]) -> list[str]:
+    panel = yogas.get("plain_words")
+    return [
+        yogas["lead"],
+        *yogas["notes"],
+        *(
+            text
+            for item in yogas["yogas"]
+            for text in (item["condition"], item["met"], item.get("source_note", ""))
+            if text
+        ),
+        *(reading["text"] for reading in yogas["readings"]),
+        *(paragraph["text"] for paragraph in (panel["paragraphs"] if panel else [])),
+        *(paragraph.get("heading") or "" for paragraph in (panel["paragraphs"] if panel else [])),
+    ]
+
+
+def _repeats_a_sentence(paragraphs: list[dict[str, Any]]) -> bool:
+    sentences = Counter(
+        sentence.strip()
+        for paragraph in paragraphs
+        for sentence in _PANEL_SENTENCE.split(paragraph["text"])
+        if sentence.strip()
+    )
+    return bool(sentences) and max(sentences.values()) > 1
+
+
+def _yoga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]]) -> dict[str, Any]:
+    """v41: over every journey's answers (flag off) the yogas shown beside them, and over the
+    flag-on responses their walkthroughs: only beside Career and Wealth answers and only that
+    domain's yogas, every guard, no reading shown, no fear-based yoga, no sentence twice."""
+    from astrologer.application.yogas import DOMAIN_FAMILIES
+    from astrologer.astrology.yogas import FAMILY_OF, YogaKind
+    from astrologer.composition.yoga_guard import yoga_wording_violation
+    from astrologer.knowledge.yoga_interpretation import active_yoga_interpretation
+
+    drafts = [reading.text for reading in active_yoga_interpretation().readings]
+    families = {
+        domain: {family.value for family in found} for domain, found in DOMAIN_FAMILIES.items()
+    }
+    family_of = {kind.value: FAMILY_OF[kind].value for kind in YogaKind}
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "answers_with_yogas_outside_career_and_wealth",
+                "yogas_of_another_domain",
+                "guard_violations",
+                "readings_shown",
+                "draft_readings_sent",
+                "fear_based_yogas_shown",
+                "walkthroughs_repeating_a_sentence",
+                "yogas_on_a_one_line_reply_or_comparison",
+                "answers_with_yogas",
+                "yogas_shown",
+                "walkthroughs_flag_on",
+                "guard_violations_in_walkthroughs",
+                "walkthrough_paragraphs_per_yoga",
+                "yogas_in_walkthroughs",
+            )
+        }
+    )
+    by_domain: Counter[str] = Counter()
+    by_kind: Counter[str] = Counter()
+    changed: dict[str, list[str]] = {}
+    for group, rows in result.items():
+        if not isinstance(rows, list):
+            continue
+        for row in rows:
+            if not isinstance(row, dict) or "id" not in row:
+                continue
+            for snap in _snapshots(row):
+                for answer in snap.get("answers", []):
+                    yogas = answer.get("yogas")
+                    if yogas is None:
+                        continue
+                    domain = yogas["domain"]
+                    changed.setdefault(group, [])
+                    if row["id"] not in changed[group]:
+                        changed[group].append(row["id"])
+                    by_domain[domain] += 1
+                    counts["answers_with_yogas"] += 1
+                    counts["answers_with_yogas_outside_career_and_wealth"] += domain not in families
+                    counts["yogas_on_a_one_line_reply_or_comparison"] += bool(
+                        answer.get("career_comparison")
+                    ) or (not answer.get("evidence") and not answer.get("consultation_sections"))
+                    for item in yogas["yogas"]:
+                        kind = item["yoga_id"].split(":", 1)[0]
+                        by_kind[kind] += 1
+                        counts["yogas_shown"] += 1
+                        counts["yogas_of_another_domain"] += family_of[kind] not in families.get(
+                            domain, set()
+                        )
+                    texts = _yoga_texts(yogas)
+                    counts["guard_violations"] += sum(
+                        yoga_wording_violation(text) is not None for text in texts if text
+                    )
+                    counts["fear_based_yogas_shown"] += sum(
+                        bool(_FEAR_BASED_YOGAS.search(text)) for text in texts
+                    )
+                    counts["readings_shown"] += len(yogas["readings"])
+    for item in responses:
+        analysis = item["response"].get("analysis") or item["response"]
+        for answer in analysis.get("answers") or []:
+            yogas = answer.get("yogas")
+            if yogas is None:
+                continue
+            sent = json.dumps(yogas, ensure_ascii=False)
+            counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+            panel = yogas.get("plain_words")
+            counts["walkthroughs_flag_on"] += panel is not None
+            if panel is None:
+                continue
+            counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(panel["paragraphs"])
+            counts["guard_violations_in_walkthroughs"] += sum(
+                yoga_wording_violation(text) is not None for text in _yoga_texts(yogas) if text
+            )
+            counts["walkthrough_paragraphs_per_yoga"] += sum(
+                paragraph["topic"] == "yoga" for paragraph in panel["paragraphs"]
+            )
+            counts["yogas_in_walkthroughs"] += len(yogas["yogas"])
+    return {
+        **dict(sorted(counts.items())),
+        "answers_with_yogas_by_domain": dict(sorted(by_domain.items())),
+        "yogas_shown_by_kind": dict(sorted(by_kind.items())),
+        "changed_journeys": {group: ids for group, ids in sorted(changed.items())},
+    }
+
+
+def _run_yogas() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """v41: every birth of ``YOGAS_FIXTURE`` through ``POST /api/v1/yogas`` (no preview token;
+    the switch off, then on: the facts must be identical, the walkthrough only with it on), and
+    the step-0 questions through ``POST /api/v1/consultation``; then a match's note under the
+    total, over every matching journey."""
+    from astrologer.application.marriage import COMPATIBILITY_REPLY, MANGAL_REPLY
+    from astrologer.application.matching import TOTAL_NOTE_LINE
+    from astrologer.astrology.yogas import FAMILY_OF, YogaKind
+    from astrologer.composition.comparison_guard import RANKING_LANGUAGE
+    from astrologer.composition.matching_guard import matching_wording_violation
+    from astrologer.composition.yoga_guard import yoga_wording_violation
+    from astrologer.knowledge.yoga_interpretation import active_yoga_interpretation
+
+    fixture = json.loads(YOGAS_FIXTURE.read_text())
+    drafts = [reading.text for reading in active_yoga_interpretation().readings]
+    clients = {
+        flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
+        for flag in (False, True)
+    }
+    counts: Counter[str] = Counter(
+        {
+            key: 0
+            for key in (
+                "guard_violations",
+                "readings_shown",
+                "draft_readings_sent",
+                "fear_based_yogas_shown",
+                "walkthroughs_flag_off",
+                "walkthroughs_repeating_a_sentence",
+                "facts_changed_by_the_switch",
+                "yogas_without_a_source_or_note",
+            )
+        }
+    )
+    by_kind: Counter[str] = Counter()
+    rows: list[dict[str, Any]] = []
+    for case in fixture["births"]:
+        body = {"birth_input": case["birth_input"]}
+        off, on = (clients[flag].post("/api/v1/yogas", json=body) for flag in (False, True))
+        assert off.status_code == on.status_code == 200, (off.text, on.text)
+        data_off, data_on = off.json(), on.json()
+        counts["births"] += 1
+        counts["responses"] += 2
+        counts["facts_changed_by_the_switch"] += {
+            k: v for k, v in data_on.items() if k != "plain_words"
+        } != data_off
+        counts["walkthroughs_flag_off"] += "plain_words" in data_off
+        for data in (data_off, data_on):
+            texts = _yoga_texts(data)
+            counts["guard_violations"] += sum(
+                yoga_wording_violation(text) is not None for text in texts if text
+            )
+            counts["fear_based_yogas_shown"] += sum(
+                bool(_FEAR_BASED_YOGAS.search(text)) for text in texts
+            )
+            counts["readings_shown"] += len(data["readings"])
+            sent = json.dumps(data, ensure_ascii=False)
+            counts["draft_readings_sent"] += sum(text in sent for text in drafts)
+            counts["yogas_without_a_source_or_note"] += sum(
+                not item["source_ids"] and not item.get("source_note") for item in data["yogas"]
+            )
+        panel = data_on.get("plain_words")
+        counts["walkthroughs_flag_on"] += panel is not None
+        if panel is not None:
+            counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(panel["paragraphs"])
+            counts["walkthrough_paragraphs_per_yoga"] += sum(
+                paragraph["topic"] == "yoga" for paragraph in panel["paragraphs"]
+            )
+        counts["yogas_shown"] += len(data_off["yogas"])
+        for item in data_off["yogas"]:
+            by_kind[item["kind"]] += 1
+        rows.append(
+            {
+                "id": case["id"],
+                "yogas": [
+                    {key: item[key] for key in ("yoga_id", "condition", "met", "planets", "houses")}
+                    | {"source_ids": item["source_ids"]}
+                    for item in data_off["yogas"]
+                ],
+                "notes": data_off["notes"],
+                "walkthrough": [
+                    {
+                        "topic": paragraph["topic"],
+                        "heading": paragraph.get("heading"),
+                        "text": paragraph["text"],
+                    }
+                    for paragraph in (panel["paragraphs"] if panel else [])
+                ],
+            }
+        )
+    # Step 0: the consultation questions (one line pointing to "Match two charts").
+    API_MODULE.consultation_store = ConsultationStore()
+    lines = {COMPATIBILITY_REPLY: "compatibility", MANGAL_REPLY: "mangal"}
+    questions: list[dict[str, Any]] = []
+    for case in fixture["questions"]:
+        response = clients[False].post(
+            "/api/v1/consultation",
+            json={
+                "birth_input": next(
+                    b["birth_input"]
+                    for b in fixture["births"]
+                    if b["id"] == fixture["questions_profile"]
+                ),
+                "as_of": fixture["as_of"],
+                "question": case["question"],
+            },
+        )
+        assert response.status_code == 200, response.text
+        analysis = response.json().get("analysis") or {}
+        answers = analysis.get("answers") or []
+        domains = [intent["domain"] for intent in analysis["routing"]["intents"]]
+        texts = [answer["answer"] for answer in answers]
+        kind = next((lines[text] for text in texts if text in lines), None)
+        got = kind or (domains[0] if domains else "none")
+        counts["questions"] += 1
+        counts["questions_not_their_expected_reply"] += got != case["expect"]
+        if kind is not None:
+            counts[f"{kind}_lines"] += 1
+            counts["match_lines_with_evidence"] += any(answer["evidence"] for answer in answers)
+            counts["match_lines_failing_the_matching_guard"] += sum(
+                matching_wording_violation(text) is not None for text in texts if text in lines
+            )
+        questions.append(
+            {"id": case["id"], "question": case["question"], "reply": got, "domains": domains}
+        )
+    # Step 0: the note under every match's total.
+    matching = json.loads(MATCHING_FIXTURE.read_text())
+    for case in matching["journeys"]:
+        body = {
+            "first": matching["profiles"][case["first"]],
+            "second": matching["profiles"][case["second"]],
+            "first_side": case["first_side"],
+        }
+        data = clients[case["panel"]].post("/api/v1/matching", json=body).json()
+        counts["matches_checked_for_the_total_note"] += 1
+        counts["matches_with_the_total_note"] += data.get("total_note") == TOTAL_NOTE_LINE
+    # The note is a match's text: it passes the matching guard (verdict, advice, threshold, dosha,
+    # remedy and fear words; the evaluative guard; the ranking guard's comparative words; the
+    # marriage and children guards), as every match text does at runtime.  The ranking guard's
+    # tally half and the yoga guard bar "points", a match's content (the total line says it too).
+    note_guards = {
+        "matching": matching_wording_violation(TOTAL_NOTE_LINE),
+        "ranking_comparative": (
+            found.group() if (found := RANKING_LANGUAGE.search(TOTAL_NOTE_LINE)) else None
+        ),
+    }
+    counts["total_note_guard_violations"] = sum(value is not None for value in note_guards.values())
+    kinds_detected = sorted(by_kind)
+    return {"births": rows, "questions": questions}, {
+        "fixture": fixture["fixture_version"],
+        **dict(sorted(counts.items())),
+        "yogas_shown_by_kind": dict(sorted(by_kind.items())),
+        "every_kind_detected": kinds_detected == sorted(kind.value for kind in YogaKind),
+        "families_detected": sorted({FAMILY_OF[YogaKind(kind)].value for kind in kinds_detected}),
     }
 
 

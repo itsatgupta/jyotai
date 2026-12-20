@@ -11,11 +11,17 @@ matching guard and the existing guards, else it is refused and named) with ``edi
 "Hold" -> ``HELD``; "Reject" -> ``REJECTED``.  A block with no tick, or more than one, is left as
 it is.  The corpus version goes up by one when anything changed.  Only his verdicts unlock a
 reading: the owner's approval alone does not.
+
+``--pdf`` (NEXT-YOGAS-01) prints the pack Markdown to ``docs/review/matching-review-pack.pdf``
+with a local headless Chrome (A4, the same converter as the final review pack) and copies it to
+``~/Desktop/jyotai-review/matching-pack.pdf``.
 """
 
 import argparse
 import json
 import re
+import shutil
+import subprocess
 import sys
 from collections.abc import Mapping, Sequence
 from datetime import date
@@ -398,6 +404,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--apply", type=Path, help="record the reviewer's ticks of this pack")
     parser.add_argument("--approved-on", type=date.fromisoformat)
     parser.add_argument("--channel", default=_DEFAULT_CHANNEL)
+    parser.add_argument("--pdf", action="store_true", help="also print the pack to PDF")
+    parser.add_argument("--desktop", type=Path, default=DESKTOP_PDF, help="the PDF's copy")
     args = parser.parse_args(argv)
     corpus = active_matching_interpretation()
     if args.apply is not None:
@@ -412,6 +420,40 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps(outcome, indent=2))
     if args.write is not None:
         args.write.write_text(render(corpus))
+    if args.pdf:
+        return print_pdf(render(corpus), desktop=args.desktop)
+    return 0
+
+
+PACK_PDF: Final = Path("docs/review/matching-review-pack.pdf")
+DESKTOP_PDF: Final = Path.home() / "Desktop" / "jyotai-review" / "matching-pack.pdf"
+
+
+def print_pdf(markdown: str, *, desktop: Path = DESKTOP_PDF) -> int:
+    """The pack as a printable PDF (``docs/review/matching-review-pack.pdf``) and its copy."""
+    from astrologer.knowledge.review_pack import (
+        export_pdf,
+        find_repository_root,
+        markdown_to_html,
+    )
+
+    root = find_repository_root(Path.cwd())
+    pdf_path = root / PACK_PDF
+    html_path = pdf_path.with_suffix(".html")
+    html_path.write_text(
+        markdown_to_html(markdown, "Kundli matching: review pack for Pandit Shastri"),
+        encoding="utf-8",
+    )
+    try:
+        export_pdf(html_path, pdf_path)
+    except (RuntimeError, subprocess.SubprocessError, OSError) as error:
+        print(f"PDF export failed: {error}", file=sys.stderr)
+        return 1
+    finally:
+        html_path.unlink(missing_ok=True)
+    desktop.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(pdf_path, desktop)
+    print(f"wrote {pdf_path} and {desktop}")
     return 0
 
 

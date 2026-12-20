@@ -598,6 +598,8 @@ def test_every_text_on_the_owners_sheet_part_d_passes_the_matching_guard() -> No
     from astrologer.knowledge.plain_words_review import matching_texts
 
     texts = matching_texts()
-    assert len(texts) == 31
+    # NEXT-YOGAS-01: D32 (the note under the total) and D33-D34 (the consultation replies that
+    # point to "Match two charts") follow the 31 texts of NEXT-MATCHING-01.
+    assert len(texts) == 34
     for title, text in texts:
         assert matching_wording_violation(text) is None, title

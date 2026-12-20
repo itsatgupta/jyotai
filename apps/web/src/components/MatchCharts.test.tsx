@@ -23,6 +23,7 @@ export const matching: MatchingResponse = {
   total: 16.5,
   max_total: 36,
   total_line: "Total: 16.5 of 36 points.",
+  total_note: "Traditional tables differ slightly between sources, so other software may show a point or so either way.",
   notes: [
     "These are calculated points from the traditional tables. JyotAI gives no verdict on a match and no advice about marriage.",
     "Each number is the table's, as published; JyotAI applies none of the exceptions some texts give for single kootas.",
@@ -93,6 +94,9 @@ describe("Match two charts", () => {
     expect(rows).toHaveLength(1 + 8 + 1);
     expect(within(table).getByText("1.5 of 3")).toBeInTheDocument();
     expect(within(table).getByText("16.5 of 36")).toBeInTheDocument();
+    // NEXT-YOGAS-01: the owner's note right under the total.
+    const total = screen.getByText(matching.total_line);
+    expect(total.nextElementSibling).toHaveTextContent(matching.total_note ?? "missing");
     expect(screen.getByText(/Your chart \(the bride's side\):/)).toBeInTheDocument();
     expect(screen.getByText(matching.people[1].mars_line)).toBeInTheDocument();
     expect(screen.getByText("In plain words")).toBeInTheDocument();

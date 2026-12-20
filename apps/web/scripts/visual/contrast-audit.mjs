@@ -1,6 +1,6 @@
 // node scripts/visual/contrast-audit.mjs <outJson> [baseUrl]
 // WCAG AA text-contrast audit (NEXT-UI-VIOLET-02 method), light + dark, 1440 x 900 + 390 x 844, on
-// home, the chart dashboard (every <details> open), a Career answer with a follow-up typed, and a
+// home, the chart dashboard (every <details> open; NEXT-YOGAS-01: with "Yogas in your chart"), a Career answer with a follow-up typed, and a
 // Wealth answer with the provisional toggle on. Synthetic birth only. Needs the API + Vite.
 //
 // Browser: pinned in audit-browser.json (Playwright's bundled Chromium); any other version aborts
@@ -270,6 +270,8 @@ async function profile(page) {
   for (const [t, v] of [["Selected timezone", "UTC"], ["Latitude", "0"], ["Longitude", "0"], ["As-of date", "2026-10-30"], ["As-of time", "00:00"], ["As-of timezone", "UTC"]]) await field(page, t).fill(v);
   await page.getByRole("button", { name: "Create My Horoscope" }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
+  // NEXT-YOGAS-01: the chart page's "Yogas in your chart" loads after the profile.
+  await page.locator("#yogas .yogas").waitFor({ timeout: 30000 });
 }
 // NEXT-MATCHING-01: "Match two charts" with a synthetic second birth (UTC 0°/0°), the result, its
 // walkthrough and sources open, and a guard reply.

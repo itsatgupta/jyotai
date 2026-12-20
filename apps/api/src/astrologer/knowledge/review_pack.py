@@ -425,6 +425,7 @@ def markdown_to_html(markdown: str, title: str) -> str:
         "blockquote{border-left:3px solid #c98a2b;margin:.5rem 0;padding:.2rem .8rem;"
         "background:#faf5ea}code{font-size:.85em}table{border-collapse:collapse}"
         "td,th{border:1px solid #b9a47a;padding:.2rem .6rem}hr{margin:2rem 0}"
+        "p,li,blockquote{overflow-wrap:anywhere}"
         "@page{margin:18mm}"
     )
     return (

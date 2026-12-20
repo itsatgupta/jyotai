@@ -76,7 +76,9 @@ describe("owner preview of In plain words", () => {
     const answer = sentHeaders().filter(([url]) => url.endsWith("/api/v1/consultation"));
     expect(answer.length).toBeGreaterThan(0);
     for (const [, headers] of answer) expect(headers[PREVIEW_HEADER]).toBe(TOKEN);
-    for (const [url, headers] of sentHeaders()) if (!url.endsWith("/api/v1/consultation")) expect(PREVIEW_HEADER in headers).toBe(false);
+    // NEXT-YOGAS-01: the yogas' walkthrough follows the preview token as the panel does.
+    for (const [url, headers] of sentHeaders()) if (!url.endsWith("/api/v1/consultation") && !url.endsWith("/api/v1/yogas")) expect(PREVIEW_HEADER in headers).toBe(false);
+    expect(sentHeaders().some(([url, headers]) => url.endsWith("/api/v1/yogas") && PREVIEW_HEADER in headers)).toBe(true);
   });
 
   it("stays on after a reload without the parameter", async () => {

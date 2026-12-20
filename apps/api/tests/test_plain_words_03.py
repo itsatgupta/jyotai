@@ -114,10 +114,17 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     # plain words (A41-A47) approved as written, so nothing is left to tick.
     part_c = sheet[sheet.index("## Part C.") : sheet.index("## Part D.")]
     assert part_c.count("- [ ]") == 0
-    # Part D (NEXT-MATCHING-01): the texts of "Match two charts", in use, await the owner.
-    part_d = sheet[sheet.index("## Part D.") :]
+    # Part D (NEXT-MATCHING-01): the texts of "Match two charts". NEXT-YOGAS-01 (owner sign-off,
+    # 2026-12-14): D1-D31 approved as written; D32-D34 (new) await the owner.  Part E (the yogas'
+    # texts, DRAFT) awaits the owner too.
+    part_d = sheet[sheet.index("## Part D.") : sheet.index("## Part E.")]
+    part_e = sheet[sheet.index("## Part E.") :]
     assert sheet[: sheet.index("## Part D.")].count("- [ ]") == 0
-    assert part_d.count("- [ ] Approve\n") == part_d.count("### D") == 31
+    assert part_d.count("### D") == 34
+    assert part_d.count("Owner-approved (2026-12-14).") == 31
+    assert part_d.count("- [ ] Approve\n") == 3
+    assert part_d.index("### D32.") > part_d.rindex("Owner-approved (2026-12-14).")
+    assert part_e.count("- [ ] Approve\n") == part_e.count("### E") > 0
     assert "project owner approved (2026-12-04)" in sheet
     assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24

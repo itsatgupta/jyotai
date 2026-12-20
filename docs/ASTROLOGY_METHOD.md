@@ -1915,6 +1915,56 @@ Shastri approves it: new content, outside his general approval. A question asked
 (`application/matching_questions.py`): advice or verdict, Mars, ranking, meaning, other; the child's-sex, health and
 distress lines first, unchanged.
 
+**Since NEXT-YOGAS-01 (owner, 2026-12-14):** under the total, "Traditional tables differ slightly between sources, so
+other software may show a point or so either way." (the owner's text read "more or less"; "more" and "less" fail the
+ranking guard's comparative words and the owner asked that it pass every guard, so engineering's fix reads "either
+way": D32 on the owner's sheet, awaiting the owner's OK). In the consultation, a guna milan, kundli milan or match
+question, and a Manglik or Mangal dosha question, get one line pointing to "Match two charts" (the Mars line keeps the
+no-verdict wording).
+
+## Yogas in the chart (NEXT-YOGAS-01)
+
+**Calculation only** (`astrology/yogas.py`, `yogas-v1`). Standard Parashari yogas are detected from the D1 (sidereal,
+Lahiri, whole-sign houses from the D1 Lagna) with the sign rulers, exaltation and debilitation signs and the
+seven-planet graha drishti already used for the derived facts (7th for all; Mars also 4th and 8th, Jupiter 5th and
+9th, Saturn 3rd and 10th). Rahu and Ketu rule no sign and cast no aspect here, so they form no yoga. A yoga is shown as
+a calculated fact: its name, the condition, how this chart meets it, the planets and houses involved, and its source.
+No yoga is weighed, ranked, called strong or weak, or cancelled; the list's order is fixed by kind.
+
+| Yoga | Condition JyotAI checks | Source of the condition |
+| --- | --- | --- |
+| Raja | A kendra lord (1st, 4th, 7th, 10th) and a trikona lord (5th, 9th), two different planets, related: in one sign, aspecting each other, or each in the other's sign | BPHS, the project's Hindi edition, राजयोगादिफलाध्यायः v.24 (the Hindi glosses त्रिकोण "९।५"), with the kinds of relation of v.11 (three of its four; the one-way aspect is not used). Variant: Santhanam Ch. 34 vv. 11-12, 15 |
+| Dhana | A lord of the 2nd or 11th and a lord of the 1st, 5th or 9th, two different planets, related in the same three ways | The owner's brief; **no verse located** (the edition's धनयोगाध्यायः gives twelve other combinations; v.26 of राजयोगादिफलाध्यायः says no yoga arises from the Lagna lord with the 2nd lord: a question for the reviewer) |
+| Gajakesari | Jupiter in the 1st, 4th, 7th or 10th sign from the Moon's sign (inclusive) | The edition's अनेकयोगाध्यायः v.1, first clause (the second needs combustion, not calculated). Variant: Santhanam Ch. 36 vv. 3-4 |
+| Budhaditya | The Sun and Mercury in one sign | **No verse located** |
+| Pancha Mahapurusha: Ruchaka (Mars), Bhadra (Mercury), Hamsa (Jupiter), Malavya (Venus), Sasa (Saturn) | The planet in its own or exaltation sign, in a kendra from the Lagna | Santhanam Ch. 75 vv. 1-2 (no chapter found in the Hindi edition). Phaladeepika 6.4 also counts from the Moon; JyotAI counts from the Lagna only |
+| Neecha Bhanga Raja | A planet in its debilitation sign, and the lord of that sign or of the planet's exaltation sign in a kendra from the Lagna or the Moon (the debilitated planet is never its own lord here; the Moon is not counted from itself) | Phaladeepika 7.26 (slokas 27-29 give further forms, not checked) |
+| Viparita Raja: Harsha (6th lord), Sarala (8th lord), Vimala (12th lord) | That lord in the 6th, 8th or 12th | Phaladeepika 6.57 (results 63, 65, 69); the name "Viparita Raja yoga" is not on those pages |
+
+**Left out on the owner's instruction:** yogas whose traditional meaning is fear-based (Kemadruma, Daridra, Shakata and
+the like) are not detected or shown. **Not checked:** combustion, strength, a lord that also owns a dusthana (Santhanam
+Ch. 34 v.15), a single planet that rules both a kendra and a trikona (no Raja yoga by itself here), and every further
+form or variant above. Each is a question for Pandit Shastri (`docs/review/yoga-review-pack.md`, Part 1).
+
+**Where shown.** The chart page ("Yogas in your chart", `POST /api/v1/yogas`, stateless); beside a Career answer the
+Raja, Neecha Bhanga Raja and Viparita Raja yogas, beside a Wealth answer the Dhana yogas (a display choice; the answer's
+own text, claims and evidence never use them; not beside a comparison of years, a one-line reply or a guarded or held
+answer). With "In plain words" on (or the preview token): a walkthrough of why each condition is met (panel template
+`yogas-panel-v1`, fixed texts filled with calculated values, no AI; each sentence said once; a yoga whose steps were all
+said for an earlier yoga keeps its heading and says so). Every text passes the yoga guard (`composition/yoga_guard.py`:
+no strength, cancellation, outcome, certainty, ranking or fear-based word) and the evaluative, comparative-ranking,
+marriage and children guards; a failing fixed text is a code defect, never shown.
+
+**Readings, DRAFT.** What each of the thirteen yogas is traditionally read to mean (`knowledge/yoga_interpretation.py`,
+`jyotish.yoga.interpretation@v1`), written in the session, each citing its verse (BPHS chapter and verse where
+available) or saying no source read states one; fear-based parts of a verse (lifespan, death) are left out. New
+content, outside the reviewer's general approval: shown only once Pandit Shastri approves it (`REVIEWER_APPROVED`, with
+the label "Reviewed by Pandit Shastri"); the owner's approval alone does not unlock one.
+
+**Cross-check.** `docs/validation/YOGAS-CROSSCHECK.md`: one synthetic chart per type against a published example (the
+edition's vv. 27-28 for Raja; worked examples for Gajakesari, Hamsa and Neecha Bhanga; diagrams for Budhaditya and
+Viparita; a rule statement for Dhana, no worked example found): 8 of 8.
+
 ## BPHS Dasha-phala v.89 candidate methodology
 
 `bphs.timing.vimshottari.career.9th_lord.in_10.md.v1` is a separately governed,

@@ -1,0 +1,230 @@
+{
+  "corpus_id": "jyotish.yoga.interpretation",
+  "version": "v1",
+  "scope": "NEXT-YOGAS-01 (2026-12-14): readings of the thirteen kinds of yoga JyotAI detects, drafted in the engineering session (Claude Opus 5.5, no API call), each citing its verse or saying that no source read states one; new content outside the reviewer's general approval; every record DRAFT, shown nowhere until Pandit Shastri approves it.",
+  "readings": [
+    {
+      "reading_id": "yoga.raja.v1",
+      "version": "v1",
+      "kind": "raja",
+      "text": "Raja means 'king'. BPHS names the relation of a kendra lord and a trikona lord as the root of Raja yogas (राजयोगादिकं भवेत्), and the English text of Ch. 34 vv. 11-12 says that one born with it becomes a king and is famous. The verses link it with authority, standing and recognition. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.hi.rajayogadi.v24",
+        "bphs.en.ch34.v11-12"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading. The pack also asks which relations count (v.11 and the Ch. 34 variant) and whether a lord that also owns an evil house is set aside (Ch. 34 v.15)."
+    },
+    {
+      "reading_id": "yoga.dhana.v1",
+      "version": "v1",
+      "kind": "dhana",
+      "text": "Dhana means 'wealth'. No source read for this pack states this combination by name or says what it is read to mean, so no traditional reading is given here; JyotAI shows only that the condition is met. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "No verse was found for the 2nd/11th-lord rule. Please name the source your tradition uses and give its reading, or keep this description. The edition's धनयोगाध्यायः (vv. 1-12) gives twelve other combinations, and v.26 of राजयोगादिफलाध्यायः says no yoga arises from the Lagna lord with the 2nd lord: does that set aside a 1st-lord with 2nd-lord Dhana yoga?"
+    },
+    {
+      "reading_id": "yoga.gajakesari.v1",
+      "version": "v1",
+      "kind": "gajakesari",
+      "text": "Gajakesari joins the elephant (gaja) and the lion (kesari). The edition's v.2 says that one born with it is radiant, possessed of wealth, intelligent, virtuous and dear to the king (तेजस्वी धनवान् मेधावी गुणसम्पन्नो राजप्रियकरो). The verse links it with intelligence, virtue and regard. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.hi.anekayoga.v1-2"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and say whether the second clause of v.1 (the Moon aspected by Venus, Jupiter and Mercury, none debilitated or combust) should also be checked once combustion is calculated."
+    },
+    {
+      "reading_id": "yoga.budhaditya.v1",
+      "version": "v1",
+      "kind": "budhaditya",
+      "text": "Budhaditya joins Budha (Mercury) and Aditya (the Sun). No verse naming it was found in the texts read for this pack, so no traditional reading is given here. Mercury stays close to the Sun in the sky, so the two share a sign in many charts. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "No verse was found. Please name the source your tradition uses for Budhaditya yoga, its exact condition (any degree limit, or Mercury not combust) and its reading."
+    },
+    {
+      "reading_id": "yoga.ruchaka.v1",
+      "version": "v1",
+      "kind": "ruchaka",
+      "text": "Ruchaka is the Pancha Mahapurusha yoga of Mars. BPHS Ch. 75 vv. 3-7 describe the person born with it as enthusiastic, lustrous, discriminating and victorious over opponents. The verses link it with courage and drive; their body measurements, region and lifespan are left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.en.ch75.v1-2",
+        "bphs.en.ch75.v3-22"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and the choice to leave out the lifespan and the manner of death the verses give (vv. 3-7 end with both)."
+    },
+    {
+      "reading_id": "yoga.bhadra.v1",
+      "version": "v1",
+      "kind": "bhadra",
+      "text": "Bhadra is the Pancha Mahapurusha yoga of Mercury. BPHS Ch. 75 vv. 8-12 describe the person born with it as learned in all respects, versed in the shastras and protective of family. The verses link it with learning and skill; their body description, region and lifespan are left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.en.ch75.v1-2",
+        "bphs.en.ch75.v3-22"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading."
+    },
+    {
+      "reading_id": "yoga.hamsa.v1",
+      "version": "v1",
+      "kind": "hamsa",
+      "text": "Hamsa is the Pancha Mahapurusha yoga of Jupiter. BPHS Ch. 75 vv. 13-16 describe the person born with it as of handsome appearance and sharp intelligence, enjoying life fully. The verses link it with intelligence and grace; their body description, region and lifespan are left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.en.ch75.v1-2",
+        "bphs.en.ch75.v3-22"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading."
+    },
+    {
+      "reading_id": "yoga.malavya.v1",
+      "version": "v1",
+      "kind": "malavya",
+      "text": "Malavya is the Pancha Mahapurusha yoga of Venus. BPHS Ch. 75 vv. 17-19 describe the person born with it as lustrous like the Moon, with a graceful form, living happily. The verses link it with grace and comfort; their body measurements, region and lifespan are left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.en.ch75.v1-2",
+        "bphs.en.ch75.v3-22"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading."
+    },
+    {
+      "reading_id": "yoga.sasa.v1",
+      "version": "v1",
+      "kind": "sasa",
+      "text": "Sasa is the Pancha Mahapurusha yoga of Saturn. BPHS Ch. 75 vv. 20-22 describe the person born with it as valorous and wise, fond of forests and mountains, and shrewd about opponents. The verses link it with valour and shrewdness; their other traits, region and lifespan are left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "bphs.en.ch75.v1-2",
+        "bphs.en.ch75.v3-22"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading. The verses also say the native 'usurps other people's wealth'; the draft leaves this out: please say whether that is right."
+    },
+    {
+      "reading_id": "yoga.neecha_bhanga_raja.v1",
+      "version": "v1",
+      "kind": "neecha_bhanga_raja",
+      "text": "Neecha Bhanga means that a planet's debilitation is set aside (नीचभङ्ग). Phaladeepika Ch. 7 v. 26 says that the person born with this condition becomes a king and a just ruler. The verse links it with standing and just authority. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.7.26"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and the conditions: whether the debilitated planet can count as its own exaltation-sign lord (Mercury), whether the Moon may be counted from itself, and whether slokas 27-29 should be checked too."
+    },
+    {
+      "reading_id": "yoga.harsha.v1",
+      "version": "v1",
+      "kind": "harsha",
+      "text": "Harsha is one of the three Viparita Raja yogas, for the lord of the 6th house. Phaladeepika Ch. 6 v. 63 links it with happiness and enjoyment. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.6.57"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and whether the 6th lord in the 6th itself counts (Phaladeepika 6.57 includes it; some texts count only the 8th and 12th)."
+    },
+    {
+      "reading_id": "yoga.sarala.v1",
+      "version": "v1",
+      "kind": "sarala",
+      "text": "Sarala is one of the three Viparita Raja yogas, for the lord of the 8th house. Phaladeepika Ch. 6 v. 65 links it with resolve, fearlessness and prosperity; the verse's word on lifespan is left out here. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.6.57"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and whether the 8th lord in the 8th itself counts."
+    },
+    {
+      "reading_id": "yoga.vimala.v1",
+      "version": "v1",
+      "kind": "vimala",
+      "text": "Vimala is one of the three Viparita Raja yogas, for the lord of the 12th house. Phaladeepika Ch. 6 v. 69 links it with thrift, saving and kindness to everyone. It is one factor in a chart, and JyotAI gives no verdict on how it applies.",
+      "source_ids": [
+        "phaladeepika.6.57"
+      ],
+      "status": "DRAFT",
+      "drafted_by": {
+        "model_id": "claude-opus-5-5",
+        "prompt_version": "authored-in-session-next-yogas-01-v1",
+        "drafted_on": "2026-12-14"
+      },
+      "reviewer_approval": null,
+      "note_for_reviewer": "Please confirm or correct the reading, and whether the 12th lord in the 12th itself counts."
+    }
+  ]
+}

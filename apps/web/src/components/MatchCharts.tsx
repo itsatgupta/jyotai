@@ -90,6 +90,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
       <tfoot><tr><th scope="row" className="match-koota">Total</th><td>All eight kootas</td><td className="match-points">{points(result.total)} of {points(result.max_total)}</td></tr></tfoot>
     </table>
     <p className="match-total">{result.total_line}</p>
+    {result.total_note && <p className="match-note match-total-note">{result.total_note}</p>}
     {result.notes.slice(0, 2).map((note) => <p key={note} className="match-note">{note}</p>)}
     {result.readings.length > 0 && <div className="match-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{reading.label}</span> {reading.text}</p>)}</div>}
     <h3>Mars placement</h3>

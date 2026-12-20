@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { PlainWords } from "./PlainWords";
+import { YogasInAnswer } from "./Yogas";
 import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
@@ -220,6 +221,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
     </>}
     {approved.length > 0 && <GeneralApprovalReadings items={approved} />}
     {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
+    <YogasInAnswer result={answer.yogas} />
     <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} />
     <AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} />
     <details className="evidence-details"><summary>View governed evidence &amp; methodology</summary>
