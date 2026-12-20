@@ -380,8 +380,19 @@ def test_every_domain_answer_gets_the_walkthroughs_terms_and_timing_note(domain:
     assert "Mahadasha (" in dasha and "Antardasha (" in dasha
     # Nothing in the answer itself changed.
     (plain,) = _answers(_client(), DOMAIN_QUESTIONS[domain])
-    assert {k: v for k, v in answer.items() if k != "plain_words"} == plain
+    # NEXT-YOGAS-01: the yogas beside a Career or Wealth answer carry their own walkthrough under
+    # the same switch; set aside with the panel, nothing else differs.
+    assert _without_walkthroughs(answer) == plain
     assert "plain_words" not in plain
+    assert "plain_words" not in plain.get("yogas", {})
+
+
+def _without_walkthroughs(answer: dict[str, Any]) -> dict[str, Any]:
+    """The answer without the panel and without the yogas' walkthrough (NEXT-YOGAS-01)."""
+    rest = {k: v for k, v in answer.items() if k != "plain_words"}
+    if "yogas" in rest:
+        rest["yogas"] = {k: v for k, v in rest["yogas"].items() if k != "plain_words"}
+    return rest
 
 
 def test_the_house_lord_and_karaka_lead_the_terms_for_a_domain_with_a_karaka() -> None:

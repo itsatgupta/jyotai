@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.astrology.dasha_linkage import DashaPairLinkage
 from astrologer.composition.career_claims import CareerClaimLedger
+from astrologer.composition.yoga_models import YogasResponse
 from astrologer.questions.models import QuestionIntent, ResolvedTimeRange
 
 
@@ -821,3 +822,8 @@ class DetailedComposedAnswer(ComposedAnswer):
     astro_view_ticket: str | None = Field(
         default=None, pattern=r"^[A-Za-z0-9_-]{32}$", exclude_if=lambda value: value is None
     )
+    # NEXT-YOGAS-01: beside a Career answer the Raja yogas met in the D1 (Raja, Neecha Bhanga Raja,
+    # Viparita Raja), beside a Wealth answer the Dhana yogas, as calculated facts; the walkthrough
+    # only with the "In plain words" panel.  Never part of the answer's text; serialized only when
+    # present, so every other response is unchanged.
+    yogas: YogasResponse | None = Field(default=None, exclude_if=lambda value: value is None)

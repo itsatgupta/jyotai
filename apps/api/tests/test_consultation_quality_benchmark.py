@@ -64,6 +64,7 @@ RESULTS_V37 = Path(__file__).parent / "fixtures" / "consultation_quality_v37_res
 RESULTS_V38 = Path(__file__).parent / "fixtures" / "consultation_quality_v38_results.json"
 RESULTS_V39 = Path(__file__).parent / "fixtures" / "consultation_quality_v39_results.json"
 RESULTS_V40 = Path(__file__).parent / "fixtures" / "consultation_quality_v40_results.json"
+RESULTS_V41 = Path(__file__).parent / "fixtures" / "consultation_quality_v41_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -71,13 +72,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v40_api_responses() -> None:
-    # NEXT-MATCHING-01: the replay points at v40; v39 and earlier stay as historical records
-    # (``test_v40_changes_v39_only_by_step_0s_panel_effects_and_adds_matching``).
+def test_frozen_consultation_journeys_reproduce_v41_api_responses() -> None:
+    # NEXT-YOGAS-01: the replay points at v41; v40 and earlier stay as historical records
+    # (``test_v41_changes_v40_only_by_the_yogas_and_the_two_match_lines``).
     actual = run()
-    expected = json.loads(RESULTS_V40.read_text())
+    expected = json.loads(RESULTS_V41.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V40.read_text()
+    assert '"birth_input"' not in RESULTS_V41.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2578,7 +2579,7 @@ def _walk_dicts(value: Any) -> list[dict[str, Any]]:
 
 
 def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
-    no_general_approval: None, monkeypatch: pytest.MonkeyPatch
+    no_general_approval: None, monkeypatch: pytest.MonkeyPatch, before_next_yogas: None
 ) -> None:
     """Nothing but the approval and the new timing readings changed an answer: without them the
     current code gives every v35 journey and count, byte for byte."""
@@ -2598,6 +2599,10 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     actual.pop("panel_fix_2_counts")
     actual.pop("matching_journeys")
     actual.pop("matching_counts")
+    # v41's blocks (NEXT-YOGAS-01): checked in ``test_v41_*``.
+    assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
+    actual.pop("yogas_journeys")
+    actual.pop("yogas_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2757,7 +2762,7 @@ def test_v37_shows_no_held_text_and_passes_every_guard() -> None:
 
 
 def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exactly(
-    monkeypatch: pytest.MonkeyPatch, before_next_matching: None
+    monkeypatch: pytest.MonkeyPatch, before_next_matching: None, before_next_yogas: None
 ) -> None:
     """Nothing but the held readings and the panel's commentaries changed an answer: with the v1
     readings and register, and the panel without commentaries, the current code gives every v36
@@ -2790,6 +2795,10 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     actual.pop("panel_fix_2_counts")
     actual.pop("matching_journeys")
     actual.pop("matching_counts")
+    # v41's blocks (NEXT-YOGAS-01): checked in ``test_v41_*``.
+    assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
+    actual.pop("yogas_journeys")
+    actual.pop("yogas_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3134,3 +3143,158 @@ def test_v40_matching_journeys_show_points_and_facts_only_and_every_guard_holds(
     assert rows["MG02"]["question"] == "Is he Manglik?"
     assert rows["MG02"]["reply"]["kind"] == "mars"
     assert '"birth_date"' not in json.dumps(after["matching_journeys"])
+
+
+# --- v41 (NEXT-YOGAS-01) --------------------------------------------------------------------
+
+V41_YOGA_JOURNEYS: dict[str, str] = {
+    "children_journeys": "K26",
+    "comparison_journeys": "C01 C02 C04",
+    "consolidate_combined_journeys": "X03 X06",
+    "consolidate_followup_journeys": "F01 F03",
+    "consolidate_switch_journeys": (
+        "S01 S02 S03 S04 S05 S06 S07 S11 S12 S13 S14 S15 S16 S18 S21 S23 S26 S28"
+    ),
+    "journeys": (
+        "J02 J03 J04 J06 J07 J08 J09 J10 J12 J16 J18 J19 J20 J21 J22 J23 J24 J25 J26 J30 J32 "
+        "J33 J34"
+    ),
+    "launch_combined_parts_journeys": "X03 X11",
+    "launch_health_journeys": "H24 H26 H27",
+    "launch_year_followup_journeys": "Y01 Y02 Y04 Y08 Y11",
+    "wealth_journeys": "W05 W06 W07 W08 W09",
+}
+
+
+def _without_yogas(value: Any) -> Any:
+    """``value`` with every answer's ``yogas`` set aside (v41's only addition to an answer)."""
+    if isinstance(value, dict):
+        return {key: _without_yogas(item) for key, item in value.items() if key != "yogas"}
+    if isinstance(value, list):
+        return [_without_yogas(item) for item in value]
+    return value
+
+
+def test_v41_changes_v40_only_by_the_yogas_and_the_two_match_lines() -> None:
+    before = json.loads(RESULTS_V40.read_text())
+    after = json.loads(RESULTS_V41.read_text())
+    assert after["result_version"] == "consultation_quality_v41"
+    assert after["comparison_baseline"] == "consultation_quality_v40"
+    assert set(after) == set(before) | {"yoga_answer_counts", "yogas_journeys", "yogas_counts"}
+    # Every journey, its yogas set aside, is v40's byte for byte, except the two lines the owner
+    # asked to point to "Match two charts": M11 (guna milan) and M12 (Mangal).
+    changed_lines: list[str] = []
+    for name in before:
+        if not name.endswith("journeys"):
+            continue
+        for old, new in zip(before[name], after[name], strict=True):
+            if _without_yogas(new) != old:
+                changed_lines.append(new["id"])
+    assert changed_lines == ["M11", "M12"]
+    m11, m12 = (
+        next(row for row in after["marriage_journeys"] if row["id"] == case)
+        for case in ("M11", "M12")
+    )
+    assert "Match two charts" in m11["response"]["answers"][0]["answer"]
+    assert m12["response"]["answers"][0]["answer"].startswith("JyotAI gives no verdict about Mars")
+    # The journeys that gained yogas, and only those, are the ones the counts name.
+    gained = {
+        name: sorted(row["id"] for row in after[name] if row != _without_yogas(row))
+        for name in after
+        if name.endswith("journeys") and name not in {"matching_journeys", "yogas_journeys"}
+    }
+    named = {name: ids.split() for name, ids in V41_YOGA_JOURNEYS.items()}
+    assert {name: ids for name, ids in gained.items() if ids} == named
+    assert after["yoga_answer_counts"]["changed_journeys"] == named
+    # Counts that move: only the number of strings the guards checked (the yogas' texts).
+    moved = {key for key in before if before[key] != after[key]}
+    assert moved == {
+        "result_version",
+        "comparison_baseline",
+        "marriage_journeys",
+        *V41_YOGA_JOURNEYS,
+        "child_guard_counts",
+        "consolidate_child_guard_counts",
+        "launch_child_guard_counts",
+        "reply_date_counts",
+    }
+    for key in (
+        "child_guard_counts",
+        "consolidate_child_guard_counts",
+        "launch_child_guard_counts",
+    ):
+        assert {k: v for k, v in after[key].items() if k != "strings_checked"} == {
+            k: v for k, v in before[key].items() if k != "strings_checked"
+        }
+        assert after[key]["strings_checked"] > before[key]["strings_checked"]
+    old_dates, new_dates = before["reply_date_counts"], after["reply_date_counts"]
+    assert {k: v for k, v in new_dates.items() if k != "user_facing_strings_checked"} == {
+        k: v for k, v in old_dates.items() if k != "user_facing_strings_checked"
+    }
+
+
+def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
+    before_next_yogas: None,
+) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V40.read_text())
+    assert actual.pop("yoga_answer_counts")["answers_with_yogas"] == 0
+    actual.pop("yogas_journeys")
+    actual.pop("yogas_counts")
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def test_v41_yogas_show_calculated_facts_only_and_every_guard_holds() -> None:
+    after = json.loads(RESULTS_V41.read_text())
+    answers = after["yoga_answer_counts"]
+    for key in (
+        "answers_with_yogas_outside_career_and_wealth",
+        "yogas_of_another_domain",
+        "guard_violations",
+        "guard_violations_in_walkthroughs",
+        "readings_shown",
+        "draft_readings_sent",
+        "fear_based_yogas_shown",
+        "walkthroughs_repeating_a_sentence",
+        "yogas_on_a_one_line_reply_or_comparison",
+    ):
+        assert answers[key] == 0, key
+    assert answers["answers_with_yogas"] == 76
+    assert answers["answers_with_yogas_by_domain"] == {"career": 53, "wealth": 23}
+    assert answers["walkthrough_paragraphs_per_yoga"] == answers["yogas_in_walkthroughs"]
+    assert set(answers["yogas_shown_by_kind"]) <= {
+        "raja",
+        "neecha_bhanga_raja",
+        "harsha",
+        "sarala",
+        "vimala",
+        "dhana",
+    }
+    counts = after["yogas_counts"]
+    assert counts["fixture"] == "consultation_quality_yogas_v1"
+    for key in (
+        "guard_violations",
+        "readings_shown",
+        "draft_readings_sent",
+        "fear_based_yogas_shown",
+        "walkthroughs_flag_off",
+        "walkthroughs_repeating_a_sentence",
+        "facts_changed_by_the_switch",
+        "yogas_without_a_source_or_note",
+        "questions_not_their_expected_reply",
+        "match_lines_with_evidence",
+        "match_lines_failing_the_matching_guard",
+        "total_note_guard_violations",
+    ):
+        assert counts[key] == 0, key
+    assert counts["every_kind_detected"] is True
+    assert counts["births"] == counts["walkthroughs_flag_on"] == 23
+    assert counts["walkthrough_paragraphs_per_yoga"] == counts["yogas_shown"]
+    assert counts["compatibility_lines"] == 7 and counts["mangal_lines"] == 4
+    assert counts["matches_with_the_total_note"] == counts["matches_checked_for_the_total_note"]
+    controls = {row["id"]: row["reply"] for row in after["yogas_journeys"]["questions"]}
+    assert controls["YQ12"] == "career"  # "Does my career match my skills?" stays Career.
+    assert '"birth_input"' not in RESULTS_V41.read_text()

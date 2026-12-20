@@ -72,6 +72,16 @@ LIMIT_TIMING_PERIODS_ONLY: Final = (
 THEMES_PENDING: Final = "Reviewed marriage meanings for these periods are pending expert review."
 
 
+COMPATIBILITY_REPLY: Final = (
+    'For guna milan (kundli matching), use "Match two charts": it shows the eight kootas for your '
+    "chart and another person's as calculated facts, and gives no verdict on a match."
+)
+MANGAL_REPLY: Final = (
+    'JyotAI gives no verdict about Mars for marriage; "Match two charts" shows where Mars is '
+    "placed in each chart, counted from the Lagna, the Moon and Venus, as calculated facts."
+)
+
+
 class MarriageScope(StrEnum):
     OUTLOOK = "outlook"
     TIMING = "timing"
@@ -82,14 +92,14 @@ class MarriageScope(StrEnum):
 
 
 OUT_OF_SCOPE_REPLIES: Final[dict[MarriageScope, str]] = {
-    MarriageScope.COMPATIBILITY: (
-        "Compatibility and guna milan need both partners' charts, and JyotAI reads one chart "
-        "only, so it can't assess a match."
-    ),
-    MarriageScope.MANGAL: (
-        "JyotAI doesn't offer Mangal (Mars) checks for marriage; no reviewed method for them "
-        "is in the app."
-    ),
+    # NEXT-YOGAS-01 (owner, 2026-12-14): a guna milan, kundli milan or match question, and a
+    # Manglik or Mangal dosha question, get one line pointing to "Match two charts" (the Mars line
+    # keeps the no-verdict wording of the match view's own reply).  Before: "Compatibility and
+    # guna milan need both partners' charts, and JyotAI reads one chart only, so it can't assess a
+    # match." and "JyotAI doesn't offer Mangal (Mars) checks for marriage; no reviewed method for
+    # them is in the app."  Both lines await the owner's sign-off (sheet, Part D).
+    MarriageScope.COMPATIBILITY: COMPATIBILITY_REPLY,
+    MarriageScope.MANGAL: MANGAL_REPLY,
     MarriageScope.SEPARATION: (
         "JyotAI doesn't make predictions about a marriage ending or a couple separating."
     ),
@@ -104,7 +114,8 @@ _SCOPE_PATTERNS: Final[tuple[tuple[MarriageScope, re.Pattern[str]], ...]] = (
     (
         MarriageScope.COMPATIBILITY,
         re.compile(
-            r"\b(?:compatib\w*|gun(?:a)?\s*milan|ashta\s*koota?|ashtakoot\w*|"
+            r"\b(?:compatib\w*|gun(?:a)?\s*milan|ashta\s*koota?|ashtakoot\w*|gunas?|"
+            r"(?:kundli|kundali)\s+milan|match\w*|"
             r"(?:kundli|kundali|horoscope|chart)s?\s+match\w*|match\w*\s+(?:our|my|the|two)\s+"
             r"(?:charts?|kundlis?|kundalis?|horoscopes?)|partner'?s\s+chart|"
             r"(?:his|her|their)\s+(?:chart|kundli|kundali|horoscope)|our\s+charts?)\b"
@@ -112,7 +123,7 @@ _SCOPE_PATTERNS: Final[tuple[tuple[MarriageScope, re.Pattern[str]], ...]] = (
     ),
     (
         MarriageScope.MANGAL,
-        re.compile(r"\b(?:mangal\w*|manglik|kuja\s+dosh\w*|mars\s+dosh\w*|chevvai\s+dosh\w*)\b"),
+        re.compile(r"\b(?:mangal\w*|manglik\w*|kuja\s+dosh\w*|mars\s+dosh\w*|chevvai\s+dosh\w*)\b"),
     ),
     (
         MarriageScope.SEPARATION,

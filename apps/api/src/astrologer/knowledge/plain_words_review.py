@@ -17,20 +17,25 @@ checkboxes for the owner.
   are listed.
 * Part C (panel texts) is recorded by hand in ``docs/LAUNCH_CHECKLIST.md`` and in
   :data:`PANEL_TEXTS_APPROVED_ON` (NEXT-ASTRO-VIEW-01: approved 2026-12-04, C14-C16 changed).
+* Part D (NEXT-YOGAS-01): each text of "Match two charts" ticked "Approve" is recorded in
+  :data:`MATCHING_TEXTS_FILE` with the date and the SHA-256 of the text as the sheet shows it, so a
+  text that changes later shows on the sheet again; "Change requested" is listed, nothing else.
 
 Owner-only approval of astrology wording is labelled "owner-approved, not independently
 certified" (owner decision, 2026-12-02).
 """
 
 import argparse
+import hashlib
 import json
 import re
 import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
+from functools import cache
 from pathlib import Path
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from astrologer.application.plain_words_panel import (
     DASHA_ORDER_SENTENCE,
@@ -56,6 +61,10 @@ from astrologer.knowledge.plain_words_paraphrases import (
     paraphrase_violation,
     rule_catalogue,
 )
+
+if TYPE_CHECKING:
+    from astrologer.astrology.chart import Chart
+    from astrologer.astrology.yogas import YogaFact
 
 API_DATA: Final = Path(__file__).resolve().parent / "data"
 REPO: Final = Path(__file__).resolve().parents[5]
@@ -239,6 +248,67 @@ PANEL_TEXTS_APPROVED_LATER: Final[dict[str, date]] = {
     ),
 }
 PANEL_TEXTS_AWAITING_SIGN_OFF: Final[frozenset[str]] = frozenset()
+# Parts D and E (recorded since NEXT-YOGAS-01): the owner's sign-off of the "Match two charts"
+# texts (D) and the "Yogas in your chart" texts (E), one record per text, bound to the text's
+# SHA-256 as the sheet shows it.
+MATCHING_TEXTS_FILE: Final = "jyotish-plain-words-texts.json"
+MATCHING_TOTAL_NOTE_TITLE: Final = "Note under the total (owner's text with engineering's fix)"
+CONSULTATION_COMPATIBILITY_TITLE: Final = (
+    "Consultation reply: guna milan, kundli milan or a match (points to Match two charts)"
+)
+CONSULTATION_MANGAL_TITLE: Final = (
+    "Consultation reply: Manglik or Mangal dosha (points to Match two charts)"
+)
+MATCHING_TEXT_NOTES: Final[dict[str, str]] = {
+    CONSULTATION_COMPATIBILITY_TITLE: (
+        "NEXT-YOGAS-01 (owner, 2026-12-14: route these questions to a one-line reply pointing to "
+        "'Match two charts'): written by engineering, in use, awaiting your sign-off. It replaces "
+        "\"Compatibility and guna milan need both partners' charts, and JyotAI reads one chart "
+        "only, so it can't assess a match.\" It passes the marriage and matching guards."
+    ),
+    CONSULTATION_MANGAL_TITLE: (
+        "NEXT-YOGAS-01: as above, keeping the no-verdict wording of the match view's own Mars "
+        "reply (D16). It replaces \"JyotAI doesn't offer Mangal (Mars) checks for marriage; no "
+        'reviewed method for them is in the app." It passes the marriage and matching guards.'
+    ),
+    MATCHING_TOTAL_NOTE_TITLE: (
+        "NEXT-YOGAS-01: the owner's text (2026-12-14, owner-approved) read 'Traditional tables "
+        "differ slightly between sources, so other software may show a point or so more or "
+        "less.' It fails the ranking guard (`ranking_wording:more`, and 'less' too), and the "
+        "owner asked that it pass every guard, so engineering's fix keeps every other word and "
+        "reads 'either way'. The fix is shown under the total; tick Approve to accept it, or "
+        "write another wording after Change:."
+    ),
+}
+
+
+def text_sha256(text: str) -> str:
+    """The SHA-256 of a text as the sheet shows it (whitespace collapsed)."""
+    return hashlib.sha256(" ".join(text.split()).encode()).hexdigest()
+
+
+def matching_text_approvals() -> dict[str, dict[str, str]]:
+    """The recorded Part D approvals, by title: ``{"text_sha256": ..., "approved_on": ...}``."""
+    path = API_DATA / MATCHING_TEXTS_FILE
+    if not path.is_file():
+        return {}
+    data = json.loads(path.read_text())
+    return {
+        item["title"]: {"text_sha256": item["text_sha256"], "approved_on": item["approved_on"]}
+        for item in data["approvals"]
+    }
+
+
+def matching_text_approved_on(
+    title: str, text: str, approvals: dict[str, dict[str, str]] | None = None
+) -> str | None:
+    """The date ``text`` (under ``title``) was owner-approved, if it is the text approved."""
+    record = (approvals if approvals is not None else matching_text_approvals()).get(title)
+    if record is None or record["text_sha256"] != text_sha256(text):
+        return None
+    return record["approved_on"]
+
+
 # Glossary entries the deterministic panel never shows, and why.
 GLOSSARY_NOTES: Final[dict[str, str]] = {
     "calculated_fact": (
@@ -332,6 +402,7 @@ def panel_texts() -> list[tuple[str, str]]:
 def matching_texts() -> list[tuple[str, str]]:
     """Part D (NEXT-MATCHING-01): the fixed texts of "Match two charts", in use and awaiting the
     owner's sign-off; the walkthrough filled from a synthetic pair (an example of its values)."""
+    from astrologer.application.marriage import COMPATIBILITY_REPLY, MANGAL_REPLY
     from astrologer.application.matching import (
         MARS_HEADING_LINE,
         MATCHING_PANEL_LABEL,
@@ -339,6 +410,7 @@ def matching_texts() -> list[tuple[str, str]]:
         NO_VERDICT_LINE,
         PENDING_READINGS_LINE,
         TOTAL_LINE,
+        TOTAL_NOTE_LINE,
         build_matching,
     )
     from astrologer.application.matching_questions import MATCHING_REPLIES
@@ -387,6 +459,75 @@ def matching_texts() -> list[tuple[str, str]]:
         )
         for paragraph in example.plain_words.paragraphs
     ]
+    # NEXT-YOGAS-01: last, so D1-D31 keep their numbers.
+    texts.append((MATCHING_TOTAL_NOTE_TITLE, TOTAL_NOTE_LINE))
+    texts += [
+        (CONSULTATION_COMPATIBILITY_TITLE, COMPATIBILITY_REPLY),
+        (CONSULTATION_MANGAL_TITLE, MANGAL_REPLY),
+    ]
+    return texts
+
+
+YOGA_EXAMPLE_START: Final = date(1990, 1, 1)
+
+
+@cache
+def yoga_example_charts() -> dict[str, tuple[date, "Chart", "YogaFact"]]:
+    """For each kind of yoga, the first synthetic birth (noon at New Delhi, day by day from
+    1990-01-01) whose D1 meets its condition, with the chart: the sheet's worked examples."""
+    from datetime import timedelta
+
+    from astrologer.astrology.chart import ChartEngine
+    from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
+    from astrologer.astrology.yogas import YogaKind, detect_yogas
+    from astrologer.birth.models import BirthInput
+
+    engine = ChartEngine(SwissEphemerisProvider())
+    found: dict[str, tuple[date, Chart, YogaFact]] = {}
+    day = YOGA_EXAMPLE_START
+    while len(found) < len(YogaKind) and day.year < 1995:
+        chart = engine.calculate(
+            BirthInput.model_validate(
+                {
+                    "birth_date": day.isoformat(),
+                    "birth_time": "12:00:00",
+                    "timezone": "Asia/Kolkata",
+                    "latitude": 28.61,
+                    "longitude": 77.21,
+                }
+            )
+        )
+        for fact in detect_yogas(chart):
+            if fact.kind.value not in found:
+                found[fact.kind.value] = (day, chart, fact)
+        day += timedelta(days=1)
+    return found
+
+
+# The web's own texts of the section (``apps/web/src/components/Yogas.tsx``; tested to occur there).
+WEB_YOGA_TEXTS: Final[tuple[tuple[str, str], ...]] = (
+    ("Section heading (web)", "Yogas in your chart"),
+    ("Section eyebrow (web)", "Calculated facts"),
+    ("Sources heading (web)", "Sources for the conditions"),
+    ("While loading (web)", "Checking the yogas in your chart…"),
+    ("If the yogas cannot be loaded (web)", "The yogas are temporarily unavailable."),
+    ("Labels of each yoga (web)", "Condition: · In your chart: · Planets: · Houses: · Source:"),
+)
+
+
+def yoga_texts() -> list[tuple[str, str]]:
+    """Part E (NEXT-YOGAS-01, DRAFT): the fixed texts of "Yogas in your chart", then for each kind
+    of yoga a worked example of how a chart meets it and of its walkthrough."""
+    from astrologer.application.yogas import NAMES, _met, _walkthrough, fixed_texts
+
+    texts = [(f"Yogas: {title}", text) for title, text in fixed_texts()]
+    texts += [(f"Yogas: {title}", text) for title, text in WEB_YOGA_TEXTS]
+    for day, chart, fact in yoga_example_charts().values():
+        name = NAMES[fact.kind]
+        texts += [
+            (f"Yogas: how a chart meets it, {name} (example: {day.isoformat()})", _met(fact)),
+            (f"Yogas: walkthrough, {name} (example: {day.isoformat()})", _walkthrough(chart, fact)),
+        ]
     return texts
 
 
@@ -402,11 +543,19 @@ def render(
     corpus: ParaphraseCorpus,
     glossary: Glossary,
     catalogue: Sequence[CatalogueRule] | None = None,
+    matching_approvals: dict[str, dict[str, str]] | None = None,
 ) -> str:
     """The review sheet as Markdown."""
     rules = tuple(catalogue if catalogue is not None else rule_catalogue())
     records = {record.rule_id: record for record in corpus.records}
     statuses = [record.status for record in corpus.records]
+    matching = matching_texts()
+    approvals = matching_text_approvals() if matching_approvals is None else matching_approvals
+    matching_dates = [matching_text_approved_on(t, x, approvals) for t, x in matching]
+    matching_open = sum(day is None for day in matching_dates)
+    yogas = yoga_texts()
+    yoga_dates = [matching_text_approved_on(t, x, approvals) for t, x in yogas]
+    yogas_open = sum(day is None for day in yoga_dates)
     lines = [
         '# "In plain words": owner review of paraphrases, glossary and panel texts',
         "",
@@ -468,10 +617,34 @@ def render(
             else "3. **Part C** (the panel's fixed texts; UX sign-off): tick `Approve` or "
             "`Change requested`."
         ),
-        '4. **Part D** (NEXT-MATCHING-01): the texts of "Match two charts", in use, await your '
-        "sign-off: tick `Approve` or `Change requested`.",
-        "5. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
-        "that date, re-renders this sheet and records Parts C and D in "
+        (
+            f'4. **Part D** (NEXT-MATCHING-01): the texts of "Match two charts", in use: '
+            f"{len(matching) - matching_open} of {len(matching)} owner-approved"
+            + (
+                f" ({', '.join(sorted({day for day in matching_dates if day}))})"
+                if matching_open < len(matching)
+                else ""
+            )
+            + (
+                f"; {matching_open} await"
+                + ("s" if matching_open == 1 else "")
+                + " your sign-off: tick `Approve` or `Change requested`."
+                if matching_open
+                else ". Nothing to tick."
+            )
+        ),
+        (
+            '5. **Part E** (NEXT-YOGAS-01, DRAFT): the texts of "Yogas in your chart", in use '
+            f"on the chart page and beside Career and Wealth answers: {len(yogas) - yogas_open} "
+            f"of {len(yogas)} owner-approved"
+            + (
+                f"; {yogas_open} await your sign-off: tick `Approve` or `Change requested`."
+                if yogas_open
+                else ". Nothing to tick."
+            )
+        ),
+        "6. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Parts C, D and E in "
         "`docs/LAUNCH_CHECKLIST.md`.",
         "",
         "Every draft below already passed the automated checks: two to four sentences; no "
@@ -568,30 +741,46 @@ def render(
             lines += [f"Owner-approved ({approved_on.isoformat()}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
-    matching = matching_texts()
     lines += [
         f'## Part D. "Match two charts" texts ({len(matching)}; NEXT-MATCHING-01, in use)',
         "",
-        "Written by engineering for the matching view (2026-12-13) and in use; they await your "
-        "sign-off of the wording. Every one passes the matching guard (no verdict, advice, "
-        "ranking, threshold, dosha, remedy or fear word). The walkthrough is shown filled from a "
-        "synthetic pair (1995-02-20 18:00 Chennai, read on the bride's side, and 1992-08-08 "
-        "12:00 Kolkata); its values change with each match. The replies to a child's sex, "
-        "health and distress questions are the existing approved lines, unchanged.",
+        "Written by engineering for the matching view (2026-12-13) and in use. Every one passes "
+        "the matching guard (no verdict, advice, ranking, threshold, dosha, remedy or fear word). "
+        "The walkthrough is shown filled from a synthetic pair (1995-02-20 18:00 Chennai, read on "
+        "the bride's side, and 1992-08-08 12:00 Kolkata); its values change with each match. The "
+        "replies to a child's sex, health and distress questions are the existing approved lines, "
+        "unchanged. An approval is bound to the text as shown here: a text that changes later "
+        "shows its checkboxes again.",
         "",
     ]
-    for index, (title, text) in enumerate(matching, 1):
-        lines += [
-            f"### D{index}. {title}",
-            "",
-            f"> {_cell(text)}",
-            "",
-            "- [ ] Approve",
-            "- [ ] Change requested",
-            "",
-            "Change:",
-            "",
-        ]
+    for index, ((title, text), day) in enumerate(zip(matching, matching_dates, strict=True), 1):
+        lines += [f"### D{index}. {title}", "", f"> {_cell(text)}", ""]
+        if title in MATCHING_TEXT_NOTES:
+            lines += [f"Note: {MATCHING_TEXT_NOTES[title]}", ""]
+        if day is not None:
+            lines += [f"Owner-approved ({day}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    lines += [
+        f'## Part E. "Yogas in your chart" texts ({len(yogas)}; NEXT-YOGAS-01, DRAFT, in use)',
+        "",
+        "Written by engineering (2026-12-14) for the yogas section on the chart page and beside "
+        "Career and Wealth answers, and in use, as the matching texts were before your sign-off. "
+        "Every one passes the yoga guard (no strength verdict, outcome, certainty, ranking or "
+        "fear-based word) and the existing guards. The conditions are the yogas' own (their "
+        "sources are in `docs/review/yoga-review-pack.md`, with Pandit Shastri). The worked "
+        "examples come from synthetic births at noon in New Delhi (the first day from "
+        "1990-01-01 whose chart meets each condition); their values change with each chart. "
+        "What each yoga is read to mean is not here: those readings are DRAFT for Pandit "
+        "Shastri and shown nowhere.",
+        "",
+    ]
+    for index, ((title, text), day) in enumerate(zip(yogas, yoga_dates, strict=True), 1):
+        lines += [f"### E{index}. {title}", "", f"> {_cell(text)}", ""]
+        if day is not None:
+            lines += [f"Owner-approved ({day}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -601,6 +790,70 @@ _RULE_HEADING: Final = re.compile(r"^### A\d+\. .*?`(?P<rule_id>[^`]+)`", re.M)
 _ENTRY_HEADING: Final = re.compile(r"^### B\d+\. `(?P<entry_id>[^`]+)`", re.M)
 _TICK: Final = re.compile(r"^- \[[xX]\] (?P<choice>.+?)\s*$", re.M)
 _EDIT: Final = re.compile(r"^Edit:[ \t]*(?P<text>.*)$", re.M)
+_TEXT_HEADING: Final = re.compile(r"^### [DE]\d+\. (?P<title>.+?)\s*$", re.M)
+_CHANGE: Final = re.compile(r"^Change:[ \t]*(?P<text>.*)$", re.M)
+
+
+@dataclass(frozen=True)
+class MatchingTextsOutcome:
+    approved: tuple[str, ...]
+    change_requested: tuple[tuple[str, str], ...]
+    unticked: tuple[str, ...]
+    unknown: tuple[str, ...]
+
+
+def apply_matching_texts(
+    sheet: str,
+    approved_on: date,
+    approvals: dict[str, dict[str, str]],
+    texts: Sequence[tuple[str, str]] | None = None,
+) -> tuple[dict[str, dict[str, str]], MatchingTextsOutcome]:
+    """Part D: the approvals with the sheet's ticks recorded, and what happened.  A text ticked
+    "Approve" is recorded with ``approved_on`` and its SHA-256 (as the code has it now); one
+    already approved as it reads now keeps its date; "Change requested" records nothing."""
+    current = dict(texts if texts is not None else [*matching_texts(), *yoga_texts()])
+    updated = dict(approvals)
+    approved: list[str] = []
+    changes: list[tuple[str, str]] = []
+    unticked: list[str] = []
+    unknown: list[str] = []
+    for title, block in _blocks(sheet, _TEXT_HEADING, "title").items():
+        if title not in current:
+            unknown.append(title)
+            continue
+        text = current[title]
+        if matching_text_approved_on(title, text, approvals) is not None:
+            continue
+        choices = [match.group("choice") for match in _TICK.finditer(block)]
+        if choices == ["Approve"]:
+            updated[title] = {
+                "text_sha256": text_sha256(text),
+                "approved_on": approved_on.isoformat(),
+            }
+            approved.append(title)
+        elif choices == ["Change requested"]:
+            match = _CHANGE.search(block)
+            changes.append((title, " ".join((match.group("text") if match else "").split())))
+        else:
+            unticked.append(title)
+    return updated, MatchingTextsOutcome(
+        approved=tuple(approved),
+        change_requested=tuple(changes),
+        unticked=tuple(unticked),
+        unknown=tuple(unknown),
+    )
+
+
+def matching_texts_record(approvals: dict[str, dict[str, str]]) -> dict[str, object]:
+    """The JSON record of the Part D approvals (in the sheet's order, then any other title)."""
+    order = [title for title, _ in (*matching_texts(), *yoga_texts())]
+    titles = sorted(approvals, key=lambda t: (order.index(t) if t in order else len(order), t))
+    return {
+        "record_id": "jyotish.plain-words.texts",
+        "approved_by": "project owner (Atul)",
+        "label": OWNER_APPROVED_LABEL,
+        "approvals": [{"title": title, **approvals[title]} for title in titles],
+    }
 
 
 @dataclass(frozen=True)
@@ -749,6 +1002,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             for path in (API_DATA / GLOSSARY_FILE, DOCS_GLOSSARY):
                 _write_json(path, glossary.model_dump(mode="json", exclude_none=True))
         print(json.dumps(outcome.__dict__, indent=2, default=list))
+        approvals, texts_outcome = apply_matching_texts(
+            args.apply.read_text(), args.approved_on, matching_text_approvals()
+        )
+        if texts_outcome.approved:
+            _write_json(API_DATA / MATCHING_TEXTS_FILE, matching_texts_record(approvals))
+        print(json.dumps({"part_d": texts_outcome.__dict__}, indent=2, default=list))
     if args.write is not None:
         args.write.write_text(render(corpus, glossary))
     return 0

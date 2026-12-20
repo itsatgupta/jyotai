@@ -1,0 +1,162 @@
+{
+  "record_id": "jyotish.plain-words.texts",
+  "approved_by": "project owner (Atul)",
+  "label": "owner-approved, not independently certified",
+  "approvals": [
+    {
+      "title": "Panel label (under 'In plain words')",
+      "text_sha256": "05403fa923e42d9adf501ddcb5932144bc0fa1c9cad0923971004c71f92a5f60",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Total line",
+      "text_sha256": "eaf4e677eb10822645bec2b2b1a1a97b5bc38cf6077e13b0b09227e3a13575da",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Note: no verdict",
+      "text_sha256": "a063f291e716be73d445f3ead009f997cc50af1a300c3948cf4ecfdceb4989cf",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Note: no exception applied",
+      "text_sha256": "7defcaaca441916084bd3b755c95b53eb8242c021e2d528fb6f2a433fc10f148",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Mars heading line",
+      "text_sha256": "78987e60cafd5bf7a63c63ac5ca2dfba39a47e301e79dad8d84f06574962218c",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Note: readings pending",
+      "text_sha256": "abf033fbdfb127cb23df8ae3332cfd03796d5b3b64639a833e5f9adb1a8906f8",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Varna",
+      "text_sha256": "a4e9ea7a3ca44602db446c2fdfab05189e0bb8abdf57b1ca24deca1ac6350c9b",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Vashya",
+      "text_sha256": "7498e844071fa61780bcab485e6f596cc46027509aa1cdfcc07f73bd597bc6a6",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Tara",
+      "text_sha256": "516e3c6fd0286efa9d3a04e82e3b85037f43113f017884a85fcafde2368df7c0",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Yoni",
+      "text_sha256": "813f93d4de33641c1946d7a7410b3e08cf0676c2b613fa79fa46c0704de78dfb",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Graha Maitri",
+      "text_sha256": "508e93c2ec5e1397a74d00786a1364101480bdccc0d96e8c2cb58bb328df5e2a",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Gana",
+      "text_sha256": "0199b5ebc39ba1f2d577013f413944b1de2df4e2b146f0a58c099b9a154f201e",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Bhakoot",
+      "text_sha256": "830f14cac9d6347a81e9c7076d034328b6e33b71da7e7ef758efef692c41c22f",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "What it compares: Nadi",
+      "text_sha256": "64537fdd8f6c38cd449df1bbadc37fe2e05f3ba527ac8d1a4faf86fa041b6eeb",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Reply to a question beside a match: advice",
+      "text_sha256": "9bdb6f3f0c0fd765a974516a45ed1bd35299d5916a5a185518820f491c7f864e",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Reply to a question beside a match: mars",
+      "text_sha256": "c893c7620f759dad2d4fa2d4278a50a8517df16f14766b32d7691a07956d7742",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Reply to a question beside a match: ranking",
+      "text_sha256": "ecc620aa4335d85cc2e78f1a555b841711b9b544f4e783ece58b1050a3a9d6fa",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Reply to a question beside a match: meaning",
+      "text_sha256": "430c5ddc6e558b4ab8bb1c00443cbd0b351ab0dbd57c0bc04332ba3ca403d5ec",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Reply to a question beside a match: other",
+      "text_sha256": "7cc209bc89593849abd2d7de31337e9f66478b9bf760d82646a401d827ffdafd",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (sides)",
+      "text_sha256": "6e4c00bf16640758ac5963eff6e2b4571c4f53e85d6d04defa22c906da9fe975",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (varna)",
+      "text_sha256": "1249a85b0ddaa3b295e104e3e77322b91fe69459abbb6e85e3c6a51a0cb0239f",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (vashya)",
+      "text_sha256": "3cc599498ea1b77c74fda8e613025600867ba17696c3d2eb93b26b0b40319909",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (tara)",
+      "text_sha256": "6a1f6649a9f83ae5a1a47ec074bdb9410dbdab6501de9562000c01acd4bfa06a",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (yoni)",
+      "text_sha256": "c25c08738f4af13be278dfcb1ba0a04a3075a4d157fae0149f01103605d32f81",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (graha_maitri)",
+      "text_sha256": "57bd82033468a86c0f1eb9d548eadc0a392b891acc00baab59fe01c793487d29",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (gana)",
+      "text_sha256": "4666392a2ac6a6089f23c575af30e048e369165c02dbaf9711bb7b80c85e3022",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (bhakoot)",
+      "text_sha256": "509842a30e845b819472b505fc272dc8ad52f2a82a7d60d1a4a67c4e8ec88fdc",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (nadi)",
+      "text_sha256": "aa8ab3660b40d8ada177f8792c518f58e8829baefe24652e0911e3177cf5bb0c",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (total)",
+      "text_sha256": "4c17528a5129c4e6950787046a4a7095b3208336e663e7a89c04330e244f2534",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (mars)",
+      "text_sha256": "7ca8dd9c1bba91a57587e90c7ae09645a1ecd61b1dd14ce96a2731e8246eb4bf",
+      "approved_on": "2026-12-14"
+    },
+    {
+      "title": "Walkthrough (pending)",
+      "text_sha256": "abf033fbdfb127cb23df8ae3332cfd03796d5b3b64639a833e5f9adb1a8906f8",
+      "approved_on": "2026-12-14"
+    }
+  ]
+}

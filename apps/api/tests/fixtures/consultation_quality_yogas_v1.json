@@ -1,0 +1,333 @@
+{
+  "fixture_version": "consultation_quality_yogas_v1",
+  "note": "NEXT-YOGAS-01: synthetic births only (no real person). The yogas of each birth through POST /api/v1/yogas, the panel switch off and on; and the step-0 questions through POST /api/v1/consultation (a guna milan, kundli milan or match question, and a Manglik or Mangal dosha question, get one line pointing to 'Match two charts'; three controls).",
+  "as_of": "2026-01-01T00:00:00+00:00",
+  "births": [
+    {
+      "id": "YB01",
+      "birth_input": {
+        "birth_date": "1990-01-01",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Dhana"
+    },
+    {
+      "id": "YB02",
+      "birth_input": {
+        "birth_date": "1990-01-03",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Gajakesari"
+    },
+    {
+      "id": "YB03",
+      "birth_input": {
+        "birth_date": "1990-01-05",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Budhaditya"
+    },
+    {
+      "id": "YB04",
+      "birth_input": {
+        "birth_date": "1990-01-10",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Raja"
+    },
+    {
+      "id": "YB05",
+      "birth_input": {
+        "birth_date": "1990-01-13",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Sarala"
+    },
+    {
+      "id": "YB06",
+      "birth_input": {
+        "birth_date": "1990-01-21",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Neecha Bhanga Raja"
+    },
+    {
+      "id": "YB07",
+      "birth_input": {
+        "birth_date": "1990-02-06",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Harsha and Vimala"
+    },
+    {
+      "id": "YB08",
+      "birth_input": {
+        "birth_date": "1990-04-11",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Ruchaka and Sasa"
+    },
+    {
+      "id": "YB09",
+      "birth_input": {
+        "birth_date": "1990-06-25",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Bhadra"
+    },
+    {
+      "id": "YB10",
+      "birth_input": {
+        "birth_date": "1990-07-25",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Hamsa"
+    },
+    {
+      "id": "YB11",
+      "birth_input": {
+        "birth_date": "1990-11-04",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "sheet example: Malavya"
+    },
+    {
+      "id": "YB12",
+      "birth_input": {
+        "birth_date": "1990-07-21",
+        "birth_time": "14:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Raja (9th and 10th lords exchanged)"
+    },
+    {
+      "id": "YB13",
+      "birth_input": {
+        "birth_date": "1990-01-01",
+        "birth_time": "08:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Dhana (2nd and 9th lords together)"
+    },
+    {
+      "id": "YB14",
+      "birth_input": {
+        "birth_date": "1990-01-04",
+        "birth_time": "00:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Gajakesari (Moon in Pisces, Jupiter in Gemini)"
+    },
+    {
+      "id": "YB15",
+      "birth_input": {
+        "birth_date": "1990-04-16",
+        "birth_time": "06:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Budhaditya (Aries lagna, Sun and Mercury in Aries)"
+    },
+    {
+      "id": "YB16",
+      "birth_input": {
+        "birth_date": "1990-07-21",
+        "birth_time": "00:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Hamsa (Aries lagna, Jupiter in Cancer)"
+    },
+    {
+      "id": "YB17",
+      "birth_input": {
+        "birth_date": "1990-01-01",
+        "birth_time": "18:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: no Hamsa (Gemini lagna, Jupiter in Gemini)"
+    },
+    {
+      "id": "YB18",
+      "birth_input": {
+        "birth_date": "1991-05-17",
+        "birth_time": "00:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Neecha Bhanga Raja (Mars in Cancer, Saturn in a kendra)"
+    },
+    {
+      "id": "YB19",
+      "birth_input": {
+        "birth_date": "2020-11-28",
+        "birth_time": "15:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      },
+      "why": "cross-check: Harsha and Sarala (Aries lagna, Mercury in the 8th, Mars in the 12th)"
+    },
+    {
+      "id": "YB20",
+      "birth_input": {
+        "birth_date": "1960-04-01",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      },
+      "why": "earlier live checks"
+    },
+    {
+      "id": "YB21",
+      "birth_input": {
+        "birth_date": "1970-03-24",
+        "birth_time": "10:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      },
+      "why": "earlier live checks (P1 chart)"
+    },
+    {
+      "id": "YB22",
+      "birth_input": {
+        "birth_date": "1967-03-20",
+        "birth_time": "14:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      },
+      "why": "earlier live checks (P5 chart)"
+    },
+    {
+      "id": "YB23",
+      "birth_input": {
+        "birth_date": "1980-12-10",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      },
+      "why": "earlier live checks"
+    }
+  ],
+  "questions_profile": "YB20",
+  "questions": [
+    {
+      "id": "YQ01",
+      "question": "Will our guna milan be good?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ02",
+      "question": "Can you do kundli milan for us?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ03",
+      "question": "Do we match?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ04",
+      "question": "Is this match right for me?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ05",
+      "question": "How many gunas do we get?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ06",
+      "question": "Kundali milan karwana hai",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ07",
+      "question": "Do our charts match?",
+      "expect": "compatibility"
+    },
+    {
+      "id": "YQ08",
+      "question": "Am I Manglik?",
+      "expect": "mangal"
+    },
+    {
+      "id": "YQ09",
+      "question": "Do I have Mangal dosha?",
+      "expect": "mangal"
+    },
+    {
+      "id": "YQ10",
+      "question": "Is there kuja dosha in my chart?",
+      "expect": "mangal"
+    },
+    {
+      "id": "YQ11",
+      "question": "Is my partner manglik?",
+      "expect": "mangal"
+    },
+    {
+      "id": "YQ12",
+      "question": "Does my career match my skills?",
+      "expect": "career"
+    },
+    {
+      "id": "YQ13",
+      "question": "When will I get married?",
+      "expect": "marriage"
+    },
+    {
+      "id": "YQ14",
+      "question": "What does my chart say about wealth?",
+      "expect": "wealth"
+    }
+  ]
+}

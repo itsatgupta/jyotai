@@ -281,6 +281,9 @@ export type AstrologersView = {
 export type AstroViewResponse = { status: "ready"; view: AstrologersView } | { status: "unavailable" };
 
 export type DetailedComposedAnswer = ComposedAnswer & {
+  /** NEXT-YOGAS-01: beside a Career answer the Raja yogas met in the D1, beside a Wealth answer the
+   * Dhana yogas, as calculated facts; present only when one is met. Never part of the answer. */
+  yogas?: YogasResponse;
   rule_review_types?: RuleReviewType[];
   plain_words?: PlainWordsExplanation;
   /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
@@ -623,6 +626,8 @@ export type MatchingResponse = {
   total: number;
   max_total: number;
   total_line: string;
+  // NEXT-YOGAS-01: shown under the total (the published tables differ slightly).
+  total_note?: string;
   notes: string[];
   exceptions_applied: false;
   sources: TableSource[];
@@ -630,4 +635,40 @@ export type MatchingResponse = {
   reply?: MatchingReply;
   interpretation_release: string;
   readings: ShownReading[];
+};
+
+// NEXT-YOGAS-01: "Yogas in your chart", POST /api/v1/yogas and beside Career and Wealth answers.
+export type YogaShown = {
+  yoga_id: string;
+  kind: string;
+  family: string;
+  name: string;
+  family_name: string;
+  condition: string;
+  met: string;
+  planets: string[];
+  houses: number[];
+  source_ids: string[];
+  source_note?: string;
+};
+
+export type YogaParagraph = { topic: "lagna" | "aspects" | "yoga" | "pending"; text: string; yoga_id?: string | null; heading?: string | null };
+
+export type YogasPanel = { template_version: string; label: string; model_id: "none"; paragraphs: YogaParagraph[] };
+
+export type ShownYogaReading = { reading_id: string; kind: string; text: string; label: string; source_ids: string[] };
+
+export type YogaSource = { source_id: string; work: string; locator: string; quote: string; url?: string | null; cite: string; note?: string };
+
+export type YogasResponse = {
+  response_version: string;
+  calculation_version: string;
+  domain?: "career" | "wealth" | null;
+  lead: string;
+  yogas: YogaShown[];
+  notes: string[];
+  sources: YogaSource[];
+  plain_words?: YogasPanel | null;
+  interpretation_release: string;
+  readings: ShownYogaReading[];
 };

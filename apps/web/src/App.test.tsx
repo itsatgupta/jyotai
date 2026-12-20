@@ -198,6 +198,8 @@ describe("JyotishAI consumer experience", () => {
     fireEvent.click(screen.getByText("Edit birth details"));
     fireEvent.change(screen.getByLabelText("Date of Birth"), { target: { value: "1991-01-15" } });
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ ...context, birth_input: { ...context.birth_input, birth_date: "1991-01-15" } }) } as Response);
+    // NEXT-YOGAS-01: the chart page asks for the yogas before the dashboard insights.
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ yogas: [], notes: [], sources: [], readings: [], lead: "" }) } as Response);
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => dashboard } as Response);
     fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
     await waitFor(() => expect(screen.queryByRole("log")).not.toBeInTheDocument());

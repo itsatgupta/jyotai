@@ -1,0 +1,26 @@
+/* NEXT-YOGAS-01: "Yogas in your chart". Colours from the theme tokens only. */
+.yogas-section { display: grid; gap: 16px; margin-top: clamp(28px, 5vw, 48px); min-width: 0; }
+.yogas { display: grid; gap: 12px; min-width: 0; color: var(--ui-text); }
+.yogas-section .yogas { padding: clamp(18px, 3vw, 30px); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 24px var(--ui-card-shadow); }
+.yogas p { margin: 0; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.yogas-lead { font-weight: 600; }
+.yogas-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.yoga-item { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 14px; min-width: 0; }
+.yoga-name { margin: 0; font-size: 1.02rem; color: var(--ui-text); overflow-wrap: anywhere; }
+.yoga-family { font-weight: 500; color: var(--ui-muted); font-size: 13px; }
+.yoga-label { font-weight: 700; }
+.yogas .yoga-source, .yogas .yoga-involved, .yogas .yogas-note { color: var(--ui-muted); font-size: 13px; }
+.yogas-sources { border-top: 1px solid var(--ui-line); padding-top: 10px; }
+.yogas-sources > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.yogas-sources ul { margin: 10px 0 0; padding-left: 1.1rem; display: grid; gap: 8px; }
+.yogas-sources li { color: var(--ui-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.yogas-sources a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.yogas-in-answer { display: grid; gap: 10px; min-width: 0; }
+.yogas-in-answer > h4 { margin: 0; }
+.yoga-walkthrough-heading { font-weight: 700; }
+/* The yogas' walkthrough looks like the "In plain words" panel (PlainWords.css) with its own
+   classes, so the answer's panel stays the only .plain-words. */
+.yogas-plain-words { margin-top: 1rem; padding: .8rem 1rem; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-surface); }
+.yogas-plain-words > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); }
+.yogas .yogas-plain-words-label { margin: .6rem 0 .8rem; font-size: .82rem; color: var(--ui-muted); }
+.yogas .yogas-plain-words-paragraph { margin: 0 0 .7rem; color: var(--ui-text); line-height: 1.55; overflow-wrap: anywhere; }
