@@ -118,8 +118,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "JyotAI इसे केवल गणना से प्राप्त तथ्य के रूप में, उस नियम के पास दिखाता है जिसके साथ यह "
         "आता है; यह इसका उपयोग किसी बात को आँकने या तौलने के लिए नहीं करता।",
     ),
-    # NEXT-V1-RELEASE (DRAFT): the glossary's Period themes entry, met on charts the benchmark
-    # did not hold.
+    # NEXT-V1-RELEASE (owner-approved 2026-12-23): the glossary's Period themes entry, met on
+    # charts the benchmark did not hold.
     (
         "Period themes: Period themes list the reviewed meanings recorded for the planet whose "
         "period it is and for the houses that planet rules and occupies.",

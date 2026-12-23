@@ -106,8 +106,8 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
         ("{P} <clause>, <clause> and <clause>.", "{P1} <उपवाक्य>, <उपवाक्य> और <उपवाक्य>।"),
         *special.LINKAGE_CLAUSES,
     )
-    # NEXT-V1-RELEASE (DRAFT): any number of periods, indications and houses, in the wording of the
-    # approved H2 lines (``special.period_list``, ``special.synthesis_line``).
+    # NEXT-V1-RELEASE (owner-approved 2026-12-23): any number of periods, indications and houses,
+    # in the wording of the approved H2 lines (``special.period_list``, ``special.synthesis_line``).
     composed = (
         (
             "In {Y} your calculated Vimshottari periods are the {P} Mahadasha with the {P} "

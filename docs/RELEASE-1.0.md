@@ -10,6 +10,11 @@ JyotAI 1.0 answers questions about a Vedic birth chart from calculated facts and
 part in any answer: calculations are deterministic (sidereal, Lahiri, whole-sign houses, true nodes, Vimshottari), and
 the words come from fixed texts. It is ready for the owner's use; the list under "Before a wider public launch" is open.
 
+**Owner sign-off: complete (2026-12-23).** Every text of the app that needs the owner's approval has it ("owner-approved,
+not independently certified"): Parts A to G of `docs/review/plain-words-review.md` and all 1,528 Hindi texts of
+`docs/review/hindi-texts-review.md`, the 14 written for 1.0 included (NEXT-V1-SIGNOFF, after the tag; no wording
+changed). What remains is Pandit Shastri's packs, the test of the AI view, and the wider-launch items below.
+
 ## What is live
 
 | Part | What the reader gets |
@@ -43,8 +48,7 @@ many?".
 | **Divisional chart pack** | 4 readings DRAFT, shown nowhere; six questions on the methods | Pandit Shastri |
 | **Hindi pack** | 122 Hindi drafts of the expert-held texts; readers see the English with a Hindi note | Pandit Shastri |
 | **Sitting 2 pack** | Itemised review of what is shown under his general approval (labelled so in the app), the Career timing readings P1, P3, P4 and P6 first; 18 rules stay held | Pandit Shastri |
-| **The AI view ("Astrologer's view")** | Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token | Atul |
-| **14 new Hindi texts** | In use, DRAFT: 8 Career timing lines, 2 glossary texts, 4 sentence pieces, written for sentences some charts showed in English. `docs/review/hindi-texts-review.md`, sections H2, H4, H6 | Atul |
+| **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
 
 The packs are in `docs/review/` (`matching-`, `yoga-`, `transit-`, `varga-`, `hindi-review-pack.pdf`, `sitting-2-pack.pdf`).
 Owner approval alone does not unlock a reading.

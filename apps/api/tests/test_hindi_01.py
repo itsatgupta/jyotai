@@ -420,28 +420,24 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == len(CATALOGUE)
     assert len(parts[0].texts) == len(_web_hindi())
     # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23);
-    # NEXT-V1-RELEASE step 0: and the 40 that task added, with the allowed line "क्या चाहिए".
-    fresh = {part.section_id: hindi_review.new_texts(part) for part in parts}
-    assert {key: len(value) for key, value in fresh.items() if value} == NEW_IN_V1_RELEASE
-    approved = sum(len(part.texts) for part in parts) - sum(map(len, fresh.values()))
-    assert approved == 1474 + sum(ADDED_IN_HINDI_02.values()) == 1514
+    # NEXT-V1-RELEASE step 0: the 40 that task added, with the allowed line "क्या चाहिए";
+    # NEXT-V1-SIGNOFF: the 14 NEXT-V1-RELEASE added.  No Part H text is DRAFT.
+    added = [ADDED_IN_HINDI_02, ADDED_IN_V1_RELEASE]
+    total = sum(len(part.texts) for part in parts)
+    assert total == 1474 + sum(sum(batch.values()) for batch in added) == 1528
     given = hindi_review.approvals()
     for part in parts:
-        new = NEW_IN_V1_RELEASE.get(part.section_id, 0)
-        assert hindi_review.approved_on(part) == (None if new else "2026-12-23")
-        if new:
-            assert f"- [ ] Approve the {new} new texts of {part.section_id} as written" in sheet
-        added = ADDED_IN_HINDI_02.get(part.section_id)
+        assert hindi_review.new_texts(part) == ()
+        assert hindi_review.approved_on(part) == "2026-12-23"
+        later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
-        whole = len(part.texts) - new
-        assert batches == ([whole - added, added] if added else [whole])
-    assert "1514 owner-approved" in sheet and f"{sum(NEW_IN_V1_RELEASE.values())} DRAFT" in sheet
-    assert "DRAFT, in use." not in sheet and "- [ ] Approve all" not in sheet
-    assert "- [ ] Approve the allowed" not in sheet
+        assert batches == [len(part.texts) - sum(later), *later]
+    assert "1528 owner-approved" in sheet and "0 DRAFT" in sheet
+    assert "DRAFT, in use" not in sheet and "- [ ]" not in sheet
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
-    assert sheet.count("Owner-approved (2026-12-23).") == 6 - len(NEW_IN_V1_RELEASE) + 1
+    assert sheet.count("Owner-approved (2026-12-23).") == 6 + 1
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
     review = REPO / "docs" / "review"
     owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
@@ -450,16 +446,19 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     owner = (review / "hindi-texts-review.owner-2026-12-23-v1-release.md").read_text()
     assert owner.startswith("> Ticked by engineering on the owner's written instruction")
     assert owner.count("- [x] Approve the") == 5 and "- [ ] Approve" not in owner
+    owner = (review / "hindi-texts-review.owner-2026-12-23-v1-signoff.md").read_text()
+    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+    assert owner.count("- [x] Approve the") == 3 and "- [ ] Approve" not in owner
 
 
 # The Hindi texts NEXT-HINDI-02 added after the owner's approval: the Dasha view's four labels
 # (H1), two answer lines (H2), the follow-ups' fixed clarifications (H3) and the parser pieces of
 # the one-subject period line and the Dasha relationship clauses (H6).
 ADDED_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H3": 19, "H6": 15}
-# The Hindi texts NEXT-V1-RELEASE added (DRAFT, in use): Career timing lines on charts the
+# The Hindi texts NEXT-V1-RELEASE added: Career timing lines on charts the
 # benchmark did not hold (H2), the glossary's Period themes entry (H4) and the pieces of the lines
 # with any number of periods, indications and houses (H6).
-NEW_IN_V1_RELEASE: dict[str, int] = {"H2": 8, "H4": 2, "H6": 4}
+ADDED_IN_V1_RELEASE: dict[str, int] = {"H2": 8, "H4": 2, "H6": 4}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
