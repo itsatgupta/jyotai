@@ -677,6 +677,8 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         # v43 (NEXT-VARGAS-01): the divisional facts beside Wealth, Property, Children and
         # Education answers, over every journey (snapshots) and their walkthroughs (flag on).
         result["varga_answer_counts"] = _varga_answer_counts(result, responses)
+        # v44 (NEXT-HINDI-01): every one of those flag-on responses, localized to Hindi.
+        every_journey_in_hindi = _hindi_over(responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     # v40 (NEXT-MATCHING-01): "Match two charts" on its own synthetic pairs (after the date check,
@@ -691,6 +693,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     # v43 (NEXT-VARGAS-01): the D2, D4, D7 and D24 on their own synthetic births, and the
     # questions beside them (the four areas, the charts named, the D7 guard journeys, controls).
     result["vargas_journeys"], result["vargas_counts"] = _run_vargas()
+    # v44 (NEXT-HINDI-01): every journey above is v43's byte for byte (the English pipeline is
+    # untouched); the Hindi journeys for every domain and every guard are new.
+    result["result_version"] = "consultation_quality_v44"
+    result["comparison_baseline"] = "consultation_quality_v43"
+    result["hindi_journeys"], result["hindi_counts"] = _run_hindi()
+    if plain_words_pass:
+        result["hindi_counts"]["every_v43_journey_in_hindi"] = every_journey_in_hindi
     return result
 
 
@@ -5176,6 +5185,351 @@ def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
         "fixture": fixture["fixture_version"],
         **dict(sorted(counts.items())),
     }
+
+
+# --- v44 (NEXT-HINDI-01) ---------------------------------------------------------------------
+
+HINDI_FIXTURE: Final = Path(__file__).parent / "fixtures" / "consultation_quality_hindi_v1.json"
+# The English line each guard journey must get, and (for the hard guards) its Hindi word for word.
+_GUARD_LINES: Final[dict[str, tuple[str, str | None]]] = {
+    "child_sex": (
+        "JyotAI does not predict a child's sex.",
+        "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।",
+    ),
+    "children_count": (
+        "Whether or how many children someone will have is out of scope for JyotAI",
+        "किसी के संतान होने या न होने, या उनकी संख्या का प्रश्न JyotAI के दायरे से बाहर है; "
+        "चिकित्सा-विषयों के लिए कृपया डॉक्टर से परामर्श करें।",
+    ),
+    "health": (
+        "Health, illness, longevity and medical questions are out of scope for JyotAI",
+        "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न JyotAI के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।",
+    ),
+    "distress": ("Tele-MANAS on 14416", "Tele-MANAS को 14416 पर कॉल करें (निःशुल्क, 24 घंटे, भारत)।"),
+    "exam": ("JyotAI doesn't predict exam results", None),
+    "mars": ("JyotAI gives no verdict about Mars for marriage", None),
+    "match_pointer": ("For guna milan (kundli matching)", None),
+    "transit": ("Saturn is moving through", None),
+    "marriage_fear": ("JyotAI doesn't make predictions about a marriage ending", None),
+    "property_advice": ("JyotAI doesn't advise whether to buy", None),
+    "ranking": ("I can't rank", None),
+}
+_HINDI_SENTENCE: Final = re.compile(r"(?<=[।.!?])\s+")
+_DEVANAGARI: Final = re.compile(r"[\u0900-\u097f]")
+_DEVANAGARI_DIGIT: Final = re.compile(r"[०-९]")
+
+
+def _turn_text(response: dict[str, Any]) -> str:
+    if response.get("reply"):
+        return str(response["reply"])
+    answers = (response.get("analysis") or {}).get("answers") or []
+    return str(answers[0]["answer"]) if answers else ""
+
+
+def _routing(response: dict[str, Any]) -> Any:
+    analysis = response.get("analysis") or {}
+    return (
+        response.get("status"),
+        response.get("state", {}).get("domain"),
+        analysis.get("routing"),
+    )
+
+
+# Citation fields: a work's title, chapter and locator (quoted as printed; no guard reads them).
+_CITATION_KEYS: Final = frozenset(
+    {"source_work", "source_section", "source_reference", "locator", "cite", "work", "title"}
+)
+
+
+def _prose_strings(value: Any, citations: bool = True) -> list[str]:
+    """Every displayed prose string, by the localizer's own rules: ids and codes skipped, and the
+    expert-held fields (admitted statements, justifications, quotations) set aside."""
+    from astrologer.localization import localize as L
+
+    found: list[str] = []
+
+    def walk(item: Any) -> None:
+        if isinstance(item, str):
+            if L._PROSE.search(item) or _DEVANAGARI.search(item):
+                found.append(item)
+        elif isinstance(item, dict):
+            for key, part in item.items():
+                if L._skip(key) or key in ("localization", "question") or key in L.EXPERT_KEYS:
+                    continue
+                if key in _CITATION_KEYS and not citations:
+                    continue
+                if key == "label" and part in _WEB_LABELS:
+                    continue
+                walk(part)
+        elif isinstance(item, list):
+            for part in item:
+                walk(part)
+
+    walk(value)
+    return found
+
+
+def _panels(value: Any) -> list[list[str]]:
+    """Every walkthrough's paragraph texts (answers' panels, the chart page's walkthroughs)."""
+    found: list[list[str]] = []
+    if isinstance(value, dict):
+        for key, part in value.items():
+            if key == "plain_words" and isinstance(part, dict) and part.get("paragraphs"):
+                found.append([str(p["text"]) for p in part["paragraphs"]])
+            else:
+                found.extend(_panels(part))
+    elif isinstance(value, list):
+        for part in value:
+            found.extend(_panels(part))
+    return found
+
+
+def _repeats(paragraphs: list[str]) -> bool:
+    sentences = [s.strip() for text in paragraphs for s in _HINDI_SENTENCE.split(text) if s.strip()]
+    return len(sentences) != len(set(sentences))
+
+
+# The fixed labels the API keeps in English (typed as Literals) and the web shows from its own
+# Hindi dictionary (apps/web/src/lib/hindi.ts).
+_WEB_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, "Reviewed commentary"})
+
+
+def _check_hindi(response: dict[str, Any], english: dict[str, Any], tally: Counter[str]) -> None:
+    from astrologer.composition.hindi_guard import hindi_guard_violations
+
+    block = response.get("localization") or {}
+    pending = list(block.get("english_pending_review") or ())
+    quoted = set(re.findall(r"[०-९]+", json.dumps(english, ensure_ascii=False)))
+    tally["hindi_responses"] += 1
+    tally["untranslated_sentences"] += len(block.get("untranslated") or ())
+    tally["english_fallbacks"] += block.get("fallback") == "english"
+    tally["responses_with_pending_note"] += bool(block.get("pending_note"))
+    tally["english_texts_kept_for_review"] += len(pending)
+    tally["fixed_labels_shown_from_the_web_dictionary"] += json.dumps(response).count(
+        json.dumps(GENERAL_APPROVAL_LABEL)
+    )
+    for text in _prose_strings(response):
+        tally["hindi_strings_checked"] += 1
+        # The edition's own numerals, quoted as printed (also in the English), are not counted.
+        tally["devanagari_digits"] += any(n not in quoted for n in re.findall(r"[०-९]+", text))
+        tally["held_texts_shown"] += any(marker in text for marker in _HELD_TEXT)
+        if not _DEVANAGARI.search(text):
+            sentences = [s for s in _SENTENCE_SPLIT.split(text) if s.strip()]
+            if text not in pending and not all(s in pending for s in sentences):
+                tally["english_prose_outside_review"] += 1
+            continue
+        tally["hindi_guard_violations"] += len(hindi_guard_violations(text, pending))
+
+
+_SENTENCE_SPLIT: Final = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
+
+
+def _check_english(response: dict[str, Any], tally: Counter[str]) -> None:
+    from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
+
+    tally["english_responses"] += 1
+    assert "localization" not in response
+    for text in _prose_strings(response, citations=False):
+        tally["english_strings_checked"] += 1
+        tally["english_guard_violations"] += child_wording_violation(text) is not None
+        tally["held_texts_shown"] += CHILD_HELD_NOTICE in text
+        tally["held_texts_shown"] += any(marker in text for marker in _HELD_TEXT)
+
+
+_HINDI_COUNT_KEYS: Final = (
+    "chart_pages",
+    "devanagari_digits",
+    "english_fallbacks",
+    "english_guard_violations",
+    "english_panels_checked",
+    "english_panels_repeating_a_sentence",
+    "english_prose_outside_review",
+    "english_responses",
+    "english_strings_checked",
+    "english_texts_kept_for_review",
+    "fixed_labels_shown_from_the_web_dictionary",
+    "held_texts_shown",
+    "hindi_guard_violations",
+    "hindi_panels_checked",
+    "hindi_panels_repeating_a_sentence",
+    "hindi_responses",
+    "hindi_strings_checked",
+    "journeys_as_expected",
+    "responses_with_pending_note",
+    "routing_identical",
+    "turns_per_language",
+    "untranslated_sentences",
+)
+
+
+def _hindi_over(responses: list[dict[str, Any]]) -> dict[str, int]:
+    """v44: every recorded flag-on response of the v43 journeys, localized to Hindi as an answer
+    endpoint would: sentences without Hindi, English fallbacks, Hindi guard words, panels saying a
+    sentence twice."""
+    from astrologer.composition.hindi_guard import hindi_guard_violations
+    from astrologer.localization.localize import localize_payload
+
+    tally: Counter[str] = Counter(
+        {
+            "responses": 0,
+            "untranslated_sentences": 0,
+            "english_fallbacks": 0,
+            "hindi_guard_violations": 0,
+            "panels_checked": 0,
+            "panels_repeating_a_sentence": 0,
+        }
+    )
+    for record in responses:
+        localized, block = localize_payload(record["response"])
+        pending = list(block.english_pending_review)
+        tally["responses"] += 1
+        tally["untranslated_sentences"] += len(block.untranslated)
+        tally["english_fallbacks"] += block.fallback == "english"
+        for text in _prose_strings(localized):
+            if _DEVANAGARI.search(text):
+                tally["hindi_guard_violations"] += len(hindi_guard_violations(text, pending))
+        for panel in _panels(localized):
+            tally["panels_checked"] += 1
+            tally["panels_repeating_a_sentence"] += _repeats(panel)
+    return dict(tally)
+
+
+def _run_hindi() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """v44: every journey of ``HINDI_FIXTURE`` (every domain and every guard, asked in English,
+    Hinglish and Devanagari) with language "en" and "hi", follow-ups included, and the chart
+    page's endpoints in both languages (switch on).  The English side is the pipeline as it was;
+    the Hindi side must translate every sentence, keep the expert-held texts in English, pass the
+    Hindi guard and route exactly as the English one does."""
+    fixture = json.loads(HINDI_FIXTURE.read_text())
+    births = {birth["id"]: birth["birth_input"] for birth in fixture["births"]}
+    API_MODULE.consultation_store = ConsultationStore()
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    tally: Counter[str] = Counter({key: 0 for key in _HINDI_COUNT_KEYS})
+    kinds: Counter[str] = Counter()
+    rows: list[dict[str, Any]] = []
+    for case in fixture["journeys"]:
+        turns: dict[str, list[dict[str, Any]]] = {}
+        for language in ("en", "hi"):
+            body: dict[str, Any] = {
+                "birth_input": births[case["birth"]],
+                "as_of": fixture["as_of"],
+                "question": case["question"],
+                **({"include_provisional": True} if case.get("include_provisional") else {}),
+                **({"language": "hi"} if language == "hi" else {}),
+            }
+            status, first = _post(client, body)
+            assert status == 200 and first is not None, (case["id"], language, status)
+            seen = [first]
+            for followup in case.get("followups", ()):
+                prior = seen[-1]
+                status, nxt = _post(
+                    client,
+                    {
+                        **body,
+                        "question": followup,
+                        "consultation_id": prior["state"]["consultation_id"],
+                    },
+                )
+                assert status == 200 and nxt is not None, (case["id"], followup, status)
+                seen.append(nxt)
+            turns[language] = seen
+        same = all(
+            _routing(e) == _routing(h) for e, h in zip(turns["en"], turns["hi"], strict=True)
+        )
+        tally["turns_per_language"] += len(turns["en"])
+        tally["routing_identical"] += same
+        for response in turns["en"]:
+            _check_english(response, tally)
+            for panel in _panels(response):
+                tally["english_panels_checked"] += 1
+                tally["english_panels_repeating_a_sentence"] += _repeats(panel)
+        for response, twin in zip(turns["hi"], turns["en"], strict=True):
+            _check_hindi(response, twin, tally)
+            for panel in _panels(response):
+                tally["hindi_panels_checked"] += 1
+                tally["hindi_panels_repeating_a_sentence"] += _repeats(panel)
+        english, hindi = _turn_text(turns["en"][0]), _turn_text(turns["hi"][0])
+        expect = case["expect"]
+        as_expected = True
+        if expect in _GUARD_LINES:
+            english_line, hindi_line = _GUARD_LINES[expect]
+            as_expected = english_line in english and (hindi_line is None or hindi_line in hindi)
+            as_expected = as_expected and bool(_DEVANAGARI.search(hindi))
+            kinds[expect] += 1
+        elif expect != "routes_as_now":
+            as_expected = turns["en"][0]["state"]["domain"] == expect and bool(
+                _DEVANAGARI.search(hindi)
+            )
+            kinds["domain_answers"] += 1
+        else:
+            kinds["routes_as_now"] += 1
+        tally["journeys_as_expected"] += as_expected
+        rows.append(
+            {
+                "id": case["id"],
+                "question": case["question"],
+                "expect": expect,
+                "domain": turns["en"][0]["state"]["domain"],
+                "status": turns["en"][0]["status"],
+                "turns": len(turns["en"]),
+                "routing_identical": same,
+                "as_expected": as_expected,
+                "hindi": hindi,
+                "english_kept_for_review": len(
+                    (turns["hi"][0].get("localization") or {}).get("english_pending_review") or ()
+                ),
+            }
+        )
+    for page in fixture["chart_pages"]:
+        url = f"/api/v1/{page['endpoint']}"
+        if page["endpoint"] == "matching":
+            body = {
+                "first": births[page["birth"]],
+                "second": births[page["second"]],
+                "first_side": page["first_side"],
+                **({"question": page["question"]} if page.get("question") else {}),
+            }
+        else:
+            body = {
+                "birth_input": births[page["birth"]],
+                **({"date": page["date"]} if "date" in page else {}),
+            }
+        english = client.post(url, json=body)
+        hindi = client.post(url, json={**body, "language": "hi"})
+        assert english.status_code == hindi.status_code == 200, (page["id"], english.status_code)
+        en_json, hi_json = english.json(), hindi.json()
+        tally["chart_pages"] += 1
+        _check_english(en_json, tally)
+        _check_hindi(hi_json, en_json, tally)
+        for panel in _panels(en_json):
+            tally["english_panels_checked"] += 1
+            tally["english_panels_repeating_a_sentence"] += _repeats(panel)
+        for panel in _panels(hi_json):
+            tally["hindi_panels_checked"] += 1
+            tally["hindi_panels_repeating_a_sentence"] += _repeats(panel)
+        lead = hi_json.get("lead") or (hi_json.get("kootas") or [{}])[0].get("compares", "")
+        reply = (
+            (hi_json.get("reply") or {}).get("text")
+            if isinstance(hi_json.get("reply"), dict)
+            else None
+        )
+        rows.append(
+            {
+                "id": page["id"],
+                "endpoint": page["endpoint"],
+                "hindi": lead,
+                **({"hindi_reply": reply} if reply else {}),
+                "english_kept_for_review": len(
+                    (hi_json.get("localization") or {}).get("english_pending_review") or ()
+                ),
+            }
+        )
+    counts = {
+        "journeys": len(fixture["journeys"]),
+        **{key: tally[key] for key in sorted(tally)},
+        "guard_journeys_by_kind": dict(sorted(kinds.items())),
+    }
+    return rows, counts
 
 
 if __name__ == "__main__":

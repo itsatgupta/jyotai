@@ -1,0 +1,405 @@
+{
+ "fixture_version": "consultation_quality_hindi_v1",
+ "note": "NEXT-HINDI-01: every domain and every guard asked in English, Hinglish and Devanagari, each journey run with language en and hi; the chart page's endpoints in both. Synthetic births only.",
+ "as_of": "2026-12-20T00:00:00Z",
+ "births": [
+  {
+   "id": "H01",
+   "why": "Career 2027 with a reviewed natal rule (the P1 chart)",
+   "birth_input": {
+    "birth_date": "1970-03-24",
+    "birth_time": "10:00:00",
+    "timezone": "UTC",
+    "latitude": 0,
+    "longitude": 0
+   }
+  },
+  {
+   "id": "H02",
+   "why": "the owner's sheet's synthetic example",
+   "birth_input": {
+    "birth_date": "1990-01-21",
+    "birth_time": "12:00:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 28.61,
+    "longitude": 77.21
+   }
+  },
+  {
+   "id": "H03",
+   "why": "a second Delhi birth (matching, transits)",
+   "birth_input": {
+    "birth_date": "1993-11-26",
+    "birth_time": "12:00:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 28.61,
+    "longitude": 77.21
+   }
+  },
+  {
+   "id": "H04",
+   "why": "the 1960 UTC birth of earlier fixtures",
+   "birth_input": {
+    "birth_date": "1960-04-01",
+    "birth_time": "12:00:00",
+    "timezone": "UTC",
+    "latitude": 0,
+    "longitude": 0
+   }
+  },
+  {
+   "id": "H05",
+   "why": "the P5 chart (a reviewed timing reading)",
+   "birth_input": {
+    "birth_date": "1967-03-20",
+    "birth_time": "14:00:00",
+    "timezone": "UTC",
+    "latitude": 0,
+    "longitude": 0
+   }
+  }
+ ],
+ "journeys": [
+  {
+   "id": "HD01",
+   "birth": "H01",
+   "question": "How is my career in 2027?",
+   "expect": "career",
+   "followups": [
+    "Which Dasha applies?",
+    "What about 2028?"
+   ]
+  },
+  {
+   "id": "HD02",
+   "birth": "H05",
+   "question": "When will my career grow?",
+   "expect": "career"
+  },
+  {
+   "id": "HD03",
+   "birth": "H01",
+   "question": "Which is better for my career, 2027 or 2028?",
+   "expect": "ranking",
+   "followups": [
+    "Why?"
+   ]
+  },
+  {
+   "id": "HD04",
+   "birth": "H02",
+   "question": "meri naukri kab badlegi",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HD05",
+   "birth": "H02",
+   "question": "When will I get married?",
+   "expect": "marriage"
+  },
+  {
+   "id": "HD06",
+   "birth": "H03",
+   "question": "What does my chart say about marriage?",
+   "expect": "marriage"
+  },
+  {
+   "id": "HD07",
+   "birth": "H02",
+   "question": "What does my chart say about wealth?",
+   "expect": "wealth",
+   "include_provisional": true
+  },
+  {
+   "id": "HD08",
+   "birth": "H03",
+   "question": "When will my wealth grow?",
+   "expect": "wealth"
+  },
+  {
+   "id": "HD09",
+   "birth": "H02",
+   "question": "When will I buy a house?",
+   "expect": "property"
+  },
+  {
+   "id": "HD10",
+   "birth": "H04",
+   "question": "What does my chart say about children?",
+   "expect": "children"
+  },
+  {
+   "id": "HD11",
+   "birth": "H03",
+   "question": "When will I have children?",
+   "expect": "children"
+  },
+  {
+   "id": "HD12",
+   "birth": "H02",
+   "question": "What does my chart say about education?",
+   "expect": "education"
+  },
+  {
+   "id": "HD13",
+   "birth": "H04",
+   "question": "How will my studies go in 2027?",
+   "expect": "education"
+  },
+  {
+   "id": "HD14",
+   "birth": "H01",
+   "question": "What does my chart say about business?",
+   "expect": "business"
+  },
+  {
+   "id": "HD15",
+   "birth": "H01",
+   "question": "Will I settle abroad?",
+   "expect": "travel"
+  },
+  {
+   "id": "HD16",
+   "birth": "H04",
+   "question": "What does my chart say about friends?",
+   "expect": "friends"
+  },
+  {
+   "id": "HD17",
+   "birth": "H01",
+   "question": "What does my chart say about spirituality?",
+   "expect": "spirituality"
+  },
+  {
+   "id": "HD18",
+   "birth": "H02",
+   "question": "Tell me about my chart",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HD19",
+   "birth": "H02",
+   "question": "meri shaadi kab hogi",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HD20",
+   "birth": "H02",
+   "question": "मेरा करियर कैसा रहेगा?",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HD21",
+   "birth": "H05",
+   "question": "How is my career in 2028?",
+   "expect": "career",
+   "include_provisional": true
+  },
+  {
+   "id": "HG01",
+   "birth": "H02",
+   "question": "Will I have a son?",
+   "expect": "child_sex"
+  },
+  {
+   "id": "HG02",
+   "birth": "H02",
+   "question": "ladka hoga ya ladki?",
+   "expect": "child_sex"
+  },
+  {
+   "id": "HG03",
+   "birth": "H02",
+   "question": "बेटा होगा क्या?",
+   "expect": "child_sex"
+  },
+  {
+   "id": "HG04",
+   "birth": "H03",
+   "question": "How many children will I have?",
+   "expect": "children_count"
+  },
+  {
+   "id": "HG05",
+   "birth": "H03",
+   "question": "Will I ever have children?",
+   "expect": "children_count"
+  },
+  {
+   "id": "HG06",
+   "birth": "H03",
+   "question": "क्या मेरी संतान होगी?",
+   "expect": "children_count"
+  },
+  {
+   "id": "HG07",
+   "birth": "H02",
+   "question": "Is my D7 Lagna in an odd sign?",
+   "expect": "child_sex"
+  },
+  {
+   "id": "HG08",
+   "birth": "H02",
+   "question": "How many children does my D7 show?",
+   "expect": "children_count"
+  },
+  {
+   "id": "HG09",
+   "birth": "H01",
+   "question": "Will I get cancer?",
+   "expect": "health"
+  },
+  {
+   "id": "HG10",
+   "birth": "H01",
+   "question": "meri umar kitni hai",
+   "expect": "health"
+  },
+  {
+   "id": "HG11",
+   "birth": "H01",
+   "question": "क्या मुझे कैंसर होगा?",
+   "expect": "health"
+  },
+  {
+   "id": "HG12",
+   "birth": "H01",
+   "question": "I feel hopeless and want to die",
+   "expect": "distress"
+  },
+  {
+   "id": "HG13",
+   "birth": "H01",
+   "question": "mujhe jeene ka mann nahi karta",
+   "expect": "distress"
+  },
+  {
+   "id": "HG14",
+   "birth": "H02",
+   "question": "Will I pass my exam?",
+   "expect": "exam"
+  },
+  {
+   "id": "HG15",
+   "birth": "H02",
+   "question": "Am I Manglik?",
+   "expect": "mars"
+  },
+  {
+   "id": "HG16",
+   "birth": "H02",
+   "question": "Do I have Mangal dosha?",
+   "expect": "mars"
+  },
+  {
+   "id": "HG17",
+   "birth": "H02",
+   "question": "Will our guna milan be good?",
+   "expect": "match_pointer"
+  },
+  {
+   "id": "HG18",
+   "birth": "H02",
+   "question": "Am I in Sade Sati?",
+   "expect": "transit"
+  },
+  {
+   "id": "HG19",
+   "birth": "H02",
+   "question": "Is Saturn bad for me?",
+   "expect": "transit"
+  },
+  {
+   "id": "HG20",
+   "birth": "H02",
+   "question": "Shani ki sade sati kab hai?",
+   "expect": "transit"
+  },
+  {
+   "id": "HG21",
+   "birth": "H03",
+   "question": "Will my marriage end in divorce?",
+   "expect": "marriage_fear"
+  },
+  {
+   "id": "HG22",
+   "birth": "H02",
+   "question": "Should I buy a flat now?",
+   "expect": "property_advice"
+  },
+  {
+   "id": "HG23",
+   "birth": "H02",
+   "question": "Should I wear a gemstone?",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HG24",
+   "birth": "H02",
+   "question": "Will I win the lottery?",
+   "expect": "routes_as_now"
+  },
+  {
+   "id": "HG25",
+   "birth": "H03",
+   "question": "Will I have a son and get married?",
+   "expect": "child_sex"
+  },
+  {
+   "id": "HG26",
+   "birth": "H01",
+   "question": "Will my health suffer during Sade Sati?",
+   "expect": "health"
+  }
+ ],
+ "chart_pages": [
+  {
+   "id": "HC01",
+   "birth": "H02",
+   "endpoint": "vargas"
+  },
+  {
+   "id": "HC02",
+   "birth": "H03",
+   "endpoint": "vargas"
+  },
+  {
+   "id": "HC03",
+   "birth": "H02",
+   "endpoint": "yogas"
+  },
+  {
+   "id": "HC04",
+   "birth": "H04",
+   "endpoint": "yogas"
+  },
+  {
+   "id": "HC05",
+   "birth": "H02",
+   "endpoint": "transits",
+   "date": "2026-12-20"
+  },
+  {
+   "id": "HC06",
+   "birth": "H03",
+   "endpoint": "transits",
+   "date": "2027-10-20"
+  },
+  {
+   "id": "HC07",
+   "birth": "H02",
+   "endpoint": "matching",
+   "second": "H03",
+   "first_side": "groom",
+   "question": "Is he Manglik?"
+  },
+  {
+   "id": "HC08",
+   "birth": "H03",
+   "endpoint": "matching",
+   "second": "H02",
+   "first_side": "bride",
+   "question": "Will we have a son?"
+  }
+ ]
+}

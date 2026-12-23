@@ -2085,4 +2085,65 @@ TEXTS: Final[tuple[Text, ...]] = (
         "No reviewed timing rule is available for this area.",
         "इस क्षेत्र के लिए कोई समीक्षित समय-नियम उपलब्ध नहीं है।",
     ),
+    (
+        "Your D1 {W}-house lord is {P}, placed in the {W} house, and your {W}-house lord, {P}, "
+        "is in the {W} house.",
+        "आपकी D1 कुंडली के {W1:e} भाव का स्वामी {P1} है, जो {W2:e} भाव में स्थित है, और आपके "
+        "{W3:e} भाव का स्वामी, {P2}, {W4:e} भाव में है।",
+    ),
+    (
+        "The reviewed indication about your {N} lord's placement concerns your {N} house; the "
+        "reviewed indication about your {N} lord's placement concerns your {N} house; and {P}, "
+        "both the Mahadasha lord ({D} to {D}) and the Antardasha lord ({D} to {D}), occupies "
+        "your {N} house and rules your {N} house.",
+        "आपके {N1:e} भाव के स्वामी की स्थिति से जुड़ा समीक्षित संकेत आपके {N2:e} भाव से संबंधित "
+        "है; आपके {N3:e} भाव के स्वामी की स्थिति से जुड़ा समीक्षित संकेत आपके {N4:e} भाव से "
+        "संबंधित है; और {P1}, जो महादशा का स्वामी ({D1} से {D2}) भी है और अंतर्दशा का स्वामी "
+        "({D3} से {D4}) भी, आपके {N5:e} भाव में स्थित है और आपके {N6:e} भाव का स्वामी है।",
+    ),
+    (
+        "{P} is not your {N} lord, does not aspect your {N} house and is not in the same sign as "
+        "your {N} lord.",
+        "{P1} आपके {N1:e} भाव का स्वामी नहीं है, आपके {N2:e} भाव पर दृष्टि नहीं डालता और आपके "
+        "{N3:e} भाव के स्वामी वाली राशि में नहीं है।",
+    ),
+    (
+        "{P} aspects your {N} house and aspects {P}.",
+        "{P1} आपके {N1:e} भाव पर दृष्टि डालता है और {P2} पर भी।",
+    ),
+    (
+        "{P} aspects {P}.",
+        "{P1} {P2} पर दृष्टि डालता है।",
+    ),
+    (
+        "{P} is in the same sign as {P}.",
+        "{P1} {P2} वाली राशि में है।",
+    ),
+    (
+        "{P} is not your {N} lord, does not occupy your {N} house and is not in the same sign as "
+        "{P}.",
+        "{P1} आपके {N1:e} भाव का स्वामी नहीं है, आपके {N2:e} भाव में स्थित नहीं है और {P2} वाली "
+        "राशि में नहीं है।",
+    ),
+    (
+        "{P} is not your {N} lord, does not occupy or aspect your {N} house and is not in the "
+        "same sign as {P}.",
+        "{P1} आपके {N1:e} भाव का स्वामी नहीं है, आपके {N2:e} भाव में स्थित नहीं है और उस पर "
+        "दृष्टि नहीं डालता, और {P2} वाली राशि में नहीं है।",
+    ),
+    (
+        "{P} is not your {N} lord, does not aspect your {N} house and does not aspect {P}.",
+        "{P1} आपके {N1:e} भाव का स्वामी नहीं है, आपके {N2:e} भाव पर दृष्टि नहीं डालता और {P2} पर "
+        "दृष्टि नहीं डालता।",
+    ),
+    (
+        "{P} is not your {N} lord, does not occupy or aspect your {N} house and does not aspect "
+        "{P}.",
+        "{P1} आपके {N1:e} भाव का स्वामी नहीं है, आपके {N2:e} भाव में स्थित नहीं है और उस पर "
+        "दृष्टि नहीं डालता, और {P2} पर दृष्टि नहीं डालता।",
+    ),
+    (
+        "{P} occupies your {N} house, {S}, and aspects {P}.",
+        "{P1} आपके {N1:e} भाव, {S1}, में स्थित है और {P2} पर दृष्टि डालता है।",
+    ),
 )
