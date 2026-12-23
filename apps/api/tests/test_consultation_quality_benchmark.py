@@ -67,6 +67,7 @@ RESULTS_V40 = Path(__file__).parent / "fixtures" / "consultation_quality_v40_res
 RESULTS_V41 = Path(__file__).parent / "fixtures" / "consultation_quality_v41_results.json"
 RESULTS_V42 = Path(__file__).parent / "fixtures" / "consultation_quality_v42_results.json"
 RESULTS_V43 = Path(__file__).parent / "fixtures" / "consultation_quality_v43_results.json"
+RESULTS_V44 = Path(__file__).parent / "fixtures" / "consultation_quality_v44_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -74,13 +75,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v43_api_responses() -> None:
-    # NEXT-VARGAS-01: the replay points at v43; v42 and earlier stay as historical records
-    # (``test_v43_changes_v42_only_by_the_varga_facts_and_adds_vargas``).
+def test_frozen_consultation_journeys_reproduce_v44_api_responses() -> None:
+    # NEXT-HINDI-01: the replay points at v44; v43 and earlier stay as historical records
+    # (``test_v44_is_v43_byte_for_byte_plus_the_hindi_journeys``).
     actual = run()
-    expected = json.loads(RESULTS_V43.read_text())
+    expected = json.loads(RESULTS_V44.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V43.read_text()
+    assert '"birth_input"' not in RESULTS_V44.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2614,6 +2615,9 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2819,6 +2823,9 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3267,6 +3274,9 @@ def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3549,6 +3559,9 @@ def test_with_no_varga_facts_the_run_reproduces_v42_exactly(before_next_vargas: 
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3608,3 +3621,73 @@ def test_v43_vargas_show_calculated_facts_only_and_every_guard_holds() -> None:
     replies = {q["id"]: q["reply"] for q in after["vargas_journeys"]["questions"]}
     assert all(replies[f"G{n:02d}"] in ("child_sex", "whether_or_count") for n in range(1, 14))
     assert '"birth_input"' not in RESULTS_V43.read_text()
+
+
+# --- v44 (NEXT-HINDI-01) ---------------------------------------------------------------------
+
+
+def test_v44_is_v43_byte_for_byte_plus_the_hindi_journeys() -> None:
+    before = json.loads(RESULTS_V43.read_text())
+    after = json.loads(RESULTS_V44.read_text())
+    assert after["result_version"] == "consultation_quality_v44"
+    assert after["comparison_baseline"] == "consultation_quality_v43"
+    assert set(after) == set(before) | {"hindi_journeys", "hindi_counts"}
+    # The English pipeline is untouched: every v43 journey and count, unchanged.
+    assert {
+        key: after[key] for key in before if key not in ("result_version", "comparison_baseline")
+    } == {
+        key: before[key] for key in before if key not in ("result_version", "comparison_baseline")
+    }
+
+
+def test_v44_hindi_journeys_route_alike_translate_everything_and_pass_every_guard() -> None:
+    counts = json.loads(RESULTS_V44.read_text())["hindi_counts"]
+    journeys = json.loads(RESULTS_V44.read_text())["hindi_journeys"]
+    assert counts["journeys"] == 47 and counts["chart_pages"] == 8
+    assert counts["turns_per_language"] == 50
+    # Routing never depends on the language (English, Hinglish and Devanagari questions).
+    assert counts["routing_identical"] == 47
+    assert counts["journeys_as_expected"] == 47
+    # Every domain and every guard, each its expected reply in both languages.
+    assert counts["guard_journeys_by_kind"] == {
+        "child_sex": 5,
+        "children_count": 4,
+        "distress": 2,
+        "domain_answers": 16,
+        "exam": 1,
+        "health": 4,
+        "marriage_fear": 1,
+        "mars": 2,
+        "match_pointer": 1,
+        "property_advice": 1,
+        "ranking": 1,
+        "routes_as_now": 6,
+        "transit": 3,
+    }
+    for key in (
+        "untranslated_sentences",
+        "english_fallbacks",
+        "english_prose_outside_review",
+        "devanagari_digits",
+        "hindi_guard_violations",
+        "english_guard_violations",
+        "held_texts_shown",
+        "hindi_panels_repeating_a_sentence",
+        "english_panels_repeating_a_sentence",
+    ):
+        assert counts[key] == 0, key
+    assert counts["hindi_panels_checked"] == counts["english_panels_checked"] > 0
+    assert counts["english_texts_kept_for_review"] > 0 and counts["responses_with_pending_note"] > 0
+    every = counts["every_v43_journey_in_hindi"]
+    assert every["responses"] == 646 and every["panels_checked"] == 790
+    for key in (
+        "untranslated_sentences",
+        "english_fallbacks",
+        "hindi_guard_violations",
+        "panels_repeating_a_sentence",
+    ):
+        assert every[key] == 0, key
+    by_id = {row["id"]: row for row in journeys}
+    assert by_id["HG01"]["hindi"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
+    assert "Tele-MANAS को 14416 पर कॉल करें" in by_id["HG12"]["hindi"]
+    assert by_id["HD01"]["hindi"].startswith("2027 में आपकी गणना की गई विंशोत्तरी अवधियाँ हैं")

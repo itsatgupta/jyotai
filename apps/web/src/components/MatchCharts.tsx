@@ -7,6 +7,7 @@ import { PLAIN_WORDS_HEADING } from "./PlainWords";
 import { api } from "../lib/api";
 import type { BirthInput, MatchSide, MatchingReply, MatchingResponse } from "../lib/contracts";
 import { titleCase } from "../lib/format";
+import { t, tf } from "../lib/i18n";
 import { MATCH_PERMISSION_LABEL } from "../lib/privacy";
 
 // NEXT-MATCHING-01: "Match two charts" (Ashtakoot Guna Milan), calculation only. The other
@@ -20,7 +21,7 @@ const MATCH_SIDE_LABELS: Record<MatchSide, string> = { bride: "the bride's side"
 export const MATCH_QUESTION_LABEL = "Ask about this match (optional)";
 
 const points = (value: number) => String(value);
-const sideOf = (side: MatchSide) => MATCH_SIDE_LABELS[side];
+const sideOf = (side: MatchSide) => t(MATCH_SIDE_LABELS[side]);
 
 type Props = { birth: BirthInput; profileName: string };
 
@@ -41,7 +42,7 @@ export function MatchCharts({ birth, profileName }: Props) {
       const response = await api.matching({ first: birth, second: input, first_side: side });
       setSecond(input); setResult(response);
     } catch (reason) {
-      setResult(null); setError(reason instanceof Error ? reason.message : "The match could not be calculated.");
+      setResult(null); setError(reason instanceof Error ? reason.message : t("The match could not be calculated."));
     } finally { setLoading(null); }
   }
 
@@ -55,24 +56,24 @@ export function MatchCharts({ birth, profileName }: Props) {
       if (response.reply) setAnswered({ question: asked, reply: response.reply });
       setQuestion("");
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "The question could not be answered.");
+      setError(reason instanceof Error ? reason.message : t("The question could not be answered."));
     } finally { setLoading(null); }
   }
 
   return <section className="match-page" id="match-charts" aria-labelledby="match-heading">
-    <div className="section-intro"><span className="eyebrow">Kundli matching</span><h1 id="match-heading">{MATCH_HEADING}</h1><p>{MATCH_INTRO}</p><p>Your chart: {profileName}. Enter the other person's birth details below.</p></div>
+    <div className="section-intro"><span className="eyebrow">{t("Kundli matching")}</span><h1 id="match-heading">{t(MATCH_HEADING)}</h1><p>{t(MATCH_INTRO)}</p><p>{tf("Your chart: {name}. Enter the other person's birth details below.", { name: profileName })}</p></div>
     <BirthProfile variant="match" onSubmit={async (input) => calculate(input)} loading={loading === "match"} submitDisabled={!side || !permission}>
       <fieldset className="match-options">
-        <legend>{MATCH_SIDE_LEGEND}</legend>
+        <legend>{t(MATCH_SIDE_LEGEND)}</legend>
         {(["bride", "groom"] as const).map((value) => <label key={value}><input type="radio" name="match-side" value={value} checked={side === value} onChange={() => setSide(value)} /> {sideOf(value)}</label>)}
       </fieldset>
-      <label className="match-permission"><input type="checkbox" checked={permission} onChange={(event) => setPermission(event.target.checked)} /> <span>{MATCH_PERMISSION_LABEL}</span></label>
+      <label className="match-permission"><input type="checkbox" checked={permission} onChange={(event) => setPermission(event.target.checked)} /> <span>{t(MATCH_PERMISSION_LABEL)}</span></label>
     </BirthProfile>
-    {error && <div className="notice error" role="alert"><strong>We couldn’t calculate the match.</strong><span>{error}</span></div>}
+    {error && <div className="notice error" role="alert"><strong>{t("We couldn’t calculate the match.")}</strong><span>{error}</span></div>}
     {result && <MatchResult result={result} />}
     {result && <form className="match-result match-question" onSubmit={(event) => void ask(event)}>
-      <label htmlFor="match-question-input">{MATCH_QUESTION_LABEL}</label>
-      <div className="match-question-row"><input id="match-question-input" value={question} maxLength={500} onChange={(event) => setQuestion(event.target.value)} placeholder="Type a question" /><button className="button primary" type="submit" disabled={loading !== null || !question.trim()}>{loading === "question" ? "Asking…" : "Ask"}</button></div>
+      <label htmlFor="match-question-input">{t(MATCH_QUESTION_LABEL)}</label>
+      <div className="match-question-row"><input id="match-question-input" value={question} maxLength={500} onChange={(event) => setQuestion(event.target.value)} placeholder={t("Type a question")} /><button className="button primary" type="submit" disabled={loading !== null || !question.trim()}>{t(loading === "question" ? "Asking…" : "Ask")}</button></div>
       {answered && <p className="match-reply" role="status" data-kind={answered.reply.kind}><strong>{answered.question}</strong> {answered.reply.text}</p>}
     </form>}
   </section>;
@@ -81,31 +82,31 @@ export function MatchCharts({ birth, profileName }: Props) {
 export function MatchResult({ result }: { result: MatchingResponse }) {
   const [first, second] = result.people;
   return <article className="match-result" aria-labelledby="match-result-heading">
-    <h2 id="match-result-heading">Ashtakoot points</h2>
-    <p className="match-note">Your chart is read on {sideOf(first.side)}, the other chart on {sideOf(second.side)}.</p>
+    <h2 id="match-result-heading">{t("Ashtakoot points")}</h2>
+    <p className="match-note">{tf("Your chart is read on {first}, the other chart on {second}.", { first: sideOf(first.side), second: sideOf(second.side) })}</p>
     <table className="match-table">
-      <caption>Each koota's points from the published tables, read from the two Moons.</caption>
-      <thead><tr><th scope="col" className="match-koota">Koota</th><th scope="col">What it compares</th><th scope="col" className="match-points">Points</th></tr></thead>
-      <tbody>{result.kootas.map((koota) => <tr key={koota.koota} data-koota={koota.koota}><th scope="row" className="match-koota">{koota.name}</th><td>{koota.compares}</td><td className="match-points">{points(koota.points)} of {points(koota.max_points)}</td></tr>)}</tbody>
-      <tfoot><tr><th scope="row" className="match-koota">Total</th><td>All eight kootas</td><td className="match-points">{points(result.total)} of {points(result.max_total)}</td></tr></tfoot>
+      <caption>{t("Each koota's points from the published tables, read from the two Moons.")}</caption>
+      <thead><tr><th scope="col" className="match-koota">{t("Koota")}</th><th scope="col">{t("What it compares")}</th><th scope="col" className="match-points">{t("Points")}</th></tr></thead>
+      <tbody>{result.kootas.map((koota) => <tr key={koota.koota} data-koota={koota.koota}><th scope="row" className="match-koota">{t(koota.name)}</th><td>{koota.compares}</td><td className="match-points">{tf("{points} of {max}", { points: points(koota.points), max: points(koota.max_points) })}</td></tr>)}</tbody>
+      <tfoot><tr><th scope="row" className="match-koota">{t("Total")}</th><td>{t("All eight kootas")}</td><td className="match-points">{tf("{points} of {max}", { points: points(result.total), max: points(result.max_total) })}</td></tr></tfoot>
     </table>
     <p className="match-total">{result.total_line}</p>
     {result.total_note && <p className="match-note match-total-note">{result.total_note}</p>}
     {result.notes.slice(0, 2).map((note) => <p key={note} className="match-note">{note}</p>)}
-    {result.readings.length > 0 && <div className="match-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{reading.label}</span> {reading.text}</p>)}</div>}
-    <h3>Mars placement</h3>
+    {result.readings.length > 0 && <div className="match-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}</div>}
+    <h3>{t("Mars placement")}</h3>
     <p className="match-note">{result.notes[2]}</p>
-    <ul className="match-mars">{result.people.map((person) => <li key={person.chart}><strong>{person.chart === "first" ? "Your chart" : "The other chart"} ({sideOf(person.side)}):</strong> {person.mars_line}</li>)}</ul>
+    <ul className="match-mars">{result.people.map((person) => <li key={person.chart}><strong>{t(person.chart === "first" ? "Your chart" : "The other chart")} ({sideOf(person.side)}):</strong> {person.mars_line}</li>)}</ul>
     <p className="match-note">{result.notes[3]}</p>
     {result.plain_words && <details className="plain-words match-plain-words" data-template={result.plain_words.template_version}>
-      <summary>{PLAIN_WORDS_HEADING}</summary>
+      <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="plain-words-label">{result.plain_words.label}</p>
       {result.plain_words.paragraphs.map((paragraph, index) => <p className="plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-koota={paragraph.koota ?? undefined}>{paragraph.text}</p>)}
     </details>}
     <details className="match-sources">
-      <summary>Sources for the tables</summary>
-      <ul>{result.sources.map((source) => <li key={source.source_id}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>, read {source.accessed_on}. {source.cites} {source.note}</li>)}</ul>
-      <p className="match-note">Method: {titleCase(result.methodology.zodiac ?? "sidereal")} zodiac, {titleCase(result.methodology.ayanamsa ?? "lahiri")} ayanamsa; the kootas read {result.methodology.kootas_from}.</p>
+      <summary>{t("Sources for the tables")}</summary>
+      <ul>{result.sources.map((source) => <li key={source.source_id}><a href={source.url} target="_blank" rel="noreferrer">{source.title}</a>, {tf("read {date}.", { date: source.accessed_on })} {source.cites} {source.note}</li>)}</ul>
+      <p className="match-note">{tf("Method: {zodiac} zodiac, {ayanamsa} ayanamsa; the kootas read {from}.", { zodiac: t(titleCase(result.methodology.zodiac ?? "sidereal")), ayanamsa: t(titleCase(result.methodology.ayanamsa ?? "lahiri")), from: result.methodology.kootas_from })}</p>
     </details>
   </article>;
 }

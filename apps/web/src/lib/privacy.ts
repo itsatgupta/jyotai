@@ -56,7 +56,8 @@ export function writeConsent(storage: WriteStorage | undefined = globalThis.loca
 
 // Every key JyotAI writes starts with "jyotai-"; these four are the ones in use
 // (NEXT-EXPLAIN-PREVIEW: the owner's preview token, lib/preview.ts).
-export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY, "jyotai-explainer-preview"];
+// NEXT-HINDI-01: and the language choice ("jyotai-language", lib/i18n.ts).
+export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY, "jyotai-explainer-preview", "jyotai-language"];
 
 /** Remove every JyotAI key from the given storages; returns the keys removed. */
 export function clearLocalData(storages: readonly (ClearableStorage | undefined)[] = [safeStorage("localStorage"), safeStorage("sessionStorage")]): string[] {

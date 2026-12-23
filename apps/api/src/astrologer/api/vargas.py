@@ -22,6 +22,8 @@ from astrologer.astrology.swiss_ephemeris import (
 from astrologer.birth.models import BirthInput
 from astrologer.common.config import Settings
 from astrologer.composition.varga_models import VargasResponse
+from astrologer.localization.localize import localize_model
+from astrologer.localization.models import Language, language_field
 
 router = APIRouter(prefix="/api/v1", tags=["vargas"])
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +35,8 @@ class VargasRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     birth_input: BirthInput
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
 
 @router.post("/vargas", response_model=VargasResponse, response_model_exclude_none=True)
@@ -55,4 +59,4 @@ async def divisional_charts(body: VargasRequest, request: Request) -> VargasResp
             detail="The divisional charts could not be shown.",
         ) from error
     _LOGGER.info("vargas_answered charts=%d panel=%s", len(response.charts), panel)
-    return response
+    return localize_model(response, body.language)

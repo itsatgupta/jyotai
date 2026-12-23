@@ -134,7 +134,9 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     assert part_e.count("- [ ] Approve\n") == 0
     assert part_f.count("### F") == part_f.count("Owner-approved (2026-12-20).") == 40
     assert part_f.count("- [ ] Approve\n") == 0
-    assert part_g.count("- [ ] Approve\n") == part_g.count("### G") == 42
+    # NEXT-HINDI-01 step 0 (owner sign-off, 2026-12-20): all 42 Part G texts approved as written.
+    assert part_g.count("### G") == part_g.count("Owner-approved (2026-12-20).") == 42
+    assert part_g.count("- [ ] Approve\n") == 0
     assert "project owner approved (2026-12-04)" in sheet
     assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24

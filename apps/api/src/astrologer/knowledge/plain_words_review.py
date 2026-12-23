@@ -880,17 +880,27 @@ def render(
             )
         ),
         (
-            "7. **Part G** (NEXT-VARGAS-01, DRAFT): the texts of the divisional charts D2, D4, "
+            "7. **Part G** (NEXT-VARGAS-01"
+            + (", DRAFT" if vargas_open else "")
+            + "): the texts of the divisional charts D2, D4, "
             "D7 and D24 (the chart page's tabs and the facts beside Wealth, Property, Children "
             f"and Education answers), in use: {len(vargas) - vargas_open} of {len(vargas)} "
             "owner-approved"
+            + (
+                f" ({', '.join(sorted({day for day in varga_dates if day}))})"
+                if vargas_open < len(vargas)
+                else ""
+            )
             + (
                 f"; {vargas_open} await your sign-off: tick `Approve` or `Change requested`."
                 if vargas_open
                 else ". Nothing to tick."
             )
         ),
-        "8. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "8. **Part H** (NEXT-HINDI-01, DRAFT): the Hindi texts, in use when a reader chooses "
+        "हिंदी, are in their own sheet, `docs/review/hindi-texts-review.md` (by section; tick "
+        "each section there).",
+        "9. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
         "that date, re-renders this sheet and records Parts C to G in "
         "`docs/LAUNCH_CHECKLIST.md`.",
         "",
@@ -1054,13 +1064,21 @@ def render(
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     lines += [
-        f"## Part G. Divisional chart texts ({len(vargas)}; NEXT-VARGAS-01, DRAFT, in use)",
+        f"## Part G. Divisional chart texts ({len(vargas)}; NEXT-VARGAS-01, "
+        + ("DRAFT, " if any(day is None for day in varga_dates) else "")
+        + "in use)",
         "",
         "Written by engineering (2026-12-20) for the D2, D4, D7 and D24: the chart page's tabs "
         "(each chart with its method and verse) and the calculated facts beside a Wealth (D2), "
         "Property (D4), Children (D7) or Education (D24) answer, with the walkthrough of how "
-        "each sign is worked out; in use, as the earlier sections' texts were before your "
-        "sign-off. Every one passes the varga guard (no verdict, outcome, certainty, ranking or "
+        "each sign is worked out; in use"
+        + (
+            ", as the earlier sections' texts were before your sign-off"
+            if any(day is None for day in varga_dates)
+            else "; owner-approved on 2026-12-20 (NEXT-HINDI-01 step 0), the D7 walkthrough's "
+            "'odd sign / even sign' wording for the birth-chart sign included"
+        )
+        + ". Every one passes the varga guard (no verdict, outcome, certainty, ranking or "
         "fear word, and no word naming a sex or a count of children) and the existing guards, "
         "the children hard guards included. The examples are filled from a synthetic birth "
         f"({VARGA_EXAMPLE_BIRTH['birth_date']} 12:00 New Delhi); their values change with each "

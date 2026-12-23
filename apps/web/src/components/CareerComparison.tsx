@@ -1,5 +1,6 @@
 import "./CareerComparison.css";
 import type { CareerYearColumn, CareerYearComparison, ComparisonSentence } from "../lib/contracts";
+import { t, tf } from "../lib/i18n";
 
 type ExplainYear = (question: string, label: string) => void;
 
@@ -23,25 +24,25 @@ function Sentences({ items }: { items: ComparisonSentence[] }) {
 export function CareerComparison({ comparison, onExplainYear, disabled = false }: { comparison: CareerYearComparison; onExplainYear?: ExplainYear; disabled?: boolean }) {
   const [a, b] = comparison.years;
   return <div className="career-comparison" data-comparison-mode={comparison.comparison_mode}>
-    <section className="comparison-direct direct-answer"><h4>Overview</h4><Sentences items={comparison.direct} /></section>
-    <section className="comparison-differs" aria-labelledby={`differs-${a}-${b}`}><h4 id={`differs-${a}-${b}`}>What differs between {a} and {b}</h4><ul>{comparison.differences.map((item, index) => <li key={`${index}-${item.text}`} className={item.basis === "fixed" ? "comparison-fixed" : undefined}>{item.text}</li>)}</ul></section>
-    <section className="comparison-natal"><h4>Same in both years (natal)</h4><Sentences items={comparison.natal_shared} /></section>
-    <details className="comparison-columns-disclosure"><summary>Full side-by-side: {a} and {b}</summary>
-      <div className="comparison-columns" role="group" aria-label={`Side-by-side facts for ${a} and ${b}`}>{comparison.columns.map((column) => <ComparisonColumn key={column.year} column={column} onExplainYear={onExplainYear} disabled={disabled} />)}</div>
+    <section className="comparison-direct direct-answer"><h4>{t("Overview")}</h4><Sentences items={comparison.direct} /></section>
+    <section className="comparison-differs" aria-labelledby={`differs-${a}-${b}`}><h4 id={`differs-${a}-${b}`}>{tf("What differs between {a} and {b}", { a, b })}</h4><ul>{comparison.differences.map((item, index) => <li key={`${index}-${item.text}`} className={item.basis === "fixed" ? "comparison-fixed" : undefined}>{item.text}</li>)}</ul></section>
+    <section className="comparison-natal"><h4>{t("Same in both years (natal)")}</h4><Sentences items={comparison.natal_shared} /></section>
+    <details className="comparison-columns-disclosure"><summary>{tf("Full side-by-side: {a} and {b}", { a, b })}</summary>
+      <div className="comparison-columns" role="group" aria-label={tf("Side-by-side facts for {a} and {b}", { a, b })}>{comparison.columns.map((column) => <ComparisonColumn key={column.year} column={column} onExplainYear={onExplainYear} disabled={disabled} />)}</div>
     </details>
-    <section className="comparison-why"><h4>Why no ranking</h4><Sentences items={comparison.why_no_ranking} /></section>
-    <section className="comparison-limits"><h4>Limitations</h4><Sentences items={comparison.limitations} /></section>
+    <section className="comparison-why"><h4>{t("Why no ranking")}</h4><Sentences items={comparison.why_no_ranking} /></section>
+    <section className="comparison-limits"><h4>{t("Limitations")}</h4><Sentences items={comparison.limitations} /></section>
   </div>;
 }
 
 function ComparisonColumn({ column, onExplainYear, disabled }: { column: CareerYearColumn; onExplainYear?: ExplainYear; disabled: boolean }) {
   return <article className="comparison-column" aria-labelledby={`column-${column.year}`}>
-    <header><h5 id={`column-${column.year}`}>{column.year}</h5><span className="comparison-status">{STATUS_LABEL[column.timing_status]}</span></header>
-    <h6>Calculated periods</h6><Sentences items={column.periods} />
-    <h6>Reviewed timing</h6><Sentences items={column.timing} />
-    <h6>Co-reference links</h6><Sentences items={column.co_references} />
-    <details className="comparison-lord-facts"><summary>Calculated Dasha lord relationships</summary><Sentences items={column.lord_facts} /><p>{column.dasha_interpretation.text}</p></details>
-    <details className="comparison-provenance"><summary>Methodology and versions</summary><dl><dt>Release</dt><dd>{column.manifest_id} {column.manifest_version}</dd><dt>Timing release</dt><dd>{column.timing_release_id} {column.timing_release_version}</dd><dt>Methodology</dt><dd>{column.methodology_version}</dd><dt>Synthesis</dt><dd>{column.synthesis_version ?? "—"}</dd><dt>Answer plan</dt><dd>{column.answer_plan_version ?? "—"}</dd></dl></details>
-    {onExplainYear && <button type="button" className="comparison-explain" disabled={disabled} onClick={() => onExplainYear(`Explain ${column.year}`, `Explain ${column.year}`)}>Explain {column.year}</button>}
+    <header><h5 id={`column-${column.year}`}>{column.year}</h5><span className="comparison-status">{t(STATUS_LABEL[column.timing_status])}</span></header>
+    <h6>{t("Calculated periods")}</h6><Sentences items={column.periods} />
+    <h6>{t("Reviewed timing")}</h6><Sentences items={column.timing} />
+    <h6>{t("Co-reference links")}</h6><Sentences items={column.co_references} />
+    <details className="comparison-lord-facts"><summary>{t("Calculated Dasha lord relationships")}</summary><Sentences items={column.lord_facts} /><p>{column.dasha_interpretation.text}</p></details>
+    <details className="comparison-provenance"><summary>{t("Methodology and versions")}</summary><dl><dt>{t("Release")}</dt><dd>{column.manifest_id} {column.manifest_version}</dd><dt>{t("Timing release")}</dt><dd>{column.timing_release_id} {column.timing_release_version}</dd><dt>{t("Methodology")}</dt><dd>{column.methodology_version}</dd><dt>{t("Synthesis")}</dt><dd>{column.synthesis_version ?? "—"}</dd><dt>{t("Answer plan")}</dt><dd>{column.answer_plan_version ?? "—"}</dd></dl></details>
+    {onExplainYear && <button type="button" className="comparison-explain" disabled={disabled} onClick={() => onExplainYear(`Explain ${column.year}`, tf("Explain {year}", { year: column.year }))}>{tf("Explain {year}", { year: column.year })}</button>}
   </article>;
 }

@@ -1,5 +1,6 @@
 import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
+import { t, tf, withLanguage } from "./i18n";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -17,21 +18,21 @@ function errorMessage(payload: unknown, status: number, path: string): string {
       const loc = item.loc.filter((part: unknown): part is string => typeof part === "string");
       const field = loc.at(-1);
       if (field === "birth_input" && "msg" in item && typeof item.msg === "string") {
-        if (item.msg.includes("ambiguous")) return ["Birth time occurs twice in that timezone. Choose an unambiguous time."];
-        if (item.msg.includes("do not exist")) return ["Birth time does not exist in that timezone. Choose another time."];
+        if (item.msg.includes("ambiguous")) return [t("Birth time occurs twice in that timezone. Choose an unambiguous time.")];
+        if (item.msg.includes("do not exist")) return [t("Birth time does not exist in that timezone. Choose another time.")];
       }
       if (!field || !fieldNames[field]) return [];
-      return [`${fieldNames[field]} is invalid or missing. Check this field and try again.`];
+      return [tf("{field} is invalid or missing. Check this field and try again.", { field: t(fieldNames[field]) })];
     });
     console.warn("API validation failed", { route, status, fields: [...new Set(detail.flatMap((item: unknown) => {
       if (!item || typeof item !== "object" || !("loc" in item) || !Array.isArray(item.loc)) return [];
       return item.loc.filter((part: unknown): part is string => typeof part === "string" && part in fieldNames);
     }))] });
-    return [...new Set(fields)].join(" ") || "Check the entered details and try again.";
+    return [...new Set(fields)].join(" ") || t("Check the entered details and try again.");
   }
   if (status === 409 && typeof detail === "string") return detail;
   console.warn("API request failed", { route, status });
-  return status >= 500 ? "The service is temporarily unavailable. Please try again." : "Please check your details and try again.";
+  return t(status >= 500 ? "The service is temporarily unavailable. Please try again." : "Please check your details and try again.");
 }
 
 export class ApiError extends Error {
@@ -61,28 +62,28 @@ export const api = {
     post<Context>("/api/v1/context/snapshot", { birth_input, as_of }),
   // NEXT-EXPLAIN-PREVIEW: only the two answer requests carry the owner's preview token, and
   // only when this browser stored one (opened once with ?preview=<token>).
-  analyze: (request: AnalyzeRequest) => post<AnalysisResult>("/api/v1/analyze", request, undefined, previewHeaders()),
+  analyze: (request: AnalyzeRequest) => post<AnalysisResult>("/api/v1/analyze", withLanguage(request), undefined, previewHeaders()),
   consultation: (request: AnalyzeRequest & { consultation_id?: string; reference_turn_id?: string; claim_ids?: string[] }) =>
-    post<ConsultationResponse>("/api/v1/consultation", request, undefined, previewHeaders()),
+    post<ConsultationResponse>("/api/v1/consultation", withLanguage(request), undefined, previewHeaders()),
   // NEXT-ASTRO-VIEW-01: the Astrologer's view for an answer's ticket, after the answer is shown
   // (the ticket travels in the body; the server answers it only for the flag or the token).
   astroView: (ticket: string) =>
     post<AstroViewResponse>("/api/v1/astro-view", { ticket }, undefined, previewHeaders()),
   dashboardInsights: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
-    post<DashboardInsightsResult>("/api/v1/insights/dashboard", { birth_input, as_of }),
+    post<DashboardInsightsResult>("/api/v1/insights/dashboard", withLanguage({ birth_input, as_of })),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
     post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),
   // NEXT-MATCHING-01: "Match two charts". Stateless on the server: nothing is kept; the preview
   // token (if this browser stored one) opens the walkthrough as it does for answers.
-  matching: (request: MatchingRequest) => post<MatchingResponse>("/api/v1/matching", request, undefined, previewHeaders()),
+  matching: (request: MatchingRequest) => post<MatchingResponse>("/api/v1/matching", withLanguage(request), undefined, previewHeaders()),
   // NEXT-YOGAS-01: the yogas met in the reader's D1 (the walkthrough where the panel is on).
-  yogas: (birth_input: BirthInput) => post<YogasResponse>("/api/v1/yogas", { birth_input }, undefined, previewHeaders()),
+  yogas: (birth_input: BirthInput) => post<YogasResponse>("/api/v1/yogas", withLanguage({ birth_input }), undefined, previewHeaders()),
   // NEXT-TRANSITS-01: "Transits now" for today (no date) or a chosen date (YYYY-MM-DD).
   // NEXT-VARGAS-01: the D2, D4, D7 and D24 (the walkthrough where the panel is on).
-  vargas: (birth_input: BirthInput) => post<VargasResponse>("/api/v1/vargas", { birth_input }, undefined, previewHeaders()),
+  vargas: (birth_input: BirthInput) => post<VargasResponse>("/api/v1/vargas", withLanguage({ birth_input }), undefined, previewHeaders()),
   transits: (birth_input: BirthInput, date?: string) =>
-    post<TransitsResponse>("/api/v1/transits", { birth_input, ...(date ? { date } : {}) }, undefined, previewHeaders()),
+    post<TransitsResponse>("/api/v1/transits", withLanguage({ birth_input, ...(date ? { date } : {}) }), undefined, previewHeaders()),
   // NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state on the server.
   forgetConsultations: (consultation_ids: string[]) =>
     post<{ status: "deleted" }>("/api/v1/consultation/forget", { consultation_ids }),

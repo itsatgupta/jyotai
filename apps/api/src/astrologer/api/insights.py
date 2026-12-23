@@ -14,6 +14,7 @@ from astrologer.application.dashboard_insights import (
 from astrologer.astrology.swiss_ephemeris import SwissEphemerisCalculationError
 from astrologer.composition import AnswerCompositionError, DeterministicAnswerComposer
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
+from astrologer.localization.localize import localize_model
 
 router = APIRouter(prefix="/api/v1/insights", tags=["insights"])
 
@@ -34,7 +35,7 @@ async def dashboard_insights(
 ) -> DashboardInsightsResult:
     """Return fixed exact-domain insights without invoking question routing."""
     try:
-        return service.retrieve(request)
+        return localize_model(service.retrieve(request), request.language)
     except DeterministicContextInputError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(error)

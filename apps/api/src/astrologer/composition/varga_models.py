@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from astrologer.astrology.chart import ZodiacSign
 from astrologer.knowledge.varga_interpretation import VargaSource
+from astrologer.localization.models import Localization, localization_field
 
 VARGAS_RESPONSE_VERSION: Final = "vargas-response-v1"
 VARGAS_PANEL_VERSION: Final = "vargas-panel-v1"
@@ -106,6 +107,8 @@ class VargasResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     response_version: Literal["vargas-response-v1"] = VARGAS_RESPONSE_VERSION
     calculation_version: Literal["vargas-v2"] = VARGAS_CALCULATION_VERSION
     lead: str

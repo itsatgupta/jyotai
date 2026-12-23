@@ -16,6 +16,12 @@ from astrologer.application.analyze import (
 from astrologer.birth.models import BirthInput
 from astrologer.composition import ComposedAnswer, DeterministicAnswerComposer
 from astrologer.evidence import EvidenceSelectionResult, InterpretationEvidenceBuilder
+from astrologer.localization.models import (
+    Language,
+    Localization,
+    language_field,
+    localization_field,
+)
 from astrologer.questions.models import (
     QuestionDomain,
     QuestionIntent,
@@ -46,6 +52,8 @@ class DashboardInsightsRequest(BaseModel):
 
     birth_input: BirthInput
     as_of: datetime
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
     @field_validator("as_of")
     @classmethod
@@ -73,6 +81,8 @@ class DashboardInsightsResult(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     insights: tuple[DashboardInsight, ...]
 
 

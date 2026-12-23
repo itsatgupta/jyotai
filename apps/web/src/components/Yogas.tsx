@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import "./Yogas.css";
 import { api } from "../lib/api";
 import type { BirthInput, YogasResponse } from "../lib/contracts";
-import { titleCase } from "../lib/format";
+import { ordinalLabel, planetName, t } from "../lib/i18n";
 import { PLAIN_WORDS_HEADING } from "./PlainWords";
 
 // NEXT-YOGAS-01: "Yogas in your chart" (owner's brief, 2026-12-14). The texts come from the API
@@ -13,10 +13,7 @@ import { PLAIN_WORDS_HEADING } from "./PlainWords";
 export const YOGAS_HEADING = "Yogas in your chart";
 export const YOGAS_SOURCES_HEADING = "Sources for the conditions";
 
-function ordinal(value: number): string {
-  if (value % 100 >= 11 && value % 100 <= 13) return `${value}th`;
-  return `${value}${({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[value % 10] ?? "th"}`;
-}
+const ordinal = ordinalLabel;
 
 function isYogas(value: unknown): value is YogasResponse {
   return typeof value === "object" && value !== null && Array.isArray((value as YogasResponse).yogas) && Array.isArray((value as YogasResponse).notes);
@@ -32,21 +29,21 @@ export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse;
     <p className="yogas-lead">{result.lead}</p>
     {result.yogas.length > 0 && <ul className="yogas-list">{result.yogas.map((yoga) => <li key={yoga.yoga_id} className="yoga-item" data-yoga={yoga.yoga_id} data-family={yoga.family}>
       <Item className="yoga-name">{yoga.name}{yoga.family_name !== yoga.name && <span className="yoga-family"> · {yoga.family_name}</span>}</Item>
-      <p className="yoga-condition"><span className="yoga-label">Condition:</span> {yoga.condition}</p>
-      <p className="yoga-met"><span className="yoga-label">In your chart:</span> {yoga.met}</p>
-      <p className="yoga-involved"><span className="yoga-label">Planets:</span> {yoga.planets.map(titleCase).join(", ")} · <span className="yoga-label">Houses:</span> {yoga.houses.map(ordinal).join(", ")}</p>
-      <p className="yoga-source"><span className="yoga-label">Source:</span> {yoga.source_ids.length ? yoga.source_ids.map((id) => sources.get(id)?.cite ?? id).join("; ") : yoga.source_note}</p>
+      <p className="yoga-condition"><span className="yoga-label">{t("Condition:")}</span> {yoga.condition}</p>
+      <p className="yoga-met"><span className="yoga-label">{t("In your chart:")}</span> {yoga.met}</p>
+      <p className="yoga-involved"><span className="yoga-label">{t("Planets:")}</span> {yoga.planets.map(planetName).join(", ")} · <span className="yoga-label">{t("Houses:")}</span> {yoga.houses.map(ordinal).join(", ")}</p>
+      <p className="yoga-source"><span className="yoga-label">{t("Source:")}</span> {yoga.source_ids.length ? yoga.source_ids.map((id) => sources.get(id)?.cite ?? id).join("; ") : yoga.source_note}</p>
     </li>)}</ul>}
     {result.notes.map((note) => <p key={note} className="yogas-note">{note}</p>)}
-    {result.readings.length > 0 && <div className="yogas-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{reading.label}</span> {reading.text}</p>)}</div>}
+    {result.readings.length > 0 && <div className="yogas-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}</div>}
     {result.plain_words && <details className="yogas-plain-words" data-template={result.plain_words.template_version}>
-      <summary>{PLAIN_WORDS_HEADING}</summary>
+      <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="yogas-plain-words-label">{result.plain_words.label}</p>
       {result.plain_words.paragraphs.map((paragraph, index) => <p className="yogas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-yoga={paragraph.yoga_id ?? undefined}>{paragraph.heading && <strong className="yoga-walkthrough-heading">{paragraph.heading}. </strong>}{paragraph.text}</p>)}
     </details>}
     {result.sources.length > 0 && <details className="yogas-sources">
-      <summary>{YOGAS_SOURCES_HEADING}</summary>
-      <ul>{result.sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}{source.url && <> (<a href={source.url} target="_blank" rel="noreferrer">link</a>)</>}: <q lang={/[ऀ-ॿ]/.test(source.quote) ? "sa" : "en"}>{source.quote}</q>{source.note && <> {source.note}</>}</li>)}</ul>
+      <summary>{t(YOGAS_SOURCES_HEADING)}</summary>
+      <ul>{result.sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}{source.url && <> (<a href={source.url} target="_blank" rel="noreferrer">{t("link")}</a>)</>}: <q lang={/[ऀ-ॿ]/.test(source.quote) ? "sa" : "en"}>{source.quote}</q>{source.note && <> {source.note}</>}</li>)}</ul>
     </details>}
   </div>;
 }
@@ -62,16 +59,16 @@ export function YogasSection({ birth }: { birth: BirthInput }) {
     api.yogas(birth).then((response) => {
       if (!active) return;
       if (isYogas(response)) setResult(response);
-      else setError("The yogas are temporarily unavailable.");
+      else setError(t("The yogas are temporarily unavailable."));
     }).catch((reason: unknown) => {
-      if (active) setError(reason instanceof Error ? reason.message : "The yogas are temporarily unavailable.");
+      if (active) setError(reason instanceof Error ? reason.message : t("The yogas are temporarily unavailable."));
     });
     return () => { active = false; };
   }, [birth]);
   return <section className="yogas-section" id="yogas" aria-labelledby="yogas-heading">
-    <div className="workspace-title"><span className="eyebrow">Calculated facts</span><h2 id="yogas-heading">{YOGAS_HEADING}</h2></div>
+    <div className="workspace-title"><span className="eyebrow">{t("Calculated facts")}</span><h2 id="yogas-heading">{t(YOGAS_HEADING)}</h2></div>
     {error && <p className="section-status" role="status">{error}</p>}
-    {!error && !result && <p className="section-status">Checking the yogas in your chart…</p>}
+    {!error && !result && <p className="section-status">{t("Checking the yogas in your chart…")}</p>}
     {result && <YogasList result={result} />}
   </section>;
 }
@@ -79,5 +76,5 @@ export function YogasSection({ birth }: { birth: BirthInput }) {
 /** Beside a Career or Wealth answer: that domain's yogas, when one is met. */
 export function YogasInAnswer({ result }: { result?: YogasResponse | null }) {
   if (!result || !isYogas(result) || !result.yogas.length) return null;
-  return <section className="yogas-in-answer" aria-label={YOGAS_HEADING}><h4>{YOGAS_HEADING}</h4><YogasList result={result} headingLevel={4} /></section>;
+  return <section className="yogas-in-answer" aria-label={t(YOGAS_HEADING)}><h4>{t(YOGAS_HEADING)}</h4><YogasList result={result} headingLevel={4} /></section>;
 }

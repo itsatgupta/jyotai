@@ -21,6 +21,8 @@ from astrologer.astrology.swiss_ephemeris import (
 )
 from astrologer.birth.models import BirthInput
 from astrologer.common.config import Settings
+from astrologer.localization.localize import localize_model
+from astrologer.localization.models import Language, language_field
 
 router = APIRouter(prefix="/api/v1", tags=["matching"])
 _LOGGER = logging.getLogger(__name__)
@@ -36,6 +38,8 @@ class MatchingRequest(BaseModel):
     second: BirthInput
     first_side: MatchSide
     question: str | None = Field(default=None, max_length=500)
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
 
 @router.post("/matching", response_model=MatchingResponse, response_model_exclude_none=True)
@@ -71,4 +75,4 @@ async def match_two_charts(body: MatchingRequest, request: Request) -> MatchingR
         response.reply.kind.value if response.reply else "none",
         panel,
     )
-    return response
+    return localize_model(response, body.language)

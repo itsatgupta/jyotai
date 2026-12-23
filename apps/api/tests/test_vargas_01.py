@@ -592,15 +592,17 @@ def test_the_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> 
 # --- Part G of the owner's sheet ------------------------------------------------------------------
 
 
-def test_part_g_lists_every_divisional_text_as_draft() -> None:
+def test_part_g_lists_every_divisional_text_owner_approved() -> None:
+    # NEXT-HINDI-01 step 0 (owner sign-off, 2026-12-20): all 42 approved as written, the D7
+    # walkthrough's "odd sign / even sign" wording for the birth-chart sign included.
     texts = varga_texts()
     titles = [title for title, _ in texts]
     assert len(titles) == len(set(titles)) == 42
     approvals = matching_text_approvals()
-    assert all(matching_text_approved_on(t, x, approvals) is None for t, x in texts)
-    assert (
-        "## Part G. Divisional chart texts (42; NEXT-VARGAS-01, DRAFT, in use)" in SHEET.read_text()
-    )
+    assert all(matching_text_approved_on(t, x, approvals) == "2026-12-20" for t, x in texts)
+    sheet = SHEET.read_text()
+    assert "## Part G. Divisional chart texts (42; NEXT-VARGAS-01, in use)" in sheet
+    assert "42 of 42 owner-approved (2026-12-20). Nothing to tick." in sheet
 
 
 def test_the_webs_texts_on_the_sheet_are_the_webs() -> None:
