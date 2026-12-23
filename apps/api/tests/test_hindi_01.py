@@ -419,8 +419,16 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6"]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == len(CATALOGUE)
     assert len(parts[0].texts) == len(_web_hindi())
-    assert "DRAFT, in use." in sheet and "Owner-approved" not in sheet
+    # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23).
+    assert sum(len(part.texts) for part in parts) == 1474
+    assert all(hindi_review.approved_on(part) == "2026-12-23" for part in parts)
+    assert all(not hindi_review.new_texts(part) for part in parts)
+    assert "DRAFT, in use." not in sheet and "- [ ]" not in sheet
+    assert sheet.count("Owner-approved (2026-12-23).") == 6
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
+    owner = (REPO / "docs" / "review" / "hindi-texts-review.owner-2026-12-23.md").read_text()
+    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+    assert owner.count("- [x] Approve all") == 6 and "- [ ] Approve" not in owner
 
 
 def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections
@@ -442,9 +450,60 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     assert data["label"] == "owner-approved, not independently certified"
     h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
     assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
+    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 30
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
+    assert hindi_review.new_texts(changed, data["approvals"]) == (("x", "बदला हुआ"),)
     assert "Owner-approved (2026-12-23)." in hindi_review.render(record=record)
+
+
+def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """NEXT-HINDI-02: the owner's approval covers the texts as written; a text added later is
+    listed in its section as new (DRAFT, in use) with its own tick, and the rest stay approved."""
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    record.write_text(hindi_review.RECORD.read_text())
+    real = hindi_review.sections
+    added = ("A new text", "एक नया पाठ")
+
+    def grown(web: Path = hindi_review.WEB_HINDI) -> tuple[hindi_review.Section, ...]:
+        parts = list(real(web))
+        parts[2] = hindi_review.Section("H3", parts[2].title, (*parts[2].texts, added))
+        return tuple(parts)
+
+    monkeypatch.setattr(hindi_review, "sections", grown)
+    h3 = hindi_review.sections()[2]
+    given = hindi_review.approvals(record)
+    assert hindi_review.new_texts(h3, given) == (added,)
+    assert hindi_review.approved_on(h3, given) is None
+    sheet = hindi_review.render(record=record)
+    assert "52 texts. 1 new since then, DRAFT, in use (below)." in sheet
+    assert sheet.count("- [ ] Approve") == 1 and "- [ ] Approve the 1 new texts of H3" in sheet
+    ticked = sheet.replace("- [ ] Approve the 1 new texts", "- [x] Approve the 1 new texts")
+    outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
+    assert outcome == {"approved": ["H3"], "change_requested": [], "unticked": []}
+    given = hindi_review.approvals(record)
+    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2027-01-05"
+    assert len(given["H3"]) == 2 and len(given["H3"][1]["text_sha256"]) == 1
+
+
+def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    sheet = hindi_review.render(record=record)
+    h6 = sheet.index("## H6.")
+    sheet = sheet[:h6] + sheet[h6:].replace("- [ ] Change requested", "- [x] Change requested")
+    outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
+    assert outcome["change_requested"] == ["H6"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:

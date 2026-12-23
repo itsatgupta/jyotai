@@ -897,9 +897,10 @@ def render(
                 else ". Nothing to tick."
             )
         ),
-        "8. **Part H** (NEXT-HINDI-01, DRAFT): the Hindi texts, in use when a reader chooses "
-        "हिंदी, are in their own sheet, `docs/review/hindi-texts-review.md` (by section; tick "
-        "each section there).",
+        "8. **Part H** (NEXT-HINDI-01; owner-approved 2026-12-23, NEXT-HINDI-02): the Hindi "
+        "texts, in use when a reader chooses हिंदी, are in their own sheet, "
+        "`docs/review/hindi-texts-review.md` (by section; a text added later is listed there "
+        "as new, with its own tick).",
         "9. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
         "that date, re-renders this sheet and records Parts C to G in "
         "`docs/LAUNCH_CHECKLIST.md`.",

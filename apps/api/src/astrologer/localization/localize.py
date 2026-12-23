@@ -3,7 +3,7 @@
 The English pipeline is untouched: an endpoint builds its English response as before and, only
 when the request asks for ``language="hi"``, this module returns a copy whose displayed texts are
 Hindi.  Each text is matched whole, or sentence by sentence, against the fixed patterns of
-``localization.catalogue`` (the owner's DRAFT texts, Part H of the review sheet).
+``localization.catalogue`` (the owner's texts, Part H, owner-approved 2026-12-23).
 
 Expert-held texts stay in English: admitted rule texts, their plain-words paraphrases, the
 astrologer's commentaries, the readings under general approval with their justifications, and

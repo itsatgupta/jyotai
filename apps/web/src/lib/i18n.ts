@@ -1,6 +1,6 @@
 // NEXT-HINDI-01: English / हिंदी. The choice is remembered in this browser ("jyotai-language") and
 // cleared by "Delete my data" (every "jyotai-" key is). The web's own texts are translated here
-// from a fixed dictionary (lib/hindi.ts, DRAFT for the owner, Part H of the review sheet); the
+// from a fixed dictionary (lib/hindi.ts, owner-approved 2026-12-23, Part H of the review sheet); the
 // API returns its answers in Hindi when a request carries language "hi". English is unchanged:
 // an English request carries no language field.
 import { HINDI, HINDI_NAKSHATRAS, HINDI_PLANETS, HINDI_SIGNS, HINDI_MONTHS } from "./hindi";

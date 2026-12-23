@@ -1,4 +1,4 @@
-// NEXT-HINDI-01: the Hindi of the web's own texts (DRAFT for the owner's sign-off, Part H of
+// NEXT-HINDI-01: the Hindi of the web's own texts (owner-approved 2026-12-23, Part H of
 // docs/review/plain-words-review.md), keyed by the English text the web shows. Natural Hindi,
 // astrology terms in their usual Hindi/Sanskrit form (लग्न, महादशा, भाव), numbers in Western
 // digits. The API translates its own answers (apps/api/src/astrologer/localization); admitted
