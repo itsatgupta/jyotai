@@ -1,5 +1,5 @@
 """NEXT-TRANSITS-01: combustion, Gajakesari yoga's second clause, transits (gochara), the
-transit questions, the transit readings (DRAFT) and their review pack, and the cross-check.
+transit questions, the transit readings and their review pack, and the cross-check.
 
 Synthetic births only.  A unit case may place planets where no sky could (its longitudes are set
 by hand); the calculated cases use real ephemeris positions for synthetic births.
@@ -62,6 +62,11 @@ from astrologer.composition.transit_guard import (
     transit_wording_violation,
 )
 from astrologer.composition.yoga_guard import yoga_wording_violation
+from astrologer.knowledge.owner_approval import (
+    OWNER_APPROVED,
+    OWNER_APPROVED_LABEL,
+    REVIEWER_LABEL,
+)
 from astrologer.knowledge.plain_words_review import transit_texts
 from astrologer.knowledge.transit_interpretation import (
     TRANSIT_SOURCES,
@@ -296,10 +301,11 @@ def test_the_second_clause_is_shown_with_its_condition_source_and_walkthrough() 
         assert yoga_wording_violation(yoga.met) is None
         assert result.plain_words is not None
         texts = [paragraph.text for paragraph in result.plain_words.paragraphs]
+        fixed = [p.text for p in result.plain_words.paragraphs if p.topic != "reading"]
         said = [sentence for text in texts for sentence in sentences(text)]
         assert len(said) == len(set(said))
         assert any("the verse's second condition for Gajakesari yoga" in t for t in texts)
-        assert all(yoga_wording_violation(text) is None for text in texts)
+        assert all(yoga_wording_violation(text) is None for text in fixed)
 
 
 def test_in_ten_years_of_noon_births_the_clause_is_rare() -> None:
@@ -522,7 +528,8 @@ def test_transits_now_shows_calculated_facts_saturn_and_jupiter_first() -> None:
     assert all(
         RETROGRADE_LINE not in item.line for item in result.planets if item.body in ("rahu", "ketu")
     )
-    assert result.readings == () and result.interpretation_release.endswith("@v1")
+    assert [r.body for r in result.readings] == ["saturn", "jupiter"]
+    assert result.interpretation_release.endswith("@v2")
     texts = [result.lead, *result.notes, *(i.line for i in (*result.highlighted, *result.planets))]
     assert all(transit_wording_violation(text) is None for text in texts)
 
@@ -531,12 +538,14 @@ def test_the_walkthrough_counts_each_sign_once_and_says_each_sentence_once() -> 
     result = _transits()
     assert result.plain_words is not None
     paragraphs = result.plain_words.paragraphs
-    assert [p.topic for p in paragraphs][0] == "basis" and paragraphs[-1].topic == "pending"
+    assert [p.topic for p in paragraphs][0] == "basis" and paragraphs[-1].topic == "nodes"
     signs = [p.heading for p in paragraphs if p.topic == "sign"]
     assert "Leo: Jupiter and Mars" in signs and len(signs) == len(set(signs)) == 8
     said = [sentence for p in paragraphs for sentence in sentences(p.text)]
     assert len(said) == len(set(said))
     assert all(transit_wording_violation(p.text) is None for p in paragraphs)
+    readings = [p for p in paragraphs if p.topic == "reading"]
+    assert len(readings) == 2 and {p.label for p in readings} == {OWNER_APPROVED_LABEL}
     assert _transits(panel=False).plain_words is None
 
 
@@ -576,8 +585,10 @@ def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
         instant=instant_for(ON, chart.birth_input.timezone, datetime.now(UTC)),
         interpretation=approved,
     )
-    (reading,) = result.readings
-    assert reading.text == target.text and reading.label == "Reviewed by Pandit Shastri"
+    # Saturn is in the 5th from this Moon; Jupiter's reading keeps the owner's label.
+    saturn, jupiter = result.readings
+    assert saturn.text == target.text and saturn.label == REVIEWER_LABEL
+    assert jupiter.body == "jupiter" and jupiter.label == OWNER_APPROVED_LABEL
 
 
 def test_the_fixed_texts_pass_the_transit_guard() -> None:
@@ -648,30 +659,37 @@ def test_the_transits_endpoint(caplog: pytest.LogCaptureFixture) -> None:
     assert "1990-01-21" not in logged and "28.61" not in logged
 
 
-# --- the readings (DRAFT) and the review pack -------------------------------------------------
+# --- the readings and the review pack ---------------------------------------------------------
 
 
-def test_the_readings_are_draft_cited_and_pass_the_reading_guard() -> None:
+def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> None:
     corpus = active_transit_interpretation()
-    assert corpus.release_id == "jyotish.transit.interpretation@v1"
-    assert len(corpus.readings) == 24 and corpus.approved() == {}
+    assert corpus.release_id == "jyotish.transit.interpretation@v2"
+    assert len(corpus.readings) == len(corpus.shown()) == 24 and corpus.approved() == {}
     assert {(r.body, r.house_from_moon) for r in corpus.readings} == {
         (body, house) for body in ("saturn", "jupiter") for house in range(1, 13)
     }
     for reading in corpus.readings:
-        assert reading.status == "DRAFT" and reading.verse_quote
+        assert reading.status == OWNER_APPROVED and reading.verse_quote
         assert reading.source_ids[0] == "phaladeepika.26.1"
         assert all(source in TRANSIT_SOURCES for source in reading.source_ids)
         assert transit_reading_violation(reading.text) is None, reading.reading_id
         assert transit_wording_violation(reading.text) is None, reading.reading_id
 
 
-def test_no_response_sends_a_draft_reading() -> None:
-    sent = json.dumps(_transits().model_dump(mode="json"), ensure_ascii=False)
-    assert not any(r.text in sent for r in active_transit_interpretation().readings)
+def test_only_the_readings_of_saturn_and_jupiter_where_they_are_now_are_sent() -> None:
+    result = _transits()
+    corpus = active_transit_interpretation()
+    places = {(item.body, item.house_from_moon) for item in result.highlighted}
+    sent = json.dumps(result.model_dump(mode="json"), ensure_ascii=False)
+    # By its first sentence: one the two readings share is said once.
+    first = {(r.body, r.house_from_moon): sentences(r.text)[0] for r in corpus.readings}
+    assert {place for place, text in first.items() if text in sent} == places
+    assert {r.label for r in result.readings} == {OWNER_APPROVED_LABEL}
+    assert "awaits" not in " ".join(result.notes)
 
 
-def test_the_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> None:
+def test_the_pack_is_current_and_only_the_reviewers_ticks_make_one_reviewed() -> None:
     corpus = active_transit_interpretation()
     pack = PACK.read_text()
     assert pack == render(corpus)
@@ -679,7 +697,7 @@ def test_the_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> 
     first = corpus.readings[0].reading_id
     ticked = pack.replace("- [ ] Approve\n", "- [x] Approve\n", 1)
     updated, outcome = apply_review(ticked, corpus, approved_on=ON)
-    assert outcome["approved"] == [first] and updated.version == "v2"
+    assert outcome["approved"] == [first] and updated.version == "v3"
     assert set(updated.approved()) == {
         (corpus.readings[0].body, corpus.readings[0].house_from_moon)
     }

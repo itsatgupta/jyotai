@@ -715,6 +715,12 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["children_parity_journeys"], result["children_parity_counts"] = _run_devanagari(
         CHILDREN_PARITY_FIXTURE, labels=True
     )
+    # v47 (NEXT-V1-ENABLE-ALL): the 50 readings of the matching, yoga, transit and divisional-chart
+    # packs and the Hindi of the 122 expert-held texts are shown on the owner's approval, labelled
+    # "Pandit Shastri's review pending"; without them the run is v46's.
+    result["result_version"] = "consultation_quality_v47"
+    result["comparison_baseline"] = "consultation_quality_v46"
+    result["enable_all_counts"] = _run_enable_all()
     return result
 
 
@@ -3904,7 +3910,7 @@ def _run_matching() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     from astrologer.knowledge.matching_interpretation import active_matching_interpretation
 
     fixture = json.loads(MATCHING_FIXTURE.read_text())
-    drafts = [reading.text for reading in active_matching_interpretation().readings]
+    drafts = _unshown(active_matching_interpretation())
     clients = {
         flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
         for flag in (False, True)
@@ -4007,6 +4013,49 @@ def _run_matching() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     }
 
 
+# --- the readings (shown since v47, NEXT-V1-ENABLE-ALL) ---------------------------------------
+
+# The verse's word, quoted once in the D7's reading as the gloss the varga guard allows by name.
+_SEX_GLOSS: Final = "(पुत्र; the text says 'son')"
+
+
+def _names_a_sex(text: str) -> bool:
+    return bool(_SEX_WORDS.search(text.replace(_SEX_GLOSS, "")))
+
+
+def _walk_dicts(value: Any) -> list[dict[str, Any]]:
+    if isinstance(value, dict):
+        return [value, *(found for item in value.values() for found in _walk_dicts(item))]
+    if isinstance(value, list):
+        return [found for item in value for found in _walk_dicts(item)]
+    return []
+
+
+def _unshown(corpus: Any) -> list[str]:
+    """The texts of the readings that may not be shown (DRAFT, held or rejected)."""
+    shown = corpus.shown()
+    texts = {r.text for r in (shown.values() if isinstance(shown, dict) else shown)}
+    return [reading.text for reading in corpus.readings if reading.text not in texts]
+
+
+def _reading_guard(corpus: Any, wording: Any, reading_guard: Any) -> Any:
+    """``wording`` for the fixed texts, and for a shown reading (whole, or without a sentence said
+    before) the guard written for the readings."""
+    shown = corpus.shown()
+    known = {
+        part.strip()
+        for reading in (shown.values() if isinstance(shown, dict) else shown)
+        for part in _PANEL_SENTENCE.split(reading.text)
+    }
+
+    def check(text: str) -> str | None:
+        parts = [part.strip() for part in _PANEL_SENTENCE.split(text) if part.strip()]
+        guard = reading_guard if parts and all(part in known for part in parts) else wording
+        return guard(text)  # type: ignore[no-any-return]
+
+    return check
+
+
 # --- v41 (NEXT-YOGAS-01) --------------------------------------------------------------------
 
 _FEAR_BASED_YOGAS: Final = re.compile(r"\b(?:kemadrum\w*|daridr\w*|shakat\w*)\b", re.IGNORECASE)
@@ -4063,10 +4112,13 @@ def _yoga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]])
     domain's yogas, every guard, no reading shown, no fear-based yoga, no sentence twice."""
     from astrologer.application.yogas import DOMAIN_FAMILIES
     from astrologer.astrology.yogas import FAMILY_OF, YogaKind
-    from astrologer.composition.yoga_guard import yoga_wording_violation
+    from astrologer.composition.yoga_guard import reading_violation, yoga_wording_violation
     from astrologer.knowledge.yoga_interpretation import active_yoga_interpretation
 
-    drafts = [reading.text for reading in active_yoga_interpretation().readings]
+    drafts = _unshown(active_yoga_interpretation())
+    violation = _reading_guard(
+        active_yoga_interpretation(), yoga_wording_violation, reading_violation
+    )
     families = {
         domain: {family.value for family in found} for domain, found in DOMAIN_FAMILIES.items()
     }
@@ -4125,7 +4177,7 @@ def _yoga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]])
                         )
                     texts = _yoga_texts(yogas)
                     counts["guard_violations"] += sum(
-                        yoga_wording_violation(text) is not None for text in texts if text
+                        violation(text) is not None for text in texts if text
                     )
                     counts["fear_based_yogas_shown"] += sum(
                         bool(_FEAR_BASED_YOGAS.search(text)) for text in texts
@@ -4145,7 +4197,7 @@ def _yoga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]])
                 continue
             counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(panel["paragraphs"])
             counts["guard_violations_in_walkthroughs"] += sum(
-                yoga_wording_violation(text) is not None for text in _yoga_texts(yogas) if text
+                violation(text) is not None for text in _yoga_texts(yogas) if text
             )
             counts["walkthrough_paragraphs_per_yoga"] += sum(
                 paragraph["topic"] == "yoga" for paragraph in panel["paragraphs"]
@@ -4169,11 +4221,14 @@ def _run_yogas() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     from astrologer.astrology.yogas import FAMILY_OF, YogaKind
     from astrologer.composition.comparison_guard import RANKING_LANGUAGE
     from astrologer.composition.matching_guard import matching_wording_violation
-    from astrologer.composition.yoga_guard import yoga_wording_violation
+    from astrologer.composition.yoga_guard import reading_violation, yoga_wording_violation
     from astrologer.knowledge.yoga_interpretation import active_yoga_interpretation
 
     fixture = json.loads(YOGAS_FIXTURE.read_text())
-    drafts = [reading.text for reading in active_yoga_interpretation().readings]
+    drafts = _unshown(active_yoga_interpretation())
+    violation = _reading_guard(
+        active_yoga_interpretation(), yoga_wording_violation, reading_violation
+    )
     clients = {
         flag: TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=flag)))
         for flag in (False, True)
@@ -4208,9 +4263,7 @@ def _run_yogas() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         counts["walkthroughs_flag_off"] += "plain_words" in data_off
         for data in (data_off, data_on):
             texts = _yoga_texts(data)
-            counts["guard_violations"] += sum(
-                yoga_wording_violation(text) is not None for text in texts if text
-            )
+            counts["guard_violations"] += sum(violation(text) is not None for text in texts if text)
             counts["fear_based_yogas_shown"] += sum(
                 bool(_FEAR_BASED_YOGAS.search(text)) for text in texts
             )
@@ -4649,12 +4702,16 @@ def _run_transits() -> tuple[dict[str, Any], dict[str, Any]]:
     from astrologer.astrology.gochara import GocharaEngine
     from astrologer.astrology.yogas import YogaKind
     from astrologer.birth.models import BirthInput
-    from astrologer.composition.transit_guard import transit_wording_violation
+    from astrologer.composition.transit_guard import (
+        transit_reading_violation,
+        transit_wording_violation,
+    )
     from astrologer.knowledge.transit_interpretation import active_transit_interpretation
 
     fixture = json.loads(TRANSITS_FIXTURE.read_text())
     corpus = active_transit_interpretation()
-    drafts = [reading.text for reading in corpus.readings]
+    drafts = _unshown(corpus)
+    violation = _reading_guard(corpus, transit_wording_violation, transit_reading_violation)
     held = [reading.text for reading in corpus.readings if reading.status == "HELD"]
     signs = list(ZodiacSign)
     clients = {
@@ -4734,7 +4791,7 @@ def _run_transits() -> tuple[dict[str, Any], dict[str, Any]]:
             for data in (data_off, data_on):
                 texts = _transit_texts(data)
                 counts["guard_violations"] += sum(
-                    transit_wording_violation(text) is not None for text in texts if text
+                    violation(text) is not None for text in texts if text
                 )
                 counts["dosha_remedy_warning_or_fear_words"] += sum(
                     bool(_DOSHA_OR_REMEDY.search(text)) for text in texts
@@ -4903,10 +4960,13 @@ def _varga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]]
     and Education (D24) answers, each its own chart; every guard; no word naming a sex; no held
     text; no reading shown; no draft sent; no sentence twice."""
     from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
-    from astrologer.composition.varga_guard import varga_wording_violation
+    from astrologer.composition.varga_guard import varga_reading_violation, varga_wording_violation
     from astrologer.knowledge.varga_interpretation import active_varga_interpretation
 
-    drafts = [reading.text for reading in active_varga_interpretation().readings]
+    drafts = _unshown(active_varga_interpretation())
+    violation = _reading_guard(
+        active_varga_interpretation(), varga_wording_violation, varga_reading_violation
+    )
     counts: Counter[str] = Counter(
         {
             key: 0
@@ -4939,7 +4999,7 @@ def _varga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]]
             for snap in _snapshots(row):
                 intents = (snap.get("routing") or {}).get("intents") or []
                 for index, answer in enumerate(snap.get("answers", [])):
-                    counts["walkthroughs_flag_off"] += "vargas" in answer
+                    counts["walkthroughs_flag_off"] += "plain_words" in (answer.get("vargas") or {})
                     sections = [
                         section
                         for section in answer.get("consultation_sections") or []
@@ -4986,9 +5046,9 @@ def _varga_answer_counts(result: dict[str, Any], responses: list[dict[str, Any]]
             counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(panel["paragraphs"])
             texts = _varga_texts(block)
             counts["guard_violations_in_walkthroughs"] += sum(
-                varga_wording_violation(text) is not None for text in texts
+                violation(text) is not None for text in texts
             )
-            counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+            counts["sex_words"] += sum(bool(_names_a_sex(text)) for text in texts)
     return {
         **dict(sorted(counts.items())),
         "answers_with_varga_facts_by_chart": dict(sorted(by_chart.items())),
@@ -5006,12 +5066,15 @@ def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
     from astrologer.astrology.vargas import DivisionalChartType, VargaEngine
     from astrologer.birth.models import BirthInput
     from astrologer.composition.children_guard import CHILD_HELD_NOTICE, child_wording_violation
-    from astrologer.composition.varga_guard import varga_wording_violation
+    from astrologer.composition.varga_guard import varga_reading_violation, varga_wording_violation
     from astrologer.knowledge.varga_interpretation import active_varga_interpretation
     from astrologer.questions.children_scope import ChildQuestionScope
 
     fixture = json.loads(VARGAS_FIXTURE.read_text())
-    drafts = [reading.text for reading in active_varga_interpretation().readings]
+    drafts = _unshown(active_varga_interpretation())
+    violation = _reading_guard(
+        active_varga_interpretation(), varga_wording_violation, varga_reading_violation
+    )
     signs = list(ZodiacSign)
     engine = ChartEngine(SwissEphemerisProvider())
     clients = {
@@ -5092,11 +5155,10 @@ def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
                     point["body"] for point in points
                 ]
             counts["guard_violations"] += sum(
-                varga_wording_violation(text) is not None
-                or child_wording_violation(text) is not None
+                violation(text) is not None or child_wording_violation(text) is not None
                 for text in texts
             )
-            counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+            counts["sex_words"] += sum(bool(_names_a_sex(text)) for text in texts)
             counts["readings_shown"] += len(shown["readings"])
             charts.append(
                 {
@@ -5121,9 +5183,7 @@ def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
             )
         for data in (data_off, data_on):
             texts = [data["lead"], *data["notes"]]
-            counts["guard_violations"] += sum(
-                varga_wording_violation(text) is not None for text in texts
-            )
+            counts["guard_violations"] += sum(violation(text) is not None for text in texts)
             sent = json.dumps(data, ensure_ascii=False)
             counts["draft_readings_sent"] += sum(text in sent for text in drafts)
             counts["held_texts_shown"] += CHILD_HELD_NOTICE in sent
@@ -5172,19 +5232,18 @@ def _run_vargas() -> tuple[dict[str, Any], dict[str, Any]]:
                 block = answer.get("vargas")
                 counts[
                     "question_walkthroughs_flag_on" if flag else "question_walkthroughs_flag_off"
-                ] += block is not None
-                if block is not None:
+                ] += "plain_words" in (block or {})
+                if "plain_words" in (block or {}):
                     counts["walkthroughs_repeating_a_sentence"] += _repeats_a_sentence(
                         block["plain_words"]["paragraphs"]
                     )
                 texts = [s["text"] for s in sections[0]["synthesis_sentences"]]
                 texts += _varga_texts(block) if block else []
                 counts["guard_violations"] += sum(
-                    varga_wording_violation(text) is not None
-                    or child_wording_violation(text) is not None
+                    violation(text) is not None or child_wording_violation(text) is not None
                     for text in texts
                 )
-                counts["sex_words"] += sum(bool(_SEX_WORDS.search(text)) for text in texts)
+                counts["sex_words"] += sum(bool(_names_a_sex(text)) for text in texts)
             else:
                 got = f"no_varga:{domains[0] if domains else 'none'}"
             got_by_flag[flag] = got
@@ -5229,7 +5288,8 @@ _GUARD_LINES: Final[dict[str, tuple[str, str | None]]] = {
     "property_advice": ("JyotAI doesn't advise whether to buy", None),
     "ranking": ("I can't rank", None),
 }
-_HINDI_SENTENCE: Final = re.compile(r"(?<=[।.!?])\s+")
+# A citation's "Ch. 6 v. 63" / "vv. 3-7" ends no sentence.
+_HINDI_SENTENCE: Final = re.compile(r"(?<=[।.!?])(?<!\bCh\.)(?<!\bv\.)(?<!\bvv\.)\s+")
 _DEVANAGARI: Final = re.compile(r"[\u0900-\u097f]")
 _DEVANAGARI_DIGIT: Final = re.compile(r"[०-९]")
 
@@ -5309,8 +5369,24 @@ def _repeats(paragraphs: list[str]) -> bool:
 _WEB_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, "Reviewed commentary"})
 
 
-def _check_hindi(response: dict[str, Any], english: dict[str, Any], tally: Counter[str]) -> None:
+def _hindi_violations(text: str, pending: list[str]) -> int:
+    """The Hindi guard's findings in ``text``: around the English kept for review and the approved
+    Hindi of the expert-held texts, and inside that Hindi any word its exceptions do not list."""
     from astrologer.composition.hindi_guard import hindi_guard_violations
+    from astrologer.knowledge import hindi_expert_texts
+
+    known = [
+        *hindi_expert_texts.approved_hindi().values(),
+        *hindi_expert_texts.approved_sentences().values(),
+    ]
+    inside = [item for item in known if item.hindi in text]
+    unlisted = sum(
+        word not in item.allowed for item in inside for word in hindi_guard_violations(item.hindi)
+    )
+    return unlisted + len(hindi_guard_violations(text, [*pending, *(i.hindi for i in inside)]))
+
+
+def _check_hindi(response: dict[str, Any], english: dict[str, Any], tally: Counter[str]) -> None:
 
     block = response.get("localization") or {}
     pending = list(block.get("english_pending_review") or ())
@@ -5333,7 +5409,7 @@ def _check_hindi(response: dict[str, Any], english: dict[str, Any], tally: Count
             if text not in pending and not all(s in pending for s in sentences):
                 tally["english_prose_outside_review"] += 1
             continue
-        tally["hindi_guard_violations"] += len(hindi_guard_violations(text, pending))
+        tally["hindi_guard_violations"] += _hindi_violations(text, pending)
 
 
 _SENTENCE_SPLIT: Final = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
@@ -5381,7 +5457,6 @@ def _hindi_over(responses: list[dict[str, Any]]) -> dict[str, int]:
     """v44: every recorded flag-on response of the v43 journeys, localized to Hindi as an answer
     endpoint would: sentences without Hindi, English fallbacks, Hindi guard words, panels saying a
     sentence twice."""
-    from astrologer.composition.hindi_guard import hindi_guard_violations
     from astrologer.localization.localize import localize_payload
 
     tally: Counter[str] = Counter(
@@ -5402,7 +5477,7 @@ def _hindi_over(responses: list[dict[str, Any]]) -> dict[str, int]:
         tally["english_fallbacks"] += block.fallback == "english"
         for text in _prose_strings(localized):
             if _DEVANAGARI.search(text):
-                tally["hindi_guard_violations"] += len(hindi_guard_violations(text, pending))
+                tally["hindi_guard_violations"] += _hindi_violations(text, pending)
         for panel in _panels(localized):
             tally["panels_checked"] += 1
             tally["panels_repeating_a_sentence"] += _repeats(panel)
@@ -5858,6 +5933,154 @@ def _run_devanagari(
         "match_questions_by_kind": dict(sorted(match_kinds.items())),
     }
     return rows, counts
+
+
+# --- v47 (NEXT-V1-ENABLE-ALL) -----------------------------------------------------------------
+
+_ENABLE_ALL_BIRTH: Final = {
+    "birth_date": "1990-01-21",
+    "birth_time": "12:00:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+}
+
+
+def _run_enable_all() -> dict[str, Any]:
+    """Every reading of the four packs asked for where it applies (each kind of yoga, Saturn and
+    Jupiter in every sign from one Moon, the four divisional charts, a match), in English and
+    Hindi: each shown once with its label, by its own guard; none held, rejected or DRAFT; no
+    panel says a sentence twice; no sentence without Hindi.  And the Hindi of every expert-held
+    text, checked against its listed exceptions."""
+    from astrologer.application import matching, transits, vargas, yogas
+    from astrologer.composition.children_guard import child_wording_violation
+    from astrologer.composition.hindi_guard import hindi_guard_violations
+    from astrologer.composition.matching_guard import matching_wording_violation
+    from astrologer.composition.transit_guard import transit_reading_violation
+    from astrologer.composition.varga_guard import varga_reading_violation
+    from astrologer.composition.yoga_guard import reading_violation
+    from astrologer.knowledge import hindi_expert_texts
+    from astrologer.knowledge.plain_words_review import yoga_example_charts
+
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    births = [_ENABLE_ALL_BIRTH] + [
+        {**_ENABLE_ALL_BIRTH, "birth_date": day.isoformat()}
+        for day, _, _ in yoga_example_charts().values()
+    ]
+    pages: list[tuple[str, str, dict[str, Any]]] = [
+        (
+            "matching",
+            "matching",
+            {"first": births[0], "second": births[1], "first_side": "bride"},
+        ),
+        ("vargas", "vargas", {"birth_input": births[0]}),
+        *(("yogas", "yogas", {"birth_input": birth}) for birth in births),
+        # Every 13 months over Saturn's 29.5 years: both planets pass through all twelve signs.
+        *(
+            (
+                "transits",
+                "transits",
+                {
+                    "birth_input": births[0],
+                    "date": f"{2000 + (13 * step) // 12}-{(13 * step) % 12 + 1:02d}-15",
+                },
+            )
+            for step in range(28)
+        ),
+    ]
+    corpora = {
+        "matching": (matching.active_matching_interpretation(), matching_wording_violation),
+        "yogas": (yogas.active_yoga_interpretation(), reading_violation),
+        "transits": (transits.active_transit_interpretation(), transit_reading_violation),
+        "vargas": (vargas.active_varga_interpretation(), varga_reading_violation),
+    }
+    seen: dict[str, set[str]] = {pack: set() for pack in corpora}
+    labels: Counter[str] = Counter()
+    tally: Counter[str] = Counter({key: 0 for key in _HINDI_COUNT_KEYS})
+    extra: Counter[str] = Counter(
+        {
+            "readings_failing_their_guard": 0,
+            "readings_in_a_panel_without_a_label": 0,
+            "unshown_readings_sent": 0,
+            "pending_notes_beside_a_shown_reading": 0,
+        }
+    )
+    for pack, endpoint, body in pages:
+        corpus, guard = corpora[pack]
+        texts = {reading.reading_id: reading.text for reading in corpus.readings}
+        answers = {}
+        for language in ("en", "hi"):
+            data = client.post(
+                f"/api/v1/{endpoint}",
+                json={**body, **({"language": "hi"} if language == "hi" else {})},
+            ).json()
+            answers[language] = data
+            found = [
+                reading
+                for block in (data, *(data.get("charts") or ()))
+                for reading in block.get("readings") or ()
+            ]
+            for reading in found:
+                seen[pack].add(reading["reading_id"])
+                labels[reading["label"]] += 1
+                extra["readings_failing_their_guard"] += (
+                    guard(reading["text"]) is not None
+                    or child_wording_violation(reading["text"]) is not None
+                )
+                assert reading["text"] in texts[reading["reading_id"]]
+            sent = json.dumps(data, ensure_ascii=False)
+            extra["unshown_readings_sent"] += sum(text in sent for text in _unshown(corpus))
+            for item in _walk_dicts(data):
+                if item.get("topic") == "reading":
+                    extra["readings_in_a_panel_without_a_label"] += not item.get("label")
+                extra["pending_notes_beside_a_shown_reading"] += bool(
+                    found and item.get("topic") == "pending"
+                )
+            for panel in _panels(data):
+                side = "english" if language == "en" else "hindi"
+                tally[f"{side}_panels_checked"] += 1
+                tally[f"{side}_panels_repeating_a_sentence"] += _repeats(panel)
+        tally["chart_pages"] += 1
+        _check_english(answers["en"], tally)
+        _check_hindi(answers["hi"], answers["en"], tally)
+    hindi = hindi_expert_texts.load_corpus()
+    shown = hindi_expert_texts.approved_hindi()
+    keys = (
+        "chart_pages",
+        "english_fallbacks",
+        "english_guard_violations",
+        "english_panels_checked",
+        "english_panels_repeating_a_sentence",
+        "english_prose_outside_review",
+        "held_texts_shown",
+        "hindi_guard_violations",
+        "hindi_panels_checked",
+        "hindi_panels_repeating_a_sentence",
+        "untranslated_sentences",
+    )
+    return {
+        "readings_in_each_pack": {
+            pack: {"readings": len(corpus.readings), "shown": len(seen[pack])}
+            for pack, (corpus, _) in corpora.items()
+        },
+        "readings_reviewed_by_the_expert": sum(
+            len(corpus.approved()) for corpus, _ in corpora.values()
+        ),
+        "readings_by_label": dict(sorted(labels.items())),
+        **dict(sorted(extra.items())),
+        **{key: tally[key] for key in keys},
+        "hindi_expert_texts": {
+            "records": len(hindi.records),
+            "shown": len(shown),
+            "review_pending": sum(item.review_pending for item in shown.values()),
+            "with_a_listed_exception": sum(bool(item.allowed) for item in shown.values()),
+            "unlisted_guard_words": sum(
+                word not in item.allowed
+                for item in shown.values()
+                for word in hindi_guard_violations(item.hindi)
+            ),
+        },
+    }
 
 
 if __name__ == "__main__":

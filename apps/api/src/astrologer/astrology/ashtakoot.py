@@ -11,7 +11,7 @@ What this module never does:
 * apply an exception or cancellation (parihara) that some texts list for a koota: every number is
   the table's, as printed;
 * say what a koota or a total means, or give a verdict on a match: the meanings are DRAFT for the
-  expert reviewer (``knowledge.matching_interpretation``) and shown nowhere;
+  expert reviewer (``knowledge.matching_interpretation``) and carry their review label;
 * judge Mars: :func:`mars_placement` gives only Mars's house counted from the Lagna, the Moon and
   Venus, as whole signs.
 

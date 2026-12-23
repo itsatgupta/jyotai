@@ -417,6 +417,8 @@ def matching_texts() -> list[tuple[str, str]]:
     from astrologer.astrology.chart import ChartEngine
     from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
     from astrologer.birth.models import BirthInput
+    from astrologer.knowledge.matching_interpretation import active_matching_interpretation
+    from astrologer.knowledge.owner_approval import before_owner_approval
 
     texts = [
         ("Panel label (under 'In plain words')", MATCHING_PANEL_LABEL),
@@ -449,7 +451,13 @@ def matching_texts() -> list[tuple[str, str]]:
             ("1992-08-08", "12:00:00", 22.57, 88.36),
         )
     )
-    example = build_matching(first, second, first_side=MatchSide.BRIDE)
+    # The fixed texts only: the readings have their own pack (``matching_review_pack``).
+    example = build_matching(
+        first,
+        second,
+        first_side=MatchSide.BRIDE,
+        interpretation=before_owner_approval(active_matching_interpretation()),
+    )
     assert example.plain_words is not None
     texts += [
         (
@@ -1032,8 +1040,8 @@ def render(
         "sources are in `docs/review/yoga-review-pack.md`, with Pandit Shastri). The worked "
         "examples come from synthetic births at noon in New Delhi (the first day from "
         "1990-01-01 whose chart meets each condition); their values change with each chart. "
-        "What each yoga is read to mean is not here: those readings are DRAFT for Pandit "
-        "Shastri and shown nowhere.",
+        "What each yoga is read to mean is not here: those readings are in his "
+        "pack, shown on your approval of 2026-12-23 with his review pending.",
         "",
     ]
     for index, ((title, text), day) in enumerate(zip(yogas, yoga_dates, strict=True), 1):
@@ -1054,8 +1062,9 @@ def render(
         "from the Moon tradition gives that name. The walkthrough is filled from a synthetic birth "
         f"({TRANSIT_EXAMPLE_BIRTH['birth_date']} 12:00 New Delhi) on "
         f"{TRANSIT_EXAMPLE_DATE.isoformat()}; its values change with each chart and date. What a "
-        "transit is read to mean is not here: those readings are DRAFT for Pandit Shastri "
-        "(`docs/review/transit-review-pack.md`) and shown nowhere.",
+        "transit is read to mean is not here: those readings are in Pandit Shastri's pack "
+        "(`docs/review/transit-review-pack.md`), shown on your approval of 2026-12-23 with his "
+        "review pending.",
         "",
     ]
     for index, ((title, text), day) in enumerate(zip(transits, transit_dates, strict=True), 1):
@@ -1084,7 +1093,8 @@ def render(
         "the children hard guards included. The examples are filled from a synthetic birth "
         f"({VARGA_EXAMPLE_BIRTH['birth_date']} 12:00 New Delhi); their values change with each "
         "chart. What each divisional chart is read to mean is not here: those readings are "
-        "DRAFT for Pandit Shastri (`docs/review/varga-review-pack.md`) and shown nowhere.",
+        "in Pandit Shastri's pack (`docs/review/varga-review-pack.md`), shown on your approval of "
+        "2026-12-23 with his review pending.",
         "",
     ]
     for index, ((title, text), day) in enumerate(zip(vargas, varga_dates, strict=True), 1):

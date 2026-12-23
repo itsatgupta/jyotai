@@ -2,7 +2,7 @@
 
 Synthetic births only.  The tables, their sources, the second published table (two synthetic pairs),
 the wording guard over many synthetic pairs, the endpoint, the replies to questions, and the DRAFT
-readings (shown nowhere until the expert reviewer approves them).
+readings (shown on the owner's approval, the expert's review pending).
 """
 
 import json
@@ -21,7 +21,7 @@ from astrologer.api.explainer import PREVIEW_HEADER
 from astrologer.application.matching import (
     MATCHING_PANEL_VERSION,
     NO_VERDICT_LINE,
-    READING_LABEL,
+    PENDING_READINGS_LINE,
     build_matching,
 )
 from astrologer.application.matching_questions import (
@@ -64,6 +64,12 @@ from astrologer.knowledge.matching_interpretation import (
     active_matching_interpretation,
 )
 from astrologer.knowledge.matching_review_pack import apply_review, render
+from astrologer.knowledge.owner_approval import (
+    OWNER_APPROVED,
+    OWNER_APPROVED_LABEL,
+    REVIEWER_LABEL,
+    before_owner_approval,
+)
 from astrologer.knowledge.wording_checks import strict_statement_violation
 from astrologer.main import create_app
 
@@ -391,7 +397,7 @@ def test_every_text_of_sixty_synthetic_matches_passes_every_guard_and_says_each_
         assert response.total == sum(item.points for item in response.kootas)
         assert 0 <= response.total <= 36
         assert all(item.points <= item.max_points for item in response.kootas)
-        assert response.readings == ()
+        assert {reading.label for reading in response.readings} == {OWNER_APPROVED_LABEL}
         totals.append(response.total)
         text = " ".join(texts).lower()
         for word in ("compatib", "dosha", "manglik", "should marry", "remed", "recommend"):
@@ -472,7 +478,7 @@ def test_the_endpoint_returns_eight_kootas_the_total_and_mars_with_no_verdict() 
         assert set(person["mars"]) == {"mars_sign", "from_lagna", "from_moon", "from_venus"}
     assert data["plain_words"]["template_version"] == MATCHING_PANEL_VERSION
     assert data["plain_words"]["model_id"] == "none"
-    assert data["readings"] == [] and "reply" not in data
+    assert len(data["readings"]) == 9 and "reply" not in data
     sent = json.dumps(data).lower()
     for word in ("compatib", "dosha", "manglik", "advisable", "recommend"):
         assert word not in sent
@@ -515,15 +521,17 @@ def test_a_second_birth_that_cannot_be_read_is_refused() -> None:
     assert client.post("/api/v1/matching", json={**body, "first_side": "x"}).status_code == 422
 
 
-# --- the DRAFT readings ---------------------------------------------------------------------------
+# --- the readings ---------------------------------------------------------------------------
 
 
-def test_the_nine_readings_are_drafts_cited_and_pass_every_guard() -> None:
+def test_the_nine_readings_are_owner_approved_cited_and_pass_every_guard() -> None:
     corpus = active_matching_interpretation()
-    assert corpus.release_id == "jyotish.matching.interpretation@v1"
+    assert corpus.release_id == "jyotish.matching.interpretation@v2"
     assert [r.koota for r in corpus.readings] == [k.value for k in Koota] + [None]
     for reading in corpus.readings:
-        assert reading.status == "DRAFT" and reading.reviewer_approval is None
+        assert reading.status == OWNER_APPROVED and reading.reviewer_approval is None
+        assert reading.owner_approval is not None
+        assert reading.owner_approval.approved_on == date(2026, 12, 23)
         assert reading.drafted_by.model_id == "claude-opus-5-5"
         assert reading.sources and all(s.url.startswith("https://") for s in reading.sources)
         assert matching_wording_violation(reading.text) is None, reading.reading_id
@@ -531,7 +539,8 @@ def test_the_nine_readings_are_drafts_cited_and_pass_every_guard() -> None:
         # matching shows; the comparison guard's tally half does not apply here).
         plain = reading.text.replace("points", "").replace("point", "")
         assert strict_statement_violation(plain) is None, reading.reading_id
-    assert corpus.approved() == ()
+    # Shown, and none of them reviewed.
+    assert corpus.approved() == () and corpus.shown() == corpus.readings
 
 
 def _approved_corpus(reading_ids: set[str]) -> MatchingInterpretationCorpus:
@@ -546,21 +555,39 @@ def _approved_corpus(reading_ids: set[str]) -> MatchingInterpretationCorpus:
     return updated
 
 
-def test_no_draft_is_shown_and_an_approved_reading_shows_with_its_label() -> None:
+def test_every_reading_shows_with_its_label_and_the_reviewers_approval_changes_it() -> None:
     first = ENGINE.calculate(BirthInput.model_validate(PAIR_AGREE[0]))
     second = ENGINE.calculate(BirthInput.model_validate(PAIR_AGREE[1]))
+    corpus = active_matching_interpretation()
     shipped = build_matching(first, second, first_side=MatchSide.BRIDE)
-    sent = shipped.model_dump_json()
-    for reading in active_matching_interpretation().readings:
-        assert reading.text not in sent
+    assert [r.text for r in shipped.readings] == [r.text for r in corpus.readings]
+    assert {r.label for r in shipped.readings} == {OWNER_APPROVED_LABEL}
+    assert PENDING_READINGS_LINE not in shipped.model_dump_json()
+    # In the walkthrough each follows its koota, the total's follows the total; nothing repeats.
+    assert shipped.plain_words is not None
+    paragraphs = shipped.plain_words.paragraphs
+    for before, after in zip(paragraphs, paragraphs[1:], strict=False):
+        if before.topic == "koota":
+            assert (after.topic, after.koota) == ("reading", before.koota)
+        if before.topic == "total":
+            assert (after.topic, after.koota) == ("reading", None)
+    assert all((p.label == OWNER_APPROVED_LABEL) == (p.topic == "reading") for p in paragraphs)
+    said = [s for p in paragraphs for s in sentences(p.text)]
+    assert len(said) == len(set(said))
+    # A DRAFT is shown nowhere, and the note says readings are pending.
+    draft = before_owner_approval(corpus)
+    without = build_matching(first, second, first_side=MatchSide.BRIDE, interpretation=draft)
+    sent = without.model_dump_json()
+    assert without.readings == () and PENDING_READINGS_LINE in without.notes
+    assert not any(reading.text in sent for reading in corpus.readings)
     approved = _approved_corpus({"matching.koota.gana.v1"})
-    after = build_matching(first, second, first_side=MatchSide.BRIDE, interpretation=approved)
-    (shown,) = after.readings
-    assert (shown.koota, shown.label) == (Koota.GANA, READING_LABEL)
-    assert after.interpretation_release == "jyotish.matching.interpretation@v2"
-    assert after.model_copy(update={"readings": (), "interpretation_release": ""}) == (
-        shipped.model_copy(update={"interpretation_release": ""})
+    after_review = build_matching(
+        first, second, first_side=MatchSide.BRIDE, interpretation=approved
     )
+    labels = {r.koota: r.label for r in after_review.readings}
+    assert labels.pop(Koota.GANA) == REVIEWER_LABEL
+    assert set(labels.values()) == {OWNER_APPROVED_LABEL}
+    assert after_review.interpretation_release == "jyotish.matching.interpretation@v3"
 
 
 def test_the_reviewers_edit_must_pass_the_guard_and_hold_or_reject_shows_nothing() -> None:
@@ -585,6 +612,11 @@ def test_the_reviewers_edit_must_pass_the_guard_and_hold_or_reject_shows_nothing
         "matching.koota.varna.v1"
     ]
     assert updated.approved() == ()
+    # Held and rejected readings are no longer shown; the refused edit leaves the reading as it was.
+    assert {r.reading_id for r in corpus.shown()} - {r.reading_id for r in updated.shown()} == {
+        "matching.total.v1",
+        "matching.koota.varna.v1",
+    }
 
 
 def test_the_review_pack_is_current() -> None:

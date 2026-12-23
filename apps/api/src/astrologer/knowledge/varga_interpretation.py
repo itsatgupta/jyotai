@@ -17,12 +17,14 @@ second chapter are cited only by the readings, which nothing shows until Pandit 
 them; v.2 names the D7's subject with पुत्र, so it is quoted in full only in the review pack.
 
 **Readings.** Four neutral readings, one per divisional chart, each saying what the edition names
-that chart for; written by Claude Opus 5.5 in the engineering session (no API call).  Every record
-is ``DRAFT``: no answer, chart page or reply shows one until Pandit Shastri approves it through
+that chart for; written by Claude Opus 5.5 in the engineering session (no API call).  Pandit
+Shastri reviews each through
 ``docs/review/varga-review-pack.md``
-(``python -m astrologer.knowledge.varga_review_pack --apply SHEET --approved-on YYYY-MM-DD``); the
-owner's approval alone does not unlock a reading.  No reading of a planet's placement in a varga
-is drafted: no verse read gives one, and JyotAI invents no rule.
+(``python -m astrologer.knowledge.varga_review_pack --apply SHEET --approved-on YYYY-MM-DD``); since
+NEXT-V1-ENABLE-ALL they are shown on the owner's approval of 2026-12-23 with his review pending
+(``knowledge.owner_approval``); only his verdict makes one reviewed.
+No reading of a planet's placement in a varga is drafted: no verse read gives one, and
+JyotAI invents no rule.
 """
 
 import json
@@ -33,10 +35,10 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from astrologer.astrology.vargas import DivisionalChartType
+from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
 
 CORPUS_FILE: Final = "jyotish-varga-interpretation.json"
 CORPUS_ID: Final = "jyotish.varga.interpretation"
-ReadingStatus = Literal["DRAFT", "REVIEWER_APPROVED", "REJECTED", "HELD"]
 VargaKey = Literal["d2", "d4", "d7", "d24"]
 
 BPHS_HI: Final = (
@@ -184,6 +186,7 @@ class VargaReading(BaseModel):
     status: ReadingStatus
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
+    owner_approval: OwnerApproval | None = None
     note_for_reviewer: str = ""
 
 
@@ -200,11 +203,20 @@ class VargaInterpretationCorpus(BaseModel):
         return f"{self.corpus_id}@{self.version}"
 
     def approved(self) -> dict[str, VargaReading]:
-        """The readings that may be shown (by chart type): only those the reviewer approved."""
+        """The readings the expert reviewer approved item by item."""
         return {
             reading.chart_type: reading
             for reading in self.readings
             if reading.status == "REVIEWER_APPROVED" and reading.reviewer_approval is not None
+        }
+
+    def shown(self) -> dict[str, VargaReading]:
+        """The readings that may be shown: those the expert reviewer approved, and those the
+        owner approved while his review is pending (``knowledge.owner_approval``)."""
+        return {
+            reading.chart_type: reading
+            for reading in self.readings
+            if may_be_shown(reading.status, reading.reviewer_approval, reading.owner_approval)
         }
 
 

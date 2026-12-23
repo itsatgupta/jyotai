@@ -9,7 +9,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, readingsLabelled } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -71,6 +71,8 @@ for (const theme of ["light", "dark"]) {
     check(`${theme}: "${question}" gets its fixed line`, (await page.locator(".match-reply").textContent()).includes(expected));
     await page.locator(".match-question").screenshot({ path: path.join(out, `${theme}-${index}-reply.png`) });
   }
+  const labelled = await readingsLabelled(page.locator("#match-charts"));
+  check(`${theme}: the nine readings carry their label`, labelled.ok && labelled.count >= 9, labelled.count);
   // The reader's own questions, shown above each reply, are set aside: only JyotAI's words count.
   const asked = await page.locator(".match-reply strong").allInnerTexts();
   let text = await page.locator("#match-charts").innerText();

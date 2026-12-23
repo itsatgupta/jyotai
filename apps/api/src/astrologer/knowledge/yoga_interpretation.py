@@ -1,4 +1,4 @@
-"""NEXT-YOGAS-01: the sources of the yoga conditions, and the readings of the yogas (DRAFT).
+"""NEXT-YOGAS-01: the sources of the yoga conditions, and the readings of the yogas.
 
 **Sources.** :data:`YOGA_SOURCES` names every text a yoga condition or reading rests on, with the
 words quoted as printed: the project's Hindi BPHS edition (the repository's PDF; each verse read
@@ -11,12 +11,13 @@ found (Dhana yoga as the owner's brief gives it, and Budhaditya yoga).
 **Readings.** Thirteen neutral descriptions, one per kind of yoga, written by Claude Opus 5.5 in
 the engineering session (no API call), each saying what its cited verse links the yoga with, or
 that no source read states a reading.  They are new content, outside Pandit Shastri's general
-approval: every record is ``DRAFT`` and no answer or chart shows one until he approves it
+approval until he approves each
 (``REVIEWER_APPROVED``) through ``docs/review/yoga-review-pack.md``
 (``python -m astrologer.knowledge.yoga_review_pack --apply SHEET --approved-on YYYY-MM-DD``).
-The owner's approval alone does not unlock a reading.  No reading ranks a yoga or calls one
-strong or weak; the parts of a verse about lifespan, death or other fear-based matters are left
-out of every reading (and named in the pack).
+Since NEXT-V1-ENABLE-ALL they are shown on the owner's approval of 2026-12-23 with his review
+pending (``knowledge.owner_approval``); only his verdict makes one reviewed.
+No reading ranks a yoga or calls one strong or weak; the parts of a verse about lifespan, death
+or other fear-based matters are left out of every reading (and named in the pack).
 """
 
 import json
@@ -33,10 +34,10 @@ from astrologer.astrology.combustion import (
     COMBUSTION_SOURCES,
 )
 from astrologer.astrology.yogas import YogaKind
+from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
 
 CORPUS_FILE: Final = "jyotish-yoga-interpretation.json"
 CORPUS_ID: Final = "jyotish.yoga.interpretation"
-ReadingStatus = Literal["DRAFT", "REVIEWER_APPROVED", "REJECTED", "HELD"]
 
 BPHS_HI: Final = (
     "Brihat Parashara Hora Shastra, the Hindi edition JyotAI uses (पराशरहोराशास्त्र, the "
@@ -335,6 +336,7 @@ class YogaReading(BaseModel):
     status: ReadingStatus
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
+    owner_approval: OwnerApproval | None = None
     note_for_reviewer: str = ""
 
 
@@ -351,11 +353,20 @@ class YogaInterpretationCorpus(BaseModel):
         return f"{self.corpus_id}@{self.version}"
 
     def approved(self) -> dict[YogaKind, YogaReading]:
-        """The readings a chart may show: only those the expert reviewer approved."""
+        """The readings the expert reviewer approved item by item."""
         return {
             reading.kind: reading
             for reading in self.readings
             if reading.status == "REVIEWER_APPROVED" and reading.reviewer_approval is not None
+        }
+
+    def shown(self) -> dict[YogaKind, YogaReading]:
+        """The readings that may be shown: those the expert reviewer approved, and those the
+        owner approved while his review is pending (``knowledge.owner_approval``)."""
+        return {
+            reading.kind: reading
+            for reading in self.readings
+            if may_be_shown(reading.status, reading.reviewer_approval, reading.owner_approval)
         }
 
 

@@ -6,14 +6,14 @@
 // the walkthrough when the API sends it), then in the consultation a Wealth and a Children answer
 // (each with its own divisional section and walkthrough) and three D7 guard questions. Checks: ten
 // rows per chart; the D2 names the Sun's or the Moon's hora on every row; the walkthrough has the
-// method, one paragraph per point and the pending note; each answer's section has its own heading;
+// method, one paragraph per point and the labelled reading; each answer's section has its own heading;
 // the guard questions get their one line and no divisional facts; no word naming a sex and no
 // verdict anywhere; no horizontal overflow. Screenshots of each step. Needs API + Vite (CHROME_PATH
 // for the pinned Chromium).
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, readingsLabelled } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -30,6 +30,8 @@ const HI_E = "(?![\u0900-\u0963\u0971-\u097f])";
 const hindiWords = (words) => new RegExp(`${HI_B}(?:${words})${HI_E}`);
 const HINDI_SEX = "पुरुष|स्त्री|नर|मादा|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|पुत्र|पुत्री";
 const banned = X(/\b(?:male|female|masculine|feminine|sons?|daughters?|boys?|girls?|strong|weak|good|bad|auspicious|inauspicious|favou?rable|will\s+(?:have|give|get|gain))\b/i, hindiWords(`${HINDI_SEX}|शक्तिशाली|बलवान|कमज़ोर|कमजोर|अच्छा|अच्छी|बुरा|बुरी|शुभ|अशुभ|अनुकूल|होगा|होगी|मिलेगा|मिलेगी`));
+// The D7's reading quotes the verse's word once, as the gloss the guard allows by name.
+const GLOSS = "(पुत्र; the text says 'son')";
 const sexWords = X(/\b(?:male|female|masculine|feminine|sons?|daughters?|boys?|girls?)\b/i, hindiWords(HINDI_SEX));
 const checks = [];
 const check = (name, ok, detail = "") => { checks.push({ name, ok }); console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
@@ -79,11 +81,13 @@ for (const theme of ["light", "dark"]) {
     if (await walkthrough.count()) {
       await walkthrough.locator("summary").click();
       const topics = await walkthrough.locator(".vargas-plain-words-paragraph").evaluateAll((items) => items.map((item) => item.getAttribute("data-topic")));
-      check(`${theme} ${tab}: the walkthrough has the method, one paragraph per point and the pending note`, topics[0] === "method" && topics.at(-1) === "pending" && topics.filter((t) => t === "point").length === 10, topics.join(","));
+      check(`${theme} ${tab}: the walkthrough has the method, one paragraph per point and the reading`, topics[0] === "method" && topics.at(-1) === "reading" && topics.filter((t) => t === "point").length === 10, topics.join(","));
     } else {
       check(`${theme} ${tab}: the walkthrough (the panel's switch is on locally)`, false);
     }
-    const text = await chart.innerText();
+    const labelled = await readingsLabelled(chart);
+    check(`${theme} ${tab}: the reading carries its label beside the chart and in the walkthrough`, labelled.ok && labelled.count === 2, labelled.count);
+    const text = (await chart.innerText()).replaceAll(GLOSS, "");
     check(`${theme} ${tab}: no word naming a sex and no verdict`, !banned.test(text), text.match(banned)?.[0] ?? "");
     check(`${theme} ${tab}: no horizontal overflow`, !(await overflowing(page)));
     await chart.screenshot({ path: path.join(out, `${theme}-${index + 1}-${tab.toLowerCase()}.png`) });
@@ -100,7 +104,8 @@ for (const theme of ["light", "dark"]) {
     // gloss "children (पुत्र; the text says 'son')", checked by the children guard tests).
     const section = turn.locator(".consultation-varga_factors");
     check(`${theme}: "${question}" has one divisional section`, (await section.count()) === 1);
-    const text = `${await section.first().innerText()} ${await beside.innerText()}`;
+    check(`${theme}: "${question}" shows its chart's reading with its label`, (await readingsLabelled(beside)).ok);
+    const text = `${await section.first().innerText()} ${await beside.innerText()}`.replaceAll(GLOSS, "");
     check(`${theme}: "${question}" has no word naming a sex in its divisional facts`, !sexWords.test(text), text.match(sexWords)?.[0] ?? "");
     check(`${theme}: no horizontal overflow after "${question}"`, !(await overflowing(page)));
     await turn.screenshot({ path: path.join(out, `${theme}-${file}.png`) });

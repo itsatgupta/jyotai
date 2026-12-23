@@ -112,6 +112,8 @@ export type Localization = {
   texts_version: string;
   english_pending_review: string[];
   pending_note?: string | null;
+  // NEXT-V1-ENABLE-ALL: the Hindi of the rule texts is owner-approved, the expert's review pending.
+  owner_approved_note?: string | null;
   untranslated: string[];
   fallback?: "english" | null;
 };
@@ -636,7 +638,7 @@ export type KootaResult = { koota: KootaId; name: string; max_points: number; po
 export type MarsPlacement = { mars_sign: string; from_lagna: number; from_moon: number; from_venus: number };
 export type MatchPerson = { chart: "first" | "second"; side: MatchSide; display_name?: string | null; moon: { sign: string; degree_in_sign: string; nakshatra: string; pada: number }; moon_degree_dms: string; lagna_sign: string; mars: MarsPlacement; mars_line: string };
 export type TableSource = { source_id: string; title: string; url: string; accessed_on: string; cites: string; note: string };
-export type MatchingParagraph = { topic: string; text: string; koota?: KootaId | null };
+export type MatchingParagraph = { topic: string; text: string; label?: string | null; koota?: KootaId | null };
 export type MatchingPanel = { template_version: string; label: string; model_id: "none"; paragraphs: MatchingParagraph[] };
 export type MatchingReply = { kind: "child" | "health" | "advice" | "mars" | "ranking" | "meaning" | "other"; text: string };
 export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; sources: string[] };
@@ -676,7 +678,7 @@ export type YogaShown = {
   source_note?: string;
 };
 
-export type YogaParagraph = { topic: "lagna" | "aspects" | "yoga" | "pending"; text: string; yoga_id?: string | null; heading?: string | null };
+export type YogaParagraph = { topic: "lagna" | "aspects" | "yoga" | "reading" | "pending"; text: string; label?: string | null; yoga_id?: string | null; heading?: string | null };
 
 export type YogasPanel = { template_version: string; label: string; model_id: "none"; paragraphs: YogaParagraph[] };
 
@@ -713,7 +715,7 @@ export type VargaPoint = {
   same_sign: boolean;
 };
 
-export type VargaParagraph = { topic: "method" | "point" | "pending"; text: string; body?: string | null };
+export type VargaParagraph = { topic: "method" | "point" | "reading" | "pending"; text: string; label?: string | null; body?: string | null };
 
 export type VargaPanel = { template_version: string; label: string; model_id: "none"; chart_type: VargaKey; paragraphs: VargaParagraph[] };
 
@@ -776,7 +778,7 @@ export type TransitShown = {
   moon_line?: string | null;
 };
 
-export type TransitParagraph = { topic: "basis" | "sign" | "dates" | "nodes" | "pending"; text: string; heading?: string | null };
+export type TransitParagraph = { topic: "basis" | "sign" | "reading" | "dates" | "nodes" | "pending"; text: string; label?: string | null; heading?: string | null };
 
 export type TransitsPanel = { template_version: string; label: string; model_id: "none"; paragraphs: TransitParagraph[] };
 

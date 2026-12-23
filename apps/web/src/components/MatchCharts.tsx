@@ -4,6 +4,7 @@ import "./MatchCharts.css";
 import "./PlainWords.css";
 import { BirthProfile } from "./BirthProfile";
 import { PLAIN_WORDS_HEADING } from "./PlainWords";
+import { LabelledText, PendingNote, Readings } from "./Reading";
 import { api } from "../lib/api";
 import type { BirthInput, MatchSide, MatchingReply, MatchingResponse } from "../lib/contracts";
 import { titleCase } from "../lib/format";
@@ -83,6 +84,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
   const [first, second] = result.people;
   return <article className="match-result" aria-labelledby="match-result-heading">
     <h2 id="match-result-heading">{t("Ashtakoot points")}</h2>
+    <PendingNote response={result} />
     <p className="match-note">{tf("Your chart is read on {first}, the other chart on {second}.", { first: sideOf(first.side), second: sideOf(second.side) })}</p>
     <table className="match-table">
       <caption>{t("Each koota's points from the published tables, read from the two Moons.")}</caption>
@@ -93,7 +95,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
     <p className="match-total">{result.total_line}</p>
     {result.total_note && <p className="match-note match-total-note">{result.total_note}</p>}
     {result.notes.slice(0, 2).map((note) => <p key={note} className="match-note">{note}</p>)}
-    {result.readings.length > 0 && <div className="match-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}</div>}
+    <Readings readings={result.readings} className="match-readings" />
     <h3>{t("Mars placement")}</h3>
     <p className="match-note">{result.notes[2]}</p>
     <ul className="match-mars">{result.people.map((person) => <li key={person.chart}><strong>{t(person.chart === "first" ? "Your chart" : "The other chart")} ({sideOf(person.side)}):</strong> {person.mars_line}</li>)}</ul>
@@ -101,7 +103,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
     {result.plain_words && <details className="plain-words match-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-koota={paragraph.koota ?? undefined}>{paragraph.text}</p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-koota={paragraph.koota ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
     </details>}
     <details className="match-sources">
       <summary>{t("Sources for the tables")}</summary>

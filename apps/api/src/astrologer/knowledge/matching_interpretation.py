@@ -1,13 +1,14 @@
-"""NEXT-MATCHING-01: readings of the kootas and of the total (DRAFT; shown only once reviewed).
+"""NEXT-MATCHING-01: readings of the kootas and of the total.
 
 Nine neutral descriptions, written by Claude Opus 5.5 in the engineering session (no API call): one
 per koota, saying what the published source says the koota is traditionally read to show (or that
 it says nothing), and one on how the total is traditionally read.  Each cites the page it rests on,
 with the page's own words quoted.  They are **new content**, outside Pandit Shastri's general
-approval of the earlier review packs: every record is ``DRAFT`` and the match shows none of them
-until he approves it (``REVIEWER_APPROVED``) through the review pack
+approval of the earlier review packs until he approves each (``REVIEWER_APPROVED``) through
 ``docs/review/matching-review-pack.md`` (``python -m astrologer.knowledge.matching_review_pack
---apply SHEET --approved-on YYYY-MM-DD``).  The owner's approval alone does not unlock a reading.
+--apply SHEET --approved-on YYYY-MM-DD``).
+Since NEXT-V1-ENABLE-ALL they are shown on the owner's approval of 2026-12-23 with his review
+pending (``knowledge.owner_approval``); only his verdict makes one reviewed.
 
 Every draft passes the matching wording guard (no verdict, advice, ranking, threshold, dosha, remedy
 or fear word) and the existing guards, so an approved reading can never say what the guard bars.
@@ -20,9 +21,10 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
+
 CORPUS_FILE: Final = "jyotish-matching-interpretation.json"
 CORPUS_ID: Final = "jyotish.matching.interpretation"
-ReadingStatus = Literal["DRAFT", "REVIEWER_APPROVED", "REJECTED", "HELD"]
 
 
 class ReadingSource(BaseModel):
@@ -63,6 +65,7 @@ class MatchingReading(BaseModel):
     status: ReadingStatus
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
+    owner_approval: OwnerApproval | None = None
     note_for_reviewer: str = ""
 
 
@@ -79,11 +82,20 @@ class MatchingInterpretationCorpus(BaseModel):
         return f"{self.corpus_id}@{self.version}"
 
     def approved(self) -> tuple[MatchingReading, ...]:
-        """The readings the match may show: only those the expert reviewer approved."""
+        """The readings the expert reviewer approved item by item."""
         return tuple(
             reading
             for reading in self.readings
             if reading.status == "REVIEWER_APPROVED" and reading.reviewer_approval is not None
+        )
+
+    def shown(self) -> tuple[MatchingReading, ...]:
+        """The readings that may be shown: those the expert reviewer approved, and those the
+        owner approved while his review is pending (``knowledge.owner_approval``)."""
+        return tuple(
+            reading
+            for reading in self.readings
+            if may_be_shown(reading.status, reading.reviewer_approval, reading.owner_approval)
         )
 
 

@@ -41,12 +41,14 @@ class YogaShown(BaseModel):
 class YogaParagraph(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    topic: Literal["lagna", "aspects", "yoga", "pending"]
+    topic: Literal["lagna", "aspects", "yoga", "reading", "pending"]
     text: str
     yoga_id: str | None = None
     # The yoga's name and planets, shown as the paragraph's heading (e.g. "Raja yoga: Mars and
     # Saturn"); the text itself holds only whole sentences, each said once in the panel.
     heading: str | None = None
+    # A reading's label (topic "reading"); left out of every other paragraph.
+    label: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class YogasPanel(BaseModel):
@@ -61,7 +63,7 @@ class YogasPanel(BaseModel):
 
 
 class ShownYogaReading(BaseModel):
-    """A reading the expert reviewer approved, shown word for word with its label."""
+    """A reading that may be shown (``knowledge.owner_approval``), word for word with its label."""
 
     model_config = ConfigDict(frozen=True)
 

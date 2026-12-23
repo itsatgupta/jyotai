@@ -1915,8 +1915,8 @@ out of 36; the Mars facts; the "In plain words" walkthrough of how each koota is
 shown: a verdict on a match ("compatible", "not compatible"), advice to marry or not, a ranking of matches, a threshold
 read into the total, a dosha verdict, a remedy (`composition/matching_guard.py`, with the existing evaluative, ranking
 (comparative words), marriage and children guards). What each koota and the total are traditionally read to mean is
-DRAFT (`knowledge/matching_interpretation.py`, nine readings, each citing its source) and shown only once Pandit
-Shastri approves it: new content, outside his general approval. A question asked beside a match gets one fixed line
+in `knowledge/matching_interpretation.py` (nine readings, each citing its source): new content, outside his general
+approval, shown since 2026-12-23 on the owner's approval with Pandit Shastri's review pending (NEXT-V1-ENABLE-ALL). A question asked beside a match gets one fixed line
 (`application/matching_questions.py`): advice or verdict, Mars, ranking, meaning, other; the child's-sex, health and
 distress lines first, unchanged.
 
@@ -1966,7 +1966,9 @@ marriage and children guards; a failing fixed text is a code defect, never shown
 `jyotish.yoga.interpretation@v1`), written in the session, each citing its verse (BPHS chapter and verse where
 available) or saying no source read states one; fear-based parts of a verse (lifespan, death) are left out. New
 content, outside the reviewer's general approval: shown only once Pandit Shastri approves it (`REVIEWER_APPROVED`, with
-the label "Reviewed by Pandit Shastri"); the owner's approval alone does not unlock one.
+the label "Reviewed by Pandit Shastri"). **Changed by the owner's decision of 2026-12-23 (NEXT-V1-ENABLE-ALL):** the
+matching, yoga, transit and divisional-chart readings are shown before his itemised verdict as
+`OWNER_APPROVED_REVIEW_PENDING`, labelled "Owner-approved; Pandit Shastri's review pending"; none is reviewed.
 
 **Cross-check.** `docs/validation/YOGAS-CROSSCHECK.md`: one synthetic chart per type against a published example (the
 edition's vv. 27-28 for Raja; worked examples for Gajakesari, Hamsa and Neecha Bhanga; diagrams for Budhaditya and
@@ -2054,7 +2056,7 @@ D7 worked example calls 15°22′37″ of Capricorn the 3rd part, which by the v
 **What the edition names each chart for** (षोडशवर्गविवेकाध्यायः vv. 1, 2, 5, PDF pp. 67-68): the Hora for wealth, the
 Chaturthamsha for fortune (भाग्य, not property), the Saptamsha for children and grandchildren, the Chaturvimshamsha for
 learning. These are the four readings, **DRAFT** (`knowledge/varga_interpretation.py`,
-`jyotish.varga.interpretation@v1`), shown nowhere until Pandit Shastri approves them. No reading of a planet's
+`jyotish.varga.interpretation@v1`), shown since 2026-12-23 on the owner's approval, Pandit Shastri's review pending. No reading of a planet's
 placement in a divisional chart is drafted: no verse read gives one.
 
 **Shown** (the owner's display choice, brief of 2026-12-20): a Wealth answer the D2, a Property answer the D4, a

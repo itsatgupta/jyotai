@@ -70,6 +70,7 @@ RESULTS_V43 = Path(__file__).parent / "fixtures" / "consultation_quality_v43_res
 RESULTS_V44 = Path(__file__).parent / "fixtures" / "consultation_quality_v44_results.json"
 RESULTS_V45 = Path(__file__).parent / "fixtures" / "consultation_quality_v45_results.json"
 RESULTS_V46 = Path(__file__).parent / "fixtures" / "consultation_quality_v46_results.json"
+RESULTS_V47 = Path(__file__).parent / "fixtures" / "consultation_quality_v47_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -77,13 +78,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v46_api_responses() -> None:
-    # NEXT-V1-RELEASE: the replay points at v46; v45 and earlier stay as historical records
-    # (``test_v46_is_v45_byte_for_byte_plus_the_children_parity_journeys``).
+def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
+    # NEXT-V1-ENABLE-ALL: the replay points at v47; v46 and earlier stay as historical records
+    # (``test_with_nothing_owner_approved_the_run_reproduces_v46_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V46.read_text())
+    expected = json.loads(RESULTS_V47.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V46.read_text()
+    assert '"birth_input"' not in RESULTS_V47.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3745,6 +3746,8 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     # NEXT-V1-RELEASE (v46): the children parity journeys set aside too.
     actual.pop("children_parity_journeys")
     actual.pop("children_parity_counts")
+    # NEXT-V1-ENABLE-ALL (v47): its own block too.
+    actual.pop("enable_all_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3928,3 +3931,160 @@ def test_v46_children_questions_get_the_same_reply_in_every_script() -> None:
     guarded = [row for row in rows if row["id"].startswith(("PG", "PN"))]
     assert len(guarded) == 48 and all(row["expect"] != "children" for row in guarded)
     assert '"birth_input"' not in RESULTS_V46.read_text()
+
+
+# --- v47 (NEXT-V1-ENABLE-ALL): the drafts awaiting the expert, shown on the owner's approval -----
+
+
+def _v47_changes(before: Any, after: Any, path: str = "") -> set[str]:
+    """The kinds of path that differ (list indexes left out; a list of another length is one)."""
+    if before == after:
+        return set()
+    if isinstance(before, dict) and isinstance(after, dict):
+        assert before.keys() == after.keys(), path
+        return {p for k in after for p in _v47_changes(before[k], after[k], f"{path}.{k}")}
+    if isinstance(before, list) and isinstance(after, list) and len(before) == len(after):
+        return {p for a, b in zip(before, after, strict=True) for p in _v47_changes(a, b, path)}
+    return {path}
+
+
+def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
+    before_enable_all: None,
+) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V46.read_text())
+    assert actual.pop("enable_all_counts")["hindi_expert_texts"]["shown"] == 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def test_v47_changes_v46_only_by_the_newly_shown_readings_and_hindi_texts() -> None:
+    before = json.loads(RESULTS_V46.read_text())
+    after = json.loads(RESULTS_V47.read_text())
+    assert after.pop("result_version") == "consultation_quality_v47"
+    assert after.pop("comparison_baseline") == "consultation_quality_v46"
+    assert after.pop("enable_all_counts")
+    changed: dict[str, set[str]] = {}
+    ids: dict[str, int] = {}
+    for key, value in after.items():
+        if key.endswith("_counts") or value == before[key]:
+            continue
+        changed[key] = {path.rsplit(".", 1)[-1] for path in _v47_changes(before[key], value)}
+        if isinstance(value, list):
+            old = {row["id"]: row for row in before[key]}
+            assert [row["id"] for row in value] == list(old)
+            ids[key] = sum(row != old[row["id"]] for row in value)
+    # English answers: the readings beside a Career or Wealth answer's yogas, their corpus version,
+    # and the note that they were not shown yet, which is gone.
+    yogas = {"readings", "notes", "interpretation_release"}
+    assert changed == {
+        **dict.fromkeys(
+            (
+                "journeys",
+                "comparison_journeys",
+                "wealth_journeys",
+                "children_journeys",
+                "launch_health_journeys",
+                "launch_combined_parts_journeys",
+                "launch_year_followup_journeys",
+                "consolidate_combined_journeys",
+                "consolidate_followup_journeys",
+                "consolidate_switch_journeys",
+            ),
+            yogas,
+        ),
+        # The chart page: the reading in each walkthrough in place of the pending sentence.
+        "yogas_journeys": {"walkthrough", "notes", "text", "topic"},
+        "transits_journeys": {"walkthrough", "notes"},
+        "vargas_journeys": {"walkthrough"},
+        # Hindi answers: a rule text in its approved Hindi instead of the English.
+        "hindi_journeys": {"hindi", "english_kept_for_review"},
+        "devanagari_journeys": {"hindi", "followup_hindi"},
+        "children_parity_journeys": {"hindi", "followup_hindi"},
+    }
+    assert ids == {
+        "journeys": 23,
+        "comparison_journeys": 3,
+        "wealth_journeys": 5,
+        "children_journeys": 1,
+        "launch_health_journeys": 3,
+        "launch_combined_parts_journeys": 2,
+        "launch_year_followup_journeys": 5,
+        "consolidate_combined_journeys": 2,
+        "consolidate_followup_journeys": 2,
+        "consolidate_switch_journeys": 18,
+        "hindi_journeys": 20,
+        "devanagari_journeys": 9,
+        "children_parity_journeys": 39,
+    }
+    # The three "health" rows are its Career and Wealth controls; every guard's reply is as it was.
+    old = {row["id"]: row for row in before["launch_health_journeys"]}
+    assert [row["id"] for row in after["launch_health_journeys"] if row != old[row["id"]]] == [
+        "H24",
+        "H26",
+        "H27",
+    ]
+    from astrologer.questions.models import QuestionDomain
+
+    areas = {domain.value for domain in QuestionDomain} | {"routes_as_now"}
+    for key in ("hindi_journeys", "devanagari_journeys", "children_parity_journeys"):
+        rows = {row["id"]: row for row in before[key]}
+        for row in after[key]:
+            if row.get("expect") not in (None, *areas):
+                assert row["hindi"] == rows[row["id"]]["hindi"], row["id"]
+
+
+def test_v47_shows_every_reading_labelled_and_every_guard_holds() -> None:
+    after = json.loads(RESULTS_V47.read_text())
+    counts = after["enable_all_counts"]
+    assert counts["readings_in_each_pack"] == {
+        "matching": {"readings": 9, "shown": 9},
+        "transits": {"readings": 24, "shown": 24},
+        "vargas": {"readings": 4, "shown": 4},
+        "yogas": {"readings": 13, "shown": 13},
+    }
+    assert counts["readings_reviewed_by_the_expert"] == 0
+    assert set(counts["readings_by_label"]) == {
+        "Owner-approved; Pandit Shastri's review pending",
+        "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित",
+    }
+    assert counts["hindi_expert_texts"] == {
+        "records": 122,
+        "shown": 122,
+        "review_pending": 122,
+        "with_a_listed_exception": 44,
+        "unlisted_guard_words": 0,
+    }
+    for key in (
+        "pending_notes_beside_a_shown_reading",
+        "readings_failing_their_guard",
+        "readings_in_a_panel_without_a_label",
+        "unshown_readings_sent",
+    ):
+        assert counts[key] == 0, key
+    zero = (
+        "draft_readings_sent",
+        "english_fallbacks",
+        "english_guard_violations",
+        "english_panels_repeating_a_sentence",
+        "english_prose_outside_review",
+        "guard_violations",
+        "guard_violations_in_walkthroughs",
+        "held_texts_shown",
+        "hindi_guard_violations",
+        "hindi_panels_repeating_a_sentence",
+        "sex_words",
+        "untranslated_sentences",
+        "walkthroughs_repeating_a_sentence",
+    )
+    checked = 0
+    for block, values in after.items():
+        if block.endswith("_counts"):
+            for key in zero:
+                if key in values:
+                    checked += 1
+                    assert values[key] == 0, (block, key)
+    assert checked > 40
+    assert '"birth_input"' not in RESULTS_V47.read_text()

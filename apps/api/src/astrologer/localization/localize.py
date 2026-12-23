@@ -5,14 +5,13 @@ when the request asks for ``language="hi"``, this module returns a copy whose di
 Hindi.  Each text is matched whole, or sentence by sentence, against the fixed patterns of
 ``localization.catalogue`` (the owner's texts, Part H, owner-approved 2026-12-23).
 
-Expert-held texts stay in English: admitted rule texts, their plain-words paraphrases, the
-astrologer's commentaries, the readings under general approval with their justifications, and
-quotations.  Their Hindi versions are DRAFT for Pandit Shastri
-(``docs/review/hindi-review-pack.md``)
-and are shown nowhere until he approves; the response lists them in ``localization`` so the web
-shows one short Hindi note that a Hindi version is pending expert review.  NEXT-HINDI-02: a text
-whose Hindi he approved (``knowledge.hindi_expert_texts``) is shown in that Hindi instead, without
-the note; its guard words must be those its approved exceptions allow (none is approved yet).
+Expert-held texts are kept apart: admitted rule texts, their plain-words paraphrases, the
+astrologer's commentaries, the readings under general approval with their justifications, the
+readings of the matching, yoga, transit and divisional-chart packs, and quotations.  One whose
+Hindi is approved (``knowledge.hindi_expert_texts``: by Pandit Shastri, or since
+NEXT-V1-ENABLE-ALL by the owner with his review pending, which one note says) is shown in that
+Hindi; its guard words must be those its listed exceptions allow.  Any other stays in English,
+word for word, and is listed in ``localization`` so the web shows one short Hindi note.
 
 A sentence no pattern matches stays in English and is counted (``untranslated``); a Hindi text
 that fails the Hindi wording guard is never shown: the whole response falls back to English
@@ -29,13 +28,19 @@ from typing import Any, Final
 from pydantic import BaseModel, ValidationError
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
-from astrologer.knowledge.hindi_expert_texts import approved_hindi
+from astrologer.knowledge.hindi_expert_texts import (
+    ApprovedHindi,
+    approved_for,
+    approved_hindi,
+    approved_sentences,
+)
 from astrologer.localization.catalogue import CATALOGUE
 from astrologer.localization.expert_texts import admitted_texts
 from astrologer.localization.models import Language, Localization
 from astrologer.localization.patterns import Entry, Rendering, fill
 from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
+from astrologer.localization.texts_panel import OWNER_APPROVED_NOTE, SOME_ENGLISH_NOTE
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +98,7 @@ EXPERT_KEYS: Final[frozenset[str]] = frozenset(
 )
 # Panel paragraphs whose text carries a paraphrase or a commentary (expert-held after a fixed
 # Hindi lead-in).
-EXPERT_TOPICS: Final[frozenset[str]] = frozenset({"rule", "provisional", "commentary"})
+EXPERT_TOPICS: Final[frozenset[str]] = frozenset({"rule", "provisional", "commentary", "reading"})
 
 _PROSE: Final = re.compile(r"[A-Za-z]{2,}[,;:]?\s+[A-Za-z]{2,}")
 _SENTENCE: Final = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
@@ -103,6 +108,8 @@ PENDING_NOTE: Final = (
     "इस उत्तर में समीक्षित नियमों के पाठ, उनके सरल शब्दों में अर्थ और ज्योतिषी की टिप्पणियाँ अंग्रेज़ी में हैं: "
     "उनका हिंदी संस्करण विशेषज्ञ समीक्षा (पंडित शास्त्री) के लिए लंबित है।"
 )
+
+"""The note of an answer whose expert-held texts are all in English (no Hindi approved)."""
 
 
 @dataclass
@@ -158,6 +165,8 @@ def _translate_whole(text: str) -> tuple[str, tuple[str, ...]] | None:
 
 def _nested(text: str, out: Rendering) -> str | None:
     approved = approved_hindi().get(text)
+    if approved is None and text in admitted_texts():
+        approved = approved_for(text)
     if approved is not None:
         return approved.hindi
     if text in admitted_texts():
@@ -206,6 +215,12 @@ def _skip(key: str) -> bool:
     return key in SKIP_KEYS or key.endswith(_SKIP_SUFFIXES)
 
 
+def _is_reading(value: dict[str, Any]) -> bool:
+    """A shown reading of a koota, yoga, transit or divisional chart (its ``text`` is
+    expert-held)."""
+    return "reading_id" in value and "label" in value
+
+
 def _collect_expert(value: Any, ctx: _Context, expert: bool = False) -> None:
     if isinstance(value, str):
         if expert:
@@ -214,9 +229,15 @@ def _collect_expert(value: Any, ctx: _Context, expert: bool = False) -> None:
         return
     if isinstance(value, dict):
         approved = str(value.get("kind", "")).startswith("APPROVED")
+        reading = _is_reading(value)
         for key, item in value.items():
             _collect_expert(
-                item, ctx, expert or key in EXPERT_KEYS or (approved and key == "permitted_wording")
+                item,
+                ctx,
+                expert
+                or key in EXPERT_KEYS
+                or (approved and key == "permitted_wording")
+                or (reading and key == "text"),
             )
     elif isinstance(value, list):
         for item in value:
@@ -282,7 +303,11 @@ def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = Fal
     for name, item in value.items():
         if _skip(name):
             result[name] = item
-        elif name in EXPERT_KEYS or (approved and name == "permitted_wording"):
+        elif (
+            name in EXPERT_KEYS
+            or (approved and name == "permitted_wording")
+            or (name == "text" and _is_reading(value))
+        ):
             result[name] = _record_expert(item, ctx)
         elif name == "commentary" and isinstance(item, dict):
             # The commentary's label is the paragraph's badge (a fixed label, see SKIP_KEYS).
@@ -296,9 +321,9 @@ def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = Fal
 
 
 def _expert(text: str, ctx: _Context) -> str:
-    """An expert-held text: its approved Hindi when the reviewer approved one, else the English
+    """An expert-held text: its approved Hindi when there is one, else the English
     kept verbatim (listed, so the answer shows the note)."""
-    approved = approved_hindi().get(text)
+    approved = approved_for(text)
     if approved is not None:
         ctx.hindi.append(approved.hindi)
         return approved.hindi
@@ -310,7 +335,7 @@ def _record_expert(value: Any, ctx: _Context) -> Any:
     """An expert-held field: each text with approved Hindi in Hindi, every other one kept and
     listed."""
     if isinstance(value, str):
-        if approved_hindi().get(value) is not None:
+        if approved_for(value) is not None:
             return _expert(value, ctx)
         if _LATIN_RUN.search(value):
             ctx.used_expert.append(value)
@@ -332,7 +357,8 @@ def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localizat
     localized = _walk(payload, ctx)
     # NEXT-HINDI-02: an approved Hindi expert text may use only its approved exceptions' words;
     # checked on its own, then set aside for the check of the texts around it.
-    shown = [a for a in approved_hindi().values() if any(a.hindi in text for text in ctx.hindi)]
+    known: list[ApprovedHindi] = [*approved_hindi().values(), *approved_sentences().values()]
+    shown = [a for a in known if any(a.hindi in text for text in ctx.hindi)]
     violations = [v for a in shown for v in hindi_guard_violations(a.hindi) if v not in a.allowed]
     allowed = [*ctx.used_expert, *(a.hindi for a in shown)]
     violations += [v for text in ctx.hindi for v in hindi_guard_violations(text, allowed)]
@@ -344,7 +370,12 @@ def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localizat
     pending = tuple(dict.fromkeys(ctx.used_expert))
     return localized, Localization(
         english_pending_review=pending,
-        pending_note=PENDING_NOTE if pending else None,
+        pending_note=None
+        if not pending
+        else SOME_ENGLISH_NOTE
+        if approved_hindi()
+        else PENDING_NOTE,
+        owner_approved_note=OWNER_APPROVED_NOTE if any(a.review_pending for a in shown) else None,
         untranslated=tuple(dict.fromkeys(ctx.untranslated)),
     )
 

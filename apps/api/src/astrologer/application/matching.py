@@ -22,7 +22,7 @@ import logging
 from collections.abc import Sequence
 from typing import Final, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 from astrologer.application.matching_questions import MatchingQuestionKind, matching_reply
 from astrologer.astrology.ashtakoot import (
@@ -48,8 +48,10 @@ from astrologer.composition.matching_guard import matching_wording_violation
 from astrologer.composition.no_repeat import say_once
 from astrologer.knowledge.matching_interpretation import (
     MatchingInterpretationCorpus,
+    MatchingReading,
     active_matching_interpretation,
 )
+from astrologer.knowledge.owner_approval import reading_label
 from astrologer.localization.models import Localization, localization_field
 
 _LOGGER = logging.getLogger(__name__)
@@ -152,6 +154,8 @@ class MatchingParagraph(BaseModel):
     topic: str
     text: str
     koota: Koota | None = None
+    # A reading's label (topic "reading"); left out of every other paragraph.
+    label: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class MatchingPanel(BaseModel):
@@ -173,7 +177,7 @@ class MatchingReply(BaseModel):
 
 
 class ShownReading(BaseModel):
-    """A reading the expert reviewer approved, shown word for word with its label."""
+    """A reading that may be shown (``knowledge.owner_approval``), word for word with its label."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -182,9 +186,6 @@ class ShownReading(BaseModel):
     text: str
     label: str
     sources: tuple[str, ...]
-
-
-READING_LABEL: Final = "Reviewed by Pandit Shastri"
 
 
 class MatchingResponse(BaseModel):
@@ -208,7 +209,7 @@ class MatchingResponse(BaseModel):
     plain_words: MatchingPanel | None = None
     reply: MatchingReply | None = None
     interpretation_release: str
-    # Readings of the kootas and the total: only those the expert reviewer approved (none yet).
+    # Readings of the kootas and the total: those that may be shown, each with its label.
     readings: tuple[ShownReading, ...] = ()
 
 
@@ -306,10 +307,23 @@ def _mars_line(mars: MarsPlacement) -> str:
 
 
 def matching_panel(
-    result: AshtakootResult, people: Sequence[MatchPerson], first_side: MatchSide
+    result: AshtakootResult,
+    people: Sequence[MatchPerson],
+    first_side: MatchSide,
+    readings: Sequence[MatchingReading] = (),
 ) -> MatchingPanel:
-    """The walkthrough: the sides, each koota as worked out, the total, Mars, what is pending."""
+    """The walkthrough: the sides, each koota as worked out, the total, Mars, what is pending;
+    each reading, with its label, after its koota (the total's after the total)."""
     first, second = (person for person in people)
+    by_koota = {reading.koota: reading for reading in readings}
+
+    def reading_of(koota: Koota | None) -> tuple[MatchingParagraph, ...]:
+        reading = by_koota.get(koota.value if koota else None)
+        if reading is None:
+            return ()
+        label = reading_label(reading.status)
+        return (MatchingParagraph(topic="reading", koota=koota, text=reading.text, label=label),)
+
     paragraphs = [
         MatchingParagraph(
             topic="sides",
@@ -323,8 +337,14 @@ def matching_panel(
             ),
         ),
         *(
-            MatchingParagraph(topic="koota", koota=item.koota, text=_koota_paragraph(item, result))
+            paragraph
             for item in result.kootas
+            for paragraph in (
+                MatchingParagraph(
+                    topic="koota", koota=item.koota, text=_koota_paragraph(item, result)
+                ),
+                *reading_of(item.koota),
+            )
         ),
         MatchingParagraph(
             topic="total",
@@ -332,6 +352,7 @@ def matching_panel(
                 f"Adding the eight kootas gives {_points(result.total)} of 36. {NO_EXCEPTIONS_LINE}"
             ),
         ),
+        *reading_of(None),
         MatchingParagraph(
             topic="mars",
             text=(
@@ -341,7 +362,7 @@ def matching_panel(
                 "only."
             ),
         ),
-        MatchingParagraph(topic="pending", text=PENDING_READINGS_LINE),
+        *(() if readings else (MatchingParagraph(topic="pending", text=PENDING_READINGS_LINE),)),
     ]
     texts = say_once([paragraph.text for paragraph in paragraphs])
     return MatchingPanel(
@@ -404,7 +425,8 @@ def build_matching(
         _person(first, "first", first_side, moons["first"]),
         _person(second, "second", second_side, moons["second"]),
     )
-    panel = matching_panel(result, people, first_side) if include_panel else None
+    allowed = corpus.shown()
+    panel = matching_panel(result, people, first_side, allowed) if include_panel else None
     reply = None
     guarded_reply: tuple[str, ...] = ()
     if question is not None and question.strip():
@@ -415,7 +437,9 @@ def build_matching(
         if kind not in {MatchingQuestionKind.CHILD, MatchingQuestionKind.HEALTH}:
             guarded_reply = (text,)
     total_line = TOTAL_LINE.format(total=_points(result.total))
-    notes = (NO_VERDICT_LINE, NO_EXCEPTIONS_LINE, MARS_HEADING_LINE, PENDING_READINGS_LINE)
+    notes: tuple[str, ...] = (NO_VERDICT_LINE, NO_EXCEPTIONS_LINE, MARS_HEADING_LINE)
+    if not allowed:
+        notes = (*notes, PENDING_READINGS_LINE)
     _guarded(
         [
             *(item.compares for item in result.kootas),
@@ -427,16 +451,16 @@ def build_matching(
             *guarded_reply,
         ]
     )
-    # Only readings the expert reviewer approved, each guarded like every other text.
+    # Each guarded like every other text; a sentence two readings share is said once.
     readings = tuple(
         ShownReading(
             reading_id=reading.reading_id,
             koota=Koota(reading.koota) if reading.koota else None,
-            text=reading.text,
-            label=READING_LABEL,
+            text=text,
+            label=reading_label(reading.status),
             sources=tuple(source.url for source in reading.sources),
         )
-        for reading in corpus.approved()
+        for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)
     )
     _guarded([reading.text for reading in readings])
     used = sorted({source for item in result.kootas for source in KOOTA_SOURCES[item.koota]})

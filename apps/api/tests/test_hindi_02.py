@@ -461,7 +461,7 @@ def _pack_items() -> list[tuple[str, str, str]]:
     ]
 
 
-def test_every_hindi_draft_has_its_record_and_none_is_approved() -> None:
+def test_every_hindi_draft_has_its_record_and_is_owner_approved_as_written() -> None:
     from astrologer.knowledge import hindi_expert_texts as record
     from astrologer.localization.expert_hindi import DRAFTS
 
@@ -472,10 +472,63 @@ def test_every_hindi_draft_has_its_record_and_none_is_approved() -> None:
         assert (item.item_id, item.english, item.draft) == (item_id, english, DRAFTS[english])
         assert item.english_sha256 == record.sha256(english)
         assert item.draft_sha256 == record.sha256(item.draft)
-        assert item.status == "DRAFT" and item.hindi is None and item.approval is None
-    assert corpus.reviewer == "Pandit Shastri" and corpus.version == "v1"
-    assert record.approved_hindi() == {}
-    assert record.build_corpus() == corpus
+        # Shown on the owner's approval; the reviewer's verdict is open.
+        assert item.status == "OWNER_APPROVED_REVIEW_PENDING" and item.approval is None
+        assert item.hindi == item.draft and item.hindi_sha256 == item.draft_sha256
+        assert item.owner_approval is not None
+        assert item.owner_approval.approved_on.isoformat() == "2026-12-23"
+    assert corpus.reviewer == "Pandit Shastri" and corpus.version == "v2"
+    shown = record.approved_hindi()
+    assert len(shown) == 122 and all(item.review_pending for item in shown.values())
+    drafts = record.build_corpus()
+    assert {item.status for item in drafts.records} == {"DRAFT"}
+    approval = corpus.records[0].owner_approval
+    assert approval is not None
+    assert record.approve_by_owner(drafts, approval)[0] == corpus
+
+
+def test_a_sentence_of_an_expert_text_has_its_hindi_sentence() -> None:
+    from astrologer.composition.no_repeat import sentences
+    from astrologer.knowledge import hindi_expert_texts as record
+
+    for english, item in record.approved_hindi().items():
+        parts = re.split(r"(?<=[।.!?])\s+", item.hindi)
+        assert len(parts) == len(sentences(english)), item.item_id
+        for part, hindi in zip(sentences(english), parts, strict=True):
+            found = record.approved_for(part)
+            assert found is not None and found.hindi == hindi, item.item_id
+    assert record.approved_for("A sentence no reviewed text has.") is None
+
+
+def test_an_approved_hindi_text_is_shown_word_for_word_after_a_lead_in() -> None:
+    """The catalogue's grammar (two houses take the plural) never touches an approved text."""
+    from astrologer.knowledge import hindi_expert_texts as record
+    from astrologer.localization.localize import translate_text
+
+    lead_in = (
+        "In plain words, the reviewed rule above means (owner-approved, not independently "
+        "certified): "
+    )
+    for english, item in record.approved_hindi().items():
+        translated = translate_text(f"{lead_in}{english}")
+        assert translated is not None, item.item_id
+        assert translated[0].endswith(item.hindi) and translated[1] == (), item.item_id
+
+
+def test_the_owner_approves_no_draft_with_an_unlisted_guard_word() -> None:
+    from astrologer.knowledge import hindi_expert_texts as record
+
+    corpus = record.load_corpus()
+    approval = corpus.records[0].owner_approval
+    assert approval is not None
+    bad = corpus.records[0].model_copy(
+        update={"status": "DRAFT", "draft": "यह अशुभ है।", "hindi": None, "owner_approval": None}
+    )
+    updated, approved, refused = record.approve_by_owner(
+        corpus.model_copy(update={"records": (bad,)}), approval
+    )
+    assert approved == [] and refused == ["1.1: hindi_fear:अशुभ"]
+    assert updated.records[0].status == "DRAFT"
 
 
 def test_each_guard_word_of_a_draft_has_its_listed_exception() -> None:
@@ -549,15 +602,18 @@ def test_the_reviewer_s_verdicts_are_recorded_and_guarded() -> None:
         "1.6": "guard words without an approved exception: hindi_fear:अशुभ",
         "1.8": "change requested without the reviewer's wording",
     }
-    assert "1.7" in outcome.unticked and updated.version == "v2"
+    assert "1.7" in outcome.unticked and updated.version == "v3"
     items = {item.item_id: item for item in updated.records}
     assert items["1.2"].status == "REVIEWER_APPROVED" and items["1.2"].hindi == items["1.2"].draft
     approval = items["1.3"].approval
     assert items["1.3"].hindi == edited and approval is not None and approval.edited
     assert approval.reviewer == "Pandit Shastri" and approval.approved_on == date(2027, 1, 5)
-    assert items["1.4"].status == "REJECTED" and items["1.6"].status == "DRAFT"
+    assert items["1.4"].status == "REJECTED" and items["1.4"].hindi is None
+    assert items["1.6"].status == "OWNER_APPROVED_REVIEW_PENDING"
     shown = record.approved_from(updated)
-    assert set(shown) == {items["1.2"].english, items["1.3"].english}
+    assert items["1.4"].english not in shown and len(shown) == 121
+    reviewed = {english for english, item in shown.items() if not item.review_pending}
+    assert reviewed == {items["1.2"].english, items["1.3"].english}
     # A changed English text is no longer approved.
     stale = updated.model_copy(
         update={
@@ -595,64 +651,55 @@ def test_the_pack_s_first_printing_is_read_too() -> None:
     assert outcome.approved == ("1.2",) and outcome.edited == ("1.3",)
 
 
-def test_an_approved_hindi_expert_text_replaces_the_english_and_its_note(
+def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown(
     client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from datetime import date
 
     from astrologer.knowledge import hindi_expert_texts as record
+    from astrologer.knowledge.hindi_review_pack import render
     from astrologer.localization import localize
 
     def reset() -> None:
         record.approved_hindi.cache_clear()
+        record.approved_sentences.cache_clear()
         localize.translate_text.cache_clear()
         localize._translate_whole.cache_clear()
 
-    before = _ask(client, "How is my career in 2027?", "hi", birth="H01")
-    pending = before["localization"]["english_pending_review"]
+    question = "How is my career in 2027?"
+    before = _ask(client, question, "hi", birth="H01")
+    assert before["localization"]["owner_approved_note"] == localize.OWNER_APPROVED_NOTE
+    english = _ask(client, question, birth="H01")
+    assert "localization" not in english
     corpus = record.load_corpus()
-    by_english = {item.english: item for item in corpus.records}
-    chosen = [text for text in pending if text in by_english]
-    assert chosen, pending
-    sheet = "".join(
-        f"### {by_english[text].item_id} `x`\n\nEnglish (as shown): {text}\n\n- [x] Approve\n\n"
-        for text in chosen
-    )
     updated, outcome = record.apply_review(
-        sheet, corpus, approved_on=date(2027, 1, 5), channel="test"
+        render().replace("- [ ] Approve (स्वीकृत)", "- [x] Approve (स्वीकृत)"),
+        corpus,
+        approved_on=date(2027, 1, 5),
+        channel="test",
     )
-    assert set(outcome.approved) == {by_english[text].item_id for text in chosen}
+    assert len(outcome.approved) == 122
     path = tmp_path / "record.json"
     record.write_corpus(updated, path)
     monkeypatch.setattr(record, "RECORD", path)
     reset()
     try:
-        after = _ask(client, "How is my career in 2027?", "hi", birth="H01")
-        dumped = json.dumps(after, ensure_ascii=False)
-        block = after["localization"]
-        assert block.get("fallback") is None and block["untranslated"] == []
-        for text in chosen:
-            assert by_english[text].draft in dumped
-            assert text not in block["english_pending_review"]
-        rest = [text for text in pending if text not in chosen]
-        assert block["english_pending_review"] == rest
-        assert (block.get("pending_note") is None) == (not rest)
-        # English is untouched.
-        english = _ask(client, "How is my career in 2027?", birth="H01")
-        dumped_english = json.dumps(english, ensure_ascii=False)
-        assert "localization" not in english and all(text in dumped_english for text in chosen)
-        # An approved Hindi with a guard word its exceptions do not allow falls back to English.
+        after = _ask(client, question, "hi", birth="H01")
+        assert "owner_approved_note" not in after["localization"]
+        assert (
+            after["analysis"]["answers"][0]["answer"]
+            == (before["analysis"]["answers"][0]["answer"])
+        )
+        # A Hindi text with a guard word its exceptions do not allow falls back to English.
         broken = updated.model_copy(
             update={
                 "records": tuple(
                     item.model_copy(
                         update={
-                            "hindi": item.hindi + " यह अशुभ है।",
-                            "hindi_sha256": record.sha256(item.hindi + " यह अशुभ है।"),
+                            "hindi": f"{item.hindi} यह अशुभ है।",
+                            "hindi_sha256": record.sha256(f"{item.hindi} यह अशुभ है।"),
                         }
                     )
-                    if item.status == "REVIEWER_APPROVED" and item.hindi
-                    else item
                     for item in updated.records
                 )
             }
@@ -661,7 +708,7 @@ def test_an_approved_hindi_expert_text_replaces_the_english_and_its_note(
     finally:
         monkeypatch.undo()
         reset()
-    assert record.approved_hindi() == {}
+    assert len(record.approved_hindi()) == 122
 
 
 def test_only_the_record_and_the_pack_read_the_drafts() -> None:
@@ -672,5 +719,5 @@ def test_only_the_record_and_the_pack_read_the_drafts() -> None:
         if "localization.expert_hindi import" in path.read_text()
     )
     assert readers == ["knowledge/hindi_expert_texts.py", "knowledge/hindi_review_pack.py"]
-    # The app reads only approved Hindi, from the record (none yet).
+    # The app reads only approved Hindi, from the record .
     assert "approved_hindi" in (package / "localization" / "localize.py").read_text()

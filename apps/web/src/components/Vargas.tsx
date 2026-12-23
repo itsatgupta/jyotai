@@ -1,5 +1,6 @@
 import "./Vargas.css";
 import { NorthIndianChart } from "./NorthIndianChart";
+import { LabelledText, PendingNote, Readings } from "./Reading";
 import { AstroGlyph } from "./AstroGlyph";
 import type { Chart, VargaChartShown, VargaInAnswer, VargaKey, VargaPanel, VargaPoint, VargasResponse } from "../lib/contracts";
 import { ordinalLabel, planetName, signName, t, tf } from "../lib/i18n";
@@ -7,7 +8,7 @@ import { ordinalLabel, planetName, signName, t, tf } from "../lib/i18n";
 // NEXT-VARGAS-01: the D2, D4, D7 and D24 on the chart page (POST /api/v1/vargas) and the
 // walkthrough beside a Wealth, Property, Children or Education answer. The texts come from the API
 // (fixed texts, DRAFT for the owner: docs/review/plain-words-review.md, Part G); only the labels
-// below are the web's. No verdict and no reading: the readings await Pandit Shastri.
+// below are the web's. No verdict; each reading carries its review label.
 export const VARGA_TABS = ["D2", "D4", "D7", "D24"] as const;
 export type VargaTab = (typeof VARGA_TABS)[number];
 export const VARGAS_LOADING = "Calculating the divisional charts…";
@@ -38,7 +39,7 @@ function Walkthrough({ panel, className }: { panel: VargaPanel; className: strin
   return <details className={className} data-template={panel.template_version}>
     <summary>{t(VARGA_WALKTHROUGH_HEADING)}</summary>
     <p className="vargas-plain-words-label">{panel.label}</p>
-    {panel.paragraphs.map((paragraph, index) => <p className="vargas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-body={paragraph.body ?? undefined}>{paragraph.text}</p>)}
+    {panel.paragraphs.map((paragraph, index) => <p className="vargas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-body={paragraph.body ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
   </details>;
 }
 
@@ -55,7 +56,7 @@ function Row({ point }: { point: VargaPoint }) {
 }
 
 /** One divisional chart on the chart page: its method and verse, the diagram, every point's part
- * and sign, the notes, any approved reading, and the walkthrough when the API sent one. */
+ * and sign, the notes, the reading with its label, and the walkthrough when the API sent one. */
 export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: VargaTab }) {
   const shown = result.charts.find((chart) => chart.chart_type === KEYS[tab]);
   if (!shown) return <p className="section-status" role="status">{t(VARGAS_UNAVAILABLE)}</p>;
@@ -73,8 +74,9 @@ export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: 
         </div>
       </article>
       <div className="vargas-notes">
+        <PendingNote response={result} />
         {result.notes.map((note) => <p key={note} className="vargas-note">{note}</p>)}
-        {shown.readings.map((reading) => <p key={reading.reading_id} className="vargas-reading"><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}
+        <Readings readings={shown.readings} className="vargas-readings" itemClassName="vargas-reading" />
         {shown.plain_words && <Walkthrough panel={shown.plain_words} className="vargas-plain-words" />}
         {sources.length > 0 && <details className="vargas-sources"><summary>{t("The verse")}</summary><ul>{sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}: <q lang="sa">{source.quote}</q>{source.note && <> {source.note}</>}</li>)}</ul></details>}
       </div>
@@ -83,11 +85,11 @@ export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: 
 }
 
 /** Beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer: the walkthrough of
- * the answer's divisional facts and any approved reading. */
+ * the answer's divisional facts and the chart's reading. */
 export function VargasInAnswer({ result }: { result?: VargaInAnswer | null }) {
   if (!result || (!result.plain_words && !(result.readings?.length))) return null;
   return <section className="vargas-in-answer" aria-label={`${t(result.name)}: ${t(VARGA_WALKTHROUGH_HEADING)}`} data-varga={result.chart_type}>
-    {(result.readings ?? []).map((reading) => <p key={reading.reading_id} className="vargas-reading"><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}
+    <Readings readings={result.readings ?? []} className="vargas-readings" itemClassName="vargas-reading" />
     {result.plain_words && <Walkthrough panel={result.plain_words} className="vargas-plain-words vargas-plain-words-answer" />}
   </section>;
 }

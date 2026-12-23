@@ -3,14 +3,15 @@
 ``--write PATH`` renders ``docs/review/matching-review-pack.md`` from the code's own tables (so the
 pack never differs from what the app calculates): every koota table with its published source, the
 variants other published tables print and a question on each, the Mars placement wording, and the
-nine DRAFT readings (``knowledge.matching_interpretation``) with Approve / Edit / Hold / Reject.
+nine readings (``knowledge.matching_interpretation``) with Approve / Edit / Hold / Reject.
 
 ``--apply PATH --approved-on YYYY-MM-DD [--channel TEXT]`` records his ticks on the readings:
 "Approve" -> ``REVIEWER_APPROVED``; "Approve with my edit" -> the edited text (it must pass the
 matching guard and the existing guards, else it is refused and named) with ``edited: true``;
 "Hold" -> ``HELD``; "Reject" -> ``REJECTED``.  A block with no tick, or more than one, is left as
-it is.  The corpus version goes up by one when anything changed.  Only his verdicts unlock a
-reading: the owner's approval alone does not.
+it is.  The corpus version goes up by one when anything changed.  Since NEXT-V1-ENABLE-ALL
+the readings are shown on the owner's approval with his review pending; only his verdict makes one
+"Reviewed by Pandit Shastri".
 
 ``--pdf`` (NEXT-YOGAS-01) prints the pack Markdown to ``docs/review/matching-review-pack.pdf``
 with a local headless Chrome (A4, the same converter as the final review pack) and copies it to
@@ -59,6 +60,7 @@ from astrologer.knowledge.matching_interpretation import (
     ReviewerApproval,
     active_matching_interpretation,
 )
+from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
 API_DATA: Final = Path(__file__).resolve().parent / "data"
@@ -229,10 +231,10 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         "to marry or not, no ranking of matches, no dosha or Manglik verdict, no remedy, and "
         "no exception applied to any koota.",
         f"- **Waiting for you:** the nine readings in Part 3 (corpus `{corpus.release_id}`: "
-        f"{statuses.count('DRAFT')} DRAFT, {statuses.count('REVIEWER_APPROVED')} approved, "
-        f"{statuses.count('HELD')} held, {statuses.count('REJECTED')} rejected). They are new "
-        "content, outside your general approval of the earlier packs, and nothing of them is shown "
-        "until you approve it here. The owner's approval alone does not unlock them.",
+        f"{status_counts(statuses)}). They are new "
+        "content, outside your general approval of the earlier packs. Since 2026-12-23 the app "
+        'shows them with the label "Owner-approved; Pandit Shastri\'s review pending" (the '
+        "owner's decision). Your verdict on each is still needed: approve, edit, hold or reject.",
         "- **Questions on the tables (Part 1):** the published tables differ in places. For each "
         "koota, the table the app uses, its source, the variants found and one question.",
         "",
@@ -276,7 +278,7 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         "",
         "Your answer:",
         "",
-        "## Part 3. Readings of the kootas and the total (DRAFT)",
+        "## Part 3. Readings of the kootas and the total (owner-approved, your review pending)",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), from the published "
         "pages quoted under each. Each passed the app's matching guard (no verdict, advice, "
@@ -299,7 +301,7 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
         lines += [f"Status: **{reading.status}**.", ""]
-        if reading.status == "DRAFT":
+        if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",
                 "- [ ] Approve with my edit",
@@ -349,7 +351,7 @@ def apply_review(
     readings: list[MatchingReading] = []
     for reading in corpus.readings:
         block = blocks.get(reading.reading_id)
-        if block is None or reading.status != "DRAFT":
+        if block is None or reading.status not in OPEN_FOR_REVIEW:
             readings.append(reading)
             continue
         choices = [match.group("choice") for match in _TICK.finditer(block)]

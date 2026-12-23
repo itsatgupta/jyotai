@@ -2,14 +2,15 @@
 
 ``--write PATH`` renders ``docs/review/transit-review-pack.md`` from the code itself (so the pack
 never differs from what the app calculates and holds): how JyotAI calculates combustion and
-transits, each with its source and a question (Part 1), and the twenty-four DRAFT readings of
+transits, each with its source and a question (Part 1), and the twenty-four readings of
 Saturn's and Jupiter's transits from the Moon (``knowledge.transit_interpretation``) with each
 reading's verse, what was left out, and Approve / Approve with my edit / Hold / Reject (Part 2).
 
 ``--apply PATH --approved-on YYYY-MM-DD [--channel TEXT]`` records his ticks on the readings as
 the yoga pack does: "Approve" -> ``REVIEWER_APPROVED``; "Approve with my edit" -> the edited text
 (it must pass the transit reading guard, else it is refused and named); "Hold" -> ``HELD``;
-"Reject" -> ``REJECTED``.  Only his verdicts unlock a reading: the owner's approval alone does not.
+"Reject" -> ``REJECTED``.  Since NEXT-V1-ENABLE-ALL the readings are shown on the owner's
+approval with his review pending; only his verdict makes one "Reviewed by Pandit Shastri".
 
 ``--pdf`` prints the pack to ``docs/review/transit-review-pack.pdf`` (local headless Chrome) and
 copies it to ``~/Desktop/jyotai-review/transit-pack.pdf``.
@@ -39,6 +40,7 @@ from astrologer.astrology.combustion import (
     RETROGRADE_ORBS,
 )
 from astrologer.composition.transit_guard import transit_reading_violation
+from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.transit_interpretation import (
     CORPUS_FILE,
@@ -151,12 +153,13 @@ def render(corpus: TransitInterpretationCorpus) -> str:
         "the house that sign is counted from the Lagna and from the Moon, and the dates it "
         "entered the sign and leaves it, Saturn and Jupiter first; and whether each planet of "
         "the birth chart is combust. These are calculated facts. JyotAI gives no verdict on any "
-        "transit, no warning, no remedy, and shows no reading of a transit until you approve "
-        "it. The owner's approval alone does not unlock a reading.",
+        "transit, no warning and no remedy. It also shows the readings in Part 2: "
+        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
+        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
+        "reject.",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
-        f"{statuses.count('DRAFT')} DRAFT, {statuses.count('REVIEWER_APPROVED')} approved, "
-        f"{statuses.count('HELD')} held, {statuses.count('REJECTED')} rejected.",
+        f"{status_counts(statuses)}.",
         "- Calculation: `gochara-v1` (`apps/api/src/astrologer/astrology/gochara.py`): sidereal, "
         "Lahiri, the Swiss Ephemeris, true nodes; each sign change found to the second. "
         "Combustion: `combustion-v1` (`astrology/combustion.py`): " + orbs + " degrees.",
@@ -218,13 +221,13 @@ def render(corpus: TransitInterpretationCorpus) -> str:
             leaves_on="<date>",
         ),
         "",
-        f"## Part 2. Readings ({len(corpus.readings)}; DRAFT, shown nowhere)",
+        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), one for Saturn and "
         "one for Jupiter in each sign counted from the Moon, each saying what Phaladeepika 26 "
-        "links that transit with. Once approved, a reading is shown word for word under "
-        '"Transits now" with the label "Reviewed by Pandit Shastri", when Saturn or Jupiter is '
-        "in that sign from the reader's Moon.",
+        "links that transit with. A reading is shown word for word under "
+        '"Transits now" when Saturn or Jupiter is in that sign from the reader\'s Moon. Once you '
+        'approve one, its label becomes "Reviewed by Pandit Shastri".',
         "",
         "General sources of every reading:",
         "",
@@ -243,7 +246,7 @@ def render(corpus: TransitInterpretationCorpus) -> str:
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
         lines += [f"Status: **{reading.status}**.", ""]
-        if reading.status == "DRAFT":
+        if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",
                 "- [ ] Approve with my edit",
@@ -298,7 +301,7 @@ def apply_review(
     readings: list[TransitReading] = []
     for reading in corpus.readings:
         block = blocks.get(reading.reading_id)
-        if block is None or reading.status != "DRAFT":
+        if block is None or reading.status not in OPEN_FOR_REVIEW:
             readings.append(reading)
             continue
         choices = [match.group("choice") for match in _TICK.finditer(block)]

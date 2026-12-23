@@ -51,18 +51,19 @@ from astrologer.composition.yoga_models import (
     YogasPanel,
     YogasResponse,
 )
+from astrologer.knowledge.owner_approval import reading_label
 from astrologer.knowledge.yoga_interpretation import (
     COMBUSTION_SOURCE_ID,
     CONDITION_SOURCES,
     NO_VERSE_LOCATED,
     YOGA_SOURCES,
     YogaInterpretationCorpus,
+    YogaReading,
     active_yoga_interpretation,
 )
 
 _LOGGER = logging.getLogger(__name__)
 
-READING_LABEL: Final = "Reviewed by Pandit Shastri"
 DISPLAY_CHOICE_APPROVED_ON: Final = date(2026, 12, 20)
 """The owner approved the display choice (Raja families beside Career, Dhana yogas beside Wealth,
 every yoga on the chart page) on this date, with the 57 Part E texts (NEXT-TRANSITS-01 step 0)."""
@@ -510,8 +511,11 @@ def heading(fact: YogaFact) -> str:
     return f"{NAMES[fact.kind]}: {_cap(_and([_p(planet.planet) for planet in fact.planets]))}"
 
 
-def yogas_panel(chart: Chart, facts: Sequence[YogaFact]) -> YogasPanel | None:
-    """The walkthrough of ``facts`` (None when no yoga is shown), each sentence said once."""
+def yogas_panel(
+    chart: Chart, facts: Sequence[YogaFact], readings: Sequence[YogaReading] = ()
+) -> YogasPanel | None:
+    """The walkthrough of ``facts`` (None when no yoga is shown), each sentence said once; the
+    reading of each kind, with its label, after the last yoga of that kind."""
     if not facts:
         return None
     paragraphs = [
@@ -521,16 +525,25 @@ def yogas_panel(chart: Chart, facts: Sequence[YogaFact]) -> YogasPanel | None:
     ]
     if any(Relation.MUTUAL_ASPECT in fact.relations for fact in facts):
         paragraphs.append(YogaParagraph(topic="aspects", text=ASPECT_SENTENCE))
-    paragraphs += [
-        YogaParagraph(
-            topic="yoga",
-            yoga_id=fact.yoga_id,
-            heading=heading(fact),
-            text=_walkthrough(chart, fact),
+    by_kind = {reading.kind: reading for reading in readings}
+    last = {fact.kind: index for index, fact in enumerate(facts)}
+    for index, fact in enumerate(facts):
+        paragraphs.append(
+            YogaParagraph(
+                topic="yoga",
+                yoga_id=fact.yoga_id,
+                heading=heading(fact),
+                text=_walkthrough(chart, fact),
+            )
         )
-        for fact in facts
-    ]
-    paragraphs.append(YogaParagraph(topic="pending", text=PENDING_READINGS_NOTE))
+        if last[fact.kind] == index and (reading := by_kind.get(fact.kind)) is not None:
+            paragraphs.append(
+                YogaParagraph(
+                    topic="reading", text=reading.text, label=reading_label(reading.status)
+                )
+            )
+    if not readings:
+        paragraphs.append(YogaParagraph(topic="pending", text=PENDING_READINGS_NOTE))
     texts = say_once([paragraph.text for paragraph in paragraphs])
     by_id = {fact.yoga_id: fact for fact in facts}
     kept: list[YogaParagraph] = []
@@ -606,47 +619,55 @@ def build_yogas(
         facts = tuple(fact for fact in facts if fact.family in DOMAIN_FAMILIES[domain])
     shown = tuple(_shown(fact) for fact in facts)
     lead = DOMAIN_LEADS[domain] if domain is not None else YOGAS_LEAD
-    notes = (
-        (NO_VERDICT_NOTE, PENDING_READINGS_NOTE, CHECKED_NOTE)
-        if shown
-        else (NONE_MET_NOTE, CHECKED_NOTE)
-    )
-    panel = yogas_panel(chart, facts) if include_panel else None
+    available = corpus.shown()
+    allowed = [
+        available[kind] for kind in dict.fromkeys(f.kind for f in facts) if kind in available
+    ]
+    _guarded([reading.text for reading in allowed], reading_violation)
+    if not shown:
+        notes: tuple[str, ...] = (NONE_MET_NOTE, CHECKED_NOTE)
+    elif allowed:
+        notes = (NO_VERDICT_NOTE, CHECKED_NOTE)
+    else:
+        notes = (NO_VERDICT_NOTE, PENDING_READINGS_NOTE, CHECKED_NOTE)
+    panel = yogas_panel(chart, facts, allowed) if include_panel else None
     _guarded(
         [
             lead,
             *notes,
             *(text for item in shown for text in (item.condition, item.met, item.source_note)),
-            *(paragraph.text for paragraph in (panel.paragraphs if panel else ())),
+            *(
+                paragraph.text
+                for paragraph in (panel.paragraphs if panel else ())
+                if paragraph.topic != "reading"
+            ),
         ]
     )
-    approved = corpus.approved()
-    kinds = list(dict.fromkeys(item.kind for item in shown))
     readings = tuple(
         ShownYogaReading(
-            reading_id=approved[kind].reading_id,
-            kind=kind,
-            text=approved[kind].text,
-            label=READING_LABEL,
-            source_ids=approved[kind].source_ids,
+            reading_id=reading.reading_id,
+            kind=reading.kind,
+            text=text,
+            label=reading_label(reading.status),
+            source_ids=reading.source_ids,
         )
-        for kind in kinds
-        if kind in approved
+        for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)
     )
-    _guarded([reading.text for reading in readings], reading_violation)
-    cited = dict.fromkeys(
-        source_id
-        for source_id in (
-            *(sid for item in shown for sid in item.source_ids),
-            *(sid for reading in readings for sid in reading.source_ids),
-        )
+    conditions = dict.fromkeys(sid for item in shown for sid in item.source_ids)
+    # A source only a reading cites is shown without its note: the note tells the reviewer what
+    # the reading leaves out of the verse (lifespan, death), which no page may show.
+    of_readings = dict.fromkeys(
+        sid for reading in readings for sid in reading.source_ids if sid not in conditions
     )
     return YogasResponse(
         domain=domain,
         lead=lead,
         yogas=shown,
         notes=notes,
-        sources=tuple(YOGA_SOURCES[source_id] for source_id in cited),
+        sources=(
+            *(YOGA_SOURCES[sid] for sid in conditions),
+            *(YOGA_SOURCES[sid].model_copy(update={"note": ""}) for sid in of_readings),
+        ),
         plain_words=panel,
         interpretation_release=corpus.release_id,
         readings=readings,
