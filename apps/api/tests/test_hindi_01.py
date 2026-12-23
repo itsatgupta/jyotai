@@ -366,7 +366,8 @@ def test_a_hindi_reply_repeats_no_sentence(client: TestClient) -> None:
 
 # --- the web's own Hindi texts -------------------------------------------------------------------
 
-WEB_HINDI = Path(__file__).resolve().parents[2] / "web" / "src" / "lib" / "hindi.ts"
+REPO = Path(__file__).resolve().parents[3]
+WEB_HINDI = REPO / "apps" / "web" / "src" / "lib" / "hindi.ts"
 # The web's fixed texts that must name what they decline, with the guards each may use.
 WEB_ALLOWED: dict[str, set[str]] = {
     "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or "
@@ -404,3 +405,43 @@ def test_the_web_and_the_api_word_the_shared_lines_alike() -> None:
     ):
         api = L.translate_text(english)
         assert api is not None and web[english] == api[0], english
+
+
+# --- Part H: the owner's sheet for the Hindi texts -----------------------------------------------
+
+
+def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
+    from astrologer.knowledge import hindi_review
+
+    sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
+    assert sheet == hindi_review.render()
+    parts = hindi_review.sections()
+    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6"]
+    assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == len(CATALOGUE)
+    assert len(parts[0].texts) == len(_web_hindi())
+    assert "DRAFT, in use." in sheet and "Owner-approved" not in sheet
+    assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
+
+
+def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections
+    return [part for part in parts if part.section_id in ("H2", "H3", "H4", "H5")]
+
+
+def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path) -> None:
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    sheet = hindi_review.render(record=record).replace(
+        "- [ ] Approve all 30 texts of H4 as written", "- [x] Approve all 30 texts of H4 as written"
+    )
+    outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
+    assert outcome["approved"] == ["H4"] and "H1" in outcome["unticked"]
+    data = json.loads(record.read_text())
+    assert data["label"] == "owner-approved, not independently certified"
+    h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
+    assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
+    changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
+    assert hindi_review.approved_on(changed, data["approvals"]) is None
+    assert "Owner-approved (2026-12-23)." in hindi_review.render(record=record)
