@@ -31,7 +31,7 @@ from astrologer.localization.catalogue import CATALOGUE
 from astrologer.localization.expert_texts import admitted_texts
 from astrologer.localization.models import Language, Localization
 from astrologer.localization.patterns import Entry, Rendering, fill
-from astrologer.localization.special import SPECIAL
+from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
 
 logger = logging.getLogger(__name__)
@@ -145,6 +145,11 @@ def _translate_whole(text: str) -> tuple[str, tuple[str, ...]] | None:
         hindi = fill(entry, match, _nested, out)
         if hindi is not None:
             return hindi, tuple(out.expert_texts)
+    # NEXT-HINDI-02: the parsers that compose a line from fixed clauses, after every entry.
+    for handler in FALLBACK:
+        composed = handler(text)
+        if composed is not None:
+            return composed
     return None
 
 

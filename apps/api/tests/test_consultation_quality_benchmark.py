@@ -68,6 +68,7 @@ RESULTS_V41 = Path(__file__).parent / "fixtures" / "consultation_quality_v41_res
 RESULTS_V42 = Path(__file__).parent / "fixtures" / "consultation_quality_v42_results.json"
 RESULTS_V43 = Path(__file__).parent / "fixtures" / "consultation_quality_v43_results.json"
 RESULTS_V44 = Path(__file__).parent / "fixtures" / "consultation_quality_v44_results.json"
+RESULTS_V45 = Path(__file__).parent / "fixtures" / "consultation_quality_v45_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -75,13 +76,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v44_api_responses() -> None:
-    # NEXT-HINDI-01: the replay points at v44; v43 and earlier stay as historical records
-    # (``test_v44_is_v43_byte_for_byte_plus_the_hindi_journeys``).
+def test_frozen_consultation_journeys_reproduce_v45_api_responses() -> None:
+    # NEXT-HINDI-02: the replay points at v45; v44 and earlier stay as historical records
+    # (``test_v45_changes_v44_only_by_the_routing_labels_and_three_hindi_journeys``).
     actual = run()
-    expected = json.loads(RESULTS_V44.read_text())
+    expected = json.loads(RESULTS_V45.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V44.read_text()
+    assert '"birth_input"' not in RESULTS_V45.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -2618,6 +2619,8 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
     actual.pop("hindi_journeys")
     actual.pop("hindi_counts")
+    # NEXT-HINDI-02 (v45): the Devanagari journeys and the routing labels it added.
+    _set_aside_hindi_02(actual, expected)
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2826,6 +2829,8 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
     actual.pop("hindi_journeys")
     actual.pop("hindi_counts")
+    # NEXT-HINDI-02 (v45): the Devanagari journeys and the routing labels it added.
+    _set_aside_hindi_02(actual, expected)
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3277,6 +3282,8 @@ def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
     # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
     actual.pop("hindi_journeys")
     actual.pop("hindi_counts")
+    # NEXT-HINDI-02 (v45): the Devanagari journeys and the routing labels it added.
+    _set_aside_hindi_02(actual, expected)
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3562,6 +3569,8 @@ def test_with_no_varga_facts_the_run_reproduces_v42_exactly(before_next_vargas: 
     # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
     actual.pop("hindi_journeys")
     actual.pop("hindi_counts")
+    # NEXT-HINDI-02 (v45): the Devanagari journeys and the routing labels it added.
+    _set_aside_hindi_02(actual, expected)
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3691,3 +3700,163 @@ def test_v44_hindi_journeys_route_alike_translate_everything_and_pass_every_guar
     assert by_id["HG01"]["hindi"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
     assert "Tele-MANAS को 14416 पर कॉल करें" in by_id["HG12"]["hindi"]
     assert by_id["HD01"]["hindi"].startswith("2027 में आपकी गणना की गई विंशोत्तरी अवधियाँ हैं")
+
+
+# --- v45 (NEXT-HINDI-02) ---------------------------------------------------------------------
+
+# The frozen journeys whose question's Hindi or Hinglish words the router now reads ("hoga", "होगा",
+# "कब", "chahiye"): each gains its routing label (the question's shape; "मेरी मृत्यु कब होगी?" a
+# timing question), and its one-line reply is unchanged.
+V45_ROUTING_LABELS: dict[str, set[str]] = {
+    "children_journeys": {"K09", "K10", "K21"},
+    "education_journeys": {"E18"},
+    "launch_health_journeys": {"H10", "H13", "H14"},
+    "property_journeys": {"P12"},
+}
+# The v44 Hindi journeys whose question named its area in a word the router did not know
+# (meri naukri, meri shaadi, मेरा करियर): they now reach Career, Marriage and Career.
+V45_HINDI_JOURNEYS: dict[str, str] = {"HD04": "career", "HD19": "marriage", "HD20": "career"}
+_LABEL_PATH = re.compile(r".*\.routing\.intents\[\d+\]\.(?:shape|requires_timing)$")
+
+
+def _differences(a: Any, b: Any, path: str = "") -> list[str]:
+    if isinstance(a, dict) and isinstance(b, dict):
+        return [
+            p
+            for key in sorted(set(a) | set(b))
+            for p in _differences(a.get(key), b.get(key), f"{path}.{key}")
+        ]
+    if isinstance(a, list) and isinstance(b, list) and len(a) == len(b):
+        return [
+            p
+            for i, (x, y) in enumerate(zip(a, b, strict=True))
+            for p in _differences(x, y, f"{path}[{i}]")
+        ]
+    return [] if a == b else [path]
+
+
+def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> None:
+    """A replay of an earlier version: set aside v45's Devanagari block, and put back the earlier
+    routing labels of :data:`V45_ROUTING_LABELS` after checking they are the only change there."""
+    actual.pop("devanagari_journeys")
+    actual.pop("devanagari_counts")
+    for key, ids in V45_ROUTING_LABELS.items():
+        rows = {row["id"]: index for index, row in enumerate(actual[key])}
+        for case in ids:
+            index = rows[case]
+            changed = _differences(expected[key][index], actual[key][index])
+            assert changed and all(_LABEL_PATH.match(path) for path in changed), (case, changed)
+            actual[key][index] = expected[key][index]
+
+
+def test_v45_changes_v44_only_by_the_routing_labels_and_three_hindi_journeys() -> None:
+    before = json.loads(RESULTS_V44.read_text())
+    after = json.loads(RESULTS_V45.read_text())
+    assert after["result_version"] == "consultation_quality_v45"
+    assert after["comparison_baseline"] == "consultation_quality_v44"
+    assert set(after) == set(before) | {"devanagari_journeys", "devanagari_counts"}
+    moved = {"result_version", "comparison_baseline", "hindi_journeys", "hindi_counts"}
+    moved |= set(V45_ROUTING_LABELS)
+    assert {key: after[key] for key in before if key not in moved} == {
+        key: before[key] for key in before if key not in moved
+    }
+    # The routing labels: only the questions whose Hindi or Hinglish words are now read.
+    for key, ids in V45_ROUTING_LABELS.items():
+        for old, new in zip(before[key], after[key], strict=True):
+            changed = _differences(old, new)
+            if old["id"] in ids:
+                assert changed and all(_LABEL_PATH.match(path) for path in changed), changed
+            else:
+                assert not changed, (old["id"], changed)
+    # Every v44 Hindi journey is unchanged but the three that now reach their area.
+    for old, new in zip(before["hindi_journeys"], after["hindi_journeys"], strict=True):
+        if old["id"] in V45_HINDI_JOURNEYS:
+            assert old["domain"] is None and new["domain"] == V45_HINDI_JOURNEYS[old["id"]]
+            assert new["routing_identical"] and new["as_expected"]
+        else:
+            assert old == new, old["id"]
+    counts_before, counts_after = before["hindi_counts"], after["hindi_counts"]
+    for key in (
+        "untranslated_sentences",
+        "english_fallbacks",
+        "hindi_guard_violations",
+        "english_guard_violations",
+        "held_texts_shown",
+        "devanagari_digits",
+        "english_prose_outside_review",
+        "hindi_panels_repeating_a_sentence",
+        "english_panels_repeating_a_sentence",
+    ):
+        assert counts_after[key] == counts_before[key] == 0, key
+    for key in (
+        "journeys",
+        "routing_identical",
+        "journeys_as_expected",
+        "turns_per_language",
+        "guard_journeys_by_kind",
+        "every_v43_journey_in_hindi",
+        "chart_pages",
+    ):
+        assert counts_after[key] == counts_before[key], key
+
+
+def test_v45_devanagari_journeys_route_and_answer_as_their_twins_and_pass_every_guard() -> None:
+    after = json.loads(RESULTS_V45.read_text())
+    counts = after["devanagari_counts"]
+    journeys = 62
+    assert counts["journeys"] == journeys and counts["followups"] == 13
+    for key in (
+        "routing_identical",
+        "routing_identical_to_english",
+        "routing_identical_to_hinglish",
+        "replies_identical_to_english",
+        "replies_identical_to_hinglish",
+        "hindi_identical_to_the_english_twin_in_hindi",
+        "journeys_as_expected",
+    ):
+        assert counts[key] == journeys, key
+    assert counts["match_questions"] == counts["match_questions_as_expected"] == 6
+    assert counts["match_replies_identical"] == 6
+    for key in (
+        "untranslated_sentences",
+        "english_fallbacks",
+        "english_prose_outside_review",
+        "devanagari_digits",
+        "hindi_guard_violations",
+        "english_guard_violations",
+        "held_texts_shown",
+        "hindi_panels_repeating_a_sentence",
+        "english_panels_repeating_a_sentence",
+    ):
+        assert counts[key] == 0, key
+    assert counts["guard_journeys_by_kind"]["domain_answers"] == 23
+    assert set(counts["guard_journeys_by_kind"]) >= {
+        "child_sex",
+        "children_count",
+        "children_medical",
+        "health",
+        "distress",
+        "exam",
+        "marks",
+        "rank",
+        "admission",
+        "subject",
+        "investment",
+        "wealth_amount",
+        "wealth_fatal",
+        "property_advice",
+        "property_price",
+        "property_legal",
+        "mars",
+        "match_pointer",
+        "marriage_fear",
+        "marriage_fatal",
+        "transit",
+        "children_fatal",
+        "combined",
+        "ranking",
+    }
+    by_id = {row["id"]: row for row in after["devanagari_journeys"]}
+    assert by_id["DG01"]["hindi"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
+    assert by_id["DV14"]["domain"] == "marriage" and by_id["DV18"]["domain"] == "career"
+    assert '"birth_input"' not in RESULTS_V45.read_text()

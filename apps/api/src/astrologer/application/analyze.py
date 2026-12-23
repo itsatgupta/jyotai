@@ -32,6 +32,7 @@ from astrologer.questions import (
     QuestionRoutingResult,
     RoutingStatus,
 )
+from astrologer.questions.devanagari import normalize_question
 
 
 class DeterministicAnalysisRequest(BaseModel):
@@ -47,6 +48,13 @@ class DeterministicAnalysisRequest(BaseModel):
     include_provisional: bool = False
     # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
     language: Language = language_field()
+
+    @field_validator("question")
+    @classmethod
+    def question_in_one_spelling(cls, value: str) -> str:
+        """NEXT-HINDI-02: NFC, Western digits ("२०२७" is 2027), no zero-width joiner beside
+        Devanagari, so every pattern reads one spelling (English text is unchanged)."""
+        return normalize_question(value)
 
     @field_validator("as_of")
     @classmethod

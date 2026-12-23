@@ -52,6 +52,7 @@ from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
 from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.children_domain_guard import children_domain_violation
 from astrologer.knowledge.models import JyotishDomain
+from astrologer.questions.devanagari import words
 from astrologer.questions.models import QuestionDomain
 
 CHILDREN_ANSWER_VERSION: Final = "children-answer-v1"
@@ -101,6 +102,9 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:health\w*|ill|illness\w*|sick\w*|diseases?|disabilit\w*|disabled|"
             r"bimar\w*|beemar\w*|swasthya)\b"
+            # NEXT-HINDI-02.
+            + "|"
+            + words("स्वास्थ्य", "सेहत", "बीमार", "बीमारी", "रोग", "विकलांग", "विकलांगता")
         ),
     ),
     (
@@ -108,6 +112,22 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:dosh\w*|curse\w*|shraap|shrap|shaap|destin\w*|fate|fated|doom\w*|"
             r"punish\w*)\b"
+            # NEXT-HINDI-02: dosha, curses, destiny, punishment in Devanagari.
+            + "|"
+            + words(
+                "दोष",
+                "श्राप",
+                "शाप",
+                "शापित",
+                "श्रापित",
+                "भाग्य",
+                "किस्मत",
+                "क़िस्मत",
+                "नियति",
+                "सज़ा",
+                "सजा",
+            )
+            + r"|\b(?:shrapit|shaapit|shapit)\b"
         ),
     ),
 )

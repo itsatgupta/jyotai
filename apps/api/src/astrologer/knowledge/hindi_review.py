@@ -84,11 +84,21 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
             "{Y1} में न {A} की और न {B} की कोई महादशा या अंतर्दशा अवधि है।",
         ),
     )
+    # NEXT-HINDI-02 (DRAFT): one subject without periods, and the relationship clauses.
+    added = (
+        (
+            "In {Y}, {P} has no Mahadasha or Antardasha period.",
+            "{Y1} में {P1} की कोई महादशा या अंतर्दशा अवधि नहीं है।",
+        ),
+        ("{P} <clause>, <clause> and <clause>.", "{P1} <उपवाक्य>, <उपवाक्य> और <उपवाक्य>।"),
+        *special.LINKAGE_CLAUSES,
+    )
     return (
         *frames,
         *special._KIND.items(),
         *special._ROLE.items(),
         *special._LABELS.items(),
+        *added,
     )
 
 

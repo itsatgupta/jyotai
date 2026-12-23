@@ -13,7 +13,7 @@ from dataclasses import replace as dataclass_replace
 from datetime import UTC, date, datetime, timedelta
 from datetime import time as datetime_time
 from threading import Lock
-from typing import Annotated, Literal
+from typing import Annotated, Final, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
@@ -34,6 +34,7 @@ from astrologer.composition.models import (
 )
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.localization.models import Localization, localization_field
+from astrologer.questions import devanagari as hi
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import health_question_scope
@@ -177,7 +178,121 @@ def _without_labels(question: str, anchor: "_Anchor") -> str:
 
 
 _YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
-_COMPARISON_WORDS = re.compile(r"\b(compare|better|versus|vs\.?|worse|more favorable)\b")
+_COMPARISON_WORDS = re.compile(
+    r"\b(compare|better|versus|vs\.?|worse|more favorable)\b"
+    # NEXT-HINDI-02: तुलना, बेहतर, बनाम (Hinglish behtar, tulna).
+    + "|"
+    + hi.COMPARE.pattern
+)
+
+# NEXT-HINDI-02: the follow-ups in Hindi and Hinglish, each beside the English words it mirrors.
+_HI_YEAR: Final = r"(?:19|20)\d{2}"
+_HI_END: Final = r"\s*[?।.!]?\s*"
+# "dasha", "antardasha" (the year's Dasha after a Career year answer).
+_DASHA_HI: Final = re.compile(hi.words("दशा", "दशाएँ", "दशाएं", "दशाओं", "अंतर्दशा", "अन्तर्दशा"))
+# "dasha", "dashas", "antardasha", "mahadasha", "period(s)", "timing".
+_DASHA_PERIOD_HI: Final = re.compile(
+    hi.words(
+        "दशा",
+        "दशाएँ",
+        "दशाएं",
+        "दशाओं",
+        "महादशा",
+        "अंतर्दशा",
+        "अन्तर्दशा",
+        "अवधि",
+        "अवधियाँ",
+        "अवधियां",
+        "समय",
+    )
+    + r"|\b(?:samay|awadhi|avadhi)\b"
+)
+# "dasha", "antardasha", "period".
+_DASHA_NARROW_HI: Final = re.compile(
+    hi.words("दशा", "दशाएँ", "दशाएं", "अंतर्दशा", "अन्तर्दशा", "अवधि") + r"|\b(?:awadhi|avadhi)\b"
+)
+# "why", "explain", "detail", "more".
+_EXPLAIN_HI: Final = re.compile(
+    hi.words(
+        "क्यों",
+        "क्यूँ",
+        "क्यूं",
+        "समझाइए",
+        "समझाइये",
+        "समझाओ",
+        "समझाएँ",
+        "समझाएं",
+        "समझा दीजिए",
+        "विस्तार",
+        "विस्तार से",
+        "और बताइए",
+        "और बताओ",
+        "अधिक जानकारी",
+    )
+    + r"|\b(?:kyon|kyun|kyu|samjhaiye|samjhao|samjhaao|vistar)\b"
+)
+# "why", "explain", "what did you say / mean", "you said" (a year-only follow-up).
+_YEAR_ONLY_HI: Final = re.compile(
+    hi.words(
+        "क्यों",
+        "क्यूँ",
+        "क्यूं",
+        "समझाइए",
+        "समझाइये",
+        "समझाओ",
+        "समझाएँ",
+        "समझाएं",
+        "कहा",
+        "कहा था",
+        "कहते",
+        "मतलब",
+        "तात्पर्य",
+    )
+    + r"|\b(?:kyon|kyun|kyu|samjhaiye|samjhao|kaha|matlab)\b"
+)
+# "limitations", "how certain", "does this not establish".
+_LIMITS_HI: Final = re.compile(
+    hi.words("सीमा", "सीमाएँ", "सीमाएं", "सीमाओं", "कितना निश्चित", "कितना पक्का", "स्थापित नहीं")
+    + r"|\b(?:seema|seemayen)\b"
+)
+# "placement", "planetary".
+_PLACEMENT_HI: Final = re.compile(hi.words("ग्रह स्थिति", "ग्रह-स्थिति", "ग्रहों की स्थिति", "स्थिति"))
+# "What about 2028?": "और 2028?", "2028 के बारे में क्या?", "2028 का क्या?" (Hinglish "aur 2028?").
+_WHAT_ABOUT_YEAR_HI: Final = re.compile(
+    rf"(?:और|तो)\s*({_HI_YEAR})\s*(?:(?:के\s*बारे\s*में|का|में)\s*)?(?:क्या\s*)?{_HI_END}"
+    rf"|({_HI_YEAR})\s*(?:के\s*बारे\s*में|का|में)\s*क्या\s*(?:है\s*)?{_HI_END}"
+    rf"|({_HI_YEAR})\s*के\s*बारे\s*में{_HI_END}"
+    rf"|(?:aur|to)\s+({_HI_YEAR})(?:\s+(?:ke\s+baare\s+mein|ke\s+bare\s+mein|ka|mein|me))?"
+    r"(?:\s+kya)?\s*\??\s*"
+    rf"|({_HI_YEAR})\s+(?:ke\s+baare\s+mein|ke\s+bare\s+mein|ka|mein|me)\s+kya(?:\s+hai)?\s*\??\s*"
+)
+# "And next year?", "What about next year?": "और अगले साल?", "अगले साल के बारे में क्या?".
+_WHAT_ABOUT_NEXT_HI: Final = re.compile(
+    rf"(?:और|तो)\s*(?:{hi.NEXT_YEAR.pattern})\s*(?:(?:के\s*बारे\s*में|का|में)\s*)?(?:क्या\s*)?"
+    rf"{_HI_END}"
+    rf"|(?:{hi.NEXT_YEAR.pattern})\s*(?:के\s*बारे\s*में|का|में)\s*क्या\s*(?:है\s*)?{_HI_END}"
+    r"|(?:aur|to)\s+(?:agle|agla)\s+(?:saal|sal)(?:\s+(?:ke\s+baare\s+mein|ka|mein))?"
+    r"(?:\s+kya)?\s*\??\s*"
+)
+# "Explain 2027" after a comparison: "2027 समझाइए", "2027 के बारे में बताइए", "समझाइए 2027".
+_EXPLAIN_YEAR_HI: Final = re.compile(
+    rf"({_HI_YEAR})\s*(?:को\s*)?(?:समझाइए|समझाइये|समझाओ|समझाएँ|समझाएं|के\s*बारे\s*में\s*"
+    rf"(?:बताइए|बताओ|बताएँ|बताएं))\s*(?:क्या\s*)?{_HI_END}"
+    rf"|(?:समझाइए|समझाइये|समझाओ|समझाएँ|समझाएं)\s*({_HI_YEAR}){_HI_END}"
+    rf"|({_HI_YEAR})\s+(?:samjhaiye|samjhao|ke\s+baare\s+mein\s+(?:batao|bataiye))\s*\??\s*"
+    rf"|(?:samjhaiye|samjhao)\s+({_HI_YEAR})\s*\??\s*"
+)
+# "Why?" after a comparison: "क्यों?" (Hinglish "kyon?").
+_WHY_ONLY_HI: Final = re.compile(rf"(?:क्यों|क्यूँ|क्यूं){hi.E}[^0-9]*|(?:kyon|kyun|kyu)\b[^0-9]*")
+# "What would allow a ranking?": "रैंकिंग के लिए क्या चाहिए?", "रैंकिंग कैसे संभव होगी?".
+_RANKING_HI: Final = re.compile(
+    r"(?:रैंक|रैंकिंग|क्रम)[ऀ-ॿ]*.*(?:के\s*लिए\s*क्या|कैसे|संभव|चाहिए)"
+    r"|\b(?:ranking|rank)\b.*\b(?:kaise|chahiye|sambhav)\b"
+)
+
+
+def _first_group(match: re.Match[str]) -> str:
+    return next(value for value in match.groups() if value)
 
 
 def _single_year(intent: QuestionIntent) -> int | None:
@@ -249,7 +364,7 @@ def _year_only_followup(question: str, anchor: "_Anchor") -> int | None:
         or question_domains(text)
         or _COMPARISON_WORDS.search(text)
         or bare_year_comparison(text) is not None
-        or _YEAR_ONLY_WORDS.search(text) is None
+        or (_YEAR_ONLY_WORDS.search(text) is None and _YEAR_ONLY_HI.search(text) is None)
     ):
         return None
     return years.pop()
@@ -624,6 +739,7 @@ class ConsultationService:
         relative_year = bool(
             re.search(r"\b(?:next year|following year|year after that)\b", question)
             or re.search(r"\bis it more favorable than this year\b", question)
+            or hi.NEXT_YEAR.search(question)
         )
         if relative_year:
             if previous_year is None or years:
@@ -635,9 +751,7 @@ class ConsultationService:
                 )
             years = (previous_year + 1,)
         bare = bare_year_comparison(question)
-        comparison = bare is not None or bool(
-            re.search(r"\b(compare|better|versus|vs\.?|worse|more favorable)\b", question)
-        )
+        comparison = bare is not None or bool(_COMPARISON_WORDS.search(question))
         if comparison:
             if anchor.intent.domain not in COMPARISON_DOMAINS:
                 if bare is not None and not has_references:
@@ -667,12 +781,16 @@ class ConsultationService:
             return self._compare(request, anchor, record, (years[0], years[1]))
         if len(years) == 1 and (
             re.fullmatch(r"(?:and )?what about (?:in )?(?:19|20)\d{2}\??", question)
+            or _WHAT_ABOUT_YEAR_HI.fullmatch(question)
             or (
                 relative_year
-                and re.fullmatch(
-                    r"(?:(?:and |how )?what about|and|how about) (?:the )?"
-                    r"(?:next year|following year|year after that)\??",
-                    question,
+                and (
+                    re.fullmatch(
+                        r"(?:(?:and |how )?what about|and|how about) (?:the )?"
+                        r"(?:next year|following year|year after that)\??",
+                        question,
+                    )
+                    or _WHAT_ABOUT_NEXT_HI.fullmatch(question)
                 )
             )
         ):
@@ -704,9 +822,10 @@ class ConsultationService:
             )
         anchor_stages = _stages(anchor)
         year_dasha = anchor_stages.year_dasha if anchor_stages is not None else None
+        unlabelled = _without_labels(question, anchor)
         if (
             year_dasha is not None
-            and re.search(r"\b(?:dasha|antardasha)\b", _without_labels(question, anchor))
+            and (re.search(r"\b(?:dasha|antardasha)\b", unlabelled) or _DASHA_HI.search(unlabelled))
             and previous_year is not None
         ):
             return self._dasha_for_year(request, anchor, previous_year, year_dasha)
@@ -964,14 +1083,14 @@ class ConsultationService:
             rf"(?:explain|show|tell me about|what about|how is my {domain} in) "
             rf"(?:my {domain} in |the year )?((?:19|20)\d{{2}})\??",
             question,
-        )
+        ) or _EXPLAIN_YEAR_HI.fullmatch(question)
         if (
             explain is not None
-            and int(explain.group(1)) in record.comparison
+            and int(_first_group(explain)) in record.comparison
             and stages is not None
             and stages.year_question is not None
         ):
-            year = int(explain.group(1))
+            year = int(_first_group(explain))
             return self._analyze(
                 request.model_copy(update={"question": stages.year_question.format(year=year)}),
                 request.consultation_id or "",
@@ -981,14 +1100,16 @@ class ConsultationService:
             _choice(f"Explain {a}", f"Explain {a}"),
             _choice(f"Explain {b}", f"Explain {b}"),
         )
-        if re.search(r"\b(?:allow|permit|enable|make possible|needed|take)\b.*\brank", question):
+        if re.search(
+            r"\b(?:allow|permit|enable|make possible|needed|take)\b.*\brank", question
+        ) or _RANKING_HI.search(question):
             return self._reply(
                 request.consultation_id or "",
                 anchor,
                 COMPARISON_RANKING_PRECONDITIONS_REPLY,
                 "unsupported",
             ).model_copy(update={"choices": explain_choices})
-        if re.fullmatch(r"why\b[^0-9]*", question):
+        if re.fullmatch(r"why\b[^0-9]*", question) or _WHY_ONLY_HI.fullmatch(question):
             return self._reply(
                 request.consultation_id or "",
                 anchor,
@@ -1162,13 +1283,18 @@ class ConsultationService:
         if (
             config is not None
             and config.texts is not None
-            and re.search(
-                r"\b(dasha|dashas|antardasha|mahadasha|period|periods|timing)\b", question
+            and (
+                re.search(
+                    r"\b(dasha|dashas|antardasha|mahadasha|period|periods|timing)\b", question
+                )
+                or _DASHA_PERIOD_HI.search(question)
             )
         ):
             return self._domain_dasha_reply(request, anchor, config.texts)
         if not claims:
-            if re.search(r"\b(dasha|antardasha|period|timing)\b", question):
+            if re.search(r"\b(dasha|antardasha|period|timing)\b", question) or (
+                _DASHA_PERIOD_HI.search(question)
+            ):
                 return self._reply(
                     request.consultation_id or "",
                     anchor,
@@ -1184,7 +1310,10 @@ class ConsultationService:
                 "unsupported",
             )
         timing = answer.timing
-        if re.search(r"\b(dasha|antardasha|period)\b", _without_labels(question, anchor)):
+        unlabelled = _without_labels(question, anchor)
+        if re.search(r"\b(dasha|antardasha|period)\b", unlabelled) or _DASHA_NARROW_HI.search(
+            unlabelled
+        ):
             chosen = tuple(
                 claim for claim in claims if claim.kind is ClaimKind.APPROVED_TIMING_INTERPRETATION
             )
@@ -1251,7 +1380,7 @@ class ConsultationService:
             r"\b(?:limitations?|can't you conclude|cannot you conclude|"
             r"does (?:this|that) not establish|how certain|unsupported)\b",
             question,
-        ):
+        ) or _LIMITS_HI.search(question):
             approved = tuple(
                 claim
                 for claim in claims
@@ -1328,7 +1457,9 @@ class ConsultationService:
             )
         # An explicitly selected claim (a plain-language choice) is explained as that claim,
         # even when its label mentions a placement.
-        if re.search(r"\b(placement|planetary)\b", question) and not request.claim_ids:
+        if (
+            re.search(r"\b(placement|planetary)\b", question) or _PLACEMENT_HI.search(question)
+        ) and not request.claim_ids:
             chosen = tuple(claim for claim in claims if claim.kind is ClaimKind.CALCULATED_FACT)
             interpreted = tuple(
                 claim for claim in claims if claim.kind is ClaimKind.APPROVED_INTERPRETATION
@@ -1355,7 +1486,7 @@ class ConsultationService:
                 ),
                 claims=(fact, interpretation),
             )
-        if re.search(r"\b(why|explain|detail|more)\b", question):
+        if re.search(r"\b(why|explain|detail|more)\b", question) or _EXPLAIN_HI.search(question):
             plain = claim_labels(_approved(claims))
             mentioned_ids = tuple(
                 claim.claim_id

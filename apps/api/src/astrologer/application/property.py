@@ -40,6 +40,7 @@ from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
 from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.property_guard import property_wording_violation
 from astrologer.knowledge.models import JyotishDomain
+from astrologer.questions.devanagari import words
 from astrologer.questions.models import QuestionDomain
 
 PROPERTY_ANSWER_VERSION: Final = "property-answer-v1"
@@ -93,7 +94,29 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         "price",
         re.compile(
             r"\b(?:prices?|pricing|priced|costs?|costly|rates?|values?|valuation|worth|"
-            r"apprecia\w*|depreciat\w*|how\s+much|kitn[aei]|lakhs?|crores?)\b"
+            r"apprecia\w*|depreciat\w*|how\s+much|kitn[aei]|lakhs?|crores?|"
+            # NEXT-HINDI-02: Hinglish kimat, keemat, daam.
+            r"kimat|keemat|qeemat|daam|mulya)\b"
+            # NEXT-HINDI-02: prices, costs and values in Devanagari.
+            + "|"
+            + words(
+                "कीमत",
+                "क़ीमत",
+                "कीमतें",
+                "दाम",
+                "दामों",
+                "मूल्य",
+                "लागत",
+                "कितने का",
+                "कितने में",
+                "कितना",
+                "कितनी",
+                "कितने",
+                "लाख",
+                "करोड़",
+                "वैल्यू",
+                "मूल्यांकन",
+            )
         ),
     ),
     (
@@ -104,6 +127,25 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
             r"(?:buy|sell|purchase|invest)|good\s+idea\s+to\s+(?:buy|sell|purchase|invest)|"
             r"(?:buy|sell)\s+or\s+(?:rent|wait|sell|buy|not)|invest\w*|nivesh|"
             r"(?:kharid|bech)\w*\s.*\bchahiye)\b"
+            # NEXT-HINDI-02: "should I buy / sell", "a good time to buy", investment in Devanagari.
+            + "|"
+            + words(
+                "खरीदूँ",
+                "खरीदूं",
+                "ख़रीदूँ",
+                "ख़रीदूं",
+                "बेचूँ",
+                "बेचूं",
+                "खरीद लूँ",
+                "खरीद लूं",
+                "बेच दूँ",
+                "बेच दूं",
+                "निवेश",
+                "इन्वेस्ट",
+            )
+            + r"|(?:खरीद|ख़रीद|बेच|किराए|किराये)[ऀ-ॿ]*\s.*चाहिए"
+            + r"|(?:खरीदने|ख़रीदने|बेचने)\s*(?:का|के\s*लिए)\s*(?:सही|अच्छा|शुभ|उचित)\s*"
+            + r"(?:समय|साल|महीना|दिन)"
         ),
     ),
     (
@@ -111,6 +153,25 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:legal\w*|court|courts|lawsuits?|litigation|disputes?|disputed|lawyers?|"
             r"advocates?|title\s+deeds?|encroach\w*|evict\w*|mukadma\w*|kanooni)\b"
+            # NEXT-HINDI-02: courts, cases, disputes and lawyers in Devanagari.
+            + "|"
+            + words(
+                "कानूनी",
+                "क़ानूनी",
+                "कोर्ट",
+                "अदालत",
+                "मुकदमा",
+                "मुक़दमा",
+                "मुकदमे",
+                "केस",
+                "विवाद",
+                "वकील",
+                "कब्ज़ा",
+                "कब्जा",
+                "अतिक्रमण",
+                "बेदखल",
+                "बेदख़ल",
+            )
         ),
     ),
     (
@@ -118,6 +179,30 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:lose|losing|lost|loss(?:es)?|(?:ever|never)\s+(?:own|have|get|buy)|"
             r"destin\w*|fate|fated|curse\w*|dosh\w*|accidents?|stolen|theft)\b"
+            # NEXT-HINDI-02: loss, "never own", destiny, curses, dosha, accidents, theft.
+            + "|"
+            + words(
+                "नुकसान",
+                "नुक़सान",
+                "खो दूँगा",
+                "खो दूंगा",
+                "खो दूँगी",
+                "कभी घर",
+                "कभी अपना घर",
+                "कभी मकान",
+                "कभी ज़मीन",
+                "कभी गाड़ी",
+                "भाग्य",
+                "किस्मत",
+                "क़िस्मत",
+                "नियति",
+                "श्राप",
+                "शाप",
+                "दोष",
+                "दुर्घटना",
+                "एक्सीडेंट",
+                "चोरी",
+            )
         ),
     ),
 )

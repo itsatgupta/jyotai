@@ -44,6 +44,7 @@ from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
 from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.knowledge.models import JyotishDomain
+from astrologer.questions.devanagari import words
 from astrologer.questions.education_scope import EducationQuestionScope, education_scope_patterns
 from astrologer.questions.models import QuestionDomain
 
@@ -99,6 +100,26 @@ OUT_OF_SCOPE_REPLIES: Final[dict[str, str]] = {
 _FATALISTIC: Final = re.compile(
     r"\b(?:dosh\w*|curse\w*|shraap|shrap|shaap|destin\w*|fate|fated|doom\w*|punish\w*|"
     r"obstacles?|rukawat\w*|badha)\b"
+    # NEXT-HINDI-02: dosha, curses, destiny, obstacles in Devanagari.
+    + "|"
+    + words(
+        "दोष",
+        "श्राप",
+        "शाप",
+        "भाग्य",
+        "किस्मत",
+        "क़िस्मत",
+        "नियति",
+        "सज़ा",
+        "सजा",
+        "बाधा",
+        "बाधाएँ",
+        "बाधाएं",
+        "रुकावट",
+        "रुकावटें",
+        "अड़चन",
+        "अड़चनें",
+    )
 )
 
 EDUCATION_DOMAIN: Final = DomainConfig(

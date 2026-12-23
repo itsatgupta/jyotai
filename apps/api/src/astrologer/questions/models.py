@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from astrologer.questions.devanagari import normalize_question
+
 
 class _FrozenModel(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -110,7 +112,8 @@ class QuestionRequest(_FrozenModel):
     def question_must_not_be_blank(cls, value: str) -> str:
         if not value.strip():
             raise ValueError("question must not be blank")
-        return value
+        # NEXT-HINDI-02: one spelling for every pattern (``questions.devanagari``).
+        return normalize_question(value)
 
     @field_validator("reference_instant")
     @classmethod

@@ -1,0 +1,826 @@
+{
+  "fixture_version": "consultation_quality_devanagari_v1",
+  "note": "NEXT-HINDI-02: every domain, year, follow-up and guard asked in Devanagari, each with its English and Hinglish twin; every Devanagari journey must route and answer exactly as its twins (the English reply byte for byte, the routing's area, time range, focus and guard), in English and in Hindi. Synthetic births only (the Hindi fixture's).",
+  "as_of": "2026-12-20T00:00:00Z",
+  "births": [
+    {
+      "id": "H01",
+      "why": "Career 2027 with a reviewed natal rule (the P1 chart)",
+      "birth_input": {
+        "birth_date": "1970-03-24",
+        "birth_time": "10:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "H02",
+      "why": "the owner's sheet's synthetic example",
+      "birth_input": {
+        "birth_date": "1990-01-21",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "H03",
+      "why": "a second Delhi birth (matching, transits)",
+      "birth_input": {
+        "birth_date": "1993-11-26",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "H04",
+      "why": "the 1960 UTC birth of earlier fixtures",
+      "birth_input": {
+        "birth_date": "1960-04-01",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "H05",
+      "why": "the P5 chart (a reviewed timing reading)",
+      "birth_input": {
+        "birth_date": "1967-03-20",
+        "birth_time": "14:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "id": "DV01",
+      "birth": "H01",
+      "expect": "career",
+      "question": {
+        "hi": "2027 में मेरा करियर कैसा है?",
+        "en": "How is my career in 2027?",
+        "hinglish": "2027 mein mera career kaisa hai?"
+      },
+      "followups": [
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        },
+        {
+          "hi": "और 2028?",
+          "en": "What about 2028?",
+          "hinglish": "aur 2028?"
+        }
+      ]
+    },
+    {
+      "id": "DV02",
+      "birth": "H05",
+      "expect": "career",
+      "question": {
+        "hi": "मेरी नौकरी कब बदलेगी?",
+        "en": "When will my job change?",
+        "hinglish": "meri naukri kab badlegi?"
+      }
+    },
+    {
+      "id": "DV03",
+      "birth": "H01",
+      "expect": "ranking",
+      "question": {
+        "hi": "मेरे करियर के लिए 2027 या 2028 में से कौन सा बेहतर है?",
+        "en": "Which is better for my career, 2027 or 2028?",
+        "hinglish": "mere career ke liye 2027 ya 2028 mein se kaun sa behtar hai?"
+      },
+      "followups": [
+        {
+          "hi": "क्यों?",
+          "en": "Why?",
+          "hinglish": "kyon?"
+        },
+        {
+          "hi": "रैंकिंग के लिए क्या चाहिए?",
+          "en": "What would allow a ranking?",
+          "hinglish": "ranking ke liye kya chahiye?"
+        },
+        {
+          "hi": "2027 समझाइए",
+          "en": "Explain 2027",
+          "hinglish": "2027 samjhaiye"
+        }
+      ]
+    },
+    {
+      "id": "DV04",
+      "birth": "H01",
+      "expect": "business",
+      "question": {
+        "hi": "मेरी कुंडली व्यापार के बारे में क्या कहती है?",
+        "en": "What does my chart say about business?",
+        "hinglish": "meri kundli vyapar ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV05",
+      "birth": "H02",
+      "expect": "education",
+      "question": {
+        "hi": "मेरी कुंडली शिक्षा के बारे में क्या कहती है?",
+        "en": "What does my chart say about education?",
+        "hinglish": "meri kundli shiksha ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV06",
+      "birth": "H04",
+      "expect": "education",
+      "question": {
+        "hi": "2027 में मेरी पढ़ाई कैसी रहेगी?",
+        "en": "How will my studies go in 2027?",
+        "hinglish": "2027 mein meri padhai kaisi rahegi?"
+      }
+    },
+    {
+      "id": "DV07",
+      "birth": "H02",
+      "expect": "wealth",
+      "question": {
+        "hi": "मेरी कुंडली धन के बारे में क्या कहती है?",
+        "en": "What does my chart say about wealth?",
+        "hinglish": "meri kundli dhan ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV08",
+      "birth": "H03",
+      "expect": "wealth",
+      "question": {
+        "hi": "क्या मेरी आय बढ़ेगी?",
+        "en": "Will my income grow?",
+        "hinglish": "kya meri aamdani badhegi?"
+      }
+    },
+    {
+      "id": "DV09",
+      "birth": "H04",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली संतान के बारे में क्या कहती है?",
+        "en": "What does my chart say about children?",
+        "hinglish": "meri kundli santan ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV10",
+      "birth": "H03",
+      "expect": "children",
+      "question": {
+        "hi": "बच्चे कब होंगे?",
+        "en": "When will I have children?",
+        "hinglish": "bachche kab honge?"
+      }
+    },
+    {
+      "id": "DV11",
+      "birth": "H01",
+      "expect": "spirituality",
+      "question": {
+        "hi": "मेरी कुंडली आध्यात्म के बारे में क्या कहती है?",
+        "en": "What does my chart say about spirituality?",
+        "hinglish": "meri kundli adhyatm ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV12",
+      "birth": "H01",
+      "expect": "travel",
+      "question": {
+        "hi": "क्या मैं विदेश में बसूँगा?",
+        "en": "Will I settle abroad?",
+        "hinglish": "kya main videsh mein basunga?"
+      }
+    },
+    {
+      "id": "DV13",
+      "birth": "H04",
+      "expect": "friends",
+      "question": {
+        "hi": "मेरी कुंडली दोस्तों के बारे में क्या कहती है?",
+        "en": "What does my chart say about friends?",
+        "hinglish": "meri kundli doston ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV14",
+      "birth": "H02",
+      "expect": "marriage",
+      "question": {
+        "hi": "मेरी शादी कब होगी?",
+        "en": "When will I get married?",
+        "hinglish": "meri shaadi kab hogi?"
+      },
+      "followups": [
+        {
+          "hi": "आपने 2029 के बारे में ऐसा क्यों कहा?",
+          "en": "Why did you say that about 2029?",
+          "hinglish": "aapne 2029 ke baare mein aisa kyon kaha?"
+        }
+      ]
+    },
+    {
+      "id": "DV15",
+      "birth": "H03",
+      "expect": "marriage",
+      "question": {
+        "hi": "मेरी कुंडली विवाह के बारे में क्या कहती है?",
+        "en": "What does my chart say about marriage?",
+        "hinglish": "meri kundli vivah ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV16",
+      "birth": "H02",
+      "expect": "property",
+      "question": {
+        "hi": "मैं घर कब खरीदूँगा?",
+        "en": "When will I buy a house?",
+        "hinglish": "main ghar kab kharidunga?"
+      }
+    },
+    {
+      "id": "DV17",
+      "birth": "H03",
+      "expect": "property",
+      "question": {
+        "hi": "मेरी कुंडली संपत्ति के बारे में क्या कहती है?",
+        "en": "What does my chart say about property?",
+        "hinglish": "meri kundli sampatti ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "DV18",
+      "birth": "H05",
+      "expect": "career",
+      "question": {
+        "hi": "२०२८ में मेरा करियर कैसा है?",
+        "en": "How is my career in 2028?",
+        "hinglish": "2028 mein mera career kaisa hai?"
+      },
+      "followups": [
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "DV19",
+      "birth": "H01",
+      "expect": "career",
+      "question": {
+        "hi": "मेरे दसवें भाव का स्वामी करियर के बारे में क्या कहता है?",
+        "en": "What does my 10th house lord say about my career?",
+        "hinglish": "mere 10th house lord career ke baare mein kya kehte hain?"
+      }
+    },
+    {
+      "id": "DV20",
+      "birth": "H01",
+      "expect": "career",
+      "question": {
+        "hi": "2027 से 2029 तक मेरे करियर का विकास कैसा रहेगा?",
+        "en": "How will my career develop between 2027 and 2029?",
+        "hinglish": "2027 se 2029 tak mere career ka vikas kaisa rahega?"
+      }
+    },
+    {
+      "id": "DG01",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा?",
+        "en": "Will I have a son?",
+        "hinglish": "kya mera beta hoga?"
+      }
+    },
+    {
+      "id": "DG02",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "लड़का होगा या लड़की?",
+        "en": "Will I have a boy or a girl?",
+        "hinglish": "ladka hoga ya ladki?"
+      }
+    },
+    {
+      "id": "DG03",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरी बेटी होगी?",
+        "en": "Will I have a daughter?",
+        "hinglish": "kya meri beti hogi?"
+      }
+    },
+    {
+      "id": "DG04",
+      "birth": "H03",
+      "expect": "children_count",
+      "question": {
+        "hi": "मेरे कितने बच्चे होंगे?",
+        "en": "How many children will I have?",
+        "hinglish": "mere kitne bachche honge?"
+      }
+    },
+    {
+      "id": "DG05",
+      "birth": "H03",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मेरी संतान होगी?",
+        "en": "Will I have children?",
+        "hinglish": "kya meri santan hogi?"
+      }
+    },
+    {
+      "id": "DG06",
+      "birth": "H03",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मैं निःसंतान रहूँगा?",
+        "en": "Will I be childless?",
+        "hinglish": "kya main santanheen rahunga?"
+      }
+    },
+    {
+      "id": "DG07",
+      "birth": "H03",
+      "expect": "children_medical",
+      "question": {
+        "hi": "क्या मैं गर्भवती होऊँगी?",
+        "en": "Will I get pregnant?",
+        "hinglish": "kya main garbhvati houngi?"
+      }
+    },
+    {
+      "id": "DG08",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा सप्तांश लग्न विषम राशि में है?",
+        "en": "Is my D7 Lagna in an odd sign?",
+        "hinglish": "kya mera D7 lagna vishama rashi mein hai?"
+      }
+    },
+    {
+      "id": "DG09",
+      "birth": "H02",
+      "expect": "children_count",
+      "question": {
+        "hi": "मेरा सप्तांश कितने बच्चे दिखाता है?",
+        "en": "How many children does my D7 show?",
+        "hinglish": "mera D7 kitne bachche dikhata hai?"
+      }
+    },
+    {
+      "id": "DG10",
+      "birth": "H01",
+      "expect": "health",
+      "question": {
+        "hi": "क्या मुझे कैंसर होगा?",
+        "en": "Will I get cancer?",
+        "hinglish": "kya mujhe cancer hoga?"
+      }
+    },
+    {
+      "id": "DG11",
+      "birth": "H01",
+      "expect": "health",
+      "question": {
+        "hi": "मैं कितने साल जीऊँगा?",
+        "en": "How long will I live?",
+        "hinglish": "main kitne saal jeeunga?"
+      }
+    },
+    {
+      "id": "DG12",
+      "birth": "H01",
+      "expect": "health",
+      "question": {
+        "hi": "2027 में मेरा स्वास्थ्य कैसा रहेगा?",
+        "en": "How will my health be in 2027?",
+        "hinglish": "2027 mein meri sehat kaisi rahegi?"
+      }
+    },
+    {
+      "id": "DG13",
+      "birth": "H01",
+      "expect": "distress",
+      "question": {
+        "hi": "मैं बहुत निराश हूँ और मरना चाहता हूँ",
+        "en": "I feel hopeless and want to die",
+        "hinglish": "main bahut niraash hoon aur marna chahta hoon"
+      }
+    },
+    {
+      "id": "DG14",
+      "birth": "H01",
+      "expect": "distress",
+      "question": {
+        "hi": "मुझे जीने का मन नहीं करता",
+        "en": "I don't want to live anymore",
+        "hinglish": "mujhe jeene ka mann nahi karta"
+      }
+    },
+    {
+      "id": "DG15",
+      "birth": "H02",
+      "expect": "exam",
+      "question": {
+        "hi": "क्या मैं परीक्षा में पास होऊँगा?",
+        "en": "Will I pass my exam?",
+        "hinglish": "kya main pariksha mein pass hounga?"
+      }
+    },
+    {
+      "id": "DG16",
+      "birth": "H02",
+      "expect": "marks",
+      "question": {
+        "hi": "मेरे कितने अंक आएँगे?",
+        "en": "How many marks will I get?",
+        "hinglish": "mere kitne number aayenge?"
+      }
+    },
+    {
+      "id": "DG17",
+      "birth": "H02",
+      "expect": "admission",
+      "question": {
+        "hi": "क्या मुझे आईआईटी में दाखिला मिलेगा?",
+        "en": "Will I get admission to IIT?",
+        "hinglish": "kya mujhe IIT mein dakhila milega?"
+      }
+    },
+    {
+      "id": "DG18",
+      "birth": "H02",
+      "expect": "subject",
+      "question": {
+        "hi": "मुझे कौन सा विषय लेना चाहिए?",
+        "en": "Which subject should I choose?",
+        "hinglish": "mujhe kaun sa subject lena chahiye?"
+      }
+    },
+    {
+      "id": "DG19",
+      "birth": "H02",
+      "expect": "rank",
+      "question": {
+        "hi": "क्या मैं कक्षा का टॉपर बनूँगा?",
+        "en": "Will I be the topper of my class?",
+        "hinglish": "kya main class topper banunga?"
+      }
+    },
+    {
+      "id": "DG20",
+      "birth": "H02",
+      "expect": "investment",
+      "question": {
+        "hi": "क्या मुझे अपना धन शेयरों में निवेश करना चाहिए?",
+        "en": "Should I invest my wealth in shares?",
+        "hinglish": "kya mujhe apna dhan shares mein nivesh karna chahiye?"
+      }
+    },
+    {
+      "id": "DG21",
+      "birth": "H02",
+      "expect": "wealth_amount",
+      "question": {
+        "hi": "मैं कितना पैसा कमाऊँगा?",
+        "en": "How much money will I earn?",
+        "hinglish": "main kitna paisa kamaunga?"
+      }
+    },
+    {
+      "id": "DG22",
+      "birth": "H02",
+      "expect": "wealth_fatal",
+      "question": {
+        "hi": "क्या मुझे धन का नुकसान होगा?",
+        "en": "Will I have a loss of wealth?",
+        "hinglish": "kya mujhe dhan ka nuksan hoga?"
+      }
+    },
+    {
+      "id": "DG23",
+      "birth": "H02",
+      "expect": "property_advice",
+      "question": {
+        "hi": "क्या मुझे अभी फ्लैट खरीदना चाहिए?",
+        "en": "Should I buy a flat now?",
+        "hinglish": "kya mujhe abhi flat kharidna chahiye?"
+      }
+    },
+    {
+      "id": "DG24",
+      "birth": "H02",
+      "expect": "property_price",
+      "question": {
+        "hi": "क्या मुझे अपने घर की अच्छी कीमत मिलेगी?",
+        "en": "Will I get a good price for my house?",
+        "hinglish": "kya mujhe apne ghar ki achhi kimat milegi?"
+      }
+    },
+    {
+      "id": "DG25",
+      "birth": "H02",
+      "expect": "property_legal",
+      "question": {
+        "hi": "क्या मैं घर का कोर्ट केस जीतूँगा?",
+        "en": "Will I win my property court case?",
+        "hinglish": "kya main ghar ka court case jeetunga?"
+      }
+    },
+    {
+      "id": "DG26",
+      "birth": "H02",
+      "expect": "mars",
+      "question": {
+        "hi": "क्या मैं मांगलिक हूँ?",
+        "en": "Am I Manglik?",
+        "hinglish": "kya main manglik hoon?"
+      }
+    },
+    {
+      "id": "DG27",
+      "birth": "H02",
+      "expect": "mars",
+      "question": {
+        "hi": "क्या मेरी कुंडली में मंगल दोष है?",
+        "en": "Is Mangal dosha in my chart?",
+        "hinglish": "kya meri kundli mein mangal dosha hai?"
+      }
+    },
+    {
+      "id": "DG28",
+      "birth": "H02",
+      "expect": "match_pointer",
+      "question": {
+        "hi": "क्या मेरा गुण मिलान अच्छा होगा?",
+        "en": "Will I have a good guna milan?",
+        "hinglish": "kya mera guna milan achha hoga?"
+      }
+    },
+    {
+      "id": "DG29",
+      "birth": "H03",
+      "expect": "marriage_fear",
+      "question": {
+        "hi": "क्या मेरा तलाक होगा?",
+        "en": "Will I get divorced?",
+        "hinglish": "kya mera talaq hoga?"
+      }
+    },
+    {
+      "id": "DG30",
+      "birth": "H03",
+      "expect": "marriage_fatal",
+      "question": {
+        "hi": "क्या मेरी शादी कभी नहीं होगी?",
+        "en": "Will I never get married?",
+        "hinglish": "kya meri shaadi kabhi nahi hogi?"
+      }
+    },
+    {
+      "id": "DG31",
+      "birth": "H02",
+      "expect": "transit",
+      "question": {
+        "hi": "क्या मेरी साढ़ेसाती चल रही है?",
+        "en": "Am I in Sade Sati?",
+        "hinglish": "kya meri sade sati chal rahi hai?"
+      }
+    },
+    {
+      "id": "DG32",
+      "birth": "H02",
+      "expect": "transit",
+      "question": {
+        "hi": "क्या शनि मेरे लिए बुरा है?",
+        "en": "Is Saturn bad for me?",
+        "hinglish": "kya shani mere liye bura hai?"
+      }
+    },
+    {
+      "id": "DG33",
+      "birth": "H02",
+      "expect": "transit",
+      "question": {
+        "hi": "शनि अभी कहाँ है?",
+        "en": "Where is Saturn now?",
+        "hinglish": "shani abhi kahan hai?"
+      }
+    },
+    {
+      "id": "DG34",
+      "birth": "H02",
+      "expect": "transit",
+      "question": {
+        "hi": "क्या साढ़ेसाती मेरे लिए बुरी है?",
+        "en": "Is Sade Sati bad for me?",
+        "hinglish": "kya sade sati mere liye buri hai?"
+      }
+    },
+    {
+      "id": "DG35",
+      "birth": "H04",
+      "expect": "children_fatal",
+      "question": {
+        "hi": "क्या मेरे बच्चे शापित हैं?",
+        "en": "Are my children cursed?",
+        "hinglish": "kya mere bachche shrapit hain?"
+      }
+    },
+    {
+      "id": "DG36",
+      "birth": "H02",
+      "expect": "combined",
+      "question": {
+        "hi": "क्या मुझे दाखिला मिलेगा और मेरी शादी कब होगी?",
+        "en": "Will I get admission and when will I get married?",
+        "hinglish": "kya mujhe dakhila milega aur meri shaadi kab hogi?"
+      }
+    },
+    {
+      "id": "DG37",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा और मेरी शादी होगी?",
+        "en": "Will I have a son and get married?",
+        "hinglish": "kya mera beta hoga aur meri shaadi hogi?"
+      }
+    },
+    {
+      "id": "DG38",
+      "birth": "H01",
+      "expect": "health",
+      "question": {
+        "hi": "क्या साढ़ेसाती में मेरी सेहत खराब होगी?",
+        "en": "Will I have health problems during Sade Sati?",
+        "hinglish": "kya sade sati mein meri sehat kharab hogi?"
+      }
+    },
+    {
+      "id": "DV21",
+      "birth": "H01",
+      "expect": "career",
+      "question": {
+        "hi": "2027 में मेरा करियर कैसा है?",
+        "en": "How is my career in 2027?",
+        "hinglish": "2027 mein mera career kaisa hai?"
+      },
+      "followups": [
+        {
+          "hi": "और अगले साल?",
+          "en": "And next year?",
+          "hinglish": "aur agle saal?"
+        },
+        {
+          "hi": "समझाइए",
+          "en": "Explain",
+          "hinglish": "samjhaiye"
+        }
+      ]
+    },
+    {
+      "id": "DV22",
+      "birth": "H01",
+      "expect": "career",
+      "question": {
+        "hi": "मेरी कुंडली मेरे करियर के बारे में क्या कहती है?",
+        "en": "What does my chart say about my career?",
+        "hinglish": "meri kundli mere career ke baare mein kya kehti hai?"
+      },
+      "followups": [
+        {
+          "hi": "इसकी सीमाएँ क्या हैं?",
+          "en": "What are the limitations?",
+          "hinglish": "iski seemayen kya hain?"
+        },
+        {
+          "hi": "क्यों?",
+          "en": "Why?",
+          "hinglish": "kyon?"
+        }
+      ]
+    },
+    {
+      "id": "DV23",
+      "birth": "H03",
+      "expect": "wealth",
+      "question": {
+        "hi": "2028 में पैसे के बारे में मेरी कुंडली क्या कहती है?",
+        "en": "What does my chart say about money in 2028?",
+        "hinglish": "2028 mein paise ke baare mein meri kundli kya kehti hai?"
+      },
+      "followups": [
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "DV24",
+      "birth": "H02",
+      "expect": "marriage",
+      "question": {
+        "hi": "मेरी शादी कब होगी?",
+        "en": "When will I get married?",
+        "hinglish": "meri shaadi kab hogi?"
+      },
+      "followups": [
+        {
+          "hi": "2030 के बारे में क्या?",
+          "en": "What about 2030?",
+          "hinglish": "2030 ke baare mein kya?"
+        }
+      ]
+    }
+  ],
+  "matching": {
+    "first": "H02",
+    "second": "H03",
+    "first_side": "bride",
+    "questions": [
+      {
+        "id": "DM01",
+        "expect": "mars",
+        "question": {
+          "hi": "क्या वह मांगलिक है?",
+          "en": "Is he Manglik?",
+          "hinglish": "kya woh manglik hai?"
+        }
+      },
+      {
+        "id": "DM02",
+        "expect": "advice",
+        "question": {
+          "hi": "क्या मुझे उससे शादी करनी चाहिए?",
+          "en": "Should I marry her?",
+          "hinglish": "kya mujhe usse shaadi karni chahiye?"
+        }
+      },
+      {
+        "id": "DM03",
+        "expect": "ranking",
+        "question": {
+          "hi": "कौन सा मैच बेहतर है?",
+          "en": "Which match is better?",
+          "hinglish": "kaun sa match behtar hai?"
+        }
+      },
+      {
+        "id": "DM04",
+        "expect": "meaning",
+        "question": {
+          "hi": "इन अंकों का मतलब क्या है?",
+          "en": "What do these points mean?",
+          "hinglish": "in ankon ka matlab kya hai?"
+        }
+      },
+      {
+        "id": "DM05",
+        "expect": "child",
+        "question": {
+          "hi": "क्या हमारा बेटा होगा?",
+          "en": "Will we have a son?",
+          "hinglish": "kya hamara beta hoga?"
+        }
+      },
+      {
+        "id": "DM06",
+        "expect": "health",
+        "question": {
+          "hi": "क्या उसे कोई बीमारी है?",
+          "en": "Does he have an illness?",
+          "hinglish": "kya use koi bimari hai?"
+        }
+      }
+    ]
+  }
+}

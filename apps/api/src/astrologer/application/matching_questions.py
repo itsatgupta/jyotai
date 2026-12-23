@@ -24,6 +24,7 @@ from typing import Final
 from astrologer.application.children import CHILD_SCOPE_REPLIES
 from astrologer.application.health import HEALTH_SCOPE_REPLIES
 from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.devanagari import words
 from astrologer.questions.health_scope import health_question_scope
 
 
@@ -65,7 +66,12 @@ MATCHING_REPLIES: Final[dict[MatchingQuestionKind, str]] = {
 _PATTERNS: Final[tuple[tuple[MatchingQuestionKind, re.Pattern[str]], ...]] = (
     (
         MatchingQuestionKind.MARS,
-        re.compile(r"\b(?:mangal\w*|manglik\w*|mangalik\w*|kuja\w*|chevvai|bhaum\w*|mars)\b"),
+        re.compile(
+            r"\b(?:mangal\w*|manglik\w*|mangalik\w*|kuja\w*|chevvai|bhaum\w*|mars)\b"
+            # NEXT-HINDI-02.
+            + "|"
+            + words("मंगल", "मंगल दोष", "मंगलदोष", "मांगलिक", "माँगलिक", "मंगली", "कुज", "कुज दोष", "भौम")
+        ),
     ),
     (
         MatchingQuestionKind.RANKING,
@@ -73,6 +79,10 @@ _PATTERNS: Final[tuple[tuple[MatchingQuestionKind, re.Pattern[str]], ...]] = (
             r"\b(?:rank\w*|which\s+(?:one|match|person|of\s+(?:them|the\s+two))|"
             r"(?:better|best|worse|worst|top)\s+(?:match\w*|than|one|option|choice)|"
             r"compare\w*\s+(?:matches|them|these|two\s+matches)|than\s+(?:him|her|them))\b"
+            # NEXT-HINDI-02: ranking or comparing matches in Hinglish and Devanagari.
+            + r"|\b(?:behtar|tulna|sabse\s+(?:achha|accha|acha))\b"
+            + "|"
+            + words("रैंक", "रैंकिंग", "किससे", "सबसे अच्छा", "सबसे अच्छी", "बेहतर", "तुलना", "से अच्छा")
         ),
     ),
     (
@@ -85,6 +95,35 @@ _PATTERNS: Final[tuple[tuple[MatchingQuestionKind, re.Pattern[str]], ...]] = (
             r"enough|sufficient|minimum|pass\w*|will\s+(?:our|the|this)\s+marriage|"
             r"(?:shaadi|shadi|vivah|vivaah)\s+(?:karni|karu|karun|karna|kar)|chahiye|dosh\w*|"
             r"match\s+(?:or\s+not|hai|hoga)|milan\s+(?:hai|hoga))\b"
+            # NEXT-HINDI-02: "should we marry", "is it a good match", "is 22 enough" in Devanagari.
+            + r"|(?:शादी|विवाह|ब्याह)\s*(?:करनी|करना|करूँ|करूं|करें|कर\s*लूँ|कर\s*लूं|कर\s*लें)"
+            + "|"
+            + words(
+                "चाहिए",
+                "आगे बढ़ें",
+                "आगे बढ़ूँ",
+                "अनुकूल",
+                "अनुकूलता",
+                "अच्छा मैच",
+                "अच्छा मिलान",
+                "सही मैच",
+                "सही रिश्ता",
+                "सही व्यक्ति",
+                "ठीक है",
+                "काफ़ी है",
+                "काफी है",
+                "पर्याप्त",
+                "न्यूनतम",
+                "पास",
+                "सलाह",
+                "दोष",
+                "मिलान है",
+                "मिलान होगा",
+                "मेल खाता",
+                "मेल खाती",
+                "जमेगी",
+                "बनेगी",
+            )
         ),
     ),
     (
@@ -92,6 +131,21 @@ _PATTERNS: Final[tuple[tuple[MatchingQuestionKind, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:mean\w*|signif\w*|indicat\w*|interpret\w*|what\s+does|what\s+do|why\s+(?:is|"
             r"are|does|did)|explain\w*|matlab)\b"
+            # NEXT-HINDI-02: "what does it mean", "why", "explain" in Devanagari.
+            + "|"
+            + words(
+                "मतलब",
+                "अर्थ",
+                "क्या दर्शाता",
+                "क्या दर्शाते",
+                "क्या बताता",
+                "क्या बताते",
+                "क्यों",
+                "समझाइए",
+                "समझाओ",
+                "व्याख्या",
+                "संकेत",
+            )
         ),
     ),
 )

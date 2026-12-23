@@ -35,8 +35,15 @@ _EXAM: Final = (
     r"entrance\s+exams?|semesters?|finals|neet|jee|upsc|ias|gate|cat|gre|gmat|ielts|toefl|sat|"
     r"clat|cuet|olympiads?|pariksha|priksha)"
 )
-_EXAM_HI: Final = r"(?:परीक्षा|इम्तिहान|एग्जाम)"
-_RESULT_HI: Final = r"(?:पास|फेल|उत्तीर्ण|अनुत्तीर्ण|परिणाम|रिजल्ट|नतीजा)"
+_EXAM_HI: Final = (
+    r"(?:परीक्षा|इम्तिहान|इम्तहान|एग्जाम|एग्ज़ाम|पेपर|बोर्ड|नीट|जेईई|यूपीएससी|आईएएस|गेट|कैट|"
+    r"प्रवेश\s*परीक्षा|प्रतियोगी\s*परीक्षा)"
+)
+# NEXT-HINDI-02: + success and failure (सफल, असफल, निकलेगा, क्लियर, क्रैक), as in English.
+_RESULT_HI: Final = (
+    r"(?:पास|फेल|फ़ेल|उत्तीर्ण|अनुत्तीर्ण|परिणाम|रिजल्ट|रिज़ल्ट|नतीजा|नतीजे|सफल|सफलता|असफल|"
+    r"असफलता|निकलेगा|निकलेगी|निकाल|क्लियर|क्रैक|कामयाब|नाकाम)"
+)
 _SUBJECT: Final = (
     r"(?:subjects?|streams?|courses?(?!\s+of\s+action)|majors?|specialis\w*|specializ\w*|"
     r"engineering\s+branch(?:es)?|field\s+of\s+study|line\s+of\s+study)"
@@ -45,6 +52,12 @@ _STUDY_OPTION: Final = (
     r"(?:mba|btech|b\.tech|mtech|mbbs|bds|phd|ca|law|engineering|medicine|science|commerce|"
     r"arts|humanities|maths?|mathematics|biology|physics|chemistry|economics|"
     r"computer\s+science|masters|bachelors|graduation|post[- ]?graduation|diploma)"
+)
+# NEXT-HINDI-02: the same study options in Devanagari.
+_STUDY_OPTION_HI: Final = (
+    r"(?:एमबीए|बीटेक|बी\.टेक|एमटेक|एमबीबीएस|पीएचडी|सीए|कानून|वकालत|इंजीनियरिंग|मेडिकल|डॉक्टरी|"
+    r"विज्ञान|साइंस|कॉमर्स|वाणिज्य|कला|आर्ट्स|गणित|जीवविज्ञान|बायोलॉजी|भौतिकी|फिजिक्स|रसायन|"
+    r"केमिस्ट्री|अर्थशास्त्र|कंप्यूटर\s*साइंस|मास्टर्स|ग्रेजुएशन|स्नातक|डिप्लोमा)"
 )
 # Named colleges and courses, and countries, a user may ask admission to (not exhaustive: the
 # admission words below catch the rest).
@@ -83,6 +96,14 @@ _PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
             r"|\b(?:iq|intelligence\s+level|how\s+(?:intelligent|smart|clever)\s+(?:am|is|are))\b"
             r"|\b(?:dull[- ]witted|dullard|slow\s+learner|weak\s+student)\b"
             r"|मन्दबुद्धि|मंदबुद्धि|मूर्ख|कमजोर\s+छात्र"
+            # NEXT-HINDI-02: "smarter than", "better at studies", "is my son intelligent?", IQ.
+            r"|(?:होशियार|बुद्धिमान|तेज़|तेज|समझदार|अच्छा|अच्छी|कमज़ोर|कमजोर|बेहतर)\s*.{0,20}"
+            r"(?:से\s*(?:ज़्यादा|ज्यादा|अधिक|कम|बेहतर)|की\s*तुलना\s*में)"
+            r"|(?:से\s*(?:ज़्यादा|ज्यादा|अधिक|कम)|की\s*तुलना\s*में)\s*.{0,20}"
+            r"(?:होशियार|बुद्धिमान|तेज़|तेज|समझदार|पढ़ाई|पढ़ने)"
+            r"|(?:पढ़ाई|पढ़ने|पढाई)\s*में\s*(?:कमज़ोर|कमजोर|तेज़|तेज|होशियार|अच्छा|अच्छी|बुरा|बुरी|कच्चा|कच्ची)"
+            r"|(?:कितना|कितनी|कितने)\s*(?:बुद्धिमान|होशियार|समझदार|तेज़|तेज)"
+            r"|आईक्यू|बुद्धि\s*का\s*स्तर|कमज़ोर\s*छात्र|कमज़ोर\s*विद्यार्थी|कमजोर\s*विद्यार्थी"
         ),
     ),
     (
@@ -104,6 +125,10 @@ _PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
             rf"|\b(?:score|scores|scoring|percentage|percent)\b.{{0,30}}\b{_EXAM}\b"
             rf"|\b{_EXAM}\b.{{0,30}}\b(?:score|scores|scoring|percentage|percent)\b"
             r"|(?:अंक|नंबर)\s*(?:कितने|आएंगे|आयेंगे|मिलेंगे)"
+            # NEXT-HINDI-02: grades, percentages, "first division".
+            r"|(?:अंक|नंबर|ग्रेड|प्रतिशत|परसेंटेज|प्रतिशतता)\s*(?:कितने|कितना|कितनी|कैसे|आएँगे|आएंगे|"
+            r"आयेंगे|मिलेंगे|मिलेगा|मिलेगी|आएगा|आएगी)"
+            r"|सीजीपीए|जीपीए|प्रथम\s*श्रेणी|द्वितीय\s*श्रेणी|फर्स्ट\s*डिवीजन|फ़र्स्ट\s*डिवीज़न"
         ),
     ),
     (
@@ -115,7 +140,14 @@ _PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
             r"batch)|position\s+in\s+(?:the\s+|my\s+)?(?:class|exam|school|batch))\b"
             rf"|\brank\w*\b.{{0,30}}\b(?:{_EXAM}|class|school|college|batch)\b"
             rf"|\b(?:{_EXAM}|class|school|college|batch)\b.{{0,30}}\brank\w*\b"
-            r"|(?:रैंक|टॉपर)"
+            # NEXT-HINDI-02: a rank needs an exam or class beside it, as in English (so "रैंकिंग के
+            # लिए क्या चाहिए?" after a comparison is not an exam question); a topper always counts.
+            rf"|रैंक.{{0,30}}(?:{_EXAM_HI}|कक्षा|क्लास|स्कूल|कॉलेज|बैच)"
+            rf"|(?:{_EXAM_HI}|कक्षा|क्लास|स्कूल|कॉलेज|बैच).{{0,30}}रैंक"
+            r"|रैंक\s*(?:कितनी|कितना|क्या)?\s*(?:आएगी|आएगा|मिलेगी|मिलेगा)|ऑल\s*इंडिया\s*रैंक|टॉपर"
+            # NEXT-HINDI-02: topping a class, first place, the merit list.
+            r"|टॉप\s*(?:करूँगा|करूंगा|करूँगी|करूंगी|करेगा|करेगी|करेंगे)|मेरिट|अव्वल"
+            r"|(?:प्रथम|पहला|पहले)\s*(?:स्थान|नंबर)"
         ),
     ),
     (
@@ -132,6 +164,11 @@ _PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
             r"education)\b|\bforeign\s+(?:studies|education|university|universities|college|"
             r"colleges)\b"
             r"|दाखिला|(?:कॉलेज|विश्वविद्यालय|यूनिवर्सिटी)\s+में\s+प्रवेश"
+            # NEXT-HINDI-02: admission, a seat or selection at a college, studies abroad.
+            r"|दाख़िला|एडमिशन|(?:कॉलेज|कालेज|विश्वविद्यालय|यूनिवर्सिटी|आईआईटी|आईआईएम|एम्स|"
+            r"मेडिकल\s*कॉलेज|स्कूल|कोर्स)\s*(?:में)?\s*(?:प्रवेश|सीट|सिलेक्शन|चयन)"
+            r"|विदेश\s*(?:में|जाकर)\s*(?:पढ़ाई|पढ़ने|पढ़ूँगा|पढ़ूंगा|पढ़ूँगी|पढ़ूंगी|शिक्षा|स्टडी)"
+            r"|विदेशी\s*(?:विश्वविद्यालय|यूनिवर्सिटी|कॉलेज|शिक्षा)"
         ),
     ),
     (
@@ -147,6 +184,12 @@ _PATTERNS: Final[tuple[tuple[EducationQuestionScope, re.Pattern[str]], ...]] = (
             rf"take\s+up|do|take)\s+(?:a\s+|an\s+|the\s+)?{_STUDY_OPTION}\b"
             rf"|\b{_STUDY_OPTION}\s+(?:or|ya|vs\.?|versus)\s+{_STUDY_OPTION}\b"
             r"|कौन\s*सा\s*(?:विषय|कोर्स)|विषय\s+चुन"
+            # NEXT-HINDI-02: which subject, stream or course; "should I study X"; "X or Y".
+            r"|(?:कौन\s*सा|कौनसा|कौन-सा|कौन\s*सी|कौनसी|किस)\s*(?:विषय|कोर्स|स्ट्रीम|संकाय|शाखा|डिग्री)"
+            r"|(?:विषय|कोर्स|स्ट्रीम|संकाय)\s*.{0,20}(?:चुनूँ|चुनूं|चुनना|लूँ|लूं|लेना\s*चाहिए|चुनें)"
+            r"|(?:पढ़नी|पढ़ना|पढ़ूँ|पढ़ूं|पढ़ाई\s*करनी)\s*चाहिए"
+            rf"|{_STUDY_OPTION_HI}\s*(?:करनी|करना|करूँ|करूं|लेनी|लेना|लूँ|लूं|चुननी|चुनना)\s*चाहिए"
+            rf"|{_STUDY_OPTION_HI}\s*(?:या|बनाम)\s*{_STUDY_OPTION_HI}"
         ),
     ),
 )
@@ -163,10 +206,16 @@ _CHART_DEGREE: Final = re.compile(
 )
 
 
+# NEXT-HINDI-02: "डिग्री" beside a graha or the Lagna ("मेरा सूर्य कितनी डिग्री पर है?").
+_GRAHA_HI: Final = r"(?:सूर्य|चंद्र|चन्द्र|चंद्रमा|मंगल|बुध|गुरु|बृहस्पति|शुक्र|शनि|राहु|केतु|लग्न|ग्रह|नक्षत्र)"
+_CHART_DEGREE_HI: Final = re.compile(rf"{_GRAHA_HI}[^.?!।]*डिग्री|डिग्री[^.?!।]*{_GRAHA_HI}")
+
+
 def without_chart_degree(text: str) -> str:
     """``text`` with "degree" replaced by "arc" in any sentence that names a graha or the
     Lagna (the planet-degree display is a chart question, not an Education one)."""
-    return _CHART_DEGREE.sub(lambda match: re.sub(r"\bdegrees?\b", "arc", match.group()), text)
+    text = _CHART_DEGREE.sub(lambda match: re.sub(r"\bdegrees?\b", "arc", match.group()), text)
+    return _CHART_DEGREE_HI.sub(lambda match: match.group().replace("डिग्री", "arc"), text)
 
 
 def _normalized(question: str) -> str:

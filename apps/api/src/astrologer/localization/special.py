@@ -203,7 +203,9 @@ _LEAD = (
 _PERIODS_OF: Final = re.compile(
     rf"{_LEAD}, (?:the Mahadasha and Antardasha periods of (?P<listed>.+?),? are listed below"
     r"|there is no Mahadasha or Antardasha period of (?P<none>.+?)"
-    r"|neither (?P<first>.+?) nor (?P<second>.+?) has a Mahadasha or Antardasha period)\."
+    r"|neither (?P<first>.+?) nor (?P<second>.+?) has a Mahadasha or Antardasha period"
+    # NEXT-HINDI-02: one subject ("In 2029, your 7th lord, Venus, has no Mahadasha or …").
+    r"|(?P<single>.+?),? has no Mahadasha or Antardasha period)\."
 )
 _ITEM: Final = re.compile(rf"(?:your (?P<lords>{_ORDS}) lord, )?(?:the )?(?P<planet>{_PLANET})")
 
@@ -251,7 +253,7 @@ def periods_of(text: str) -> tuple[str, tuple[str, ...]] | None:
         if not first or not second or len(first) != 1 or len(second) != 1:
             return None
         return f"{lead} न {first[0]} की और न {second[0]} की कोई महादशा या अंतर्दशा अवधि है।", ()
-    items = _items(found.group("listed") or found.group("none"))
+    items = _items(found.group("listed") or found.group("none") or found.group("single"))
     if not items:
         return None
     who = hindi_list(items)
@@ -261,3 +263,96 @@ def periods_of(text: str) -> tuple[str, tuple[str, ...]] | None:
 
 
 SPECIAL: Final = (period_themes, glance_themes, factor_list, periods_of)
+
+
+# NEXT-HINDI-02: the Dasha context's relationship lines ("Venus is not your 10th lord, does not
+# aspect your 10th house and is not in the same sign as Mars."), composed from fixed clauses
+# (``application.dasha_context``).  The catalogue holds the combinations the benchmark met word for
+# word (owner-approved); this parser builds the others from the same clause texts, so it is tried
+# only after every catalogue entry (``localize._translate_whole``).
+_LINK_TO: Final = rf"(?:your (?P<{{g}}n>\d{{{{1,2}}}})(?:st|nd|rd|th) lord|(?P<{{g}}p>{_PLANET}))"
+LINKAGE_CLAUSES: Final[tuple[tuple[str, str], ...]] = (
+    ("is your {N} lord", "आपके {N:e} भाव का स्वामी है"),
+    ("occupies and aspects your {N} house", "आपके {N:e} भाव में स्थित है और उस पर दृष्टि डालता है"),
+    ("occupies your {N} house", "आपके {N:e} भाव में स्थित है"),
+    ("aspects your {N} house", "आपके {N:e} भाव पर दृष्टि डालता है"),
+    ("aspects {X}", "{X} पर दृष्टि डालता है"),
+    ("is in the same sign as {X}", "{X} वाली राशि में है"),
+    ("is not your {N} lord", "आपके {N:e} भाव का स्वामी नहीं है"),
+    (
+        "does not occupy or aspect your {N} house",
+        "आपके {N:e} भाव में स्थित नहीं है और उस पर दृष्टि नहीं डालता",
+    ),
+    ("does not occupy your {N} house", "आपके {N:e} भाव में स्थित नहीं है"),
+    ("does not aspect your {N} house", "आपके {N:e} भाव पर दृष्टि नहीं डालता"),
+    (
+        "has no aspect or same-sign relationship with {X}",
+        "{X} के साथ इसका न दृष्टि-संबंध है, न एक राशि का संबंध",
+    ),
+    ("does not aspect {X}", "{X} पर दृष्टि नहीं डालता"),
+    ("is not in the same sign as {X}", "{X} वाली राशि में नहीं है"),
+)
+"""Each clause and its Hindi: ``{N}`` an ordinal, ``{X}`` "your 10th lord" or a planet."""
+
+
+def _clause_regex(index: int, english: str) -> str:
+    pattern = re.escape(english)
+    pattern = pattern.replace(re.escape("{N}"), rf"(?P<c{index}n>\d{{1,2}})(?:st|nd|rd|th)")
+    return pattern.replace(re.escape("{X}"), _LINK_TO.format(g=f"c{index}x"))
+
+
+_CLAUSE_ALTERNATION: Final = "|".join(
+    f"(?P<c{index}>{_clause_regex(index, english)})"
+    for index, (english, _) in enumerate(LINKAGE_CLAUSES)
+)
+_CLAUSE: Final = re.compile(_CLAUSE_ALTERNATION)
+
+
+def _clause_hindi(found: re.Match[str]) -> str:
+    for index, (_, hindi) in enumerate(LINKAGE_CLAUSES):
+        if found.group(f"c{index}") is None:
+            continue
+        text = hindi
+        number = found.groupdict().get(f"c{index}n")
+        if number:
+            text = text.replace("{N:e}", ordinal(int(number), "e"))
+        lord = found.groupdict().get(f"c{index}xn")
+        planet = found.groupdict().get(f"c{index}xp")
+        if lord:
+            text = text.replace("{X}", f"आपके {ordinal(int(lord), 'e')} भाव के स्वामी")
+        elif planet:
+            text = text.replace("{X}", PLANETS[planet])
+        return text
+    raise ValueError(found.group())
+
+
+def linkage_clauses(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """A relationship line built from :data:`LINKAGE_CLAUSES`, in Hindi; None for any other."""
+    head = re.fullmatch(rf"(?P<subject>{_PLANET}) (?P<rest>.+)\.", text)
+    if head is None:
+        return None
+    rest, clauses, position = head.group("rest"), [], 0
+    while position < len(rest):
+        found = _CLAUSE.match(rest, position)
+        if found is None:
+            return None
+        clauses.append(_clause_hindi(found))
+        position = found.end()
+        separator = re.match(r", | and ", rest[position:])
+        if position < len(rest):
+            if separator is None:
+                return None
+            position += separator.end()
+            if position >= len(rest):
+                return None
+    if not clauses:
+        return None
+    conjunction = ", और " if any(" और " in c or "," in c for c in clauses) else " और "
+    joined = (
+        clauses[0] if len(clauses) == 1 else ", ".join(clauses[:-1]) + conjunction + clauses[-1]
+    )
+    return f"{PLANETS[head.group('subject')]} {joined}।", ()
+
+
+FALLBACK: Final = (linkage_clauses,)
+"""Parsers tried only when no catalogue entry matches (``localize._translate_whole``)."""

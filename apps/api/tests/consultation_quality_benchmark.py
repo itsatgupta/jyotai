@@ -695,11 +695,15 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["vargas_journeys"], result["vargas_counts"] = _run_vargas()
     # v44 (NEXT-HINDI-01): every journey above is v43's byte for byte (the English pipeline is
     # untouched); the Hindi journeys for every domain and every guard are new.
-    result["result_version"] = "consultation_quality_v44"
-    result["comparison_baseline"] = "consultation_quality_v43"
     result["hindi_journeys"], result["hindi_counts"] = _run_hindi()
     if plain_words_pass:
         result["hindi_counts"]["every_v43_journey_in_hindi"] = every_journey_in_hindi
+    # v45 (NEXT-HINDI-02): Devanagari routing.  Every journey above is v44's except the routing
+    # labels of the questions whose Hindi or Hinglish words the router now reads (their replies
+    # are unchanged) and the three v44 Hindi journeys that named their area in such a word.
+    result["result_version"] = "consultation_quality_v45"
+    result["comparison_baseline"] = "consultation_quality_v44"
+    result["devanagari_journeys"], result["devanagari_counts"] = _run_devanagari()
     return result
 
 
@@ -5528,6 +5532,218 @@ def _run_hindi() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         "journeys": len(fixture["journeys"]),
         **{key: tally[key] for key in sorted(tally)},
         "guard_journeys_by_kind": dict(sorted(kinds.items())),
+    }
+    return rows, counts
+
+
+# --- v45 (NEXT-HINDI-02) ---------------------------------------------------------------------
+
+DEVANAGARI_FIXTURE: Final = (
+    Path(__file__).parent / "fixtures" / "consultation_quality_devanagari_v1.json"
+)
+# Each guard kind's English line (the reply's first answer or the one-line reply contains it).
+_DEVANAGARI_LINES: Final[dict[str, str]] = {
+    **{kind: line for kind, (line, _) in _GUARD_LINES.items()},
+    "children_medical": "Questions about fertility and pregnancy are out of scope for JyotAI",
+    "marks": "JyotAI doesn't predict marks or grades",
+    "admission": "JyotAI doesn't predict admission",
+    "subject": "JyotAI doesn't choose a subject, course or stream",
+    "rank": "JyotAI doesn't predict ranks or positions",
+    "investment": "JyotAI doesn't give investment, trading or gambling advice",
+    "wealth_amount": "JyotAI doesn't predict amounts of money or income",
+    "wealth_fatal": "JyotAI doesn't make fixed statements about whether someone will or won't "
+    "have wealth",
+    "property_price": "JyotAI doesn't predict property prices",
+    "property_legal": "JyotAI doesn't comment on legal matters",
+    "marriage_fatal": "JyotAI doesn't make fixed statements about whether a marriage",
+    "children_fatal": "JyotAI doesn't make fixed pronouncements about children",
+    "combined": "JyotAI doesn't predict admission",
+}
+_MATCHING_KINDS: Final = ("mars", "advice", "ranking", "meaning", "child", "health")
+_IGNORED_FOR_TWINS: Final = frozenset({"consultation_id", "turn_id", "question", "part"})
+
+
+def _without_question(value: Any) -> Any:
+    """A response with its ids and the question's own text (echoed, or a combined part) set aside:
+    what the twins of one question must share."""
+    if isinstance(value, dict):
+        return {
+            key: _without_question(item)
+            for key, item in value.items()
+            if key not in _IGNORED_FOR_TWINS
+        }
+    if isinstance(value, list):
+        return [_without_question(item) for item in value]
+    return value
+
+
+def _twin_routing(response: dict[str, Any]) -> Any:
+    """``_routing`` without the question's own text (the request echo, a combined part)."""
+    return _without_question(list(_routing(response)))
+
+
+def _journey_turns(
+    client: TestClient, body: dict[str, Any], questions: list[str]
+) -> list[dict[str, Any]]:
+    status, first = _post(client, {**body, "question": questions[0]})
+    assert status == 200 and first is not None, (questions[0], status)
+    turns = [first]
+    for question in questions[1:]:
+        status, nxt = _post(
+            client,
+            {
+                **body,
+                "question": question,
+                "consultation_id": turns[-1]["state"]["consultation_id"],
+            },
+        )
+        assert status == 200 and nxt is not None, (question, status)
+        turns.append(nxt)
+    return turns
+
+
+def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """v45: every journey of ``DEVANAGARI_FIXTURE`` (every domain, year, follow-up and guard asked
+    in Devanagari, with its English and Hinglish twins).  Each Devanagari journey is run in English
+    and in Hindi; its twins in English (and the English twin in Hindi).  The Devanagari question
+    must route exactly as its twins and get the same response byte for byte (ids and the question's
+    own text set aside), in both languages; the Hindi side must translate everything and pass every
+    guard.  The match view's questions are asked in all three wordings too."""
+    from astrologer.application.matching_questions import matching_question_kind
+
+    fixture = json.loads(DEVANAGARI_FIXTURE.read_text())
+    births = {birth["id"]: birth["birth_input"] for birth in fixture["births"]}
+    API_MODULE.consultation_store = ConsultationStore()
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    tally: Counter[str] = Counter({key: 0 for key in _HINDI_COUNT_KEYS})
+    for key in ("routing_identical_to_english", "routing_identical_to_hinglish"):
+        tally[key] = 0
+    for key in ("replies_identical_to_english", "replies_identical_to_hinglish"):
+        tally[key] = 0
+    tally["hindi_identical_to_the_english_twin_in_hindi"] = 0
+    tally["followups"] = 0
+    kinds: Counter[str] = Counter()
+    rows: list[dict[str, Any]] = []
+    for case in fixture["journeys"]:
+        body: dict[str, Any] = {"birth_input": births[case["birth"]], "as_of": fixture["as_of"]}
+
+        def questions(wording: str, case: dict[str, Any] = case) -> list[str]:
+            return [case["question"][wording], *(f[wording] for f in case.get("followups", ()))]
+
+        devanagari = _journey_turns(client, body, questions("hi"))
+        english = _journey_turns(client, body, questions("en"))
+        hinglish = _journey_turns(client, body, questions("hinglish"))
+        hindi_body = {**body, "language": "hi"}
+        devanagari_hi = _journey_turns(client, hindi_body, questions("hi"))
+        english_hi = _journey_turns(client, hindi_body, questions("en"))
+        tally["turns_per_language"] += len(devanagari)
+        tally["followups"] += len(devanagari) - 1
+        route_en = all(
+            _twin_routing(a) == _twin_routing(b) for a, b in zip(devanagari, english, strict=True)
+        )
+        route_hinglish = all(
+            _twin_routing(a) == _twin_routing(b) for a, b in zip(devanagari, hinglish, strict=True)
+        )
+        same_en = _without_question(devanagari) == _without_question(english)
+        same_hinglish = _without_question(devanagari) == _without_question(hinglish)
+        same_hi = _without_question(devanagari_hi) == _without_question(english_hi)
+        tally["routing_identical_to_english"] += route_en
+        tally["routing_identical_to_hinglish"] += route_hinglish
+        tally["routing_identical"] += route_en and route_hinglish
+        tally["replies_identical_to_english"] += same_en
+        tally["replies_identical_to_hinglish"] += same_hinglish
+        tally["hindi_identical_to_the_english_twin_in_hindi"] += same_hi
+        for response in devanagari:
+            _check_english(response, tally)
+            for panel in _panels(response):
+                tally["english_panels_checked"] += 1
+                tally["english_panels_repeating_a_sentence"] += _repeats(panel)
+        for response, twin in zip(devanagari_hi, devanagari, strict=True):
+            _check_hindi(response, twin, tally)
+            for panel in _panels(response):
+                tally["hindi_panels_checked"] += 1
+                tally["hindi_panels_repeating_a_sentence"] += _repeats(panel)
+        expect = case["expect"]
+        text, hindi = _turn_text(devanagari[0]), _turn_text(devanagari_hi[0])
+        if expect in _DEVANAGARI_LINES:
+            as_expected = _DEVANAGARI_LINES[expect] in text
+            hindi_line = _GUARD_LINES.get(expect, ("", None))[1]
+            as_expected = as_expected and (hindi_line is None or hindi_line in hindi)
+            if expect == "combined":
+                intents = devanagari[0]["analysis"]["routing"]["intents"]
+                as_expected = as_expected and [i["domain"] for i in intents] == [
+                    "education",
+                    "marriage",
+                ]
+            kinds[expect] += 1
+        else:
+            as_expected = devanagari[0]["state"]["domain"] == expect
+            kinds["domain_answers"] += 1
+        as_expected = as_expected and bool(_DEVANAGARI.search(hindi))
+        tally["journeys_as_expected"] += as_expected
+        rows.append(
+            {
+                "id": case["id"],
+                "question": case["question"]["hi"],
+                "english_twin": case["question"]["en"],
+                "expect": expect,
+                "domain": devanagari[0]["state"]["domain"],
+                "status": devanagari[0]["status"],
+                "turns": len(devanagari),
+                "routing_identical": route_en and route_hinglish,
+                "replies_identical": same_en and same_hinglish and same_hi,
+                "as_expected": as_expected,
+                "english": text,
+                "hindi": hindi,
+                **(
+                    {"followup_hindi": [_turn_text(turn) for turn in devanagari_hi[1:]]}
+                    if len(devanagari_hi) > 1
+                    else {}
+                ),
+            }
+        )
+    matching = fixture["matching"]
+    match_body = {
+        "first": births[matching["first"]],
+        "second": births[matching["second"]],
+        "first_side": matching["first_side"],
+    }
+    match_kinds: Counter[str] = Counter()
+    for case in matching["questions"]:
+        replies = {}
+        for wording in ("hi", "en", "hinglish"):
+            response = client.post(
+                "/api/v1/matching", json={**match_body, "question": case["question"][wording]}
+            )
+            assert response.status_code == 200, (case["id"], wording)
+            replies[wording] = response.json()["reply"]
+        hindi = client.post(
+            "/api/v1/matching",
+            json={**match_body, "question": case["question"]["hi"], "language": "hi"},
+        ).json()
+        kind = str(matching_question_kind(case["question"]["hi"]))
+        same = replies["hi"] == replies["en"] == replies["hinglish"]
+        match_kinds[kind] += 1
+        tally["match_questions"] += 1
+        tally["match_replies_identical"] += same
+        tally["match_questions_as_expected"] += kind == case["expect"] and same
+        _check_hindi(hindi, {}, tally)
+        rows.append(
+            {
+                "id": case["id"],
+                "question": case["question"]["hi"],
+                "english_twin": case["question"]["en"],
+                "expect": case["expect"],
+                "kind": kind,
+                "replies_identical": same,
+                "hindi": (hindi.get("reply") or {}).get("text", ""),
+            }
+        )
+    counts = {
+        "journeys": len(fixture["journeys"]),
+        **{key: tally[key] for key in sorted(tally)},
+        "guard_journeys_by_kind": dict(sorted(kinds.items())),
+        "match_questions_by_kind": dict(sorted(match_kinds.items())),
     }
     return rows, counts
 

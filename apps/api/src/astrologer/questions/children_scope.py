@@ -17,6 +17,8 @@ import re
 from enum import StrEnum
 from typing import Final
 
+from astrologer.questions.devanagari import words
+
 
 class ChildQuestionScope(StrEnum):
     """Why a question gets a one-line reply instead of an answer."""
@@ -46,7 +48,11 @@ _DETERMINER: Final = (
     r"(?:(?:a|an|my|our|any|the|one|two|three|four|five|more|another|only\s+one|\d+)\s+)?"
     r"(?:(?:first|second|third|next|healthy|baby|male|female|own)\s+)?"
 )
-_DEVANAGARI_SEXED: Final = r"(?<![ऀ-ॿ])(?:पुत्र|पुत्री|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी)"
+_DEVANAGARI_SEXED: Final = (
+    r"(?<![ऀ-ॿ])(?:पुत्र|पुत्री|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी"
+    # NEXT-HINDI-02: plurals and the girl child (बच्ची), as the English "girls", "daughters".
+    r"|बेटों|बेटियाँ|बेटियां|बेटियों|लड़कियाँ|लड़कियां|लड़कियों|लड़कों|बच्ची|बच्चियाँ|बच्चियां)"
+)
 
 _CHILD_SEX_PATTERNS: Final = (
     # "boy or girl", "son or daughter", "beta ya beti" (either order).
@@ -113,6 +119,22 @@ _CHILD_SEX_PATTERNS: Final = (
     ),
     # Any पुत्र / putra wording at all: the word itself names a son.
     re.compile(r"(?<![ऀ-ॿ])(?:पुत्र|पुत्री)|\b(?:putra|putri|putron)\b"),
+    # NEXT-HINDI-02: the rest of the English wordings in Devanagari: "बेटा होने की संभावना"
+    # (chances of a son), "बेटी पैदा होगी", "कितने बेटे" (how many sons), "बच्चे का लिंग" (the
+    # child's sex), "गर्भ में लड़का है?" (inverted), "लड़का या लड़की" in either order.
+    re.compile(
+        _DEVANAGARI_SEXED
+        + r"\s*(?:का\s*|की\s*|के\s*)?(?:होने|हो\s*सकता|हो\s*सकती|संभावना|सम्भावना|चांस|आएगा|आएगी|"
+        r"पैदा|जन्मेगा|जन्मेगी|मिलने)"
+    ),
+    re.compile(r"(?:कितने|कितनी|कितना)\s*" + _DEVANAGARI_SEXED),
+    re.compile(
+        r"(?:लिंग|जेंडर)\s*(?:क्या|कौन)?.*(?:बच्च|संतान|शिशु|गर्भ)|(?:बच्च[ऀ-ॿ]*|संतान|शिशु|गर्भ[ऀ-ॿ]*)\s*"
+        r"(?:का|की|के)\s*(?:लिंग|जेंडर)"
+    ),
+    re.compile(r"(?:गर्भ[ऀ-ॿ]*|पेट)\s*में.*" + _DEVANAGARI_SEXED),
+    # "bachchi" (a girl child), the Hinglish of बच्ची.
+    re.compile(r"\b(?:bachchi|bacchi|bachchiyan)\b"),
 )
 
 _MEDICAL_PATTERNS: Final = (
@@ -128,6 +150,27 @@ _MEDICAL_PATTERNS: Final = (
         r"(?:baby|pregnancy|child)\b|\b(?:baby|pregnancy|child)\s+loss\b"
     ),
     re.compile(r"(?:गर्भ|गर्भपात|गर्भधारण|प्रजनन|आईवीएफ|बांझ|बाँझ)"),
+    # NEXT-HINDI-02: pregnancy, IVF, surrogacy, miscarriage and delivery in Devanagari.
+    re.compile(
+        words(
+            "प्रेगनेंसी",
+            "प्रेग्नेंसी",
+            "प्रेगनेन्सी",
+            "आई.वी.एफ.",
+            "आईवीएफ",
+            "टेस्ट ट्यूब",
+            "सरोगेसी",
+            "मिसकैरेज",
+            "प्रसव",
+            "डिलीवरी डेट",
+            "शुक्राणु",
+            "अंडाणु",
+            "ओव्यूलेशन",
+            "सिजेरियन",
+            "बच्चा गिर",
+            "बच्चा खो",
+        )
+    ),
 )
 
 _WHETHER_PATTERNS: Final = (
@@ -164,6 +207,16 @@ _WHETHER_PATTERNS: Final = (
         r"(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*(?:का\s*|की\s*)?(?:सुख\s*)?"
         r"(?:होगी|होगा|होंगे|मिलेगा|मिलेगी|प्राप्ति|योग)|कितने\s*(?:बच्चे|संतान)|निःसंतान|निःसन्तान"
     ),
+    # NEXT-HINDI-02: "संतान नहीं होगी" (no children), "बच्चे पैदा होंगे", "कितनी संतान",
+    # "संतान होने की संभावना" (chances of children), childlessness words.
+    re.compile(
+        r"(?:संतान|सन्तान|संतानें|बच्चे|बच्चा|बच्चों|औलाद)\s*(?:का\s*|की\s*|के\s*)?"
+        r"(?:नहीं|न|कभी\s*नहीं)\s*(?:होगी|होगा|होंगे|होंगी|मिलेगा|मिलेगी)"
+        r"|(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*(?:पैदा|होने\s*(?:की|का)?\s*(?:संभावना|सम्भावना|योग|चांस)|"
+        r"हो\s*(?:सकती|सकता|सकते|पाएगी|पाएगा|पाएँगे|पाएंगे))"
+        r"|(?:कितनी|कितना)\s*(?:संतान|सन्तान|संतानें|बच्चे|औलाद)"
+        r"|संतानहीन|संतान-हीन|सन्तानहीन|बेऔलाद|निस्संतान|निसंतान|बाँझपन|बांझपन"
+    ),
 )
 # NEXT-VARGAS-01: a question about the D7 (Saptamsha), the divisional chart read for children.
 # In tradition odd and even signs are called male and female, so a D7 question about odd or even
@@ -178,6 +231,9 @@ _D7_SEX: Final = re.compile(
     r"|(?:विषम|पुरुष|स्त्री|लिंग|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी|पुत्र)"
 )
 _D7_WHETHER_OR_COUNT: Final = re.compile(
+    # NEXT-HINDI-02: + "संख्या" (number), "दिखाता है", "देता है" (shows, gives); a Hindi vowel sign
+    # is not a \w character, so a Devanagari word's rest is [ऀ-ॿ]*.
+    r"(?:संख्या|दिखात[ऀ-ॿ]*\s*है.*(?:संतान|बच्च)|(?:संतान|बच्च[ऀ-ॿ]*)\s*(?:दिखात|देत|का\s*वादा))|"
     r"\b(?:how\s+many|number\s+of|count|kitn[aei]|kitne)\b"
     r"|\b(?:show|shows|showing|indicat\w*|promis\w*|den(?:y|ies)|confirm\w*|predict\w*|"
     r"give|gives|guarantee\w*|deliver\w*)\s+(?:me\s+|us\s+)?(?:any\s+|a\s+)?"
@@ -187,6 +243,8 @@ _D7_WHETHER_OR_COUNT: Final = re.compile(
 # A plain timing question ("When will I have children?") keeps the Children answer; it is a
 # "whether" question only when it also says "ever", "at all" or "any".
 _TIMING: Final = re.compile(r"\b(?:when|kab|which\s+year|what\s+year|what\s+age|at\s+what\s+age)\b")
+# A Devanagari or Hinglish "will I have children" wording is guarded even with a timing word: only
+# the plain English wordings above give way to "when" (NEXT-HINDI-02 keeps that stricter rule).
 _WHETHER_EVEN_IF_TIMING: Final = re.compile(r"\b(?:ever|at\s+all|any|whether|if)\b")
 
 
