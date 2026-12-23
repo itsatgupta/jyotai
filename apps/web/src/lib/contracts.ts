@@ -104,12 +104,25 @@ export type AnsweredPart = {
   guarded: boolean;
 };
 
+// NEXT-HINDI-01: present only on a Hindi response (a request with language "hi"): the English
+// texts kept for expert review (admitted rules, paraphrases, commentaries), one note about them,
+// any sentence without Hindi, and an English fallback when a Hindi text failed its guard.
+export type Localization = {
+  language: "hi";
+  texts_version: string;
+  english_pending_review: string[];
+  pending_note?: string | null;
+  untranslated: string[];
+  fallback?: "english" | null;
+};
+
 export type AnalysisResult = {
   context: Context;
   routing: Routing;
   selections: Selection[];
   answers: DetailedComposedAnswer[];
   parts?: AnsweredPart[];
+  localization?: Localization;
 };
 
 export type ComposedAnswer = {
@@ -587,6 +600,7 @@ export type ConsultationResponse = {
   /** Plain-language follow-up options; ids travel only in claim_ids. */
   choices?: ConsultationChoice[];
   career_comparison?: CareerYearComparison | null;
+  localization?: Localization;
 };
 
 export type ConsultationChoice = { label: string; question: string; claim_ids: string[] };
@@ -604,7 +618,7 @@ export type DashboardInsight = {
   unknown_count: number;
 };
 
-export type DashboardInsightsResult = { insights: DashboardInsight[] };
+export type DashboardInsightsResult = { insights: DashboardInsight[]; localization?: Localization };
 
 export type LocationSuggestion = {
   display_name: string;
@@ -627,6 +641,7 @@ export type MatchingPanel = { template_version: string; label: string; model_id:
 export type MatchingReply = { kind: "child" | "health" | "advice" | "mars" | "ranking" | "meaning" | "other"; text: string };
 export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; sources: string[] };
 export type MatchingResponse = {
+  localization?: Localization;
   response_version: string;
   calculation_version: string;
   methodology: Record<string, string>;
@@ -670,6 +685,7 @@ export type ShownYogaReading = { reading_id: string; kind: string; text: string;
 export type YogaSource = { source_id: string; work: string; locator: string; quote: string; url?: string | null; cite: string; note?: string };
 
 export type YogasResponse = {
+  localization?: Localization;
   response_version: string;
   calculation_version: string;
   domain?: "career" | "wealth" | null;
@@ -718,6 +734,7 @@ export type VargaChartShown = {
 };
 
 export type VargasResponse = {
+  localization?: Localization;
   response_version: string;
   calculation_version: string;
   lead: string;
@@ -766,6 +783,7 @@ export type TransitsPanel = { template_version: string; label: string; model_id:
 export type ShownTransitReading = { reading_id: string; body: string; house_from_moon: number; text: string; label: string; source_ids: string[] };
 
 export type TransitsResponse = {
+  localization?: Localization;
   response_version: string;
   calculation_version: string;
   instant_utc: string;

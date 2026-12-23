@@ -1,5 +1,6 @@
 import "./PlainWords.css";
 import type { PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
+import { t } from "../lib/i18n";
 
 // NEXT-EXPLAIN-01: the heading is fixed wording (owner task brief); keep it verbatim.
 export const PLAIN_WORDS_HEADING = "In plain words";
@@ -15,9 +16,9 @@ export const DETERMINISTIC_EXPLAINER = "plain-words-deterministic-v1";
  * the Astrologer's view); any other provisional paragraph's badge. */
 function Badge({ paragraph }: { paragraph: PlainWordsParagraph }) {
   const shown = paragraph.commentary;
-  const label = shown?.label ?? paragraph.badge ?? PLAIN_WORDS_PROVISIONAL_LABEL;
+  const label = t(shown?.label ?? paragraph.badge ?? PLAIN_WORDS_PROVISIONAL_LABEL);
   const general = shown ? shown.label !== "Reviewed commentary" : paragraph.general_approval;
-  const title = shown ? `${label} (${shown.reviewer}): ${shown.sources.join("; ")}` : undefined;
+  const title = shown ? `${label} (${t(shown.reviewer)}): ${shown.sources.join("; ")}` : undefined;
   return <span className={general ? "provisional-badge general-approval-badge" : "provisional-badge"} title={title}>{label}</span>;
 }
 
@@ -40,11 +41,11 @@ export function PlainWords({ explanation, showProvisional = false }: { explanati
   if (!paragraphs.length) return null;
   const glossaryNote = explanation.glossary_owner_approved ? PLAIN_WORDS_GLOSSARY_OWNER_NOTE : explanation.glossary_status === "PROVISIONAL" ? PLAIN_WORDS_GLOSSARY_NOTE : null;
   return <details className="plain-words" data-explainer={explanation.explainer_version}>
-    <summary>{PLAIN_WORDS_HEADING}</summary>
-    <p className="plain-words-label">{PLAIN_WORDS_PANEL_LABEL}</p>
+    <summary>{t(PLAIN_WORDS_HEADING)}</summary>
+    <p className="plain-words-label">{t(PLAIN_WORDS_PANEL_LABEL)}</p>
     {paragraphs.map((paragraph, index) => <p className={paragraphClass(paragraph)} key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-cites={paragraph.cites.join(" ")} data-commentary={paragraph.commentary?.commentary_id}>
-      {(paragraph.provisional || paragraph.commentary) && <Badge paragraph={paragraph} />} {paragraph.text}
+      {(paragraph.provisional || paragraph.commentary) && <Badge paragraph={paragraph} />} {paragraph.topic === "commentary" || paragraph.topic === "rule" || paragraph.topic === "provisional" ? <span lang={/[ऀ-ॿ]/.test(paragraph.text) ? undefined : "en"}>{paragraph.text}</span> : paragraph.text}
     </p>)}
-    {glossaryNote && <p className="plain-words-note">{glossaryNote}</p>}
+    {glossaryNote && <p className="plain-words-note">{t(glossaryNote)}</p>}
   </details>;
 }

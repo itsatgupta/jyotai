@@ -2077,4 +2077,12 @@ TEXTS: Final[tuple[Text, ...]] = (
         "है, और {P1}, जो महादशा का स्वामी ({D1} से {D2}) भी है और अंतर्दशा का स्वामी ({D3} से "
         "{D4}) भी, आपके {N3:e} भाव का स्वामी भी है और उसमें स्थित भी है।",
     ),
+    (
+        "Timing is not established by the current governed evidence.",
+        "वर्तमान नियंत्रित साक्ष्य से समय स्थापित नहीं होता।",
+    ),
+    (
+        "No reviewed timing rule is available for this area.",
+        "इस क्षेत्र के लिए कोई समीक्षित समय-नियम उपलब्ध नहीं है।",
+    ),
 )

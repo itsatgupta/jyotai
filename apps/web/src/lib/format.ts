@@ -1,4 +1,5 @@
 import type { Planet } from "./contracts";
+import { nakshatraName, planetName, signName, t } from "./i18n";
 
 export const titleCase = (value: string) =>
   value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
@@ -9,8 +10,8 @@ export const formatDegree = (value: { degree_in_sign: string | number; degree_in
 
 /** "Rohini · Pada 2" from a calculated nakshatra placement. */
 export const formatNakshatra = (nakshatra: { nakshatra: string; pada: number } | undefined) =>
-  nakshatra ? `${titleCase(nakshatra.nakshatra)} · Pada ${nakshatra.pada}` : "—";
+  nakshatra ? `${nakshatraName(nakshatra.nakshatra)} · ${t("Pada")} ${nakshatra.pada}` : "—";
 
 /** Calculated facts only: sign, degree, nakshatra and pada, house, motion. */
 export const planetCardSummary = (planet: Planet) =>
-  `${titleCase(planet.body)} · ${titleCase(planet.sign)} ${formatDegree(planet)} · ${formatNakshatra(planet.nakshatra)} · House ${planet.house_number}${planet.retrograde ? " · Retrograde" : ""}`;
+  `${planetName(planet.body)} · ${signName(planet.sign)} ${formatDegree(planet)} · ${formatNakshatra(planet.nakshatra)} · ${t("House")} ${planet.house_number}${planet.retrograde ? ` · ${t("Retrograde")}` : ""}`;

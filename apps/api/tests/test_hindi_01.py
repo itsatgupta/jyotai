@@ -7,6 +7,7 @@ routing never depends on the language.  Synthetic births only."""
 
 import json
 import re
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -361,3 +362,45 @@ def test_a_hindi_reply_repeats_no_sentence(client: TestClient) -> None:
             if s.strip()
         ]
         assert len(sentences) == len(set(sentences))
+
+
+# --- the web's own Hindi texts -------------------------------------------------------------------
+
+WEB_HINDI = Path(__file__).resolve().parents[2] / "web" / "src" / "lib" / "hindi.ts"
+# The web's fixed texts that must name what they decline, with the guards each may use.
+WEB_ALLOWED: dict[str, set[str]] = {
+    "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or "
+    "financial advice and does not predict a child's sex.": {"health"},
+    "JyotAI does not give medical, mental-health, legal, financial or investment advice. For "
+    "health questions please consult a doctor; for legal or money decisions, a qualified "
+    "professional.": {"health"},
+    "If you are in distress, please talk to someone you trust, or call Tele-MANAS on 14416 "
+    "(free, 24 hours, India). In immediate danger, call 112.": {"fear"},
+}
+
+
+def _web_hindi() -> dict[str, str]:
+    source = WEB_HINDI.read_text()
+    body = source[source.index("export const HINDI") :]
+    pairs = re.findall(r'^\s*("(?:[^"\\]|\\.)*"):\s*("(?:[^"\\]|\\.)*"),\s*$', body, re.M)
+    return {json.loads(key): json.loads(value) for key, value in pairs}
+
+
+def test_every_web_hindi_text_passes_the_hindi_guard() -> None:
+    texts = _web_hindi()
+    assert len(texts) > 550
+    for english, hindi in texts.items():
+        found = {v.split(":")[0].removeprefix("hindi_") for v in hindi_guard_violations(hindi)}
+        assert found <= WEB_ALLOWED.get(english, set()), (english, hindi, found)
+    assert set(WEB_ALLOWED) <= set(texts)
+
+
+def test_the_web_and_the_api_word_the_shared_lines_alike() -> None:
+    web = _web_hindi()
+    for english in (
+        "Approved by Pandit Shastri (general approval); itemised review after launch",
+        "Independent reviewer (Pandit Shastri, Acharya)",
+        "Project interpretive convention, reviewer-approved; no source verse identified",
+    ):
+        api = L.translate_text(english)
+        assert api is not None and web[english] == api[0], english
