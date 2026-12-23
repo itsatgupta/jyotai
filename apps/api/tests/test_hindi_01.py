@@ -445,3 +445,37 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
     assert "Owner-approved (2026-12-23)." in hindi_review.render(record=record)
+
+
+def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:
+    from astrologer.knowledge import hindi_review_pack
+    from astrologer.localization.expert_hindi import DRAFTS
+
+    flagged = {text: hindi_review_pack.guard_words(hindi) for text, hindi in DRAFTS.items()}
+    pack = hindi_review_pack.render()
+    for words in flagged.values():
+        if words:
+            assert f"Guard words: {', '.join(words)}" in pack
+    # Words the drafts added beyond the English: none (caution, favourite, charity reworded).
+    every = {word for words in flagged.values() for word in words}
+    assert not {"hindi_fear:सावधानी", "hindi_ranking:पसंदीदा", "hindi_remedy:दान"} & every
+
+
+def test_the_hindi_review_pack_is_current_and_drafts_every_expert_text() -> None:
+    from astrologer.knowledge import hindi_review_pack
+    from astrologer.localization.expert_hindi import DRAFTS
+
+    pack = (REPO / "docs" / "review" / "hindi-review-pack.md").read_text()
+    assert pack == hindi_review_pack.render()
+    parts = hindi_review_pack.parts()
+    assert [len(items) for _, _, items in parts] == [40, 47, 35]
+    assert all(text in DRAFTS for _, _, items in parts for _, text in items)
+    assert "not drafted yet" not in pack
+    # Shown nowhere: no app module reads the drafts.
+    package = REPO / "apps" / "api" / "src" / "astrologer"
+    readers = [
+        path.relative_to(package).as_posix()
+        for path in package.rglob("*.py")
+        if "expert_hindi" in path.read_text()
+    ]
+    assert readers == ["knowledge/hindi_review_pack.py"]
