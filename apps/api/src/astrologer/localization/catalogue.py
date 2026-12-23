@@ -1,10 +1,12 @@
-"""NEXT-HINDI-01: every Hindi text the localization layer can show, by area (DRAFT for the owner).
+"""NEXT-HINDI-01: every Hindi text the localization layer can show, by area (owner-approved).
 
 Each area module lists ``(English template, Hindi template)`` pairs, or triples whose third item
 names the Hindi guards a fixed one-line reply may use (it must name what it declines: the health
 line names illness, the child-sex line a child's sex).  The English template is the app's own
-fixed sentence with its values as slots (``localization.patterns``).  The owner signs the Hindi
-off in Part H of ``docs/review/plain-words-review.md``; until then they are DRAFT, in use.
+fixed sentence with its values as slots (``localization.patterns``).  The owner signed the Hindi
+off in Part H (``docs/review/hindi-texts-review.md``): all 1,474 texts as written, 2026-12-23
+("owner-approved, not independently certified"); a text added later is DRAFT, in use, until
+ticked there.
 """
 
 from typing import Final

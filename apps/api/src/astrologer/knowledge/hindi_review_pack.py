@@ -4,16 +4,24 @@
 renders, for each expert-held text a Hindi answer keeps in English (the admitted rule texts, their
 plain-words paraphrases and the astrologer's commentaries), the English text as shown and its Hindi
 DRAFT (``localization.expert_hindi``), with the reviewer's ticks.  Until Pandit Shastri approves a
-Hindi version, the app shows the English text with one Hindi note; nothing here is used.  ``--pdf``
-also prints ``docs/review/hindi-review-pack.pdf`` (local headless Chrome) and copies it to
-``~/Desktop/jyotai-review/hindi-pack.pdf``.
+Hindi version, the app shows the English text with one Hindi note.  ``--pdf`` also prints
+``docs/review/hindi-review-pack.pdf`` (local headless Chrome) and copies it to ``--desktop``
+(default ``~/Desktop/jyotai-review/hindi-pack.pdf``).
+
+NEXT-HINDI-02: each item has its record (``knowledge.hindi_expert_texts``, status DRAFT) and
+Approve / Edit / Reject boxes; ``--apply PACK --approved-on YYYY-MM-DD --channel TEXT`` records
+the reviewer's ticks (an approved Hindi is then shown in Hindi answers instead of the English and
+the note).  Each guard word of a draft is listed with its approved exception, when it has one
+(``localization.expert_hindi_exceptions``): a negation as in the English, or the source's word.
 """
 
 import argparse
+import json
 import shutil
 import subprocess
 import sys
 from collections.abc import Iterator, Sequence
+from datetime import date
 from pathlib import Path
 from typing import Any, Final
 
@@ -71,12 +79,45 @@ def guard_words(hindi: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(hindi_guard_violations(hindi)))
 
 
-def _guard_line(hindi: str | None) -> list[str]:
+def _guard_line(hindi: str | None, english: str = "") -> list[str]:
+    from astrologer.knowledge.hindi_expert_texts import sha256
+    from astrologer.localization.expert_hindi_exceptions import EXCEPTIONS
+
     words = guard_words(hindi) if hindi else ()
-    return [f"Guard words: {', '.join(words)}", ""] if words else []
+    if not words:
+        return []
+    allowed = [
+        f"{item.word} ({'negated' if item.kind == 'negation' else 'the source word'}: "
+        f'"{item.english}")'
+        for item in EXCEPTIONS.get(sha256(english)[:16], ())
+    ]
+    lines = [f"Guard words: {', '.join(words)}", ""]
+    if allowed:
+        lines += [f"Approved exceptions: {'; '.join(allowed)}", ""]
+    return lines
 
 
-def render() -> str:
+def _status_line(record: Any) -> list[str]:
+    if record is None or record.status == "DRAFT":
+        return ["Status: DRAFT (shown nowhere)", ""]
+    if record.status == "REJECTED":
+        return ["Status: REJECTED (the English is shown, with the note)", ""]
+    approval = record.approval
+    edited = ", edited" if approval.edited else ""
+    return [
+        f"Status: REVIEWER_APPROVED ({approval.reviewer}, {approval.approved_on.isoformat()}"
+        f"{edited}): shown in Hindi answers",
+        "",
+        f"स्वीकृत हिंदी: {record.hindi}",
+        "",
+    ]
+
+
+def render(record: Path | None = None) -> str:
+    from astrologer.knowledge.hindi_expert_texts import RECORD, load_corpus
+
+    path = record or RECORD
+    records = {r.english: r for r in load_corpus(path).records} if path.exists() else {}
     all_parts = parts()
     total = sum(len(items) for _, _, items in all_parts)
     drafted = sum(text in DRAFTS for _, _, items in all_parts for _, text in items)
@@ -98,13 +139,23 @@ def render() -> str:
         "Guard words: where a draft contains a word on one of the app's Hindi guard lists (most "
         'are negated, as in the English: गारंटी नहीं देता, "does not guarantee"; or the '
         "source's own word, as पूजा for worship), the item lists them. The app shows no flagged "
-        "Hindi text, so wiring an approved draft in needs an explicit allowance for that item.",
+        "Hindi text without an approved exception for that item: each exception is listed under "
+        "its item (a negation as in the English, or the source's own word).",
+        "",
+        "To review: tick one box per item, Approve (स्वीकृत), Edit (संशोधित: write your Hindi on "
+        "the `Edit (आपके शब्द):` line) or Reject (अस्वीकृत). Engineering records the ticks with "
+        "`--apply` (record `knowledge/data/jyotish-hindi-expert-texts.json`); an approved Hindi "
+        "text is then shown in Hindi answers instead of the English and its note. "
+        f"{sum(r.status == 'REVIEWER_APPROVED' for r in records.values())} approved, "
+        f"{sum(r.status == 'REJECTED' for r in records.values())} rejected, "
+        f"{sum(r.status == 'DRAFT' for r in records.values())} DRAFT.",
         "",
     ]
     for part_id, title, items in all_parts:
         lines += [f"## Part {part_id}. {title} ({len(items)})", ""]
         for index, (item_id, text) in enumerate(items, 1):
             hindi = DRAFTS.get(text)
+            item = records.get(text)
             lines += [
                 f"### {part_id}.{index} `{item_id}`",
                 "",
@@ -112,13 +163,20 @@ def render() -> str:
                 "",
                 f"हिंदी मसौदा: {hindi}" if hindi else "हिंदी मसौदा: (not drafted yet)",
                 "",
-                *_guard_line(hindi),
-                "- [ ] स्वीकृत (Approve)",
-                "- [ ] बदलाव चाहिए (Change requested)",
-                "",
-                "आपके शब्द (Your wording):",
-                "",
+                *_guard_line(hindi, text),
+                *_status_line(item),
             ]
+            if item is None or item.status == "DRAFT":
+                lines += [
+                    "- [ ] Approve (स्वीकृत)",
+                    "- [ ] Edit (संशोधित)",
+                    "- [ ] Reject (अस्वीकृत)",
+                    "",
+                    "Edit (आपके शब्द):",
+                    "",
+                    "Notes (टिप्पणी):",
+                    "",
+                ]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -152,7 +210,32 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--write", type=Path, help="render the review pack to this path")
     parser.add_argument("--pdf", action="store_true", help="also print the pack to PDF")
     parser.add_argument("--desktop", type=Path, default=DESKTOP_PDF, help="the PDF's copy")
+    parser.add_argument("--apply", type=Path, help="record the reviewer's ticks in this pack")
+    parser.add_argument("--approved-on", type=date.fromisoformat, help="the decision's date")
+    parser.add_argument("--channel", default="", help="how the decision reached engineering")
+    parser.add_argument(
+        "--init-record", action="store_true", help="write the DRAFT record (refused if it exists)"
+    )
     args = parser.parse_args(argv)
+    if args.init_record:
+        from astrologer.knowledge.hindi_expert_texts import RECORD, build_corpus, write_corpus
+
+        if RECORD.exists():
+            parser.error(f"{RECORD} exists")
+        write_corpus(build_corpus())
+    if args.apply is not None:
+        from astrologer.knowledge.hindi_expert_texts import apply_review, load_corpus, write_corpus
+
+        if args.approved_on is None or not args.channel.strip():
+            parser.error("--apply needs --approved-on YYYY-MM-DD and --channel TEXT")
+        updated, outcome = apply_review(
+            args.apply.read_text(),
+            load_corpus(),
+            approved_on=args.approved_on,
+            channel=args.channel,
+        )
+        write_corpus(updated)
+        print(json.dumps(outcome.__dict__, ensure_ascii=False, indent=2))
     if args.write is not None:
         args.write.write_text(render())
     if args.pdf:

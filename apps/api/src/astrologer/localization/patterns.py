@@ -164,6 +164,12 @@ def render_slot(
     if kind == "DOM":
         return DOMAINS[value.lower()]
     if kind == "X":
+        # NEXT-HINDI-02: an expert-held text whose Hindi the reviewer approved is shown in Hindi.
+        from astrologer.knowledge.hindi_expert_texts import approved_hindi
+
+        approved = approved_hindi().get(value)
+        if approved is not None:
+            return approved.hindi
         out.expert_texts.append(value)
         return value
     if kind == "T":

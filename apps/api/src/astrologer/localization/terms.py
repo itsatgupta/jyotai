@@ -3,8 +3,8 @@
 Fixed tables only (no language model): planets, signs, nakshatras, months, the areas of an
 answer, and ordinals written with Western digits ("10वाँ", "10वें", "10वीं") as the owner asked
 ("numbers in Western digits").  Astrology terms keep their usual Hindi/Sanskrit form (लग्न,
-महादशा, भाव).  Every Hindi text built from these tables is DRAFT for the owner's sign-off
-(``docs/review/plain-words-review.md`` Part H).
+महादशा, भाव).  The Hindi texts built from these tables are owner-approved
+(``docs/review/hindi-texts-review.md``, Part H, 2026-12-23).
 """
 
 from typing import Final, Literal

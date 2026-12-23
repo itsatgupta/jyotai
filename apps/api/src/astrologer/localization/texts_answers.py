@@ -588,6 +588,11 @@ TEXTS: Final[tuple[Text, ...]] = (
         "No reviewed {DOM} timing rule matched {Y}.",
         "{Y1} पर कोई समीक्षित {DOM1} समय-नियम लागू नहीं हुआ।",
     ),
+    # NEXT-HINDI-02 (DRAFT): a Career timing answer without a year ("नौकरी कब मिलेगी?").
+    (
+        "No reviewed {DOM} timing rule matched the requested period.",
+        "अनुरोधित अवधि पर कोई समीक्षित {DOM1} समय-नियम लागू नहीं हुआ।",
+    ),
     (
         "no Pratyantardasha narrowing",
         "प्रत्यंतर्दशा तक कोई संकुचन नहीं",
@@ -1610,6 +1615,13 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "For {Y}: {T}",
         "{Y1} के लिए: {T1}",
+    ),
+    # NEXT-HINDI-02 (DRAFT): the same with no timing indication to choose.
+    (
+        "To go deeper, choose the reviewed indication about your {N} lord's placement for its "
+        "rule, source and calculated facts, or ask about a named Dasha period.",
+        "और गहराई में जाने के लिए, उसके नियम, स्रोत और गणना किए गए तथ्यों के लिए आपके {N1:e} भाव "
+        "के स्वामी की स्थिति से जुड़ा समीक्षित संकेत चुनें, या किसी नामित दशा-अवधि के बारे में पूछें।",
     ),
     (
         "To go deeper, choose the reviewed indication about your {N} lord's placement or the "

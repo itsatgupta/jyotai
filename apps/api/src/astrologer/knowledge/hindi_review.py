@@ -4,8 +4,10 @@
 renders the sheet: every Hindi text the app can show, by section (H1 the web's own texts, H2 the
 answers, H3 the one-line replies, H4 the "In plain words" panel, H5 the chart page), each with
 its English source.  ``--apply SHEET --approved-on YYYY-MM-DD`` records the sections the owner
-ticked, each bound to the SHA-256 of its texts (a changed text is no longer approved), in
-``knowledge/data/jyotish-hindi-texts.json`` ("owner-approved, not independently certified").
+ticked in ``knowledge/data/jyotish-hindi-texts.json`` ("owner-approved, not independently
+certified"): each approval lists the SHA-256 of every text it covers (an English text and its
+Hindi), so a changed text is no longer approved, and a text added after a section's approval is
+listed in that section as new, DRAFT and in use, with its own tick (NEXT-HINDI-02).
 
 Admitted rule texts, paraphrases and commentaries are not here: their Hindi versions are DRAFT
 for Pandit Shastri (``docs/review/hindi-review-pack.md``) and the app keeps them in English.
@@ -82,11 +84,21 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
             "{Y1} में न {A} की और न {B} की कोई महादशा या अंतर्दशा अवधि है।",
         ),
     )
+    # NEXT-HINDI-02 (DRAFT): one subject without periods, and the relationship clauses.
+    added = (
+        (
+            "In {Y}, {P} has no Mahadasha or Antardasha period.",
+            "{Y1} में {P1} की कोई महादशा या अंतर्दशा अवधि नहीं है।",
+        ),
+        ("{P} <clause>, <clause> and <clause>.", "{P1} <उपवाक्य>, <उपवाक्य> और <उपवाक्य>।"),
+        *special.LINKAGE_CLAUSES,
+    )
     return (
         *frames,
         *special._KIND.items(),
         *special._ROLE.items(),
         *special._LABELS.items(),
+        *added,
     )
 
 
@@ -126,18 +138,51 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
     )
 
 
-def approvals(record: Path = RECORD) -> dict[str, dict[str, str]]:
+Approval = dict[str, object]
+
+
+def pair_sha256(pair: tuple[str, str]) -> str:
+    """The SHA-256 of one text (its English and its Hindi)."""
+    payload = json.dumps(list(pair), ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def approvals(record: Path = RECORD) -> dict[str, list[Approval]]:
+    """Each section's approvals, oldest first: ``approved_on``, ``texts_sha256`` (the texts the
+    approval covered, in order) and ``text_sha256`` (each of them)."""
     if not record.exists():
         return {}
-    data: dict[str, dict[str, dict[str, str]]] = json.loads(record.read_text())
+    data: dict[str, dict[str, list[Approval]]] = json.loads(record.read_text())
     return data.get("approvals", {})
 
 
-def approved_on(section: Section, given: dict[str, dict[str, str]] | None = None) -> str | None:
-    found = (approvals() if given is None else given).get(section.section_id)
-    if found is None or found["texts_sha256"] != section.sha256:
+def _approved_dates(section: Section, given: dict[str, list[Approval]]) -> dict[str, str]:
+    """Each approved text of ``section`` (by its SHA-256) and the date it was approved."""
+    found: dict[str, str] = {}
+    for approval in given.get(section.section_id, ()):
+        hashes = approval["text_sha256"]
+        assert isinstance(hashes, list)
+        for sha in hashes:
+            found.setdefault(str(sha), str(approval["approved_on"]))
+    return found
+
+
+def new_texts(
+    section: Section, given: dict[str, list[Approval]] | None = None
+) -> tuple[tuple[str, str], ...]:
+    """The texts of ``section`` no approval covers (DRAFT, in use)."""
+    dates = _approved_dates(section, approvals() if given is None else given)
+    return tuple(pair for pair in section.texts if pair_sha256(pair) not in dates)
+
+
+def approved_on(section: Section, given: dict[str, list[Approval]] | None = None) -> str | None:
+    """The date (or dates, comma-separated) the section's texts were approved, when every one of
+    them is; None while any text is DRAFT."""
+    dates = _approved_dates(section, approvals() if given is None else given)
+    shas = [pair_sha256(pair) for pair in section.texts]
+    if not shas or any(sha not in dates for sha in shas):
         return None
-    return found["approved_on"]
+    return ", ".join(sorted({dates[sha] for sha in shas}))
 
 
 def _cell(text: str) -> str:
@@ -148,7 +193,7 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
     given = approvals(record)
     parts = sections(web)
     total = sum(len(part.texts) for part in parts)
-    approved = sum(len(part.texts) for part in parts if approved_on(part, given))
+    approved = sum(len(part.texts) - len(new_texts(part, given)) for part in parts)
     lines = [
         "# Hindi (हिंदी): owner review of the app's Hindi texts (Part H)",
         "",
@@ -157,8 +202,9 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
         "or `Change requested`; engineering records it with `--apply` and the date.",
         "",
         f"- Catalogue `{CATALOGUE_VERSION}`: {total} Hindi texts in {len(parts)} sections; "
-        f"{approved} owner-approved, {total - approved} DRAFT. All are in use when a reader "
-        "chooses हिंदी, as earlier sections' texts were before the owner's sign-off.",
+        f'{approved} owner-approved ("{LABEL}"), {total - approved} DRAFT. All are in use '
+        "when a reader chooses हिंदी, as earlier sections' texts were before the owner's "
+        "sign-off; a text added after its section's approval is listed there as new.",
         "- Written by Claude Opus 5.5 in the engineering session, without an API call. Natural "
         "Hindi; astrology terms in their usual Hindi/Sanskrit form (लग्न, महादशा, भाव, दशा, "
         "राशि, नक्षत्र); numbers and dates with Western digits (3 जून 2027, 10वाँ भाव).",
@@ -178,17 +224,44 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
     ]
     for part in parts:
         day = approved_on(part, given)
+        fresh = new_texts(part, given)
+        earlier = [pair for pair in part.texts if pair not in fresh]
+        dates = _approved_dates(part, given)
+        status = (
+            f"Owner-approved ({day})."
+            if day
+            else (
+                f"Owner-approved ({', '.join(sorted(set(dates.values())))}): "
+                f"{len(earlier)} texts. {len(fresh)} new since then, DRAFT, in use (below)."
+                if earlier
+                else "DRAFT, in use."
+            )
+        )
         lines += [
             f"## {part.section_id}. {part.title} ({len(part.texts)})",
             "",
-            f"Owner-approved ({day})." if day else "DRAFT, in use.",
+            status,
             "",
             "| English | Hindi |",
             "| --- | --- |",
-            *(f"| {_cell(en)} | {_cell(hi)} |" for en, hi in part.texts),
+            *(f"| {_cell(en)} | {_cell(hi)} |" for en, hi in (earlier or part.texts)),
             "",
         ]
-        if not day:
+        if earlier and fresh:
+            lines += [
+                f"New since the owner's approval ({len(fresh)}, DRAFT, in use):",
+                "",
+                "| English | Hindi |",
+                "| --- | --- |",
+                *(f"| {_cell(en)} | {_cell(hi)} |" for en, hi in fresh),
+                "",
+                f"- [ ] Approve the {len(fresh)} new texts of {part.section_id} as written",
+                "- [ ] Change requested",
+                "",
+                "Change:",
+                "",
+            ]
+        elif not day:
             lines += [
                 f"- [ ] Approve all {len(part.texts)} texts of {part.section_id} as written",
                 "- [ ] Change requested",
@@ -199,22 +272,45 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _sheet_sections(sheet: str) -> dict[str, str]:
+    """Each section's part of a ticked sheet, by its id (``## H1. …`` up to the next heading)."""
+    found: dict[str, str] = {}
+    for chunk in re.split(r"(?m)^(?=## )", sheet):
+        heading = re.match(r"## (H\d+)\.", chunk)
+        if heading:
+            found[heading.group(1)] = chunk
+    return found
+
+
 def apply_sheet(
     sheet: str, approved: date, web: Path = WEB_HINDI, record: Path = RECORD
 ) -> dict[str, list[str]]:
-    """Record the sections ticked ``Approve`` (bound to their texts); returns the outcome."""
+    """Record the sections ticked ``Approve`` (each text bound to its SHA-256); returns the
+    outcome.  A section already approved in part offers only its new texts."""
     given = approvals(record)
+    ticked = _sheet_sections(sheet)
     outcome: dict[str, list[str]] = {"approved": [], "change_requested": [], "unticked": []}
     for part in sections(web):
-        if approved_on(part, given):
+        fresh = new_texts(part, given)
+        if not fresh:
             continue
-        if f"- [x] Approve all {len(part.texts)} texts of {part.section_id} as written" in sheet:
-            given[part.section_id] = {
-                "approved_on": approved.isoformat(),
-                "texts_sha256": part.sha256,
-            }
+        chunk = ticked.get(part.section_id, "")
+        box = (
+            f"- [x] Approve all {len(part.texts)} texts of {part.section_id} as written"
+            if len(fresh) == len(part.texts)
+            else f"- [x] Approve the {len(fresh)} new texts of {part.section_id} as written"
+        )
+        if box in chunk:
+            batch = Section(part.section_id, part.title, fresh)
+            given.setdefault(part.section_id, []).append(
+                {
+                    "approved_on": approved.isoformat(),
+                    "texts_sha256": batch.sha256,
+                    "text_sha256": [pair_sha256(pair) for pair in fresh],
+                }
+            )
             outcome["approved"].append(part.section_id)
-        elif re.search(rf"## {part.section_id}\.[\s\S]*?- \[x\] Change requested", sheet):
+        elif "- [x] Change requested" in chunk:
             outcome["change_requested"].append(part.section_id)
         else:
             outcome["unticked"].append(part.section_id)

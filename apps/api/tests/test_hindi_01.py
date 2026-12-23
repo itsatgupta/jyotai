@@ -419,8 +419,30 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6"]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == len(CATALOGUE)
     assert len(parts[0].texts) == len(_web_hindi())
-    assert "DRAFT, in use." in sheet and "Owner-approved" not in sheet
+    # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23); the texts
+    # this task added are listed in their sections as new (DRAFT, in use), each with its tick.
+    fresh = {part.section_id: hindi_review.new_texts(part) for part in parts}
+    assert sum(len(part.texts) for part in parts) - sum(map(len, fresh.values())) == 1474
+    assert {key: len(value) for key, value in fresh.items() if value} == NEW_IN_HINDI_02
+    for part in parts:
+        if fresh[part.section_id]:
+            assert hindi_review.approved_on(part) is None
+            box = f"- [ ] Approve the {len(fresh[part.section_id])} new texts of {part.section_id}"
+            assert box in sheet
+        else:
+            assert hindi_review.approved_on(part) == "2026-12-23"
+    assert "DRAFT, in use." not in sheet and "- [ ] Approve all" not in sheet
+    assert sheet.count("Owner-approved (2026-12-23).") == 6 - len(NEW_IN_HINDI_02)
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
+    owner = (REPO / "docs" / "review" / "hindi-texts-review.owner-2026-12-23.md").read_text()
+    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+    assert owner.count("- [x] Approve all") == 6 and "- [ ] Approve" not in owner
+
+
+# The Hindi texts NEXT-HINDI-02 added after the owner's approval (DRAFT, in use): the Dasha view's
+# four labels (H1), two answer lines (H2), the follow-ups' fixed clarifications (H3) and the parser
+# pieces of the one-subject period line and the Dasha relationship clauses (H6).
+NEW_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H3": 19, "H6": 15}
 
 
 def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections
@@ -442,9 +464,62 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     assert data["label"] == "owner-approved, not independently certified"
     h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
     assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
+    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 30
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
+    assert hindi_review.new_texts(changed, data["approvals"]) == (("x", "बदला हुआ"),)
     assert "Owner-approved (2026-12-23)." in hindi_review.render(record=record)
+
+
+def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """NEXT-HINDI-02: the owner's approval covers the texts as written; a text added later is
+    listed in its section as new (DRAFT, in use) with its own tick, and the rest stay approved."""
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    record.write_text(hindi_review.RECORD.read_text())
+    real = hindi_review.sections
+    added = ("A new text", "एक नया पाठ")
+
+    def grown(web: Path = hindi_review.WEB_HINDI) -> tuple[hindi_review.Section, ...]:
+        parts = list(real(web))
+        parts[4] = hindi_review.Section("H5", parts[4].title, (*parts[4].texts, added))
+        return tuple(parts)
+
+    monkeypatch.setattr(hindi_review, "sections", grown)
+    h3 = hindi_review.sections()[4]
+    given = hindi_review.approvals(record)
+    assert hindi_review.new_texts(h3, given) == (added,)
+    assert hindi_review.approved_on(h3, given) is None
+    sheet = hindi_review.render(record=record)
+    assert "338 texts. 1 new since then, DRAFT, in use (below)." in sheet
+    assert "- [ ] Approve the 1 new texts of H5" in sheet
+    ticked = sheet.replace(
+        "- [ ] Approve the 1 new texts of H5", "- [x] Approve the 1 new texts of H5"
+    )
+    outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
+    assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
+    given = hindi_review.approvals(record)
+    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2027-01-05"
+    assert len(given["H5"]) == 2 and len(given["H5"][1]["text_sha256"]) == 1
+
+
+def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    sheet = hindi_review.render(record=record)
+    h6 = sheet.index("## H6.")
+    sheet = sheet[:h6] + sheet[h6:].replace("- [ ] Change requested", "- [x] Change requested")
+    outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
+    assert outcome["change_requested"] == ["H6"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:
@@ -471,11 +546,12 @@ def test_the_hindi_review_pack_is_current_and_drafts_every_expert_text() -> None
     assert [len(items) for _, _, items in parts] == [40, 47, 35]
     assert all(text in DRAFTS for _, _, items in parts for _, text in items)
     assert "not drafted yet" not in pack
-    # Shown nowhere: no app module reads the drafts.
+    # Shown nowhere: no app module reads the drafts (NEXT-HINDI-02: the record is built from them;
+    # the app reads only approved Hindi from the record: tests/test_hindi_02.py).
     package = REPO / "apps" / "api" / "src" / "astrologer"
-    readers = [
+    readers = sorted(
         path.relative_to(package).as_posix()
         for path in package.rglob("*.py")
-        if "expert_hindi" in path.read_text()
-    ]
-    assert readers == ["knowledge/hindi_review_pack.py"]
+        if "localization.expert_hindi import" in path.read_text()
+    )
+    assert readers == ["knowledge/hindi_expert_texts.py", "knowledge/hindi_review_pack.py"]

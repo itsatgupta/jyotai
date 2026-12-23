@@ -26,16 +26,43 @@ The split is made only when it is safe (language only; nothing is calculated her
 import re
 from typing import Final, NamedTuple
 
+from astrologer.questions import devanagari as hi
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import health_question_scope
 
 _BOUNDARY: Final = re.compile(
     r"\s*,?\s+(?:and|aur|also|&)\s+(?:also\s+)?|\s*;\s*|\s*&\s*|(?<=\?)\s+|\s*,\s+also\s+"
+    # NEXT-HINDI-02: "और", "तथा", "एवं", "और साथ ही", and a danda between two questions.
+    r"|\s*,?\s+(?:और\s+साथ\s+ही|और\s+यह\s+भी|और|तथा|एवं)\s+|(?<=।)\s+"
 )
 _CLAUSE_START: Final = re.compile(
     r"^(?:will|when|how|what|which|should|shall|can|could|would|is|are|am|do|does|did|get|"
     r"getting|have|buy|find|start|marry|tell|i|my|me|kab|kya|kaisa|kaisi|mera|meri|mere)\b"
+    # NEXT-HINDI-02: the same clause starts in Devanagari (क्या, कब, कैसा, मेरा, मेरी, मुझे …).
+    + "|^"
+    + hi.words(
+        "क्या",
+        "कब",
+        "कैसा",
+        "कैसी",
+        "कैसे",
+        "कौन",
+        "कौनसा",
+        "कौन सा",
+        "किस",
+        "क्यों",
+        "मेरा",
+        "मेरी",
+        "मेरे",
+        "मुझे",
+        "मैं",
+        "हमारा",
+        "हमारी",
+        "हमें",
+        "बताइए",
+        "बताओ",
+    )
 )
 
 
@@ -78,5 +105,5 @@ def combined_parts(question: str) -> CombinedParts | None:
 
 def _as_question(part: str) -> str:
     """A part as a question of its own: capitalised, ending in one question mark."""
-    text = part.rstrip(" ?.!")
+    text = part.rstrip(" ?.!।")
     return f"{text[0].upper()}{text[1:]}?"

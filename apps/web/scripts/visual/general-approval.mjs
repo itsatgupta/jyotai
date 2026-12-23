@@ -9,28 +9,33 @@
 // each labelled. NEXT-PANEL-FIX: P1 (this chart's Saturn Mahadasha) is shown again beside P2, and
 // the commentary on the 7th lord in the 12th (this chart) shows with the toggle off.
 import { chromium } from "playwright";
+import { L, LANG, initLanguage } from "./lang.mjs";
+
+// NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
+// found by their Hindi labels and the Hindi run types its questions in Devanagari).
+const X = (english, hindi) => (LANG === "hi" ? hindi : english);
 import fs from "node:fs";
 
 const out = process.argv[2];
 const base = process.argv[3] ?? "http://127.0.0.1:5173/";
-const LABEL = "Approved by Pandit Shastri (general approval); itemised review after launch";
+const LABEL = L("Approved by Pandit Shastri (general approval); itemised review after launch");
 fs.mkdirSync(out, { recursive: true });
 
-const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 async function makeProfile(page) {
-  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); }
-  await field(page, "Name").fill("Synthetic Test");
-  await field(page, "Date of Birth").fill("1970-03-24");
-  await field(page, "Time of Birth").fill("10:00");
-  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  { const agree = page.getByRole("button", { name: L("I agree, continue") }); if (await agree.count()) await agree.click(); }
+  await field(page, L("Name")).fill("Synthetic Test");
+  await field(page, L("Date of Birth")).fill("1970-03-24");
+  await field(page, L("Time of Birth")).fill("10:00");
+  await page.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await page.locator(".advanced-details summary").click();
-  await field(page, "Selected timezone").fill("UTC");
-  await field(page, "Latitude").fill("0");
-  await field(page, "Longitude").fill("0");
-  await field(page, "As-of date").fill("2026-12-11");
-  await field(page, "As-of time").fill("00:00");
-  await field(page, "As-of timezone").fill("UTC");
-  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  await field(page, L("Selected timezone")).fill("UTC");
+  await field(page, L("Latitude")).fill("0");
+  await field(page, L("Longitude")).fill("0");
+  await field(page, L("As-of date")).fill("2026-12-11");
+  await field(page, L("As-of time")).fill("00:00");
+  await field(page, L("As-of timezone")).fill("UTC");
+  await page.getByRole("button", { name: L("Create My Horoscope") }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
 }
 function check(condition, message) { if (!condition) throw new Error(message); }
@@ -40,14 +45,15 @@ async function noOverflow(page, where) {
 }
 
 const questions = {
-  career: "How is my career in 2027?",
-  marriage: "What does my chart say about marriage?",
-  wealth: "What does my chart say about wealth?",
-  property: "What does my chart say about property?",
+  career: X("How is my career in 2027?", "2027 में मेरा करियर कैसा है?"),
+  marriage: X("What does my chart say about marriage?", "मेरी कुंडली विवाह के बारे में क्या कहती है?"),
+  wealth: X("What does my chart say about wealth?", "मेरी कुंडली धन के बारे में क्या कहती है?"),
+  property: X("What does my chart say about property?", "मेरी कुंडली संपत्ति के बारे में क्या कहती है?"),
 };
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const theme of ["light", "dark"]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  await initLanguage(ctx);
   await ctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
   const page = await ctx.newPage();
   await page.goto(base);
@@ -55,7 +61,7 @@ for (const theme of ["light", "dark"]) {
   await makeProfile(page);
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   await page.addStyleTag({ content: ".question-form { visibility: hidden !important; }" });
-  check(await page.getByRole("switch", { name: "Show provisional interpretations (beta)" }).isChecked() === false, "the toggle is on by default");
+  check(await page.getByRole("switch", { name: L("Show provisional interpretations (beta)") }).isChecked() === false, "the toggle is on by default");
   for (const [area, question] of Object.entries(questions)) {
     const before = await page.locator(".general-approval-readings").count();
     await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "visible", "important"); });
@@ -67,12 +73,14 @@ for (const theme of ["light", "dark"]) {
     await page.waitForTimeout(400);
     const text = await section.innerText();
     check(text.includes(LABEL), `${area}: no label`);
-    check(await section.getByRole("link", { name: "What the review labels mean" }).count() === 1, `${area}: no link to the labels`);
+    check(await section.getByRole("link", { name: L("What the review labels mean") }).count() === 1, `${area}: no link to the labels`);
     check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
+    if (LANG === "hi" && process.env.DEBUG_TEXT) console.log(area, JSON.stringify(text.slice(0, 900)));
     if (area === "career") {
-      check(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/.test(text), "career: no P2 period");
-      check(/Saturn Mahadasha \(primary\)/.test(text) && /king's shelter/.test(text), "career: P1 not shown again");
+      check(X(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/, /बृहस्पति अंतर्दशा \(गौण\)[^\n]*26 अगस्त 2026 से 8 मार्च 2029/).test(text), "career: no P2 period");
+      // The reading itself is expert-held: in Hindi it stays English, with the note.
+      check(X(/Saturn Mahadasha \(primary\)/, /शनि महादशा \(प्रमुख\)/).test(text) && /king's shelter/.test(text), "career: P1 not shown again");
     }
     if (area === "career" || area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
@@ -100,7 +108,7 @@ for (const theme of ["light", "dark"]) {
       await noOverflow(page, "evidence");
     }
   }
-  await page.locator(".general-approval-readings").last().getByRole("link", { name: "What the review labels mean" }).click();
+  await page.locator(".general-approval-readings").last().getByRole("link", { name: L("What the review labels mean") }).click();
   const labels = page.locator("#about-review-labels");
   await labels.waitFor();
   await page.waitForTimeout(500);

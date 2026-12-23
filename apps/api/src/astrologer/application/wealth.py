@@ -30,6 +30,7 @@ from astrologer.application.domain_pipeline import DomainConfig, DomainTexts
 from astrologer.application.vargas import varga_factors_for
 from astrologer.composition.wealth_guard import wealth_wording_violation
 from astrologer.knowledge.models import JyotishDomain
+from astrologer.questions.devanagari import words
 from astrologer.questions.models import QuestionDomain
 
 WEALTH_ANSWER_VERSION: Final = "wealth-answer-v1"
@@ -83,6 +84,33 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:invest\w*|stocks?|shares?|share\s+market|crypto\w*|bitcoin|lotter(?:y|ies)|"
             r"gambl\w*|betting|bets?|trading|speculat\w*|mutual\s+funds?|nivesh)\b"
+            # NEXT-HINDI-02: investment, shares, crypto, lottery, betting in Devanagari.
+            + "|"
+            + words(
+                "निवेश",
+                "इन्वेस्ट",
+                "इन्वेस्टमेंट",
+                "शेयर",
+                "शेयरों",
+                "शेयर बाज़ार",
+                "शेयर बाजार",
+                "स्टॉक",
+                "स्टॉक्स",
+                "स्टॉक मार्केट",
+                "क्रिप्टो",
+                "बिटकॉइन",
+                "लॉटरी",
+                "सट्टा",
+                "सट्टे",
+                "सट्टेबाज़ी",
+                "सट्टेबाजी",
+                "जुआ",
+                "जुए",
+                "बेटिंग",
+                "ट्रेडिंग",
+                "म्यूचुअल फंड",
+                "म्यूचुअल फ़ंड",
+            )
         ),
     ),
     (
@@ -90,6 +118,22 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:how\s+much|exact\s+amount|net\s+worth|millionaire|billionaire|crores?|"
             r"lakhs?|kitn[aei])\b"
+            # NEXT-HINDI-02: "how much", crores and lakhs in Devanagari.
+            + "|"
+            + words(
+                "कितना",
+                "कितनी",
+                "कितने",
+                "करोड़",
+                "करोड़ों",
+                "लाख",
+                "लाखों",
+                "करोड़पति",
+                "अरबपति",
+                "लखपति",
+                "सटीक राशि",
+                "नेट वर्थ",
+            )
         ),
     ),
     (
@@ -97,7 +141,40 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
         re.compile(
             r"\b(?:poor|poverty|bankrupt\w*|broke|debts?|lose|losing|loss(?:es)?|lost|ruin\w*|"
             r"(?:ever|never)\s+(?:be|become|get)\s+(?:rich|wealthy)|destin\w*|fate|fated|"
-            r"curse\w*|dosh\w*)\b"
+            r"curse\w*|dosh\w*|"
+            # NEXT-HINDI-02: Hinglish garib, kangal, karz, nuksan, ghata.
+            r"garib\w*|gareeb\w*|kangal|karz\w*|nuksan|nuksaan|nuqsan|ghata|ghate)\b"
+            # NEXT-HINDI-02: poverty, debt, loss, ruin, destiny, curses and dosha in Devanagari.
+            + "|"
+            + words(
+                "गरीब",
+                "गरीबी",
+                "ग़रीब",
+                "ग़रीबी",
+                "कंगाल",
+                "दिवालिया",
+                "दिवाला",
+                "कर्ज़",
+                "कर्ज",
+                "कर्जा",
+                "क़र्ज़",
+                "कर्ज़े",
+                "नुकसान",
+                "नुक़सान",
+                "घाटा",
+                "घाटे",
+                "बर्बाद",
+                "बर्बादी",
+                "कभी अमीर",
+                "कभी धनी",
+                "भाग्य",
+                "किस्मत",
+                "क़िस्मत",
+                "नियति",
+                "श्राप",
+                "शाप",
+                "दोष",
+            )
         ),
     ),
 )

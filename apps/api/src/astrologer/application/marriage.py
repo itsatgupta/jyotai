@@ -42,6 +42,7 @@ from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import DetailedComposedAnswer
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.signification import SignificationCorpus
+from astrologer.questions.devanagari import words
 from astrologer.questions.models import QuestionDomain, QuestionIntent
 
 __all__ = ["DIGNITY_PREFIX", "planet_dignity"]
@@ -119,11 +120,44 @@ _SCOPE_PATTERNS: Final[tuple[tuple[MarriageScope, re.Pattern[str]], ...]] = (
             r"(?:kundli|kundali|horoscope|chart)s?\s+match\w*|match\w*\s+(?:our|my|the|two)\s+"
             r"(?:charts?|kundlis?|kundalis?|horoscopes?)|partner'?s\s+chart|"
             r"(?:his|her|their)\s+(?:chart|kundli|kundali|horoscope)|our\s+charts?)\b"
+            # NEXT-HINDI-02: guna milan, kundli matching and "our charts" in Devanagari.
+            + "|"
+            + words(
+                "गुण मिलान",
+                "गुन मिलान",
+                "गुण-मिलान",
+                "गुणों का मिलान",
+                "गुण मिलते",
+                "गुण मिलेंगे",
+                "छत्तीस गुण",
+                "36 गुण",
+                "कुंडली मिलान",
+                "कुण्डली मिलान",
+                "कुंडली-मिलान",
+                "कुंडली मिलाना",
+                "कुंडलियाँ मिलान",
+                "कुंडलियां",
+                "कुंडलियाँ",
+                "अष्टकूट",
+                "अनुकूलता",
+                "हम अनुकूल",
+                "मिलान",
+                "उसकी कुंडली",
+                "उनकी कुंडली",
+                "हमारी कुंडली",
+                "पार्टनर की कुंडली",
+                "जीवनसाथी की कुंडली",
+            )
         ),
     ),
     (
         MarriageScope.MANGAL,
-        re.compile(r"\b(?:mangal\w*|manglik\w*|kuja\s+dosh\w*|mars\s+dosh\w*|chevvai\s+dosh\w*)\b"),
+        re.compile(
+            r"\b(?:mangal\w*|manglik\w*|kuja\s+dosh\w*|mars\s+dosh\w*|chevvai\s+dosh\w*)\b"
+            # NEXT-HINDI-02: Mangal, Manglik and kuja dosha in Devanagari.
+            + "|"
+            + words("मंगल", "मंगल दोष", "मंगलदोष", "मांगलिक", "माँगलिक", "मंगली", "कुज दोष")
+        ),
     ),
     (
         MarriageScope.SEPARATION,
@@ -131,6 +165,12 @@ _SCOPE_PATTERNS: Final[tuple[tuple[MarriageScope, re.Pattern[str]], ...]] = (
             r"\b(?:divorc\w*|separat\w*|break\s*up|broke\s+up|split\s+up|"
             r"end\s+(?:of\s+)?(?:my|our|the)\s+marriage|marriage\s+(?:end|fail)\w*|"
             r"leave\s+my\s+(?:husband|wife|spouse))\b"
+            # NEXT-HINDI-02: divorce, separation, a marriage ending, "leave my husband".
+            r"|\b(?:talaq\w*|talak)\b"
+            + "|"
+            + words("तलाक", "तलाक़", "अलगाव", "अलग हो", "अलग होना", "अलग होंगे", "अलग हो जाएँगे")
+            + r"|(?:शादी|विवाह|रिश्ता|रिश्ते|संबंध|सम्बन्ध)\s*(?:टूट|ख़त्म|खत्म|समाप्त)"
+            + r"|(?:पति|पत्नी|जीवनसाथी)\s*(?:को)?\s*(?:छोड़|छोड)"
         ),
     ),
     (
@@ -139,6 +179,39 @@ _SCOPE_PATTERNS: Final[tuple[tuple[MarriageScope, re.Pattern[str]], ...]] = (
             r"\b(?:ever\s+(?:get\s+|be\s+)?marr\w*|never\s+(?:get\s+|be\s+)?marr\w*|destin\w*|"
             r"fate|fated|doom\w*|curse\w*|unhapp\w*|(?:stay|remain|always\s+be)\s+single|"
             r"deni\w*|deny|delay\w*|dosh\w*)\b"
+            # NEXT-HINDI-02: "ever / never marry", staying single, destiny, curses, unhappiness,
+            # delay and dosha (Hinglish and Devanagari).
+            r"|\b(?:kabhi\s+(?:shaadi|shadi|vivah)|(?:shaadi|shadi|vivah)\s+(?:kabhi|nahi|nahin)|"
+            r"kunwar\w*|kunvar\w*)\b"
+            + r"|(?:कभी)\s*(?:शादी|विवाह|ब्याह)|(?:शादी|विवाह|ब्याह)\s*(?:कभी|नहीं|नही)"
+            + "|"
+            + words(
+                "कुंवारा",
+                "कुंवारी",
+                "कुँवारा",
+                "कुँवारी",
+                "अविवाहित",
+                "अकेला रहूँगा",
+                "अकेला रहूंगा",
+                "अकेली रहूँगी",
+                "अकेली रहूंगी",
+                "भाग्य",
+                "किस्मत",
+                "क़िस्मत",
+                "नियति",
+                "श्राप",
+                "शाप",
+                "दुखी",
+                "दुःखी",
+                "नाखुश",
+                "नाख़ुश",
+                "देरी",
+                "देर से",
+                "विलंब",
+                "विलम्ब",
+                "दोष",
+                "बाधा",
+            )
         ),
     ),
 )

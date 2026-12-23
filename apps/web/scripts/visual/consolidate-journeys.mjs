@@ -8,6 +8,11 @@
 // shown, and that the page is never wider than the viewport. Writes <outDir>/journeys.json.
 // Synthetic birth only (1960-04-01 12:00 UTC, 0°, 0°). Exits 1 on any failure.
 import { chromium } from "playwright";
+import { L, LANG, initLanguage } from "./lang.mjs";
+
+// NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
+// found by their Hindi labels and the Hindi run types its questions in Devanagari).
+const X = (english, hindi) => (LANG === "hi" ? hindi : english);
 import fs from "node:fs";
 
 const out = process.argv[2];
@@ -16,32 +21,36 @@ if (!out) throw new Error("usage: consolidate-journeys.mjs <outDir> [baseUrl]");
 fs.mkdirSync(out, { recursive: true });
 
 const QUESTIONS = {
-  career: "How is my career in 2027?",
-  marriage: "When will I get married in 2027?",
-  wealth: "How will my wealth be in 2027?",
-  property: "When will I buy a property in 2027?",
-  children: "When will I have children?",
-  education: "How will my studies go in 2027?",
+  career: X("How is my career in 2027?", "2027 में मेरा करियर कैसा है?"),
+  marriage: X("When will I get married in 2027?", "2027 में मेरी शादी कब होगी?"),
+  wealth: X("How will my wealth be in 2027?", "2027 में मेरा धन कैसा रहेगा?"),
+  property: X("When will I buy a property in 2027?", "2027 में मैं संपत्ति कब खरीदूँगा?"),
+  children: X("When will I have children?", "मेरी संतान कब होगी?"),
+  education: X("How will my studies go in 2027?", "2027 में मेरी पढ़ाई कैसी रहेगी?"),
 };
+const WHICH_DASHA = X("Which Dasha applies?", "कौन सी दशा लागू है?");
+// The ledger reply and the held notice must not appear, in either language: each shows in English
+// if reached (the held notice has no Hindi; the ledger reply's Hindi is checked as well).
+const LEDGER = ["no Career claim ledger", "करियर दावों की कोई सूची नहीं है"];
 const DOMAINS = Object.keys(QUESTIONS);
 const HELD_NOTICE = "its wording is held for the expert review";
 
-const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 
 async function makeProfile(page) {
-  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
-  await field(page, "Name").fill("Synthetic Test");
-  await field(page, "Date of Birth").fill("1960-04-01");
-  await field(page, "Time of Birth").fill("12:00");
-  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  { const agree = page.getByRole("button", { name: L("I agree, continue") }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
+  await field(page, L("Name")).fill("Synthetic Test");
+  await field(page, L("Date of Birth")).fill("1960-04-01");
+  await field(page, L("Time of Birth")).fill("12:00");
+  await page.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await page.locator(".advanced-details summary").click();
-  await field(page, "Selected timezone").fill("UTC");
-  await field(page, "Latitude").fill("0");
-  await field(page, "Longitude").fill("0");
-  await field(page, "As-of date").fill("2026-01-01");
-  await field(page, "As-of time").fill("00:00");
-  await field(page, "As-of timezone").fill("UTC");
-  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  await field(page, L("Selected timezone")).fill("UTC");
+  await field(page, L("Latitude")).fill("0");
+  await field(page, L("Longitude")).fill("0");
+  await field(page, L("As-of date")).fill("2026-01-01");
+  await field(page, L("As-of time")).fill("00:00");
+  await field(page, L("As-of timezone")).fill("UTC");
+  await page.getByRole("button", { name: L("Create My Horoscope") }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 60000 });
 }
 
@@ -74,13 +83,14 @@ let failed = false;
 for (const [index, domain] of DOMAINS.entries()) {
   const next = DOMAINS[(index + 1) % DOMAINS.length];
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  await initLanguage(ctx);
   await ctx.addInitScript(() => { localStorage.setItem("jyotai-theme", "light"); localStorage.setItem("jyotai-show-provisional", "off"); });
   const page = await ctx.newPage();
   await page.goto(base);
   await page.waitForLoadState("networkidle");
   await makeProfile(page);
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-  const newConsultation = page.getByRole("button", { name: "New Consultation" });
+  const newConsultation = page.getByRole("button", { name: L("New Consultation") });
   await newConsultation.waitFor();
   await newConsultation.click();
   const result = { domain, switch_to: next, steps: [] };
@@ -89,14 +99,14 @@ for (const [index, domain] of DOMAINS.entries()) {
   result.steps.push({ step: "answer", fresh_answer: (await answer.locator(".detailed-answer").count()) > 0, overflow: await overflow(page) });
   await shot(answer, `${index + 1}-${domain}-1-answer`);
 
-  const toggle = page.getByRole("switch", { name: "Show provisional interpretations (beta)" });
+  const toggle = page.getByRole("switch", { name: L("Show provisional interpretations (beta)") });
   await toggle.check();
   await page.waitForTimeout(300);
   result.steps.push({ step: "toggle on", checked: await toggle.isChecked(), overflow: await overflow(page) });
 
-  const dasha = await ask(page, "Which Dasha applies?");
+  const dasha = await ask(page, WHICH_DASHA);
   const dashaText = await dasha.innerText();
-  result.steps.push({ step: "Which Dasha applies?", fresh_answer: (await dasha.locator(".detailed-answer").count()) > 0, clarification: (await dasha.locator(".consultation-assistant.clarification").count()) > 0, no_ledger_reply: dashaText.includes("no Career claim ledger"), overflow: await overflow(page) });
+  result.steps.push({ step: WHICH_DASHA, fresh_answer: (await dasha.locator(".detailed-answer").count()) > 0, clarification: (await dasha.locator(".consultation-assistant.clarification").count()) > 0, no_ledger_reply: LEDGER.some((text) => dashaText.includes(text)), overflow: await overflow(page) });
   await shot(dasha, `${index + 1}-${domain}-2-dasha`);
 
   const switched = await ask(page, QUESTIONS[next]);
@@ -105,7 +115,7 @@ for (const [index, domain] of DOMAINS.entries()) {
     step: `switch to ${next}`,
     fresh_answer: (await switched.locator(".detailed-answer").count()) > 0,
     clarification: (await switched.locator(".consultation-assistant.clarification").count()) > 0,
-    no_ledger_reply: switchedText.includes("no Career claim ledger"),
+    no_ledger_reply: LEDGER.some((text) => switchedText.includes(text)),
     provisional_shown: (await switched.locator(".general-approval-readings, .provisional-interpretations").count()) > 0,
     held_notice_shown: switchedText.includes(HELD_NOTICE),
     overflow: await overflow(page),

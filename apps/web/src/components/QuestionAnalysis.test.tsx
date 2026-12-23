@@ -6,6 +6,8 @@ import { QuestionAnalysis } from "./QuestionAnalysis";
 import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
 import type { AnalysisResult, ConsultationMessage, ConsultationSection, ProvisionalInterpretation } from "../lib/contracts";
 import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT } from "../lib/provisional";
+import { setCurrentLanguage } from "../lib/i18n";
+import { HINDI_DASHA_CONTEXT, HINDI_DASHA_REPLY } from "../test/hindiDashaReply";
 
 const baseAnswer = {
   answer: "Your D1 chart contains reviewed contextual evidence relevant to Career.",
@@ -328,6 +330,30 @@ describe("QuestionAnalysis Career timing", () => {
     expect(document.querySelector(".reply-period-grid")).not.toHaveTextContent(".502436");
     expect(document.querySelector(".reply-limitation")).toHaveTextContent("No reviewed Career timing rule matched 2027");
     expect(screen.getByText("View the full Dasha response").closest("details")).toHaveTextContent(".502436");
+  });
+
+  it("shows a Hindi Dasha reply as the same structured view, in Hindi (NEXT-HINDI-02)", () => {
+    setCurrentLanguage("hi");
+    try {
+      const response = { state: { consultation_id: "one", turn_id: "reply", domain: "career", intent: null, claim_ids: [], evidence_item_ids: [], timing_references: [], manifest_id: "production", manifest_version: "v1", methodology_version: "v1", timing_release_id: "timing", timing_release_version: "v1", limitation: true }, analysis: null, reply: HINDI_DASHA_REPLY, status: "answered" as const, source_references: [], resolved_claim_ids: [], resolved_evidence_item_ids: [], resolved_timing_references: [], consultation_sections: [HINDI_DASHA_CONTEXT] };
+      render(<QuestionAnalysis result={null} messages={[{ question: "कौन सी दशा लागू है?", response }]} onAnalyze={vi.fn()} loading={false} error="" />);
+      const periods = document.querySelectorAll(".reply-period");
+      expect(periods).toHaveLength(2);
+      expect(periods[0]).toHaveTextContent("अवधि 1 · अनुरोधित अवधि से साझा समय");
+      expect(periods[0]).toHaveTextContent("केतु महादशा");
+      expect(periods[0]).toHaveTextContent("शुक्र अंतर्दशा");
+      expect(periods[0]).toHaveTextContent("1 जनवरी 2027 → 2 नवंबर 2027 (अंतिम तिथि शामिल नहीं)");
+      expect(periods[1]).toHaveTextContent("2 नवंबर 2027 → 1 जनवरी 2028 (अंतिम तिथि शामिल नहीं)");
+      expect(document.querySelector(".reply-periods > p")).toHaveTextContent("2027 के लिए गणना की गई विंशोत्तरी अवधियाँ ये हैं:");
+      // The Dasha context is shown once, under its heading, and not again in the limitation line.
+      expect(document.querySelector(".consultation-dasha_context p")).toHaveTextContent(HINDI_DASHA_CONTEXT.text);
+      expect(document.querySelector(".reply-limitation")?.textContent ?? "").not.toContain(HINDI_DASHA_CONTEXT.text);
+      expect(document.querySelector(".reply-limitation")).toHaveTextContent("स्थापित नहीं करतीं");
+      expect(document.querySelector(".reply-periods")?.textContent ?? "").not.toMatch(/Period \d|Mahadasha|end exclusive/);
+      expect(screen.getByText("दशा का पूरा उत्तर देखें").closest("details")).toHaveTextContent("स्रोत महादशा 5 अप्रैल 2026 से 5 अप्रैल 2033 UTC");
+    } finally {
+      setCurrentLanguage("en");
+    }
   });
 
   it("shows the API's day-month-year period bounds as written (NEXT-PLAINWORDS-02)", () => {

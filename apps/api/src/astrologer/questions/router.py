@@ -3,9 +3,11 @@
 import re
 from calendar import monthrange
 from datetime import date
+from typing import Final
 
 from pydantic import ValidationError
 
+from astrologer.questions import devanagari as hi
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.combined import CombinedParts, combined_parts
 from astrologer.questions.education_scope import education_question_scope, without_chart_degree
@@ -33,9 +35,62 @@ ROUTER_VERSION = "question-intent-router-v1"
 _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
     (
         QuestionDomain.CAREER,
-        ("career", "job", "promotion", "promoted", "profession", "occupation", "professional"),
+        (
+            "career",
+            "job",
+            "promotion",
+            "promoted",
+            "profession",
+            "occupation",
+            "professional",
+            # NEXT-HINDI-02: Hinglish naukri, rozgar, pesha, and the Devanagari words.
+            "naukri",
+            "naukari",
+            "nokri",
+            "naukriyan",
+            "rozgar",
+            "rozgaar",
+            "pesha",
+            "करियर",
+            "कैरियर",
+            "करिअर",
+            "करीयर",
+            "नौकरी",
+            "नौकरियाँ",
+            "नौकरियां",
+            "नौकरियों",
+            "जॉब",
+            "पदोन्नति",
+            "प्रमोशन",
+            "पेशा",
+            "पेशे",
+            "पेशेवर",
+            "रोज़गार",
+            "रोजगार",
+        ),
     ),
-    (QuestionDomain.BUSINESS, ("business",)),
+    (
+        QuestionDomain.BUSINESS,
+        (
+            "business",
+            # NEXT-HINDI-02.
+            "vyapar",
+            "vyapaar",
+            "vyavsay",
+            "dhandha",
+            "dhanda",
+            "karobar",
+            "karobaar",
+            "व्यापार",
+            "व्यवसाय",
+            "बिज़नेस",
+            "बिजनेस",
+            "कारोबार",
+            "धंधा",
+            "धंधे",
+            "धन्धा",
+        ),
+    ),
     # NEXT-EDUCATION-01: + exams, degree (not a planet's degree: ``_domain_text``) and the
     # Hinglish padhai, shiksha, vidya.
     (
@@ -66,6 +121,33 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "chaturvimshamsha",
             "siddhamsa",
             "siddhamsha",
+            # NEXT-HINDI-02: Hinglish pariksha, and the Devanagari words.
+            "pariksha",
+            "priksha",
+            "शिक्षा",
+            "पढ़ाई",
+            "पढाई",
+            "पढ़ाई-लिखाई",
+            "अध्ययन",
+            "विद्या",
+            "शैक्षिक",
+            "शैक्षणिक",
+            "परीक्षा",
+            "परीक्षाएँ",
+            "परीक्षाएं",
+            "परीक्षाओं",
+            "इम्तिहान",
+            "इम्तहान",
+            "एग्जाम",
+            "एग्ज़ाम",
+            "स्कूल",
+            "विद्यालय",
+            "कॉलेज",
+            "कालेज",
+            "महाविद्यालय",
+            "डिग्री",
+            "चतुर्विंशांश",
+            "सिद्धांश",
         ),
     ),
     (
@@ -80,6 +162,17 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             # NEXT-VARGAS-01: the D2 is shown beside Wealth answers.
             "d2",
             "hora chart",
+            # NEXT-HINDI-02: धन is "wealth" (Hinglish dhan stays an everyday word, below).
+            "धन",
+            "वित्त",
+            "वित्तीय",
+            "आर्थिक",
+            "मुनाफ़ा",
+            "मुनाफा",
+            "मुनाफ़े",
+            "मुनाफे",
+            "होरा कुंडली",
+            "होरा चार्ट",
         ),
     ),
     # NEXT-CHILDREN-01: + kids and the Hinglish santan / bachcha (not "bacha"/"bache", which
@@ -108,19 +201,94 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "saptamamsha",
             "saptamansh",
             "saptansh",
+            # NEXT-HINDI-02: the Devanagari words (no word naming a sex: those are guarded).
+            "संतान",
+            "सन्तान",
+            "संतानें",
+            "संतति",
+            "बच्चे",
+            "बच्चा",
+            "बच्चों",
+            "औलाद",
+            "सप्तांश",
+            "सप्तमांश",
         ),
     ),
     (
         QuestionDomain.SPIRITUALITY,
-        ("spirituality", "spiritual", "dharma", "dharmic", "devotional", "worship"),
+        (
+            "spirituality",
+            "spiritual",
+            "dharma",
+            "dharmic",
+            "devotional",
+            "worship",
+            # NEXT-HINDI-02.
+            "adhyatm",
+            "adhyatmik",
+            "अध्यात्म",
+            "आध्यात्म",
+            "आध्यात्मिक",
+            "अध्यात्मिक",
+            "आध्यात्मिकता",
+            "धर्म",
+            "धार्मिक",
+            "भक्ति",
+            "उपासना",
+            "आराधना",
+            "पूजा",
+        ),
     ),
     (
         QuestionDomain.TRAVEL,
-        ("travel", "foreign", "abroad", "relocate", "relocation", "move abroad"),
+        (
+            "travel",
+            "foreign",
+            "abroad",
+            "relocate",
+            "relocation",
+            "move abroad",
+            # NEXT-HINDI-02.
+            "videsh",
+            "yatra",
+            "safar",
+            "pardes",
+            "यात्रा",
+            "यात्राएँ",
+            "यात्राएं",
+            "यात्राओं",
+            "सफ़र",
+            "सफर",
+            "विदेश",
+            "विदेशी",
+            "विदेशों",
+            "परदेस",
+            "स्थानांतरण",
+        ),
     ),
     (
         QuestionDomain.FRIENDS,
-        ("friends", "friend", "friendship", "friendships", "social network"),
+        (
+            "friends",
+            "friend",
+            "friendship",
+            "friendships",
+            "social network",
+            # NEXT-HINDI-02.
+            "dost",
+            "doston",
+            "dosti",
+            "mitra",
+            "दोस्त",
+            "दोस्तों",
+            "दोस्ती",
+            "मित्र",
+            "मित्रों",
+            "मित्रता",
+            "सहेली",
+            "सहेलियाँ",
+            "सहेलियों",
+        ),
     ),
     (
         QuestionDomain.MARRIAGE,
@@ -161,9 +329,51 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "mangal dosh",
             "manglik dosh",
             "kuja dosh",
+            # NEXT-HINDI-02: Hinglish shaadi, vivah, and the Devanagari words.
+            "shaadi",
+            "shadi",
+            "vivah",
+            "vivaah",
+            "byah",
+            "byaah",
+            "jeevansathi",
+            "jivansathi",
+            "pati",
+            "patni",
+            "talaq",
+            "talak",
+            "विवाह",
+            "शादी",
+            "ब्याह",
+            "विवाहित",
+            "शादीशुदा",
+            "वैवाहिक",
+            "दांपत्य",
+            "दाम्पत्य",
+            "जीवनसाथी",
+            "जीवन साथी",
+            "पति",
+            "पत्नी",
+            "तलाक",
+            "तलाक़",
+            "गुण मिलान",
+            "गुन मिलान",
+            "गुण-मिलान",
+            "गुणों का मिलान",
+            "कुंडली मिलान",
+            "कुण्डली मिलान",
+            "कुंडली-मिलान",
+            "कुंडली मिलाना",
+            "अष्टकूट",
+            "मांगलिक",
+            "माँगलिक",
+            "मंगली",
+            "मंगल दोष",
+            "मंगलदोष",
+            "कुज दोष",
         ),
     ),
-    (QuestionDomain.HEALTH, ("health",)),
+    (QuestionDomain.HEALTH, ("health", "स्वास्थ्य", "सेहत")),
     (
         QuestionDomain.PROPERTY,
         (
@@ -177,6 +387,19 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "chaturthamsa",
             "chaturthamsha",
             "chaturthansh",
+            # NEXT-HINDI-02 (घर and मकान, like ghar and makaan, are everyday words: below).
+            "sampatti",
+            "sampati",
+            "jaydad",
+            "jaydaad",
+            "संपत्ति",
+            "सम्पत्ति",
+            "प्रॉपर्टी",
+            "प्रोपर्टी",
+            "जायदाद",
+            "अचल संपत्ति",
+            "रियल एस्टेट",
+            "चतुर्थांश",
         ),
     ),
 )
@@ -205,11 +428,28 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "aamdani",
             "amdani",
             "bachat",
+            # NEXT-HINDI-02.
+            "पैसा",
+            "पैसे",
+            "पैसों",
+            "रुपया",
+            "रुपये",
+            "रुपए",
+            "रुपयों",
+            "दौलत",
+            "अमीर",
+            "अमीरी",
+            "धनी",
+            "धनवान",
+            "आय",
+            "आमदनी",
+            "कमाई",
+            "बचत",
         ),
     ),
     # NEXT-YOGAS-01: "match" is a Marriage word only when no other domain is named ("Do we match?",
     # "Is this match good?"); "Does my career match my skills?" stays Career.
-    (QuestionDomain.MARRIAGE, ("match", "matches", "matching")),
+    (QuestionDomain.MARRIAGE, ("match", "matches", "matching", "मिलान")),
     (
         QuestionDomain.PROPERTY,
         (
@@ -228,10 +468,31 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "makan",
             "zameen",
             "gaadi",
+            # NEXT-HINDI-02.
+            "घर",
+            "मकान",
+            "फ्लैट",
+            "फ़्लैट",
+            "अपार्टमेंट",
+            "ज़मीन",
+            "जमीन",
+            "भूमि",
+            "प्लॉट",
+            "प्लाट",
+            "वाहन",
+            "गाड़ी",
+            "गाड़ियाँ",
+            "कार",
         ),
     ),
 )
 _GENERAL_PATTERNS = ("overall reading", "general reading", "overall life")
+_GENERAL_HINDI: Final = re.compile(
+    hi.words("समग्र फल", "सामान्य फल", "संपूर्ण जीवन", "समग्र जीवन", "पूरा जीवन", "पूरे जीवन")
+)
+# NEXT-HINDI-02: each domain's phrases as one pattern (its leftmost match is the earliest of its
+# phrases, as before), Latin phrases with \b edges and Devanagari ones with Devanagari edges.
+_COMPILED: dict[tuple[str, ...], re.Pattern[str]] = {}
 _RELATIVE_PATTERNS: tuple[tuple[RelativeTimeExpression, str], ...] = (
     (RelativeTimeExpression.THIS_YEAR, r"\bthis year\b"),
     (RelativeTimeExpression.NEXT_YEAR, r"\bnext year\b"),
@@ -239,6 +500,51 @@ _RELATIVE_PATTERNS: tuple[tuple[RelativeTimeExpression, str], ...] = (
     (RelativeTimeExpression.THIS_MONTH, r"\bthis month\b"),
     (RelativeTimeExpression.NEXT_MONTH, r"\bnext month\b"),
     (RelativeTimeExpression.LAST_MONTH, r"\blast month\b"),
+)
+# NEXT-HINDI-02: the same in Hindi and Hinglish ("अगले साल", "agle saal").
+_RELATIVE_HINDI: Final[tuple[tuple[RelativeTimeExpression, re.Pattern[str]], ...]] = (
+    (RelativeTimeExpression.THIS_YEAR, hi.THIS_YEAR),
+    (RelativeTimeExpression.NEXT_YEAR, hi.NEXT_YEAR),
+    (RelativeTimeExpression.LAST_YEAR, hi.LAST_YEAR),
+    (RelativeTimeExpression.THIS_MONTH, hi.THIS_MONTH),
+    (RelativeTimeExpression.NEXT_MONTH, hi.NEXT_MONTH),
+    (RelativeTimeExpression.LAST_MONTH, hi.LAST_MONTH),
+)
+
+
+# NEXT-HINDI-02: the Career focus words and the question markers in Hindi and Hinglish.
+_HINDI_PROMOTION: Final = re.compile(hi.words("पदोन्नति", "प्रमोशन") + r"|\b(?:padonnati)\b")
+_HINDI_PROFESSION: Final = re.compile(
+    hi.words("पेशा", "पेशे", "कौन सी नौकरी", "कौनसी नौकरी", "कैसी नौकरी", "किस क्षेत्र", "करियर पथ")
+    + r"|\b(?:kaun si naukri|kaunsi naukri|kaisi naukri|pesha)\b"
+)
+_HINDI_STRENGTHS: Final = re.compile(
+    hi.words("ताकत", "ताक़त", "ताकतें", "प्रतिभा", "खूबियाँ", "खूबियां", "खूबी", "क्षमताएँ", "क्षमता")
+    + r"|\b(?:taakat|takat|pratibha|khoobi|khoobiyan)\b"
+)
+_HINDI_DEVELOPMENT: Final = re.compile(
+    hi.words(
+        "विकास",
+        "प्रगति",
+        "तरक्की",
+        "तरक़्क़ी",
+        "उन्नति",
+        "बढ़ेगा",
+        "बढ़ेगी",
+        "बढ़ेंगे",
+        "बढ़ोतरी",
+        "वृद्धि",
+        "बढ़ना",
+        "बढ़त",
+    )
+    + r"|\b(?:vikas|pragati|tarakki|tarakki|unnati|badhega|badhegi|badhenge)\b"
+)
+_HINDI_PERIOD: Final = re.compile(
+    hi.words("समय", "अवधि", "दशा", "किस महीने", "कौन से महीने") + r"|\b(?:samay|awadhi)\b"
+)
+_HINDI_QUESTION: Final = re.compile(
+    hi.words("कैसा", "कैसी", "कैसे", "कब", "क्या", "चाहिए", "क्यों", "तुलना", "कौन", "किस")
+    + r"|\b(?:kab|kya|kaisa|kaisi|kaise|kyon|kyun|chahiye|kaun)\b"
 )
 
 
@@ -253,7 +559,9 @@ def _domain_text(normalized: str) -> str:
         r"\d+(?:st|nd|rd|th))"
     )
     lords = re.sub(rf"{ordinal}[- ]house[- ]lord\b", "lord", normalized)
-    return re.sub(rf"{ordinal}[- ]houses?\b", "bhava", lords)
+    houses = re.sub(rf"{ordinal}[- ]houses?\b", "bhava", lords)
+    # NEXT-HINDI-02: "चौथे घर का स्वामी" is a lord and "चौथा घर" a house of the chart.
+    return hi.NUMBERED_HOUSE.sub("bhava", hi.HOUSE_LORD.sub("lord", houses))
 
 
 def question_domains(question: str) -> tuple[QuestionDomain, ...]:
@@ -273,6 +581,7 @@ def bare_year_comparison(question: str) -> tuple[int, int] | None:
         question_domains(normalized)
         or QuestionIntentRouter._is_explicitly_general(normalized)
         or re.search(r"\b(?:tenth|10th)[- ]house[- ]lord\b", normalized)
+        or hi.TENTH_LORD.search(normalized)
     ):
         return None
     years = QuestionIntentRouter._comparison_years(normalized)
@@ -293,7 +602,10 @@ class QuestionIntentRouter:
                 return routed
         normalized = " ".join(request.question.lower().split())
         domains = self._domains(_domain_text(normalized))
-        if not domains and re.search(r"\b(?:tenth|10th)[- ]house[- ]lord\b", normalized):
+        if not domains and (
+            re.search(r"\b(?:tenth|10th)[- ]house[- ]lord\b", normalized)
+            or hi.TENTH_LORD.search(normalized)
+        ):
             domains = (QuestionDomain.CAREER,)
         # NEXT-EDUCATION-01: a question about an existing child's studies ("my son's exams",
         # "my kids' school") is an Education question, not a Children one; and an exam-result,
@@ -412,41 +724,51 @@ class QuestionIntentRouter:
     ) -> tuple[QuestionDomain, ...]:
         found: list[tuple[int, QuestionDomain]] = []
         for domain, phrases in patterns:
-            positions = [
-                match.start()
-                for phrase in phrases
-                if (match := re.search(rf"\b{re.escape(phrase)}\b", question)) is not None
-            ]
-            if positions:
-                found.append((min(positions), domain))
+            compiled = _COMPILED.get(phrases)
+            if compiled is None:
+                compiled = re.compile("|".join(hi.phrase_pattern(phrase) for phrase in phrases))
+                _COMPILED[phrases] = compiled
+            match = compiled.search(question)
+            if match is not None:
+                found.append((match.start(), domain))
         return tuple(domain for _, domain in sorted(found))
 
     @staticmethod
     def _is_explicitly_general(question: str) -> bool:
-        return any(phrase in question for phrase in _GENERAL_PATTERNS)
+        return any(phrase in question for phrase in _GENERAL_PATTERNS) or bool(
+            _GENERAL_HINDI.search(question)
+        )
 
     @staticmethod
     def _looks_like_supported_question(question: str) -> bool:
         return any(
             marker in question
             for marker in ("how", "when", "will", "what", "should", "why", "compare")
-        )
+        ) or bool(_HINDI_QUESTION.search(question))
 
     @staticmethod
     def _shape(question: str) -> QuestionShape:
-        if re.search(r"\b(when|kab|which (?:exact )?month|what (?:exact )?date)\b", question):
+        # NEXT-HINDI-02: each English check also reads its Hindi and Hinglish words (kab, chahiye,
+        # kyon, behtar; कब, चाहिए, क्यों, बेहतर), in the same order.
+        if re.search(r"\b(when|kab|which (?:exact )?month|what (?:exact )?date)\b", question) or (
+            hi.WHEN.search(question)
+        ):
             return QuestionShape.TIMING
-        if re.search(r"\bshould\b", question):
+        if re.search(r"\bshould\b", question) or hi.SHOULD.search(question):
             return QuestionShape.DECISION
-        if re.search(r"\bwhat happened\b", question):
+        if re.search(r"\bwhat happened\b", question) or hi.WHAT_HAPPENED.search(question):
             return QuestionShape.RETROSPECTIVE
-        if re.search(r"\bwhy\b", question):
+        if re.search(r"\bwhy\b", question) or hi.WHY.search(question):
             return QuestionShape.EXPLANATORY
-        if re.search(r"\b(compare|versus|vs\.?|better)\b", question):
+        if re.search(r"\b(compare|versus|vs\.?|better)\b", question) or hi.COMPARE.search(question):
             return QuestionShape.COMPARATIVE
-        if re.search(r"\bhow will\b", question):
+        if re.search(r"\bhow will\b", question) or (
+            hi.HOW.search(question) and hi.FUTURE.search(question)
+        ):
             return QuestionShape.DESCRIPTIVE
-        if re.search(r"(^|\s)(will|can i|do i have|is there)\b", question):
+        if re.search(r"(^|\s)(will|can i|do i have|is there)\b", question) or (
+            hi.FUTURE.search(question) or hi.CAN.search(question)
+        ):
             return QuestionShape.POTENTIAL
         return QuestionShape.DESCRIPTIVE
 
@@ -456,8 +778,10 @@ class QuestionIntentRouter:
         absolute = self._absolute_time_range(question)
         if absolute is not None:
             return TemporalIntent.TIME_BOUND, absolute, None
-        for expression, pattern in _RELATIVE_PATTERNS:
-            if re.search(pattern, question):
+        for (expression, pattern), (_, hindi) in zip(
+            _RELATIVE_PATTERNS, _RELATIVE_HINDI, strict=True
+        ):
+            if re.search(pattern, question) or hindi.search(question):
                 if request.reference_instant is None:
                     intent = (
                         TemporalIntent.HISTORICAL
@@ -473,13 +797,17 @@ class QuestionIntentRouter:
                     expression, request.reference_instant.date()
                 )
                 return resolved_temporal, resolved_range, None
-        if re.search(r"\b(when|kab|which (?:exact )?month|what (?:exact )?date)\b", question):
+        if re.search(r"\b(when|kab|which (?:exact )?month|what (?:exact )?date)\b", question) or (
+            hi.WHEN.search(question)
+        ):
             return TemporalIntent.TIME_BOUND, None, None
-        if re.search(r"\b(currently|current|now|at present)\b", question):
+        if re.search(r"\b(currently|current|now|at present)\b", question) or hi.NOW.search(
+            question
+        ):
             return TemporalIntent.CURRENT, None, None
-        if re.search(r"\b(how will|will i|future|grow)\b", question):
+        if re.search(r"\b(how will|will i|future|grow)\b", question) or hi.FUTURE.search(question):
             return TemporalIntent.FUTURE_GENERAL, None, None
-        if re.search(r"\b(happened|previously|past)\b", question):
+        if re.search(r"\b(happened|previously|past)\b", question) or hi.PAST.search(question):
             return TemporalIntent.HISTORICAL, None, None
         return TemporalIntent.TIMELESS, None, None
 
@@ -488,17 +816,20 @@ class QuestionIntentRouter:
         dates = re.search(
             r"\b(?:between|from) (\d{4}-\d{2}-\d{2}) (?:and|to) (\d{4}-\d{2}-\d{2})\b",
             question,
-        )
+        ) or hi.DATE_SPAN.search(question)
         if dates:
+            start, end = (value for value in dates.groups() if value)
             return ResolvedTimeRange(
                 range_kind=TimeRangeKind.DATE_RANGE,
-                start_date=date.fromisoformat(dates.group(1)),
-                end_date=date.fromisoformat(dates.group(2)),
+                start_date=date.fromisoformat(start),
+                end_date=date.fromisoformat(end),
                 source=TimeRangeSource.ABSOLUTE,
             )
-        span = re.search(r"\b(?:between|from) (\d{4}) (?:and|to) (\d{4})\b", question)
+        span = re.search(
+            r"\b(?:between|from) (\d{4}) (?:and|to) (\d{4})\b", question
+        ) or hi.YEAR_SPAN.search(question)
         if span:
-            first, last = (int(value) for value in span.groups())
+            first, last = (int(value) for value in span.groups() if value)
             return ResolvedTimeRange(
                 range_kind=TimeRangeKind.DATE_RANGE,
                 start_date=date(first, 1, 1),
@@ -517,29 +848,22 @@ class QuestionIntentRouter:
             "january|february|march|april|may|june|july|august|september|october|november|december"
         )
         month = re.search(rf"\bin ({month_names}) (\d{{4}})\b", question)
-        if month:
-            value = int(month.group(2))
-            month_number = (
-                "january",
-                "february",
-                "march",
-                "april",
-                "may",
-                "june",
-                "july",
-                "august",
-                "september",
-                "october",
-                "november",
-                "december",
-            ).index(month.group(1)) + 1
+        hindi_month = hi.IN_MONTH.search(question) if month is None else None
+        if month or hindi_month:
+            name, digits = (
+                (month.group(1), month.group(2))
+                if month
+                else tuple(value for value in hindi_month.groups() if value)  # type: ignore[union-attr]
+            )
+            value = int(digits)
+            month_number = hi.month_number(name)
             return ResolvedTimeRange(
                 range_kind=TimeRangeKind.CALENDAR_MONTH,
                 start_date=date(value, month_number, 1),
                 end_date=date(value, month_number, monthrange(value, month_number)[1]),
                 source=TimeRangeSource.ABSOLUTE,
             )
-        year = re.search(r"\bin (\d{4})\b", question)
+        year = re.search(r"\bin (\d{4})\b", question) or hi.IN_YEAR.search(question)
         if year:
             value = int(year.group(1))
             return ResolvedTimeRange(
@@ -554,11 +878,16 @@ class QuestionIntentRouter:
     def _comparison_years(question: str) -> tuple[int, ...]:
         if re.search(r"\b\d{4}-\d{2}-\d{2}\b", question):
             return ()
-        if re.search(r"\b(?:between|from) \d{4} (?:and|to) \d{4}\b", question):
+        if re.search(r"\b(?:between|from) \d{4} (?:and|to) \d{4}\b", question) or (
+            hi.YEAR_SPAN.search(question)
+        ):
             return ()
         if not (
             re.search(r"\b(compare|versus|vs\.?|better|or)\b", question)
             or re.search(r"\b(?:19|20)\d{2} and (?:19|20)\d{2}\b", question)
+            or hi.COMPARE.search(question)
+            or hi.OR.search(question)
+            or hi.YEARS_AND.search(question)
         ):
             return ()
         years = tuple(
@@ -568,16 +897,25 @@ class QuestionIntentRouter:
 
     @staticmethod
     def _requested_precision(question: str) -> RequestedTimingPrecision | None:
-        if re.search(r"\b(exact|specific|precise)\s+(day|date)\b", question):
+        if re.search(r"\b(exact|specific|precise)\s+(day|date)\b", question) or (
+            hi.EXACT_DATE.search(question)
+        ):
             return RequestedTimingPrecision.EXACT_DATE
-        if re.search(r"\b(exact|specific|precise)\s+month\b", question):
+        if re.search(r"\b(exact|specific|precise)\s+month\b", question) or (
+            hi.EXACT_MONTH.search(question)
+        ):
             return RequestedTimingPrecision.EXACT_MONTH
-        if re.search(r"\b(which|what)\s+month\b", question):
+        if re.search(r"\b(which|what)\s+month\b", question) or hi.WHICH_MONTH.search(question):
             return RequestedTimingPrecision.MONTH
-        if re.search(r"\b(?:promoted|promotion)\b", question) and re.search(
-            r"\bin (?:january|february|march|april|may|june|july|august|"
-            r"september|october|november|december) \d{4}\b",
-            question,
+        if (
+            re.search(r"\b(?:promoted|promotion)\b", question) or _HINDI_PROMOTION.search(question)
+        ) and (
+            re.search(
+                r"\bin (?:january|february|march|april|may|june|july|august|"
+                r"september|october|november|december) \d{4}\b",
+                question,
+            )
+            or hi.IN_MONTH.search(question)
         ):
             return RequestedTimingPrecision.MONTH
         return RequestedTimingPrecision.BROAD
@@ -586,16 +924,27 @@ class QuestionIntentRouter:
     def _career_focus(question: str, years: tuple[int, ...]) -> CareerQuestionFocus:
         if years:
             return CareerQuestionFocus.COMPARISON
-        if re.search(r"\b(promotion|promoted)\b", question):
+        if re.search(r"\b(promotion|promoted)\b", question) or _HINDI_PROMOTION.search(question):
             return CareerQuestionFocus.PROMOTION
-        if re.search(r"\b(profession|occupation|career path|which job|what job)\b", question):
+        if re.search(r"\b(profession|occupation|career path|which job|what job)\b", question) or (
+            _HINDI_PROFESSION.search(question)
+        ):
             return CareerQuestionFocus.PROFESSION
-        if re.search(r"\b(strength|strengths|talent|talents)\b", question):
+        if re.search(r"\b(strength|strengths|talent|talents)\b", question) or (
+            _HINDI_STRENGTHS.search(question)
+        ):
             return CareerQuestionFocus.STRENGTHS
-        if re.search(r"\b(develop|development|progress|trajectory|grow|growth)\b", question):
+        if re.search(r"\b(develop|development|progress|trajectory|grow|growth)\b", question) or (
+            _HINDI_DEVELOPMENT.search(question)
+        ):
             return CareerQuestionFocus.DEVELOPMENT
         if re.search(
             r"\b(when|timing|period|which (?:exact )?month|in (?:19|20)\d{2})\b", question
+        ) or (
+            re.search(r"\bkab\b", question)
+            or hi.WHEN.search(question)
+            or _HINDI_PERIOD.search(question)
+            or hi.IN_YEAR.search(question)
         ):
             return CareerQuestionFocus.PERIOD
         return CareerQuestionFocus.PLACEMENT
