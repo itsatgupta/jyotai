@@ -268,6 +268,69 @@ TEXTS: Final[tuple[Text, ...]] = (
         "किसी वर्ष का पूरा उत्तर देखने के लिए उसे चुनें, या पूछें कि क्रम तय करने के लिए क्या चाहिए।",
         ("certainty",),
     ),
+    # NEXT-HINDI-02 (DRAFT): the follow-ups' fixed clarifications and limits, now reached by
+    # Devanagari follow-ups too.
+    (
+        "No approved comparison method is active for this domain.",
+        "इस क्षेत्र के लिए तुलना की कोई स्वीकृत पद्धति सक्रिय नहीं है।",
+    ),
+    (
+        "No approved timing evidence is available for this domain.",
+        "इस क्षेत्र के लिए समय का कोई स्वीकृत साक्ष्य उपलब्ध नहीं है।",
+    ),
+    (
+        "A Dasha cannot be interpreted for that request.",
+        "उस अनुरोध के लिए किसी दशा की व्याख्या नहीं की जा सकती।",
+    ),
+    (
+        "No approved timing evidence was established for that answer.",
+        "उस उत्तर के लिए समय का कोई स्वीकृत साक्ष्य स्थापित नहीं हुआ।",
+    ),
+    (
+        "Please ask which placement, Dasha, limitation, or approved claim you want explained.",
+        "कृपया बताइए कि आप किस ग्रह-स्थिति, दशा, सीमा या स्वीकृत दावे की व्याख्या चाहते हैं।",
+    ),
+    (
+        "Select an approved interpretation claim to review its limitations.",
+        "उसकी सीमाएँ देखने के लिए कोई स्वीकृत व्याख्या-दावा चुनें।",
+    ),
+    (
+        "The approved window does not supply a calculated Mahadasha lord.",
+        "स्वीकृत समय-अवधि में गणना किया गया महादशा-स्वामी नहीं दिया गया है।",
+    ),
+    (
+        "The available evidence does not establish an exact outcome or event date.",
+        "उपलब्ध साक्ष्य कोई सटीक परिणाम या घटना की तिथि स्थापित नहीं करता।",
+    ),
+    (
+        "The prior answer has no Career claim ledger to resolve.",
+        "पिछले उत्तर में करियर दावों की कोई सूची नहीं है जिसे हल किया जा सके।",
+    ),
+    (
+        "Ask a specific supported domain question.",
+        "किसी समर्थित क्षेत्र के बारे में एक विशिष्ट प्रश्न पूछें।",
+    ),
+    (
+        "Ask a specific supported domain question before a follow-up.",
+        "अनुवर्ती प्रश्न से पहले किसी समर्थित क्षेत्र के बारे में एक विशिष्ट प्रश्न पूछें।",
+    ),
+    (
+        "To go deeper, ask about a named Dasha period for its calculated facts.",
+        "और गहराई में जाने के लिए, उसके गणना किए गए तथ्यों के लिए किसी नामित दशा-अवधि के बारे में पूछें।",
+    ),
+    ("Which Career placement claim do you mean?", "आपका आशय करियर से जुड़े किस ग्रह-स्थिति दावे से है?"),
+    ("Which approved claim do you mean?", "आपका आशय किस स्वीकृत दावे से है?"),
+    (
+        "Please choose a displayed evidence reference.",
+        "कृपया दिखाया गया कोई साक्ष्य-संदर्भ चुनें।",
+    ),
+    ("Which displayed timing window do you mean?", "आपका आशय दिखाई गई किस समय-अवधि से है?"),
+    ("Which earlier claim and year do you mean?", "आपका आशय पहले के किस दावे और किस वर्ष से है?"),
+    (
+        "Which single calendar year should this follow-up use?",
+        "इस अनुवर्ती प्रश्न के लिए कौन-सा एक कैलेंडर वर्ष लिया जाए?",
+    ),
+    ("Which two years would you like to compare?", "आप किन दो वर्षों की आपस में तुलना करना चाहते हैं?"),
     (
         "What would allow a ranking?",
         "क्रम तय करने के लिए क्या आवश्यक है?",

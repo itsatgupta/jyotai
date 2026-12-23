@@ -12,13 +12,20 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
+import { L, LANG, initLanguage } from "./lang.mjs";
+
+// NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
+// found by their Hindi labels and the Hindi run types its questions in Devanagari).
+const X = (english, hindi) => (LANG === "hi" ? hindi : english);
 
 const out = process.argv[2];
 const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 if (!out) throw new Error("usage: node scripts/visual/yogas.mjs <outDir> [baseUrl]");
 fs.mkdirSync(out, { recursive: true });
-const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
-const banned = /\b(?:strong\w*|weak\w*|powerful|rank\w*|best|cancel\w*|kemadrum\w*|daridr\w*|shakat\w*|guarantee\w*|you will become|rich|famous)\b/i;
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+// Hindi words have Devanagari edges (a vowel sign is not a \w character for \b).
+const hindiWords = (words) => new RegExp(`(?<![\u0900-\u0963\u0971-\u097f])(?:${words})(?![\u0900-\u0963\u0971-\u097f])`);
+const banned = X(/\b(?:strong\w*|weak\w*|powerful|rank\w*|best|cancel\w*|kemadrum\w*|daridr\w*|shakat\w*|guarantee\w*|you will become|rich|famous)\b/i, hindiWords("शक्तिशाली|बलवान|प्रबल|कमज़ोर|कमजोर|सर्वश्रेष्ठ|सबसे अच्छा|रैंक|रद्द|भंग होता|केमद्रुम|दरिद्र|शकट|गारंटी|बनेंगे|बनोगे|बनेगा|अमीर|धनवान बनेंगे|प्रसिद्ध"));
 const checks = [];
 const check = (name, ok, detail = "") => { checks.push({ name, ok }); console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };
 const overflowing = (page) => page.evaluate(() => Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) > document.documentElement.clientWidth);
@@ -32,7 +39,7 @@ async function itemsAreComplete(scope) {
     const condition = await item.locator(".yoga-condition").count();
     const met = await item.locator(".yoga-met").count();
     const source = ((await item.locator(".yoga-source").textContent()) ?? "").trim();
-    complete += condition === 1 && met === 1 && source.length > "Source:".length ? 1 : 0;
+    complete += condition === 1 && met === 1 && source.length > L("Source:").length ? 1 : 0;
   }
   return [count, complete];
 }
@@ -49,17 +56,18 @@ async function ask(page, question) {
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 for (const theme of ["light", "dark"]) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, reducedMotion: "reduce" });
+  await initLanguage(ctx);
   await ctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
   const page = await ctx.newPage();
   await page.goto(base);
   await page.waitForLoadState("networkidle");
-  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); }
-  await field(page, "Date of Birth").fill("1970-03-24");
-  await field(page, "Time of Birth").fill("10:00");
-  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  { const agree = page.getByRole("button", { name: L("I agree, continue") }); if (await agree.count()) await agree.click(); }
+  await field(page, L("Date of Birth")).fill("1970-03-24");
+  await field(page, L("Time of Birth")).fill("10:00");
+  await page.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await page.locator(".advanced-details summary").click();
-  for (const [label, value] of [["Selected timezone", "UTC"], ["Latitude", "0"], ["Longitude", "0"], ["As-of date", "2026-01-01"], ["As-of time", "00:00"], ["As-of timezone", "UTC"]]) await field(page, label).fill(value);
-  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  for (const [label, value] of [["Selected timezone", "UTC"], ["Latitude", "0"], ["Longitude", "0"], ["As-of date", "2026-01-01"], ["As-of time", "00:00"], ["As-of timezone", "UTC"]]) await field(page, L(label)).fill(value);
+  await page.getByRole("button", { name: L("Create My Horoscope") }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
   const section = page.locator("#yogas");
   await section.locator(".yogas").waitFor({ timeout: 30000 });
@@ -78,7 +86,7 @@ for (const theme of ["light", "dark"]) {
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));
   await section.screenshot({ path: path.join(out, `${theme}-1-chart-page.png`) });
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-  for (const [index, question, families] of [[2, "How is my career?", ["raja", "neecha_bhanga_raja", "viparita_raja"]], [3, "What does my chart say about wealth?", ["dhana"]]]) {
+  for (const [index, question, families] of [[2, X("How is my career?", "मेरा करियर कैसा है?"), ["raja", "neecha_bhanga_raja", "viparita_raja"]], [3, X("What does my chart say about wealth?", "मेरी कुंडली धन के बारे में क्या कहती है?"), ["dhana"]]]) {
     const turn = await ask(page, question);
     const beside = turn.locator(".yogas-in-answer");
     await beside.waitFor({ timeout: 30000 });

@@ -440,9 +440,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
 
 
 # The Hindi texts NEXT-HINDI-02 added after the owner's approval (DRAFT, in use): the Dasha view's
-# four labels (H1), two answer lines (H2) and the parser pieces of the one-subject period line and
-# the Dasha relationship clauses (H6).
-NEW_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H6": 15}
+# four labels (H1), two answer lines (H2), the follow-ups' fixed clarifications (H3) and the parser
+# pieces of the one-subject period line and the Dasha relationship clauses (H6).
+NEW_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H3": 19, "H6": 15}
 
 
 def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections
@@ -487,25 +487,25 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
 
     def grown(web: Path = hindi_review.WEB_HINDI) -> tuple[hindi_review.Section, ...]:
         parts = list(real(web))
-        parts[2] = hindi_review.Section("H3", parts[2].title, (*parts[2].texts, added))
+        parts[4] = hindi_review.Section("H5", parts[4].title, (*parts[4].texts, added))
         return tuple(parts)
 
     monkeypatch.setattr(hindi_review, "sections", grown)
-    h3 = hindi_review.sections()[2]
+    h3 = hindi_review.sections()[4]
     given = hindi_review.approvals(record)
     assert hindi_review.new_texts(h3, given) == (added,)
     assert hindi_review.approved_on(h3, given) is None
     sheet = hindi_review.render(record=record)
-    assert "52 texts. 1 new since then, DRAFT, in use (below)." in sheet
-    assert "- [ ] Approve the 1 new texts of H3" in sheet
+    assert "338 texts. 1 new since then, DRAFT, in use (below)." in sheet
+    assert "- [ ] Approve the 1 new texts of H5" in sheet
     ticked = sheet.replace(
-        "- [ ] Approve the 1 new texts of H3", "- [x] Approve the 1 new texts of H3"
+        "- [ ] Approve the 1 new texts of H5", "- [x] Approve the 1 new texts of H5"
     )
     outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
-    assert outcome["approved"] == ["H3"] and outcome["change_requested"] == []
+    assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
     assert hindi_review.approved_on(h3, given) == "2026-12-23, 2027-01-05"
-    assert len(given["H3"]) == 2 and len(given["H3"][1]["text_sha256"]) == 1
+    assert len(given["H5"]) == 2 and len(given["H5"][1]["text_sha256"]) == 1
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:
