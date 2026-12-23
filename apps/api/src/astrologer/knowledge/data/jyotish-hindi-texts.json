@@ -1069,6 +1069,20 @@
           "162af0d7867c3a1f17d4ce93f38d29dc0629e3ac273e19cb7adfbf1adfecc791",
           "33a16ff4822467bd4dd1c5ae935bae48086d1381d4ec39c5d259299ffbd3e4b4"
         ]
+      },
+      {
+        "approved_on": "2026-12-23",
+        "texts_sha256": "fb9a2425aa5b7c793a0b226f5974cb0e9ae12f1695142bad7fcf0938d7d1e45d",
+        "text_sha256": [
+          "4f18db8e0789a52ac53fd20774352a774fc4c48b90ff5c3faa8a57700b8d9fcf",
+          "89707a63904b5b82cba93ac5c5af0a271f85b156435f7ba6112ca2be06662dc0",
+          "cd20310331e8764d0c7aa50f3ecbde44599e3aca5b222c1bd51cba6e0ac52e12",
+          "0b9e1fba357d24a082601e9e1dfcc6a8b5116eb0a4b2108abd5aa88f29622810",
+          "b9b4cc617ba1d7030ba1139ff37e96ffcc42340584c92fb0a895756356f16541",
+          "85a89e5e59ec670bc32b90922fe266f085d9674c45c4bd73baf0b798ae07d336",
+          "dca250e0bcdfe8c807fd302baad73c5b25a5f7acaad1438b31ad3bc0fc708039",
+          "f78752f184a1689b0f803636acc6bd0d4954db4f7681f9728495a8723b900d1f"
+        ]
       }
     ],
     "H3": [
@@ -1191,6 +1205,14 @@
           "3ff9f43c611036561f48e21c506b9b4d7ceec6f6f18eee8537b774b3b853efbc",
           "1112a85ff0e3f8bf2e0041c5904da03f7ff289aa9a3784bd3a8330c5ecae9c3e",
           "7a82778c0bc7b34d874ecf6fff23baf57173f4b223bff6fe3c4fa379b8e3679d"
+        ]
+      },
+      {
+        "approved_on": "2026-12-23",
+        "texts_sha256": "113302614ea157196ff8d04654a64723290c43aa75eaad3497e28ebd5c81979a",
+        "text_sha256": [
+          "0fc6c61cd889156419426286daa325c65bf861c753d40357e741cbfdbcb879bc",
+          "29f3a14270c19f6e5cd0c6c72124d6e025351b717c92f9c07b7514857312555c"
         ]
       }
     ],
@@ -1584,6 +1606,16 @@
           "e1e49d64ab2199cc2123c25ed9b90fa1042e35364cdfe7a6683d041c6bc488fe",
           "df04200147552dd735a9fd47a497c46ad30ab5d88d524b083233bc5ab69e5b54",
           "fbd5d684461d46b91cac876d355b32ff9394fce2c9efdc7213136fa2f6503a73"
+        ]
+      },
+      {
+        "approved_on": "2026-12-23",
+        "texts_sha256": "95dd2bbcad6855d17d826bb4fdf94779cfd9b9c6aa78c8ff6da9cf8332ef0eac",
+        "text_sha256": [
+          "4c8de4e4913f35f213e89b3385aef485200f37b30db6189d99661132a7e9b302",
+          "c0a14b13b8667981b2dfeea18a6ad9fae0b33ceb5e8a3ce4fe867bac611bf359",
+          "cb1708986fdae91ca767a5cb89a39fde5c12994cb817b617775c3117bc799c2d",
+          "ca1209fe52e9ab733352da8c35a6fe9a9dc05537827bd7b8be66c0d1a39bca86"
         ]
       }
     ]

@@ -2159,8 +2159,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{P} occupies your {N} house, {S}, and aspects {P}.",
         "{P1} आपके {N1:e} भाव, {S1}, में स्थित है और {P2} पर दृष्टि डालता है।",
     ),
-    # NEXT-V1-RELEASE (DRAFT): Career timing lines with an Antardasha or a year, and a yoga's
-    # planets, on charts the benchmark did not hold.
+    # NEXT-V1-RELEASE (owner-approved 2026-12-23): Career timing lines with an Antardasha or a
+    # year, and a yoga's planets, on charts the benchmark did not hold.
     (
         "Your current {P} Mahadasha, {P} Antardasha matches a reviewed BPHS timing rule.",
         "आपकी वर्तमान {P1} महादशा, {P2} अंतर्दशा एक समीक्षित BPHS समय-नियम से मेल खाती है।",
