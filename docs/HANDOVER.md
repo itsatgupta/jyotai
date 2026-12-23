@@ -10,6 +10,39 @@ P6 first with the corrected quotes and one question each. See "Timing fix and co
 `docs/ROADMAP.md` checkboxes are history only. Earlier detail per task: git history and
 `docs/ASTROLOGY_METHOD.md`.
 
+## NEXT-HINDI-01 in progress
+
+Branch `next-hindi-01` (from `main` `1f40d70`), not merged or deployed yet. No Anthropic call, $0.
+
+**Committed:** `6b9e3fa` step 0 (owner's sign-off of all 42 Part G texts, `--apply` 2026-12-20, sheet
+re-rendered); `b5c90ca` step 1 (contrast flicker: the reduced-motion rule's `transition-duration: .01ms`
+turned every style change into a transition, and the audit's own restore of hidden text started a colour
+transition from transparent on every element; the match form's number inputs' `-webkit-text-fill-color`
+one often outlasted two frames. Reduced motion is now `transition: none`; the audit's re-read is removed
+and it aborts if a transition is running); `a6c33e1` step 2 API (`language` "en"/"hi" on every answer and
+chart-page endpoint; Hindi built from the finished English response by `localization/`, catalogue
+`hindi-texts-v1`; Hindi guard `composition/hindi_guard.py`; expert-held texts stay English with one note;
+`test_hindi_01`); `9ac89d8` step 2 web (English / हिंदी switch, `jyotai-language`, cleared by "Delete my
+data"; `lib/i18n.ts`, `lib/hindi.ts`); `e125d78` (contrast audit and overflow with `AUDIT_LANG=hi`; phone
+top bar fix; local results: contrast 0/8,688 English, 0/8,844 Hindi; overflow 138/138 each, 0 overflow);
+`c03cfd6` step 3 (benchmark v44 = v43 byte for byte + `hindi_journeys`/`hindi_counts`; fixture
+`consultation_quality_hindi_v1`; every safety count 0; all 646 v43 flag-on responses localize with 0
+untranslated); `b0edc50` Part H owner sheet `docs/review/hindi-texts-review.md` (1,474 texts, DRAFT).
+
+**Running when this was written:** the full backend suite (`--timeout=900`) and the English browser
+checks (vargas, transits, yogas, matching, general-approval, privacy-journey, launch-journeys,
+consolidate-journeys) against the local build (API from the scratchpad, no keys).
+
+**Remaining, in order:** (1) the suite and browser checks green (fix any failure); (2) the Hindi review
+pack for Pandit Shastri, `docs/review/hindi-review-pack.md` + PDF (copy `~/Desktop/jyotai-review/`):
+Hindi DRAFTs of the 40 admitted statements, 47 paraphrases and 35 commentaries (readings under general
+approval if time allows); (3) this file's full section and `docs/LAUNCH_CHECKLIST.md`; (4) `git diff
+--check`, merge `--no-ff` into `main`, push; (5) verify Render `/health` = `git log --first-parent -1
+--format=%h -- apps/api` and Vercel production = `origin/main` HEAD; live checks without the token in both
+languages (a Hindi consultation, the guard lines, the chart page; browser checks against
+`https://jyotai.vercel.app/` incl. `AUDIT_LANG=hi`); (6) the report (SHAs, test counts, the flicker
+cause, one Career answer and one guard reply in Hindi verbatim, pack path, sign-offs waiting, not done).
+
 ## Launch status (2026-12-11, after the owner's decisions)
 
 **Ready for owner use; public launch pending L10.** Detail per item: `docs/LAUNCH_CHECKLIST.md`.
