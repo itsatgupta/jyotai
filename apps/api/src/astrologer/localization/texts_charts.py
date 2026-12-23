@@ -1120,6 +1120,10 @@ TEXTS: Final[tuple[Text, ...]] = (
         "(archive.org आइटम ParasharaHoraSastra)",
     ),
     (
+        "Ch. {NUM} (Yoga Karakas), verses {NUM}-{NUM}",
+        "अध्याय {NUM1} (योगकारक), श्लोक {NUM2}-{NUM3}",
+    ),
+    (
         "Ch. {NUM} (Characteristic Features of Panchmahapurushas), verses {NUM}-{NUM}",
         "अध्याय {NUM1} (पंच महापुरुषों के लक्षण), श्लोक {NUM2}-{NUM3}",
     ),

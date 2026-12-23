@@ -8,6 +8,12 @@ from typing import Final
 
 from astrologer.localization.patterns import Text
 
+SOME_ENGLISH_NOTE: Final = "यहाँ कुछ पाठ अंग्रेज़ी में हैं: उनका हिंदी संस्करण अभी उपलब्ध नहीं है।"
+OWNER_APPROVED_NOTE: Final = (
+    "नियमों के पाठ, उनके सरल शब्दों में अर्थ और ज्योतिषी की टिप्पणियाँ यहाँ हिंदी में हैं। "
+    "यह हिंदी संचालक द्वारा स्वीकृत है; पंडित शास्त्री की समीक्षा लंबित है।"
+)
+
 TEXTS: Final[tuple[Text, ...]] = (
     # Labels and lead-ins.
     (
@@ -22,6 +28,19 @@ TEXTS: Final[tuple[Text, ...]] = (
         "JyotAI ने इसे ऊपर दिए गए योगों से पहले से लिखे पाठों के साथ, बिना AI के तैयार किया है; "
         "गणना से प्राप्त तथ्य ही प्रामाणिक हैं।",
     ),
+    # NEXT-V1-ENABLE-ALL (DRAFT): the notes of a Hindi answer (the English is for the sheet only).
+    ("Some texts here are in English: they have no Hindi version yet.", SOME_ENGLISH_NOTE),
+    (
+        "The rule texts, their plain words and the astrologer's commentaries are in Hindi here. "
+        "This Hindi is owner-approved; Pandit Shastri's review is pending.",
+        OWNER_APPROVED_NOTE,
+    ),
+    # NEXT-V1-ENABLE-ALL (DRAFT): the label of a reading shown before his itemised review.
+    (
+        "Owner-approved; Pandit Shastri's review pending",
+        "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित",
+    ),
+    ("Reviewed by Pandit Shastri", "पंडित शास्त्री द्वारा समीक्षित"),
     (
         "Approved by Pandit Shastri (general approval); itemised review after launch",
         "पंडित शास्त्री द्वारा स्वीकृत (सामान्य स्वीकृति); बिंदुवार समीक्षा लॉन्च के बाद",

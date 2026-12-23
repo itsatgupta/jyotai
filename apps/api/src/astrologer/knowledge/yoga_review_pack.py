@@ -3,15 +3,15 @@
 ``--write PATH`` renders ``docs/review/yoga-review-pack.md`` from the code itself (so the pack never
 differs from what the app checks): each yoga's condition as JyotAI checks it, its source quoted as
 printed, the variants found and a question on each; the fear-based yogas left out on the owner's
-instruction; and the thirteen DRAFT readings (``knowledge.yoga_interpretation``) with Approve /
+instruction; and the thirteen readings (``knowledge.yoga_interpretation``) with Approve /
 Approve with my edit / Hold / Reject.
 
 ``--apply PATH --approved-on YYYY-MM-DD [--channel TEXT]`` records his ticks on the readings:
 "Approve" -> ``REVIEWER_APPROVED``; "Approve with my edit" -> the edited text (it must pass the
 reading guard, else it is refused and named) with ``edited: true``; "Hold" -> ``HELD``; "Reject"
 -> ``REJECTED``.  A block with no tick, or more than one, is left as it is.  The corpus version
-goes up by one when anything changed.  Only his verdicts unlock a reading: the owner's approval
-alone does not.
+goes up by one when anything changed.  Since NEXT-V1-ENABLE-ALL the readings are shown on the
+owner's approval with his review pending; only his verdict makes one "Reviewed by Pandit Shastri".
 
 ``--pdf`` prints the pack to ``docs/review/yoga-review-pack.pdf`` (local headless Chrome) and
 copies it to ``~/Desktop/jyotai-review/yoga-pack.pdf``.
@@ -31,6 +31,7 @@ from typing import Final
 from astrologer.application.yogas import CONDITIONS, GAJAKESARI_SECOND_CONDITION, NAMES
 from astrologer.astrology.yogas import YogaKind
 from astrologer.composition.yoga_guard import reading_violation
+from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.yoga_interpretation import (
     CONDITION_SOURCES,
@@ -165,12 +166,13 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         "",
         "JyotAI now shows the yogas below as calculated facts: the name, the condition, how the "
         "chart meets it, and the planets and houses involved, with the source. It gives no "
-        "verdict on any yoga, no ranking and no strength, and it shows no reading of what a "
-        "yoga means until you approve it. The owner's approval alone does not unlock a reading.",
+        "verdict on any yoga, no ranking and no strength. It also shows the readings in Part 2: "
+        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
+        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
+        "reject.",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
-        f"{statuses.count('DRAFT')} DRAFT, {statuses.count('REVIEWER_APPROVED')} approved, "
-        f"{statuses.count('HELD')} held, {statuses.count('REJECTED')} rejected.",
+        f"{status_counts(statuses)}.",
         "- Calculation: `yogas-v2` (`apps/api/src/astrologer/astrology/yogas.py`; v2 adds "
         "Gajakesari yoga's second clause, NEXT-TRANSITS-01): sidereal, "
         "Lahiri, whole-sign houses from the D1 Lagna; the sign rulers, exaltation and "
@@ -218,13 +220,13 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         lines += [f"**Question:** {QUESTIONS[family]}", "", "Your answer:", ""]
     lines += ["### Not detected", "", NOT_DETECTED, ""]
     lines += [
-        f"## Part 2. Readings ({len(corpus.readings)}; DRAFT, shown nowhere)",
+        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), each saying what "
         "its cited verse links the yoga with, or that no source read states a reading. Parts of "
         "a verse about lifespan, death or other fear-based matters are left out, and named in "
-        "the note. Once approved, a reading is shown word for word under its yoga with the label "
-        '"Reviewed by Pandit Shastri".',
+        "the note. They are shown word for word with the yogas, a sentence two readings share only "
+        'once. Once you approve one, its label becomes "Reviewed by Pandit Shastri".',
         "",
     ]
     for index, reading in enumerate(corpus.readings, 1):
@@ -235,7 +237,7 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
         lines += [f"Status: **{reading.status}**.", ""]
-        if reading.status == "DRAFT":
+        if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",
                 "- [ ] Approve with my edit",
@@ -284,7 +286,7 @@ def apply_review(
     readings: list[YogaReading] = []
     for reading in corpus.readings:
         block = blocks.get(reading.reading_id)
-        if block is None or reading.status != "DRAFT":
+        if block is None or reading.status not in OPEN_FOR_REVIEW:
             readings.append(reading)
             continue
         choices = [match.group("choice") for match in _TICK.finditer(block)]

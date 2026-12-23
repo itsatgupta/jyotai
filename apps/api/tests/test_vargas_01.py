@@ -45,6 +45,11 @@ from astrologer.common.config import Settings
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.no_repeat import sentences
 from astrologer.composition.varga_guard import varga_reading_violation, varga_wording_violation
+from astrologer.knowledge.owner_approval import (
+    OWNER_APPROVED,
+    OWNER_APPROVED_LABEL,
+    REVIEWER_LABEL,
+)
 from astrologer.knowledge.plain_words_review import (
     WEB_VARGA_TEXTS,
     matching_text_approvals,
@@ -320,20 +325,24 @@ def test_the_walkthrough_follows_the_switch_and_says_each_sentence_once(area: st
     question = AREAS[area][0]
     off = _ask(question)
     on = _ask(question, panel=True)
-    assert "vargas" not in off
+    # Without the switch only the chart's reading, with its label (NEXT-V1-ENABLE-ALL).
+    assert "plain_words" not in off["vargas"] and len(off["vargas"]["readings"]) == 1
     block = on["vargas"]
     assert block["chart_type"] == DOMAIN_VARGAS[area].value and block["domain"] == area
     panel = block["plain_words"]
     assert panel["model_id"] == "none" and panel["template_version"] == "vargas-panel-v1"
     topics = [p["topic"] for p in panel["paragraphs"]]
-    assert topics[0] == "method" and topics[-1] == "pending" and topics[1] == "point"
+    assert topics[0] == "method" and topics[-1] == "reading" and topics[1] == "point"
     assert panel["paragraphs"][1]["body"] == "lagna"
     said = [s for p in panel["paragraphs"] for s in sentences(p["text"])]
     assert len(said) == len(set(said))
     for paragraph in panel["paragraphs"]:
+        if paragraph["topic"] == "reading":
+            assert varga_reading_violation(paragraph["text"]) is None
+            continue
         assert varga_wording_violation(paragraph["text"]) is None
         assert not SEX_WORDS.search(paragraph["text"])
-    assert block["readings"] == []
+    assert block["readings"] == off["vargas"]["readings"]
     # The answer itself does not change with the switch.
     assert {k: v for k, v in on.items() if k not in ("plain_words", "yogas", "vargas")} == {
         k: v for k, v in off.items() if k not in ("plain_words", "yogas", "vargas")
@@ -350,7 +359,9 @@ def test_the_d7_never_names_a_sex_count_or_childlessness() -> None:
         texts += [p["text"] for p in answer["vargas"]["plain_words"]["paragraphs"]]
         for text in texts:
             assert child_wording_violation(text) is None
-            assert not SEX_WORDS.search(text)
+            # The D7's reading quotes the verse's word once, as the gloss the guard allows by name,
+            # and says that JyotAI reads no child's sex from the D7.
+            assert not SEX_WORDS.search(text.replace("(पुत्र; the text says 'son')", ""))
             # The D7 result is never called odd or even (only the D1 sign is, to start the count).
             assert not re.search(r"(?:Lagna is|is in) \w+(?:,| in your D7,) an? (?:odd|even)", text)
     # The D7 walkthrough names the D1 sign's parity (how the count starts), never the result's.
@@ -519,25 +530,35 @@ def test_every_fixed_text_passes_the_varga_guard() -> None:
         assert varga_wording_violation(text) is None, title
 
 
-# --- the readings (DRAFT) and the review pack -------------------------------------------------
+# --- the readings and the review pack ---------------------------------------------------------
 
 
-def test_the_readings_are_draft_cited_and_pass_the_reading_guard() -> None:
+def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> None:
     corpus = active_varga_interpretation()
-    assert corpus.release_id == "jyotish.varga.interpretation@v1"
+    assert corpus.release_id == "jyotish.varga.interpretation@v2"
     assert [r.chart_type for r in corpus.readings] == ["d2", "d4", "d7", "d24"]
-    assert corpus.approved() == {}
+    assert corpus.approved() == {} and len(corpus.shown()) == 4
     for reading in corpus.readings:
-        assert reading.status == "DRAFT" and reading.verse.startswith("षोडशवर्गविवेकाध्यायः")
+        assert reading.status == OWNER_APPROVED and reading.verse.startswith("षोडशवर्गविवेकाध्यायः")
         assert all(source in VARGA_SOURCES for source in reading.source_ids)
         assert varga_reading_violation(reading.text) is None, reading.reading_id
         assert child_wording_violation(reading.text) is None, reading.reading_id
 
 
-def test_no_response_sends_a_draft_reading() -> None:
-    sent = json.dumps(_client(True).post("/api/v1/vargas", json={"birth_input": EXAMPLE}).json())
-    sent += json.dumps(_ask("What does my chart say about children?", panel=True))
-    assert not any(r.text in sent for r in active_varga_interpretation().readings)
+def test_each_chart_and_its_area_show_the_reading_with_its_label() -> None:
+    corpus = active_varga_interpretation()
+    page = _client(True).post("/api/v1/vargas", json={"birth_input": EXAMPLE}).json()
+    for shown, reading in zip(page["charts"], corpus.readings, strict=True):
+        ((sent,), last) = shown["readings"], shown["plain_words"]["paragraphs"][-1]
+        assert (sent["text"], sent["label"]) == (reading.text, OWNER_APPROVED_LABEL)
+        assert (last["topic"], last["label"]) == ("reading", OWNER_APPROVED_LABEL)
+        # The walkthrough leaves out only a sentence it already said.
+        assert set(sentences(last["text"])) <= set(sentences(reading.text))
+    answered = json.dumps(
+        _ask("What does my chart say about children?", panel=False), ensure_ascii=False
+    )
+    assert corpus.readings[2].text in answered
+    assert not any(corpus.readings[index].text in answered for index in (0, 1, 3))
 
 
 def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
@@ -564,15 +585,15 @@ def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
     c = chart(EXAMPLE)
     result = build_vargas(c, include_panel=False, corpus=approved)
     (reading,) = result.charts[2].readings
-    assert reading.label == "Reviewed by Pandit Shastri" and reading.text == corpus.readings[2].text
-    assert result.charts[0].readings == ()
+    assert reading.label == REVIEWER_LABEL and reading.text == corpus.readings[2].text
+    assert result.charts[0].readings[0].label == OWNER_APPROVED_LABEL
     beside = answer_vargas(
         c, "children", _facts(c), (5,), ("jupiter",), include_panel=False, corpus=approved
     )
     assert beside is not None and beside.plain_words is None and len(beside.readings) == 1
 
 
-def test_the_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> None:
+def test_the_pack_is_current_and_only_the_reviewers_ticks_make_one_reviewed() -> None:
     corpus = active_varga_interpretation()
     pack = PACK.read_text()
     assert pack == render(corpus)
@@ -580,7 +601,7 @@ def test_the_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> 
     assert PACK_PDF.exists() and PACK_PDF.stat().st_size > 10_000
     ticked = pack.replace("- [ ] Approve\n", "- [x] Approve\n", 1)
     updated, outcome = apply_review(ticked, corpus, approved_on=date(2026, 12, 20))
-    assert outcome["approved"] == ["varga.d2.subject.v1"] and updated.version == "v2"
+    assert outcome["approved"] == ["varga.d2.subject.v1"] and updated.version == "v3"
     assert set(updated.approved()) == {"d2"}
     edit = pack.replace("- [ ] Approve with my edit\n", "- [x] Approve with my edit\n", 1).replace(
         "Edit:\n", "Edit: The D2 is strong and will give wealth.\n", 1

@@ -2,14 +2,15 @@
 
 ``--write PATH`` renders ``docs/review/varga-review-pack.md`` from the code itself (so the pack
 never differs from what the app calculates and holds): how JyotAI calculates each divisional chart,
-each with its verse, the variants and a question (Part 1), and the four DRAFT readings
+each with its verse, the variants and a question (Part 1), and the four readings
 (``knowledge.varga_interpretation``) with each reading's verse and Approve / Approve with my edit /
 Hold / Reject (Part 2).
 
 ``--apply PATH --approved-on YYYY-MM-DD [--channel TEXT]`` records his ticks on the readings as
 the transit pack does: "Approve" -> ``REVIEWER_APPROVED``; "Approve with my edit" -> the edited text
 (it must pass the varga reading guard, else it is refused and named); "Hold" -> ``HELD``;
-"Reject" -> ``REJECTED``.  Only his verdicts unlock a reading: the owner's approval alone does not.
+"Reject" -> ``REJECTED``.  Since NEXT-V1-ENABLE-ALL the readings are shown on the owner's
+approval with his review pending; only his verdict makes one "Reviewed by Pandit Shastri".
 
 ``--pdf`` prints the pack to ``docs/review/varga-review-pack.pdf`` (local headless Chrome) and
 copies it to ``~/Desktop/jyotai-review/varga-pack.pdf``.
@@ -28,6 +29,7 @@ from typing import Final
 
 from astrologer.application.vargas import D7_NOTE, METHODS, NAMES, VARGA_CHARTS
 from astrologer.composition.varga_guard import varga_reading_violation
+from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.varga_interpretation import (
     CORPUS_FILE,
@@ -152,12 +154,13 @@ def render(corpus: VargaInterpretationCorpus) -> str:
         "Property answer the D4, a Children answer the D7 and an Education answer the D24, as "
         "calculated facts (the divisional Lagna, the divisional sign of the area's lord and "
         "kāraka, and where one is in the same sign as in the D1). JyotAI gives no verdict on a "
-        "divisional chart and shows no reading until you approve it. The owner's approval alone "
-        "does not unlock a reading.",
+        "divisional chart. It also shows the readings in Part 2: "
+        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
+        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
+        "reject.",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
-        f"{statuses.count('DRAFT')} DRAFT, {statuses.count('REVIEWER_APPROVED')} approved, "
-        f"{statuses.count('HELD')} held, {statuses.count('REJECTED')} rejected.",
+        f"{status_counts(statuses)}.",
         "- Calculation: `vargas-v2` (`apps/api/src/astrologer/astrology/vargas.py`), the "
         "edition's षोडशवर्गाध्यायः, read from the rendered pages of the project's PDF "
         "(2026-12-20). Verse numbers are the edition's; its colophon after the वर्गभेद section "
@@ -191,12 +194,12 @@ def render(corpus: VargaInterpretationCorpus) -> str:
                 lines += _source_block(source_id)
         lines += [f"**Question:** {question}", "", "Your answer:", ""]
     lines += [
-        f"## Part 2. Readings ({len(corpus.readings)}; DRAFT, shown nowhere)",
+        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), one per divisional "
-        "chart, each saying what the edition's षोडशवर्गविवेकाध्यायः names that chart for. Once "
-        "approved, a reading is shown word for word with the chart on the chart page and beside "
-        'its area\'s answer, with the label "Reviewed by Pandit Shastri". No reading of a '
+        "chart, each saying what the edition's षोडशवर्गविवेकाध्यायः names that chart for. Each "
+        "is shown word for word with the chart on the chart page and beside its area's answer; "
+        'once you approve one, its label becomes "Reviewed by Pandit Shastri". No reading of a '
         "planet's placement in a divisional chart is drafted: no verse read gives one, and "
         "JyotAI invents no rule.",
         "",
@@ -213,7 +216,7 @@ def render(corpus: VargaInterpretationCorpus) -> str:
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
         lines += [f"Status: **{reading.status}**.", ""]
-        if reading.status == "DRAFT":
+        if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",
                 "- [ ] Approve with my edit",
@@ -262,7 +265,7 @@ def apply_review(
     readings: list[VargaReading] = []
     for reading in corpus.readings:
         block = blocks.get(reading.reading_id)
-        if block is None or reading.status != "DRAFT":
+        if block is None or reading.status not in OPEN_FOR_REVIEW:
             readings.append(reading)
             continue
         choices = [match.group("choice") for match in _TICK.finditer(block)]

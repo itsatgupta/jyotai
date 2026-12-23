@@ -19,6 +19,9 @@ class Localization(BaseModel):
     texts_version: str = CATALOGUE_VERSION
     english_pending_review: tuple[str, ...] = ()
     pending_note: str | None = None
+    # NEXT-V1-ENABLE-ALL: the Hindi of a rule text, its plain words or a commentary is shown on the
+    # owner's approval, Pandit Shastri's review pending: one note says so.
+    owner_approved_note: str | None = Field(default=None, exclude_if=lambda value: value is None)
     untranslated: tuple[str, ...] = ()
     fallback: Literal["english"] | None = None
 

@@ -43,9 +43,11 @@ class TransitShown(BaseModel):
 class TransitParagraph(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    topic: Literal["basis", "sign", "dates", "nodes", "pending"]
+    topic: Literal["basis", "sign", "reading", "dates", "nodes", "pending"]
     text: str
     heading: str | None = None
+    # A reading's label (topic "reading"); left out of every other paragraph.
+    label: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class TransitsPanel(BaseModel):
@@ -60,7 +62,7 @@ class TransitsPanel(BaseModel):
 
 
 class ShownTransitReading(BaseModel):
-    """A reading the expert reviewer approved, shown word for word with its label."""
+    """A reading that may be shown (``knowledge.owner_approval``), word for word with its label."""
 
     model_config = ConfigDict(frozen=True)
 

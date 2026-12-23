@@ -1,4 +1,4 @@
-"""NEXT-YOGAS-01: "Yogas in your chart" (calculation only, cited conditions, DRAFT readings).
+"""NEXT-YOGAS-01: "Yogas in your chart" (calculation only, cited conditions, labelled readings).
 
 Synthetic births only.  Unit cases build a D1 from a calculated chart with the planets moved to
 the signs a case names (only signs, houses and rulers are read by the detection)."""
@@ -17,12 +17,11 @@ from fastapi.testclient import TestClient
 import astrologer.api.analyze as analyze_api
 from astrologer.application.consultation import ConsultationStore
 from astrologer.application.yogas import (
+    CHECKED_NOTE,
     CONDITIONS,
     DOMAIN_FAMILIES,
     NAMES,
     NO_VERDICT_NOTE,
-    PENDING_READINGS_NOTE,
-    READING_LABEL,
     answer_yogas,
     build_yogas,
     fixed_texts,
@@ -42,6 +41,11 @@ from astrologer.astrology.yogas import (
 from astrologer.birth.models import BirthInput
 from astrologer.common.config import Settings
 from astrologer.composition.yoga_guard import reading_violation, yoga_wording_violation
+from astrologer.knowledge.owner_approval import (
+    OWNER_APPROVED,
+    OWNER_APPROVED_LABEL,
+    REVIEWER_LABEL,
+)
 from astrologer.knowledge.yoga_interpretation import (
     CONDITION_SOURCES,
     NO_VERSE_LOCATED,
@@ -331,7 +335,7 @@ def _all_texts(result: Any) -> list[str]:
         result.lead,
         *result.notes,
         *(t for y in result.yogas for t in (y.condition, y.met, y.source_note) if t),
-        *(p.text for p in (panel.paragraphs if panel else ())),
+        *(p.text for p in (panel.paragraphs if panel else ()) if p.topic != "reading"),
         *(p.heading or "" for p in (panel.paragraphs if panel else ())),
     ]
 
@@ -340,8 +344,9 @@ def test_one_synthetic_chart_meets_one_yoga_of_every_family() -> None:
     result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH))
     assert {y.family for y in result.yogas} == set(YogaFamily)
     assert result.calculation_version == YOGAS_VERSION
-    assert result.notes == (NO_VERDICT_NOTE, PENDING_READINGS_NOTE, result.notes[2])
-    assert result.readings == ()  # every reading is DRAFT
+    assert result.notes == (NO_VERDICT_NOTE, CHECKED_NOTE)
+    assert [r.kind for r in result.readings] == list(dict.fromkeys(y.kind for y in result.yogas))
+    assert all(reading_violation(reading.text) is None for reading in result.readings)
     for item in result.yogas:
         assert item.condition == CONDITIONS[item.kind] and item.name == NAMES[item.kind]
         assert item.source_ids or item.source_note == NO_VERSE_LOCATED
@@ -354,7 +359,7 @@ def test_the_walkthrough_explains_each_yoga_once_and_repeats_no_sentence() -> No
     result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH))
     assert result.plain_words is not None
     paragraphs = result.plain_words.paragraphs
-    assert paragraphs[0].topic == "lagna" and paragraphs[-1].topic == "pending"
+    assert paragraphs[0].topic == "lagna" and paragraphs[-1].topic == "reading"
     assert [p.yoga_id for p in paragraphs if p.topic == "yoga"] == [y.yoga_id for y in result.yogas]
     sentences = [s for p in paragraphs for s in SENTENCE.split(p.text) if s.strip()]
     assert len(sentences) == len(set(sentences))
@@ -522,7 +527,7 @@ def test_the_endpoint_rejects_extra_fields_and_a_bad_birth() -> None:
     )
 
 
-# --- sources and readings (DRAFT) -----------------------------------------------------------
+# --- sources and readings -------------------------------------------------------------------
 
 
 def test_every_condition_source_is_quoted_and_dhana_and_budhaditya_say_no_verse_was_found() -> None:
@@ -536,11 +541,12 @@ def test_every_condition_source_is_quoted_and_dhana_and_budhaditya_say_no_verse_
     assert "गजकेसरी" in YOGA_SOURCES["bphs.hi.anekayoga.v1-2"].quote
 
 
-def test_thirteen_readings_all_draft_cited_and_guarded() -> None:
+def test_thirteen_readings_owner_approved_cited_and_guarded() -> None:
     corpus = active_yoga_interpretation()
-    assert corpus.release_id == "jyotish.yoga.interpretation@v1"
+    assert corpus.release_id == "jyotish.yoga.interpretation@v2"
     assert [r.kind for r in corpus.readings] == list(YogaKind)
-    assert {r.status for r in corpus.readings} == {"DRAFT"} and corpus.approved() == {}
+    assert {r.status for r in corpus.readings} == {OWNER_APPROVED} and corpus.approved() == {}
+    assert list(corpus.shown()) == list(YogaKind)
     for reading in corpus.readings:
         assert reading_violation(reading.text) is None, reading.reading_id
         assert set(reading.source_ids) <= set(YOGA_SOURCES)
@@ -552,15 +558,38 @@ def test_thirteen_readings_all_draft_cited_and_guarded() -> None:
         assert reading.drafted_by.model_id == "claude-opus-5-5"
 
 
-def test_no_draft_reading_reaches_any_response() -> None:
+def test_each_met_yogas_reading_is_shown_with_its_label_once_per_kind() -> None:
     corpus = active_yoga_interpretation()
-    sent = json.dumps(
+    result = (
         _client(plain_words_enabled=True)
         .post("/api/v1/yogas", json={"birth_input": ALL_FAMILIES_BIRTH})
-        .json(),
-        ensure_ascii=False,
+        .json()
     )
-    assert not any(reading.text in sent for reading in corpus.readings)
+    kinds = list(dict.fromkeys(yoga["kind"] for yoga in result["yogas"]))
+    assert [reading["kind"] for reading in result["readings"]] == kinds
+    assert {reading["label"] for reading in result["readings"]} == {OWNER_APPROVED_LABEL}
+    paragraphs = result["plain_words"]["paragraphs"]
+    in_panel = [p["text"] for p in paragraphs if p["topic"] == "reading"]
+    assert len(in_panel) == len(kinds)
+    full = {reading.kind.value: reading.text for reading in corpus.readings}
+    for reading in result["readings"]:
+        assert full[reading["kind"]].startswith(SENTENCE.split(reading["text"])[0])
+    assert all(("label" in p) == (p["topic"] == "reading") for p in paragraphs)
+    assert not any(p["topic"] == "pending" for p in paragraphs)
+    # A kind the chart does not meet sends no reading; a sentence is said once.
+    sent = json.dumps(result, ensure_ascii=False)
+    assert not any(r.text in sent for r in corpus.readings if r.kind.value not in kinds)
+    for texts in (paragraphs, result["readings"]):
+        said = [s for item in texts for s in SENTENCE.split(item["text"])]
+        assert len(said) == len(set(said))
+
+
+def test_a_source_only_a_reading_cites_is_sent_without_its_note_for_the_reviewer() -> None:
+    result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH))
+    conditions = {sid for yoga in result.yogas for sid in yoga.source_ids}
+    others = [source for source in result.sources if source.source_id not in conditions]
+    assert others and all(source.note == "" for source in others)
+    assert "manner of death" not in result.model_dump_json()
 
 
 def test_a_reading_the_reviewer_approved_is_shown_word_for_word_with_its_label() -> None:
@@ -583,9 +612,11 @@ def test_a_reading_the_reviewer_approved_is_shown_word_for_word_with_its_label()
         }
     )
     result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH), interpretation=approved)
-    (reading,) = result.readings
-    assert reading.kind is YogaKind.HARSHA and reading.label == READING_LABEL
-    assert reading.text == next(r.text for r in corpus.readings if r.kind is YogaKind.HARSHA)
+    reading = next(r for r in result.readings if r.kind is YogaKind.HARSHA)
+    assert reading.label == REVIEWER_LABEL
+    # Its sentences are the approved ones; one another reading said before is not said again.
+    text = next(r.text for r in corpus.readings if r.kind is YogaKind.HARSHA)
+    assert reading.text and text.startswith(reading.text)
 
 
 def _tick(sheet: str, reading_id: str, choice: str, edit: str = "") -> str:
@@ -598,7 +629,7 @@ def _tick(sheet: str, reading_id: str, choice: str, edit: str = "") -> str:
     return sheet[:start] + block + sheet[end:]
 
 
-def test_the_review_pack_is_current_and_only_the_reviewers_ticks_unlock_a_reading() -> None:
+def test_the_review_pack_is_current_and_only_the_reviewers_ticks_make_a_reading_reviewed() -> None:
     corpus = active_yoga_interpretation()
     text = PACK.read_text()
     assert text == render(corpus)
@@ -607,7 +638,7 @@ def test_the_review_pack_is_current_and_only_the_reviewers_ticks_unlock_a_readin
     updated, outcome = apply_review(
         _tick(text, "yoga.harsha.v1", "Approve"), corpus, approved_on=date(2027, 1, 1)
     )
-    assert outcome["approved"] == ["yoga.harsha.v1"] and updated.version == "v2"
+    assert outcome["approved"] == ["yoga.harsha.v1"] and updated.version == "v3"
     assert list(updated.approved()) == [YogaKind.HARSHA]
     # An edit that fails the reading guard is refused; nothing is unlocked.
     sheet = _tick(text, "yoga.raja.v1", "Approve with my edit", "It guarantees a strong rise.")

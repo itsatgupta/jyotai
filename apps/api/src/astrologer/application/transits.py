@@ -48,15 +48,16 @@ from astrologer.composition.transit_models import (
     TransitsPanel,
     TransitsResponse,
 )
+from astrologer.knowledge.owner_approval import reading_label
 from astrologer.knowledge.transit_interpretation import (
     TransitInterpretationCorpus,
+    TransitReading,
     active_transit_interpretation,
 )
 from astrologer.questions.transit_scope import TransitQuestion, TransitQuestionKind
 
 _LOGGER = logging.getLogger(__name__)
 
-READING_LABEL: Final = "Reviewed by Pandit Shastri"
 
 # --- fixed texts (Part F of the owner's sheet, DRAFT) --------------------------------------------
 
@@ -270,8 +271,11 @@ def _shown(planet: GocharaPlanet, zone: ZoneInfo) -> TransitShown:
 # --- the walkthrough ------------------------------------------------------------------------------
 
 
-def transits_panel(snapshot: GocharaSnapshot, timezone: str) -> TransitsPanel:
-    """How each transit house is counted, one paragraph per occupied sign; each sentence once."""
+def transits_panel(
+    snapshot: GocharaSnapshot, timezone: str, readings: Sequence[TransitReading] = ()
+) -> TransitsPanel:
+    """How each transit house is counted, one paragraph per occupied sign; each sentence once;
+    Saturn's and Jupiter's readings, with their label, after the sign each is in."""
     lagna = _title(snapshot.natal_lagna_sign.value)
     moon = _title(snapshot.natal_moon_sign.value)
     same = snapshot.natal_lagna_sign == snapshot.natal_moon_sign
@@ -305,11 +309,20 @@ def transits_panel(snapshot: GocharaSnapshot, timezone: str) -> TransitsPanel:
                 text=_cap(sentence),
             )
         )
+        bodies = {member.body.value for member in members}
+        paragraphs += [
+            TransitParagraph(
+                topic="reading", text=reading.text, label=reading_label(reading.status)
+            )
+            for reading in readings
+            if reading.body in bodies
+        ]
     paragraphs += [
         TransitParagraph(topic="dates", text=DATES_SENTENCE.format(timezone=timezone)),
         TransitParagraph(topic="nodes", text=NODES_SENTENCE),
-        TransitParagraph(topic="pending", text=PENDING_READINGS_NOTE),
     ]
+    if not readings:
+        paragraphs.append(TransitParagraph(topic="pending", text=PENDING_READINGS_NOTE))
     texts = say_once([paragraph.text for paragraph in paragraphs])
     return TransitsPanel(
         paragraphs=tuple(
@@ -361,38 +374,46 @@ def build_transits(
     others = tuple(item for item in shown if item.body not in {b.value for b in HIGHLIGHTED})
     label = date_label(snapshot.instant, zone)
     lead = TRANSITS_LEAD.format(date=label)
+    available = corpus.shown()
+    allowed = [
+        reading
+        for item in highlighted
+        if (reading := available.get((item.body, item.house_from_moon))) is not None
+    ]
+    _guarded([reading.text for reading in allowed], transit_reading_violation)
     notes = (
         HIGHLIGHT_NOTE,
         NO_VERDICT_NOTE,
-        PENDING_READINGS_NOTE,
+        *(() if allowed else (PENDING_READINGS_NOTE,)),
         TIMEZONE_NOTE.format(timezone=timezone),
         METHOD_NOTE,
     )
-    panel = transits_panel(snapshot, timezone) if include_panel else None
+    panel = transits_panel(snapshot, timezone, allowed) if include_panel else None
     _guarded(
         [
             lead,
             *notes,
             *(item.line for item in shown),
             *(item.moon_line for item in shown if item.moon_line),
-            *(paragraph.text for paragraph in (panel.paragraphs if panel else ())),
+            *(
+                paragraph.text
+                for paragraph in (panel.paragraphs if panel else ())
+                if paragraph.topic != "reading"
+            ),
             *(paragraph.heading or "" for paragraph in (panel.paragraphs if panel else ())),
         ]
     )
-    approved = corpus.approved()
     readings = tuple(
         ShownTransitReading(
             reading_id=reading.reading_id,
-            body=item.body,
-            house_from_moon=item.house_from_moon,
-            text=reading.text,
-            label=READING_LABEL,
+            body=reading.body,
+            house_from_moon=reading.house_from_moon,
+            text=text,
+            label=reading_label(reading.status),
             source_ids=reading.source_ids,
         )
-        for item in highlighted
-        if (reading := approved.get((item.body, item.house_from_moon))) is not None
+        for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)
     )
-    _guarded([reading.text for reading in readings], transit_reading_violation)
     return TransitsResponse(
         instant_utc=snapshot.instant.isoformat(),
         date_label=label,

@@ -1,4 +1,4 @@
-"""NEXT-TRANSITS-01: the sources and the readings of transits (gochara), all DRAFT.
+"""NEXT-TRANSITS-01: the sources and the readings of transits (gochara).
 
 **Sources.** :data:`TRANSIT_SOURCES` quotes Mantreswara's Phaladeepika, chapter 26 (Gocharaphala,
 "Transits of Planets"), in V. Subrahmanya Sastri's translation on wisdomlib, whose OCR the site
@@ -13,11 +13,11 @@ counted from the Moon, written by Claude Opus 5.5 in the engineering session (no
 says what the verse links that transit with.  Where the verse's result for a place is about
 illness, death, loss or other fear-based matters, the reading names only the area it concerns and
 does not restate it; what is left out is recorded (``left_out``) and shown in the review pack.
-Every record is ``DRAFT``: no answer, chart page or reply shows one until Pandit Shastri approves
-it through ``docs/review/transit-review-pack.md``
+Pandit Shastri reviews each through ``docs/review/transit-review-pack.md``
 (``python -m astrologer.knowledge.transit_review_pack --apply SHEET --approved-on YYYY-MM-DD``);
-the owner's approval alone does not unlock a reading.  Readings of the other planets' transits
-are not drafted.
+since NEXT-V1-ENABLE-ALL they are shown on the owner's approval of 2026-12-23 with his review
+pending (``knowledge.owner_approval``); only his verdict makes one reviewed.  Readings of the other
+planets' transits are not drafted.
 """
 
 import json
@@ -27,9 +27,10 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
+
 CORPUS_FILE: Final = "jyotish-transit-interpretation.json"
 CORPUS_ID: Final = "jyotish.transit.interpretation"
-ReadingStatus = Literal["DRAFT", "REVIEWER_APPROVED", "REJECTED", "HELD"]
 TransitReadingBody = Literal["saturn", "jupiter"]
 
 PHALADEEPIKA: Final = "Phaladeepika of Mantreswara, V. Subrahmanya Sastri's translation (wisdomlib)"
@@ -165,6 +166,7 @@ class TransitReading(BaseModel):
     status: ReadingStatus
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
+    owner_approval: OwnerApproval | None = None
     note_for_reviewer: str = ""
 
 
@@ -181,11 +183,20 @@ class TransitInterpretationCorpus(BaseModel):
         return f"{self.corpus_id}@{self.version}"
 
     def approved(self) -> dict[tuple[str, int], TransitReading]:
-        """The readings that may be shown: only those the expert reviewer approved."""
+        """The readings the expert reviewer approved item by item."""
         return {
             (reading.body, reading.house_from_moon): reading
             for reading in self.readings
             if reading.status == "REVIEWER_APPROVED" and reading.reviewer_approval is not None
+        }
+
+    def shown(self) -> dict[tuple[str, int], TransitReading]:
+        """The readings that may be shown: those the expert reviewer approved, and those the
+        owner approved while his review is pending (``knowledge.owner_approval``)."""
+        return {
+            (reading.body, reading.house_from_moon): reading
+            for reading in self.readings
+            if may_be_shown(reading.status, reading.reviewer_approval, reading.owner_approval)
         }
 
 

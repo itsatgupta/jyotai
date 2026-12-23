@@ -56,9 +56,11 @@ class VargaHouse(BaseModel):
 class VargaParagraph(BaseModel):
     model_config = ConfigDict(frozen=True)
 
-    topic: Literal["method", "point", "pending"]
+    topic: Literal["method", "point", "reading", "pending"]
     text: str
     body: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # A reading's label (topic "reading"); left out of every other paragraph.
+    label: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class VargaPanel(BaseModel):
@@ -74,7 +76,7 @@ class VargaPanel(BaseModel):
 
 
 class ShownVargaReading(BaseModel):
-    """A reading the expert reviewer approved, shown word for word with its label."""
+    """A reading that may be shown (``knowledge.owner_approval``), word for word with its label."""
 
     model_config = ConfigDict(frozen=True)
 
@@ -120,8 +122,8 @@ class VargasResponse(BaseModel):
 
 class VargaInAnswer(BaseModel):
     """Beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer: the "In
-    plain words" walkthrough of the divisional facts the answer states, and any reading the
-    expert reviewer approved.  The facts themselves are the answer's ``varga_factors`` section."""
+    plain words" walkthrough of the divisional facts the answer states, and the chart's
+    reading.  The facts themselves are the answer's ``varga_factors`` section."""
 
     model_config = ConfigDict(frozen=True)
 

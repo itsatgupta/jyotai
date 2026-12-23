@@ -1,9 +1,8 @@
 # ruff: noqa: E501 - a data module: each entry is one English text and its Hindi draft, unwrapped.
-"""NEXT-HINDI-01: Hindi DRAFTS of the expert-held texts, for Pandit Shastri (shown nowhere).
+"""NEXT-HINDI-01: Hindi DRAFTS of the expert-held texts, for Pandit Shastri.
 
-Keyed by the English text exactly as the app shows it. Nothing here is used by the app until the
-reviewer approves a draft (``docs/review/hindi-review-pack.md``); until then a Hindi answer shows
-the English text with one Hindi note.
+Keyed by the English text exactly as the app shows it. The app never reads this module: a
+Hindi answer shows only what the record (``knowledge.hindi_expert_texts``) approves.
 """
 
 from typing import Final

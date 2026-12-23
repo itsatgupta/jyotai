@@ -164,10 +164,10 @@ def render_slot(
     if kind == "DOM":
         return DOMAINS[value.lower()]
     if kind == "X":
-        # NEXT-HINDI-02: an expert-held text whose Hindi the reviewer approved is shown in Hindi.
-        from astrologer.knowledge.hindi_expert_texts import approved_hindi
+        # NEXT-HINDI-02: an expert-held text whose Hindi is approved is shown in Hindi.
+        from astrologer.knowledge.hindi_expert_texts import approved_for
 
-        approved = approved_hindi().get(value)
+        approved = approved_for(value)
         if approved is not None:
             return approved.hindi
         out.expert_texts.append(value)
@@ -191,6 +191,9 @@ def fill(entry: Entry, match: re.Match[str], nested: Nested, out: Rendering) -> 
     """The entry's Hindi with every slot filled; None if a slot could not be rendered."""
     values = match.groupdict()
     failed = False
+    # A nested text is set aside while the entry's own grammar is adjusted: an approved Hindi text
+    # is shown word for word (and any other was adjusted when it was filled itself).
+    nested_texts: list[str] = []
 
     def one(slot: re.Match[str]) -> str:
         nonlocal failed
@@ -200,11 +203,15 @@ def fill(entry: Entry, match: re.Match[str], nested: Nested, out: Rendering) -> 
         if rendered is None:
             failed = True
             return ""
+        if slot.group(1) in ("X", "T", "TL"):
+            nested_texts.append(rendered)
+            return f"\x00{len(nested_texts) - 1}\x00"
         return rendered
 
     text = _HINDI_SLOT.sub(one, entry.hi)
     # Two houses named by one slot take the plural: "9वें और 12वें भाव का" → "… भावों का".
     text = _TWO_HOUSES.sub(r"\1 भावों \2", text)
+    text = re.sub("\x00(\\d+)\x00", lambda found: nested_texts[int(found.group(1))], text)
     return None if failed else text
 
 

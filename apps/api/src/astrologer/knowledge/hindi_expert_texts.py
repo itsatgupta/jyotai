@@ -5,9 +5,12 @@ paraphrases and the astrologer's commentaries: ``knowledge.hindi_review_pack.par
 record in ``knowledge/data/jyotish-hindi-expert-texts.json``: its English as shown, its Hindi
 draft (``localization.expert_hindi``), each bound to its SHA-256, and a status:
 
-* ``DRAFT``: shown nowhere (the answer shows the English with one Hindi note);
+* ``DRAFT``: not shown (the answer shows the English with one Hindi note);
+* ``OWNER_APPROVED_REVIEW_PENDING`` (NEXT-V1-ENABLE-ALL, the owner's decision of 2026-12-23): the
+  draft is shown in Hindi answers instead of the English, with one note that Pandit Shastri's review
+  is pending; his verdict on it is still open;
 * ``REVIEWER_APPROVED``: approved by the reviewer (Pandit Shastri) as drafted or with his edit; a
-  Hindi answer then shows this Hindi instead of the English and the note;
+  Hindi answer then shows this Hindi without any note;
 * ``REJECTED``: the answer keeps the English with the note.
 
 :func:`apply_review` records the reviewer's ticks from the pack
@@ -20,14 +23,14 @@ Reject, one tick per item.  The pack's first printing is read too:
 An approved or edited Hindi may contain a Hindi guard word only where the item's
 approved exception allows it (``localization.expert_hindi_exceptions``); otherwise it is refused
 and named.  A record whose English or Hindi no longer matches its hash, or whose Hindi has a guard
-word no exception allows, is not shown (:func:`approved_hindi`).  Nothing is approved here.
+word no exception allows, is not shown (:func:`approved_hindi`).
 """
 
 import hashlib
 import json
 import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from functools import cache
 from pathlib import Path
@@ -36,12 +39,14 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
+from astrologer.composition.no_repeat import sentences
+from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, OWNER_APPROVED, OwnerApproval
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.localization.expert_hindi_exceptions import allowed_words
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-expert-texts.json"
 CORPUS_ID: Final = "jyotish.hindi.expert-texts"
-Status = Literal["DRAFT", "REVIEWER_APPROVED", "REJECTED"]
+Status = Literal["DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED"]
 
 
 def sha256(text: str) -> str:
@@ -73,9 +78,10 @@ class HindiExpertRecord(BaseModel):
     draft_sha256: str
     status: Status = "DRAFT"
     hindi: str | None = None
-    """The approved Hindi (the draft, or the reviewer's edit); None until approved."""
+    """The Hindi shown (the draft, or the reviewer's edit); None while DRAFT."""
     hindi_sha256: str | None = None
     approval: HindiApproval | None = None
+    owner_approval: OwnerApproval | None = None
 
 
 class HindiExpertCorpus(BaseModel):
@@ -132,14 +138,19 @@ class ApprovedHindi:
     hindi: str
     allowed: frozenset[str]
     """The guard words its approved exceptions allow."""
+    review_pending: bool = False
+    """Shown on the owner's approval; the reviewer's verdict is open."""
 
 
 def approved_from(corpus: HindiExpertCorpus) -> dict[str, ApprovedHindi]:
-    """English → approved Hindi, for every ``REVIEWER_APPROVED`` record still bound to its texts
+    """English → approved Hindi, for every record the reviewer approved, or the owner did with the
+    review pending, that is still bound to its texts
     (both hashes match) whose Hindi has no guard word outside its exceptions."""
     found: dict[str, ApprovedHindi] = {}
     for record in corpus.records:
-        if record.status != "REVIEWER_APPROVED" or record.hindi is None:
+        if record.status not in ("REVIEWER_APPROVED", OWNER_APPROVED) or record.hindi is None:
+            continue
+        if record.status == OWNER_APPROVED and record.owner_approval is None:
             continue
         if record.english_sha256 != sha256(record.english):
             continue
@@ -151,16 +162,87 @@ def approved_from(corpus: HindiExpertCorpus) -> dict[str, ApprovedHindi]:
             item_id=record.item_id,
             hindi=record.hindi,
             allowed=allowed_words(record.english_sha256),
+            review_pending=record.status == OWNER_APPROVED,
         )
     return found
 
 
 @cache
 def approved_hindi() -> Mapping[str, ApprovedHindi]:
-    """The approved Hindi of the expert-held texts, read once per process (none yet)."""
+    """The approved Hindi of the expert-held texts, read once per process."""
     if not RECORD.exists():
         return {}
     return approved_from(load_corpus())
+
+
+_BREAK: Final = re.compile(r"(?<=[।.!?])\s+")
+
+
+def sentence_map(approved: Mapping[str, ApprovedHindi]) -> dict[str, ApprovedHindi]:
+    """Each English sentence of the approved texts → its Hindi sentence, where the two have the
+    same number of sentences (every record does; tested).  A panel says a sentence once, so it
+    can show a text without one of its sentences."""
+    found: dict[str, ApprovedHindi] = {}
+    for english, item in approved.items():
+        parts, hindi = sentences(english), _BREAK.split(item.hindi.strip())
+        if len(parts) != len(hindi):
+            continue
+        for part, text in zip(parts, hindi, strict=True):
+            found.setdefault(part, replace(item, hindi=text))
+    return found
+
+
+@cache
+def approved_sentences() -> Mapping[str, ApprovedHindi]:
+    return sentence_map(approved_hindi())
+
+
+def approved_for(text: str) -> ApprovedHindi | None:
+    """The approved Hindi of an expert-held text, or of some of one's sentences; None when any
+    part of ``text`` has none."""
+    if (whole := approved_hindi().get(text)) is not None:
+        return whole
+    known = approved_sentences()
+    parts = [known.get(part) for part in sentences(text)]
+    items = [part for part in parts if part is not None]
+    if not items or len(items) != len(parts):
+        return None
+    return ApprovedHindi(
+        item_id=items[0].item_id,
+        hindi=" ".join(item.hindi for item in items),
+        allowed=frozenset().union(*(item.allowed for item in items)),
+        review_pending=any(item.review_pending for item in items),
+    )
+
+
+def approve_by_owner(
+    corpus: HindiExpertCorpus, approval: OwnerApproval
+) -> tuple[HindiExpertCorpus, list[str], list[str]]:
+    """The record with the owner's approval on every ``DRAFT`` item whose guard words its listed
+    exceptions allow, the items approved and the ones refused."""
+    approved: list[str] = []
+    refused: list[str] = []
+    records = []
+    for record in corpus.records:
+        if record.status == "DRAFT":
+            if words := unexcepted_words(record.english, record.draft):
+                refused.append(f"{record.item_id}: {', '.join(words)}")
+            else:
+                approved.append(record.item_id)
+                record = record.model_copy(
+                    update={
+                        "status": OWNER_APPROVED,
+                        "hindi": record.draft,
+                        "hindi_sha256": sha256(record.draft),
+                        "owner_approval": approval,
+                    }
+                )
+        records.append(record)
+    if not approved:
+        return corpus, approved, refused
+    version = f"v{int(corpus.version.removeprefix('v')) + 1}"
+    update = {"version": version, "records": tuple(records)}
+    return corpus.model_copy(update=update), approved, refused
 
 
 # --- recording the reviewer's ticks ---------------------------------------------------------------
@@ -232,7 +314,7 @@ def apply_review(
     unticked: list[str] = []
     for item_id, block in _blocks(sheet).items():
         record = records.get(item_id)
-        if record is None or record.status != "DRAFT":
+        if record is None or record.status not in OPEN_FOR_REVIEW:
             continue
         choices = [_CHOICES[match.group("choice")] for match in _TICK.finditer(block)]
         if len(choices) != 1:
@@ -244,7 +326,9 @@ def apply_review(
             continue
         choice = choices[0]
         if choice == "reject":
-            records[item_id] = record.model_copy(update={"status": "REJECTED"})
+            records[item_id] = record.model_copy(
+                update={"status": "REJECTED", "hindi": None, "hindi_sha256": None}
+            )
             rejected.append(item_id)
             continue
         hindi = record.draft

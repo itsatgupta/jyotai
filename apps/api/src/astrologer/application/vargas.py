@@ -55,6 +55,7 @@ from astrologer.composition.varga_models import (
     VargaPoint,
     VargasResponse,
 )
+from astrologer.knowledge.owner_approval import reading_label
 from astrologer.knowledge.varga_interpretation import (
     METHOD_SOURCE_IDS,
     VARGA_SOURCES,
@@ -64,7 +65,6 @@ from astrologer.knowledge.varga_interpretation import (
 
 _LOGGER = logging.getLogger(__name__)
 
-READING_LABEL: Final = "Reviewed by Pandit Shastri"
 VARGA_CHARTS: Final = (
     DivisionalChartType.D2,
     DivisionalChartType.D4,
@@ -335,9 +335,11 @@ def _walkthrough(
     roles: Mapping[str, str],
     *,
     vargottama: bool,
+    readings: Sequence[ShownVargaReading] = (),
 ) -> VargaPanel:
     """How each point's sign in ``kind`` is worked out: the method once, then one paragraph per
-    point in ``order`` (the Lagna first), then the pending note; each sentence said once."""
+    point in ``order`` (the Lagna first), then the chart's reading with its label, or the note
+    that none is shown; each sentence said once."""
     short = SHORT[kind]
     method = METHODS[kind]
     if vargottama:
@@ -356,7 +358,12 @@ def _walkthrough(
         paragraphs.append(
             VargaParagraph(topic="point", text=_point_sentence(subject, result, part), body=body)
         )
-    paragraphs.append(VargaParagraph(topic="pending", text=PENDING.format(short=short)))
+    paragraphs += [
+        VargaParagraph(topic="reading", text=reading.text, label=reading.label)
+        for reading in readings
+    ]
+    if not readings:
+        paragraphs.append(VargaParagraph(topic="pending", text=PENDING.format(short=short)))
     kept = say_once([paragraph.text for paragraph in paragraphs])
     shown = [
         paragraph.model_copy(update={"text": text})
@@ -491,7 +498,7 @@ def answer_vargas(
     corpus: VargaInterpretationCorpus | None = None,
 ) -> VargaInAnswer | None:
     """Beside a Wealth, Property, Children or Education answer: the walkthrough of its varga
-    facts (with the panel's switch) and any approved reading; None for another domain, or when
+    facts (with the panel's switch) and the chart's reading; None for another domain, or when
     there is nothing to show."""
     kind = DOMAIN_VARGAS.get(domain)
     if kind is None:
@@ -509,11 +516,13 @@ def answer_vargas(
             shown,
             roles,
             vargottama=any(parts[body].sign is parts[body].d1_sign for body in shown),
+            readings=readings,
         )
         problems = [
             problem
             for paragraph in panel.paragraphs
-            if (problem := varga_wording_violation(paragraph.text)) is not None
+            if paragraph.topic != "reading"
+            and (problem := varga_wording_violation(paragraph.text)) is not None
         ]
         if problems:  # a code defect: the walkthrough is left out, logged
             _LOGGER.error("varga_walkthrough_dropped domain=%s reason=%s", domain, problems[0])
@@ -547,8 +556,8 @@ def _key(kind: DivisionalChartType) -> VargaKey:
 def _readings(
     kind: DivisionalChartType, corpus: VargaInterpretationCorpus | None
 ) -> tuple[ShownVargaReading, ...]:
-    """The reading of ``kind`` Pandit Shastri approved, word for word, else nothing."""
-    reading = (corpus or active_varga_interpretation()).approved().get(kind.value)
+    """The reading of ``kind`` that may be shown, word for word with its label, else nothing."""
+    reading = (corpus or active_varga_interpretation()).shown().get(kind.value)
     if reading is None:
         return ()
     if (problem := varga_reading_violation(reading.text)) is not None:
@@ -559,7 +568,7 @@ def _readings(
             reading_id=reading.reading_id,
             chart_type=_key(kind),
             text=reading.text,
-            label=READING_LABEL,
+            label=reading_label(reading.status),
             source_ids=reading.source_ids,
         ),
     )
@@ -584,6 +593,7 @@ def build_vargas(
         signs = tuple(ZodiacSign)
         start = signs.index(lagna.sign)
         order = ["lagna", *(body.value for body in CelestialBody if body.value in parts)]
+        readings = _readings(kind, corpus)
         panel = (
             _walkthrough(
                 kind,
@@ -591,6 +601,7 @@ def build_vargas(
                 order,
                 {},
                 vargottama=any(part.sign is part.d1_sign for part in parts.values()),
+                readings=readings,
             )
             if include_panel
             else None
@@ -608,15 +619,20 @@ def build_vargas(
                     for number in range(1, 13)
                 ),
                 plain_words=panel,
-                readings=_readings(kind, corpus),
+                readings=readings,
             )
         )
-    notes = (NO_VERDICT_NOTE, PENDING_READINGS_NOTE, D7_NOTE, DISPLAY_NOTE, HOUSE_NOTE)
+    pending = () if any(shown.readings for shown in charts) else (PENDING_READINGS_NOTE,)
+    notes = (NO_VERDICT_NOTE, *pending, D7_NOTE, DISPLAY_NOTE, HOUSE_NOTE)
     texts = [VARGAS_LEAD, *notes]
     for shown in charts:
         texts.append(shown.method)
         if shown.plain_words is not None:
-            texts += [paragraph.text for paragraph in shown.plain_words.paragraphs]
+            texts += [
+                paragraph.text
+                for paragraph in shown.plain_words.paragraphs
+                if paragraph.topic != "reading"
+            ]
     _guarded(texts, varga_wording_violation)
     return VargasResponse(
         lead=VARGAS_LEAD,

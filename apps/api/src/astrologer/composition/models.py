@@ -833,6 +833,6 @@ class DetailedComposedAnswer(ComposedAnswer):
     yogas: YogasResponse | None = Field(default=None, exclude_if=lambda value: value is None)
     # NEXT-VARGAS-01: beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer
     # with a ``varga_factors`` section: the "In plain words" walkthrough of how each of its signs
-    # is worked out (only with the panel) and any reading the expert reviewer approved (none yet).
+    # is worked out (only with the panel) and its reading, with its label.
     # Serialized only when present, so every other response is unchanged.
     vargas: VargaInAnswer | None = Field(default=None, exclude_if=lambda value: value is None)

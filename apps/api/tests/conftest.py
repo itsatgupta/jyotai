@@ -112,7 +112,7 @@ def before_next_yogas(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture
-def before_next_vargas(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None) -> None:
     """NEXT-VARGAS-01: answers as they were before the divisional facts: no ``varga_factors``
     section in a Wealth, Property, Children or Education answer and no walkthrough beside it;
     earlier baselines reproduce byte for byte."""
@@ -126,6 +126,37 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch) -> None:
             monkeypatch.setitem(
                 domains.DOMAIN_CONFIGS, domain, dataclasses.replace(config, varga_factors=None)
             )
+
+
+@pytest.fixture
+def before_enable_all(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V1-ENABLE-ALL: the app as it was before the owner approved the drafts awaiting Pandit
+    Shastri: the readings of the four packs (corpora v1) and the Hindi of the expert-held texts
+    are DRAFT and shown nowhere; earlier baselines reproduce byte for byte."""
+    from astrologer.application import matching, transits, vargas, yogas
+    from astrologer.knowledge import hindi_expert_texts
+    from astrologer.knowledge.owner_approval import before_owner_approval
+    from astrologer.localization import localize
+
+    def clear() -> None:
+        localize.translate_text.cache_clear()
+        localize._translate_whole.cache_clear()
+
+    for module, name in (
+        (matching, "active_matching_interpretation"),
+        (transits, "active_transit_interpretation"),
+        (vargas, "active_varga_interpretation"),
+        (yogas, "active_yoga_interpretation"),
+    ):
+        v1 = before_owner_approval(getattr(module, name)()).model_copy(update={"version": "v1"})
+        monkeypatch.setattr(module, name, lambda v1=v1: v1)
+    for module in (hindi_expert_texts, localize):
+        monkeypatch.setattr(module, "approved_hindi", dict)
+        monkeypatch.setattr(module, "approved_sentences", dict)
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
 
 
 def pytest_configure(config: pytest.Config) -> None:
