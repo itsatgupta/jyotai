@@ -236,15 +236,15 @@ async function scan(page, label, results) {
   for (let y = 0; y < height; y += Math.floor(vh * 0.8)) {
     await page.evaluate((yy) => window.scrollTo(0, yy), y);
     await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
-    let items = await page.evaluate(collectInPage);
-    // NEXT-VARGAS-01: a filled input of the match form can read a fully transparent text colour
-    // for a frame right after a scroll (intermittent; never when observed a moment later, and its
-    // settled colour is the theme's). Re-read the viewport once; a text that stays transparent is
-    // still reported.
-    if (items.some((it) => it.colorStr === "rgba(0, 0, 0, 0)")) {
-      await page.waitForTimeout(250);
-      items = await page.evaluate(collectInPage);
-    }
+    // NEXT-HINDI-01: a running CSS transition would be read mid-way (or at its start value). The
+    // cause of NEXT-VARGAS-01's transparent match inputs was one: the app's reduced-motion rule
+    // gave every element `transition: all .01ms`, so this audit's own restore of the hidden text
+    // started a colour transition from transparent on every element, and the number inputs'
+    // -webkit-text-fill-color one often outlasted two frames. Reduced motion is now
+    // `transition: none`, the audit runs with reduced motion, and any transition here aborts it.
+    const running = await page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState !== "finished").map((a) => `${a.effect?.target?.tagName?.toLowerCase()} ${a.transitionProperty}`));
+    if (running.length) throw new Error(`CSS transitions running at scan time (${label}, y=${y}): ${running.slice(0, 5).join(", ")}`);
+    const items = await page.evaluate(collectInPage);
     await pixelBackdrops(page, items);
     for (const it of items) results.push(score(it, label));
   }
