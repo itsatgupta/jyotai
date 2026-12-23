@@ -268,8 +268,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "किसी वर्ष का पूरा उत्तर देखने के लिए उसे चुनें, या पूछें कि क्रम तय करने के लिए क्या चाहिए।",
         ("certainty",),
     ),
-    # NEXT-HINDI-02 (DRAFT): the follow-ups' fixed clarifications and limits, now reached by
-    # Devanagari follow-ups too.
+    # NEXT-HINDI-02 (owner-approved 2026-12-23): the follow-ups' fixed clarifications and
+    # limits, now reached by Devanagari follow-ups too.
     (
         "No approved comparison method is active for this domain.",
         "इस क्षेत्र के लिए तुलना की कोई स्वीकृत पद्धति सक्रिय नहीं है।",

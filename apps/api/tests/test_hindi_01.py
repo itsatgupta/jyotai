@@ -419,30 +419,60 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6"]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == len(CATALOGUE)
     assert len(parts[0].texts) == len(_web_hindi())
-    # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23); the texts
-    # this task added are listed in their sections as new (DRAFT, in use), each with its tick.
-    fresh = {part.section_id: hindi_review.new_texts(part) for part in parts}
-    assert sum(len(part.texts) for part in parts) - sum(map(len, fresh.values())) == 1474
-    assert {key: len(value) for key, value in fresh.items() if value} == NEW_IN_HINDI_02
+    # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23);
+    # NEXT-V1-RELEASE step 0: and the 40 that task added, with the allowed line "क्या चाहिए".
+    assert sum(len(part.texts) for part in parts) == 1474 + sum(ADDED_IN_HINDI_02.values()) == 1514
+    given = hindi_review.approvals()
     for part in parts:
-        if fresh[part.section_id]:
-            assert hindi_review.approved_on(part) is None
-            box = f"- [ ] Approve the {len(fresh[part.section_id])} new texts of {part.section_id}"
-            assert box in sheet
-        else:
-            assert hindi_review.approved_on(part) == "2026-12-23"
-    assert "DRAFT, in use." not in sheet and "- [ ] Approve all" not in sheet
-    assert sheet.count("Owner-approved (2026-12-23).") == 6 - len(NEW_IN_HINDI_02)
+        assert hindi_review.new_texts(part) == ()
+        assert hindi_review.approved_on(part) == "2026-12-23"
+        added = ADDED_IN_HINDI_02.get(part.section_id)
+        batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
+        assert batches == ([len(part.texts) - added, added] if added else [len(part.texts)])
+    assert "1514 owner-approved" in sheet and "0 DRAFT" in sheet
+    assert "DRAFT, in use" not in sheet and "- [ ]" not in sheet
+    ((pair, word, _),) = hindi_review._allowed_in(parts[2])
+    assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
+    assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
+    assert sheet.count("Owner-approved (2026-12-23).") == 6 + 1
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
-    owner = (REPO / "docs" / "review" / "hindi-texts-review.owner-2026-12-23.md").read_text()
+    review = REPO / "docs" / "review"
+    owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
     assert owner.startswith("> Ticked by engineering on the owner's written instruction")
     assert owner.count("- [x] Approve all") == 6 and "- [ ] Approve" not in owner
+    owner = (review / "hindi-texts-review.owner-2026-12-23-v1-release.md").read_text()
+    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+    assert owner.count("- [x] Approve the") == 5 and "- [ ] Approve" not in owner
 
 
-# The Hindi texts NEXT-HINDI-02 added after the owner's approval (DRAFT, in use): the Dasha view's
-# four labels (H1), two answer lines (H2), the follow-ups' fixed clarifications (H3) and the parser
-# pieces of the one-subject period line and the Dasha relationship clauses (H6).
-NEW_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H3": 19, "H6": 15}
+# The Hindi texts NEXT-HINDI-02 added after the owner's approval: the Dasha view's four labels
+# (H1), two answer lines (H2), the follow-ups' fixed clarifications (H3) and the parser pieces of
+# the one-subject period line and the Dasha relationship clauses (H6).
+ADDED_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H3": 19, "H6": 15}
+
+
+def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    tick = "Approve the allowed line with “चाहिए”"
+    sheet = hindi_review.render(record=record)
+    hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
+    assert hindi_review.allowed_lines(record) == {}
+    assert f"- [ ] {tick}" in hindi_review.render(record=record)
+    ticked = sheet.replace(f"- [ ] {tick}", f"- [x] {tick}")
+    outcome = hindi_review.apply_sheet(ticked, date(2026, 12, 23), record=record)
+    assert outcome["approved"] == [] and len(hindi_review.allowed_lines(record)) == 1
+    assert tick not in hindi_review.render(record=record)
+    # The line is the catalogue's own entry with a "certainty" allowance.
+    from astrologer.localization import texts_replies
+
+    line = hindi_review.ALLOWED_LINES[0][1]
+    assert [item[2] for item in texts_replies.TEXTS if item[0] == line and len(item) == 3] == [
+        ("certainty",)
+    ]
 
 
 def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections
