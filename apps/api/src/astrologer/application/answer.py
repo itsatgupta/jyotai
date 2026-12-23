@@ -92,6 +92,7 @@ from astrologer.knowledge.signification_tags import (
     SignificationTagSet,
     domain_view,
 )
+from astrologer.localization.models import Localization, localization_field
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import HealthQuestionScope, health_question_scope
@@ -123,6 +124,8 @@ class AnsweredPart(BaseModel):
 class AskJyotAIResult(DeterministicAnalysisResult):
     """Existing analysis response plus validated composed answers, in intent order."""
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     answers: tuple[DetailedComposedAnswer, ...] = ()
     # NEXT-LAUNCH-01: the parts of a combined question (empty for any other question), so the
     # web can offer follow-ups for each answered part.  Serialized only when present, so

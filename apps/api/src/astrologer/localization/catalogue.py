@@ -1,0 +1,40 @@
+"""NEXT-HINDI-01: every Hindi text the localization layer can show, by area (DRAFT for the owner).
+
+Each area module lists ``(English template, Hindi template)`` pairs, or triples whose third item
+names the Hindi guards a fixed one-line reply may use (it must name what it declines: the health
+line names illness, the child-sex line a child's sex).  The English template is the app's own
+fixed sentence with its values as slots (``localization.patterns``).  The owner signs the Hindi
+off in Part H of ``docs/review/plain-words-review.md``; until then they are DRAFT, in use.
+"""
+
+from typing import Final
+
+from astrologer.composition.hindi_guard import allow_line
+from astrologer.localization import texts_answers, texts_charts, texts_panel, texts_replies
+from astrologer.localization.models import CATALOGUE_VERSION
+from astrologer.localization.patterns import Entry, compile_entry
+
+__all__ = ["CATALOGUE", "CATALOGUE_VERSION"]
+
+
+AREAS: Final = (
+    ("answers", texts_answers.TEXTS),
+    ("replies", texts_replies.TEXTS),
+    ("panel", texts_panel.TEXTS),
+    ("charts", texts_charts.TEXTS),
+)
+
+
+def _entries() -> tuple[Entry, ...]:
+    entries: list[Entry] = []
+    for area, texts in AREAS:
+        for item in texts:
+            en, hi = item[0], item[1]
+            if len(item) == 3:
+                for sentence in hi.replace("। ", "।\n").splitlines():
+                    allow_line(sentence.strip(), *item[2])
+            entries.append(compile_entry(area, en, hi))
+    return tuple(entries)
+
+
+CATALOGUE: Final[tuple[Entry, ...]] = _entries()

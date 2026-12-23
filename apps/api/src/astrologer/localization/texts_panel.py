@@ -1,0 +1,169 @@
+"""NEXT-HINDI-01: Hindi DRAFT texts of the "In plain words" panel: the walkthroughs (how each fact
+is worked out), the glossary, the timing note and the panel's labels (see
+``localization.catalogue``).  The paraphrases and commentaries the panel quotes are expert-held:
+their lead-in is translated here, the text itself stays in English until Pandit Shastri approves
+its Hindi version."""
+
+from typing import Final
+
+from astrologer.localization.patterns import Text
+
+TEXTS: Final[tuple[Text, ...]] = (
+    # Labels and lead-ins.
+    (
+        "Prepared by JyotAI from the positions above with fixed texts, without AI; the "
+        "calculated positions are the source of truth.",
+        "JyotAI ने इसे ऊपर दी गई स्थितियों से पहले से लिखे पाठों के साथ, बिना AI के तैयार किया है; "
+        "गणना की गई स्थितियाँ ही प्रामाणिक हैं।",
+    ),
+    (
+        "Prepared by JyotAI from the yogas above with fixed texts, without AI; the calculated "
+        "facts are the source of truth.",
+        "JyotAI ने इसे ऊपर दिए गए योगों से पहले से लिखे पाठों के साथ, बिना AI के तैयार किया है; "
+        "गणना से प्राप्त तथ्य ही प्रामाणिक हैं।",
+    ),
+    (
+        "Approved by Pandit Shastri (general approval); itemised review after launch",
+        "पंडित शास्त्री द्वारा स्वीकृत (सामान्य स्वीकृति); बिंदुवार समीक्षा लॉन्च के बाद",
+    ),
+    # The Lagna and house lords.
+    (
+        "Your Lagna, the sign rising in the east at your birth, is {S}; your houses are counted "
+        "from it, one whole sign per house.",
+        "आपका लग्न, यानी आपके जन्म के समय पूर्व में उदित राशि, {S1} है; आपके भाव इसी से गिने "
+        "जाते हैं, हर भाव एक पूरी राशि।",
+    ),
+    ("Your {N} house is {S}.", "आपके {N1:e} भाव में {S1} राशि है।"),
+    (
+        "{S} is ruled by {P}, so {P} is your {N} lord.",
+        "{S1} का स्वामी {P1} है, इसलिए {P2} आपके {N1:e} भाव का स्वामी है।",
+    ),
+    ("{P} is placed in {S}, your {N} house.", "{P1} {S1} में, आपके {N1:e} भाव में स्थित है।"),
+    (
+        "House lord: Each sign has a ruling planet, and the lord of a house is the planet that "
+        "rules the sign that house falls in.",
+        "भाव का स्वामी: हर राशि का एक स्वामी ग्रह होता है, और किसी भाव का स्वामी वह ग्रह है जो उस भाव "
+        "में पड़ने वाली राशि का स्वामी है।",
+    ),
+    (
+        "So to find a house lord you take the house's sign and then that sign's ruler.",
+        "इसलिए भाव का स्वामी जानने के लिए उस भाव की राशि देखी जाती है, फिर उस राशि का स्वामी।",
+    ),
+    (
+        "JyotAI uses the classical rulership of the seven visible planets; {P} and {P} rule no "
+        "sign here.",
+        "JyotAI सात दृश्य ग्रहों के शास्त्रीय स्वामित्व का उपयोग करता है; यहाँ {P1} और {P2} किसी "
+        "राशि के स्वामी नहीं हैं।",
+    ),
+    # The Dasha walkthrough.
+    (
+        "Your Dasha periods start from {P}: at your birth it was in {NAK} nakshatra, whose lord "
+        "is {P}, so your Vimshottari sequence began with {P} Mahadasha.",
+        "आपकी दशाएँ {P1} से शुरू होती हैं: आपके जन्म के समय यह {NAK1} नक्षत्र में था, जिसका "
+        "स्वामी {P2} है, इसलिए आपका विंशोत्तरी क्रम {P3} महादशा से शुरू हुआ।",
+    ),
+    (
+        "The Mahadashas then follow a fixed order, {PL}, and the order repeats; inside each "
+        "Mahadasha the Antardashas follow the same order, starting with the Mahadasha's own "
+        "planet.",
+        "इसके बाद महादशाएँ एक तय क्रम में आती हैं, {PL1}, और यह क्रम दोहराया जाता है; हर "
+        "महादशा के भीतर अंतर्दशाएँ इसी क्रम में चलती हैं, महादशा के अपने ग्रह से शुरू होकर।",
+    ),
+    (
+        "On {D}, the date of this answer, {P} Mahadasha ({D} to {D}) is running, and inside it "
+        "{P} Antardasha ({D} to {D}).",
+        "इस उत्तर की तिथि, {D1} को, {P1} महादशा ({D2} से {D3}) चल रही है, और उसके भीतर {P2} "
+        "अंतर्दशा ({D4} से {D5})।",
+    ),
+    (
+        "The Dasha dates shown are calculated periods, not dates of events.",
+        "दिखाई गई दशा-तिथियाँ गणना की गई अवधियाँ हैं, घटनाओं की तिथियाँ नहीं।",
+    ),
+    (
+        "This answer reads your birth chart, not a period of time, so it gives no date.",
+        "यह उत्तर आपकी जन्म-कुंडली को पढ़ता है, किसी समय-अवधि को नहीं, इसलिए यह कोई तिथि नहीं देता।",
+    ),
+    # The glossary.
+    (
+        "Mahadasha: A Mahadasha is a main period of the Vimshottari system, named after the "
+        "planet whose turn it is, its lord.",
+        "महादशा: महादशा विंशोत्तरी पद्धति की मुख्य अवधि है, जिसका नाम उस ग्रह पर होता है जिसकी "
+        "बारी होती है, यानी उसका स्वामी।",
+    ),
+    (
+        "One Mahadasha follows another in the fixed Vimshottari order, and each lasts the years "
+        "set for its planet.",
+        "एक महादशा के बाद दूसरी, विंशोत्तरी के तय क्रम में आती है, और हर महादशा उतने वर्ष चलती "
+        "है जितने उसके ग्रह के लिए निर्धारित हैं।",
+    ),
+    (
+        "Kāraka: A kāraka is a planet the classical text names as a significator of a subject.",
+        "कारक: कारक वह ग्रह है जिसे शास्त्रीय ग्रंथ किसी विषय का सूचक बताता है।",
+    ),
+    (
+        "JyotAI names a kāraka for an area only where the source text names that planet for it, "
+        "and shows where the kāraka is placed as a calculated fact.",
+        "JyotAI किसी क्षेत्र के लिए कारक तभी बताता है जब मूल ग्रंथ उस क्षेत्र के लिए उस ग्रह का नाम "
+        "लेता है, और कारक कहाँ स्थित है, यह गणना से प्राप्त तथ्य के रूप में दिखाता है।",
+    ),
+    (
+        "Sign dignity: Sign dignity says whether a planet sits in one of its own signs, its sign "
+        "of exaltation or its sign of debilitation, or in none of these.",
+        "राशिगत स्थिति: राशिगत स्थिति बताती है कि कोई ग्रह अपनी स्वराशि में, अपनी उच्च राशि में या "
+        "अपनी नीच राशि में है, या इनमें से किसी में नहीं।",
+    ),
+    (
+        "JyotAI shows it as a calculated fact only, next to the rule it accompanies; it does not "
+        "use it to judge or weigh anything.",
+        "JyotAI इसे केवल गणना से प्राप्त तथ्य के रूप में, उस नियम के पास दिखाता है जिसके साथ यह "
+        "आता है; यह इसका उपयोग किसी बात को आँकने या तौलने के लिए नहीं करता।",
+    ),
+    # Significations in the walkthrough.
+    (
+        "Signification: {P}, placed in your D1 {N} house.",
+        "कारकत्व: {P1}, आपकी D1 कुंडली के {N1:e} भाव में स्थित।",
+    ),
+    (
+        "Signification: your D1 {N} house, {S}, whose lord is {P}.",
+        "कारकत्व: आपकी D1 कुंडली का {N1} भाव, {S1}, जिसका स्वामी {P1} है।",
+    ),
+    (
+        "Antardasha: An Antardasha is a sub-period inside a Mahadasha.",
+        "अंतर्दशा: अंतर्दशा किसी महादशा के भीतर की उप-अवधि है।",
+    ),
+    (
+        "Each Mahadasha is divided into nine Antardashas in the same fixed order, beginning with "
+        "the Mahadasha's own planet, and each Antardasha takes a share of the Mahadasha in "
+        "proportion to its planet's years in the {NUM}-year cycle.",
+        "हर महादशा नौ अंतर्दशाओं में बँटी होती है, उसी तय क्रम में, महादशा के अपने ग्रह से शुरू "
+        "होकर, और हर अंतर्दशा {NUM1} वर्ष के चक्र में अपने ग्रह के वर्षों के अनुपात में महादशा "
+        "का हिस्सा लेती है।",
+    ),
+    (
+        "Reviewed rule: A reviewed rule is a passage from the classical text Brihat Parashara "
+        "Hora Shastra that went through JyotAI's human review (the evidence shows by whom).",
+        "समीक्षित नियम: समीक्षित नियम शास्त्रीय ग्रंथ बृहत् पाराशर होरा शास्त्र का वह अंश है जो "
+        "JyotAI की मानवीय समीक्षा से गुज़रा है (किसने समीक्षा की, यह साक्ष्य में दिखता है)।",
+    ),
+    (
+        "The app quotes the reviewed wording as recorded and does not change it.",
+        "ऐप समीक्षित शब्दों को उसी रूप में उद्धृत करता है जैसे वे दर्ज हैं, और उन्हें नहीं बदलता।",
+    ),
+    (
+        "A rule applies to your chart only when its calculated condition is met.",
+        "कोई नियम आपकी कुंडली पर तभी लागू होता है जब उसकी गणना की गई शर्त पूरी होती है।",
+    ),
+    (
+        "D9 (Navamsa): The D9 or Navamsa is a divisional chart: each sign is divided into nine "
+        "equal parts of {DEG}, and each part corresponds to a sign, which becomes the planet's "
+        "Navamsa sign.",
+        "D9 (नवांश): D9 या नवांश एक वर्ग कुंडली है: हर राशि को {DEG1} के नौ बराबर भागों में "
+        "बाँटा जाता है, और हर भाग एक राशि से जुड़ा है, जो ग्रह की नवांश राशि बनती है।",
+    ),
+    (
+        "JyotAI shows D9 positions as calculated facts only; no reviewed method for reading them "
+        "has been approved yet.",
+        "JyotAI D9 स्थितियों को केवल गणना से प्राप्त तथ्यों के रूप में दिखाता है; इन्हें पढ़ने "
+        "की कोई समीक्षित पद्धति अभी स्वीकृत नहीं हुई है।",
+    ),
+)

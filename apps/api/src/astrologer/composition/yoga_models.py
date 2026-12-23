@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from astrologer.astrology.yogas import YOGAS_VERSION, YogaFamily, YogaKind
 from astrologer.knowledge.yoga_interpretation import YogaSource
+from astrologer.localization.models import Localization, localization_field
 
 YOGAS_RESPONSE_VERSION: Final = "yogas-response-v1"
 YOGAS_PANEL_VERSION: Final = "yogas-panel-v1"
@@ -76,6 +77,8 @@ class YogasResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     response_version: Literal["yogas-response-v1"] = YOGAS_RESPONSE_VERSION
     calculation_version: Literal["yogas-v2"] = YOGAS_VERSION
     domain: Literal["career", "wealth"] | None = None

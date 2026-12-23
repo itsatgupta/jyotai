@@ -22,6 +22,8 @@ from astrologer.astrology.swiss_ephemeris import (
 from astrologer.birth.models import BirthInput
 from astrologer.common.config import Settings
 from astrologer.composition.yoga_models import YogasResponse
+from astrologer.localization.localize import localize_model
+from astrologer.localization.models import Language, language_field
 
 router = APIRouter(prefix="/api/v1", tags=["yogas"])
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +35,8 @@ class YogasRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     birth_input: BirthInput
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
 
 @router.post("/yogas", response_model=YogasResponse, response_model_exclude_none=True)
@@ -55,4 +59,4 @@ async def yogas_in_your_chart(body: YogasRequest, request: Request) -> YogasResp
             detail="The yogas could not be shown.",
         ) from error
     _LOGGER.info("yogas_answered yogas=%d panel=%s", len(response.yogas), panel)
-    return response
+    return localize_model(response, body.language)

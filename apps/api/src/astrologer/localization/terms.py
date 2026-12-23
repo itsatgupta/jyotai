@@ -1,0 +1,142 @@
+"""NEXT-HINDI-01: the Hindi names the localization layer puts in place of the English ones.
+
+Fixed tables only (no language model): planets, signs, nakshatras, months, the areas of an
+answer, and ordinals written with Western digits ("10वाँ", "10वें", "10वीं") as the owner asked
+("numbers in Western digits").  Astrology terms keep their usual Hindi/Sanskrit form (लग्न,
+महादशा, भाव).  Every Hindi text built from these tables is DRAFT for the owner's sign-off
+(``docs/review/plain-words-review.md`` Part H).
+"""
+
+from typing import Final, Literal
+
+PLANETS: Final[dict[str, str]] = {
+    "Sun": "सूर्य",
+    "Moon": "चंद्रमा",
+    "Mars": "मंगल",
+    "Mercury": "बुध",
+    "Jupiter": "बृहस्पति",
+    "Venus": "शुक्र",
+    "Saturn": "शनि",
+    "Rahu": "राहु",
+    "Ketu": "केतु",
+}
+
+SIGNS: Final[dict[str, str]] = {
+    "Aries": "मेष",
+    "Taurus": "वृषभ",
+    "Gemini": "मिथुन",
+    "Cancer": "कर्क",
+    "Leo": "सिंह",
+    "Virgo": "कन्या",
+    "Libra": "तुला",
+    "Scorpio": "वृश्चिक",
+    "Sagittarius": "धनु",
+    "Capricorn": "मकर",
+    "Aquarius": "कुंभ",
+    "Pisces": "मीन",
+}
+
+NAKSHATRAS: Final[dict[str, str]] = {
+    "Ashwini": "अश्विनी",
+    "Bharani": "भरणी",
+    "Krittika": "कृत्तिका",
+    "Rohini": "रोहिणी",
+    "Mrigashirsha": "मृगशिरा",
+    "Ardra": "आर्द्रा",
+    "Punarvasu": "पुनर्वसु",
+    "Pushya": "पुष्य",
+    "Ashlesha": "आश्लेषा",
+    "Magha": "मघा",
+    "Purva Phalguni": "पूर्व फाल्गुनी",
+    "Uttara Phalguni": "उत्तर फाल्गुनी",
+    "Hasta": "हस्त",
+    "Chitra": "चित्रा",
+    "Swati": "स्वाति",
+    "Vishakha": "विशाखा",
+    "Anuradha": "अनुराधा",
+    "Jyeshtha": "ज्येष्ठा",
+    "Mula": "मूल",
+    "Purva Ashadha": "पूर्वाषाढ़ा",
+    "Uttara Ashadha": "उत्तराषाढ़ा",
+    "Shravana": "श्रवण",
+    "Dhanishtha": "धनिष्ठा",
+    "Shatabhisha": "शतभिषा",
+    "Purva Bhadrapada": "पूर्व भाद्रपद",
+    "Uttara Bhadrapada": "उत्तर भाद्रपद",
+    "Revati": "रेवती",
+}
+
+# Short and long English month names, as the answers print them ("9 Mar 2010", "Jan 1").
+MONTHS: Final[dict[str, str]] = {
+    "Jan": "जनवरी",
+    "Feb": "फ़रवरी",
+    "Mar": "मार्च",
+    "Apr": "अप्रैल",
+    "May": "मई",
+    "Jun": "जून",
+    "Jul": "जुलाई",
+    "Aug": "अगस्त",
+    "Sep": "सितंबर",
+    "Oct": "अक्टूबर",
+    "Nov": "नवंबर",
+    "Dec": "दिसंबर",
+}
+MONTH_NUMBERS: Final[tuple[str, ...]] = tuple(MONTHS.values())
+
+# The areas an answer can be about, in their capitalised and lower-case English forms.
+DOMAINS: Final[dict[str, str]] = {
+    "career": "करियर",
+    "marriage": "विवाह",
+    "wealth": "धन",
+    "property": "संपत्ति",
+    "children": "संतान",
+    "education": "शिक्षा",
+    "business": "व्यवसाय",
+    "travel": "जन्मस्थान से दूर निवास",
+    "residence away from birthplace": "जन्मस्थान से दूर निवास",
+    "residence away from the birthplace": "जन्मस्थान से दूर निवास",
+    "friends": "मित्र",
+    "spirituality": "आध्यात्मिकता",
+    "general": "सामान्य",
+    "health": "स्वास्थ्य",
+}
+
+ORDINAL_WORDS: Final[dict[str, int]] = {
+    "first": 1,
+    "second": 2,
+    "third": 3,
+    "fourth": 4,
+    "fifth": 5,
+    "sixth": 6,
+    "seventh": 7,
+    "eighth": 8,
+    "ninth": 9,
+    "tenth": 10,
+    "eleventh": 11,
+    "twelfth": 12,
+}
+
+# Hindi ordinal suffixes with Western digits: masculine direct ("10वाँ भाव"), masculine oblique or
+# plural ("10वें भाव में", "9वें और 10वें भावों"), feminine ("7वीं राशि").
+_IRREGULAR: Final[dict[int, tuple[str, str, str]]] = {
+    1: ("ला", "ले", "ली"),
+    2: ("रा", "रे", "री"),
+    3: ("रा", "रे", "री"),
+    4: ("था", "थे", "थी"),
+    6: ("ठा", "ठे", "ठी"),
+}
+OrdinalForm = Literal["", "e", "i"]
+
+
+def ordinal(number: int, form: OrdinalForm = "") -> str:
+    """``10`` → "10वाँ" (``form`` "" masculine), "10वें" ("e", oblique or plural), "10वीं" ("i")."""
+    direct, oblique, feminine = _IRREGULAR.get(number, ("वाँ", "वें", "वीं"))
+    suffix = oblique if form == "e" else feminine if form == "i" else direct
+    return f"{number}{suffix}"
+
+
+def hindi_list(items: list[str], conjunction: str = "और") -> str:
+    """ "शनि", "बुध" → "शनि और बुध"; three or more: "शनि, बुध और शुक्र"."""
+    if len(items) <= 1:
+        return "".join(items)
+    return f"{', '.join(items[:-1])} {conjunction} {items[-1]}"

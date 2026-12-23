@@ -33,6 +33,7 @@ from astrologer.composition.models import (
     PlannedDashaSegment,
 )
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
+from astrologer.localization.models import Localization, localization_field
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import health_question_scope
@@ -95,6 +96,8 @@ class ConsultationChoice(BaseModel):
 class ConsultationResponse(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     state: ConsultationTurn
     analysis: AskJyotAIResult | None = None
     reply: str | None = None

@@ -48,6 +48,7 @@ from astrologer.composition import (
     SeniorAstrologerComposer,
 )
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
+from astrologer.localization.localize import localize_model
 
 router = APIRouter(prefix="/api/v1", tags=["analysis"])
 logger = logging.getLogger(__name__)
@@ -120,7 +121,9 @@ def analyze(
     other request."""
     try:
         # NEXT-LAUNCH-01: an answer the guards left empty gets the fixed fallback line.
-        return with_answer_fallback(service.answer(request), "analyze")
+        return localize_model(
+            with_answer_fallback(service.answer(request), "analyze"), request.language
+        )
     except DeterministicContextInputError as error:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
@@ -175,8 +178,11 @@ def consultation(
     ``analyze``)."""
     try:
         # NEXT-LAUNCH-01: an answer or reply the guards left empty gets the fallback line.
-        return with_consultation_fallback(
-            ConsultationService(service, consultation_store).respond(request)
+        return localize_model(
+            with_consultation_fallback(
+                ConsultationService(service, consultation_store).respond(request)
+            ),
+            request.language,
         )
     except ConsultationError as error:
         raise HTTPException(

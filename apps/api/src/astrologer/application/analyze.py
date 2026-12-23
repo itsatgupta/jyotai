@@ -24,6 +24,7 @@ from astrologer.knowledge import (
     FactEvaluationProvenance,
     GovernedRuleEvaluator,
 )
+from astrologer.localization.models import Language, language_field
 from astrologer.questions import (
     QuestionIntent,
     QuestionIntentRouter,
@@ -44,6 +45,8 @@ class DeterministicAnalysisRequest(BaseModel):
     # NEXT-PROVISIONAL-01: also return matched provisional rules (labelled, kept apart from
     # the reviewed answer).  Off by default; with it off every response is unchanged.
     include_provisional: bool = False
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
     @field_validator("as_of")
     @classmethod

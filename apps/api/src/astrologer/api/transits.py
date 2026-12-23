@@ -26,6 +26,8 @@ from astrologer.astrology.swiss_ephemeris import (
 from astrologer.birth.models import BirthInput
 from astrologer.common.config import Settings
 from astrologer.composition.transit_models import TransitsResponse
+from astrologer.localization.localize import localize_model
+from astrologer.localization.models import Language, language_field
 
 router = APIRouter(prefix="/api/v1", tags=["transits"])
 _LOGGER = logging.getLogger(__name__)
@@ -40,6 +42,8 @@ class TransitsRequest(BaseModel):
 
     birth_input: BirthInput
     date: dt.date | None = Field(default=None, ge=EARLIEST_DATE, le=LATEST_DATE)
+    # NEXT-HINDI-01: the reply's language; "en" (the default) is every response as before.
+    language: Language = language_field()
 
 
 @router.post("/transits", response_model=TransitsResponse, response_model_exclude_none=True)
@@ -68,4 +72,4 @@ async def transits_now(body: TransitsRequest, request: Request) -> TransitsRespo
             detail="Transit calculation is temporarily unavailable.",
         ) from error
     _LOGGER.info("transits_answered dated=%s panel=%s", body.date is not None, panel)
-    return response
+    return localize_model(response, body.language)

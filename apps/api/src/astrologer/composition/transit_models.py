@@ -5,6 +5,7 @@ from typing import Final, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from astrologer.astrology.gochara import GOCHARA_VERSION
+from astrologer.localization.models import Localization, localization_field
 
 TRANSITS_RESPONSE_VERSION: Final = "transits-response-v1"
 TRANSITS_PANEL_VERSION: Final = "transits-panel-v1"
@@ -76,6 +77,8 @@ class TransitsResponse(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     response_version: Literal["transits-response-v1"] = TRANSITS_RESPONSE_VERSION
     calculation_version: Literal["gochara-v1"] = GOCHARA_VERSION
     instant_utc: str

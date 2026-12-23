@@ -48,6 +48,9 @@ OWNER_SHEET_2026_12_20 = REPO / "docs" / "review" / "plain-words-review.owner-20
 OWNER_SHEET_2026_12_20_VARGAS = (
     REPO / "docs" / "review" / "plain-words-review.owner-2026-12-20-vargas.md"
 )
+OWNER_SHEET_2026_12_20_PART_G = (
+    REPO / "docs" / "review" / "plain-words-review.owner-2026-12-20-part-g.md"
+)
 RECORD = REPO / "apps/api/src/astrologer/knowledge/data/jyotish-plain-words-texts.json"
 MATCHING_PDF = REPO / "docs" / "review" / "matching-review-pack.pdf"
 BIRTH = {
@@ -91,8 +94,8 @@ def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -
     record = json.loads(RECORD.read_text())
     assert record["label"] == "owner-approved, not independently certified"
     # 34 match-view texts and the 57 yoga texts of Part E (2026-12-20); since NEXT-VARGAS-01 also
-    # E58-E60 and the 40 Part F texts (2026-12-20).
-    assert len(record["approvals"]) == 34 + 57 + 3 + 40
+    # E58-E60 and the 40 Part F texts (2026-12-20); since NEXT-HINDI-01 the 42 of Part G.
+    assert len(record["approvals"]) == 34 + 57 + 3 + 40 + 42
 
 
 def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
@@ -109,6 +112,10 @@ def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     last = OWNER_SHEET_2026_12_20_VARGAS.read_text()
     approvals, outcome = apply_matching_texts(last, date(2026, 12, 20), approvals)
     assert len(outcome.approved) == 3 + 40 and outcome.unknown == ()
+    # NEXT-HINDI-01 step 0: the 42 Part G texts on top.
+    part_g = OWNER_SHEET_2026_12_20_PART_G.read_text()
+    approvals, outcome = apply_matching_texts(part_g, date(2026, 12, 20), approvals)
+    assert len(outcome.approved) == 42 and outcome.unknown == ()
     assert matching_texts_record(approvals) == json.loads(RECORD.read_text())
 
 

@@ -50,6 +50,7 @@ from astrologer.knowledge.matching_interpretation import (
     MatchingInterpretationCorpus,
     active_matching_interpretation,
 )
+from astrologer.localization.models import Localization, localization_field
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -189,6 +190,8 @@ READING_LABEL: Final = "Reviewed by Pandit Shastri"
 class MatchingResponse(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    # NEXT-HINDI-01: only a Hindi response carries it (every English one is unchanged).
+    localization: Localization | None = localization_field()
     response_version: Literal["matching-response-v1"] = MATCHING_RESPONSE_VERSION
     calculation_version: Literal["ashtakoot-v1"] = ASHTAKOOT_VERSION
     methodology: dict[str, str]

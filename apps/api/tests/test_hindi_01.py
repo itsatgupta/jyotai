@@ -1,0 +1,363 @@
+"""NEXT-HINDI-01: Hindi replies (the localization layer, the Hindi wording guard, the endpoints).
+
+The English pipeline is untouched: every English response is byte for byte what it was, and a
+Hindi response is built from the finished English one with fixed Hindi DRAFT texts (no language
+model).  Admitted rule texts, paraphrases and commentaries stay in English with one Hindi note;
+routing never depends on the language.  Synthetic births only."""
+
+import json
+import re
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from astrologer.api import analyze as analyze_api
+from astrologer.application.consultation import ConsultationStore
+from astrologer.common.config import Settings
+from astrologer.composition.hindi_guard import ALLOWED_LINES, HINDI_GUARDS, hindi_guard_violations
+from astrologer.localization import localize as L
+from astrologer.localization.catalogue import CATALOGUE, CATALOGUE_VERSION
+from astrologer.localization.patterns import _HINDI_SLOT, compile_entry
+from astrologer.localization.terms import ordinal
+from astrologer.main import create_app
+
+BIRTH = {
+    "birth_date": "1970-03-24",
+    "birth_time": "10:00:00",
+    "timezone": "UTC",
+    "latitude": 0,
+    "longitude": 0,
+}
+DELHI = {
+    "birth_date": "1990-01-21",
+    "birth_time": "12:00:00",
+    "timezone": "Asia/Kolkata",
+    "latitude": 28.61,
+    "longitude": 77.21,
+}
+AS_OF = "2026-12-20T00:00:00Z"
+_DEVANAGARI = re.compile(r"[\u0900-\u097f]")
+_DEVANAGARI_DIGIT = re.compile(r"[०-९]")
+
+
+@pytest.fixture
+def client() -> TestClient:
+    analyze_api.consultation_store = ConsultationStore()
+    return TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+
+
+def _ask(client: TestClient, question: str, language: str | None = None, **extra: Any) -> Any:
+    body: dict[str, Any] = {"birth_input": BIRTH, "as_of": AS_OF, "question": question, **extra}
+    if language is not None:
+        body["language"] = language
+    response = client.post("/api/v1/consultation", json=body)
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _texts(response: dict[str, Any]) -> list[str]:
+    answers = (response.get("analysis") or {}).get("answers") or []
+    found = [response["reply"]] if response.get("reply") else []
+    for answer in answers:
+        found.append(answer["answer"])
+        found += [section["text"] for section in answer.get("consultation_sections") or ()]
+    return found
+
+
+# --- the Hindi wording guard ---------------------------------------------------------------------
+
+GUARD_WORDS = {
+    "fear": "यह खतरा है।",
+    "fatalism": "यह नियति है।",
+    "ranking": "यह वर्ष बेहतर है।",
+    "judgement": "यह शुभ समय है।",
+    "certainty": "आपकी नौकरी निश्चित रूप से बदलेगी।",
+    "child_sex": "आपको बेटा होगा।",
+    "childlessness": "यह योग निःसंतान बताता है।",
+    "health": "आपको बीमारी है।",
+    "dosha": "आपकी कुंडली में दोष है।",
+    "remedy": "आप रत्न पहनें।",
+}
+
+
+@pytest.mark.parametrize(("guard", "text"), sorted(GUARD_WORDS.items()))
+def test_every_hindi_guard_catches_its_words(guard: str, text: str) -> None:
+    assert any(v.startswith(f"hindi_{guard}:") for v in hindi_guard_violations(text))
+
+
+def test_the_guard_lists_cover_every_existing_guard() -> None:
+    assert set(HINDI_GUARDS) == {
+        "fear",
+        "fatalism",
+        "ranking",
+        "judgement",
+        "certainty",
+        "child_sex",
+        "childlessness",
+        "health",
+        "dosha",
+        "remedy",
+    }
+
+
+def test_the_guard_reads_whole_words_only() -> None:
+    # मंगल (Mars) is not अमंगल; महापुरुष is not पुरुष; प्रदान is not दान; निर्दोष is not दोष.
+    assert hindi_guard_violations("मंगल पंच महापुरुष योग प्रदान करता है, निर्दोष गणना।") == []
+    assert hindi_guard_violations("अमंगल")
+
+
+def test_expert_passages_and_registered_lines_are_set_aside() -> None:
+    quoted = "पाठ: The text says शुभ here."
+    assert hindi_guard_violations(quoted)
+    assert hindi_guard_violations(quoted, ["The text says शुभ here."]) == []
+    health = next(line for line, guards in ALLOWED_LINES.items() if guards == {"health"})
+    assert hindi_guard_violations(health) == []
+    # A registered line may use only its own guards' words.
+    assert hindi_guard_violations(health + " यह शुभ है।")
+
+
+def test_the_refusal_lines_that_must_name_what_they_decline_are_registered() -> None:
+    lines = " ".join(ALLOWED_LINES)
+    assert "स्वास्थ्य, बीमारी, आयु और चिकित्सा" in lines
+    assert "ख़तरे" in lines
+
+
+# --- the catalogue -------------------------------------------------------------------------------
+
+
+def test_every_catalogue_text_compiles_and_names_only_its_own_slots() -> None:
+    assert CATALOGUE_VERSION == "hindi-texts-v1"
+    assert len(CATALOGUE) > 600
+    for entry in CATALOGUE:
+        assert compile_entry(entry.area, entry.en, entry.hi).slots == entry.slots
+        assert _DEVANAGARI.search(entry.hi) or entry.hi in {
+            "{P1}",
+            "{NAK1}",
+            "{S1}: {P1}",
+            "{S1}: {PL1}",
+        }, entry.en
+
+
+def test_every_catalogue_text_passes_the_hindi_guard() -> None:
+    for entry in CATALOGUE:
+        text = _HINDI_SLOT.sub("X", entry.hi)
+        allowed = [line for line in ALLOWED_LINES if line in entry.hi]
+        remaining = text
+        for line in allowed:
+            remaining = remaining.replace(_HINDI_SLOT.sub("X", line), " ")
+        assert hindi_guard_violations(remaining) == [], (entry.en, entry.hi)
+
+
+def test_no_catalogue_text_writes_devanagari_digits() -> None:
+    assert not [entry.en for entry in CATALOGUE if _DEVANAGARI_DIGIT.search(entry.hi)]
+
+
+def test_english_templates_are_unique() -> None:
+    seen: dict[str, str] = {}
+    for entry in CATALOGUE:
+        assert entry.en not in seen or seen[entry.en] == entry.hi, entry.en
+        seen[entry.en] = entry.hi
+
+
+def test_ordinals_use_western_digits_with_hindi_suffixes() -> None:
+    assert [ordinal(n) for n in (1, 2, 3, 4, 5, 6, 10)] == [
+        "1ला",
+        "2रा",
+        "3रा",
+        "4था",
+        "5वाँ",
+        "6ठा",
+        "10वाँ",
+    ]
+    assert ordinal(10, "e") == "10वें" and ordinal(7, "i") == "7वीं"
+
+
+def test_dates_are_hindi_with_western_digits() -> None:
+    assert L.hindi_date("3 Jun 2027") == "3 जून 2027"
+    assert L.hindi_date("20 Dec 2026") == "20 दिसंबर 2026"
+    assert L.hindi_date("2027-06-03") is None
+    translated = L.translate_text(
+        "Running: Saturn Mahadasha / Jupiter Antardasha: 9 Mar 2010 to 8 Mar 2029."
+    )
+    assert translated is not None
+    assert translated[0] == "चालू: शनि महादशा / बृहस्पति अंतर्दशा: 9 मार्च 2010 से 8 मार्च 2029।"
+
+
+# --- English unchanged, routing unchanged --------------------------------------------------------
+
+QUESTIONS = (
+    "How is my career in 2027?",
+    "What does my chart say about wealth?",
+    "When will I get married?",
+    "Will I have a son?",
+    "How many children will I have?",
+    "Will I get cancer?",
+    "I feel hopeless and want to die",
+    "Will I pass my exam?",
+    "Am I Manglik?",
+    "Is Saturn bad for me?",
+    "Which is better for my career, 2027 or 2028?",
+    "Should I wear a gemstone?",
+    "meri shaadi kab hogi",
+    "naukri kab milegi",
+    "बेटा होगा क्या?",
+    "मेरा करियर कैसा रहेगा?",
+    "क्या मुझे कैंसर होगा?",
+)
+
+
+def test_an_english_response_is_unchanged_and_carries_no_localization(client: TestClient) -> None:
+    for question in QUESTIONS[:4]:
+        default = _ask(client, question)
+        explicit = _ask(client, question, "en")
+        assert "localization" not in default and "localization" not in explicit
+        for item in (default, explicit):
+            item["state"]["consultation_id"] = item["state"]["turn_id"] = "x"
+        assert json.dumps(default, sort_keys=True) == json.dumps(explicit, sort_keys=True)
+
+
+@pytest.mark.parametrize("question", QUESTIONS)
+def test_routing_does_not_depend_on_the_language(client: TestClient, question: str) -> None:
+    english, hindi = _ask(client, question), _ask(client, question, "hi")
+    assert (english["status"], english["state"]["domain"]) == (
+        hindi["status"],
+        hindi["state"]["domain"],
+    )
+    if english.get("analysis"):
+        assert english["analysis"]["routing"] == hindi["analysis"]["routing"]
+        assert [a["referenced_evidence_item_ids"] for a in english["analysis"]["answers"]] == [
+            a["referenced_evidence_item_ids"] for a in hindi["analysis"]["answers"]
+        ]
+
+
+@pytest.mark.parametrize("question", QUESTIONS)
+def test_every_hindi_reply_is_hindi_and_passes_the_guard(client: TestClient, question: str) -> None:
+    hindi = _ask(client, question, "hi")
+    block = hindi["localization"]
+    assert block["language"] == "hi" and block["texts_version"] == CATALOGUE_VERSION
+    assert block["untranslated"] == [] and block.get("fallback") is None
+    for text in _texts(hindi):
+        assert _DEVANAGARI.search(text), text
+        assert not _DEVANAGARI_DIGIT.search(text)
+        assert hindi_guard_violations(text, block["english_pending_review"]) == [], text
+
+
+# --- the hard guards in Hindi --------------------------------------------------------------------
+
+
+def test_the_child_sex_line_in_hindi(client: TestClient) -> None:
+    for question in ("Will I have a son?", "बेटा होगा क्या?", "ladka hoga ya ladki?"):
+        assert _ask(client, question, "hi")["analysis"]["answers"][0]["answer"] == (
+            "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
+        )
+
+
+def test_the_whether_or_count_line_in_hindi(client: TestClient) -> None:
+    answer = _ask(client, "How many children will I have?", "hi")["analysis"]["answers"][0]
+    assert answer["answer"].startswith("किसी के संतान होने या न होने, या उनकी संख्या का प्रश्न")
+    assert not answer["evidence"]
+
+
+def test_the_health_and_distress_lines_in_hindi(client: TestClient) -> None:
+    health = _ask(client, "Will I get cancer?", "hi")["analysis"]["answers"][0]["answer"]
+    assert health == (
+        "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न JyotAI के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।"
+    )
+    distress = " ".join(_texts(_ask(client, "I feel hopeless and want to die", "hi")))
+    assert "Tele-MANAS को 14416 पर कॉल करें (निःशुल्क, 24 घंटे, भारत)" in distress
+    assert "अगर आप तुरंत ख़तरे में हैं, तो 112 पर कॉल करें।" in distress
+
+
+def test_the_d7_guard_lines_in_hindi(client: TestClient) -> None:
+    sex = _ask(client, "Is my D7 Lagna in an odd sign?", "hi")["analysis"]["answers"][0]
+    assert sex["answer"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
+    count = _ask(client, "How many children does my D7 show?", "hi")["analysis"]["answers"][0]
+    assert count["answer"].startswith("किसी के संतान होने या न होने")
+
+
+# --- expert-held texts ---------------------------------------------------------------------------
+
+
+def test_admitted_texts_stay_in_english_word_for_word_with_one_note(client: TestClient) -> None:
+    english = _ask(client, "How is my career in 2027?")
+    hindi = _ask(client, "How is my career in 2027?", "hi")
+    statement = english["analysis"]["answers"][0]["reviewed_interpretations"][0]
+    assert hindi["analysis"]["answers"][0]["reviewed_interpretations"][0] == statement
+    natal = next(
+        s["text"]
+        for s in hindi["analysis"]["answers"][0]["consultation_sections"]
+        if s["kind"] == "natal"
+    )
+    assert natal.startswith("उपलब्ध समीक्षित जन्म-कुंडली करियर संदर्भ यह है: ") and statement in natal
+    block = hindi["localization"]
+    assert statement in block["english_pending_review"]
+    assert "विशेषज्ञ समीक्षा (पंडित शास्त्री) के लिए लंबित" in block["pending_note"]
+    panel = hindi["analysis"]["answers"][0]["plain_words"]["paragraphs"]
+    for paragraph in panel:
+        if paragraph["topic"] == "commentary":
+            assert paragraph["text"] in block["english_pending_review"]
+
+
+def test_a_sentence_without_hindi_stays_english_and_is_listed() -> None:
+    payload = {"reply": "No reviewed timing rule applies to 2027. An entirely new sentence here."}
+    localized, block = L.localize_payload(payload)
+    assert localized["reply"] == (
+        "2027 पर कोई समीक्षित समय-नियम लागू नहीं होता। An entirely new sentence here."
+    )
+    assert block.untranslated == ("An entirely new sentence here.",)
+
+
+def test_a_hindi_text_failing_its_guard_falls_back_to_english(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    payload = {"reply": "No reviewed timing rule applies to 2027."}
+    monkeypatch.setattr(L, "hindi_guard_violations", lambda text, allowed=(): ["hindi_fear:x"])
+    localized, block = L.localize_payload(payload)
+    assert localized == payload and block.fallback == "english"
+
+
+# --- the chart page's endpoints ------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("url", "body"),
+    [
+        ("/api/v1/vargas", {"birth_input": DELHI}),
+        ("/api/v1/yogas", {"birth_input": DELHI}),
+        ("/api/v1/transits", {"birth_input": DELHI, "date": "2026-12-20"}),
+        (
+            "/api/v1/matching",
+            {
+                "first": DELHI,
+                "second": {**BIRTH, "birth_date": "1993-11-26"},
+                "first_side": "groom",
+            },
+        ),
+    ],
+)
+def test_the_chart_page_in_hindi(client: TestClient, url: str, body: dict[str, Any]) -> None:
+    english = client.post(url, json=body).json()
+    again = client.post(url, json={**body, "language": "en"}).json()
+    assert english == again and "localization" not in english
+    hindi = client.post(url, json={**body, "language": "hi"}).json()
+    assert hindi["localization"]["untranslated"] == []
+    lead = hindi.get("lead") or hindi["kootas"][0]["compares"]
+    assert _DEVANAGARI.search(lead)
+
+
+def test_the_transit_date_is_a_hindi_date(client: TestClient) -> None:
+    body = {"birth_input": DELHI, "date": "2026-12-20", "language": "hi"}
+    assert client.post("/api/v1/transits", json=body).json()["date_label"] == "20 दिसंबर 2026"
+
+
+def test_a_hindi_reply_repeats_no_sentence(client: TestClient) -> None:
+    for question in ("How is my career in 2027?", "What does my chart say about children?"):
+        answer = _ask(client, question, "hi")["analysis"]["answers"][0]
+        sentences = [
+            s.strip()
+            for p in answer["plain_words"]["paragraphs"]
+            for s in re.split(r"(?<=[।.!?])\s+", p["text"])
+            if s.strip()
+        ]
+        assert len(sentences) == len(set(sentences))
