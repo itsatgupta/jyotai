@@ -83378,6 +83378,8 @@
   },
   "devanagari_counts": {
     "chart_pages": 0,
+    "dasha_replies": 2,
+    "dasha_replies_structured_in_hindi": 2,
     "devanagari_digits": 0,
     "english_fallbacks": 0,
     "english_guard_violations": 0,
@@ -91440,6 +91442,12 @@
     "routing_identical": 47,
     "turns_per_language": 50,
     "untranslated_sentences": 0
+  },
+  "hindi_dasha_view_counts": {
+    "dasha_replies": 10,
+    "not_structured": 0,
+    "periods": 19,
+    "structured_in_hindi": 10
   },
   "hindi_journeys": [
     {

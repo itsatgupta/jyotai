@@ -10,6 +10,7 @@ import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from
 import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf } from "../lib/i18n";
+import { HINDI_MONTHS } from "../lib/hindi";
 import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
 
 const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spirituality", "Travel", "Friends"];
@@ -333,9 +334,17 @@ type ReplyPeriod = { mahadasha: string; antardasha: string; start: string; end: 
 const REPLY_BOUND = String.raw`(\d{4}-\d{2}-\d{2}T[^\s]+|\d{1,2} [A-Z][a-z]{2} \d{4})`;
 const DASHA_REPLY_PERIOD = new RegExp(String.raw`([A-Z][a-z]+) Mahadasha, ([A-Z][a-z]+) Antardasha:[\s\S]*?local overlap ${REPLY_BOUND} to ${REPLY_BOUND} \(end exclusive\)\.`, "g");
 
+// NEXT-HINDI-02: the same reply in Hindi, as the API's Hindi texts write it ("शनि महादशा, बृहस्पति
+// अंतर्दशा: … स्थानीय साझा समय 1 जनवरी 2027 से 1 जनवरी 2028 (अंतिम तिथि शामिल नहीं)।"; the bounds are
+// Hindi dates with Western digits, shown as written).
+const HINDI_REPLY_BOUND = String.raw`(\d{1,2} (?:${HINDI_MONTHS.join("|")}) \d{4})`;
+const HINDI_DASHA_REPLY_PERIOD = new RegExp(String.raw`(\S+) महादशा, (\S+) अंतर्दशा:[\s\S]*?स्थानीय साझा समय ${HINDI_REPLY_BOUND} से ${HINDI_REPLY_BOUND} \(अंतिम तिथि शामिल नहीं\)।`, "g");
+const HINDI_DASHA_MARKER = "गणना की गई विंशोत्तरी अवधियाँ ये हैं:";
+
 function parseDashaReply(reply: string): { intro: string; periods: ReplyPeriod[]; conclusion: string } | null {
-  if (!reply.includes("calculated Vimshottari periods are:")) return null;
-  const matches = [...reply.matchAll(DASHA_REPLY_PERIOD)];
+  const hindi = !reply.includes("calculated Vimshottari periods are:");
+  if (hindi && !reply.includes(HINDI_DASHA_MARKER)) return null;
+  const matches = [...reply.matchAll(hindi ? HINDI_DASHA_REPLY_PERIOD : DASHA_REPLY_PERIOD)];
   if (!matches.length || matches.some((item) => !formatReplyBound(item[3]) || !formatReplyBound(item[4]))) return null;
   const first = matches[0];
   const last = matches.at(-1)!;
@@ -349,6 +358,7 @@ function parseDashaReply(reply: string): { intro: string; periods: ReplyPeriod[]
 /** A period bound as the API wrote it: a date is shown as written; an ISO instant (an older
  * API) as its local date and time. */
 function formatReplyBound(value: string): string | null {
+  if (new RegExp(`^${HINDI_REPLY_BOUND}$`).test(value)) return value;
   return /^\d{1,2} [A-Z][a-z]{2} \d{4}$/.test(value) ? value : formatLocalInstant(value);
 }
 
@@ -364,7 +374,7 @@ function FollowUpReply({ reply, sections = [] }: { reply: string | null; section
   const dasha = parseDashaReply(reply);
   const context = sections.find((section) => section.kind === "dasha_context");
   const conclusion = dasha && context ? dasha.conclusion.replace(context.text, "").trim() : dasha?.conclusion;
-  if (dasha) return <div className="reply-periods"><p>{dasha.intro}</p><div className="reply-period-grid">{dasha.periods.map((period, index) => <article className="reply-period" key={`${period.start}-${period.end}`}><span className="eyebrow">Period {index + 1} · requested range overlap</span><h4>{period.mahadasha} Mahadasha</h4><strong>{period.antardasha} Antardasha</strong><p>{formatReplyBound(period.start)} → {formatReplyBound(period.end)} <span>(end exclusive)</span></p></article>)}</div>{context && <section className="consultation-section consultation-dasha_context"><h4>{t(DASHA_CONTEXT_HEADING)}</h4><p>{context.text}</p></section>}{conclusion && <p className="reply-limitation">{conclusion}</p>}<details className="reply-evidence"><summary>{t("View the full Dasha response")}</summary><p>{reply}</p><DashaContextFacts section={context} /></details></div>;
+  if (dasha) return <div className="reply-periods"><p>{dasha.intro}</p><div className="reply-period-grid">{dasha.periods.map((period, index) => <article className="reply-period" key={`${period.start}-${period.end}`}><span className="eyebrow">{tf("Period {n} · requested range overlap", { n: index + 1 })}</span><h4>{tf("{planet} Mahadasha", { planet: period.mahadasha })}</h4><strong>{tf("{planet} Antardasha", { planet: period.antardasha })}</strong><p>{formatReplyBound(period.start)} → {formatReplyBound(period.end)} <span>{t("(end exclusive)")}</span></p></article>)}</div>{context && <section className="consultation-section consultation-dasha_context"><h4>{t(DASHA_CONTEXT_HEADING)}</h4><p>{context.text}</p></section>}{conclusion && <p className="reply-limitation">{conclusion}</p>}<details className="reply-evidence"><summary>{t("View the full Dasha response")}</summary><p>{reply}</p><DashaContextFacts section={context} /></details></div>;
   const visible = reply.replace(/(\d{2}:\d{2}:\d{2})\.\d+(?=Z|[+-]\d{2}:\d{2})/g, "$1");
   const why = sections.find((section) => section.kind === "why");
   return <><p>{visible}</p>{(visible !== reply || why?.synthesis_links?.length) && <details className="reply-evidence"><summary>{t(why?.synthesis_links?.length ? "View synthesis citations" : "View exact response")}</summary>{visible !== reply && <p>{reply}</p>}<SynthesisCitations section={why} /></details>}</>;

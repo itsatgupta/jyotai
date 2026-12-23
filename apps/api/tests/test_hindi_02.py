@@ -8,6 +8,7 @@ Synthetic births only.
 """
 
 import json
+import re
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -395,3 +396,49 @@ def test_the_child_sex_line_answers_a_devanagari_question_in_both_languages(
     assert _text(english) == CHILD_SCOPE_REPLIES[ChildQuestionScope.CHILD_SEX]
     assert "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।" in _text(hindi)
     assert not (english.get("analysis") or {}).get("evidence_package", {}).get("items")
+
+
+# --- step 2: the Dasha reply's structured view in Hindi -------------------------------------------
+
+REPO = Path(__file__).resolve().parents[3]
+WEB_VIEW = REPO / "apps" / "web" / "src" / "components" / "QuestionAnalysis.tsx"
+
+
+@pytest.mark.parametrize(
+    ("birth", "first"),
+    (
+        ("H01", "How is my career in 2027?"),
+        ("H02", "How is my career in 2027?"),
+        ("H05", "How is my career in 2028?"),
+        ("H04", "How is my career in 2027?"),
+    ),
+)
+def test_a_hindi_dasha_reply_keeps_the_shape_the_web_reads(
+    client: TestClient, birth: str, first: str
+) -> None:
+    import consultation_quality_benchmark as benchmark
+
+    english = _journey(client, [first, "Which Dasha applies?"], birth)[-1]
+    hindi = _journey(client, [first, "कौन सी दशा लागू है?"], birth, "hi")[-1]
+    assert benchmark.DASHA_MARKER_EN in english["reply"]
+    assert benchmark.dasha_view(english["reply"], hindi["reply"]), hindi["reply"][:300]
+    # The Dasha context is shown under its heading and taken out of the closing line, in Hindi too.
+    context = next(s for s in hindi["consultation_sections"] if s["kind"] == "dasha_context")
+    assert context["text"] in hindi["reply"]
+
+
+def test_the_web_reads_the_api_s_hindi_dasha_words_and_months() -> None:
+    from astrologer.localization.terms import MONTHS
+
+    view = WEB_VIEW.read_text()
+    for words in (
+        "गणना की गई विंशोत्तरी अवधियाँ ये हैं:",
+        "महादशा, (\\S+) अंतर्दशा:",
+        "स्थानीय साझा समय",
+        "\\(अंतिम तिथि शामिल नहीं\\)।",
+    ):
+        assert words in view, words
+    web = (REPO / "apps" / "web" / "src" / "lib" / "hindi.ts").read_text()
+    months = re.search(r"HINDI_MONTHS: readonly string\[\] = \[(.*?)\];", web)
+    assert months is not None
+    assert json.loads(f"[{months.group(1)}]") == list(MONTHS.values())

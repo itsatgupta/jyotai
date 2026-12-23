@@ -679,6 +679,8 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         result["varga_answer_counts"] = _varga_answer_counts(result, responses)
         # v44 (NEXT-HINDI-01): every one of those flag-on responses, localized to Hindi.
         every_journey_in_hindi = _hindi_over(responses)
+        # v45 (NEXT-HINDI-02): their Dasha replies, as the web's structured view reads them.
+        dasha_views = dasha_view_counts(responses)
     # v34 (NEXT-PLAINWORDS-02): no ISO timestamp in any user-facing text of any journey.
     result["reply_date_counts"] = _reply_date_counts(result)
     # v40 (NEXT-MATCHING-01): "Match two charts" on its own synthetic pairs (after the date check,
@@ -704,6 +706,8 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["result_version"] = "consultation_quality_v45"
     result["comparison_baseline"] = "consultation_quality_v44"
     result["devanagari_journeys"], result["devanagari_counts"] = _run_devanagari()
+    if plain_words_pass:
+        result["hindi_dasha_view_counts"] = dasha_views
     return result
 
 
@@ -5577,6 +5581,65 @@ def _without_question(value: Any) -> Any:
     return value
 
 
+# The web's structured Dasha view (``QuestionAnalysis.tsx``, ``parseDashaReply``), ported: the
+# English reply's periods and the same reply's in Hindi.
+_REPLY_BOUND: Final = r"(\d{4}-\d{2}-\d{2}T[^\s]+|\d{1,2} [A-Z][a-z]{2} \d{4})"
+_DASHA_PERIOD_EN: Final = re.compile(
+    rf"([A-Z][a-z]+) Mahadasha, ([A-Z][a-z]+) Antardasha:[\s\S]*?local overlap {_REPLY_BOUND} "
+    rf"to {_REPLY_BOUND} \(end exclusive\)\."
+)
+
+
+def _hindi_dasha_period() -> re.Pattern[str]:
+    from astrologer.localization.terms import MONTHS
+
+    bound = rf"(\d{{1,2}} (?:{'|'.join(MONTHS.values())}) \d{{4}})"
+    return re.compile(
+        rf"(\S+) महादशा, (\S+) अंतर्दशा:[\s\S]*?स्थानीय साझा समय {bound} से {bound} "
+        r"\(अंतिम तिथि शामिल नहीं\)।"
+    )
+
+
+DASHA_MARKER_EN: Final = "calculated Vimshottari periods are:"
+DASHA_MARKER_HI: Final = "गणना की गई विंशोत्तरी अवधियाँ ये हैं:"
+
+
+def dasha_view(english: str, hindi: str) -> bool:
+    """Whether the Hindi reply gives the web's structured view the English reply's periods: the
+    same number, each with the Hindi names of its two lords and the Hindi dates of its bounds."""
+    from astrologer.localization.localize import hindi_date
+    from astrologer.localization.terms import PLANETS
+
+    periods = _DASHA_PERIOD_EN.findall(english)
+    found = _hindi_dasha_period().findall(hindi) if DASHA_MARKER_HI in hindi else []
+    return (
+        bool(periods)
+        and len(found) == len(periods)
+        and all(
+            (PLANETS[md], PLANETS[ad], hindi_date(start), hindi_date(end)) == tuple(hi_period)
+            for (md, ad, start, end), hi_period in zip(periods, found, strict=True)
+        )
+    )
+
+
+def dasha_view_counts(responses: list[dict[str, Any]]) -> dict[str, int]:
+    """v45: every recorded flag-on Dasha reply (the English reply listing calculated Vimshottari
+    periods) localized to Hindi: how many give the structured view (none may fail)."""
+    from astrologer.localization.localize import localize_payload
+
+    counts = Counter({"dasha_replies": 0, "structured_in_hindi": 0, "periods": 0})
+    for record in responses:
+        reply = record["response"].get("reply") or ""
+        if DASHA_MARKER_EN not in reply:
+            continue
+        localized, _ = localize_payload(record["response"])
+        counts["dasha_replies"] += 1
+        counts["periods"] += len(_DASHA_PERIOD_EN.findall(reply))
+        counts["structured_in_hindi"] += dasha_view(reply, localized.get("reply") or "")
+    counts["not_structured"] = counts["dasha_replies"] - counts["structured_in_hindi"]
+    return dict(counts)
+
+
 def _twin_routing(response: dict[str, Any]) -> Any:
     """``_routing`` without the question's own text (the request echo, a combined part)."""
     return _without_question(list(_routing(response)))
@@ -5622,6 +5685,7 @@ def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         tally[key] = 0
     tally["hindi_identical_to_the_english_twin_in_hindi"] = 0
     tally["followups"] = 0
+    tally["dasha_replies"] = tally["dasha_replies_structured_in_hindi"] = 0
     kinds: Counter[str] = Counter()
     rows: list[dict[str, Any]] = []
     for case in fixture["journeys"]:
@@ -5659,6 +5723,11 @@ def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                 tally["english_panels_checked"] += 1
                 tally["english_panels_repeating_a_sentence"] += _repeats(panel)
         for response, twin in zip(devanagari_hi, devanagari, strict=True):
+            if DASHA_MARKER_EN in (twin.get("reply") or ""):
+                tally["dasha_replies"] += 1
+                tally["dasha_replies_structured_in_hindi"] += dasha_view(
+                    twin["reply"], response.get("reply") or ""
+                )
             _check_hindi(response, twin, tally)
             for panel in _panels(response):
                 tally["hindi_panels_checked"] += 1

@@ -439,9 +439,10 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     assert owner.count("- [x] Approve all") == 6 and "- [ ] Approve" not in owner
 
 
-# The Hindi texts NEXT-HINDI-02 added after the owner's approval (DRAFT, in use): two answer lines
-# (H2) and the parser pieces of the one-subject period line and the Dasha relationship clauses (H6).
-NEW_IN_HINDI_02: dict[str, int] = {"H2": 2, "H6": 15}
+# The Hindi texts NEXT-HINDI-02 added after the owner's approval (DRAFT, in use): the Dasha view's
+# four labels (H1), two answer lines (H2) and the parser pieces of the one-subject period line and
+# the Dasha relationship clauses (H6).
+NEW_IN_HINDI_02: dict[str, int] = {"H1": 4, "H2": 2, "H6": 15}
 
 
 def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four sections

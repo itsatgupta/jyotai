@@ -266,6 +266,11 @@ export const HINDI: Record<string, string> = {
   "PERSONAL ATLAS": "निजी मानचित्र",
   "Pada": "चरण",
   "Period data unavailable.": "अवधि का डेटा उपलब्ध नहीं है।",
+  // NEXT-HINDI-02 (DRAFT): the Dasha reply's structured view.
+  "Period {n} · requested range overlap": "अवधि {n} · अनुरोधित अवधि से साझा समय",
+  "{planet} Mahadasha": "{planet} महादशा",
+  "{planet} Antardasha": "{planet} अंतर्दशा",
+  "(end exclusive)": "(अंतिम तिथि शामिल नहीं)",
   "Place of Birth": "जन्मस्थान",
   "Planet color key": "ग्रहों के रंगों की कुंजी",
   "Planets:": "ग्रह:",

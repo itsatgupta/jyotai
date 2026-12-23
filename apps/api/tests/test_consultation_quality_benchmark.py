@@ -3740,6 +3740,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     routing labels of :data:`V45_ROUTING_LABELS` after checking they are the only change there."""
     actual.pop("devanagari_journeys")
     actual.pop("devanagari_counts")
+    actual.pop("hindi_dasha_view_counts", None)
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3754,7 +3755,11 @@ def test_v45_changes_v44_only_by_the_routing_labels_and_three_hindi_journeys() -
     after = json.loads(RESULTS_V45.read_text())
     assert after["result_version"] == "consultation_quality_v45"
     assert after["comparison_baseline"] == "consultation_quality_v44"
-    assert set(after) == set(before) | {"devanagari_journeys", "devanagari_counts"}
+    assert set(after) == set(before) | {
+        "devanagari_journeys",
+        "devanagari_counts",
+        "hindi_dasha_view_counts",
+    }
     moved = {"result_version", "comparison_baseline", "hindi_journeys", "hindi_counts"}
     moved |= set(V45_ROUTING_LABELS)
     assert {key: after[key] for key in before if key not in moved} == {
@@ -3856,6 +3861,11 @@ def test_v45_devanagari_journeys_route_and_answer_as_their_twins_and_pass_every_
         "combined",
         "ranking",
     }
+    # Step 2: every Dasha reply gives the web's structured view in Hindi too.
+    assert counts["dasha_replies"] == counts["dasha_replies_structured_in_hindi"] > 0
+    views = after["hindi_dasha_view_counts"]
+    assert views["dasha_replies"] == views["structured_in_hindi"] > 0
+    assert views["not_structured"] == 0 and views["periods"] >= views["dasha_replies"]
     by_id = {row["id"]: row for row in after["devanagari_journeys"]}
     assert by_id["DG01"]["hindi"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
     assert by_id["DV14"]["domain"] == "marriage" and by_id["DV18"]["domain"] == "career"
