@@ -261,9 +261,12 @@ TEXTS: Final[tuple[Text, ...]] = (
         "नहीं है कि वह करियर के किस हिस्से की बात करता है, और अलग-अलग संकेत वाली दो अवधियों के "
         "लिए कोई स्वीकृत परंपरा नहीं है।",
     ),
+    # NEXT-HINDI-02: "क्या चाहिए" is "what is needed" (the ranking's preconditions), not advice; the
+    # guard's word edge now reads a word before a danda, so the line is allowed by name.
     (
         "Choose a year to see its full answer, or ask what would allow a ranking.",
         "किसी वर्ष का पूरा उत्तर देखने के लिए उसे चुनें, या पूछें कि क्रम तय करने के लिए क्या चाहिए।",
+        ("certainty",),
     ),
     (
         "What would allow a ranking?",

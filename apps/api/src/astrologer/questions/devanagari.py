@@ -25,9 +25,12 @@ from typing import Final
 
 DEV: Final = "\u0900-\u097f"
 """The Devanagari block (letters, vowel signs, virama, nukta, digits, danda)."""
-B: Final = rf"(?<![{DEV}])"
+LETTERS: Final = "\u0900-\u0963\u0971-\u097f"
+"""Its letters and signs: the block without the danda (।, ॥), the digits and the abbreviation
+sign, so a word just before a danda ("कब होगी।") is a whole word."""
+B: Final = rf"(?<![{LETTERS}])"
 """A Devanagari word's start: no Devanagari letter or sign before it."""
-E: Final = rf"(?![{DEV}])"
+E: Final = rf"(?![{LETTERS}])"
 """A Devanagari word's end: no Devanagari letter or sign after it."""
 DEVANAGARI: Final = re.compile(rf"[{DEV}]")
 
@@ -236,7 +239,7 @@ _HINGLISH_FUTURE: Final = (
     "jeeunga jiunga jiyunga jeeungi jiungi dekhunga dekhungi"
 ).split()
 FUTURE: Final = re.compile(
-    rf"{B}(?!(?:{alternation(*_NOT_FUTURE)}){E})[{DEV}]+(?:{alternation(*_FUTURE_ENDINGS)}){E}"
+    rf"{B}(?!(?:{alternation(*_NOT_FUTURE)}){E})[{LETTERS}]+(?:{alternation(*_FUTURE_ENDINGS)}){E}"
     rf"|\b(?:{'|'.join(_HINGLISH_FUTURE)})\b|{words('भविष्य', 'आगे चलकर')}|\bbhavishya\b"
 )
 # "currently", "now", "at present" (Hinglish abhi, aajkal, filhaal).

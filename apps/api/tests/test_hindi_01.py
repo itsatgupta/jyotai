@@ -546,11 +546,12 @@ def test_the_hindi_review_pack_is_current_and_drafts_every_expert_text() -> None
     assert [len(items) for _, _, items in parts] == [40, 47, 35]
     assert all(text in DRAFTS for _, _, items in parts for _, text in items)
     assert "not drafted yet" not in pack
-    # Shown nowhere: no app module reads the drafts.
+    # Shown nowhere: no app module reads the drafts (NEXT-HINDI-02: the record is built from them;
+    # the app reads only approved Hindi from the record: tests/test_hindi_02.py).
     package = REPO / "apps" / "api" / "src" / "astrologer"
-    readers = [
+    readers = sorted(
         path.relative_to(package).as_posix()
         for path in package.rglob("*.py")
-        if "expert_hindi" in path.read_text()
-    ]
-    assert readers == ["knowledge/hindi_review_pack.py"]
+        if "localization.expert_hindi import" in path.read_text()
+    )
+    assert readers == ["knowledge/hindi_expert_texts.py", "knowledge/hindi_review_pack.py"]

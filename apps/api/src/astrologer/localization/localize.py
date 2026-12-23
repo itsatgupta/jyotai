@@ -10,7 +10,9 @@ astrologer's commentaries, the readings under general approval with their justif
 quotations.  Their Hindi versions are DRAFT for Pandit Shastri
 (``docs/review/hindi-review-pack.md``)
 and are shown nowhere until he approves; the response lists them in ``localization`` so the web
-shows one short Hindi note that a Hindi version is pending expert review.
+shows one short Hindi note that a Hindi version is pending expert review.  NEXT-HINDI-02: a text
+whose Hindi he approved (``knowledge.hindi_expert_texts``) is shown in that Hindi instead, without
+the note; its guard words must be those its approved exceptions allow (none is approved yet).
 
 A sentence no pattern matches stays in English and is counted (``untranslated``); a Hindi text
 that fails the Hindi wording guard is never shown: the whole response falls back to English
@@ -27,6 +29,7 @@ from typing import Any, Final
 from pydantic import BaseModel, ValidationError
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
+from astrologer.knowledge.hindi_expert_texts import approved_hindi
 from astrologer.localization.catalogue import CATALOGUE
 from astrologer.localization.expert_texts import admitted_texts
 from astrologer.localization.models import Language, Localization
@@ -154,6 +157,9 @@ def _translate_whole(text: str) -> tuple[str, tuple[str, ...]] | None:
 
 
 def _nested(text: str, out: Rendering) -> str | None:
+    approved = approved_hindi().get(text)
+    if approved is not None:
+        return approved.hindi
     if text in admitted_texts():
         out.expert_texts.append(text)
         return text
@@ -235,8 +241,7 @@ def _localize_string(value: str, ctx: _Context, allow_any_expert: bool) -> str:
     if not _PROSE.search(value):
         return hindi_date(value) or value
     if value in ctx.expert or value in admitted_texts():
-        ctx.used_expert.append(value)
-        return value
+        return _expert(value, ctx)
     translated = translate_text(value)
     if translated is not None:
         hindi, experts = translated
@@ -246,14 +251,12 @@ def _localize_string(value: str, ctx: _Context, allow_any_expert: bool) -> str:
             return hindi
     if allow_any_expert:
         # A paraphrase or commentary with no Hindi lead-in: the whole text is expert-held.
-        ctx.used_expert.append(value)
-        return value
+        return _expert(value, ctx)
     # Sentence by sentence, keeping any that has no Hindi (counted).
     parts: list[str] = []
     for sentence in _SENTENCE.split(value):
         if sentence in ctx.expert or sentence in admitted_texts():
-            ctx.used_expert.append(sentence)
-            parts.append(sentence)
+            parts.append(_expert(sentence, ctx))
             continue
         found = _translate_whole(sentence)
         if found is not None and (allow_any_expert or all(_trusted(t, ctx) for t in found[1])):
@@ -280,8 +283,7 @@ def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = Fal
         if _skip(name):
             result[name] = item
         elif name in EXPERT_KEYS or (approved and name == "permitted_wording"):
-            _record_expert(item, ctx)
-            result[name] = item
+            result[name] = _record_expert(item, ctx)
         elif name == "commentary" and isinstance(item, dict):
             # The commentary's label is the paragraph's badge (a fixed label, see SKIP_KEYS).
             result[name] = {
@@ -293,16 +295,31 @@ def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = Fal
     return result
 
 
-def _record_expert(value: Any, ctx: _Context) -> None:
+def _expert(text: str, ctx: _Context) -> str:
+    """An expert-held text: its approved Hindi when the reviewer approved one, else the English
+    kept verbatim (listed, so the answer shows the note)."""
+    approved = approved_hindi().get(text)
+    if approved is not None:
+        ctx.hindi.append(approved.hindi)
+        return approved.hindi
+    ctx.used_expert.append(text)
+    return text
+
+
+def _record_expert(value: Any, ctx: _Context) -> Any:
+    """An expert-held field: each text with approved Hindi in Hindi, every other one kept and
+    listed."""
     if isinstance(value, str):
+        if approved_hindi().get(value) is not None:
+            return _expert(value, ctx)
         if _LATIN_RUN.search(value):
             ctx.used_expert.append(value)
-    elif isinstance(value, dict):
-        for item in value.values():
-            _record_expert(item, ctx)
-    elif isinstance(value, list):
-        for item in value:
-            _record_expert(item, ctx)
+        return value
+    if isinstance(value, dict):
+        return {key: _record_expert(item, ctx) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_record_expert(item, ctx) for item in value]
+    return value
 
 
 def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localization]:
@@ -313,7 +330,12 @@ def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localizat
     ctx = _Context()
     _collect_expert(payload, ctx)
     localized = _walk(payload, ctx)
-    violations = [v for text in ctx.hindi for v in hindi_guard_violations(text, ctx.used_expert)]
+    # NEXT-HINDI-02: an approved Hindi expert text may use only its approved exceptions' words;
+    # checked on its own, then set aside for the check of the texts around it.
+    shown = [a for a in approved_hindi().values() if any(a.hindi in text for text in ctx.hindi)]
+    violations = [v for a in shown for v in hindi_guard_violations(a.hindi) if v not in a.allowed]
+    allowed = [*ctx.used_expert, *(a.hindi for a in shown)]
+    violations += [v for text in ctx.hindi for v in hindi_guard_violations(text, allowed)]
     if violations:
         logger.warning("hindi_guard_fallback violations=%d", len(violations))
         return payload, Localization(fallback="english")

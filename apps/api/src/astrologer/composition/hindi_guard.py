@@ -28,7 +28,10 @@ import re
 from collections.abc import Iterable
 from typing import Final
 
-_DEV: Final = "\u0900-\u097f"
+# A word's edge: no Devanagari letter or sign beside it.  NEXT-HINDI-02: the danda (।, ॥), the
+# Devanagari digits and the abbreviation sign are in the same Unicode block but are not letters, so
+# a word just before a danda ("… अशुभ।") is a whole word too.
+_DEV: Final = "\u0900-\u0963\u0971-\u097f"
 _B: Final = rf"(?<![{_DEV}])"
 _E: Final = rf"(?![{_DEV}])"
 
