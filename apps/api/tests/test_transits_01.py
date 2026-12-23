@@ -709,6 +709,8 @@ def test_the_webs_texts_on_the_sheet_are_the_webs() -> None:
         (REPO / "apps/web/src/components" / name).read_text()
         for name in ("Transits.tsx", "Workspace.tsx")
     )
+    # NEXT-HINDI-01: the web wraps its texts in t("…") (a sentence around a link is three calls).
+    source = re.sub(r'\{t\("((?:[^"\\]|\\.)*)"\)\}', r"\1", source)
     web = re.sub(r"<[^>]+>", "", source)  # a link's markup inside a sentence
     for title, text in WEB_TRANSIT_TEXTS:
         for part in text.split(" · "):

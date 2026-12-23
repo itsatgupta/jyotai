@@ -2615,6 +2615,9 @@ def test_with_no_approval_recorded_the_run_reproduces_v35_exactly(
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     assert actual.pop("general_approval_counts")["items"] == 0
     assert actual.pop("panel_commentary_counts")["commentaries"] == 0
     assert actual["plain_words_counts"].pop("responses_with_a_held_timing_reading") == 0
@@ -2820,6 +2823,9 @@ def test_with_p1_to_p6_shown_and_no_panel_commentary_the_run_reproduces_v36_exac
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     commentaries = actual.pop("panel_commentary_counts")
     assert commentaries["commentaries"] == 0
     # v37's check of held readings (NEXT-PANEL-FIX: none is held, so 0) and v38's panel checks.
@@ -3268,6 +3274,9 @@ def test_with_no_yogas_and_the_old_match_lines_the_run_reproduces_v40_exactly(
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -3550,6 +3559,9 @@ def test_with_no_varga_facts_the_run_reproduces_v42_exactly(before_next_vargas: 
     assert actual.pop("varga_answer_counts")["answers_with_varga_facts"] == 0
     actual.pop("vargas_journeys")
     actual.pop("vargas_counts")
+    # NEXT-HINDI-01 (v44): the Hindi journeys set aside too.
+    actual.pop("hindi_journeys")
+    actual.pop("hindi_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
