@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, readingsLabelled } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -76,6 +76,8 @@ for (const theme of ["light", "dark"]) {
     const occupied = new Set(await section.locator(".transit-now").evaluateAll((items) => items.map((item) => item.getAttribute("data-sign")))).size;
     check(`${theme}: the walkthrough counts each occupied sign once`, signs === occupied, `${signs} of ${occupied}`);
   }
+  const labelled = await readingsLabelled(section);
+  check(`${theme}: Saturn's and Jupiter's readings carry their label`, labelled.ok, labelled.count);
   let found = (await section.innerText()).match(banned);
   check(`${theme}: no dosha, warning, fear, remedy or verdict word in "Transits now"`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));

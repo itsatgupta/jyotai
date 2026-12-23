@@ -8,3 +8,17 @@ export const LANG = process.env.AUDIT_LANG === "hi" ? "hi" : "en";
 export const L = (english) => (LANG === "hi" ? HINDI[english] ?? english : english);
 /** Start this browser context in the checked language. */
 export const initLanguage = (ctx) => ctx.addInitScript((language) => { if (language === "hi") localStorage.setItem("jyotai-language", "hi"); }, LANG);
+
+// NEXT-V1-ENABLE-ALL: a reading shown on the owner's approval carries this label, everywhere.
+export const READING_LABEL = L("Owner-approved; Pandit Shastri's review pending");
+/** Every reading of ``scope`` (beside the facts and in an open walkthrough) carries the label. */
+export async function readingsLabelled(scope) {
+  const labels = await scope.locator("[data-reading], [data-topic=reading]").evaluateAll((items) => items.map((item) => item.querySelector(".provisional-badge")?.textContent ?? ""));
+  return { count: labels.length, ok: labels.length > 0 && labels.every((label) => label === READING_LABEL) };
+}
+/** The visible text of ``scope`` without its readings and quoted verses (words of the sources). */
+export async function textWithoutReadings(scope) {
+  let text = await scope.innerText();
+  for (const part of (await scope.locator("[data-reading], [data-topic=reading], q").allInnerTexts()).sort((a, b) => b.length - a.length)) if (part) text = text.split(part).join(" ");
+  return text;
+}

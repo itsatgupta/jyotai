@@ -12,7 +12,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, readingsLabelled, textWithoutReadings } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -80,7 +80,10 @@ for (const theme of ["light", "dark"]) {
     check(`${theme}: the walkthrough explains each yoga once`, (await walkthrough.locator("[data-topic=yoga]").count()) === count);
   }
   await section.locator(".yogas-sources > summary").click();
-  const sectionText = await section.innerText();
+  // The readings and verses keep their sources' words ("says that one born with it ... is famous").
+  const labelled = await readingsLabelled(section);
+  check(`${theme}: every reading carries its label`, labelled.ok, labelled.count);
+  const sectionText = await textWithoutReadings(section);
   const found = sectionText.match(banned);
   check(`${theme}: no strength, ranking, outcome or fear-based word in the section`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));
@@ -92,7 +95,8 @@ for (const theme of ["light", "dark"]) {
     await beside.waitFor({ timeout: 30000 });
     const shown = await beside.locator(".yoga-item").evaluateAll((items) => items.map((item) => item.getAttribute("data-family")));
     check(`${theme}: "${question}" shows only its domain's yogas`, shown.length > 0 && shown.every((family) => families.includes(family)), shown.join(","));
-    const text = (await beside.innerText()).match(banned);
+    check(`${theme}: every reading beside "${question}" carries its label`, (await readingsLabelled(beside)).ok);
+    const text = (await textWithoutReadings(beside)).match(banned);
     check(`${theme}: no strength, ranking, outcome or fear-based word beside "${question}"`, text === null, text?.[0] ?? "");
     check(`${theme}: no horizontal overflow after "${question}"`, !(await overflowing(page)));
     await beside.screenshot({ path: path.join(out, `${theme}-${index}-beside-answer.png`) });
