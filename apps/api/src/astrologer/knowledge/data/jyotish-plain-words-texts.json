@@ -672,6 +672,216 @@
       "title": "Transits: walkthrough, Cancer: Ketu (example: 2026-12-20)",
       "text_sha256": "0ff134a6a74ec7b8e1e4a09b6182336ccf7799daf27b76e4fcf4531ca28d0e7c",
       "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: lead",
+      "text_sha256": "c5b444d50b6ab0a429466fd7cd0535dbf171fb0e4b3573a18e9d44bcb9862e35",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: no verdict",
+      "text_sha256": "5f51b7d04aa58eabec6fdbea241a7600d3813c8f72a6f67ac5e8cfa278c14976",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: readings pending",
+      "text_sha256": "d15c7948172d334c5d9f6baada80d76b9f3e55193ee035b34f2263105f8ff6ce",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: the D7",
+      "text_sha256": "8041dad3594d4fa94e2f0a81a07af4be59b7ffa4d0439934956b501ac97f4e41",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: which chart beside which answer",
+      "text_sha256": "32c1904cec33ca3b55861bdca48d835a1a4529ba8948f8579cb5396350681236",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: houses",
+      "text_sha256": "95fe8fed722d2573d98a61b21d6e24d9b803703eb30c46067cc9b7b3b825ee9f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Method: D2 (Hora)",
+      "text_sha256": "6632f55a046fd0538bcecb86febdada97c1a8812a653905a25cffd6137b34f86",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Method: D4 (Chaturthamsha)",
+      "text_sha256": "6c2ef5eea38b681ab201dde8deb87a5b923467466155dd34257de43eaa4504f9",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Method: D7 (Saptamsha)",
+      "text_sha256": "e9b711d11e40475826e3126125fe21a7407fbc4c3a49719cc0853204a121810b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Method: D24 (Chaturvimshamsha)",
+      "text_sha256": "429ba187c9d6a311c1f6b0edc60bfa75018ad77a472711789bce7b5e6a54f09f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Answer and walkthrough: vargottama",
+      "text_sha256": "9b46ef1b8f0b514a49f9c118120c8ea57fea151b16fdfa0df3c20af6850eb2c1",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Answer: framing line",
+      "text_sha256": "1d2a3ee4b80a2b7d772a5bff55919dc13bf5ff508a822c99da15b5990d81eaa3",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Walkthrough: readings pending",
+      "text_sha256": "6f94d14129dd7956209fa9c4136266aaaca51b98fb58cea0625548b365d7d11b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: tabs (web)",
+      "text_sha256": "42c09b5562ea9e2406b2f3d241c6a69c64b298e11ed856a80c243d2fea077535",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: while loading (web)",
+      "text_sha256": "446a160be4e769959c29c88c5bdc8f8940c0a10bc5960cd6e443f5ca9e965e6f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: if the charts cannot be loaded (web)",
+      "text_sha256": "6ac7df86d7043ced55d55288a1d4dbf52ddf9095299a7d3acbad2ec14a1fd636",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: the note's heading (web)",
+      "text_sha256": "600abe54d3341076edc898785e604102bcdd3a6fcd836876f7f231908aa4cbc0",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: the verse (web)",
+      "text_sha256": "2dde2a8110f482de6273ef6325b87c8f12b07d0cc7e4b42105a5de9268a7e01e",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: the table's heading (web)",
+      "text_sha256": "0ad8aefde6e492acd40ca3b64ba4ffc0d70ce19b8232176b976a1091e0ef89b8",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: table columns (web)",
+      "text_sha256": "9c8977c591721dcc429644bc62ee895293372757be0b780cae3f890cb6ca54ac",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Chart page: the part and same-sign cells (web)",
+      "text_sha256": "9ee384f5b8e21283dcefa7ee3e1673ec5638a3ba2f7e65be6bc28d3fa63912a5",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Answer: section headings (web)",
+      "text_sha256": "9e55780c90bfd5aaf6fd6dfa424c9753fb36e131414c4df1252a9830d90c8773",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Answer and chart page: walkthrough heading (web)",
+      "text_sha256": "96607d29989b28018822aea219893ed629c7acf984ecfc972dcffb5bb84d2f41",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Wealth answer, the D2 section (example: 1990-01-21)",
+      "text_sha256": "a66b6c9670ccd9407b3b0fabe659b7d2f0692f37ecfa81b7374398f8829f624d",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Wealth walkthrough, the Lagna in the D2 (example: 1990-01-21)",
+      "text_sha256": "985c37e01e0f056845491192519f3af3b3bb0b3038242376789940d8045119a2",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Wealth walkthrough, Venus in the D2 (example: 1990-01-21)",
+      "text_sha256": "25d92ec7f1180b9a52e22ef484d8acab900df6ef248555f5a91e43b800c47b6b",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Wealth walkthrough, Saturn in the D2 (example: 1990-01-21)",
+      "text_sha256": "4fb1b4f56248824d2dbba33a4cfb521c35ae2a871e73c973f9b0895192381abd",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Wealth walkthrough, Jupiter in the D2 (example: 1990-01-21)",
+      "text_sha256": "d578966a828d3b75c4d4172cc9b8fe507bea40775df6f1e7ce5135130b34b132",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property answer, the D4 section (example: 1990-01-21)",
+      "text_sha256": "3ef61df8973c008bb88820ce15658d3446bca78dbbd5847d8085545604235b96",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property walkthrough, the Lagna in the D4 (example: 1990-01-21)",
+      "text_sha256": "9e13736e2f9409ab133ea83c654ac1e0bff9ae1a9c6068f4ce9a8e2969c99dc2",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property walkthrough, the Moon in the D4 (example: 1990-01-21)",
+      "text_sha256": "b3a229f914573097c4d82763db51db64b1b404971ab55c3fa7bad2471b694605",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property walkthrough, Mars in the D4 (example: 1990-01-21)",
+      "text_sha256": "d5bd2395ca5de4bab232b35a03c1d5ccb93415b1cf869799b1a17c265e8104fd",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property walkthrough, Jupiter in the D4 (example: 1990-01-21)",
+      "text_sha256": "2c02effb383161e8266b2abebcb2347b8716652d7e2465e7725712f888fea215",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Property walkthrough, Venus in the D4 (example: 1990-01-21)",
+      "text_sha256": "7bcaa5009d9b2c88506b5d5b86b82df45bda9a9a5529ac8018763a82ea8f9180",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Children answer, the D7 section (example: 1990-01-21)",
+      "text_sha256": "66340a4c2bad1e4511645be85556b8624399e27fb3616f28ea24cdaf080bc13c",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Children walkthrough, the Lagna in the D7 (example: 1990-01-21)",
+      "text_sha256": "bb88aa12bfc8437d891290d77937eecdee0cc4b238f1314b1338b7fe4b02bd94",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Children walkthrough, the Sun in the D7 (example: 1990-01-21)",
+      "text_sha256": "93ddfc05d74193c6bac5b2605fa96b04015e746c1a93c75f9fbdc9f2ea2f9ef1",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Children walkthrough, Jupiter in the D7 (example: 1990-01-21)",
+      "text_sha256": "a556669ffdd5740b3d7d78bcbed53ba3cf39f0d37b2929eb402548a9f0b03eea",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Education answer, the D24 section (example: 1990-01-21)",
+      "text_sha256": "530ce859aae21ea077d2e95edbeb749efb53821a498726448fc6fd3b77e21a6f",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Education walkthrough, the Lagna in the D24 (example: 1990-01-21)",
+      "text_sha256": "a9369d1720d427e3eaff8cc4349ef7d5f383615ea413b8406e666a231c344c39",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Education walkthrough, the Sun in the D24 (example: 1990-01-21)",
+      "text_sha256": "ad9ff9baf9560c560d115e39d59687cc99fba8bb7038475020c25490496fbfb4",
+      "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Vargas: Education walkthrough, Mercury in the D24 (example: 1990-01-21)",
+      "text_sha256": "fc531f9b4e56dc3b2f726f1b4e5d88abe8d112f4245a5f121c449ea188052384",
+      "approved_on": "2026-12-20"
     }
   ]
 }
