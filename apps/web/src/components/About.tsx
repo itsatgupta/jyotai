@@ -3,6 +3,7 @@ import { useState } from "react";
 import { CONSENT_ITEMS, DELETE_CONFIRM_LABEL, DELETE_LABEL, DISCLAIMER_POINTS } from "../lib/privacy";
 import { DRAFT_ITEMS_AVAILABLE, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
 import { GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
+import { OWNER_APPROVED_LABEL } from "./Reading";
 import { t, tf } from "../lib/i18n";
 
 export type DeleteOutcome = "deleted" | "local-only";
@@ -33,10 +34,11 @@ export function About({ onDelete }: Props) {
         <div><dt>{t("Reviewed rules")}</dt><dd>{t("The main part of an answer quotes rules from the classical text that went through JyotAI's human review. The evidence under the answer says who reviewed each rule.")}</dd></div>
         <div><dt>{t(GENERAL_APPROVAL_LABEL)}</dt><dd>{t("\"General approval\" means Pandit Shastri approved the content of the review packs as a whole for launch, without yet going through each item one by one. These readings appear by default in their own part of the answer and are not reviewed rules. They were written by AI from the classical text; the evidence under the answer shows the verse, how it was read and how confident that reading is. He will review each one after launch: any he changes is updated, and any he rejects is removed.")}</dd></div>
         <div><dt>{t("What general approval does not do")}</dt><dd>{t("It does not make any reading a reviewed rule. It does not show text JyotAI holds back because it could frighten or judge someone, pronounce fate, or speak of childlessness or a child's sex. It changes no safety rule.")}</dd></div>
+        <div><dt>{t(OWNER_APPROVED_LABEL)}</dt><dd>{t("JyotAI's owner approved these for display, and Pandit Shastri has not reviewed them yet: the readings of a match, of yogas, of Saturn's and Jupiter's transits and of the divisional charts. They are not reviewed rules and not a verdict; they say what a source links with a calculated fact. He will review each one: any he changes is updated, and any he rejects is removed.")}</dd></div>
         <div><dt>{t("Provisional")}</dt><dd>{tf("A reading that no approval covers yet. It appears only when you switch on \"{toggle}\".", { toggle: t(PROVISIONAL_TOGGLE_LABEL) })}{DRAFT_ITEMS_AVAILABLE ? "" : ` ${t("There are none at the moment.")}`}</dd></div>
         {/* NEXT-TIMING-FIX wording; owner-approved as written, 2026-12-12 (NEXT-MATCHING-01). */}
         <div><dt>{t(REVIEWED_COMMENTARY_LABEL)}</dt><dd>{t("The \"In plain words\" panel under Career and Marriage answers (and the Astrologer's view, an AI-written explanation, when it is switched on) can include short commentaries written in advance for situations found in a chart, at most two per answer. They were prepared with AI before launch and are shown word for word; nothing is written while you wait. This label means Pandit Shastri has reviewed and approved that commentary individually; until then a commentary carries the general-approval label.")}</dd></div>
-        <div><dt>{t("Hindi")}</dt><dd>{t("In Hindi, JyotAI's own texts are shown in Hindi (wording awaiting the owner's sign-off). Rule texts from the classical text, their plain words and the astrologer's commentaries stay in English, word for word, until Pandit Shastri approves their Hindi versions; a short note says so under each answer.")}</dd></div>
+        <div><dt>{t("Hindi")}</dt><dd>{t("In Hindi, JyotAI's own texts are shown in Hindi, and so are the rule texts from the classical text, their plain words and the astrologer's commentaries. The Hindi of those three is owner-approved and Pandit Shastri's review of it is pending; a short note in each answer says so. A text that has no Hindi version yet stays in English.")}</dd></div>
       </dl>
       <p>{t("A reading or commentary describes what the text says about a situation in your chart; it is not a prediction, and the evidence in the answer stays the source of truth.")}</p>
     </article>

@@ -30,6 +30,15 @@ export function t(text: string): string {
   return current === "hi" ? HINDI[text] ?? text : text;
 }
 
+/** The language an API text is in when it differs from the page's ("en" on a Hindi page; a text may
+ * quote a few words of the other script), else undefined. */
+export function textLanguage(text: string): "en" | undefined {
+  if (current !== "hi") return undefined;
+  const latin = text.match(/[A-Za-z]/g)?.length ?? 0;
+  const devanagari = text.match(/[\u0900-\u097F]/g)?.length ?? 0;
+  return latin > devanagari ? "en" : undefined;
+}
+
 /** ``t`` for a text with named values: "{name}’s Vedic profile" and {name: "Asha"}. */
 export function tf(template: string, values: Record<string, string | number>): string {
   return t(template).replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));

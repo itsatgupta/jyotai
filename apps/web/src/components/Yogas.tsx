@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import type { BirthInput, YogasResponse } from "../lib/contracts";
 import { ordinalLabel, planetName, t } from "../lib/i18n";
 import { PLAIN_WORDS_HEADING } from "./PlainWords";
+import { LabelledText, PendingNote, Readings } from "./Reading";
 
 // NEXT-YOGAS-01: "Yogas in your chart" (owner's brief, 2026-12-14). The texts come from the API
 // (fixed texts, DRAFT for the owner: docs/review/plain-words-review.md, Part E); only the headings
@@ -20,12 +21,13 @@ function isYogas(value: unknown): value is YogasResponse {
 }
 
 /** The yogas of one response: each with its condition, how the chart meets it, the planets and
- * houses involved and its source; the notes; readings the expert reviewer approved (none yet);
+ * houses involved and its source; the notes; the readings, each with its label;
  * the "In plain words" walkthrough when the API sent one; the sources. No verdict, no ranking. */
 export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse; headingLevel?: 3 | 4 }) {
   const Item = headingLevel === 3 ? "h3" : "h4";
   const sources = new Map(result.sources.map((source) => [source.source_id, source]));
   return <div className="yogas" data-response={result.response_version}>
+    <PendingNote response={result} />
     <p className="yogas-lead">{result.lead}</p>
     {result.yogas.length > 0 && <ul className="yogas-list">{result.yogas.map((yoga) => <li key={yoga.yoga_id} className="yoga-item" data-yoga={yoga.yoga_id} data-family={yoga.family}>
       <Item className="yoga-name">{yoga.name}{yoga.family_name !== yoga.name && <span className="yoga-family"> · {yoga.family_name}</span>}</Item>
@@ -35,11 +37,11 @@ export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse;
       <p className="yoga-source"><span className="yoga-label">{t("Source:")}</span> {yoga.source_ids.length ? yoga.source_ids.map((id) => sources.get(id)?.cite ?? id).join("; ") : yoga.source_note}</p>
     </li>)}</ul>}
     {result.notes.map((note) => <p key={note} className="yogas-note">{note}</p>)}
-    {result.readings.length > 0 && <div className="yogas-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}</div>}
+    <Readings readings={result.readings} className="yogas-readings" />
     {result.plain_words && <details className="yogas-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="yogas-plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="yogas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-yoga={paragraph.yoga_id ?? undefined}>{paragraph.heading && <strong className="yoga-walkthrough-heading">{paragraph.heading}. </strong>}{paragraph.text}</p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="yogas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-yoga={paragraph.yoga_id ?? undefined}>{paragraph.heading && <strong className="yoga-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
     </details>}
     {result.sources.length > 0 && <details className="yogas-sources">
       <summary>{t(YOGAS_SOURCES_HEADING)}</summary>

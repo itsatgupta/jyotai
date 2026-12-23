@@ -6,12 +6,13 @@ import { api } from "../lib/api";
 import type { BirthInput, TransitShown, TransitsResponse } from "../lib/contracts";
 import { GlyphTile } from "./AstroGlyph";
 import { PLAIN_WORDS_HEADING } from "./PlainWords";
+import { LabelledText, PendingNote, Readings } from "./Reading";
 import { ordinalLabel, planetName, signName, t } from "../lib/i18n";
 
 // NEXT-TRANSITS-01: "Transits now" (owner's brief, 2026-12-20). The texts come from the API (fixed
 // texts, DRAFT for the owner: docs/review/plain-words-review.md, Part F); only the headings, the
-// date field and the labels below are the web's. Calculated facts only: no verdict, no reading
-// until the expert reviewer approves one. The walkthrough has its own classes, so the answer's
+// date field and the labels below are the web's. Calculated facts only: no verdict;
+// Saturn's and Jupiter's readings carry their review label. The walkthrough has its own classes, so the answer's
 // "In plain words" panel (.plain-words) stays the only one a selector finds.
 export const TRANSITS_HEADING = "Transits now";
 export const TRANSITS_UNAVAILABLE = "The transits are temporarily unavailable.";
@@ -34,20 +35,21 @@ function TransitCard({ item, highlighted }: { item: TransitShown; highlighted: b
 }
 
 /** The transits of one response: Saturn and Jupiter first, then the other planets; the notes;
- * readings the expert reviewer approved (none yet); the walkthrough when the API sent one. */
+ * the readings, each with its label; the walkthrough when the API sent one. */
 export function TransitsList({ result }: { result: TransitsResponse }) {
   return <div className="transits" data-response={result.response_version} data-date={result.requested_date ?? "today"}>
+    <PendingNote response={result} />
     <p className="transits-lead">{result.lead}</p>
     <h3 className="transits-group">{t("Saturn and Jupiter")}</h3>
     <ul className="transits-list">{result.highlighted.map((item) => <TransitCard key={item.body} item={item} highlighted />)}</ul>
     <h3 className="transits-group">{t("The other planets")}</h3>
     <ul className="transits-list">{result.planets.map((item) => <TransitCard key={item.body} item={item} highlighted={false} />)}</ul>
     {result.notes.map((note) => <p key={note} className="transits-note">{note}</p>)}
-    {result.readings.length > 0 && <div className="transits-readings">{result.readings.map((reading) => <p key={reading.reading_id}><span className="provisional-badge">{t(reading.label)}</span> {reading.text}</p>)}</div>}
+    <Readings readings={result.readings} className="transits-readings" />
     {result.plain_words && <details className="transits-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="transits-plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="transits-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic}>{paragraph.heading && <strong className="transit-walkthrough-heading">{paragraph.heading}. </strong>}{paragraph.text}</p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="transits-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic}>{paragraph.heading && <strong className="transit-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
     </details>}
   </div>;
 }

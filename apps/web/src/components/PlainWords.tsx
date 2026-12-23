@@ -1,6 +1,6 @@
 import "./PlainWords.css";
 import type { PlainWordsExplanation, PlainWordsParagraph } from "../lib/contracts";
-import { t } from "../lib/i18n";
+import { t, textLanguage } from "../lib/i18n";
 
 // NEXT-EXPLAIN-01: the heading is fixed wording (owner task brief); keep it verbatim.
 export const PLAIN_WORDS_HEADING = "In plain words";
@@ -44,7 +44,7 @@ export function PlainWords({ explanation, showProvisional = false }: { explanati
     <summary>{t(PLAIN_WORDS_HEADING)}</summary>
     <p className="plain-words-label">{t(PLAIN_WORDS_PANEL_LABEL)}</p>
     {paragraphs.map((paragraph, index) => <p className={paragraphClass(paragraph)} key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-cites={paragraph.cites.join(" ")} data-commentary={paragraph.commentary?.commentary_id}>
-      {(paragraph.provisional || paragraph.commentary) && <Badge paragraph={paragraph} />} {paragraph.topic === "commentary" || paragraph.topic === "rule" || paragraph.topic === "provisional" ? <span lang={/[ऀ-ॿ]/.test(paragraph.text) ? undefined : "en"}>{paragraph.text}</span> : paragraph.text}
+      {(paragraph.provisional || paragraph.commentary) && <Badge paragraph={paragraph} />} {paragraph.topic === "commentary" || paragraph.topic === "rule" || paragraph.topic === "provisional" ? <span lang={textLanguage(paragraph.text)}>{paragraph.text}</span> : paragraph.text}
     </p>)}
     {glossaryNote && <p className="plain-words-note">{t(glossaryNote)}</p>}
   </details>;
