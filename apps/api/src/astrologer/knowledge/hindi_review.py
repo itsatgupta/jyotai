@@ -106,12 +106,43 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
         ("{P} <clause>, <clause> and <clause>.", "{P1} <उपवाक्य>, <उपवाक्य> और <उपवाक्य>।"),
         *special.LINKAGE_CLAUSES,
     )
+    # NEXT-V1-RELEASE (DRAFT): any number of periods, indications and houses, in the wording of the
+    # approved H2 lines (``special.period_list``, ``special.synthesis_line``).
+    composed = (
+        (
+            "In {Y} your calculated Vimshottari periods are the {P} Mahadasha with the {P} "
+            "Antardasha ({PERIOD}), … and the {P} Antardasha ({PERIOD}), then the {P} Mahadasha "
+            "with …",
+            "{Y1} में आपकी गणना की गई विंशोत्तरी अवधियाँ हैं: {P1} महादशा, साथ में {P2} अंतर्दशा "
+            "({PERIOD1}), … और {P3} अंतर्दशा ({PERIOD2}), फिर {P4} महादशा, साथ में …",
+        ),
+        (
+            "Periods: {P} Mahadasha ({PERIOD}), with {P} Antardasha ({PERIOD}), then {P} "
+            "Antardasha ({PERIOD}) …; then {P} Mahadasha ({PERIOD}), with …",
+            "अवधियाँ: {P1} महादशा ({PERIOD1}), साथ में {P2} अंतर्दशा ({PERIOD2}), फिर {P3} "
+            "अंतर्दशा ({PERIOD3}) …; फिर {P4} महादशा ({PERIOD4}), साथ में …",
+        ),
+        (
+            "Shared house, the {N}: the reviewed timing indication for {P} Mahadasha with {P} "
+            "Antardasha concerns your {N} house, and {P}, the Antardasha lord ({PERIOD}), rules "
+            "your {N} house.",
+            "साझा भाव, {N1}: {P1} महादशा के साथ {P2} अंतर्दशा का समीक्षित समय-संकेत आपके {N2:e} "
+            "भाव से संबंधित है, और अंतर्दशा का स्वामी {P3} ({PERIOD1}) आपके {N3:e} भाव का स्वामी है।",
+        ),
+        (
+            "Both reviewed indications concern your {N} house; <indication>; and {P}, the "
+            "Antardasha lord ({PERIOD}), occupies your {N} house and rules your {N} house.",
+            "दोनों समीक्षित संकेत आपके {N1:e} भाव से संबंधित हैं; <संकेत>; और अंतर्दशा का स्वामी "
+            "{P1} ({PERIOD1}) आपके {N2:e} भाव में स्थित है और आपके {N3:e} भाव का स्वामी है।",
+        ),
+    )
     return (
         *frames,
         *special._KIND.items(),
         *special._ROLE.items(),
         *special._LABELS.items(),
         *added,
+        *composed,
     )
 
 

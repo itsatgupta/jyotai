@@ -10,7 +10,7 @@
 import re
 from typing import Final
 
-from astrologer.localization.terms import MONTHS, PLANETS, hindi_list, ordinal
+from astrologer.localization.terms import MONTHS, PLANETS, OrdinalForm, hindi_list, ordinal
 
 _PLANET = "|".join(PLANETS)
 _THEMES: Final = re.compile(
@@ -354,5 +354,174 @@ def linkage_clauses(text: str) -> tuple[str, tuple[str, ...]] | None:
     return f"{PLANETS[head.group('subject')]} {joined}।", ()
 
 
-FALLBACK: Final = (linkage_clauses,)
+# NEXT-V1-RELEASE: the period lists and the Career synthesis lines (``career_claims``,
+# ``year_glance``, ``career_synthesis``), whose number of periods, indications and houses varies.
+# The catalogue holds the shapes the benchmark met (owner-approved); these parsers build the
+# others from the same wording, only after every catalogue entry.
+_MD: Final = r"[A-Z][a-z]{2} \d{1,2}–[A-Z][a-z]{2} \d{1,2}"
+_ANTAR: Final = rf"(?:the )?(?:{_PLANET}) Antardasha(?: \({_MD}\))?"
+_ANTARS: Final = rf"{_ANTAR}(?:(?:, then |, | and ){_ANTAR})*"
+_MAHA: Final = (
+    rf"(?:the )?(?P<md>{_PLANET}) Mahadasha"
+    rf"(?: throughout (?P<year>\d{{4}})| \((?P<span>{_MD})\))?,?"
+    rf" with (?P<ads>{_ANTARS})"
+)
+_MAHA_PLAIN: Final = re.sub(r"\?P<\w+>", "?:", _MAHA)
+_YEAR_PERIODS: Final = re.compile(
+    rf"In (?P<y>\d{{4}}) your calculated Vimshottari periods are "
+    rf"(?P<parts>{_MAHA_PLAIN}(?:, then {_MAHA_PLAIN})*)\."
+)
+_GLANCE_PERIODS: Final = re.compile(
+    rf"Periods: (?P<parts>{_MAHA_PLAIN}(?:; then {_MAHA_PLAIN})*)\."
+)
+
+
+def _antardashas(text: str) -> str | None:
+    items: list[str] = []
+    for item in re.finditer(rf"(?P<p>{_PLANET}) Antardasha(?: \((?P<span>{_MD})\))?", text):
+        span = _period(item.group("span")) if item.group("span") else ""
+        if span is None:
+            return None
+        items.append(f"{PLANETS[item.group('p')]} अंतर्दशा" + (f" ({span})" if span else ""))
+    return ", फिर ".join(items) if ", then " in text else hindi_list(items)
+
+
+def period_list(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """ "In 2027 your calculated Vimshottari periods are …" and "Periods: …", any number of them."""
+    year = _YEAR_PERIODS.fullmatch(text)
+    glance = None if year else _GLANCE_PERIODS.fullmatch(text)
+    found = year or glance
+    if found is None:
+        return None
+    parts = []
+    for part in re.finditer(_MAHA, found.group("parts")):
+        antardashas = _antardashas(part.group("ads"))
+        span = _period(part.group("span")) if part.group("span") else ""
+        if antardashas is None or span is None:
+            return None
+        lead = f"पूरे {part.group('year')} में " if part.group("year") else ""
+        dates = f" ({span})" if span else ""
+        parts.append(f"{lead}{PLANETS[part.group('md')]} महादशा{dates}, साथ में {antardashas}")
+    if year:
+        body = ", फिर ".join(parts)
+        return f"{year.group('y')} में आपकी गणना की गई विंशोत्तरी अवधियाँ हैं: {body}।", ()
+    return f"अवधियाँ: {'; फिर '.join(parts)}।", ()
+
+
+_N: Final = r"\d{1,2}(?:st|nd|rd|th)"
+_CLAIM: Final = re.compile(
+    r"(?:(?P<both>[Bb]oth reviewed indications concern)|[Tt]he reviewed (?:"
+    rf"indication about your (?P<placed>{_N}) lord's placement|"
+    rf"timing indication for (?P<md>{_PLANET}) Mahadasha(?: with (?P<ad>{_PLANET}) Antardasha)?"
+    rf") concerns) (?:your (?P<lord>{_N}) lord, (?P<planet>{_PLANET})|your (?P<house>{_N}) house)"
+)
+_WHEN: Final = rf"(?:\({_DATE} to {_DATE}\)|throughout \d{{4}})"
+_ROLES: Final = (
+    rf"(?:the (?P<one>Mahadasha|Antardasha) lord (?P<when>{_WHEN})|both the Mahadasha lord "
+    rf"(?:(?P<mdwhen>{_WHEN}) )?and the Antardasha lord (?P<adwhen>{_WHEN}))"
+)
+_VERB: Final = rf"(?:rules and occupies|occupies and rules|rules|occupies) your {_N} house"
+_IS_LORD: Final = re.compile(rf"(?P<p>{_PLANET}) is {_ROLES}")
+_LORD_HOUSES: Final = re.compile(
+    rf"(?P<p>{_PLANET}), {_ROLES}, (?P<verbs>{_VERB}(?: and {_VERB})*)"
+)
+_SHARED: Final = re.compile(rf"Shared (?:planet, (?P<p>{_PLANET})|house, the (?P<h>{_N})): ")
+
+
+def _nth(text: str, form: OrdinalForm = "e") -> str:
+    return ordinal(int(text[:-2]), form)
+
+
+def _when(text: str) -> str:
+    if text.startswith("throughout "):
+        return f"पूरे {text[-4:]} में"
+    start, end = text[1:-1].split(" to ")
+    return f"({_hindi_day(start)} से {_hindi_day(end)})"
+
+
+def _claim(found: re.Match[str]) -> str:
+    if found.group("both"):
+        who, verb = "दोनों समीक्षित संकेत", "हैं"
+    elif found.group("placed"):
+        who = f"आपके {_nth(found.group('placed'))} भाव के स्वामी की स्थिति से जुड़ा समीक्षित संकेत"
+        verb = "है"
+    else:
+        with_ad = f" के साथ {PLANETS[found.group('ad')]} अंतर्दशा" if found.group("ad") else ""
+        who = f"{PLANETS[found.group('md')]} महादशा{with_ad} का समीक्षित समय-संकेत"
+        verb = "है"
+    subject = (
+        f"आपके {_nth(found.group('lord'))} भाव के स्वामी, {PLANETS[found.group('planet')]},"
+        if found.group("lord")
+        else f"आपके {_nth(found.group('house'))} भाव"
+    )
+    return f"{who} {subject} से संबंधित {verb}"
+
+
+def _both_roles(found: re.Match[str]) -> str:
+    late = _when(found.group("adwhen"))
+    early = _when(found.group("mdwhen")) if found.group("mdwhen") else late
+    return f"महादशा का स्वामी {early} भी है और अंतर्दशा का स्वामी {late} भी"
+
+
+def _tail(found: re.Match[str], houses: bool) -> str:
+    name = PLANETS[found.group("p")]
+    if not houses:
+        if found.group("one"):
+            return f"{name} {_KIND[found.group('one')]} का स्वामी है {_when(found.group('when'))}"
+        return f"{name} {_both_roles(found)}"
+    clauses = []
+    for verbs, house in re.findall(rf"([a-z ]+?) your ({_N}) house", found.group("verbs")):
+        place = f"आपके {_nth(house)} भाव"
+        if "rules" in verbs and "occupies" in verbs:
+            clauses.append(f"{place} का स्वामी भी है और उसमें स्थित भी है")
+        else:
+            clauses.append(f"{place} {'का स्वामी' if 'rules' in verbs else 'में स्थित'} है")
+    where = " और ".join(clauses)
+    if found.group("one"):
+        lord = f"{_KIND[found.group('one')]} का स्वामी {name} {_when(found.group('when'))}"
+        return f"{lord} {where}"
+    return f"{name}, जो {_both_roles(found)}, {where}"
+
+
+def synthesis_line(text: str) -> tuple[str, tuple[str, ...]] | None:
+    """Which period lord the reviewed Career indications concern ("Both reviewed indications
+    concern your 4th house, and Jupiter, the Antardasha lord (…), rules your 4th house."), with
+    the evidence's "Shared house, the 4th: …" lead; None for any other line."""
+    if not text.endswith("."):
+        return None
+    body, lead, position = text[:-1], "", 0
+    if (shared := _SHARED.match(body)) is not None:
+        what = (
+            f"ग्रह, {PLANETS[shared.group('p')]}"
+            if shared.group("p")
+            else f"भाव, {_nth(shared.group('h'), '')}"
+        )
+        lead, position = f"साझा {what}: ", shared.end()
+    sentences: list[str] = []
+    claims: list[str] = []
+    while position < len(body):
+        claim = _CLAIM.match(body, position)
+        if claim is not None:
+            claims.append(_claim(claim))
+            position = claim.end()
+        else:
+            lord, houses = _IS_LORD.match(body, position), _LORD_HOUSES.match(body, position)
+            found = lord or houses
+            if found is None or not claims:
+                return None
+            joined = f"{claims[0]}, और " if len(claims) == 1 else f"{'; '.join(claims)}; और "
+            sentences.append(joined + _tail(found, houses is not None))
+            claims, position = [], found.end()
+            if position == len(body):
+                break
+        separator = re.match(r"; and |, and |; ", body[position:])
+        if separator is None:
+            return None
+        position += separator.end()
+    if claims or not sentences:
+        return None
+    return f"{lead}{'; '.join(sentences)}।", ()
+
+
+FALLBACK: Final = (linkage_clauses, period_list, synthesis_line)
 """Parsers tried only when no catalogue entry matches (``localize._translate_whole``)."""

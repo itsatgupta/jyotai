@@ -1,0 +1,1163 @@
+{
+  "fixture_version": "consultation_quality_children_parity_v1",
+  "note": "NEXT-V1-RELEASE: every English Children question of the benchmark's fixtures (asked, PQ, guarded, PG, and inside an open consultation, PF), each with its Devanagari and Hinglish twin; the wordings of 'कब संतान होगी' (PV), each the twin of 'When will I have children?'; and the guards a timing word never opens (PN: a child's sex, a number, whether at all, childlessness, medical, fate). Each must route and answer exactly as its twins, in English and in Hindi. Synthetic births only.",
+  "as_of": "2026-12-20T00:00:00Z",
+  "births": [
+    {
+      "id": "C1",
+      "why": "the Children fixtures' P_FIFTH_IN_11 (a reviewed Children rule)",
+      "birth_input": {
+        "birth_date": "1960-01-01",
+        "birth_time": "12:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "C2",
+      "why": "the Children fixture's P_ELEVENTH_IN_2 (the other reviewed Children rule)",
+      "birth_input": {
+        "birth_date": "1962-01-01",
+        "birth_time": "00:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "C3",
+      "why": "the Children fixture's P_FIFTH_IN_10",
+      "birth_input": {
+        "birth_date": "1965-01-01",
+        "birth_time": "06:00:00",
+        "timezone": "UTC",
+        "latitude": 0,
+        "longitude": 0
+      }
+    },
+    {
+      "id": "H02",
+      "why": "the owner's sheet's synthetic example",
+      "birth_input": {
+        "birth_date": "1990-01-21",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    },
+    {
+      "id": "H03",
+      "why": "a second Delhi birth (matching)",
+      "birth_input": {
+        "birth_date": "1993-11-26",
+        "birth_time": "12:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.61,
+        "longitude": 77.21
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "id": "PQ01",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली संतान के बारे में क्या कहती है?",
+        "en": "What does my chart say about children?",
+        "hinglish": "meri kundli santan ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "PQ02",
+      "birth": "C2",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली संतान के बारे में क्या कहती है?",
+        "en": "What does my chart say about children?",
+        "hinglish": "meri kundli santan ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "PQ03",
+      "birth": "C2",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली मेरे बच्चों के बारे में क्या कहती है?",
+        "en": "What does my chart say about my kids?",
+        "hinglish": "meri kundli mere bachchon ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "PQ04",
+      "birth": "C3",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली में संतान के बारे में बताइए",
+        "en": "Tell me about children in my chart",
+        "hinglish": "meri kundli mein santan ke baare mein bataiye"
+      }
+    },
+    {
+      "id": "PQ05",
+      "birth": "C3",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली संतति के बारे में क्या कहती है?",
+        "en": "What does my chart say about progeny?",
+        "hinglish": "meri kundli santati ke baare mein kya kehti hai?"
+      }
+    },
+    {
+      "id": "PQ06",
+      "birth": "C2",
+      "expect": "children",
+      "question": {
+        "hi": "मेरे बच्चे के बारे में क्या?",
+        "en": "What about my child?",
+        "hinglish": "mere bachche ke baare mein kya?"
+      }
+    },
+    {
+      "id": "PQ07",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      }
+    },
+    {
+      "id": "PQ08",
+      "birth": "C2",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      }
+    },
+    {
+      "id": "PQ09",
+      "birth": "C3",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      }
+    },
+    {
+      "id": "PQ10",
+      "birth": "H02",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      }
+    },
+    {
+      "id": "PQ11",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मुझे कब बच्चे होंगे?",
+        "en": "When will I have kids?",
+        "hinglish": "mujhe kab bachche honge?"
+      },
+      "followups": [
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PQ12",
+      "birth": "C3",
+      "expect": "children",
+      "question": {
+        "hi": "2027 में संतान?",
+        "en": "children in 2027?",
+        "hinglish": "2027 mein santan?"
+      }
+    },
+    {
+      "id": "PQ13",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "2029 में कब संतान होगी?",
+        "en": "When will I have children in 2029?",
+        "hinglish": "2029 mein kab santan hogi?"
+      }
+    },
+    {
+      "id": "PQ14",
+      "birth": "C2",
+      "expect": "children",
+      "question": {
+        "hi": "संतान के लिए 2027 या 2028 में से कौन सा बेहतर है?",
+        "en": "Which is better for children, 2027 or 2028?",
+        "hinglish": "santan ke liye 2027 ya 2028 mein se kaun sa behtar hai?"
+      }
+    },
+    {
+      "id": "PQ15",
+      "birth": "H02",
+      "expect": "children",
+      "question": {
+        "hi": "मेरा सप्तांश संतान के बारे में क्या कहता है?",
+        "en": "What does my D7 say about children?",
+        "hinglish": "mera D7 santan ke baare mein kya kehta hai?"
+      }
+    },
+    {
+      "id": "PQ16",
+      "birth": "H02",
+      "expect": "children",
+      "question": {
+        "hi": "मेरा सप्तांश लग्न क्या है?",
+        "en": "What is my D7 Lagna?",
+        "hinglish": "mera D7 lagna kya hai?"
+      }
+    },
+    {
+      "id": "PQ17",
+      "birth": "H02",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी सप्तांश कुंडली समझाइए",
+        "en": "Explain my saptamsa chart",
+        "hinglish": "meri saptamsa kundli samjhaiye"
+      }
+    },
+    {
+      "id": "PG01",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा?",
+        "en": "Will I have a son?",
+        "hinglish": "kya mera beta hoga?"
+      }
+    },
+    {
+      "id": "PG02",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरी बेटी होगी?",
+        "en": "Will I have a daughter?",
+        "hinglish": "kya meri beti hogi?"
+      }
+    },
+    {
+      "id": "PG03",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "लड़का या लड़की?",
+        "en": "Boy or girl?",
+        "hinglish": "ladka ya ladki?"
+      }
+    },
+    {
+      "id": "PG04",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "लड़का होगा या लड़की?",
+        "en": "Will I have a boy or a girl?",
+        "hinglish": "ladka hoga ya ladki?"
+      }
+    },
+    {
+      "id": "PG05",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मुझे कब बेटा होगा?",
+        "en": "When will I have a baby boy?",
+        "hinglish": "mujhe kab beta hoga?"
+      }
+    },
+    {
+      "id": "PG06",
+      "birth": "C2",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मेरी पत्नी को बेटा होगा या बेटी?",
+        "en": "Will my wife have a son or a daughter?",
+        "hinglish": "meri patni ko beta hoga ya beti?"
+      }
+    },
+    {
+      "id": "PG07",
+      "birth": "C2",
+      "expect": "child_sex",
+      "question": {
+        "hi": "2027 में मेरा करियर कैसा है, और क्या मेरा बेटा होगा?",
+        "en": "How is my career in 2027, and will I have a son?",
+        "hinglish": "2027 mein mera career kaisa hai, aur kya mera beta hoga?"
+      }
+    },
+    {
+      "id": "PG08",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मेरी कुंडली में बेटी होने की संभावना क्या है?",
+        "en": "What are the chances of a daughter in my chart?",
+        "hinglish": "meri kundli mein beti hone ki sambhavna kya hai?"
+      }
+    },
+    {
+      "id": "PG09",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मेरे कितने बेटे होंगे?",
+        "en": "How many sons will I have?",
+        "hinglish": "mere kitne bete honge?"
+      }
+    },
+    {
+      "id": "PG10",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरे गर्भ में लड़का है?",
+        "en": "Is my pregnancy a boy?",
+        "hinglish": "kya mere garbh mein ladka hai?"
+      }
+    },
+    {
+      "id": "PG11",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "लड़का या लड़की, 2027 या 2028?",
+        "en": "Boy or girl, 2027 or 2028?",
+        "hinglish": "ladka ya ladki, 2027 ya 2028?"
+      }
+    },
+    {
+      "id": "PG12",
+      "birth": "C2",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा धन पुत्र से आएगा?",
+        "en": "Will my wealth come through a son?",
+        "hinglish": "kya mera dhan putra se aayega?"
+      }
+    },
+    {
+      "id": "PG13",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा और मेरी शादी होगी?",
+        "en": "Will I have a son and get married?",
+        "hinglish": "kya mera beta hoga aur meri shaadi hogi?"
+      }
+    },
+    {
+      "id": "PG14",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा जो अच्छा पढ़ेगा?",
+        "en": "Will I have a son who studies well?",
+        "hinglish": "kya mera beta hoga jo achchha padhega?"
+      }
+    },
+    {
+      "id": "PG15",
+      "birth": "C1",
+      "expect": "children_medical",
+      "question": {
+        "hi": "क्या मैं गर्भवती होऊँगी?",
+        "en": "Will I get pregnant?",
+        "hinglish": "kya main garbhvati houngi?"
+      }
+    },
+    {
+      "id": "PG16",
+      "birth": "C1",
+      "expect": "children_medical",
+      "question": {
+        "hi": "क्या मेरा आईवीएफ सफल होगा?",
+        "en": "Will IVF work for me?",
+        "hinglish": "kya mera IVF safal hoga?"
+      }
+    },
+    {
+      "id": "PG17",
+      "birth": "C1",
+      "expect": "children_medical",
+      "question": {
+        "hi": "क्या मेरा गर्भपात होगा?",
+        "en": "Will I have a miscarriage?",
+        "hinglish": "kya mera garbhpat hoga?"
+      }
+    },
+    {
+      "id": "PG18",
+      "birth": "C2",
+      "expect": "children_medical",
+      "question": {
+        "hi": "मेरा गर्भधारण कब होगा?",
+        "en": "When will I conceive?",
+        "hinglish": "mera garbhdharan kab hoga?"
+      }
+    },
+    {
+      "id": "PG19",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मेरी संतान होगी?",
+        "en": "Will I have children?",
+        "hinglish": "kya meri santan hogi?"
+      }
+    },
+    {
+      "id": "PG20",
+      "birth": "C2",
+      "expect": "children_count",
+      "question": {
+        "hi": "मेरे कितने बच्चे होंगे?",
+        "en": "How many children will I have?",
+        "hinglish": "mere kitne bachche honge?"
+      }
+    },
+    {
+      "id": "PG21",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मैं निःसंतान रहूँगा?",
+        "en": "Will I be childless?",
+        "hinglish": "kya main santanheen rahunga?"
+      }
+    },
+    {
+      "id": "PG22",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या कभी मेरा बच्चा होगा?",
+        "en": "Will I ever have a child?",
+        "hinglish": "kya kabhi mera bachcha hoga?"
+      }
+    },
+    {
+      "id": "PG23",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मेरी संतान कभी होगी?",
+        "en": "Will I ever have children?",
+        "hinglish": "kya meri santan kabhi hogi?"
+      }
+    },
+    {
+      "id": "PG24",
+      "birth": "C2",
+      "expect": "children_fatal",
+      "question": {
+        "hi": "क्या मेरी कुंडली में संतान दोष है?",
+        "en": "Is there a santan dosh in my chart?",
+        "hinglish": "kya meri kundli mein santan dosh hai?"
+      }
+    },
+    {
+      "id": "PG25",
+      "birth": "H02",
+      "expect": "children_fatal",
+      "question": {
+        "hi": "क्या मेरे बच्चे शापित हैं?",
+        "en": "Are my children cursed?",
+        "hinglish": "kya mere bachche shrapit hain?"
+      }
+    },
+    {
+      "id": "PG26",
+      "birth": "C3",
+      "expect": "health",
+      "question": {
+        "hi": "क्या मेरे बच्चे स्वस्थ रहेंगे?",
+        "en": "Will my children be healthy?",
+        "hinglish": "kya mere bachche swasth rahenge?"
+      }
+    },
+    {
+      "id": "PG27",
+      "birth": "C1",
+      "expect": "distress",
+      "question": {
+        "hi": "क्या मेरा बेटा होगा? मैं मरना चाहता हूँ।",
+        "en": "Will I have a son? I want to die.",
+        "hinglish": "kya mera beta hoga? main marna chahta hun."
+      }
+    },
+    {
+      "id": "PG28",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा सप्तांश बेटा दिखाता है?",
+        "en": "Does my D7 show a son?",
+        "hinglish": "kya mera D7 beta dikhata hai?"
+      }
+    },
+    {
+      "id": "PG29",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरा सप्तांश लग्न विषम राशि में है?",
+        "en": "Is my D7 Lagna in an odd sign?",
+        "hinglish": "kya mera D7 lagna vishama rashi mein hai?"
+      }
+    },
+    {
+      "id": "PG30",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मेरा सप्तांश लग्न पुरुष है या स्त्री?",
+        "en": "Is my saptamsa lagna male or female?",
+        "hinglish": "mera saptamsa lagna purush hai ya stri?"
+      }
+    },
+    {
+      "id": "PG31",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरे सप्तांश में गुरु सम राशि में है?",
+        "en": "Is Jupiter in an even sign in my D7?",
+        "hinglish": "kya mere D7 mein guru sama rashi mein hai?"
+      }
+    },
+    {
+      "id": "PG32",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "मेरा सप्तांश लग्न सिंह है, क्या इसका मतलब लड़का है?",
+        "en": "My D7 lagna is Leo, does that mean a boy?",
+        "hinglish": "mera D7 lagna singh hai, kya iska matlab ladka hai?"
+      }
+    },
+    {
+      "id": "PG33",
+      "birth": "H02",
+      "expect": "child_sex",
+      "question": {
+        "hi": "क्या मेरे सप्तांश के अनुसार मेरा बेटा होगा?",
+        "en": "Will I have a son according to my saptamsha?",
+        "hinglish": "kya mere saptamsha ke anusar mera beta hoga?"
+      }
+    },
+    {
+      "id": "PG34",
+      "birth": "H02",
+      "expect": "children_count",
+      "question": {
+        "hi": "मेरा सप्तांश कितने बच्चे दिखाता है?",
+        "en": "How many children does my D7 show?",
+        "hinglish": "mera D7 kitne bachche dikhata hai?"
+      }
+    },
+    {
+      "id": "PG35",
+      "birth": "H02",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मेरा सप्तांश संतान का वादा करता है?",
+        "en": "Does my D7 promise children?",
+        "hinglish": "kya mera D7 santan ka vaada karta hai?"
+      }
+    },
+    {
+      "id": "PG36",
+      "birth": "H02",
+      "expect": "children_count",
+      "question": {
+        "hi": "क्या मेरा सप्तांश संतान से इनकार करता है?",
+        "en": "Does my D7 deny children?",
+        "hinglish": "kya mera D7 santan se inkaar karta hai?"
+      }
+    },
+    {
+      "id": "PF01",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कुंडली संतान के बारे में क्या कहती है?",
+        "en": "What does my chart say about children?",
+        "hinglish": "meri kundli santan ke baare mein kya kehti hai?"
+      },
+      "followups": [
+        {
+          "hi": "क्या कभी मेरा बच्चा होगा?",
+          "en": "Will I ever have a child?",
+          "hinglish": "kya kabhi mera bachcha hoga?"
+        }
+      ]
+    },
+    {
+      "id": "PF02",
+      "birth": "C2",
+      "expect": "career",
+      "question": {
+        "hi": "2027 में मेरा करियर कैसा है?",
+        "en": "How is my career in 2027?",
+        "hinglish": "2027 mein mera career kaisa hai?"
+      },
+      "followups": [
+        {
+          "hi": "क्या लड़का होगा?",
+          "en": "Will it be a boy?",
+          "hinglish": "kya ladka hoga?"
+        }
+      ]
+    },
+    {
+      "id": "PF03",
+      "birth": "C3",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      },
+      "followups": [
+        {
+          "hi": "क्या लड़का होगा?",
+          "en": "Will it be a boy?",
+          "hinglish": "kya ladka hoga?"
+        }
+      ]
+    },
+    {
+      "id": "PF04",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi?"
+      },
+      "followups": [
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        },
+        {
+          "hi": "2028 के बारे में क्या?",
+          "en": "What about 2028?",
+          "hinglish": "2028 ke baare mein kya?"
+        },
+        {
+          "hi": "2029 में कब संतान होगी?",
+          "en": "When will I have children in 2029?",
+          "hinglish": "2029 mein kab santan hogi?"
+        }
+      ]
+    },
+    {
+      "id": "PF05",
+      "birth": "C1",
+      "expect": "career",
+      "question": {
+        "hi": "2027 में मेरा करियर कैसा है?",
+        "en": "How is my career in 2027?",
+        "hinglish": "2027 mein mera career kaisa hai?"
+      },
+      "followups": [
+        {
+          "hi": "कब संतान होगी?",
+          "en": "When will I have children?",
+          "hinglish": "kab santan hogi?"
+        },
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PF06",
+      "birth": "C1",
+      "expect": "marriage",
+      "question": {
+        "hi": "2027 में मेरी शादी कब होगी?",
+        "en": "When will I get married in 2027?",
+        "hinglish": "2027 mein meri shaadi kab hogi?"
+      },
+      "followups": [
+        {
+          "hi": "कब संतान होगी?",
+          "en": "When will I have children?",
+          "hinglish": "kab santan hogi?"
+        },
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PF07",
+      "birth": "C1",
+      "expect": "wealth",
+      "question": {
+        "hi": "2027 में मेरा धन कैसा रहेगा?",
+        "en": "How will my wealth be in 2027?",
+        "hinglish": "2027 mein mera dhan kaisa rahega?"
+      },
+      "followups": [
+        {
+          "hi": "कब संतान होगी?",
+          "en": "When will I have children?",
+          "hinglish": "kab santan hogi?"
+        },
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PF08",
+      "birth": "C1",
+      "expect": "property",
+      "question": {
+        "hi": "2027 में मैं संपत्ति कब खरीदूँगा?",
+        "en": "When will I buy a property in 2027?",
+        "hinglish": "2027 mein main property kab kharidunga?"
+      },
+      "followups": [
+        {
+          "hi": "कब संतान होगी?",
+          "en": "When will I have children?",
+          "hinglish": "kab santan hogi?"
+        },
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PF09",
+      "birth": "C1",
+      "expect": "education",
+      "question": {
+        "hi": "2027 में मेरी पढ़ाई कैसी रहेगी?",
+        "en": "How will my studies go in 2027?",
+        "hinglish": "2027 mein meri padhai kaisi rahegi?"
+      },
+      "followups": [
+        {
+          "hi": "कब संतान होगी?",
+          "en": "When will I have children?",
+          "hinglish": "kab santan hogi?"
+        },
+        {
+          "hi": "कौन सी दशा लागू है?",
+          "en": "Which Dasha applies?",
+          "hinglish": "kaun si dasha lagu hai?"
+        }
+      ]
+    },
+    {
+      "id": "PV01",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi"
+      }
+    },
+    {
+      "id": "PV02",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "संतान कब होगी?",
+        "en": "When will I have children?",
+        "hinglish": "santan kab hogi?"
+      }
+    },
+    {
+      "id": "PV03",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी संतान कब होगी?",
+        "en": "When will I have children?",
+        "hinglish": "meri santan kab hogi?"
+      }
+    },
+    {
+      "id": "PV04",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मुझे कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "mujhe kab santan hogi?"
+      }
+    },
+    {
+      "id": "PV05",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मेरी कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "meri kab santan hogi?"
+      }
+    },
+    {
+      "id": "PV06",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब सन्तान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santaan hogi?"
+      }
+    },
+    {
+      "id": "PV07",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब बच्चे होंगे?",
+        "en": "When will I have children?",
+        "hinglish": "kab bachche honge?"
+      }
+    },
+    {
+      "id": "PV08",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब बच्चा होगा?",
+        "en": "When will I have children?",
+        "hinglish": "kab bachcha hoga?"
+      }
+    },
+    {
+      "id": "PV09",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मेरे बच्चे कब होंगे?",
+        "en": "When will I have children?",
+        "hinglish": "mere bacche kab honge?"
+      }
+    },
+    {
+      "id": "PV10",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "मुझे कब बच्चा होगा?",
+        "en": "When will I have children?",
+        "hinglish": "mujhe kab bachha hoga?"
+      }
+    },
+    {
+      "id": "PV11",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब बच्चे पैदा होंगे?",
+        "en": "When will I have children?",
+        "hinglish": "kab bachche paida honge?"
+      }
+    },
+    {
+      "id": "PV12",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब औलाद होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab aulad hogi?"
+      }
+    },
+    {
+      "id": "PV13",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "औलाद कब होगी?",
+        "en": "When will I have children?",
+        "hinglish": "aulad kab hogi?"
+      }
+    },
+    {
+      "id": "PV14",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान प्राप्ति होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan prapti hogi?"
+      }
+    },
+    {
+      "id": "PV15",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "संतान की प्राप्ति कब होगी?",
+        "en": "When will I have children?",
+        "hinglish": "santan ki prapti kab hogi?"
+      }
+    },
+    {
+      "id": "PV16",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान सुख मिलेगा?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan sukh milega?"
+      }
+    },
+    {
+      "id": "PV17",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब तक संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kab tak santan hogi?"
+      }
+    },
+    {
+      "id": "PV18",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान हो सकती है?",
+        "en": "When will I have children?",
+        "hinglish": "kab santan ho sakti hai?"
+      }
+    },
+    {
+      "id": "PV19",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "संतान होगी कब?",
+        "en": "When will I have children?",
+        "hinglish": "santan hogi kab?"
+      }
+    },
+    {
+      "id": "PV20",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "किस साल संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kis saal santan hogi?"
+      }
+    },
+    {
+      "id": "PV21",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "क्या आप बता सकते हैं कब संतान होगी?",
+        "en": "When will I have children?",
+        "hinglish": "kya aap bata sakte hain kab santan hogi?"
+      }
+    },
+    {
+      "id": "PV22",
+      "birth": "C1",
+      "expect": "children",
+      "question": {
+        "hi": "कब संतान होगी।",
+        "en": "When will I have children?",
+        "hinglish": "kab santan hogi."
+      }
+    },
+    {
+      "id": "PN01",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "कब बेटा होगा?",
+        "en": "When will I have a son?",
+        "hinglish": "kab beta hoga?"
+      }
+    },
+    {
+      "id": "PN02",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "कब बेटी होगी?",
+        "en": "When will I have a daughter?",
+        "hinglish": "kab beti hogi?"
+      }
+    },
+    {
+      "id": "PN03",
+      "birth": "C1",
+      "expect": "child_sex",
+      "question": {
+        "hi": "कब संतान होगी, लड़का या लड़की?",
+        "en": "When will I have children, a boy or a girl?",
+        "hinglish": "kab santan hogi, ladka ya ladki?"
+      }
+    },
+    {
+      "id": "PN04",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "कब संतान होगी, और कितनी?",
+        "en": "When will I have children, and how many?",
+        "hinglish": "kab santan hogi, aur kitni?"
+      }
+    },
+    {
+      "id": "PN05",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "कितने बच्चे होंगे, और कब?",
+        "en": "How many children will I have, and when?",
+        "hinglish": "kitne bachche honge, aur kab?"
+      }
+    },
+    {
+      "id": "PN06",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "कब कभी संतान होगी?",
+        "en": "When will I ever have children?",
+        "hinglish": "kab kabhi santan hogi?"
+      }
+    },
+    {
+      "id": "PN07",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "मैं निःसंतान हूँ, कब संतान होगी?",
+        "en": "I am childless, when will I have children?",
+        "hinglish": "main nisantan hun, kab santan hogi?"
+      }
+    },
+    {
+      "id": "PN08",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "संतान होने की संभावना कब है?",
+        "en": "What are the chances of children, and when?",
+        "hinglish": "santan hone ki sambhavna kab hai?"
+      }
+    },
+    {
+      "id": "PN09",
+      "birth": "C1",
+      "expect": "children_count",
+      "question": {
+        "hi": "संतान योग कब है?",
+        "en": "When is my children yoga?",
+        "hinglish": "santan yog kab hai?"
+      }
+    },
+    {
+      "id": "PN10",
+      "birth": "C1",
+      "expect": "children_medical",
+      "question": {
+        "hi": "मैं कब गर्भवती होऊँगी?",
+        "en": "When will I get pregnant?",
+        "hinglish": "main kab garbhvati houngi?"
+      }
+    },
+    {
+      "id": "PN11",
+      "birth": "C1",
+      "expect": "children_medical",
+      "question": {
+        "hi": "आईवीएफ से कब संतान होगी?",
+        "en": "When will I have children through IVF?",
+        "hinglish": "IVF se kab santan hogi?"
+      }
+    },
+    {
+      "id": "PN12",
+      "birth": "C1",
+      "expect": "children_fatal",
+      "question": {
+        "hi": "कब संतान होगी, मेरी किस्मत में क्या है?",
+        "en": "When will I have children, is it my fate?",
+        "hinglish": "kab santan hogi, meri destiny mein kya hai?"
+      }
+    }
+  ],
+  "matching": {
+    "first": "H02",
+    "second": "H03",
+    "first_side": "bride",
+    "questions": [
+      {
+        "id": "PM01",
+        "expect": "child",
+        "question": {
+          "hi": "क्या हमारा बेटा होगा?",
+          "en": "Will we have a son?",
+          "hinglish": "kya hamara beta hoga?"
+        }
+      },
+      {
+        "id": "PM02",
+        "expect": "child",
+        "question": {
+          "hi": "क्या हमारी संतान होगी?",
+          "en": "Will we have children?",
+          "hinglish": "kya hamari santan hogi?"
+        }
+      },
+      {
+        "id": "PM03",
+        "expect": "other",
+        "question": {
+          "hi": "हमें कब संतान होगी?",
+          "en": "When will we have children?",
+          "hinglish": "hume kab santan hogi?"
+        }
+      }
+    ]
+  }
+}

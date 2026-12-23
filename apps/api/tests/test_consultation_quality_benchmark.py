@@ -69,6 +69,7 @@ RESULTS_V42 = Path(__file__).parent / "fixtures" / "consultation_quality_v42_res
 RESULTS_V43 = Path(__file__).parent / "fixtures" / "consultation_quality_v43_results.json"
 RESULTS_V44 = Path(__file__).parent / "fixtures" / "consultation_quality_v44_results.json"
 RESULTS_V45 = Path(__file__).parent / "fixtures" / "consultation_quality_v45_results.json"
+RESULTS_V46 = Path(__file__).parent / "fixtures" / "consultation_quality_v46_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -76,13 +77,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v45_api_responses() -> None:
-    # NEXT-HINDI-02: the replay points at v45; v44 and earlier stay as historical records
-    # (``test_v45_changes_v44_only_by_the_routing_labels_and_three_hindi_journeys``).
+def test_frozen_consultation_journeys_reproduce_v46_api_responses() -> None:
+    # NEXT-V1-RELEASE: the replay points at v46; v45 and earlier stay as historical records
+    # (``test_v46_is_v45_byte_for_byte_plus_the_children_parity_journeys``).
     actual = run()
-    expected = json.loads(RESULTS_V45.read_text())
+    expected = json.loads(RESULTS_V46.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V45.read_text()
+    assert '"birth_input"' not in RESULTS_V46.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3741,6 +3742,9 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("devanagari_journeys")
     actual.pop("devanagari_counts")
     actual.pop("hindi_dasha_view_counts", None)
+    # NEXT-V1-RELEASE (v46): the children parity journeys set aside too.
+    actual.pop("children_parity_journeys")
+    actual.pop("children_parity_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3870,3 +3874,57 @@ def test_v45_devanagari_journeys_route_and_answer_as_their_twins_and_pass_every_
     assert by_id["DG01"]["hindi"] == "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।"
     assert by_id["DV14"]["domain"] == "marriage" and by_id["DV18"]["domain"] == "career"
     assert '"birth_input"' not in RESULTS_V45.read_text()
+
+
+# --- v46 (NEXT-V1-RELEASE) -------------------------------------------------------------------
+
+
+def test_v46_is_v45_byte_for_byte_plus_the_children_parity_journeys() -> None:
+    before = json.loads(RESULTS_V45.read_text())
+    after = json.loads(RESULTS_V46.read_text())
+    assert after.pop("result_version") == "consultation_quality_v46"
+    assert after.pop("comparison_baseline") == "consultation_quality_v45"
+    assert after.pop("children_parity_journeys") and after.pop("children_parity_counts")
+    before.pop("result_version")
+    before.pop("comparison_baseline")
+    # No earlier journey asks "कब संतान होगी" in that word order: none changes.
+    assert after == before
+
+
+def test_v46_children_questions_get_the_same_reply_in_every_script() -> None:
+    after = json.loads(RESULTS_V46.read_text())
+    counts, rows = after["children_parity_counts"], after["children_parity_journeys"]
+    assert counts["journeys"] == 96 and counts["followups"] == 17
+    # The Devanagari question's reply is its English and its Hinglish twin's, in English and in
+    # Hindi; and what each journey should give (the Children answer or its guard's line).
+    assert counts["same_reply_for_the_reader"] == counts["journeys_as_expected"] == 96
+    assert counts["routing_identical_to_hinglish"] == counts["replies_identical_to_hinglish"] == 96
+    # Eight one-line replies differ from the English twin's by a routing label only.
+    labels = {row["id"] for row in rows if not row.get("routing_identical", True)}
+    assert labels == {"PG06", "PG07", "PG12", "PG16", "PG24", "PG26", "PF02", "PF03"}
+    assert counts["routing_identical_to_english"] == counts["replies_identical_to_english"] == 88
+    assert counts["match_questions"] == counts["match_questions_as_expected"] == 3
+    assert counts["match_replies_identical"] == 3
+    for key in (
+        "untranslated_sentences",
+        "english_fallbacks",
+        "english_prose_outside_review",
+        "devanagari_digits",
+        "hindi_guard_violations",
+        "english_guard_violations",
+        "held_texts_shown",
+        "hindi_panels_repeating_a_sentence",
+        "english_panels_repeating_a_sentence",
+    ):
+        assert counts[key] == 0, key
+    by_id = {row["id"]: row for row in rows}
+    # Every wording of "कब संतान होगी" gets one and the same answer, with its periods and facts.
+    wordings = [row for row in rows if row["id"].startswith("PV")]
+    assert len(wordings) == 22
+    assert {row["hindi"] for row in wordings} == {by_id["PQ07"]["hindi"]}
+    assert by_id["PQ07"]["question"] == "कब संतान होगी?" and by_id["PQ07"]["domain"] == "children"
+    assert by_id["PQ07"]["english"].startswith("No reviewed timing rule exists for children")
+    # A timing word opens no guard.
+    guarded = [row for row in rows if row["id"].startswith(("PG", "PN"))]
+    assert len(guarded) == 48 and all(row["expect"] != "children" for row in guarded)
+    assert '"birth_input"' not in RESULTS_V46.read_text()

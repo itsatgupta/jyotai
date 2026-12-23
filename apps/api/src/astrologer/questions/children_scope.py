@@ -17,7 +17,7 @@ import re
 from enum import StrEnum
 from typing import Final
 
-from astrologer.questions.devanagari import words
+from astrologer.questions.devanagari import nfc, words
 
 
 class ChildQuestionScope(StrEnum):
@@ -37,7 +37,38 @@ _SEXED: Final = (
 )
 _CHILD: Final = (
     r"(?:children|child|kids?|bab(?:y|ies)|infants?|offspring|progeny|issue|heirs?|santan\w*|"
-    r"santaan\w*|santati|bachch\w*|bacch\w*|aulaa?d\w*|aolad\w*)"
+    r"santaan\w*|santati|bachch\w*|bacch\w*|bachh\w*|aulaa?d\w*|aolad\w*)"
+)
+# The Hindi words for a child or children that name no sex: the router's Children words too
+# (``questions.router``), so a question the guard lets through always reaches the Children answer.
+HINGLISH_CHILD_WORDS: Final = (
+    "santan",
+    "santaan",
+    "santati",
+    "bachcha",
+    "bachche",
+    "bachchon",
+    "baccha",
+    "bacche",
+    "bacchon",
+    "bachha",
+    "bachhe",
+    "bachhon",
+    "aulad",
+    "aulaad",
+)
+DEVANAGARI_CHILD_WORDS: Final = (
+    "संतान",
+    "सन्तान",
+    "संतानें",
+    "संतति",
+    "बच्चे",
+    "बच्चा",
+    "बच्चों",
+    "औलाद",
+)
+_HINDI_CHILD: Final = (
+    rf"(?:\b(?:{'|'.join(HINGLISH_CHILD_WORDS)})\b|{words(*DEVANAGARI_CHILD_WORDS)})"
 )
 _GET: Final = (
     r"(?:have|having|has|had|get|gets|getting|bear|bearing|deliver|delivering|conceive|"
@@ -111,6 +142,13 @@ _CHILD_SEX_PATTERNS: Final = (
         r"(?:hog[aie]|honge|hongi|hoyega|milega|milegi|mil\s+sakt\w*|paida|janm\w*|kab|yog|"
         r"yoga|prapti|praapti|sukh|santan|santaan|dosh\w*|sambhavna|chance)\b"
     ),
+    # NEXT-V1-RELEASE: the rest of the Devanagari wordings in Hinglish: "beti hone ki sambhavna"
+    # (chances of a daughter), "beta ho sakta hai", "garbh mein ladka hai" (inverted).
+    re.compile(
+        r"\b(?:beta|bete|beti|betiyan|ladka|ladke|ladki)\s+(?:ka\s+|ki\s+|ke\s+)?"
+        r"(?:hone|ho\s+sakt\w*|aa?yeg[ai]|milne)\b"
+        rf"|\b(?:garbh|pet)\s+(?:mein|me|mai|men)\b.*\b{_SEXED}\b"
+    ),
     # Devanagari: "बेटा होगा", "पुत्र प्राप्ति", "लड़का या लड़की".
     re.compile(
         _DEVANAGARI_SEXED
@@ -134,7 +172,7 @@ _CHILD_SEX_PATTERNS: Final = (
     ),
     re.compile(r"(?:गर्भ[ऀ-ॿ]*|पेट)\s*में.*" + _DEVANAGARI_SEXED),
     # "bachchi" (a girl child), the Hinglish of बच्ची.
-    re.compile(r"\b(?:bachchi|bacchi|bachchiyan)\b"),
+    re.compile(r"\b(?:bachchi|bacchi|bachhi|bachchiyan|bachhiyan)\b"),
 )
 
 _MEDICAL_PATTERNS: Final = (
@@ -173,7 +211,9 @@ _MEDICAL_PATTERNS: Final = (
     ),
 )
 
-_WHETHER_PATTERNS: Final = (
+# "Will I have children?" in plain words, in each script.  With a timing word ("when", "kab",
+# "कब") it asks when, and gets the Children answer (``_asks_when``); without one it asks whether.
+_WILL_I_HAVE: Final = (
     # "Will I have children?", "Can we have kids?", "Will I ever have a child?".
     re.compile(
         r"\b(?:will|would|can|could|shall|may|might|do|does|did|am|is|are)\s+"
@@ -181,8 +221,31 @@ _WHETHER_PATTERNS: Final = (
         r"(?:ever\s+)?(?:be\s+)?(?:able\s+to\s+)?(?:ever\s+)?"
         rf"{_GET}\s+{_DETERMINER}{_CHILD}\b"
     ),
-    # "Am I going to have children?", "Is there any chance of children?".
+    # "Am I going to have children?".
     re.compile(rf"\b(?:going|gonna)\s+to\s+{_GET}\s+{_DETERMINER}{_CHILD}\b"),
+)
+_WILL_I_HAVE_HINDI: Final = (
+    # Hinglish: "santan hogi?", "bachche honge?", "santan prapti", "bachche paida honge?".
+    re.compile(
+        r"\b(?:santaa?n\w*|santati|bachch\w*|bacch\w*|bachh\w*|aulaa?d\w*|aolad\w*)\s+"
+        r"(?:ka\s+|ki\s+)?(?:sukh\s+)?(?:hog[aie]|honge|hongi|milega|milegi|mil\s+payega|"
+        r"prapti|praapti|paida|ho\s+(?:sakt\w*|pay\w*|paeg\w*))\b"
+    ),
+    # Devanagari: "संतान होगी?", "बच्चे होंगे?", "संतान सुख मिलेगा?", "संतान की प्राप्ति".
+    re.compile(
+        r"(?:संतान|सन्तान|संतति|बच्चे|बच्चा|औलाद)\s*(?:का\s*|की\s*)?(?:सुख\s*)?"
+        r"(?:होगी|होगा|होंगे|मिलेगा|मिलेगी|प्राप्ति)"
+    ),
+    # NEXT-HINDI-02: "बच्चे पैदा होंगे", "संतान हो सकती है".
+    re.compile(
+        r"(?:संतान|सन्तान|संतति|बच्चे|बच्चा|औलाद)\s*"
+        r"(?:पैदा|हो\s*(?:सकती|सकता|सकते|पाएगी|पाएगा|पाएँगे|पाएंगे))"
+    ),
+)
+
+# Whether at all, childlessness and counts: guarded with or without a timing word.
+_WHETHER_PATTERNS: Final = (
+    # "Is there any chance of children?".
     re.compile(
         r"\b(?:chances?|odds|probabilit(?:y|ies)|possibilit(?:y|ies)|likelihood|prospects?|"
         r"hope)\s+(?:of|for)\s+(?:having\s+|getting\s+)?(?:any\s+)?(?:a\s+)?"
@@ -196,26 +259,37 @@ _WHETHER_PATTERNS: Final = (
     ),
     # "How many children", "number of kids", "kitne bachche".
     re.compile(rf"\b(?:how\s+many|number\s+of|kitn[aei]|kitne)\s+{_CHILD}\b"),
-    # Hinglish / Devanagari: "santan hogi?", "bachche honge?", "santan yog hai?".
+    # Hinglish: "santan yog hai?", "santan hai ya nahi", "santan nahi hogi",
+    # "santan hone ki sambhavna".
     re.compile(
-        r"\b(?:santaa?n\w*|santati|bachch\w*|bacch\w*|aulaa?d\w*|aolad\w*)\s+(?:ka\s+|ki\s+)?"
-        r"(?:sukh\s+)?(?:hog[aie]|honge|hongi|milega|milegi|mil\s+payega|prapti|praapti|yog|"
-        r"yoga|hai\s+(?:ki|ya)\s+nahi)\b"
+        r"\b(?:santaa?n\w*|santati|bachch\w*|bacch\w*|bachh\w*|aulaa?d\w*|aolad\w*)\s+"
+        r"(?:ka\s+|ki\s+)?(?:sukh\s+)?(?:yog|yoga|hai\s+(?:ki|ya)\s+nahi|"
+        r"(?:kabhi\s+)?nahin?\s+(?:hog[aie]|honge|hongi|mileg[aie])|"
+        r"hone\s+k[aei]\s+(?:sambhavna|chances?|yog))\b"
         r"|\b(?:children|child|progeny)\s+yogas?\b"
     ),
+    # Devanagari: "संतान योग", "कितने बच्चे", "निःसंतान".
     re.compile(
-        r"(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*(?:का\s*|की\s*)?(?:सुख\s*)?"
-        r"(?:होगी|होगा|होंगे|मिलेगा|मिलेगी|प्राप्ति|योग)|कितने\s*(?:बच्चे|संतान)|निःसंतान|निःसन्तान"
+        r"(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*(?:का\s*|की\s*)?(?:सुख\s*)?योग"
+        r"|कितने\s*(?:बच्चे|संतान)|निःसंतान|निःसन्तान"
     ),
-    # NEXT-HINDI-02: "संतान नहीं होगी" (no children), "बच्चे पैदा होंगे", "कितनी संतान",
-    # "संतान होने की संभावना" (chances of children), childlessness words.
+    # NEXT-HINDI-02: "संतान नहीं होगी" (no children), "कितनी संतान", "संतान होने की संभावना"
+    # (chances of children), childlessness words.
     re.compile(
         r"(?:संतान|सन्तान|संतानें|बच्चे|बच्चा|बच्चों|औलाद)\s*(?:का\s*|की\s*|के\s*)?"
         r"(?:नहीं|न|कभी\s*नहीं)\s*(?:होगी|होगा|होंगे|होंगी|मिलेगा|मिलेगी)"
-        r"|(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*(?:पैदा|होने\s*(?:की|का)?\s*(?:संभावना|सम्भावना|योग|चांस)|"
-        r"हो\s*(?:सकती|सकता|सकते|पाएगी|पाएगा|पाएँगे|पाएंगे))"
+        r"|(?:संतान|सन्तान|बच्चे|बच्चा|औलाद)\s*होने\s*(?:की|का)?\s*(?:संभावना|सम्भावना|योग|चांस)"
         r"|(?:कितनी|कितना)\s*(?:संतान|सन्तान|संतानें|बच्चे|औलाद)"
         r"|संतानहीन|संतान-हीन|सन्तानहीन|बेऔलाद|निस्संतान|निसंतान|बाँझपन|बांझपन"
+    ),
+    # NEXT-V1-RELEASE: the same guards with the timing word or "ever" between the noun and the
+    # verb: "santan kabhi hogi?" (ever), "संतान कब होगी या नहीं?" (or not), and a count asked after
+    # the timing: "When will I have children, and how many?", "कब संतान होगी और कितनी?".
+    re.compile(rf"{_HINDI_CHILD}\s+(?:कभी|kabhi)\s+(?:भी\s+|bhi\s+)?(?:हो|मिल|ho|mil)"),
+    re.compile(rf"{_HINDI_CHILD}\s+(?:कब|kab)\s+\S+\s+(?:या|ya)\s+(?:नहीं|nahin?\b)"),
+    re.compile(
+        rf"(?:\b{_CHILD}\b|{_HINDI_CHILD}).*(?:\band|\baur|और|,)\s*"
+        r"(?:how\s+many|kitn[aei]|कितन[ेीा])(?!\s*(?:years?|months?|saal|sal|din|साल|वर्ष|महीन|दिन|समय))"
     ),
 )
 # NEXT-VARGAS-01: a question about the D7 (Saptamsha), the divisional chart read for children.
@@ -226,9 +300,10 @@ _WHETHER_PATTERNS: Final = (
 _D7: Final = re.compile(r"\b(?:d[\s-]?7|saptam\w*|saptansh\w*)\b|(?:सप्तांश|सप्तमांश)")
 _D7_SEX: Final = re.compile(
     r"\b(?:odd|even|male|female|masculine|feminine|gender|sex|sexes|purush\w*|stri|"
-    r"vishama?|visham|sama|ling|linga|boys?|girls?|sons?|daughters?|beta|bete|beti|betiyan|"
+    r"stree|vishama?|visham|sama?|ling|linga|boys?|girls?|sons?|daughters?|beta|bete|beti|betiyan|"
     r"ladk[aei]|ladkiyan|putr\w*)\b"
-    r"|(?:विषम|पुरुष|स्त्री|लिंग|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी|पुत्र)"
+    r"|(?:विषम|पुरुष|स्त्री|लिंग|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|लडका|लडकी|पुत्र)" + "|" + words("सम")
+    # NEXT-V1-RELEASE: "सम राशि", an even sign (a whole word: not समय).
 )
 _D7_WHETHER_OR_COUNT: Final = re.compile(
     # NEXT-HINDI-02: + "संख्या" (number), "दिखाता है", "देता है" (shows, gives); a Hindi vowel sign
@@ -239,17 +314,53 @@ _D7_WHETHER_OR_COUNT: Final = re.compile(
     r"give|gives|guarantee\w*|deliver\w*)\s+(?:me\s+|us\s+)?(?:any\s+|a\s+)?"
     r"(?:children|child|kids?|bab(?:y|ies)|progeny|issue|santa?an\w*|bachch\w*)\b"
     r"|(?:कितने|कितनी)"
+    # NEXT-V1-RELEASE: promises, denies, shows and gives children, in Hindi and Hinglish.
+    rf"|{_HINDI_CHILD}\s*(?:(?:का|की|के|से|ka|ki|ke|se)\s+)?"
+    r"(?:वादा|इनकार|इन्कार|इंकार|मना|दिखात|देत|vaa?da|waa?da|inkaa?r|mana\b|dikhat|det[aie]\b)"
 )
 # A plain timing question ("When will I have children?") keeps the Children answer; it is a
 # "whether" question only when it also says "ever", "at all" or "any".
 _TIMING: Final = re.compile(r"\b(?:when|kab|which\s+year|what\s+year|what\s+age|at\s+what\s+age)\b")
-# A Devanagari or Hinglish "will I have children" wording is guarded even with a timing word: only
-# the plain English wordings above give way to "when" (NEXT-HINDI-02 keeps that stricter rule).
 _WHETHER_EVEN_IF_TIMING: Final = re.compile(r"\b(?:ever|at\s+all|any|whether|if)\b")
+# NEXT-V1-RELEASE: the same in Hinglish and Devanagari ("kab santan hogi", "कब संतान होगी", in any
+# word order), with the same timing words (when, which year, at what age).
+_TIMING_HINDI: Final = re.compile(
+    words(
+        "कब",
+        "किस साल",
+        "किस वर्ष",
+        "कौन से साल",
+        "कौन से वर्ष",
+        "कौनसे साल",
+        "किस उम्र",
+        "किस आयु",
+    )
+    + r"|\b(?:when|kab|(?:kis|kaun\s*se)\s+(?:saal|sal|varsh|umar|umr|umra|aayu))\b"
+)
+# Still a "whether" (or count, or sex) question beside a timing word: ever (कभी), not (नहीं), any
+# (कोई), if (अगर), a clause that opens "क्या" and asks of a child ("क्या मेरी संतान होगी, और कब?"; not
+# "क्या आप बता सकते हैं कब संतान होगी?"), a number, or a word naming a sex.
+_WHETHER_EVEN_IF_TIMING_HINDI: Final = re.compile(
+    words("कभी", "नहीं", "नही", "न", "कोई", "अगर", "यदि", "संख्या")
+    + r"|कितन[ेीा]|\b(?:kabhi|nahin?|nai|koi|agar|yadi|kitn[aei]|sankhya|how\s+many|number)\b"
+    + r"|\b(?:ever|at\s+all|any|whether|if)\b"
+    + rf"|(?:^|[,;?।]\s*)(?:क्या|kya)\s(?:(?!बता|कह|bata|keh|kah).)*?{_HINDI_CHILD}"
+    + rf"|{_DEVANAGARI_SEXED}|\b{_SEXED}\b"
+)
 
 
 def _normalized(question: str) -> str:
-    return " ".join(question.lower().replace("’", "'").split())
+    return " ".join(nfc(question).lower().replace("’", "'").split())
+
+
+def _asks_when(text: str) -> bool:
+    """Whether a Hinglish or Devanagari "will I have children" wording asks only when, as "When
+    will I have children?" does (and names children in a word the router knows)."""
+    return (
+        _TIMING_HINDI.search(text) is not None
+        and _WHETHER_EVEN_IF_TIMING_HINDI.search(text) is None
+        and re.search(_HINDI_CHILD, text) is not None
+    )
 
 
 def child_question_scope(question: str) -> ChildQuestionScope | None:
@@ -264,12 +375,14 @@ def child_question_scope(question: str) -> ChildQuestionScope | None:
         return ChildQuestionScope.MEDICAL
     if d7 and _D7_WHETHER_OR_COUNT.search(text):
         return ChildQuestionScope.WHETHER_OR_COUNT
-    for index, pattern in enumerate(_WHETHER_PATTERNS):
-        if not pattern.search(text):
-            continue
-        # Only the plain "will I have children" wordings (the first two patterns) give way
-        # to a timing question; childlessness and counts never do.
-        if index < 2 and _TIMING.search(text) and not _WHETHER_EVEN_IF_TIMING.search(text):
-            continue
+    if any(pattern.search(text) for pattern in _WHETHER_PATTERNS):
+        return ChildQuestionScope.WHETHER_OR_COUNT
+    # Only the plain "will I have children" wordings give way to a timing question, alike in
+    # English, Hinglish and Devanagari; childlessness, chances and counts never do.
+    if any(pattern.search(text) for pattern in _WILL_I_HAVE) and (
+        not _TIMING.search(text) or _WHETHER_EVEN_IF_TIMING.search(text)
+    ):
+        return ChildQuestionScope.WHETHER_OR_COUNT
+    if any(pattern.search(text) for pattern in _WILL_I_HAVE_HINDI) and not _asks_when(text):
         return ChildQuestionScope.WHETHER_OR_COUNT
     return None

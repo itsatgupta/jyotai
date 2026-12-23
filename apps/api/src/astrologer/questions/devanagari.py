@@ -162,6 +162,8 @@ WHEN: Final = re.compile(
         "किस दिन",
         "किस साल",
         "किस वर्ष",
+        "कौन से साल",
+        "कौन से वर्ष",
     )
     + r"|\b(?:kis|kaun se|kaunse) (?:mahine|mahina|tareekh|tarikh|saal)\b"
 )
