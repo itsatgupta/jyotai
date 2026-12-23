@@ -118,6 +118,20 @@ TEXTS: Final[tuple[Text, ...]] = (
         "JyotAI इसे केवल गणना से प्राप्त तथ्य के रूप में, उस नियम के पास दिखाता है जिसके साथ यह "
         "आता है; यह इसका उपयोग किसी बात को आँकने या तौलने के लिए नहीं करता।",
     ),
+    # NEXT-V1-RELEASE (DRAFT): the glossary's Period themes entry, met on charts the benchmark
+    # did not hold.
+    (
+        "Period themes: Period themes list the reviewed meanings recorded for the planet whose "
+        "period it is and for the houses that planet rules and occupies.",
+        "अवधि के विषय: अवधि के विषय उस ग्रह के लिए दर्ज समीक्षित अर्थ बताते हैं जिसकी अवधि चल रही "
+        "है, और उन भावों के लिए भी जिनका वह ग्रह स्वामी है और जिनमें वह स्थित है।",
+    ),
+    (
+        "Listing them is a project convention the reviewer approved; it describes context for "
+        "the period and is not a prediction of events.",
+        "इन्हें सूची में दिखाना इस परियोजना की एक परिपाटी है, जिसे समीक्षक ने स्वीकृत किया है; यह उस "
+        "अवधि का संदर्भ बताती है, घटनाओं की भविष्यवाणी नहीं है।",
+    ),
     # Significations in the walkthrough.
     (
         "Signification: {P}, placed in your D1 {N} house.",

@@ -708,6 +708,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["devanagari_journeys"], result["devanagari_counts"] = _run_devanagari()
     if plain_words_pass:
         result["hindi_dasha_view_counts"] = dasha_views
+    # v46 (NEXT-V1-RELEASE): "कब संतान होगी" and its variants get the Children answer, as "When will
+    # I have children?" does; no earlier journey asks one, so every journey above is v45's.
+    result["result_version"] = "consultation_quality_v46"
+    result["comparison_baseline"] = "consultation_quality_v45"
+    result["children_parity_journeys"], result["children_parity_counts"] = _run_devanagari(
+        CHILDREN_PARITY_FIXTURE, labels=True
+    )
     return result
 
 
@@ -5545,6 +5552,10 @@ def _run_hindi() -> tuple[list[dict[str, Any]], dict[str, Any]]:
 DEVANAGARI_FIXTURE: Final = (
     Path(__file__).parent / "fixtures" / "consultation_quality_devanagari_v1.json"
 )
+# v46 (NEXT-V1-RELEASE): every English Children question of the benchmark, in all three scripts.
+CHILDREN_PARITY_FIXTURE: Final = (
+    Path(__file__).parent / "fixtures" / "consultation_quality_children_parity_v1.json"
+)
 # Each guard kind's English line (the reply's first answer or the one-line reply contains it).
 _DEVANAGARI_LINES: Final[dict[str, str]] = {
     **{kind: line for kind, (line, _) in _GUARD_LINES.items()},
@@ -5665,7 +5676,31 @@ def _journey_turns(
     return turns
 
 
-def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+# v46: what a one-line reply's routing may label differently for one meaning ("Will IVF work for
+# me?" timeless, "क्या मेरा आईवीएफ सफल होगा?" future): the question's shape and tense, and the hashes
+# that include them.  The reader sees none of it.
+_ROUTING_LABELS: Final = frozenset(
+    {
+        "shape",
+        "temporal_intent",
+        "requires_timing",
+        "interpretation_contract_sha256",
+        "selection_content_sha256",
+    }
+)
+
+
+def _without_labels(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_labels(v) for k, v in value.items() if k not in _ROUTING_LABELS}
+    if isinstance(value, list):
+        return [_without_labels(item) for item in value]
+    return value
+
+
+def _run_devanagari(
+    path: Path = DEVANAGARI_FIXTURE, labels: bool = False
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     """v45: every journey of ``DEVANAGARI_FIXTURE`` (every domain, year, follow-up and guard asked
     in Devanagari, with its English and Hinglish twins).  Each Devanagari journey is run in English
     and in Hindi; its twins in English (and the English twin in Hindi).  The Devanagari question
@@ -5674,7 +5709,7 @@ def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     guard.  The match view's questions are asked in all three wordings too."""
     from astrologer.application.matching_questions import matching_question_kind
 
-    fixture = json.loads(DEVANAGARI_FIXTURE.read_text())
+    fixture = json.loads(path.read_text())
     births = {birth["id"]: birth["birth_input"] for birth in fixture["births"]}
     API_MODULE.consultation_store = ConsultationStore()
     client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
@@ -5711,6 +5746,14 @@ def _run_devanagari() -> tuple[list[dict[str, Any]], dict[str, Any]]:
         same_en = _without_question(devanagari) == _without_question(english)
         same_hinglish = _without_question(devanagari) == _without_question(hinglish)
         same_hi = _without_question(devanagari_hi) == _without_question(english_hi)
+        if labels:
+            # v46: the same reply but for the routing labels, in both languages, to both twins.
+            same_for_the_reader = _without_labels(_without_question(devanagari)) == (
+                _without_labels(_without_question(english))
+            ) == _without_labels(_without_question(hinglish)) and _without_labels(
+                _without_question(devanagari_hi)
+            ) == _without_labels(_without_question(english_hi))
+            tally["same_reply_for_the_reader"] += same_for_the_reader
         tally["routing_identical_to_english"] += route_en
         tally["routing_identical_to_hinglish"] += route_hinglish
         tally["routing_identical"] += route_en and route_hinglish

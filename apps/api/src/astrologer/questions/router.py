@@ -8,7 +8,11 @@ from typing import Final
 from pydantic import ValidationError
 
 from astrologer.questions import devanagari as hi
-from astrologer.questions.children_scope import child_question_scope
+from astrologer.questions.children_scope import (
+    DEVANAGARI_CHILD_WORDS,
+    HINGLISH_CHILD_WORDS,
+    child_question_scope,
+)
 from astrologer.questions.combined import CombinedParts, combined_parts
 from astrologer.questions.education_scope import education_question_scope, without_chart_degree
 from astrologer.questions.health_scope import HealthQuestionScope, health_question_scope
@@ -185,13 +189,7 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "progeny",
             "kid",
             "kids",
-            "santan",
-            "santaan",
-            "bachcha",
-            "bachche",
-            "bachchon",
-            "baccha",
-            "bacche",
+            *HINGLISH_CHILD_WORDS,
             # NEXT-VARGAS-01: the D7 is shown beside Children answers (every children hard guard
             # still decides first: ``questions.children_scope``).
             "d7",
@@ -202,14 +200,7 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "saptamansh",
             "saptansh",
             # NEXT-HINDI-02: the Devanagari words (no word naming a sex: those are guarded).
-            "संतान",
-            "सन्तान",
-            "संतानें",
-            "संतति",
-            "बच्चे",
-            "बच्चा",
-            "बच्चों",
-            "औलाद",
+            *DEVANAGARI_CHILD_WORDS,
             "सप्तांश",
             "सप्तमांश",
         ),

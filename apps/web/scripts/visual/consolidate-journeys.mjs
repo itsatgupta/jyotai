@@ -25,7 +25,7 @@ const QUESTIONS = {
   marriage: X("When will I get married in 2027?", "2027 में मेरी शादी कब होगी?"),
   wealth: X("How will my wealth be in 2027?", "2027 में मेरा धन कैसा रहेगा?"),
   property: X("When will I buy a property in 2027?", "2027 में मैं संपत्ति कब खरीदूँगा?"),
-  children: X("When will I have children?", "मेरी संतान कब होगी?"),
+  children: X("When will I have children?", "कब संतान होगी?"),
   education: X("How will my studies go in 2027?", "2027 में मेरी पढ़ाई कैसी रहेगी?"),
 };
 const WHICH_DASHA = X("Which Dasha applies?", "कौन सी दशा लागू है?");

@@ -7,7 +7,9 @@ its English source.  ``--apply SHEET --approved-on YYYY-MM-DD`` records the sect
 ticked in ``knowledge/data/jyotish-hindi-texts.json`` ("owner-approved, not independently
 certified"): each approval lists the SHA-256 of every text it covers (an English text and its
 Hindi), so a changed text is no longer approved, and a text added after a section's approval is
-listed in that section as new, DRAFT and in use, with its own tick (NEXT-HINDI-02).
+listed in that section as new, DRAFT and in use, with its own tick (NEXT-HINDI-02).  A line that
+the Hindi guard allows by name (:data:`ALLOWED_LINES`) has a tick of its own, recorded under
+``allowed_lines`` (NEXT-V1-RELEASE).
 
 Admitted rule texts, paraphrases and commentaries are not here: their Hindi versions are DRAFT
 for Pandit Shastri (``docs/review/hindi-review-pack.md``) and the app keeps them in English.
@@ -30,6 +32,17 @@ from astrologer.localization.patterns import Text
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-texts.json"
 WEB_HINDI: Final = Path(__file__).resolve().parents[5] / "apps" / "web" / "src" / "lib" / "hindi.ts"
 LABEL: Final = "owner-approved, not independently certified"
+# Lines the Hindi guard allows by name although they hold one of its words, which the owner signs
+# off apart from their wording: (section, English, the guard word, why it is allowed).  The fixed
+# safety lines (child sex, health, distress ...) name what they decline and are not listed here.
+ALLOWED_LINES: Final = (
+    (
+        "H3",
+        "Choose a year to see its full answer, or ask what would allow a ranking.",
+        "चाहिए",
+        '"क्या चाहिए" is "what is needed" (what a ranking would need), not advice',
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -84,7 +97,7 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
             "{Y1} में न {A} की और न {B} की कोई महादशा या अंतर्दशा अवधि है।",
         ),
     )
-    # NEXT-HINDI-02 (DRAFT): one subject without periods, and the relationship clauses.
+    # NEXT-HINDI-02: one subject without periods, and the relationship clauses.
     added = (
         (
             "In {Y}, {P} has no Mahadasha or Antardasha period.",
@@ -93,12 +106,43 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
         ("{P} <clause>, <clause> and <clause>.", "{P1} <उपवाक्य>, <उपवाक्य> और <उपवाक्य>।"),
         *special.LINKAGE_CLAUSES,
     )
+    # NEXT-V1-RELEASE (DRAFT): any number of periods, indications and houses, in the wording of the
+    # approved H2 lines (``special.period_list``, ``special.synthesis_line``).
+    composed = (
+        (
+            "In {Y} your calculated Vimshottari periods are the {P} Mahadasha with the {P} "
+            "Antardasha ({PERIOD}), … and the {P} Antardasha ({PERIOD}), then the {P} Mahadasha "
+            "with …",
+            "{Y1} में आपकी गणना की गई विंशोत्तरी अवधियाँ हैं: {P1} महादशा, साथ में {P2} अंतर्दशा "
+            "({PERIOD1}), … और {P3} अंतर्दशा ({PERIOD2}), फिर {P4} महादशा, साथ में …",
+        ),
+        (
+            "Periods: {P} Mahadasha ({PERIOD}), with {P} Antardasha ({PERIOD}), then {P} "
+            "Antardasha ({PERIOD}) …; then {P} Mahadasha ({PERIOD}), with …",
+            "अवधियाँ: {P1} महादशा ({PERIOD1}), साथ में {P2} अंतर्दशा ({PERIOD2}), फिर {P3} "
+            "अंतर्दशा ({PERIOD3}) …; फिर {P4} महादशा ({PERIOD4}), साथ में …",
+        ),
+        (
+            "Shared house, the {N}: the reviewed timing indication for {P} Mahadasha with {P} "
+            "Antardasha concerns your {N} house, and {P}, the Antardasha lord ({PERIOD}), rules "
+            "your {N} house.",
+            "साझा भाव, {N1}: {P1} महादशा के साथ {P2} अंतर्दशा का समीक्षित समय-संकेत आपके {N2:e} "
+            "भाव से संबंधित है, और अंतर्दशा का स्वामी {P3} ({PERIOD1}) आपके {N3:e} भाव का स्वामी है।",
+        ),
+        (
+            "Both reviewed indications concern your {N} house; <indication>; and {P}, the "
+            "Antardasha lord ({PERIOD}), occupies your {N} house and rules your {N} house.",
+            "दोनों समीक्षित संकेत आपके {N1:e} भाव से संबंधित हैं; <संकेत>; और अंतर्दशा का स्वामी "
+            "{P1} ({PERIOD1}) आपके {N2:e} भाव में स्थित है और आपके {N3:e} भाव का स्वामी है।",
+        ),
+    )
     return (
         *frames,
         *special._KIND.items(),
         *special._ROLE.items(),
         *special._LABELS.items(),
         *added,
+        *composed,
     )
 
 
@@ -156,6 +200,28 @@ def approvals(record: Path = RECORD) -> dict[str, list[Approval]]:
     return data.get("approvals", {})
 
 
+def allowed_lines(record: Path = RECORD) -> dict[str, str]:
+    """The SHA-256 of each allowed line the owner approved, and the date."""
+    if not record.exists():
+        return {}
+    data: dict[str, dict[str, str]] = json.loads(record.read_text())
+    return data.get("allowed_lines", {})
+
+
+def _allowed_in(section: Section) -> tuple[tuple[tuple[str, str], str, str], ...]:
+    """The section's :data:`ALLOWED_LINES`: the text (English, Hindi), the word and the reason."""
+    hindi = dict(section.texts)
+    return tuple(
+        ((english, hindi[english]), word, why)
+        for section_id, english, word, why in ALLOWED_LINES
+        if section_id == section.section_id
+    )
+
+
+def _allowed_tick(word: str) -> str:
+    return f"Approve the allowed line with “{word}”"
+
+
 def _approved_dates(section: Section, given: dict[str, list[Approval]]) -> dict[str, str]:
     """Each approved text of ``section`` (by its SHA-256) and the date it was approved."""
     found: dict[str, str] = {}
@@ -191,6 +257,7 @@ def _cell(text: str) -> str:
 
 def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
     given = approvals(record)
+    allowed = allowed_lines(record)
     parts = sections(web)
     total = sum(len(part.texts) for part in parts)
     approved = sum(len(part.texts) - len(new_texts(part, given)) for part in parts)
@@ -269,6 +336,15 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
                 "Change:",
                 "",
             ]
+        for pair, word, why in _allowed_in(part):
+            when = allowed.get(pair_sha256(pair))
+            lines += [
+                f"Allowed by name in the Hindi wording guard (the word “{word}”): “{pair[1]}” "
+                f"({why}).",
+                "",
+                f"Owner-approved ({when})." if when else f"- [ ] {_allowed_tick(word)}",
+                "",
+            ]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -288,13 +364,17 @@ def apply_sheet(
     """Record the sections ticked ``Approve`` (each text bound to its SHA-256); returns the
     outcome.  A section already approved in part offers only its new texts."""
     given = approvals(record)
+    allowed = allowed_lines(record)
     ticked = _sheet_sections(sheet)
     outcome: dict[str, list[str]] = {"approved": [], "change_requested": [], "unticked": []}
     for part in sections(web):
         fresh = new_texts(part, given)
+        chunk = ticked.get(part.section_id, "")
+        for pair, word, _ in _allowed_in(part):
+            if pair_sha256(pair) not in allowed and f"- [x] {_allowed_tick(word)}" in chunk:
+                allowed[pair_sha256(pair)] = approved.isoformat()
         if not fresh:
             continue
-        chunk = ticked.get(part.section_id, "")
         box = (
             f"- [x] Approve all {len(part.texts)} texts of {part.section_id} as written"
             if len(fresh) == len(part.texts)
@@ -315,7 +395,12 @@ def apply_sheet(
         else:
             outcome["unticked"].append(part.section_id)
     record.write_text(
-        json.dumps({"label": LABEL, "approvals": given}, ensure_ascii=False, indent=2) + "\n"
+        json.dumps(
+            {"label": LABEL, "approvals": given, "allowed_lines": allowed},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n"
     )
     return outcome
 

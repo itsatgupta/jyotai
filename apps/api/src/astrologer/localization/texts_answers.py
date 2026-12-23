@@ -588,7 +588,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "No reviewed {DOM} timing rule matched {Y}.",
         "{Y1} पर कोई समीक्षित {DOM1} समय-नियम लागू नहीं हुआ।",
     ),
-    # NEXT-HINDI-02 (DRAFT): a Career timing answer without a year ("नौकरी कब मिलेगी?").
+    # NEXT-HINDI-02 (owner-approved 2026-12-23): a Career timing answer without a year
+    # ("नौकरी कब मिलेगी?").
     (
         "No reviewed {DOM} timing rule matched the requested period.",
         "अनुरोधित अवधि पर कोई समीक्षित {DOM1} समय-नियम लागू नहीं हुआ।",
@@ -1616,7 +1617,7 @@ TEXTS: Final[tuple[Text, ...]] = (
         "For {Y}: {T}",
         "{Y1} के लिए: {T1}",
     ),
-    # NEXT-HINDI-02 (DRAFT): the same with no timing indication to choose.
+    # NEXT-HINDI-02 (owner-approved 2026-12-23): the same with no timing indication to choose.
     (
         "To go deeper, choose the reviewed indication about your {N} lord's placement for its "
         "rule, source and calculated facts, or ask about a named Dasha period.",
@@ -2157,5 +2158,52 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "{P} occupies your {N} house, {S}, and aspects {P}.",
         "{P1} आपके {N1:e} भाव, {S1}, में स्थित है और {P2} पर दृष्टि डालता है।",
+    ),
+    # NEXT-V1-RELEASE (DRAFT): Career timing lines with an Antardasha or a year, and a yoga's
+    # planets, on charts the benchmark did not hold.
+    (
+        "Your current {P} Mahadasha, {P} Antardasha matches a reviewed BPHS timing rule.",
+        "आपकी वर्तमान {P1} महादशा, {P2} अंतर्दशा एक समीक्षित BPHS समय-नियम से मेल खाती है।",
+    ),
+    (
+        "Your {P} Mahadasha in {Y} matches a reviewed BPHS timing rule.",
+        "{Y1} में आपकी {P1} महादशा एक समीक्षित BPHS समय-नियम से मेल खाती है।",
+    ),
+    (
+        "The window of the reviewed timing indication for {P} Mahadasha with {P} Antardasha spans "
+        "all of {Y}.",
+        "{P1} महादशा के साथ {P2} अंतर्दशा के समीक्षित समय-संकेत की अवधि पूरे {Y1} में फैली है।",
+    ),
+    (
+        "Calculated period: Vimshottari {P} Mahadasha / {P} Antardasha ({P} Mahadasha, {P} "
+        "Antardasha), {D} to {D} (end exclusive).",
+        "गणना की गई अवधि: विंशोत्तरी {P1} महादशा / {P2} अंतर्दशा ({P3} महादशा, {P4} अंतर्दशा), "
+        "{D1} से {D2} (अंतिम तिथि शामिल नहीं)।",
+    ),
+    (
+        "Vimshottari {P} Mahadasha / {P} Antardasha: {X}",
+        "विंशोत्तरी {P1} महादशा / {P2} अंतर्दशा: {X1}",
+    ),
+    (
+        "{P}, lord of your {N} house, and {P}, lord of your {NL} houses, aspect each other from "
+        "your {N} and {N} houses and are each in a sign the other rules ({P} in {S}, {P} in "
+        "{S}).",
+        "आपके {N1:e} भाव का स्वामी {P1} और आपके {NL1:e} भावों का स्वामी {P2} आपके {N2:e} और "
+        "{N3:e} भावों से एक-दूसरे पर दृष्टि डालते हैं और दोनों एक-दूसरे की राशि में हैं ({P3} "
+        "{S1} में, {P4} {S2} में)।",
+    ),
+    (
+        "{P}, lord of your {NL} houses, and {P}, lord of your {NL} houses, aspect each other from "
+        "your {N} and {N} houses and are each in a sign the other rules ({P} in {S}, {P} in "
+        "{S}).",
+        "आपके {NL1:e} भावों का स्वामी {P1} और आपके {NL2:e} भावों का स्वामी {P2} आपके {N1:e} और "
+        "{N2:e} भावों से एक-दूसरे पर दृष्टि डालते हैं और दोनों एक-दूसरे की राशि में हैं ({P3} "
+        "{S1} में, {P4} {S2} में)।",
+    ),
+    (
+        "{P}, lord of your {NL} houses, and {P}, lord of your {NL} houses, are each in a sign the "
+        "other rules ({P} in {S}, {P} in {S}).",
+        "आपके {NL1:e} भावों का स्वामी {P1} और आपके {NL2:e} भावों का स्वामी {P2} दोनों एक-दूसरे "
+        "की राशि में हैं ({P3} {S1} में, {P4} {S2} में)।",
     ),
 )
