@@ -11,25 +11,26 @@
 // open, and a guard reply). NEXT-YOGAS-01: the chart page waits for "Yogas in your chart".
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
 import { chromium } from "playwright";
+import { L, LANG, initLanguage } from "./lang.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const widths = [360, 390, 430];
-const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 
 async function makeProfile(page, date = "1960-04-01", time = "12:00") {
-  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
-  await field(page, "Name").fill("Synthetic Test");
-  await field(page, "Date of Birth").fill(date);
-  await field(page, "Time of Birth").fill(time);
-  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  { const agree = page.getByRole("button", { name: L("I agree, continue") }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
+  await field(page, L("Name")).fill("Synthetic Test");
+  await field(page, L("Date of Birth")).fill(date);
+  await field(page, L("Time of Birth")).fill(time);
+  await page.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await page.locator(".advanced-details summary").click();
-  await field(page, "Selected timezone").fill("UTC");
-  await field(page, "Latitude").fill("0");
-  await field(page, "Longitude").fill("0");
-  await field(page, "As-of date").fill("2026-01-01");
-  await field(page, "As-of time").fill("00:00");
-  await field(page, "As-of timezone").fill("UTC");
-  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  await field(page, L("Selected timezone")).fill("UTC");
+  await field(page, L("Latitude")).fill("0");
+  await field(page, L("Longitude")).fill("0");
+  await field(page, L("As-of date")).fill("2026-01-01");
+  await field(page, L("As-of time")).fill("00:00");
+  await field(page, L("As-of timezone")).fill("UTC");
+  await page.getByRole("button", { name: L("Create My Horoscope") }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
   await page.locator("#yogas .yogas").waitFor({ timeout: 30000 }); // NEXT-YOGAS-01
   await page.locator("#transits-now .transits").waitFor({ timeout: 30000 }); // NEXT-TRANSITS-01
@@ -42,16 +43,16 @@ export async function makeMatch(page, date = "1962-07-15", time = "06:30") {
   await page.evaluate(() => { location.hash = "#match-charts"; });
   const scope = page.locator("#match-birth");
   await scope.waitFor({ timeout: 30000 });
-  await scope.getByLabel("Date of Birth").fill(date);
-  await scope.getByLabel("Time of Birth").fill(time);
-  await scope.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  await scope.getByLabel(L("Date of Birth")).fill(date);
+  await scope.getByLabel(L("Time of Birth")).fill(time);
+  await scope.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await scope.locator(".advanced-details summary").click();
-  await scope.getByLabel("Selected timezone").fill("UTC");
-  await scope.getByLabel("Latitude").fill("0");
-  await scope.getByLabel("Longitude").fill("0");
-  await page.getByLabel("the bride's side").check();
+  await scope.getByLabel(L("Selected timezone")).fill("UTC");
+  await scope.getByLabel(L("Latitude")).fill("0");
+  await scope.getByLabel(L("Longitude")).fill("0");
+  await page.getByLabel(L("the bride's side")).check();
   await page.locator(".match-permission input").check();
-  await page.getByRole("button", { name: "Calculate the match" }).click();
+  await page.getByRole("button", { name: L("Calculate the match") }).click();
   await page.locator(".match-table").waitFor({ timeout: 30000 });
   await page.locator(".match-plain-words > summary").click();
   await page.locator(".match-sources > summary").click();
@@ -86,6 +87,7 @@ const results = [];
 for (const width of widths) {
   for (const theme of ["light", "dark"]) {
     const ctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await initLanguage(ctx);
     await ctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
     const page = await ctx.newPage();
     await page.goto(base);
@@ -95,9 +97,9 @@ for (const width of widths) {
     // NEXT-LAUNCH-02: the About page, then the delete confirmation
     await page.evaluate(() => { location.hash = "#about"; });
     results.push({ tag, ...(await measure(page, "about")) });
-    await page.getByRole("button", { name: "Delete my data" }).click();
+    await page.getByRole("button", { name: L("Delete my data") }).click();
     results.push({ tag, ...(await measure(page, "about delete confirm")) });
-    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.getByRole("button", { name: L("Cancel") }).click();
     await page.evaluate(() => { location.hash = "#top"; });
     await makeProfile(page);
     results.push({ tag, ...(await measure(page, "profile")) });
@@ -125,7 +127,7 @@ for (const width of widths) {
       if (!visible) results.push({ tag, view: `tab ${name} not scrolled into view`, overflow: true, offenders: [] });
     }
     await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-    const toggle = page.getByRole("switch", { name: "Show provisional interpretations (beta)" });
+    const toggle = page.getByRole("switch", { name: L("Show provisional interpretations (beta)") });
     await toggle.waitFor();
     await toggle.check();
     await page.locator("#question").fill("When will I have children?");
@@ -133,10 +135,10 @@ for (const width of widths) {
     await page.locator(".general-approval-readings").waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Children answer, toggle on)")) });
     // NEXT-EDUCATION-01: an Education timing answer in a new consultation (toggle on).
-    await page.getByRole("button", { name: "New Consultation" }).click();
+    await page.getByRole("button", { name: L("New Consultation") }).click();
     await page.locator("#question").fill("How will my studies go in 2027?");
     await page.locator("#question").press("Enter");
-    await page.getByRole("heading", { name: "Calculated education factors" }).waitFor({ timeout: 30000 });
+    await page.getByRole("heading", { name: L("Calculated education factors") }).waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Education answer, toggle on)")) });
     const nav = await page.evaluate(() => {
       const active = document.querySelector("[aria-current=page]");
@@ -156,12 +158,13 @@ for (const width of widths) {
     await makeMatch(page);
     results.push({ tag, ...(await measure(page, "match two charts (result, panel and sources open)")) });
     await page.locator("#match-question-input").fill("Should I marry her?");
-    await page.getByRole("button", { name: "Ask" }).click();
+    await page.getByRole("button", { name: L("Ask") }).click();
     await page.locator(".match-reply").waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "match two charts (guard reply)")) });
     await ctx.close();
     // NEXT-TIMING-FIX: the longer panel (two commentaries), opened, in a fresh session.
     const cctx = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1, reducedMotion: "reduce" });
+    await initLanguage(cctx);
     await cctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
     const cpage = await cctx.newPage();
     await cpage.goto(base);

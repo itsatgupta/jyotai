@@ -447,7 +447,7 @@ export const HINDI: Record<string, string> = {
   "Your question is organized into separate supported domains before evidence is selected.": "साक्ष्य चुनने से पहले आपके प्रश्न को अलग-अलग समर्थित क्षेत्रों में बाँटा जाता है।",
   "Your selected instant falls within these nested periods. A Dasha alone does not predict an outcome.": "आपका चुना हुआ क्षण इन भीतरी अवधियों में आता है। केवल दशा से किसी परिणाम की भविष्यवाणी नहीं होती।",
   "Your sky,": "आपका आकाश,",
-  "ZODIAC ARTWORK · DECORATIVE ONLY": "राशिचक्र चित्र · केवल सजावट",
+  "ZODIAC ARTWORK · DECORATIVE ONLY": "सजावटी राशिचक्र चित्र",
   "below.": "नीचे।",
   "each line, its shared reference, and the claim and Dasha fact and rule IDs it cites.": "हर पंक्ति, उसका साझा संदर्भ, और उसके उद्धृत दावे, दशा-तथ्य और नियमों की ID।",
   "each sentence and the linkage fact IDs it was generated from.": "हर वाक्य और वे संबंध-तथ्य ID जिनसे वह बना।",

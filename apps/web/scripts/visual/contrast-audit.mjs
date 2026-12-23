@@ -18,6 +18,7 @@
 // impossible 1.0:1 readings). Text colour = computed colour (fill for SVG text, ::placeholder for
 // empty fields), alpha x ancestor opacity. Disabled controls and aria-hidden decoration are exempt.
 import { chromium } from "playwright";
+import { L, LANG, initLanguage } from "./lang.mjs";
 import { PNG } from "pngjs";
 import fs from "node:fs";
 import os from "node:os";
@@ -25,7 +26,7 @@ import path from "node:path";
 
 const pin = JSON.parse(fs.readFileSync(new URL("./audit-browser.json", import.meta.url), "utf8"));
 const exe = process.env.CHROME_PATH ?? path.join(os.homedir(), "Library/Caches/ms-playwright", `chromium_headless_shell-${pin.chromiumRevision}`, "chrome-headless-shell-mac-arm64/chrome-headless-shell");
-const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "Optional" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
+const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
 const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
 const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
@@ -196,7 +197,9 @@ async function pixelBackdrops(page, items) {
       n.style.setProperty("caret-color", "transparent", "important");
       if (n instanceof SVGTextElement || n instanceof SVGTSpanElement) n.style.setProperty("fill", "transparent", "important");
     }
-    const s = document.createElement("style"); s.id = "audit-hide"; s.textContent = "*::placeholder{color:transparent!important}"; document.head.append(s);
+    // NEXT-HINDI-01: and a stylesheet rule for any element mounted after this step (the place
+    // field's "Finding places…" status can appear during the two frames below).
+    const s = document.createElement("style"); s.id = "audit-hide"; s.textContent = "*::placeholder{color:transparent!important}body *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important;transition:none!important}"; document.head.append(s);
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
   const ok = await page.evaluate(() => [...document.querySelectorAll("body, body *")].filter((n) => n.checkVisibility({ contentVisibilityAuto: true })).every((n) => { const cs = getComputedStyle(n); return cs.color === "rgba(0, 0, 0, 0)" && cs.webkitTextFillColor === "rgba(0, 0, 0, 0)"; }));
@@ -271,12 +274,12 @@ async function canary(page) {
 }
 
 async function profile(page) {
-  { const agree = page.getByRole("button", { name: "I agree, continue" }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
-  for (const [t, v] of [["Name", "Synthetic Test"], ["Date of Birth", "2000-01-01"], ["Time of Birth", "12:00"]]) await field(page, t).fill(v);
-  await page.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  { const agree = page.getByRole("button", { name: L("I agree, continue") }); if (await agree.count()) await agree.click(); } // NEXT-LAUNCH-02 consent
+  for (const [t, v] of [[L("Name"), "Synthetic Test"], [L("Date of Birth"), "2000-01-01"], [L("Time of Birth"), "12:00"]]) await field(page, t).fill(v);
+  await page.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await page.locator(".advanced-details summary").click();
-  for (const [t, v] of [["Selected timezone", "UTC"], ["Latitude", "0"], ["Longitude", "0"], ["As-of date", "2026-10-30"], ["As-of time", "00:00"], ["As-of timezone", "UTC"]]) await field(page, t).fill(v);
-  await page.getByRole("button", { name: "Create My Horoscope" }).click();
+  for (const [t, v] of [[L("Selected timezone"), "UTC"], [L("Latitude"), "0"], [L("Longitude"), "0"], [L("As-of date"), "2026-10-30"], [L("As-of time"), "00:00"], [L("As-of timezone"), "UTC"]]) await field(page, t).fill(v);
+  await page.getByRole("button", { name: L("Create My Horoscope") }).click();
   await page.locator("#profile-heading").waitFor({ timeout: 30000 });
   // NEXT-YOGAS-01: the chart page's "Yogas in your chart" loads after the profile.
   await page.locator("#yogas .yogas").waitFor({ timeout: 30000 });
@@ -288,19 +291,19 @@ async function match(page) {
   await page.evaluate(() => { location.hash = "#match-charts"; });
   const scope = page.locator("#match-birth");
   await scope.waitFor({ timeout: 30000 });
-  await scope.getByLabel("Date of Birth").fill("1962-07-15");
-  await scope.getByLabel("Time of Birth").fill("06:30");
-  await scope.getByPlaceholder("Search city, town, or address").fill("Test Location");
+  await scope.getByLabel(L("Date of Birth")).fill("1962-07-15");
+  await scope.getByLabel(L("Time of Birth")).fill("06:30");
+  await scope.getByPlaceholder(L("Search city, town, or address")).fill("Test Location");
   await scope.locator(".advanced-details summary").click();
-  await scope.getByLabel("Selected timezone").fill("UTC");
-  await scope.getByLabel("Latitude").fill("0");
-  await scope.getByLabel("Longitude").fill("0");
-  await page.getByLabel("the groom's side").check();
+  await scope.getByLabel(L("Selected timezone")).fill("UTC");
+  await scope.getByLabel(L("Latitude")).fill("0");
+  await scope.getByLabel(L("Longitude")).fill("0");
+  await page.getByLabel(L("the groom's side")).check();
   await page.locator(".match-permission input").check();
-  await page.getByRole("button", { name: "Calculate the match" }).click();
+  await page.getByRole("button", { name: L("Calculate the match") }).click();
   await page.locator(".match-table").waitFor({ timeout: 30000 });
   await page.locator("#match-question-input").fill("Is he Manglik?");
-  await page.getByRole("button", { name: "Ask" }).click();
+  await page.getByRole("button", { name: L("Ask") }).click();
   await page.locator(".match-reply").waitFor({ timeout: 30000 });
 }
 const openDetails = (page) => page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
@@ -315,12 +318,13 @@ const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 const results = [];
 for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobile", { width: 390, height: 844 }]]) for (const theme of ["light", "dark"]) {
   const ctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
+  await initLanguage(ctx);
   await ctx.addInitScript((t) => { localStorage.setItem("jyotai-theme", t); localStorage.setItem("jyotai-show-provisional", "off"); }, theme);
   const page = await ctx.newPage();
   await page.goto(base); await page.waitForLoadState("networkidle");
   await canary(page);
   await scan(page, `${vp}/${theme}/home`, results); // NEXT-LAUNCH-02: the consent notice
-  await page.getByRole("button", { name: "I agree, continue" }).click();
+  await page.getByRole("button", { name: L("I agree, continue") }).click();
   await scan(page, `${vp}/${theme}/home-form`, results);
   await profile(page);
   await openDetails(page);
@@ -348,18 +352,19 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await scan(page, `${vp}/${theme}/match`, results);
   // NEXT-LAUNCH-02: the About page with the delete confirmation open
   await page.evaluate(() => { location.hash = "#about-your-data"; });
-  await page.getByRole("button", { name: "Delete my data" }).click();
+  await page.getByRole("button", { name: L("Delete my data") }).click();
   await page.waitForTimeout(300);
   await scan(page, `${vp}/${theme}/about`, results);
   await ctx.close();
   // Wealth with the provisional toggle on, in a fresh session (open item 20)
   const wctx = await browser.newContext({ viewport, reducedMotion: "reduce" });
+  await initLanguage(wctx);
   await wctx.addInitScript((t) => localStorage.setItem("jyotai-theme", t), theme);
   const wpage = await wctx.newPage();
   await wpage.goto(base); await wpage.waitForLoadState("networkidle");
   await profile(wpage);
   await wpage.evaluate(() => { location.hash = "#ask-jyotishai"; });
-  await wpage.getByRole("switch", { name: "Show provisional interpretations (beta)" }).check();
+  await wpage.getByRole("switch", { name: L("Show provisional interpretations (beta)") }).check();
   await wpage.locator("#question").fill("When will my wealth grow?");
   await wpage.locator("#question").press("Enter");
   await wpage.locator(".general-approval-readings .provisional-item").first().waitFor({ timeout: 30000 });
