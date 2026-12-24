@@ -67,6 +67,7 @@ SKIP_KEYS: Final[frozenset[str]] = frozenset(
         "tier",
         "precision",
         "scope",
+        "review_scope",
         "posture",
         "chart_scope",
         "weight",

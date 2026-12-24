@@ -192,6 +192,10 @@ export type ProvisionalInterpretation = {
   badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel | ReviewedLabel;
   /** NEXT-V11-REVIEWED: the date of the expert's review ("23 Dec 2026"), with the reviewed label. */
   reviewed_on?: string;
+  /** NEXT-V125: approved with the review packs, as a whole, or individually (with what was asked
+   * and decided in `review_note`). */
+  review_scope?: "whole" | "individual";
+  review_note?: string;
   /** NEXT-GENERAL-APPROVAL: absent from an API older than this field (read as DRAFT). */
   approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED";
   domain: string;

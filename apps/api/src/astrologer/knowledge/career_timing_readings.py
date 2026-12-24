@@ -94,7 +94,7 @@ _PAGE_NOTE: Final = (
     "Read from the page image by the preparer on 2026-12-11; the source is not yet verified by "
     "the reviewer."
 )
-_WORDING_NOTE: Final = (
+CAREER_TIMING_WORDING_NOTE: Final = (
     "The statement was drafted by an AI agent from the verse under the general approval; the "
     "reviewer has not yet seen this wording."
 )
@@ -222,7 +222,7 @@ def _justification(
         confidence=confidence,
         author=PROVISIONAL_AUTHOR_AI_DRAFTED,
         recorded_at=_RECORDED_AT,
-        transcription_notes=f"{notes} {_PAGE_NOTE} {_WORDING_NOTE}",
+        transcription_notes=f"{notes} {_PAGE_NOTE} {CAREER_TIMING_WORDING_NOTE}",
     )
 
 

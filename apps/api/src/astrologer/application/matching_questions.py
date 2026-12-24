@@ -10,7 +10,8 @@ its language only and answered with one fixed line:
 * Mars ("Is he Manglik?", "mangal dosha"): JyotAI gives no verdict about Mars, only its calculated
   placement;
 * ranking or comparing matches: not done;
-* what a koota or the total means: the readings are with the expert reviewer, not shown yet;
+* what a koota or the total means: the reviewed readings beside the points, and no meaning for a
+  marriage (NEXT-V125);
 * anything else: the match shows calculated points and placements only.
 
 Every matching line passes :func:`composition.matching_guard.matching_wording_violation` (tested);
@@ -53,9 +54,9 @@ MATCHING_REPLIES: Final[dict[MatchingQuestionKind, str]] = {
         "points only."
     ),
     MatchingQuestionKind.MEANING: (
-        "JyotAI shows each koota's points as calculated and does not yet say what they, or the "
-        "total, mean for a marriage. Those readings are with the expert reviewer and are not "
-        "shown yet."
+        "JyotAI shows each koota's points as calculated. Beside them the match shows the readings "
+        "Pandit Shastri has reviewed: what a source links with a koota, or says about the total. "
+        "JyotAI gives neither the points nor the total a meaning for a marriage."
     ),
     MatchingQuestionKind.OTHER: (
         "The match shows the calculated koota points and Mars placements only, and answers no "

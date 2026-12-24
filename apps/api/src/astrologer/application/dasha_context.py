@@ -31,7 +31,7 @@ from astrologer.knowledge.dasha_interpretation import DashaInterpretationCorpus
 
 DASHA_CONTEXT_FRAMING: Final = (
     "These are calculated chart relationships, counted from your D1 Lagna; a reviewed Career "
-    "interpretation of this Dasha is not yet available."
+    "rule that interprets this Dasha is not yet available."
 )
 DASHA_CONTEXT_REVIEWED_FRAMING: Final = (
     "These are calculated chart relationships, counted from your D1 Lagna. The following "

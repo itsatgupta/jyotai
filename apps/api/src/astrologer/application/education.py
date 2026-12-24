@@ -68,9 +68,9 @@ LIMIT_TIMING: Final = (
     "These are calculated periods and chart facts; they do not predict exam results, marks, "
     "ranks or admissions, and they do not choose a subject for you."
 )
-THEMES_PENDING: Final = "Reviewed education meanings for these periods are pending expert review."
+THEMES_PENDING: Final = "JyotAI has no reviewed education meanings for these periods yet."
 OUTLOOK_LEAD: Final = (
-    "No reviewed Education interpretation is shown for your chart, so JyotAI shows the "
+    "No reviewed Education rule is shown for your chart, so JyotAI shows the "
     "calculated education factors in your D1 chart without reading meaning into them"
 )
 OUTLOOK_LEAD_REVIEWED: Final = (

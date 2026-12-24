@@ -70,7 +70,7 @@ LIMIT_TIMING: Final = (
 LIMIT_TIMING_PERIODS_ONLY: Final = (
     "These are calculated periods; they do not predict whether or when a marriage will happen."
 )
-THEMES_PENDING: Final = "Reviewed marriage meanings for these periods are pending expert review."
+THEMES_PENDING: Final = "JyotAI has no reviewed marriage meanings for these periods yet."
 
 
 COMPATIBILITY_REPLY: Final = (
@@ -229,7 +229,7 @@ def marriage_scope(question: str, intent: QuestionIntent) -> MarriageScope:
 
 
 OUTLOOK_LEAD: Final = (
-    "No reviewed interpretation for marriage exists yet, so JyotAI shows the calculated "
+    "No reviewed rule for marriage exists yet, so JyotAI shows the calculated "
     "marriage factors in your D1 chart without reading meaning into them"
 )
 MARRIAGE_DOMAIN: Final = DomainConfig(

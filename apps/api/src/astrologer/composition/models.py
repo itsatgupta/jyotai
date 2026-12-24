@@ -585,6 +585,12 @@ class ProvisionalInterpretation(_FrozenModel):
     # Shastri", with the date in ``reviewed_on``); it stays apart from the reviewed answer text.
     approval: ItemApproval = "DRAFT"
     reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-V125: whether he approved it with the review packs, as a whole, or individually; and, for
+    # one approved individually, what he was asked and decided.
+    review_scope: Literal["whole", "individual"] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    review_note: str | None = Field(default=None, exclude_if=lambda value: value is None)
     # A timing reading's calculated Dasha periods in the asked range, with their dates ("Saturn
     # Mahadasha (primary): 1 Jan 2030 to 1 Jan 2049."); serialized only when present.
     periods: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)

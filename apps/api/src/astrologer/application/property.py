@@ -63,9 +63,9 @@ LIMIT_TIMING: Final = (
     "These are calculated periods and chart facts; they do not predict a purchase, a sale, a "
     "price or a legal outcome."
 )
-THEMES_PENDING: Final = "Reviewed property meanings for these periods are pending expert review."
+THEMES_PENDING: Final = "JyotAI has no reviewed property meanings for these periods yet."
 OUTLOOK_LEAD: Final = (
-    "No reviewed Property interpretation is shown for your chart, so JyotAI shows the "
+    "No reviewed Property rule is shown for your chart, so JyotAI shows the "
     "calculated property factors in your D1 chart without reading meaning into them"
 )
 

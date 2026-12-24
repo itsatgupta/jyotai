@@ -132,8 +132,8 @@ VARGOTTAMA_METHOD: Final = (
     "D1 and the {short}."
 )
 FRAMING: Final = (
-    "These are calculated {name} positions; no reviewed interpretation of the {short} chart for "
-    "{area} exists yet, so JyotAI reads no meaning into them."
+    "These are calculated {name} positions; the reviewed reading of the {short} chart says "
+    "only what the chart is considered for, so JyotAI reads no meaning for {area} into them."
 )
 PENDING: Final = (
     "What the {short} is read to mean awaits Pandit Shastri's review, so JyotAI shows no reading "
