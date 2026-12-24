@@ -1,5 +1,17 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.2 (tag `v1.2.2`)
+
+- **The owner's fear rule now covers the quoted source verses.** Where a verse, in Sanskrit or in the edition's Hindi,
+  names death, a fall from position, illness, theft, enemies, poverty or another misfortune, the evidence says "The source
+  verse is held for expert review; the full verse is in the final review pack." in its place.
+- **15 readings** in Marriage, Wealth, Property, Children and Education show that notice. The readings themselves are
+  shown as before. Three more notes that quote such a word are hidden.
+- **Unchanged:** every answer, statement, label and panel, all calculations, and the AI view (off, cap 0).
+- **Every held verse and every changed journey:** `docs/HANDOVER.md`, "Quoted source verses under the fear rule".
+- **To roll back to 1.2.1**, use the git steps under "How to roll back" with `--source=64d9f2c`. Either side can go back
+  alone.
+
 ## Release 1.2.1 (tag `v1.2.1`)
 
 - **The owner's fear rule is calibrated.** It holds predictions of misfortune for the person: loss, illness, death, theft,
@@ -9,7 +21,7 @@
   or 12th house, its two commentaries, and the period themes of the 6th house ("adversaries, opposition, competition")
   and the 12th ("expenditure"). The other 24 readings stay held.
 - **Evidence notes** that name death or a fall from royal position are hidden, in both languages: nine more notes, on
-  seven items. The Sanskrit verses are quoted as before.
+  seven items. The Sanskrit verses are quoted as before (held since 1.2.2).
 - **Signed off by the owner:** the 12 Hindi texts and two About page entries of 1.2. No text waits for him.
 - **Unchanged:** all calculations, the health, children and distress replies, and the AI view (off, cap 0).
 - **Every changed answer:** `docs/HANDOVER.md`, "Fear rule calibrated, evidence notes".
@@ -137,7 +149,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2.1, go back to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.2, go back to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 
