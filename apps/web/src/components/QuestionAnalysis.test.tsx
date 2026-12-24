@@ -5,7 +5,7 @@ import { GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { QuestionAnalysis } from "./QuestionAnalysis";
 import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
 import type { AnalysisResult, ConsultationMessage, ConsultationSection, ProvisionalInterpretation } from "../lib/contracts";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, REVIEWED_HEADING, REVIEWED_NOTE } from "../lib/provisional";
 import { setCurrentLanguage } from "../lib/i18n";
 import { HINDI_DASHA_CONTEXT, HINDI_DASHA_REPLY } from "../test/hindiDashaReply";
 
@@ -738,6 +738,19 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(disclosure).toHaveTextContent("Readings under general approval: full justification");
     expect(disclosure?.querySelectorAll(".general-approval-badge")).toHaveLength(2);
     expect(disclosure).toHaveTextContent("drafted_by: AI agent");
+  });
+
+  it("shows the readings Pandit Shastri approved in their own part, labelled and dated (NEXT-V11-REVIEWED)", () => {
+    const reviewed = { ...approvedItem, rule_id: "reviewed", badge: "Reviewed by Pandit Shastri" as const, approval: "REVIEWER_APPROVED" as const, reviewed_on: "23 Dec 2026", statement: "The text calls the native wealthy." };
+    render(<QuestionAnalysis result={approvedResult([timingReading, reviewed])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    const section = screen.getByRole("region", { name: REVIEWED_HEADING });
+    expect(within(section).getByText("Reviewed by Pandit Shastri · 23 Dec 2026")).not.toHaveClass("general-approval-badge");
+    expect(section).toHaveTextContent(REVIEWED_NOTE);
+    expect(section).toHaveTextContent(reviewed.statement);
+    expect(section).not.toHaveTextContent(timingReading.statement);
+    expect(screen.getByRole("region", { name: GENERAL_APPROVAL_HEADING })).toHaveTextContent(timingReading.statement);
+    expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
+    expect(screen.getByText("Readings reviewed by Pandit Shastri: full justification")).toBeInTheDocument();
   });
 
   it("keeps a draft behind the toggle, and never shows held wording as an approved reading", () => {

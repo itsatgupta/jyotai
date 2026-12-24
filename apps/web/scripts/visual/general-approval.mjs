@@ -8,8 +8,10 @@
 // NEXT-TIMING-FIX: the Career and Marriage panels show their commentaries after the walkthrough,
 // each labelled. NEXT-PANEL-FIX: P1 (this chart's Saturn Mahadasha) is shown again beside P2, and
 // the commentary on the 7th lord in the 12th (this chart) shows with the toggle off.
+// NEXT-V11-REVIEWED: the readings are reviewed, with the date, but P1, which keeps the general
+// approval in a section of its own; the commentary on the 7th lord in the 12th is held.
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -72,15 +74,17 @@ for (const theme of ["light", "dark"]) {
     await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "hidden", "important"); });
     await page.waitForTimeout(400);
     const text = await section.innerText();
-    check(text.includes(LABEL), `${area}: no label`);
+    const own = page.locator(".detailed-answer").last().locator(".general-approval-readings");
+    const labels = (await own.evaluateAll((sections) => sections.map((item) => item.querySelector(".provisional-badge")?.textContent ?? "")));
+    check(labels.join() === (area === "career" ? [READING_LABEL, LABEL] : [READING_LABEL]).join(), `${area}: labels ${labels.join()}`);
     check(await section.getByRole("link", { name: L("What the review labels mean") }).count() === 1, `${area}: no link to the labels`);
     check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
     if (LANG === "hi" && process.env.DEBUG_TEXT) console.log(area, JSON.stringify(text.slice(0, 900)));
     if (area === "career") {
-      check(X(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/, /बृहस्पति अंतर्दशा \(गौण\)[^\n]*26 अगस्त 2026 से 8 मार्च 2029/).test(text), "career: no P2 period");
-      // The reading itself is expert-held: in Hindi it stays English, with the note.
-      check(X(/Saturn Mahadasha \(primary\)/, /शनि महादशा \(प्रमुख\)/).test(text) && /king's shelter/.test(text), "career: P1 not shown again");
+      const all = (await own.allInnerTexts()).join("\n");
+      check(X(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/, /बृहस्पति अंतर्दशा \(गौण\)[^\n]*26 अगस्त 2026 से 8 मार्च 2029/).test(all), "career: no P2 period");
+      check(X(/Saturn Mahadasha \(primary\)/, /शनि महादशा \(प्रमुख\)/).test(all) && X(/king's shelter/, /राजा/).test(all), "career: P1 not shown again");
     }
     if (area === "career" || area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
@@ -88,10 +92,10 @@ for (const theme of ["light", "dark"]) {
       const commentaries = answer.locator(".plain-words-commentary");
       const count = await commentaries.count();
       check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
-      for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(LABEL), `${area}: a commentary without its label`);
+      for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(REVIEWED_LABEL), `${area}: a commentary without its label`);
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
       check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
-      if (area === "marriage") check(await answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]').count() === 1, "marriage: the 7th-lord-in-12th commentary not shown by default");
+      if (area === "marriage") check(await answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]').count() === 0, "marriage: the held 7th-lord-in-12th commentary shown");
       await noOverflow(page, `${area} panel`);
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${area}-${theme}.png` });
     }
@@ -101,7 +105,7 @@ for (const theme of ["light", "dark"]) {
     if (area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
       const paragraph = answer.locator(".plain-words-provisional");
-      check((await paragraph.innerText()).includes(LABEL), "marriage: the panel paragraph has no label");
+      check((await paragraph.first().innerText()).includes(REVIEWED_LABEL), "marriage: the panel paragraph has no label");
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
       await answer.locator(".evidence-details > summary").first().click();
       await answer.locator(".provisional-justifications").screenshot({ path: `${out}/evidence-${theme}.png` });

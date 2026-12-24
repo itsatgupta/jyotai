@@ -33,7 +33,7 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
     const withCommentary: View = {
       ...view,
       input_version: "astro-view-input-v7",
-      commentaries: [{ commentary_id: "career.natal.lord10_in_4", commentary_version: "v1", label: "Reviewed commentary", reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 73"] }],
+      commentaries: [{ commentary_id: "career.natal.lord10_in_4", commentary_version: "v1", label: "Reviewed by Pandit Shastri", reviewed_on: "23 Dec 2026", reviewer: "Pandit Shastri", sources: ["BPHS (selected edition), verse 73"] }],
       commentary_release: "jyotish.commentary@v1",
       paragraphs: [
         view.paragraphs[0],
@@ -46,15 +46,15 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
       ],
     };
     render(<AstrologersView view={withCommentary} />);
-    expect(REVIEWED_COMMENTARY_LABEL).toBe("Reviewed commentary");
+    expect(REVIEWED_COMMENTARY_LABEL).toBe("Reviewed by Pandit Shastri");
     const marked = document.querySelectorAll(".astro-view-commentary");
     expect(marked).toHaveLength(1);
     expect(marked[0]).toHaveAttribute("data-commentary", "career.natal.lord10_in_4");
-    expect(marked[0]).toHaveTextContent(`${REVIEWED_COMMENTARY_LABEL} ${commentary}`);
+    expect(marked[0]).toHaveTextContent(`${REVIEWED_COMMENTARY_LABEL} · 23 Dec 2026 ${commentary}`);
     const label = marked[0].querySelector(".astro-view-commentary-label");
-    expect(label).toHaveAttribute("title", "Reviewed commentary (Pandit Shastri): BPHS (selected edition), verse 73");
+    expect(label).toHaveAttribute("title", "Reviewed by Pandit Shastri (Pandit Shastri): BPHS (selected edition), verse 73");
     const paragraphs = document.querySelectorAll("p.astro-view-paragraph");
-    expect(paragraphs[1]).toHaveTextContent(`A senior astrologer reads the rule like this: ${REVIEWED_COMMENTARY_LABEL} ${commentary}`);
+    expect(paragraphs[1]).toHaveTextContent(`A senior astrologer reads the rule like this: ${REVIEWED_COMMENTARY_LABEL} · 23 Dec 2026 ${commentary}`);
     expect(paragraphs[0].querySelector(".astro-view-commentary")).toBeNull();
   });
 

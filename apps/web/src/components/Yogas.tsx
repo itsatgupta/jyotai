@@ -41,7 +41,7 @@ export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse;
     {result.plain_words && <details className="yogas-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="yogas-plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="yogas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-yoga={paragraph.yoga_id ?? undefined}>{paragraph.heading && <strong className="yoga-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="yogas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-yoga={paragraph.yoga_id ?? undefined}>{paragraph.heading && <strong className="yoga-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} reviewedOn={paragraph.reviewed_on} /></p>)}
     </details>}
     {result.sources.length > 0 && <details className="yogas-sources">
       <summary>{t(YOGAS_SOURCES_HEADING)}</summary>

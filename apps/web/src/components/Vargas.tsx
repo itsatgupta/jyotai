@@ -39,7 +39,7 @@ function Walkthrough({ panel, className }: { panel: VargaPanel; className: strin
   return <details className={className} data-template={panel.template_version}>
     <summary>{t(VARGA_WALKTHROUGH_HEADING)}</summary>
     <p className="vargas-plain-words-label">{panel.label}</p>
-    {panel.paragraphs.map((paragraph, index) => <p className="vargas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-body={paragraph.body ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
+    {panel.paragraphs.map((paragraph, index) => <p className="vargas-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-body={paragraph.body ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} reviewedOn={paragraph.reviewed_on} /></p>)}
   </details>;
 }
 

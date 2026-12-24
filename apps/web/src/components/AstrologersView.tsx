@@ -3,6 +3,8 @@ import "./AstrologersView.css";
 import { loadAstroView } from "../lib/astroView";
 import type { AstroViewParagraph, AstrologersView as AstrologersViewContract, CommentaryLabel, GeneralApprovalLabel } from "../lib/contracts";
 import { t } from "../lib/i18n";
+import { REVIEWED_LABEL } from "./Reading";
+import { labelText } from "../lib/labels";
 
 // NEXT-ASTRO-VIEW-01: fixed wording from the owner's brief; a backend test keeps it equal to the
 // API's copy. The section sits under the "In plain words" panel.
@@ -10,11 +12,11 @@ export const ASTRO_VIEW_HEADING = "Astrologer's view";
 export const ASTRO_VIEW_LABEL = "Written by AI from the evidence above; the evidence is the source of truth.";
 // Owner decision, 2026-12-05: a small state while the view is written after the answer appears.
 export const ASTRO_VIEW_PENDING = "Preparing the astrologer's view…";
-// NEXT-COMMENTARY-01: the mark on a commentary the expert reviewer approved item by item.
+// NEXT-COMMENTARY-01: the mark on a commentary the expert reviewer approved, shown with the date.
 // NEXT-COMMENTARY-02: the mark while only his general approval of the set exists (itemised review
 // after launch); the About page explains it. Backend tests keep both equal to the API's labels,
 // and the API sends the one that applies with each commentary.
-export const REVIEWED_COMMENTARY_LABEL: CommentaryLabel = "Reviewed commentary";
+export const REVIEWED_COMMENTARY_LABEL: CommentaryLabel = REVIEWED_LABEL;
 export const GENERAL_APPROVAL_LABEL: GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
 
 /** One paragraph: as plain text, or (NEXT-COMMENTARY-01) in segments, each commentary marked
@@ -30,7 +32,7 @@ function Paragraph({ paragraph, view }: { paragraph: AstroViewParagraph; view: A
       const shown = view.commentaries?.find((item) => item.commentary_id === segment.commentary);
       const label = shown?.label ?? GENERAL_APPROVAL_LABEL;
       const title = shown ? `${label} (${shown.reviewer}): ${shown.sources.join("; ")}` : label;
-      return <span key={index} className="astro-view-commentary" data-commentary={segment.commentary}>{separator}<span className="astro-view-commentary-label" title={title}>{t(label)}</span> {segment.text}</span>;
+      return <span key={index} className="astro-view-commentary" data-commentary={segment.commentary}>{separator}<span className="astro-view-commentary-label" title={title}>{labelText(label, shown?.reviewed_on)}</span> {segment.text}</span>;
     })}
   </p>;
 }

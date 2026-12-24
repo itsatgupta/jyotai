@@ -132,7 +132,7 @@ for (const width of widths) {
     await toggle.check();
     await page.locator("#question").fill("When will I have children?");
     await page.locator("#question").press("Enter");
-    await page.locator(".general-approval-readings").waitFor({ timeout: 30000 });
+    await page.locator(".general-approval-readings").first().waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Children answer, toggle on)")) });
     // NEXT-EDUCATION-01: an Education timing answer in a new consultation (toggle on).
     await page.getByRole("button", { name: L("New Consultation") }).click();
