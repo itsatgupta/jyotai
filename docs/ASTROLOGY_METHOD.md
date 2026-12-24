@@ -1811,6 +1811,9 @@ bounded context only, not an event guarantee; no PD or transit refinement is adm
 
 ## Career timing readings P1–P6, under the reviewer's general approval (NEXT-GENERAL-APPROVAL)
 
+**NEXT-V124 (2026-12-24): all seven are reviewed by Pandit Shastri**, P1 and P6 "approved as written" on 2026-12-24 (P1 is
+the tenth lord's; P6 keeps its word split), the others as a whole on 2026-12-23. Register `jyotish.general-approval@v5`.
+
 **NEXT-PANEL-FIX (owner decision, 2026-12-12): all seven are shown again**, as before NEXT-TIMING-FIX: corpus
 `jyotish.provisional.career-timing@v3` is v1's records, register `jyotish.general-approval@v3` is v1's 40 entries; the
 owner and Pandit Shastri check P1, P3, P4 and P6 first after launch. Record
