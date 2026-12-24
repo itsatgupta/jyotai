@@ -66,6 +66,7 @@ from astrologer.knowledge.owner_approval import (
     OWNER_APPROVED,
     OWNER_APPROVED_LABEL,
     REVIEWER_LABEL,
+    before_whole_approval,
 )
 from astrologer.knowledge.plain_words_review import transit_texts
 from astrologer.knowledge.transit_interpretation import (
@@ -500,6 +501,7 @@ def _transits(birth: dict[str, Any] = EXAMPLE, on: date = ON, panel: bool = True
     )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_transits_now_shows_calculated_facts_saturn_and_jupiter_first() -> None:
     result = _transits()
     assert result.instant_utc == "2026-12-20T06:30:00+00:00"  # noon at New Delhi
@@ -534,6 +536,7 @@ def test_transits_now_shows_calculated_facts_saturn_and_jupiter_first() -> None:
     assert all(transit_wording_violation(text) is None for text in texts)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_walkthrough_counts_each_sign_once_and_says_each_sentence_once() -> None:
     result = _transits()
     assert result.plain_words is not None
@@ -558,8 +561,9 @@ def test_the_walkthrough_when_the_lagna_and_the_moon_share_a_sign() -> None:
     assert all("counting from" not in p.text.split(";")[-1] for p in result.plain_words.paragraphs)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
-    corpus = active_transit_interpretation()
+    corpus = before_whole_approval(active_transit_interpretation())
     target = next(r for r in corpus.readings if r.body == "saturn" and r.house_from_moon == 5)
     approved = corpus.model_copy(
         update={
@@ -662,8 +666,9 @@ def test_the_transits_endpoint(caplog: pytest.LogCaptureFixture) -> None:
 # --- the readings and the review pack ---------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> None:
-    corpus = active_transit_interpretation()
+    corpus = before_whole_approval(active_transit_interpretation())
     assert corpus.release_id == "jyotish.transit.interpretation@v2"
     assert len(corpus.readings) == len(corpus.shown()) == 24 and corpus.approved() == {}
     assert {(r.body, r.house_from_moon) for r in corpus.readings} == {
@@ -677,6 +682,7 @@ def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> N
         assert transit_wording_violation(reading.text) is None, reading.reading_id
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_only_the_readings_of_saturn_and_jupiter_where_they_are_now_are_sent() -> None:
     result = _transits()
     corpus = active_transit_interpretation()
@@ -689,10 +695,16 @@ def test_only_the_readings_of_saturn_and_jupiter_where_they_are_now_are_sent() -
     assert "awaits" not in " ".join(result.notes)
 
 
-def test_the_pack_is_current_and_only_the_reviewers_ticks_make_one_reviewed() -> None:
-    corpus = active_transit_interpretation()
+def test_the_pack_is_current_and_no_reading_is_open() -> None:
     pack = PACK.read_text()
-    assert pack == render(corpus)
+    assert pack == render(active_transit_interpretation())
+    assert "- [ ] Approve\n" not in pack  # NEXT-V11-REVIEWED: approved as a whole
+
+
+@pytest.mark.usefixtures("before_v11_reviewed")
+def test_only_the_reviewers_ticks_make_one_reviewed() -> None:
+    corpus = before_whole_approval(active_transit_interpretation())
+    pack = render(corpus)
     assert pack.count("- [ ] Approve\n") == 24
     first = corpus.readings[0].reading_id
     ticked = pack.replace("- [ ] Approve\n", "- [x] Approve\n", 1)

@@ -17,11 +17,11 @@ import json
 import re
 from collections import Counter
 from datetime import date
-from functools import cache
 from pathlib import Path
 from typing import Any
 
 import pytest
+from before_v11 import general_approvals_v3
 from fastapi.testclient import TestClient
 
 from astrologer.application.provisional import TRANSLATION_HELD_BY_GUARD
@@ -94,7 +94,6 @@ SHOWN = ("P2", "P5a", "P5b")
 ALL = ("P1", "P2", "P3", "P4", "P5a", "P5b", "P6")
 
 
-@cache
 def _client() -> TestClient:
     return TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
 
@@ -131,8 +130,9 @@ def _items(answer: dict[str, Any]) -> list[dict[str, Any]]:
 # --- the register -------------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_register_covers_every_shown_item_of_the_packs_and_nothing_held() -> None:
-    register = active_general_approvals()
+    register = general_approvals_v3()
     assert register.approval is not None
     assert register.approval.reviewer == "Pandit Shastri"
     assert register.approval.approved_on == date(2026, 12, 11)
@@ -335,6 +335,7 @@ def test_each_natal_condition(
     assert READINGS[code].lord(_facts(lords, placed)) == lord
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_p1_p3_p4_and_p6_are_shown_again_as_v1_records() -> None:
     """NEXT-PANEL-FIX: corpus v3 is v1's seven records, unchanged, so each is covered by its v1
     register entry; none is held."""
@@ -344,7 +345,7 @@ def test_p1_p3_p4_and_p6_are_shown_again_as_v1_records() -> None:
         assert reading.wording == "shown" and reading.reading_version == "v1"
         assert reading.held_reason is None and reading.proposed_wording is None
         assert uncovered_reason(reading) is None
-        assert active_general_approvals().status(reading) == "REVIEWER_GENERAL_APPROVAL"
+        assert general_approvals_v3().status(reading) == "REVIEWER_GENERAL_APPROVAL"
     # Why they were held is still what the pack asks about (and corpus v2's reasons).
     assert set(HOLD_REASONS) == set(HELD)
     for code in HELD:
@@ -406,6 +407,7 @@ def test_a_held_reading_is_in_no_answer_and_no_panel(
     assert HELD_STATEMENT not in text
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("code", ALL)
 def test_each_reading_shows_by_default_with_its_periods(code: str) -> None:
     """NEXT-PANEL-FIX: all seven again, P1, P3, P4 and P6 included."""
@@ -465,6 +467,7 @@ def _reviewed(answer: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("area", list(AREAS))
 def test_every_area_shows_its_items_by_default_and_the_reviewed_answer_is_unchanged(
     area: str, request: pytest.FixtureRequest
@@ -548,6 +551,7 @@ def test_guarded_and_out_of_scope_replies_carry_no_item(question: str) -> None:
 # --- the panel, the web and the packs -----------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_panel_explains_an_approved_item_by_default_under_the_label() -> None:
     (answer,) = _ask(AREAS["marriage"])
     paragraphs = answer["plain_words"]["paragraphs"]

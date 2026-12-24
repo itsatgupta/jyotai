@@ -112,6 +112,7 @@ def _paraphrase_paragraphs(panel: Mapping[str, Any]) -> list[tuple[dict[str, Any
     ]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("provisional", [False, True])
 def test_a_shared_closing_sentence_is_said_once_after_the_last_paraphrase(
     provisional: bool,
@@ -166,6 +167,7 @@ def test_shared_closings_moves_only_a_closing_two_paraphrases_share() -> None:
     assert shared_closings(paragraphs[:3], APPROVED.values()) == paragraphs[:3]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_views_reference_form_keeps_each_paraphrase_whole() -> None:
     """The reader's panel says the shared closing once; the Astrologer's view reads the panel's
     reference form, which keeps each paraphrase whole (the view renders a rule's plain words in
@@ -348,6 +350,7 @@ def _v8_input(birth: dict[str, Any], domain: str, provisional: bool = False) -> 
     return traces[-1].view_input
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_label_reaches_the_reader_never_the_models() -> None:
     """On charts with a reading under general approval (Marriage on the v.56 chart, Children and
     Wealth on others): the input is v8, the reading carries the label's reference, the requests
@@ -388,6 +391,7 @@ def _reasons(paragraphs: list[str], view_input: AstroViewInput) -> list[str]:
     return [problem.reason for problem in problems]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_v8_checks_require_the_label_and_reject_not_yet_checked() -> None:
     view_input = _v8_input(V56_BIRTH, "marriage")
     assert view_input.v8 and any(rule.general_approval for rule in view_input.rules)
@@ -413,6 +417,7 @@ def test_v8_checks_require_the_label_and_reject_not_yet_checked() -> None:
     assert "general_approval_mislabelled" in _reasons(mislabelled, view_input)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_a_draft_item_keeps_its_own_lead(no_general_approval: None) -> None:
     """With no general approval, a provisional rule is a DRAFT (toggle on only): the view calls it
     provisional, not yet checked by the expert reviewer, as before, and counts as mentioning a
@@ -511,6 +516,7 @@ def _drafted(rule_ids: tuple[str, ...]) -> ParaphraseCorpus:
     )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("code", list(NEW_DRAFTS))
 def test_each_new_reading_shows_its_approved_plain_words_and_a_draft_would_not(code: str) -> None:
     rule_id = NEW_DRAFTS[code]
@@ -556,6 +562,7 @@ def test_each_new_reading_shows_its_approved_plain_words_and_a_draft_would_not(c
         assert rest == before["plain_words"]["paragraphs"]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_with_all_seven_approved_the_p5_middle_sentences_are_said_once() -> None:
     """NEXT-MATCHING-01 (owner decision, 2026-12-12): on the chart whose Career answer shows both
     P5 readings, every sentence is said once: the two middle sentences the P5 plain words share

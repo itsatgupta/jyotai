@@ -13,7 +13,7 @@ TEXTS: Final[tuple[Text, ...]] = (
         "Health, illness, longevity and medical questions are out of scope for JyotAI; please "
         "consult a doctor.",
         "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न JyotAI के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।",
-        ("health",),
+        ("health", "fear_sweep"),
     ),
     (
         "Whether or how many children someone will have is out of scope for JyotAI; for medical "

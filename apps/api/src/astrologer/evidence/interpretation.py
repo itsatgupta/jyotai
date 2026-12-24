@@ -22,6 +22,7 @@ from astrologer.knowledge.evaluation import (
     GovernedEvaluationProvenance,
     canonical_sha256,
 )
+from astrologer.knowledge.fear_sweep import shown_rule_statement
 from astrologer.knowledge.models import (
     ChartScope,
     EvidenceDirection,
@@ -300,7 +301,7 @@ class InterpretationEvidenceBuilder:
                 item,
                 interpretation_id=interpretation.interpretation_id,
                 interpretation_version=interpretation.interpretation_version,
-                reviewed_statement=interpretation.statement,
+                reviewed_statement=shown_rule_statement(item.rule_id, interpretation.statement),
                 scope_notes=interpretation.scope_notes,
             )
 

@@ -27,7 +27,12 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
+from astrologer.knowledge.owner_approval import (
+    OwnerApproval,
+    ReadingHold,
+    ReadingStatus,
+    may_be_shown,
+)
 
 CORPUS_FILE: Final = "jyotish-transit-interpretation.json"
 CORPUS_ID: Final = "jyotish.transit.interpretation"
@@ -167,6 +172,7 @@ class TransitReading(BaseModel):
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
     owner_approval: OwnerApproval | None = None
+    hold: ReadingHold | None = None
     note_for_reviewer: str = ""
 
 

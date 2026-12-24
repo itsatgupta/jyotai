@@ -271,6 +271,7 @@ def test_without_timing_match_the_direct_line_states_periods_natal_label_and_sta
     answers: dict[str, DetailedComposedAnswer],
 ) -> None:
     # NEXT-UX-SUMMARY: the 10th lord (E1) is named once, in the glance, not here.
+    # NEXT-V11-REVIEWED: the rule for the 6th and 12th houses is held by the owner's fear rule.
     assert answers["shared_house"].consultation_sections[0].text == (
         "In 2027 your calculated Vimshottari periods are the Mercury Mahadasha with the "
         "Jupiter Antardasha (Jan 1–Dec 31). Your chart matches the reviewed indication about "
@@ -278,11 +279,13 @@ def test_without_timing_match_the_direct_line_states_periods_natal_label_and_sta
     )
     assert answers["rahu_rahu"].consultation_sections[0].text == (
         "In 2027 your calculated Vimshottari periods are the Rahu Mahadasha with the Rahu "
-        "Antardasha (Jan 1–Dec 31). Your chart matches the reviewed indication about your "
-        "10th lord's placement. No reviewed timing rule applies to 2027."
+        "Antardasha (Jan 1–Dec 31). A reviewed indication exists for your 10th lord's "
+        "placement; its wording is withheld pending further review. No reviewed timing rule "
+        "applies to 2027."
     )
-    assert "Natal: your 10th lord is Venus, in your 6th house; your chart matches" in (
-        _section(answers["rahu_rahu"], "glance").text
+    assert (
+        "Natal: your 10th lord is Venus, in your 6th house; a reviewed indication exists for this "
+        in (_section(answers["rahu_rahu"], "glance").text)
     )
 
 
@@ -506,10 +509,18 @@ def test_why_merges_same_planet_lines_and_replaces_year_spanning_period_lines(
     )
 
 
-def test_same_planet_as_mahadasha_and_antardasha_lord_is_one_line(
-    answers: dict[str, DetailedComposedAnswer],
-) -> None:
-    why = _section(answers["rahu_rahu"], "why")
+@pytest.mark.usefixtures("before_v11_reviewed")
+def test_same_planet_as_mahadasha_and_antardasha_lord_is_one_line() -> None:
+    answer = (
+        _ask()
+        .answer(
+            DeterministicAnalysisRequest(
+                birth_input=PROFILES["rahu_rahu"], as_of=_AS_OF, question=_QUESTION
+            )
+        )
+        .answers[0]
+    )
+    why = _section(answer, "why")
     assert [sentence.text for sentence in why.synthesis_sentences] == [
         "The reviewed indication about your 10th lord's placement concerns your 6th house, and "
         "Rahu, both the Mahadasha lord (28 Feb 2026 to 28 Feb 2044) and the Antardasha lord "

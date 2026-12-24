@@ -1189,6 +1189,7 @@ TEXTS: Final[tuple[Text, ...]] = (
         "of children or whether children are to come.",
         "D7 केवल स्थितियों के रूप में दिखाई जाती है: JyotAI इससे न बच्चे का लिंग पढ़ता है, न "
         "संतान की संख्या, न यह कि संतान आएगी या नहीं।",
+        ("fear_sweep",),
     ),
     (
         "Beside an answer, the D2 goes with Wealth, the D4 with Property, the D7 with Children "

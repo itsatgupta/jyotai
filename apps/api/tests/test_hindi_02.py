@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from before_v11 import hindi_v2
 from fastapi.testclient import TestClient
 
 from astrologer.api import analyze as analyze_api
@@ -461,11 +462,12 @@ def _pack_items() -> list[tuple[str, str, str]]:
     ]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_every_hindi_draft_has_its_record_and_is_owner_approved_as_written() -> None:
     from astrologer.knowledge import hindi_expert_texts as record
     from astrologer.localization.expert_hindi import DRAFTS
 
-    corpus = record.load_corpus()
+    corpus = hindi_v2()
     items = _pack_items()
     assert len(corpus.records) == len(items) == 122
     for item, (item_id, _, english) in zip(corpus.records, items, strict=True):
@@ -478,7 +480,7 @@ def test_every_hindi_draft_has_its_record_and_is_owner_approved_as_written() -> 
         assert item.owner_approval is not None
         assert item.owner_approval.approved_on.isoformat() == "2026-12-23"
     assert corpus.reviewer == "Pandit Shastri" and corpus.version == "v2"
-    shown = record.approved_hindi()
+    shown = record.approved_from(corpus)
     assert len(shown) == 122 and all(item.review_pending for item in shown.values())
     drafts = record.build_corpus()
     assert {item.status for item in drafts.records} == {"DRAFT"}
@@ -534,17 +536,23 @@ def test_the_owner_approves_no_draft_with_an_unlisted_guard_word() -> None:
 def test_each_guard_word_of_a_draft_has_its_listed_exception() -> None:
     from astrologer.knowledge import hindi_expert_texts as record
     from astrologer.knowledge.hindi_review_pack import guard_words
-    from astrologer.localization.expert_hindi import DRAFTS
     from astrologer.localization.expert_hindi_exceptions import EXCEPTIONS
 
+    # NEXT-V11-REVIEWED: the readings' Hindi too; a held text is shown nowhere, so the words of the
+    # fear rule in it need no exception.
+    corpus = record.load_corpus()
+    drafts = {item.english: item.draft for item in corpus.records}
+    held = {item.english for item in corpus.records if item.status == "HELD"}
     by_key = {
-        record.sha256(english)[:16]: (item_id, english) for item_id, _, english in _pack_items()
+        record.sha256(item.english)[:16]: (item.item_id, item.english) for item in corpus.records
     }
     assert set(EXCEPTIONS) <= set(by_key)
     flagged = 0
     for key, (item_id, english) in by_key.items():
-        hindi = DRAFTS[english]
+        hindi = drafts[english]
         words = set(guard_words(hindi))
+        if english in held:
+            words = {word for word in words if not word.startswith("hindi_fear_sweep:")}
         listed = {exception.word for exception in EXCEPTIONS.get(key, ())}
         # Every guard word is excepted, and nothing is excepted that the draft does not use.
         assert words == listed, (item_id, words ^ listed)
@@ -561,8 +569,8 @@ def test_each_guard_word_of_a_draft_has_its_listed_exception() -> None:
                         continue
                     near = sentence[max(0, position - 60) : position + len(word) + 80]
                     assert NEGATIONS.search(near), (item_id, exception, sentence)
-    assert flagged == len(EXCEPTIONS) == 44
-    assert sum(len(items) for items in EXCEPTIONS.values()) == 57
+    assert flagged == len(EXCEPTIONS) == 53
+    assert sum(len(items) for items in EXCEPTIONS.values()) == 69
 
 
 def _ticked(pack: str, item_id: str, box: str, wording: str = "") -> str:
@@ -575,13 +583,14 @@ def _ticked(pack: str, item_id: str, box: str, wording: str = "") -> str:
     return pack[:start] + new + pack[end:]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_reviewer_s_verdicts_are_recorded_and_guarded() -> None:
     from datetime import date
 
     from astrologer.knowledge import hindi_expert_texts as record
     from astrologer.knowledge.hindi_review_pack import render
 
-    corpus = record.load_corpus()
+    corpus = hindi_v2()
     pack = render()
     edited = "यह किसी फल के प्रकट होने की गारंटी नहीं देता; यह केवल संदर्भ है।"
     sheet = _ticked(pack, "1.2", "Approve (स्वीकृत)")
@@ -633,7 +642,7 @@ def test_the_pack_s_first_printing_is_read_too() -> None:
 
     from astrologer.knowledge import hindi_expert_texts as record
 
-    corpus = record.load_corpus()
+    corpus = hindi_v2()
     first = corpus.records[1]
     old = (
         f"### 1.2 `{first.source_id}`\n\nEnglish (as shown): {first.english}\n\n"
@@ -657,7 +666,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     from datetime import date
 
     from astrologer.knowledge import hindi_expert_texts as record
-    from astrologer.knowledge.hindi_review_pack import render
+    from astrologer.knowledge.hindi_review_pack import render_open
     from astrologer.localization import localize
 
     def reset() -> None:
@@ -666,19 +675,21 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
         localize.translate_text.cache_clear()
         localize._translate_whole.cache_clear()
 
-    question = "How is my career in 2027?"
+    question = "What does my chart say about wealth?"
+    # NEXT-V11-REVIEWED: most texts are his already; a Wealth answer shows the readings' Hindi,
+    # which waits for his confirmation.
     before = _ask(client, question, "hi", birth="H01")
     assert before["localization"]["owner_approved_note"] == localize.OWNER_APPROVED_NOTE
     english = _ask(client, question, birth="H01")
     assert "localization" not in english
     corpus = record.load_corpus()
     updated, outcome = record.apply_review(
-        render().replace("- [ ] Approve (स्वीकृत)", "- [x] Approve (स्वीकृत)"),
+        render_open().replace("- [ ] Approve (स्वीकृत)", "- [x] Approve (स्वीकृत)"),
         corpus,
         approved_on=date(2027, 1, 5),
         channel="test",
     )
-    assert len(outcome.approved) == 122
+    assert len(outcome.approved) == 69
     path = tmp_path / "record.json"
     record.write_corpus(updated, path)
     monkeypatch.setattr(record, "RECORD", path)
@@ -708,7 +719,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     finally:
         monkeypatch.undo()
         reset()
-    assert len(record.approved_hindi()) == 122
+    assert len(record.approved_hindi()) == 181
 
 
 def test_only_the_record_and_the_pack_read_the_drafts() -> None:

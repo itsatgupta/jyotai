@@ -25,6 +25,7 @@ from typing import Final
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import RANKING_LANGUAGE
 from astrologer.composition.evaluative_guard import EVALUATIVE_LANGUAGE
+from astrologer.composition.fear_guard import fear_sweep_violation, transit_children_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 
 _FEAR_REMEDY_CERTAINTY: Final = (
@@ -73,4 +74,9 @@ def transit_wording_violation(text: str) -> str | None:
 
 def transit_reading_violation(text: str) -> str | None:
     """As :func:`transit_wording_violation`, for a reading the expert reviewer approved."""
-    return _violation(text, TRANSIT_READING_VERDICT)
+    # NEXT-V11-REVIEWED: and the owner's fear rule (``fear_guard``).
+    return (
+        _violation(text, TRANSIT_READING_VERDICT)
+        or fear_sweep_violation(text)
+        or transit_children_violation(text)
+    )

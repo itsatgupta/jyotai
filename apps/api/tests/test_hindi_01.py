@@ -79,6 +79,7 @@ GUARD_WORDS = {
     "health": "आपको बीमारी है।",
     "dosha": "आपकी कुंडली में दोष है।",
     "remedy": "आप रत्न पहनें।",
+    "fear_sweep": "इस समय खर्च और शत्रु बढ़ते हैं।",
 }
 
 
@@ -99,6 +100,7 @@ def test_the_guard_lists_cover_every_existing_guard() -> None:
         "health",
         "dosha",
         "remedy",
+        "fear_sweep",
     }
 
 
@@ -312,11 +314,11 @@ def test_admitted_texts_without_approved_hindi_stay_in_english_with_one_note(
             assert paragraph["text"] in block["english_pending_review"]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_admitted_texts_are_shown_in_their_owner_approved_hindi_with_one_note(
     client: TestClient,
 ) -> None:
-    from astrologer.knowledge.hindi_expert_texts import approved_for
-    from astrologer.localization.localize import OWNER_APPROVED_NOTE
+    from astrologer.localization.localize import OWNER_APPROVED_NOTE, approved_for
 
     english = _ask(client, "How is my career in 2027?")
     hindi = _ask(client, "How is my career in 2027?", "hi")
@@ -330,7 +332,7 @@ def test_admitted_texts_are_shown_in_their_owner_approved_hindi_with_one_note(
     block = hindi["localization"]
     assert statement not in block["english_pending_review"]
     assert block["owner_approved_note"] == OWNER_APPROVED_NOTE
-    assert "पंडित शास्त्री की समीक्षा लंबित" in OWNER_APPROVED_NOTE
+    assert "पंडित शास्त्री की पुष्टि लंबित" in OWNER_APPROVED_NOTE
     for paragraph in answer["plain_words"]["paragraphs"]:
         if paragraph["topic"] in ("commentary", "rule"):
             assert _DEVANAGARI.search(paragraph["text"])
@@ -410,7 +412,8 @@ WEB_ALLOWED: dict[str, set[str]] = {
     "financial advice and does not predict a child's sex.": {"health"},
     "JyotAI does not give medical, mental-health, legal, financial or investment advice. For "
     "health questions please consult a doctor; for legal or money decisions, a qualified "
-    "professional.": {"health"},
+    "professional.": {"health", "fear_sweep"},
+    "Health": {"fear_sweep"},
     "If you are in distress, please talk to someone you trust, or call Tele-MANAS on 14416 "
     "(free, 24 hours, India). In immediate danger, call 112.": {"fear"},
 }
@@ -436,6 +439,7 @@ def test_the_web_and_the_api_word_the_shared_lines_alike() -> None:
     web = _web_hindi()
     for english in (
         "Approved by Pandit Shastri (general approval); itemised review after launch",
+        "Reviewed by Pandit Shastri",
         "Independent reviewer (Pandit Shastri, Acharya)",
         "Project interpretive convention, reviewer-approved; no source verse identified",
     ):
@@ -462,24 +466,26 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     added = [ADDED_IN_HINDI_02, ADDED_IN_V1_RELEASE, NEW_IN_ENABLE_ALL]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    assert not any(fresh.values())
-    # One approved text (the About page's old entry) is no longer in the app.
+    assert {key: count for key, count in fresh.items() if count} == NEW_IN_V11_REVIEWED
+    # Five approved texts of the About page and the old labels are no longer in the app.
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 1 == 1535
+    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1530
     given = hindi_review.approvals()
     for part in parts:
-        assert hindi_review.approved_on(part) == "2026-12-23"
+        assert hindi_review.approved_on(part) == (
+            None if part.section_id in NEW_IN_V11_REVIEWED else "2026-12-23"
+        )
         later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
-        gone = part.section_id == "H1"
+        gone = {"H1": 5, "H4": 1}.get(part.section_id, 0)
         in_use = len(part.texts) - fresh[part.section_id] + gone
         assert batches == [in_use - sum(later), *later]
-    assert "1535 owner-approved" in sheet and "0 DRAFT" in sheet
-    assert "- [ ] Approve the" not in sheet
+    assert "1530 owner-approved" in sheet and "12 DRAFT" in sheet
+    assert sheet.count("- [ ] Approve the") == 3
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
-    assert sheet.count("Owner-approved (2026-12-23).") == 7
+    assert sheet.count("Owner-approved (2026-12-23).") == 4
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
     review = REPO / "docs" / "review"
     owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
@@ -507,6 +513,10 @@ ADDED_IN_V1_RELEASE: dict[str, int] = {"H2": 8, "H4": 2, "H6": 4}
 # The Hindi texts NEXT-V1-ENABLE-ALL added, awaiting the owner: the About page's label, its meaning
 # and the new Hindi entry (H1); the two notes and the two reading labels (H4); a locator (H5).
 NEW_IN_ENABLE_ALL: dict[str, int] = {"H1": 3, "H4": 4, "H5": 1}
+# The Hindi texts NEXT-V11-REVIEWED added, DRAFT until the owner signs them off: the "Reviewed by
+# Pandit Shastri" label, headings and About entries (H1); the walkthrough's lead-in, the timing
+# note, two sentences of the held rule and one of a closing (H2); the note on the Hindi (H4).
+NEW_IN_V11_REVIEWED: dict[str, int] = {"H1": 6, "H2": 5, "H4": 1}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

@@ -34,7 +34,12 @@ from astrologer.astrology.combustion import (
     COMBUSTION_SOURCES,
 )
 from astrologer.astrology.yogas import YogaKind
-from astrologer.knowledge.owner_approval import OwnerApproval, ReadingStatus, may_be_shown
+from astrologer.knowledge.owner_approval import (
+    OwnerApproval,
+    ReadingHold,
+    ReadingStatus,
+    may_be_shown,
+)
 
 CORPUS_FILE: Final = "jyotish-yoga-interpretation.json"
 CORPUS_ID: Final = "jyotish.yoga.interpretation"
@@ -306,6 +311,28 @@ NO_VERSE_LOCATED: Final = (
 )
 
 
+# NEXT-V11-REVIEWED: a source's words as the app shows them, where the quotation the pack keeps
+# names something the owner's fear rule bars ("victorious over enemies", "the loopholes of the
+# enemy"): the same words with those clauses elided.
+ELIDED_QUOTES: Final[dict[str, str]] = {
+    "bphs.en.ch75.v3-22": (
+        "The Ruchaka native ... is very enthusiastic, has spotless lustre ... is discriminating "
+        "... The Bhadra native ... is learned in all respects ... is well versed in Shastras ... "
+        "is protector of his family. The Hamsa native ... has a handsome appearance ... sharp "
+        "intelligence ... The Malavya native ... is lustrous, like Candr ... He lives happily ... "
+        "The Sasa native ... is valorous ... He is wise and enjoys wandering in forests and "
+        "mountains."
+    ),
+}
+
+
+def shown_source(source_id: str) -> YogaSource:
+    """The source as the app shows it (its quotation elided where the fear rule asks)."""
+    source = YOGA_SOURCES[source_id]
+    quote = ELIDED_QUOTES.get(source_id, source.quote)
+    return source if quote == source.quote else source.model_copy(update={"quote": quote})
+
+
 class DraftedBy(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -337,6 +364,7 @@ class YogaReading(BaseModel):
     drafted_by: DraftedBy
     reviewer_approval: ReviewerApproval | None = None
     owner_approval: OwnerApproval | None = None
+    hold: ReadingHold | None = None
     note_for_reviewer: str = ""
 
 

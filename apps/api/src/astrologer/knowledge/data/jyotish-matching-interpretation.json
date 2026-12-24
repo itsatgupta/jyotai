@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.matching.interpretation",
-  "version": "v2",
+  "version": "v3",
   "scope": "NEXT-MATCHING-01 (2026-12-13): readings of the eight kootas and of the total, drafted in the engineering session (Claude Opus 5.5, no API call); new content outside the reviewer's general approval; shown since 2026-12-23 on the owner's approval, Pandit Shastri's review pending (NEXT-V1-ENABLE-ALL).",
   "readings": [
     {
@@ -15,18 +15,24 @@
           "quote": "The groom's Varna should traditionally be equal to or higher than the bride's Varna."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The source states no reading for Varna; please supply the reading your tradition gives, or keep this description."
     },
     {
@@ -41,18 +47,24 @@
           "quote": "This koota is traditionally used to assess mutual attraction, influence and adaptability between the couple."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": ""
     },
     {
@@ -67,18 +79,24 @@
           "quote": "A remainder of 3, 5 or 7 indicates an unfavourable Tara."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The source names the three remainders Vipat, Pratyak and Naidhana; the draft leaves the names out (fear wording). It states no reading for Tara."
     },
     {
@@ -93,18 +111,24 @@
           "quote": "Yoni Koota is traditionally associated with physical compatibility, intimacy and mutual attraction."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The source says 'physical compatibility'; the draft says 'physical closeness', because the matching guard bars 'compatibility' in anything the app shows."
     },
     {
@@ -119,18 +143,24 @@
           "quote": "Friendly Moon-sign lords indicate intellectual rapport and emotional understanding between the couple."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": ""
     },
     {
@@ -150,18 +180,24 @@
           "quote": "It relates more directly to psychological compatibility than to health or longevity."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The source's second sentence also names longevity; the draft leaves the word out (the app bars it as a health term)."
     },
     {
@@ -176,18 +212,24 @@
           "quote": "मृत्युः षष्ठाष्टके ज्ञेयो ऽपत्यहानिर्नवात्मजे । (verse numbered 31; no English given on the page)"
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The verse's own words name death for 6/8, loss of children for 5/9 and poverty for 2/12. Under the app's fear and children guards none of that can be shown; the draft names only the positions. Please say whether the tradition you follow reads Bhakoot in other, neutral terms."
     },
     {
@@ -202,17 +244,28 @@
           "quote": "Nadi Koota is traditionally associated with health, constitution and the prospects of progeny."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "HELD",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
+      },
+      "hold": {
+        "held_by": "Project owner (Atul), standing fear rule",
+        "held_on": "2026-12-23",
+        "kind": "health, children",
+        "reason": "Links the koota with health, constitution and the prospects of children."
       },
       "note_for_reviewer": "Health and children are high-stakes topics in the app (no medical statement, the children guards). The draft keeps the tradition's words as the tradition's and adds that JyotAI makes no statement about a person. Hold it if you prefer Nadi without a reading."
     },
@@ -233,18 +286,24 @@
           "quote": "Jyotirnibandha states that a score of 16 is unsuitable, 17 to 20 is moderate, 21 to 31 is good, and 31 to 36 is excellent."
         }
       ],
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-matching-01-v1",
         "drafted_on": "2026-12-13"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "Decision for you and the owner: whether the app should mention the conventional bands at all. Engineering recommends Hold: a band read next to a couple's total works as a verdict, which the owner's rules bar."
     }
   ]

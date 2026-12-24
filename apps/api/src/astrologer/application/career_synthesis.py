@@ -45,6 +45,7 @@ from astrologer.composition.models import (
     SynthesisSentence,
 )
 from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
+from astrologer.knowledge.fear_sweep import held_rule_ids
 
 SYNTHESIS_VERSION: Final = "career-synthesis-v1"
 VIMSHOTTARI_METHODOLOGY_ID: Final = "vimshottari-v1"
@@ -100,25 +101,37 @@ class _Period:
 
 
 def wording_withheld(claim: CareerClaim) -> bool:
-    """True for a reviewed claim whose wording is paused or withheld (v.72 7th house, v.76)."""
-    return any(rule.split("@")[0] in WITHHELD_WORDING_RULE_IDS for rule in claim.rule_ids)
+    """True for a reviewed claim whose wording is paused or withheld (v.72 7th house, v.76) or
+    held by the owner's fear sweep (``knowledge.fear_sweep``)."""
+    withheld = WITHHELD_WORDING_RULE_IDS | held_rule_ids()
+    return any(rule.split("@")[0] in withheld for rule in claim.rule_ids)
+
+
+def _why_withheld(claim: CareerClaim) -> str:
+    if any(rule.split("@")[0] in held_rule_ids() for rule in claim.rule_ids):
+        return "withheld pending further review"
+    return "pending source verification"
 
 
 def withheld_indication_sentence(claims: Sequence[CareerClaim]) -> SynthesisSentence | None:
     """'A reviewed indication exists for <topic>; its wording is pending source verification.'
 
-    One sentence per distinct topic of the paused/withheld claims; None when there are none.
+    One sentence per distinct topic of the paused/withheld claims; None when there are none.  A
+    rule held by the fear sweep says "withheld pending further review" instead.
     """
     withheld = [claim for claim in claims if wording_withheld(claim)]
     if not withheld:
         return None
     topics = list(
-        dict.fromkeys(_topic(claim.fact_ids, False) or "this placement" for claim in withheld)
+        dict.fromkeys(
+            (_topic(claim.fact_ids, False) or "this placement", _why_withheld(claim))
+            for claim in withheld
+        )
     )
     return SynthesisSentence(
         text=" ".join(
-            f"A reviewed indication exists for {topic}; its wording is pending source verification."
-            for topic in topics
+            f"A reviewed indication exists for {topic}; its wording is {why}."
+            for topic, why in topics
         ),
         claim_ids=tuple(claim.claim_id for claim in withheld),
         fact_ids=tuple(dict.fromkeys(f for claim in withheld for f in claim.fact_ids)),
@@ -245,6 +258,10 @@ def build_career_synthesis(
         year=year,
         reviewed_claim_ids=tuple(claim.claim_id for claim in reviewed),
         withheld_claim_ids=withheld,
+        withheld_reason=next(
+            (_why_withheld(claim) for claim in approved if wording_withheld(claim)),
+            "pending source verification",
+        ),
         links=tuple(links),
         year_spanning_claim_ids=tuple(spanning),
         out_of_scope=OUT_OF_SCOPE,
@@ -260,8 +277,9 @@ def why_section(synthesis: CareerSynthesis) -> ConsultationSection:
     sentences = why_sentences(synthesis)
     if not synthesis.reviewed_claim_ids and synthesis.withheld_claim_ids:
         text = (
-            f"The reviewed Career indication that matched your chart has its wording pending "
-            f"source verification, so it is not linked to the {synthesis.year} Dasha periods."
+            "The reviewed Career indication that matched your chart has its wording "
+            f"{synthesis.withheld_reason}, so it is not linked to the {synthesis.year} Dasha "
+            "periods."
         )
     elif not synthesis.reviewed_claim_ids:
         text = (

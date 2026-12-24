@@ -24,10 +24,12 @@ from typing import Any, Final, Literal
 
 from pydantic import BaseModel, ConfigDict
 
+from astrologer.knowledge.fear_sweep import HELD_BY, HELD_ON, HOLDS
+
 OWNER_NAME: Final = "Project owner (Atul)"
 OWNER_APPROVED: Final = "OWNER_APPROVED_REVIEW_PENDING"
 OWNER_APPROVED_LABEL: Final = "Owner-approved; Pandit Shastri's review pending"
-REVIEWER_LABEL: Final = "Reviewed by Pandit Shastri"
+REVIEWER_LABEL: Final[Literal["Reviewed by Pandit Shastri"]] = "Reviewed by Pandit Shastri"
 ReadingStatus = Literal[
     "DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED", "HELD"
 ]
@@ -45,6 +47,18 @@ class OwnerApproval(BaseModel):
     channel: str
 
 
+class ReadingHold(BaseModel):
+    """NEXT-V11-REVIEWED: why a reading is held although it was approved: the owner's standing
+    fear rule (``knowledge.fear_sweep``)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    held_by: str
+    held_on: date
+    kind: str
+    reason: str
+
+
 def may_be_shown(status: str, reviewer_approval: object, owner_approval: object) -> bool:
     """Whether a reading may be shown: the reviewer approved it, or the owner did while the
     reviewer's verdict is open.  A held or rejected reading never is."""
@@ -56,6 +70,86 @@ def may_be_shown(status: str, reviewer_approval: object, owner_approval: object)
 def reading_label(status: str) -> str:
     """The label a shown reading carries."""
     return REVIEWER_LABEL if status == "REVIEWER_APPROVED" else OWNER_APPROVED_LABEL
+
+
+def reviewed_on(status: str, approval: Any) -> str | None:
+    """The date shown with a reviewed reading's label ("23 Dec 2026"), else None."""
+    if status != "REVIEWER_APPROVED" or approval is None:
+        return None
+    return display_date(approval.approved_on)
+
+
+def display_date(on: date) -> str:
+    return f"{on.day} {on:%b %Y}"
+
+
+def verdict_line(reading: Any) -> str:
+    """A pack's status line for one reading: its status, the review's date and how it reached
+    engineering, and why it is held."""
+    parts = [f"Status: **{reading.status}**"]
+    if (approval := reading.reviewer_approval) is not None:
+        edited = ", edited" if approval.edited else ""
+        parts.append(
+            f"approved by {approval.reviewer}, {approval.approved_on.isoformat()}{edited} "
+            f"({approval.channel})"
+        )
+    if (hold := reading.hold) is not None:
+        parts.append(
+            f"held from display by the owner's fear rule, {hold.held_on.isoformat()} "
+            f"({hold.kind}): {hold.reason.rstrip('.')}"
+        )
+    return "; ".join(parts) + "."
+
+
+def pack_state_line(corpus: Any) -> str:
+    """What a pack says of its readings' state: how many are open, reviewed and held."""
+    statuses = [reading.status for reading in corpus.readings]
+    waiting = sum(status in OPEN_FOR_REVIEW for status in statuses)
+    held = sum(reading.hold is not None for reading in corpus.readings)
+    reviewed = statuses.count("REVIEWER_APPROVED")
+    parts = []
+    if reviewed or held:
+        parts.append(
+            f'{reviewed} you approved are shown with the label "{REVIEWER_LABEL}" and the date'
+        )
+    if held:
+        parts.append(
+            f"{held} are held from display by the owner's fear rule although approved (each says "
+            "why)"
+        )
+    if waiting:
+        parts.append(
+            f'{waiting} are shown as "{OWNER_APPROVED_LABEL}" and need your verdict: approve, '
+            "edit, hold or reject"
+        )
+    return "; ".join(parts) + "."
+
+
+def approve_whole[C: BaseModel](corpus: C, approval: BaseModel) -> tuple[C, list[str], list[str]]:
+    """``corpus`` with the reviewer's approval, given for the pack as a whole, on every reading
+    whose verdict is open; one the owner's fear sweep holds keeps the approval and is ``HELD``.
+    Returns the ids reviewed and the ids held."""
+    data: Any = corpus
+    reviewed: list[str] = []
+    held: list[str] = []
+    readings = []
+    for reading in data.readings:
+        if reading.status in OPEN_FOR_REVIEW:
+            hold = HOLDS.get(reading.reading_id)
+            (reviewed if hold is None else held).append(reading.reading_id)
+            update: dict[str, Any] = {"status": "REVIEWER_APPROVED", "reviewer_approval": approval}
+            if hold is not None:
+                update["status"] = "HELD"
+                update["hold"] = ReadingHold(
+                    held_by=HELD_BY, held_on=HELD_ON, kind=hold.kind, reason=hold.why
+                )
+            reading = reading.model_copy(update=update)
+        readings.append(reading)
+    if not reviewed and not held:
+        return corpus, reviewed, held
+    version = f"v{int(data.version.removeprefix('v')) + 1}"
+    changed = {"version": version, "readings": tuple(readings)}
+    return corpus.model_copy(update=changed), reviewed, held
 
 
 def status_counts(statuses: Sequence[str]) -> str:
@@ -93,10 +187,26 @@ def approve_corpus[C: BaseModel](
     return corpus.model_copy(update=update), approved, refused
 
 
+def before_whole_approval[C: BaseModel](corpus: C) -> C:
+    """``corpus`` as it was before the reviewer's approval of the pack as a whole and the fear
+    sweep (NEXT-V11-REVIEWED): every such reading owner-approved, his review pending (the tests
+    rebuild earlier answers)."""
+    data: Any = corpus
+    readings = tuple(
+        reading.model_copy(
+            update={"status": OWNER_APPROVED, "reviewer_approval": None, "hold": None}
+        )
+        if reading.owner_approval is not None and reading.status in {"REVIEWER_APPROVED", "HELD"}
+        else reading
+        for reading in data.readings
+    )
+    return corpus.model_copy(update={"version": "v2", "readings": readings})
+
+
 def before_owner_approval[C: BaseModel](corpus: C) -> C:
     """``corpus`` as it was before the owner's approval: every such reading ``DRAFT`` (the owner's
     sheet lists the fixed texts without readings; the tests rebuild earlier answers)."""
-    data: Any = corpus
+    data: Any = before_whole_approval(corpus)
     readings = tuple(
         reading.model_copy(update={"status": "DRAFT", "owner_approval": None})
         if reading.status == OWNER_APPROVED
@@ -107,7 +217,7 @@ def before_owner_approval[C: BaseModel](corpus: C) -> C:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    from astrologer.composition.matching_guard import matching_wording_violation
+    from astrologer.composition.matching_guard import matching_reading_violation
     from astrologer.composition.transit_guard import transit_reading_violation
     from astrologer.composition.varga_guard import varga_reading_violation
     from astrologer.composition.yoga_guard import reading_violation
@@ -130,7 +240,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         (
             matching_interpretation.CORPUS_FILE,
             matching_interpretation.active_matching_interpretation(),
-            matching_wording_violation,
+            matching_reading_violation,
         ),
         (
             yoga_interpretation.CORPUS_FILE,

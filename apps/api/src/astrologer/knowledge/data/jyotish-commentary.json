@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.commentary",
-  "version": "v2",
+  "version": "v3",
   "language": "en",
   "note": "NEXT-COMMENTARY-01: senior-astrologer commentaries written in advance, one per situation the app can show (Career and Marriage first), drafted in the engineering session without an API call. NEXT-COMMENTARY-02: the reviewer's general approval of the set for launch, recorded as REVIEWER_GENERAL_APPROVAL (labelled 'Approved by Pandit Shastri (general approval); itemised review after launch'); it unlocks the commentaries for the Astrologer's view when that is enabled, promotes no provisional rule, releases no held or paused verse and changes no guard. The itemised review after launch records REVIEWER_APPROVED or REJECTED per commentary. The owner's approval alone unlocks nothing. Review pack: docs/review/commentary-review.md; printable: docs/review/sitting-2-pack.pdf.",
   "records": [
@@ -14,7 +14,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 71; PDF p. 193 (printed p. 195)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -22,7 +22,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -41,7 +48,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -49,7 +56,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -68,7 +82,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -76,7 +90,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -95,7 +116,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -103,7 +124,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -122,7 +150,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -130,7 +158,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -149,7 +184,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -157,7 +192,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -176,7 +218,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 77; PDF p. 194"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -184,7 +226,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -203,7 +252,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -211,7 +260,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -230,7 +286,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -238,7 +294,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -257,7 +320,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -265,7 +328,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -284,7 +354,7 @@
       "sources": [
         "BPHS (selected edition), भावेशफलाध्यायः, अथ सप्तमेशभावफलम्, verse 56; PDF p. 191 (printed p. 193) (provisional rule provisional.bphs.d1.house_lord.7.equals_12.marriage.v1)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -292,7 +362,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -311,7 +388,7 @@
       "sources": [
         "BPHS (selected edition), अथ दशाफलाध्यायः / Dasha-phala, verse 87 (reviewed timing rule bphs.timing.vimshottari.career.10th_lord.in_4.md.v1)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -319,7 +396,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -338,7 +422,7 @@
       "sources": [
         "BPHS (selected edition), अथान्तर्दशादिफलविचाराध्यायः, verse 140; PDF p. 466 (printed p. 468) (reviewed timing rule bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -346,7 +430,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -365,7 +456,7 @@
       "sources": [
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -373,7 +464,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -392,7 +490,7 @@
       "sources": [
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -400,7 +498,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -419,7 +524,7 @@
       "sources": [
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -427,7 +532,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -446,7 +558,7 @@
       "sources": [
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -454,7 +566,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -474,7 +593,7 @@
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)",
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -482,7 +601,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -502,7 +628,7 @@
         "JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)",
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -510,7 +636,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -529,7 +662,7 @@
       "sources": [
         "Parashari principle that the Lagna lord stands for the person and that a planet ruling two houses joins their matters (house lordship as the app calculates it); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -537,7 +670,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -556,7 +696,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -564,7 +704,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -583,7 +730,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -591,7 +738,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -610,7 +764,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -618,7 +772,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -637,7 +798,7 @@
       "sources": [
         "Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -645,7 +806,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -664,7 +832,7 @@
       "sources": [
         "Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -672,7 +840,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -691,7 +866,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -699,7 +874,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -718,7 +900,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -726,7 +908,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -745,7 +934,7 @@
       "sources": [
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -753,7 +942,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -772,7 +968,7 @@
       "sources": [
         "Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -780,7 +976,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -799,7 +1002,7 @@
       "sources": [
         "Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -807,7 +1010,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -826,7 +1036,7 @@
       "sources": [
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -834,7 +1044,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -854,7 +1071,7 @@
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -862,7 +1079,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -882,7 +1106,7 @@
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -890,7 +1114,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -910,7 +1141,7 @@
         "Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one",
         "BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -918,7 +1149,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",
@@ -937,7 +1175,7 @@
       "sources": [
         "Parashari principle of vargottama (the same sign in the D1 and the D9 Navamsa), as the app calculates it (application/marriage_d9.py); no verse of the selected edition located in this repository yet: the reviewer may supply one"
       ],
-      "status": "REVIEWER_GENERAL_APPROVAL",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "drafted_by": "Claude Opus 5.5, written in the engineering session (NEXT-COMMENTARY-01); no API call",
         "model_id": "claude-opus-5-5",
@@ -945,7 +1183,14 @@
         "drafted_on": "2026-12-06"
       },
       "owner_approval": null,
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-23",
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "general_approval": {
         "reviewer": "Pandit Shastri",
         "qualification": "Acharya",

@@ -206,6 +206,36 @@ EXCEPTIONS: Final[dict[str, tuple[GuardException, ...]]] = {
     "e33b0e0ea7f17359": (
         GuardException("hindi_fatalism:पहले से तय", "negation", "not of an event fixed in advance"),
     ),
+    # NEXT-V11-REVIEWED: the readings still shown (``localization.reading_hindi``).
+    # `matching.koota.gana.v1`
+    "eec40694224e532a": (
+        GuardException("hindi_fear_sweep:स्वास्थ्य", "negation", "rather than to health"),
+    ),
+    # `varga.d7.subject.v1`
+    "c0affda4c5302f3b": (
+        GuardException("hindi_child_sex:पुत्र", "source", "पुत्र"),
+        GuardException("hindi_fear_sweep:संतान की संख्या", "negation", "does not read from it"),
+    ),
+    # `provisional.bphs.d1.house_lord.5.equals_10.children.v1`
+    "011dedafce79a279": (
+        GuardException("hindi_certainty:होगी", "negation", "does not say whether"),
+        GuardException("hindi_child_sex:पुत्र", "source", "पुत्र"),
+    ),
+    # `provisional.bphs.d1.house_lord.5.equals_9.children.v1`
+    "943e9811b67bc79f": (
+        GuardException("hindi_certainty:होगी", "negation", "does not say whether"),
+        GuardException("hindi_child_sex:पुत्र", "source", "पुत्र"),
+    ),
+    # `provisional.signification.bhava.5.progeny`
+    "712009e1a75e5cb5": (GuardException("hindi_child_sex:पुत्र", "source", "पुत्र"),),
+    # `provisional.signification.graha.jupiter.progeny`
+    "355404a060114fac": (GuardException("hindi_child_sex:पुत्र", "source", "पुत्र"),),
+    # `provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1`
+    "898ad09a80af7557": (GuardException("hindi_judgement:शुभ", "source", "शुभ"),),
+    # `provisional.bphs.timing.career.exchange_4_10.10th_lord.md.v1`
+    "e934a48f914299f2": (GuardException("hindi_judgement:शुभ", "source", "शुभ"),),
+    # `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`
+    "b4fd42c47bbd2787": (GuardException("hindi_judgement:शुभ", "source", "शुभ"),),
 }
 """57 words in 44 items."""
 

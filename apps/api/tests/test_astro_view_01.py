@@ -345,6 +345,7 @@ def test_without_the_token_and_with_the_flags_off_nothing_is_built_or_called() -
     assert hidden.status_code == 404
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_token_gets_the_panel_and_the_view_in_every_domain() -> None:
     writer, judge = FakeWriter(), FakeJudge()
     test_client = client(view_writer(writer, judge))
@@ -662,6 +663,7 @@ def test_a_sub_period_is_described_by_its_own_lord() -> None:
         assert match is not None and match.group(1).lower() == lord, text
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_provisional_items_under_general_approval_by_default(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

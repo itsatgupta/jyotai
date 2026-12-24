@@ -7,6 +7,7 @@ births only.
 import json
 from datetime import UTC, datetime
 
+import pytest
 from test_career_answer_wording import PROFILES, _ask
 from test_year_glance import _answer
 
@@ -117,6 +118,7 @@ def test_other_domains_list_the_review_type_of_their_matched_rules() -> None:
     assert INDEPENDENT_REVIEW not in answer.answer
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_production_rahu_rahu_year_gives_one_merged_period_themes_line() -> None:
     plan = _answer(PROFILES["rahu_rahu"], 2027).career_answer_plan
     assert plan is not None

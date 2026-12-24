@@ -13,6 +13,7 @@ from typing import Final
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.plain_words import (
     _CERTAINTY_RE,
     _DOMAIN_GUARDS,
@@ -38,7 +39,8 @@ def quoted_translation_violation(text: str) -> str | None:
         return f"fear_wording:{match.group().lower()}"
     if (bad := child_wording_violation(text)) is not None:
         return f"children_wording:{bad.lower()}"
-    return None
+    # NEXT-V11-REVIEWED: the owner's fear rule (``composition.fear_guard``).
+    return fear_sweep_violation(text)
 
 
 def strict_statement_violation(text: str) -> str | None:
@@ -62,4 +64,5 @@ def strict_statement_violation(text: str) -> str | None:
             return f"domain_wording:{domain}:{bad.lower()}"
     if (match := _FEAR.search(text)) is not None:
         return f"fear_wording:{match.group().lower()}"
-    return None
+    # NEXT-V11-REVIEWED: the owner's fear rule (``composition.fear_guard``).
+    return fear_sweep_violation(text)

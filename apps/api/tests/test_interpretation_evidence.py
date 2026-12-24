@@ -334,6 +334,7 @@ def test_disabled_composer_uses_only_selected_reviewed_wording() -> None:
     assert answer.corpus_limitation is False
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("placement_house", [4, 5, 6, 9])
 def test_disabled_career_answers_use_plain_reviewed_wording_without_internal_phrases(
     placement_house: int,

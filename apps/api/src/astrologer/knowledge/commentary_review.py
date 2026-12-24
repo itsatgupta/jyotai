@@ -58,6 +58,7 @@ from astrologer.knowledge.commentary import (
     record_problem,
     situation_catalogue,
 )
+from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
 from astrologer.knowledge.reviewer_identity import reviewer_record_line
 
@@ -160,13 +161,16 @@ def render(
         (situation.domain, situation.type) for situation in catalogue
     )
     statuses = Counter(record.status for record in corpus.records)
+    held = [r.commentary_id for r in corpus.records if is_held(r.commentary_id)]
     open_count = sum(1 for record in corpus.records if record.status in OPEN_STATUSES)
     general = next(
         (r.general_approval for r in corpus.records if r.general_approval is not None), None
     )
     status_word = (
         "IN REVIEW"
-        if statuses.get("REVIEWER_APPROVED") or statuses.get("REJECTED")
+        if open_count and (statuses.get("REVIEWER_APPROVED") or statuses.get("REJECTED"))
+        else "REVIEWED"
+        if not open_count and statuses.get("REVIEWER_APPROVED")
         else "GENERAL APPROVAL, ITEMISED REVIEW AFTER LAUNCH"
         if statuses.get("REVIEWER_GENERAL_APPROVAL")
         else "DRAFT"
@@ -185,6 +189,18 @@ def render(
         "checkboxes and the `Edit:` / `Notes:` lines; engineering records them with `--apply`. "
         "The printable copy for the sitting is `docs/review/sitting-2-pack.pdf`.",
         "",
+        *(
+            [
+                "**Your approval as a whole.** "
+                f"{statuses['REVIEWER_APPROVED']} commentaries are recorded as approved by you; "
+                f'the app labels each "{REVIEWED_COMMENTARY_LABEL}" with the date. Held from '
+                "display by the owner's fear rule although approved: "
+                f"{', '.join(f'`{item}`' for item in held)}.",
+                "",
+            ]
+            if statuses.get("REVIEWER_APPROVED")
+            else []
+        ),
         f"Reviewer on record: {reviewer_record_line()}.",
         "",
         "## What this is",

@@ -29,7 +29,12 @@ from typing import Final
 
 from astrologer.application.vargas import D7_NOTE, METHODS, NAMES, VARGA_CHARTS
 from astrologer.composition.varga_guard import varga_reading_violation
-from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
+from astrologer.knowledge.owner_approval import (
+    OPEN_FOR_REVIEW,
+    pack_state_line,
+    status_counts,
+    verdict_line,
+)
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.varga_interpretation import (
     CORPUS_FILE,
@@ -154,10 +159,8 @@ def render(corpus: VargaInterpretationCorpus) -> str:
         "Property answer the D4, a Children answer the D7 and an Education answer the D24, as "
         "calculated facts (the divisional Lagna, the divisional sign of the area's lord and "
         "kāraka, and where one is in the same sign as in the D1). JyotAI gives no verdict on a "
-        "divisional chart. It also shows the readings in Part 2: "
-        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
-        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
-        "reject.",
+        "divisional chart. Of the readings in Part 2, "
+        f"{pack_state_line(corpus)}",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
         f"{status_counts(statuses)}.",
@@ -194,7 +197,7 @@ def render(corpus: VargaInterpretationCorpus) -> str:
                 lines += _source_block(source_id)
         lines += [f"**Question:** {question}", "", "Your answer:", ""]
     lines += [
-        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
+        f"## Part 2. Readings ({len(corpus.readings)})",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), one per divisional "
         "chart, each saying what the edition's षोडशवर्गविवेकाध्यायः names that chart for. Each "
@@ -215,7 +218,7 @@ def render(corpus: VargaInterpretationCorpus) -> str:
             lines += [f"Left out: {reading.left_out}", ""]
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
-        lines += [f"Status: **{reading.status}**.", ""]
+        lines += [verdict_line(reading), ""]
         if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",

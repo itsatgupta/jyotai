@@ -336,6 +336,7 @@ def test_v2_removes_shatru_and_keeps_v1_hash_pinned() -> None:
     )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_a_sixth_house_period_shows_restored_shatru_as_a_theme_only() -> None:
     # Synthetic birth whose 2028 Mercury Mahadasha rules the 6th house.  Corpus v2 (NEXT-SIG-02)
     # showed nothing for it; corpus v3 (NEXT-ADMIT-02, Sitting 1 item 28) restores शत्रु as

@@ -55,7 +55,7 @@ from astrologer.composition.varga_models import (
     VargaPoint,
     VargasResponse,
 )
-from astrologer.knowledge.owner_approval import reading_label
+from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.varga_interpretation import (
     METHOD_SOURCE_IDS,
     VARGA_SOURCES,
@@ -359,7 +359,12 @@ def _walkthrough(
             VargaParagraph(topic="point", text=_point_sentence(subject, result, part), body=body)
         )
     paragraphs += [
-        VargaParagraph(topic="reading", text=reading.text, label=reading.label)
+        VargaParagraph(
+            topic="reading",
+            text=reading.text,
+            label=reading.label,
+            reviewed_on=reading.reviewed_on,
+        )
         for reading in readings
     ]
     if not readings:
@@ -569,6 +574,7 @@ def _readings(
             chart_type=_key(kind),
             text=reading.text,
             label=reading_label(reading.status),
+            reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
             source_ids=reading.source_ids,
         ),
     )

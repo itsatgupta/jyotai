@@ -10,8 +10,8 @@ from astrologer.localization.patterns import Text
 
 SOME_ENGLISH_NOTE: Final = "यहाँ कुछ पाठ अंग्रेज़ी में हैं: उनका हिंदी संस्करण अभी उपलब्ध नहीं है।"
 OWNER_APPROVED_NOTE: Final = (
-    "नियमों के पाठ, उनके सरल शब्दों में अर्थ और ज्योतिषी की टिप्पणियाँ यहाँ हिंदी में हैं। "
-    "यह हिंदी संचालक द्वारा स्वीकृत है; पंडित शास्त्री की समीक्षा लंबित है।"
+    "नियमों के पाठ, उनके सरल शब्दों में अर्थ, टिप्पणियाँ और व्याख्याएँ यहाँ हिंदी में हैं। इस हिंदी का कुछ भाग "
+    "संचालक द्वारा स्वीकृत है और उस पर पंडित शास्त्री की पुष्टि लंबित है।"
 )
 
 TEXTS: Final[tuple[Text, ...]] = (
@@ -31,8 +31,8 @@ TEXTS: Final[tuple[Text, ...]] = (
     # NEXT-V1-ENABLE-ALL (DRAFT): the notes of a Hindi answer (the English is for the sheet only).
     ("Some texts here are in English: they have no Hindi version yet.", SOME_ENGLISH_NOTE),
     (
-        "The rule texts, their plain words and the astrologer's commentaries are in Hindi here. "
-        "This Hindi is owner-approved; Pandit Shastri's review is pending.",
+        "The rule texts, their plain words, the commentaries and the readings are in Hindi here. "
+        "Part of this Hindi is owner-approved, with Pandit Shastri's confirmation of it pending.",
         OWNER_APPROVED_NOTE,
     ),
     # NEXT-V1-ENABLE-ALL (DRAFT): the label of a reading shown before his itemised review.

@@ -29,6 +29,7 @@ from astrologer.composition.children_domain_guard import children_domain_violati
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import RANKING_LANGUAGE
 from astrologer.composition.evaluative_guard import EVALUATIVE_LANGUAGE
+from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 
 _VERDICT_AND_CERTAINTY: Final = (
@@ -82,4 +83,5 @@ def varga_wording_violation(text: str) -> str | None:
 
 def varga_reading_violation(text: str) -> str | None:
     """As :func:`varga_wording_violation`, for a reading (outcome words attributed to a verse)."""
-    return _violation(text, VARGA_READING_VERDICT)
+    # NEXT-V11-REVIEWED: and the owner's fear rule (``fear_guard``).
+    return _violation(text, VARGA_READING_VERDICT) or fear_sweep_violation(text)

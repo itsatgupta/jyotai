@@ -11,6 +11,7 @@ from functools import cache
 from typing import Any, Final
 
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
+from astrologer.knowledge.fear_sweep import held_rule_statements
 from astrologer.timing_rules.registry import get_active_timing_release
 
 _KEYS: Final = (
@@ -42,4 +43,6 @@ def admitted_texts() -> frozenset[str]:
     out: set[str] = set()
     _collect(ACTIVE_PRODUCTION_RELEASE.model_dump(mode="json"), out)
     _collect(get_active_timing_release().model_dump(mode="json"), out)
+    # The held wording a rule under the owner's fear sweep shows instead of its own.
+    _collect(list(held_rule_statements()), out, "statement")
     return frozenset(out)

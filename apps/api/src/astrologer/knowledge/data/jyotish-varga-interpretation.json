@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.varga.interpretation",
-  "version": "v2",
+  "version": "v3",
   "scope": "NEXT-VARGAS-01 (2026-12-20): what the edition names the D2, D4, D7 and D24 for (षोडशवर्गविवेकाध्यायः vv. 1, 2, 5), drafted in the engineering session (Claude Opus 5.5, no API call); new content outside the reviewer's general approval; shown since 2026-12-23 on the owner's approval, Pandit Shastri's review pending (NEXT-V1-ENABLE-ALL). No reading of a planet's placement in a divisional chart is drafted: no verse read gives one.",
   "readings": [
     {
@@ -14,18 +14,24 @@
       ],
       "verse": "षोडशवर्गविवेकाध्यायः v.1",
       "left_out": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-vargas-01-v1",
         "drafted_on": "2026-12-20"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show. Should a planet in the Sun's hora or the Moon's hora be read differently, and from which verse?"
     },
     {
@@ -39,18 +45,24 @@
       ],
       "verse": "षोडशवर्गविवेकाध्यायः v.2",
       "left_out": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-vargas-01-v1",
         "drafted_on": "2026-12-20"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "The verse names भाग्य; JyotAI shows the D4 beside Property on the owner's choice. Is the D4 right beside Property, from which source, and how should the reading say so?"
     },
     {
@@ -64,18 +76,24 @@
       ],
       "verse": "षोडशवर्गविवेकाध्यायः v.2",
       "left_out": "The verse's पौत्र ('grandson') is rendered as 'grandchildren'.",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-vargas-01-v1",
         "drafted_on": "2026-12-20"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "Every children hard guard applies to the D7 (no child's sex, number of children or childlessness, in any wording). Is 'children (पुत्र; the text says 'son') and grandchildren' the right display?"
     },
     {
@@ -89,18 +107,24 @@
       ],
       "verse": "षोडशवर्गविवेकाध्यायः v.5",
       "left_out": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "drafted_by": {
         "model_id": "claude-opus-5-5",
         "prompt_version": "authored-in-session-next-vargas-01-v1",
         "drafted_on": "2026-12-20"
       },
-      "reviewer_approval": null,
+      "reviewer_approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-23",
+        "edited": false,
+        "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner"
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null,
       "note_for_reviewer": "Please confirm or correct the reading, or give the wording JyotAI should show."
     }
   ]

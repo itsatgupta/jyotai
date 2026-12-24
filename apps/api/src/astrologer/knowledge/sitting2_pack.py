@@ -55,6 +55,7 @@ from astrologer.knowledge.commentary import (
     situation_catalogue,
 )
 from astrologer.knowledge.commentary_review import specific_judgement
+from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
 from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalJustification
@@ -450,7 +451,7 @@ def newly_shown_rule_items(corpus: ProvisionalCorpus) -> tuple[Item, ...]:
     register = active_general_approvals()
     items: list[Item] = []
     for rule in corpus.rules:
-        if register.status(rule) != "REVIEWER_GENERAL_APPROVAL":
+        if register.status(rule) == "DRAFT":
             continue
         house = int(str(rule.rule.condition.expected_value))
         match = re.search(r"house_lord\.(\d+)\.", str(rule.rule.condition.fact_id))
@@ -485,7 +486,7 @@ def newly_shown_signification_items() -> tuple[Item, ...]:
     register = active_general_approvals()
     items: list[Item] = []
     for term in ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS.terms:
-        if register.status(term) != "REVIEWER_GENERAL_APPROVAL":
+        if register.status(term) == "DRAFT":
             continue
         subject = (
             term.subject.title()
@@ -730,6 +731,28 @@ def build_sections(
 # --- rendering ---------------------------------------------------------------------------------
 
 
+def _approved_as_a_whole() -> list[str]:
+    """NEXT-V11-REVIEWED: what the recorded approval of this pack settles and leaves open."""
+    register = active_general_approvals()
+    if (review := register.review) is None:
+        return []
+    ids = [item.item_id for item in register.items]
+    ids += [record.commentary_id for record in active_commentary_corpus().records]
+    held = sorted(item for item in ids if is_held(item))
+    still = [item.item_id for item in register.items if item.status != "REVIEWER_APPROVED"]
+    return [
+        f"Recorded on {review.approved_on.isoformat()}: you approved this pack as a whole "
+        f'({review.channel}). Its items are now labelled "{REVIEWED_COMMENTARY_LABEL}", with the '
+        "date. P3 and P4 are shown with the corrected quotations printed here. Still open, and "
+        "kept under your general approval, because the approval does not answer their question: "
+        "P1 (is the clause about the tenth or the eighth lord?) and P6 (how do the words of the "
+        f"second line divide?): {', '.join(f'`{item}`' for item in still)}. Held from display by "
+        f"the owner's fear rule although approved: {', '.join(f'`{item}`' for item in held)}, and "
+        "the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below "
+        "says how an item was shown before that date, it is the pack as you read it.",
+    ]
+
+
 def _front_matter() -> list[str]:
     return [
         f"Prepared {PREPARED_ON} by engineering (NEXT-COMMENTARY-02; extended by "
@@ -741,6 +764,7 @@ def _front_matter() -> list[str]:
         "and the X18 reading; "
         "Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and "
         "Part 5, the 19 significations now shown under your general approval.",
+        *_approved_as_a_whole(),
         "Mark your choice in each box and write on the lines; nothing here is decided by "
         "engineering, the project owner or any AI. Engineering records your marked pack "
         "afterwards, with the date and how it reached us.",

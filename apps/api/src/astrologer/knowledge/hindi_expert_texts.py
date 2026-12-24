@@ -11,7 +11,9 @@ draft (``localization.expert_hindi``), each bound to its SHA-256, and a status:
   is pending; his verdict on it is still open;
 * ``REVIEWER_APPROVED``: approved by the reviewer (Pandit Shastri) as drafted or with his edit; a
   Hindi answer then shows this Hindi without any note;
-* ``REJECTED``: the answer keeps the English with the note.
+* ``REJECTED``: the answer keeps the English with the note;
+* ``HELD`` (NEXT-V11-REVIEWED): the English is held by the owner's fear sweep
+  (``knowledge.fear_sweep``), so neither is shown.
 
 :func:`apply_review` records the reviewer's ticks from the pack
 (``docs/review/hindi-review-pack.md``; ``python -m astrologer.knowledge.hindi_review_pack --apply
@@ -40,13 +42,18 @@ from pydantic import BaseModel, ConfigDict
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
 from astrologer.composition.no_repeat import sentences
-from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, OWNER_APPROVED, OwnerApproval
+from astrologer.knowledge.owner_approval import (
+    OPEN_FOR_REVIEW,
+    OWNER_APPROVED,
+    OwnerApproval,
+    ReadingHold,
+)
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.localization.expert_hindi_exceptions import allowed_words
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-expert-texts.json"
 CORPUS_ID: Final = "jyotish.hindi.expert-texts"
-Status = Literal["DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED"]
+Status = Literal["DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED", "HELD"]
 
 
 def sha256(text: str) -> str:
@@ -82,6 +89,8 @@ class HindiExpertRecord(BaseModel):
     hindi_sha256: str | None = None
     approval: HindiApproval | None = None
     owner_approval: OwnerApproval | None = None
+    hold: ReadingHold | None = None
+    """NEXT-V11-REVIEWED: why an approved text is held (the owner's fear rule), with its English."""
 
 
 class HindiExpertCorpus(BaseModel):
@@ -113,6 +122,34 @@ def build_corpus() -> HindiExpertCorpus:
                 )
             )
     return HindiExpertCorpus(version="v1", records=tuple(records))
+
+
+def add_readings(
+    corpus: HindiExpertCorpus, approval: OwnerApproval
+) -> tuple[HindiExpertCorpus, list[str], list[str]]:
+    """NEXT-V11-REVIEWED: the record with the Hindi of the readings still shown (Parts 4 and 5:
+    ``hindi_review_pack.reading_parts``), each shown on the owner's instruction with the label of
+    its English and the reviewer's confirmation open; the items added and the ones refused."""
+    from astrologer.knowledge.hindi_review_pack import reading_parts
+    from astrologer.localization.reading_hindi import READING_DRAFTS
+
+    known = {record.item_id for record in corpus.records}
+    added = tuple(
+        HindiExpertRecord(
+            item_id=f"{part_id}.{index}",
+            source_id=source_id,
+            english=english,
+            english_sha256=sha256(english),
+            draft=READING_DRAFTS[source_id],
+            draft_sha256=sha256(READING_DRAFTS[source_id]),
+        )
+        for part_id, _, items in reading_parts()
+        for index, (source_id, english) in enumerate(items, 1)
+        if f"{part_id}.{index}" not in known
+    )
+    return approve_by_owner(
+        corpus.model_copy(update={"records": (*corpus.records, *added)}), approval
+    )
 
 
 def load_corpus(path: Path | None = None) -> HindiExpertCorpus:

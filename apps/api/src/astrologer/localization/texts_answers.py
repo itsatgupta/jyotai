@@ -475,6 +475,34 @@ TEXTS: Final[tuple[Text, ...]] = (
         "सरल शब्दों में, ऊपर सामान्य स्वीकृति के अंतर्गत दिया गया पाठ यह कहता है (JyotAI के "
         "संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं): {X1}",
     ),
+    # NEXT-V11-REVIEWED (DRAFT): the readings Pandit Shastri approved, and a rule's held wording.
+    (
+        "In plain words, the reading above reviewed by Pandit Shastri means (owner-approved, not "
+        "independently certified): {X}",
+        "सरल शब्दों में, ऊपर पंडित शास्त्री द्वारा समीक्षित पाठ यह कहता है (JyotAI के संचालक द्वारा "
+        "अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं): {X1}",
+    ),
+    (
+        "The dates of the timing readings shown are those of the calculated Dasha periods, not "
+        "the dates of events.",
+        "दिखाए गए समय-संबंधी पाठों की तिथियाँ गणना की गई दशा-अवधियों की हैं, घटनाओं की तिथियाँ नहीं।",
+    ),
+    (
+        "With the D1 tenth-house lord in the sixth or twelfth house, a reviewed indication "
+        "exists for this placement; its wording is withheld pending further review.",
+        "D1 के 10वें भाव का स्वामी 6ठे या 12वें भाव में हो, तो इस स्थिति के लिए एक समीक्षित संकेत "
+        "है; इसके शब्द आगे की समीक्षा तक रोके गए हैं।",
+    ),
+    (
+        "This does not by itself establish a profession, promotion, income, or timing.",
+        "यह अपने-आप में कोई पेशा, पदोन्नति, आय या समय स्थापित नहीं करता।",
+    ),
+    (
+        "The reviewed Career indication that matched your chart has its wording withheld pending "
+        "further review, so it is not linked to the {Y} Dasha periods.",
+        "आपकी कुंडली पर लागू समीक्षित करियर संकेत के शब्द आगे की समीक्षा तक रोके गए हैं, इसलिए "
+        "इसे {Y1} की दशा-अवधियों से नहीं जोड़ा गया है।",
+    ),
     (
         "In plain words, the reviewed rule above means (owner-approved, not independently "
         "certified): {X}",

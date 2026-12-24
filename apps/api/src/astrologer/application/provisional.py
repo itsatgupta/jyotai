@@ -67,6 +67,7 @@ from astrologer.composition.children_guard import (
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
     GENERAL_APPROVAL_LABEL,
@@ -86,6 +87,7 @@ from astrologer.knowledge.general_approval import (
     ApprovalStatus,
     GeneralApprovalRegister,
 )
+from astrologer.knowledge.owner_approval import REVIEWER_LABEL
 from astrologer.knowledge.provisional import (
     HELD_STATEMENT,
     ProvisionalCorpus,
@@ -101,6 +103,11 @@ from astrologer.knowledge.wording_checks import quoted_translation_violation
 TRANSLATION_HELD_BY_GUARD = (
     "The verse's other clauses are of a kind JyotAI does not show; only the clause above is shown, "
     "and the full translation is kept for the expert review."
+)
+
+NOTE_HELD_BY_GUARD = (
+    "This note names clauses of the verse that JyotAI does not show; it is kept for the expert "
+    "review."
 )
 
 # Domain wording guards applied to every provisional statement and placement line.
@@ -132,6 +139,8 @@ _ORDINALS = {
 
 def _badge(status: ApprovalStatus, justification: ProvisionalJustification) -> ProvisionalBadge:
     """The general-approval label for an item the approval covers, else the author's confidence."""
+    if status == "REVIEWER_APPROVED":
+        return REVIEWER_LABEL
     if status == "REVIEWER_GENERAL_APPROVAL":
         return GENERAL_APPROVAL_LABEL
     return provisional_badge(justification.confidence)
@@ -149,7 +158,7 @@ def provisional_interpretations(
     items: list[ProvisionalInterpretation] = []
     for rule, result in evaluate_provisional(corpus, facts, domain):
         status = approvals.status(rule)
-        if status == "DRAFT" and not include_drafts:
+        if status == "HELD" or (status == "DRAFT" and not include_drafts):
             continue
         placement = _placement(result.resolved_fact_ids, facts)
         if placement is None or not _passes_guards(rule.statement, placement):
@@ -174,6 +183,7 @@ def provisional_interpretations(
                 rule_version=rule.rule.rule_version,
                 badge=_badge(status, rule.justification),
                 approval=status,
+                reviewed_on=approvals.reviewed_on(status),
                 domain=rule.domain.value,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -236,6 +246,15 @@ def _children_guarded(
         held_fields.append(name)
         return CHILD_HELD_NOTICE
 
+    def guarded_note(name: str, text: str) -> str:
+        """An author's note (the reasoning, the transcription notes, why a translation is held):
+        also held when it names what the owner's fear rule bars (NEXT-V11-REVIEWED)."""
+        shown_text = guarded(name, text)
+        if shown_text != text or fear_sweep_violation(text) is None:
+            return shown_text
+        held_fields.append(name)
+        return TRANSLATION_HELD_BY_GUARD if name == "held_reason" else NOTE_HELD_BY_GUARD
+
     if holds(statement):
         held_fields.append("statement")
         statement, wording_held, translation_held = HELD_STATEMENT, True, True
@@ -262,15 +281,15 @@ def _children_guarded(
         original_text=SOURCE_HELD_NOTICE if original_held else original,
         original_text_held=original_held,
         draft_translation=translation,
-        interpretive_reasoning=guarded("reasoning", justification.interpretive_reasoning),
+        interpretive_reasoning=guarded_note("reasoning", justification.interpretive_reasoning),
         conventions=tuple(
             dict.fromkeys(guarded("convention", item) for item in justification.conventions)
         ),
         confidence=justification.confidence.value,
         author=justification.author,
         status="provisional",
-        transcription_notes=guarded("notes", notes) if notes is not None else None,
-        held_reason=guarded("held_reason", held_reason) if held_reason is not None else None,
+        transcription_notes=guarded_note("notes", notes) if notes is not None else None,
+        held_reason=guarded_note("held_reason", held_reason) if held_reason is not None else None,
     )
     shown = _Shown(statement, guarded("placement", placement), wording_held, view)
     if held_fields:
@@ -309,7 +328,7 @@ def provisional_signification_items(
     items: list[ProvisionalInterpretation] = []
     for term in corpus.for_domain(domain):
         status = approvals.status(term)
-        if status == "DRAFT" and not include_drafts:
+        if status == "HELD" or (status == "DRAFT" and not include_drafts):
             continue
         lead = "Provisional signification" if status == "DRAFT" else "Signification"
         subject = _subject(term.subject_kind, term.subject, facts, lead)
@@ -337,6 +356,7 @@ def provisional_signification_items(
                 rule_version=term.term_version,
                 badge=_badge(status, term.justification),
                 approval=status,
+                reviewed_on=approvals.reviewed_on(status),
                 domain=domain,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -380,7 +400,7 @@ def career_timing_reading_items(
         if reading.wording == "held":
             continue
         status = approvals.status(reading)
-        if status == "DRAFT" and not include_drafts:
+        if status == "HELD" or (status == "DRAFT" and not include_drafts):
             continue
         lord = reading.lord(facts)
         if lord is None:
@@ -433,6 +453,7 @@ def career_timing_reading_items(
                 rule_version=reading.reading_version,
                 badge=_badge(status, reading.justification),
                 approval=status,
+                reviewed_on=approvals.reviewed_on(status),
                 domain="career",
                 placement_explanation=shown.placement,
                 statement=shown.statement,

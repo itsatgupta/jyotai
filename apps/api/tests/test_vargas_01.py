@@ -49,6 +49,7 @@ from astrologer.knowledge.owner_approval import (
     OWNER_APPROVED,
     OWNER_APPROVED_LABEL,
     REVIEWER_LABEL,
+    before_whole_approval,
 )
 from astrologer.knowledge.plain_words_review import (
     WEB_VARGA_TEXTS,
@@ -127,7 +128,6 @@ def _facts(c: Chart) -> dict[str, object]:
     return _d1_fact_values(c)
 
 
-@cache
 def _client(panel: bool) -> TestClient:
     return TestClient(
         create_app(Settings(_env_file=None, llm_enabled=False, plain_words_enabled=panel))  # type: ignore[call-arg]
@@ -534,7 +534,7 @@ def test_every_fixed_text_passes_the_varga_guard() -> None:
 
 
 def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> None:
-    corpus = active_varga_interpretation()
+    corpus = before_whole_approval(active_varga_interpretation())
     assert corpus.release_id == "jyotish.varga.interpretation@v2"
     assert [r.chart_type for r in corpus.readings] == ["d2", "d4", "d7", "d24"]
     assert corpus.approved() == {} and len(corpus.shown()) == 4
@@ -545,6 +545,7 @@ def test_the_readings_are_owner_approved_cited_and_pass_the_reading_guard() -> N
         assert child_wording_violation(reading.text) is None, reading.reading_id
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_each_chart_and_its_area_show_the_reading_with_its_label() -> None:
     corpus = active_varga_interpretation()
     page = _client(True).post("/api/v1/vargas", json={"birth_input": EXAMPLE}).json()
@@ -561,8 +562,9 @@ def test_each_chart_and_its_area_show_the_reading_with_its_label() -> None:
     assert not any(corpus.readings[index].text in answered for index in (0, 1, 3))
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
-    corpus = active_varga_interpretation()
+    corpus = before_whole_approval(active_varga_interpretation())
     approved = corpus.model_copy(
         update={
             "readings": tuple(
@@ -594,9 +596,11 @@ def test_an_approved_reading_is_shown_word_for_word_with_its_label() -> None:
 
 
 def test_the_pack_is_current_and_only_the_reviewers_ticks_make_one_reviewed() -> None:
-    corpus = active_varga_interpretation()
-    pack = PACK.read_text()
-    assert pack == render(corpus)
+    shipped = active_varga_interpretation()
+    assert PACK.read_text() == render(shipped)
+    assert "- [ ] Approve\n" not in PACK.read_text()  # NEXT-V11-REVIEWED: none is open
+    corpus = before_whole_approval(shipped)
+    pack = render(corpus)
     assert pack.count("- [ ] Approve\n") == 4 and pack.count("\nYour answer:\n") == 6
     assert PACK_PDF.exists() and PACK_PDF.stat().st_size > 10_000
     ticked = pack.replace("- [ ] Approve\n", "- [x] Approve\n", 1)
