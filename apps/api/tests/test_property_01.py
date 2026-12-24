@@ -144,7 +144,7 @@ def test_a1_investment_and_amount_questions_get_the_one_line_reply() -> None:
 def test_a1_wealth_questions_get_the_wealth_answer() -> None:
     # "Will … grow?" is an outlook question (as "Will my wealth grow?"); "when" asks for timing.
     outlook = _answer(PROFILES["match"], "Will my income grow?")
-    assert outlook.answer.startswith("No reviewed Wealth interpretation is shown for your chart")
+    assert outlook.answer.startswith("No reviewed Wealth rule is shown for your chart")
     timing = _answer(PROFILES["match"], "When will my income grow?")
     assert timing.answer.startswith("No reviewed timing rule exists for wealth")
 
@@ -253,7 +253,7 @@ def test_property_outlook_states_calculated_factors_only() -> None:
         "varga_factors",
         "limit",
     ]
-    assert answer.answer.startswith("No reviewed Property interpretation is shown for your chart")
+    assert answer.answer.startswith("No reviewed Property rule is shown for your chart")
     assert "your 4th lord, Mercury, is in the 9th house" in answer.answer
     assert "Mars is in the 5th house, Jupiter is in the 4th house and Venus" in answer.answer
     assert answer.answer.endswith(LIMIT_OUTLOOK)

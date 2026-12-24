@@ -330,7 +330,7 @@ def test_outlook_lists_the_fifth_lord_and_jupiter_as_calculated_facts() -> None:
     answer = _answer("tenth_in_11", OUTLOOK)
     assert _kinds(answer) == ["direct", "chart_factors", "varga_factors", "limit"]
     direct = _section(answer, "direct")
-    assert direct.startswith("No reviewed Children interpretation is shown for your chart")
+    assert direct.startswith("No reviewed Children rule is shown for your chart")
     assert "your 5th lord, Mars, is in the 7th house and Jupiter is in the 1st house." in direct
     factors = _section(answer, "chart_factors")
     assert "Your 5th lord is Mars, placed in the 7th house." in factors

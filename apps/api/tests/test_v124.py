@@ -122,6 +122,8 @@ def test_the_answer_is_recorded_once_and_only_there(capsys: pytest.CaptureFixtur
 def test_a_reply_changes_only_in_the_label(
     code: str, language: str, request: pytest.FixtureRequest
 ) -> None:
+    # The wording of release 1.2.4 on both sides (NEXT-V125 changed the evidence's status notes).
+    request.getfixturevalue("before_v125")
     after = _reply(code, language)
     request.getfixturevalue("before_v124")
     before = _reply(code, language)

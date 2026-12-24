@@ -79,6 +79,7 @@ SECOND = {
 # --- Part D: the owner's approval of the 31 texts --------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v125")
 def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -> None:
     texts = matching_texts()
     approvals = matching_text_approvals()
@@ -98,6 +99,8 @@ def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -
     assert len(record["approvals"]) == 34 + 57 + 3 + 40 + 42
 
 
+# NEXT-V125 worded some approved lines anew: the owner ticked the texts as they were.
+@pytest.mark.usefixtures("before_v125")
 def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     sheet = OWNER_SHEET.read_text()
     assert "Approve all 31 match-view texts in Part D as written" in sheet

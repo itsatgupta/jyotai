@@ -151,12 +151,14 @@ def test_step_0_part_f_and_e58_to_e60_are_owner_approved_on_2026_12_20() -> None
     approvals = matching_text_approvals()
     transits = transit_texts()
     assert len(transits) == 40
-    assert all(matching_text_approved_on(t, x, approvals) == "2026-12-20" for t, x in transits)
+    # NEXT-V125 worded one line anew ("where a planet is"); it awaits the owner's tick.
+    fresh = [t for t, x in transits if matching_text_approved_on(t, x, approvals) != "2026-12-20"]
+    assert fresh == ["Transits: Consultation: where a planet is"]
     last_three = yoga_texts()[-3:]
     assert all(matching_text_approved_on(t, x, approvals) == "2026-12-20" for t, x in last_three)
     sheet = SHEET.read_text()
     assert 'Part F** (NEXT-TRANSITS-01): the texts of "Transits now"' in sheet
-    assert "40 of 40 owner-approved (2026-12-20). Nothing to tick." in sheet
+    assert "39 of 40 owner-approved (2026-12-20); 1 await your sign-off" in sheet
     assert "60 of 60 owner-approved (2026-12-20). Nothing to tick." in sheet
     owner = (REPO / "docs/review/plain-words-review.owner-2026-12-20-vargas.md").read_text()
     assert "approve all 40 Part F transit texts and E58–E60" in owner
@@ -624,10 +626,13 @@ def test_part_g_lists_every_divisional_text_owner_approved() -> None:
     titles = [title for title, _ in texts]
     assert len(titles) == len(set(titles)) == 42
     approvals = matching_text_approvals()
-    assert all(matching_text_approved_on(t, x, approvals) == "2026-12-20" for t, x in texts)
+    # NEXT-V125 worded the framing line anew, which each of the four examples ends with.
+    fresh = [x for t, x in texts if matching_text_approved_on(t, x, approvals) != "2026-12-20"]
+    assert len(fresh) == 5
+    assert all("says only what the chart is considered for" in text for text in fresh)
     sheet = SHEET.read_text()
-    assert "## Part G. Divisional chart texts (42; NEXT-VARGAS-01, in use)" in sheet
-    assert "42 of 42 owner-approved (2026-12-20). Nothing to tick." in sheet
+    assert "## Part G. Divisional chart texts (42; NEXT-VARGAS-01, DRAFT, in use)" in sheet
+    assert "37 of 42 owner-approved (2026-12-20); 5 await your sign-off" in sheet
 
 
 def test_the_webs_texts_on_the_sheet_are_the_webs() -> None:
