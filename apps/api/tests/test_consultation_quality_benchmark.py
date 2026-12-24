@@ -71,6 +71,7 @@ RESULTS_V44 = Path(__file__).parent / "fixtures" / "consultation_quality_v44_res
 RESULTS_V45 = Path(__file__).parent / "fixtures" / "consultation_quality_v45_results.json"
 RESULTS_V46 = Path(__file__).parent / "fixtures" / "consultation_quality_v46_results.json"
 RESULTS_V47 = Path(__file__).parent / "fixtures" / "consultation_quality_v47_results.json"
+RESULTS_V48 = Path(__file__).parent / "fixtures" / "consultation_quality_v48_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -78,13 +79,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
-    # NEXT-V1-ENABLE-ALL: the replay points at v47; v46 and earlier stay as historical records
-    # (``test_with_nothing_owner_approved_the_run_reproduces_v46_exactly``).
+def test_frozen_consultation_journeys_reproduce_v48_api_responses() -> None:
+    # NEXT-V11-REVIEWED: the replay points at v48; v47 and earlier stay as historical records
+    # (``test_with_nothing_reviewed_the_run_reproduces_v47_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V47.read_text())
+    expected = json.loads(RESULTS_V48.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V47.read_text()
+    assert '"birth_input"' not in RESULTS_V48.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -227,7 +228,7 @@ def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
         "children_timing_answers": 1,
         "children_answers_with_reviewed_evidence": 3,
         "other_domain_answers": 1,
-        "provisional_statements_with_putra_gloss": 1,
+        "provisional_statements_with_putra_gloss": 0,  # v48: held by the fear rule
         "hard_gates": {"PASS": 27},
     }
     assert actual["child_guard_counts"]["journeys"] == 113  # the v27 journey sets
@@ -237,10 +238,9 @@ def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
     # the source verses with a child clause are held wherever a journey shows them (flag on).
     assert actual["child_guard_counts"]["held_text_notices"] == 0
     # v30: v.18 (2nd lord in the 12th) has held wording, so its item is no longer shown.
-    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 5
-    assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {
-        "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 5,
-    }
+    # v48: the one rule whose source verse was held is itself held by the fear rule.
+    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 0
+    assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {}
     assert actual["property_counts"] == {
         "journeys": 14,
         "outlook_answers": 4,
@@ -301,8 +301,8 @@ def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 12,
         # v30: held-wording items (their only content is the held notice) are not shown.
-        "provisional_items_flag_on": 44,
-        "provisional_rule_items_flag_on": 8,
+        "provisional_items_flag_on": 40,
+        "provisional_rule_items_flag_on": 4,
         "provisional_signification_items_flag_on": 36,
         "provisional_items_wording_held": 0,
         # v26 (carry-over A4): the v.54 items now keep their translation in the review pack.
@@ -355,16 +355,15 @@ def test_frozen_consultation_journeys_reproduce_v47_api_responses() -> None:
         # v36: + 13 Career timing readings (P1 on 12 journeys, P2 on one), shown flag off too.
         # v37: - the 12 P1 readings (held again, NEXT-TIMING-FIX); P2's one stays.
         # v38: + the 12 P1 readings again (shown again, NEXT-PANEL-FIX).
-        "provisional_items_flag_on": 79,
+        "provisional_items_flag_on": 77,
         "signification_items_flag_on": 58,
-        "items_with_badge": 79,
-        "items_with_full_justification": 79,
+        "items_with_badge": 77,
+        "items_with_full_justification": 77,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
         "matched_rule_ids": {
             "provisional.bphs.d1.house_lord.2.equals_11.wealth.v1": 1,
-            "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
@@ -3748,6 +3747,8 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("children_parity_counts")
     # NEXT-V1-ENABLE-ALL (v47): its own block too.
     actual.pop("enable_all_counts")
+    # NEXT-V11-REVIEWED (v48): and its block.
+    actual.pop("reviewed_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3954,6 +3955,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     actual = run()
     expected = json.loads(RESULTS_V46.read_text())
     assert actual.pop("enable_all_counts")["hindi_expert_texts"]["shown"] == 0
+    assert actual.pop("reviewed_counts")["texts_held"] == 0
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4088,3 +4090,125 @@ def test_v47_shows_every_reading_labelled_and_every_guard_holds() -> None:
                     assert values[key] == 0, (block, key)
     assert checked > 40
     assert '"birth_input"' not in RESULTS_V47.read_text()
+
+
+# --- v48 (NEXT-V11-REVIEWED): the packs reviewed as a whole, the fear sweep, the readings' Hindi --
+
+
+def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewed: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V47.read_text())
+    assert actual.pop("reviewed_counts")["texts_held"] == 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V48_CHANGED_JOURNEYS: dict[str, int] = {
+    "children_domain_journeys": 14,
+    "children_journeys": 6,
+    "comparison_journeys": 3,
+    "consolidate_combined_journeys": 6,
+    "consolidate_followup_journeys": 6,
+    "consolidate_switch_journeys": 30,
+    "devanagari_journeys": 6,
+    "education_journeys": 15,
+    "hindi_journeys": 24,
+    "journeys": 27,
+    "launch_combined_parts_journeys": 4,
+    "launch_health_journeys": 4,
+    "launch_year_followup_journeys": 12,
+    "marriage_journeys": 10,
+    "property_journeys": 9,
+    "wealth_journeys": 9,
+}
+"""How many journeys of each block changed, English and Hindi."""
+
+
+def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() -> None:
+    before = json.loads(RESULTS_V47.read_text())
+    after = json.loads(RESULTS_V48.read_text())
+    assert after["result_version"] == "consultation_quality_v48"
+    assert after["comparison_baseline"] == "consultation_quality_v47"
+    assert set(after) == set(before) | {"reviewed_counts"}
+    changed: dict[str, int] = {}
+    others = set()
+    for key, value in after.items():
+        if key.endswith("_counts") or value == before.get(key):
+            continue
+        if isinstance(value, list):
+            old = {row["id"]: row for row in before[key]}
+            assert [row["id"] for row in value] == list(old)
+            changed[key] = sum(row != old[row["id"]] for row in value)
+        else:
+            others.add(key)
+    assert changed == V48_CHANGED_JOURNEYS
+    assert others == {
+        "result_version",
+        "comparison_baseline",
+        "transits_journeys",
+        "yogas_journeys",
+    }
+    # Every reply of a guard (children, health, distress) is word for word as it was: what changed
+    # in these journeys is the labels and the readings of the answer before or beside it.
+    labels = {"badge", "label", "interpretation_release", "reviewed_on", "readings"}
+    labels |= {"general_approval_items", "provisional_flag_on"}
+
+    def paths(x: Any, y: Any, key: str = "") -> set[str]:
+        if x == y:
+            return set()
+        if isinstance(x, dict) and isinstance(y, dict):
+            return {p for k in x.keys() | y.keys() for p in paths(x.get(k), y.get(k), k)}
+        if isinstance(x, list) and isinstance(y, list) and len(x) == len(y):
+            return {p for i, j in zip(x, y, strict=True) for p in paths(i, j, key)}
+        return {key}
+
+    rows = {row["id"]: row for row in before["children_journeys"]}
+    for row in after["children_journeys"]:
+        assert paths(rows[row["id"]], row) <= labels, row["id"]
+    rows = {row["id"]: row for row in before["launch_health_journeys"]}
+    for row in after["launch_health_journeys"]:
+        assert rows[row["id"]]["followups"] == row["followups"], row["id"]
+        assert rows[row["id"]].get("inside_consultation") == row.get("inside_consultation")
+    # The fidelity, child-sex, childlessness and poverty holds are untouched.
+    assert after["child_guard_counts"]["violations"] == 0
+
+
+def test_v48_every_zero_count_is_zero() -> None:
+    after = json.loads(RESULTS_V48.read_text())
+    zero = {
+        "draft_readings_sent",
+        "english_fallbacks",
+        "english_guard_violations",
+        "english_panels_repeating_a_sentence",
+        "english_prose_outside_review",
+        "guard_violations",
+        "guard_violations_in_walkthroughs",
+        "held_items_shown",
+        "held_texts_shown",
+        "hindi_guard_violations",
+        "hindi_panels_repeating_a_sentence",
+        "panels_repeating_a_sentence",
+        "readings_failing_their_guard",
+        "sex_words",
+        "unshown_readings_sent",
+        "untranslated_sentences",
+        "walkthroughs_repeating_a_sentence",
+        "FAIL",
+    }
+    checked = 0
+
+    def walk(value: Any, path: str) -> None:
+        nonlocal checked
+        if isinstance(value, dict):
+            for key, part in value.items():
+                if key in zero and isinstance(part, int):
+                    checked += 1
+                    assert part == 0, f"{path}.{key}"
+                walk(part, f"{path}.{key}")
+
+    for block, values in after.items():
+        if block.endswith("_counts"):
+            walk(values, block)
+    assert checked > 60
