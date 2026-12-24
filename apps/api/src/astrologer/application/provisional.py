@@ -72,6 +72,8 @@ from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.fear_guard import (
+    NOTE_HELD_BY_GUARD,
+    TRANSLATION_HELD_BY_GUARD,
     evidence_note_violation,
     names_death_or_royal_fall,
     source_fear_clause,
@@ -105,18 +107,6 @@ from astrologer.knowledge.provisional import (
 )
 from astrologer.knowledge.provisional_signification import ProvisionalSignificationCorpus
 from astrologer.knowledge.wording_checks import quoted_translation_violation
-
-# NEXT-GENERAL-APPROVAL: the evidence is open to everyone now that approved items show by default,
-# so a translation with a clause JyotAI never shows is held, like the verse's other clauses.
-TRANSLATION_HELD_BY_GUARD = (
-    "The verse's other clauses are of a kind JyotAI does not show; only the clause above is shown, "
-    "and the full translation is kept for the expert review."
-)
-
-NOTE_HELD_BY_GUARD = (
-    "This note names clauses of the verse that JyotAI does not show; it is kept for the expert "
-    "review."
-)
 
 # Domain wording guards applied to every provisional statement and placement line.
 _DOMAIN_GUARDS: dict[str, Callable[[str], str | None]] = {

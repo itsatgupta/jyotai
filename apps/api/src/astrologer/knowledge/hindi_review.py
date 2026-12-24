@@ -25,7 +25,14 @@ from datetime import date
 from pathlib import Path
 from typing import Final
 
-from astrologer.localization import special, texts_answers, texts_charts, texts_panel, texts_replies
+from astrologer.localization import (
+    special,
+    texts_answers,
+    texts_charts,
+    texts_notices,
+    texts_panel,
+    texts_replies,
+)
 from astrologer.localization.catalogue import CATALOGUE_VERSION
 from astrologer.localization.patterns import Text
 
@@ -157,7 +164,7 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
         Section(
             "H2",
             "Answers (direct line, at a glance, periods, natal, Dasha, evidence)",
-            pairs(texts_answers.TEXTS),
+            pairs((*texts_answers.TEXTS, *texts_notices.TEXTS)),
         ),
         Section(
             "H3",

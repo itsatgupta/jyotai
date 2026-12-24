@@ -900,6 +900,25 @@ describe("QuestionAnalysis held source verse (NEXT-CHILDREN-GUARD-01)", () => {
     expect(screen.getByRole("region", { name: "Provisional interpretations" })).toHaveTextContent(heldVerseItem.statement);
   });
 
+  it("shows the notices the API sends in Hindi as Hindi inside the English evidence (NEXT-V123)", () => {
+    const notice = "मूल श्लोक विशेषज्ञ समीक्षा के लिए रोका गया है; पूरा श्लोक अंतिम समीक्षा संग्रह में है।";
+    const reason = "श्लोक के अन्य अंश ऐसे हैं जिन्हें JyotAI नहीं दिखाता; केवल ऊपर वाला अंश दिखाया गया है, और पूरा अनुवाद विशेषज्ञ समीक्षा के लिए रखा गया है।";
+    const result = wealthResult();
+    result.answers[0] = { ...result.answers[0], provisional_interpretations: [{ ...heldVerseItem, justification: { ...heldVerseItem.justification, original_text: notice, held_reason: reason } }] };
+    setCurrentLanguage("hi");
+    try {
+      render(<QuestionAnalysis result={result} onAnalyze={vi.fn()} loading={false} error="" showProvisional onShowProvisionalChange={vi.fn()} />);
+      const disclosure = document.querySelector<HTMLElement>(".evidence-details .provisional-justifications")!;
+      expect(disclosure).toHaveAttribute("lang", "en");
+      for (const text of [notice, reason, "अनुवाद क्यों नहीं दिखाया गया", "ऐप में नहीं दिखाया गया; पूरा अनुवाद अंतिम समीक्षा संग्रह में है।"]) {
+        expect(within(disclosure).getByText(text)).toHaveAttribute("lang", "hi");
+      }
+      expect(disclosure).not.toHaveTextContent("Why the translation is not shown");
+      expect(disclosure).not.toHaveTextContent("Not shown in the app");
+      expect(within(disclosure).getByText(heldVerseItem.justification.interpretive_reasoning)).not.toHaveAttribute("lang");
+    } finally { setCurrentLanguage("en"); }
+  });
+
   it("keeps a verse that is not held in Sanskrit", () => {
     render(<QuestionAnalysis result={wealthResult()} onAnalyze={vi.fn()} loading={false} error="" showProvisional onShowProvisionalChange={vi.fn()} />);
     const disclosure = document.querySelector(".evidence-details .provisional-justifications")!;

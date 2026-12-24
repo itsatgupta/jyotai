@@ -12,7 +12,13 @@ ticked there.
 from typing import Final
 
 from astrologer.composition.hindi_guard import allow_line
-from astrologer.localization import texts_answers, texts_charts, texts_panel, texts_replies
+from astrologer.localization import (
+    texts_answers,
+    texts_charts,
+    texts_notices,
+    texts_panel,
+    texts_replies,
+)
 from astrologer.localization.models import CATALOGUE_VERSION
 from astrologer.localization.patterns import Entry, compile_entry
 
@@ -24,6 +30,7 @@ AREAS: Final = (
     ("replies", texts_replies.TEXTS),
     ("panel", texts_panel.TEXTS),
     ("charts", texts_charts.TEXTS),
+    ("notices", texts_notices.TEXTS),
 )
 
 

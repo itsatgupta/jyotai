@@ -18,6 +18,7 @@ from astrologer.application.career_claims import (
 from astrologer.application.career_comparison import WHY_NO_RANKING
 from astrologer.application.career_synthesis import WHY_FRAMING
 from astrologer.application.detailed_answer import _NO_TIMING_RULE as NO_TIMING_RULE
+from astrologer.composition.children_guard import SOURCE_HELD_NOTICE
 from astrologer.knowledge.fear_sweep import RELEASED
 from astrologer.knowledge.provisional_signification import PROPERTY_SIGNIFICATIONS
 from astrologer.timing_rules.models import (
@@ -75,6 +76,7 @@ RESULTS_V47 = Path(__file__).parent / "fixtures" / "consultation_quality_v47_res
 RESULTS_V48 = Path(__file__).parent / "fixtures" / "consultation_quality_v48_results.json"
 RESULTS_V49 = Path(__file__).parent / "fixtures" / "consultation_quality_v49_results.json"
 RESULTS_V50 = Path(__file__).parent / "fixtures" / "consultation_quality_v50_results.json"
+RESULTS_V51 = Path(__file__).parent / "fixtures" / "consultation_quality_v51_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -82,13 +84,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v50_api_responses() -> None:
-    # NEXT-V122: the replay points at v50; v49 and earlier stay as historical records
-    # (``test_with_the_verses_shown_the_run_reproduces_v49_exactly``).
+def test_frozen_consultation_journeys_reproduce_v51_api_responses() -> None:
+    # NEXT-V123: the replay points at v51; v50 and earlier stay as historical records
+    # (``test_with_the_notices_in_english_the_run_reproduces_v50_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V50.read_text())
+    expected = json.loads(RESULTS_V51.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V50.read_text()
+    assert '"birth_input"' not in RESULTS_V51.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3771,6 +3773,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
+    actual.pop("hindi_notice_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3981,6 +3984,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
+    actual.pop("hindi_notice_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4127,6 +4131,7 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
+    actual.pop("hindi_notice_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4204,7 +4209,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
 
 
 @pytest.mark.parametrize(
-    "results", [RESULTS_V48, RESULTS_V49, RESULTS_V50], ids=["v48", "v49", "v50"]
+    "results",
+    [RESULTS_V48, RESULTS_V49, RESULTS_V50, RESULTS_V51],
+    ids=["v48", "v49", "v50", "v51"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4223,6 +4230,10 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "held_verses_without_the_notice",
         "hindi_guard_violations",
         "hindi_panels_repeating_a_sentence",
+        "hindi_texts_whose_guard_result_bhi_changes",
+        "notices_failing_the_hindi_guard",
+        "notices_in_an_english_reply_in_hindi",
+        "notices_left_in_english",
         "notes_naming_death_or_a_fall",
         "panels_repeating_a_sentence",
         "readings_failing_their_guard",
@@ -4263,6 +4274,7 @@ def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None
     assert counts["notes_naming_death_or_a_fall"] > 0
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
+    actual.pop("hindi_notice_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4361,6 +4373,7 @@ def test_with_the_verses_shown_the_run_reproduces_v49_exactly(before_v122: None)
     actual = run()
     expected = json.loads(RESULTS_V49.read_text())
     counts = actual.pop("source_verse_counts")
+    actual.pop("hindi_notice_counts")
     # The count is not blind: without the change, verses and notes do carry such words.
     assert counts["verses_with_a_word_of_misfortune"] > 0
     assert counts["english_texts_with_a_word_of_misfortune"] > 0
@@ -4451,3 +4464,56 @@ def test_v50_holds_every_verse_with_a_word_of_misfortune_in_both_languages() -> 
         "provisional.bphs.d1.house_lord.5.equals_9.children.v1",
         "provisional.bphs.d1.house_lord.5.equals_10.children.v1",
     }
+
+
+# --- v51 (NEXT-V123): the evidence notices in Hindi ----------------------------------------------
+
+
+def test_with_the_notices_in_english_the_run_reproduces_v50_exactly(before_v123: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V50.read_text())
+    counts = actual.pop("hindi_notice_counts")
+    # The count is not blind: without the change, the notices are in English.
+    assert counts["notices_left_in_english"] > 0 and counts["notices_shown"] == {}
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V51_CHANGED_JOURNEYS = (
+    *("HD01", "HD02"),
+    *(f"HD{number:02d}" for number in range(4, 14)),
+    "HD19",
+)
+
+
+def test_v51_changes_v50_only_by_the_notices_in_hindi() -> None:
+    before = json.loads(RESULTS_V50.read_text())
+    after = json.loads(RESULTS_V51.read_text())
+    assert after["result_version"] == "consultation_quality_v51"
+    assert after["comparison_baseline"] == "consultation_quality_v50"
+    assert set(after) == set(before) | {"hindi_notice_counts"}
+    for key, value in before.items():
+        if key in {"result_version", "comparison_baseline", "hindi_journeys"}:
+            continue
+        if value != after[key]:
+            # Only fewer English texts kept in the evidence of the Hindi replies.
+            changed = {name for name in value if value[name] != after[key][name]}
+            assert changed == {"english_texts_kept_for_review"}, key
+            assert after[key]["english_texts_kept_for_review"] < value[changed.pop()]
+    rows = []
+    for old, new in zip(before["hindi_journeys"], after["hindi_journeys"], strict=True):
+        if new != old:
+            assert {name for name in new if new[name] != old[name]} == {"english_kept_for_review"}
+            assert new["english_kept_for_review"] < old["english_kept_for_review"]
+            rows.append(new["id"])
+    assert tuple(rows) == V51_CHANGED_JOURNEYS
+
+
+def test_v51_shows_every_notice_in_hindi_and_bhi_holds_nothing() -> None:
+    counts = json.loads(RESULTS_V51.read_text())["hindi_notice_counts"]
+    assert counts["hindi_replies_checked"] == 718
+    assert counts["hindi_replies_with_a_notice"] > 300
+    assert counts["hindi_texts_with_bhi"] > 1_500
+    assert counts["notices_shown"][SOURCE_HELD_NOTICE] > 600

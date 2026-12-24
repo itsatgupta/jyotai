@@ -131,7 +131,16 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v122(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_v123(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-V123: the app of release 1.2.2: the notices in a reading's evidence stay in English in a
+    Hindi answer; the v50 baseline reproduces byte for byte."""
+    from astrologer.localization import localize
+
+    monkeypatch.setattr(localize, "EVIDENCE_NOTICES", {})
+
+
+@pytest.fixture
+def before_v122(monkeypatch: pytest.MonkeyPatch, before_v123: None) -> None:
     """NEXT-V122: the app of release 1.2.1: a source verse, or a note that quotes one, with a word
     of misfortune in Devanagari is shown; the v49 baseline reproduces byte for byte."""
     from astrologer.composition import fear_guard

@@ -11,7 +11,9 @@ readings of the matching, yoga, transit and divisional-chart packs, and quotatio
 Hindi is approved (``knowledge.hindi_expert_texts``: by Pandit Shastri, or since
 NEXT-V1-ENABLE-ALL by the owner with his review pending, which one note says) is shown in that
 Hindi; its guard words must be those its listed exceptions allow.  Any other stays in English,
-word for word, and is listed in ``localization`` so the web shows one short Hindi note.
+word for word, and is listed in ``localization`` so the web shows one short Hindi note.  The
+notices inside that evidence (a verse, note or translation is held) are JyotAI's own and are shown
+in Hindi (``localization.texts_notices``, NEXT-V123).
 
 A sentence no pattern matches stays in English and is counted (``untranslated``); a Hindi text
 that fails the Hindi wording guard is never shown: the whole response falls back to English
@@ -41,6 +43,7 @@ from astrologer.localization.models import Language, Localization
 from astrologer.localization.patterns import Entry, Rendering, fill
 from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
+from astrologer.localization.texts_notices import EVIDENCE_NOTICES
 from astrologer.localization.texts_panel import OWNER_APPROVED_NOTE, SOME_ENGLISH_NOTE
 
 logger = logging.getLogger(__name__)
@@ -170,6 +173,12 @@ def _held_hindi(text: str) -> str | None:
         return None
     found = translate_text(text)
     return found[0] if found is not None and not found[1] else None
+
+
+def _own_hindi(text: str) -> str | None:
+    """The Hindi of a fixed line of JyotAI's own in an expert-held field: an evidence notice
+    (NEXT-V123) or a held rule's wording."""
+    return EVIDENCE_NOTICES.get(text) or _held_hindi(text)
 
 
 def _nested(text: str, out: Rendering) -> str | None:
@@ -338,9 +347,9 @@ def _expert(text: str, ctx: _Context) -> str:
     if approved is not None:
         ctx.hindi.append(approved.hindi)
         return approved.hindi
-    if (held := _held_hindi(text)) is not None:
-        ctx.hindi.append(held)
-        return held
+    if (own := _own_hindi(text)) is not None:
+        ctx.hindi.append(own)
+        return own
     ctx.used_expert.append(text)
     return text
 
@@ -349,7 +358,7 @@ def _record_expert(value: Any, ctx: _Context) -> Any:
     """An expert-held field: each text with approved Hindi in Hindi, every other one kept and
     listed."""
     if isinstance(value, str):
-        if approved_for(value) is not None or _held_hindi(value) is not None:
+        if approved_for(value) is not None or _own_hindi(value) is not None:
             return _expert(value, ctx)
         if _LATIN_RUN.search(value):
             ctx.used_expert.append(value)
