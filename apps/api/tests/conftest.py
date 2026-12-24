@@ -131,7 +131,16 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v11_reviewed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v122(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-V122: the app of release 1.2.1: a source verse, or a note that quotes one, with a word
+    of misfortune in Devanagari is shown; the v49 baseline reproduces byte for byte."""
+    from astrologer.composition import fear_guard
+
+    monkeypatch.setattr(fear_guard, "SOURCE_FEAR", {})
+
+
+@pytest.fixture
+def before_v11_reviewed(monkeypatch: pytest.MonkeyPatch, before_v122: None) -> Iterator[None]:
     """NEXT-V11-REVIEWED: the app as it was before Pandit Shastri's approval of the packs as a
     whole and the owner's fear sweep: nothing held by the sweep, the readings of the four packs
     owner-approved with his review pending (corpora v2), the readings of Sitting 2 and the
@@ -210,7 +219,7 @@ def before_v11_reviewed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 @pytest.fixture
-def before_v121(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v121(monkeypatch: pytest.MonkeyPatch, before_v122: None) -> Iterator[None]:
     """NEXT-V121: the app of release 1.2: the five readings the owner's calibration released held
     again, with their Hindi, and evidence notes that name death or a fall from royal position
     shown; the v48 baseline reproduces byte for byte."""

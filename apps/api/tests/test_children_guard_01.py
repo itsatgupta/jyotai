@@ -589,7 +589,8 @@ def test_a_sent_translation_the_guard_holds_is_not_sent() -> None:
     assert item.justification.original_text_held is False
 
 
-def test_an_old_signification_record_with_sons_shows_the_held_notice() -> None:
+def test_an_old_signification_record_with_sons_shows_the_held_notice(before_v122: None) -> None:
+    # As before NEXT-V122, which holds Mars's verse for चौर्यरोग whatever the convention.
     facts = {"jyotish.d1.planet.mars.placement_house": 4}
     old = ProvisionalSignificationCorpus(
         corpus_id="test", corpus_version="v1", terms=(MARS_KARAKA_LAND,)
@@ -789,7 +790,10 @@ def test_the_review_pack_keeps_every_held_verse_in_full() -> None:
         assert clause in pack
     # NEXT-CHILDREN-01: + the 7 Children rules (vv. 36, 38, 39 held; v.41's verse held).
     # NEXT-EDUCATION-01: + the 3 held Education rules (v.38's and v.41's verses held).
-    assert pack.count("- **Source verse:** held in the app") == len(HELD_VERSES) + 7 + 3
+    held = "- **Source verse:** held in the app"
+    assert pack.count(f"{held} — its clause") == len(HELD_VERSES) + 7 + 3
+    # NEXT-V122: + the verses with a word of misfortune, of 15 readings shown and 7 held.
+    assert pack.count(f"{held} — it contains") == 15 + 7
     assert "पुत्रहीनः" in pack and "सुतहीनो" in pack
     # Q7 stays for the reviewer, now covering सुत.
     (q7_title, q7_text) = REVIEWER_QUESTIONS[6]

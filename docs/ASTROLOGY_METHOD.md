@@ -695,7 +695,9 @@ kāraka lists' पुत्र) or सुत naming the fifth house is not such 
 (strengthening only): the death of children (मृतापत्य, अपत्यनाश, "पुत्रो न जीवति", Hindi "पुत्र
 मर जाते" / "पुत्र नहीं जीता"), a number of children (बहुपुत्र, अनेकपुत्र) and कुलदीपक ("lamp of
 the family", a customary epithet of a son); in answers, "children die" / "the child does not
-live" wordings join the loss guard.
+live" wordings join the loss guard. **NEXT-V122 (owner, 2026-12-24):** a verse with a word of
+misfortune (`fear_guard.source_fear_clause`: मृत्यु, मरण, राज्यापभ्रंश, नाश, रोग, शत्रु, दरिद्र and the like)
+is held in the same way, and so is a note that quotes one; the reading stays.
 
 ### Children domain, provisional (NEXT-CHILDREN-01)
 

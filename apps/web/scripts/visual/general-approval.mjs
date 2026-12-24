@@ -21,6 +21,7 @@ import fs from "node:fs";
 const out = process.argv[2];
 const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 const LABEL = L("Approved by Pandit Shastri (general approval); itemised review after launch");
+const SOURCE_HELD_NOTICE = "The source verse is held for expert review; the full verse is in the final review pack.";
 fs.mkdirSync(out, { recursive: true });
 
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
@@ -110,6 +111,12 @@ for (const theme of ["light", "dark"]) {
       check((await paragraph.first().innerText()).includes(REVIEWED_LABEL), "marriage: the panel paragraph has no label");
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
       await answer.locator(".evidence-details > summary").first().click();
+      // NEXT-V122: this chart's three marriage verses name death or poverty: the notice is in their
+      // place (in English on a Hindi page too, like the rest of the evidence).
+      const evidence = await answer.locator(".provisional-justifications").innerText();
+      const notices = await answer.locator(".provisional-justifications .provisional-source-held").allInnerTexts();
+      check(notices.length === 3 && notices.every((notice) => notice === SOURCE_HELD_NOTICE), `marriage: ${notices.length} held verses in the evidence`);
+      check(!/मृत्यु|मरण|दरिद्र|निर्धन/.test(evidence), "marriage: a word of misfortune in the evidence");
       await answer.locator(".provisional-justifications").screenshot({ path: `${out}/evidence-${theme}.png` });
       await noOverflow(page, "evidence");
     }

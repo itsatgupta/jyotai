@@ -12,6 +12,7 @@ import json
 import logging
 import re
 from collections import Counter
+from collections.abc import Iterator
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -760,6 +761,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         **checks,
         **_calibration_counts(responses if plain_words_pass else [], [*pages, *asked]),
     }
+    # v50 (NEXT-V122): the owner's fear rule applied to the quoted source verses; without it the run
+    # is v49's.
+    result["result_version"] = "consultation_quality_v50"
+    result["comparison_baseline"] = "consultation_quality_v49"
+    result["source_verse_counts"] = _source_verse_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -6333,6 +6341,85 @@ def _calibration_counts(
             side: dict(sorted(found.items())) for side, found in shown.items()
         },
     }
+
+
+# --- v50 (NEXT-V122) --------------------------------------------------------------------------
+
+# Read off the verses by hand, apart from the guard's own stems (``fear_guard.SOURCE_FEAR``), so
+# that the count does not rest on the guard it checks.
+_VERSE_MISFORTUNE: Final = re.compile(
+    "मृत्यु|मरण|मृतापत्य|भ्रंश|स्खलन|रोग(?!्य)|रुक्|चौर्य|चोरी|शत्रु|अमित्र|वित्तनाश|हानि|दरिद्र|निर्धन|"
+    "धनवर्जित|दुःख|हास्यभी|कण्टक|सुखं न हि|न सुखं"
+)
+
+
+def _source_verse_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every quoted source verse (of a reading's evidence, of a yoga, of a divisional chart) of the
+    flag-on pass and the chart pages, in English and Hindi: how many are held, by item, and how
+    many still contain a word of misfortune.  In the English answers every other text is looked
+    through as well (a note may quote the verse); a Hindi answer's own prose may use such words in
+    a limit ("does not predict an illness"), so there only the quoted fields are."""
+    from astrologer.composition.children_guard import SOURCE_HELD_NOTICE
+    from astrologer.localization.localize import localize_payload
+
+    counts: Counter[str] = Counter(
+        {
+            "replies_checked": 0,
+            "replies_with_a_held_verse": 0,
+            "verses_checked": 0,
+            "verses_with_a_word_of_misfortune": 0,
+            "english_texts_with_a_word_of_misfortune": 0,
+            "held_verses_without_the_notice": 0,
+            "held_verses_whose_reading_is_missing": 0,
+        }
+    )
+    held: dict[str, Counter[str]] = {"english": Counter(), "hindi": Counter()}
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            counts["replies_checked"] += 1
+            before = held[side].total()
+            for item in _walk_dicts(data):
+                verses = [item["quote"]] if isinstance(item.get("quote"), str) else []
+                if "justification" in item and "rule_id" in item:
+                    view = item["justification"]
+                    verses.append(view["original_text"])
+                    if view.get("original_text_held"):
+                        held[side][item["rule_id"]] += 1
+                        counts["held_verses_without_the_notice"] += (
+                            view["original_text"] != SOURCE_HELD_NOTICE
+                        )
+                        counts["held_verses_whose_reading_is_missing"] += not item[
+                            "statement"
+                        ] or item.get("wording_held", False)
+                for verse in verses:
+                    counts["verses_checked"] += 1
+                    counts["verses_with_a_word_of_misfortune"] += bool(
+                        _VERSE_MISFORTUNE.search(verse)
+                    )
+            counts["replies_with_a_held_verse"] += held[side].total() > before
+        counts["english_texts_with_a_word_of_misfortune"] += sum(
+            bool(_VERSE_MISFORTUNE.search(text)) for text in _strings_shown(english)
+        )
+    return {
+        **dict(sorted(counts.items())),
+        "verses_held": {side: dict(sorted(found.items())) for side, found in held.items()},
+    }
+
+
+def _strings_shown(value: Any) -> Iterator[str]:
+    """Every string of a response but the reader's own question."""
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            if key not in {"question", "followup", "original_question"}:
+                yield from _strings_shown(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings_shown(item)
 
 
 if __name__ == "__main__":

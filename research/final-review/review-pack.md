@@ -370,6 +370,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -576,6 +577,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse predicts a loss of wealth. Owner rule: a verse that predicts poverty or loss is held, not shown; the expert review decides the wording.
+- **Source verse:** held in the app — it contains नाश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -627,6 +629,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (the wife, an elder brother) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -677,6 +680,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1212,6 +1216,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
+- **Source verse:** held in the app — it contains रुक्, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1262,6 +1267,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1311,6 +1317,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
+- **Source verse:** held in the app — it contains दरिद्र, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1411,6 +1418,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1461,6 +1469,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a health statement about the spouse and the verse is phrased in absolute terms. Health is a high-stakes topic; wording is for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1511,6 +1520,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a judgement about a person's conduct or fidelity; stated to a user it would be accusatory. Wording is for the expert review.
+- **Source verse:** held in the app — it contains रुक्, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1561,6 +1571,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — pending expert review; not covered by your general approval
 - **Wording:** held in the app — The verse's marriage clause is a health statement about the spouse and the verse is phrased in absolute terms. Health is a high-stakes topic; wording is for the expert review.
+- **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1735,6 +1746,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
+- **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1784,6 +1796,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
+- **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1833,6 +1846,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include the maternal uncle, dance, medicine, humour and fortune); the full translation is kept for the expert review and is not shown in an education answer.
+- **Source verse:** held in the app — it contains हास्यभी, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1885,6 +1899,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
+- **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -1934,6 +1949,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
+- **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2087,6 +2103,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include amulets, mantras, learning, composition and a fall from royal position); the full translation is kept for the expert review and is not shown in a children answer.
+- **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2137,6 +2154,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include one's own work, wealth, the house, friends, the husband and death); the full translation is kept for the expert review and is not shown in a children answer.
+- **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2191,6 +2209,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses include death, which is not a marriage term; the full translation is kept for the expert review and is not shown in a marriage answer.
+- **Source verse:** held in the app — it contains मरण, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2239,6 +2258,7 @@ Reviewer name, qualification, date: ______________________________
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
+- **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2440,6 +2460,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
+- **Source verse:** held in the app — it contains चौर, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 
@@ -2490,6 +2511,7 @@ Reviewer name, qualification, date: ______________________________
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
+- **Source verse:** held in the app — it contains चौर, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
 **Original text**
 

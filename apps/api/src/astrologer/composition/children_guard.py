@@ -67,7 +67,8 @@ CHILD_GLOSS_CONVENTION: Final = (
 SOURCE_HELD_NOTICE: Final = (
     "The source verse is held for expert review; the full verse is in the final review pack."
 )
-"""Shown in place of a source verse with a child-sex or childlessness clause."""
+"""Shown in place of a source verse with a child-sex or childlessness clause, or (NEXT-V122) with a
+word of misfortune the owner's fear rule names (``fear_guard.source_fear_clause``)."""
 CHILD_HELD_NOTICE: Final = "This text is held for expert review."
 """Shown in place of any other text the children guard holds."""
 
