@@ -91,11 +91,12 @@ for (const theme of ["light", "dark"]) {
       await answer.locator(".plain-words > summary").click();
       const commentaries = answer.locator(".plain-words-commentary");
       const count = await commentaries.count();
-      // The Career chart's 10th lord is in the 12th: that rule and its commentaries are held.
-      check(area === "career" ? count === 0 : count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
+      check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
       for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(REVIEWED_LABEL), `${area}: a commentary without its label`);
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
       check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
+      // NEXT-V121: the Career chart's 10th lord is in the 12th; that rule's commentary is released.
+      if (area === "career") check(await answer.locator('.plain-words-commentary[data-commentary="career.natal.lord10_in_12"]').count() === 1, "career: the released 10th-lord-in-12th commentary is not shown");
       if (area === "marriage") check(await answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]').count() === 0, "marriage: the held 7th-lord-in-12th commentary shown");
       await noOverflow(page, `${area} panel`);
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${area}-${theme}.png` });
