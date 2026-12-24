@@ -27,6 +27,7 @@ from pathlib import Path
 from typing import Final
 
 from astrologer.composition.children_guard import source_child_clause
+from astrologer.composition.fear_guard import source_fear_clause
 from astrologer.knowledge.general_approval import (
     GENERAL_APPROVAL_LABEL,
     active_general_approvals,
@@ -98,6 +99,23 @@ def _status_line(item: ProvisionalRule | ProvisionalSignification) -> str:
     return f"- **Status:** {item.justification.status.value} — {pending}; {shown}"
 
 
+def _held_verse_line(verse: str) -> list[str]:
+    """Why the app shows a notice in place of the verse, or nothing when it shows the verse."""
+    if (clause := source_child_clause(verse)) is not None:
+        return [
+            f"- **Source verse:** held in the app — its clause {clause} names a child's sex "
+            "or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse "
+            "is given in full below."
+        ]
+    if (found := source_fear_clause(verse)) is not None:
+        word = found.partition(":")[2]
+        return [
+            f"- **Source verse:** held in the app — it contains {word}, a word of misfortune "
+            "(the owner's fear rule, NEXT-V122); the verse is given in full below."
+        ]
+    return []
+
+
 def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
     j = rule.justification
     lines = [
@@ -121,15 +139,7 @@ def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
             if rule.translation_held_reason
             else []
         ),
-        *(
-            [
-                f"- **Source verse:** held in the app — its clause {clause} names a child's sex "
-                "or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse "
-                "is given in full below."
-            ]
-            if (clause := source_child_clause(j.original_text)) is not None
-            else []
-        ),
+        *_held_verse_line(j.original_text),
         "",
         "**Original text**",
         "",
@@ -199,6 +209,7 @@ def _signification_section(number: int, term: ProvisionalSignification) -> list[
             if term.translation_held_reason
             else []
         ),
+        *_held_verse_line(j.original_text),
         "",
         "**Original text**",
         "",

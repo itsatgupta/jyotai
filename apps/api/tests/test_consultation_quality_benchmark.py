@@ -74,6 +74,7 @@ RESULTS_V46 = Path(__file__).parent / "fixtures" / "consultation_quality_v46_res
 RESULTS_V47 = Path(__file__).parent / "fixtures" / "consultation_quality_v47_results.json"
 RESULTS_V48 = Path(__file__).parent / "fixtures" / "consultation_quality_v48_results.json"
 RESULTS_V49 = Path(__file__).parent / "fixtures" / "consultation_quality_v49_results.json"
+RESULTS_V50 = Path(__file__).parent / "fixtures" / "consultation_quality_v50_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -81,13 +82,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
-    # NEXT-V121: the replay points at v49; v48 and earlier stay as historical records
-    # (``test_before_the_calibration_the_run_reproduces_v48_exactly``).
+def test_frozen_consultation_journeys_reproduce_v50_api_responses() -> None:
+    # NEXT-V122: the replay points at v50; v49 and earlier stay as historical records
+    # (``test_with_the_verses_shown_the_run_reproduces_v49_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V49.read_text())
+    expected = json.loads(RESULTS_V50.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V49.read_text()
+    assert '"birth_input"' not in RESULTS_V50.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -127,7 +128,8 @@ def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
         "provisional_rule_items_flag_on": 3,
         "provisional_signification_items_flag_on": 45,
         "provisional_items_wording_held": 0,
-        "provisional_items_source_verse_held": 0,
+        # v50: every one of them, their verses naming a fall from position or fear.
+        "provisional_items_source_verse_held": 45,
         # v.37 (5th lord in the 4th, shown) sends its translation, as since v1.
         "provisional_items_with_translation_sent": 3,
         "provisional_items_failing_guards": 0,
@@ -158,7 +160,8 @@ def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
     }
     education_guard = actual["education_child_guard_counts"]
     assert (education_guard["violations"], education_guard["held_text_notices"]) == (0, 0)
-    assert education_guard["source_verses_held_flag_on"] == 0  # v30: the held items are gone
+    # v50: the two terms of the 5th house and Mercury's, in 15 journeys.
+    assert education_guard["source_verses_held_flag_on"] == 45
     assert actual["children_domain_counts"] == {
         "journeys": 16,
         "outlook_answers": 8,
@@ -195,7 +198,8 @@ def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
         "provisional_rule_items_flag_on": 6,
         "provisional_signification_items_flag_on": 28,
         "provisional_items_wording_held": 0,
-        "provisional_items_source_verse_held": 6,
+        # v50: + the 28 terms (राज्यापभ्रंश, मृत्यु in their verses).
+        "provisional_items_source_verse_held": 34,
         "provisional_items_with_translation_sent": 0,
         "provisional_items_failing_children_guards": 0,
         "provisional_items_with_other_domain_terms": 0,
@@ -215,7 +219,7 @@ def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
     }
     guard = actual["children_domain_child_guard_counts"]
     assert (guard["violations"], guard["violating_words"], guard["held_text_notices"]) == (0, [], 0)
-    assert guard["source_verses_held_flag_on"] == 6
+    assert guard["source_verses_held_flag_on"] == 34
     assert actual["children_counts"] == {
         "journeys": 27,
         "child_sex_replies": 14,
@@ -241,8 +245,20 @@ def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
     assert actual["child_guard_counts"]["held_text_notices"] == 0
     # v30: v.18 (2nd lord in the 12th) has held wording, so its item is no longer shown.
     # v48: the one rule whose source verse was held is itself held by the fear rule.
-    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 0
-    assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {}
+    # v50: the owner's fear rule holds these verses (NEXT-V122).
+    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 71
+    assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {
+        "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
+        "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1": 3,
+        "provisional.signification.bhava.2.dhana": 10,
+        "provisional.signification.bhava.2.kutumba": 10,
+        "provisional.signification.bhava.5.progeny": 4,
+        "provisional.signification.bhava.7.jaya": 10,
+        "provisional.signification.graha.jupiter.progeny": 4,
+        "provisional.signification.graha.mars.bhumi": 9,
+        "provisional.signification.graha.mars.sadma": 9,
+        "provisional.signification.graha.venus.kalatra": 10,
+    }
     assert actual["property_counts"] == {
         "journeys": 14,
         "outlook_answers": 4,
@@ -3754,6 +3770,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     # NEXT-V121 (v49): and its blocks.
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
+    actual.pop("source_verse_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3963,6 +3980,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     assert actual.pop("reviewed_counts")["texts_held"] == 0
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
+    actual.pop("source_verse_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4108,6 +4126,7 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     assert actual.pop("reviewed_counts")["texts_held"] == 0
     actual.pop("calibration_counts")
     actual.pop("calibration_journeys")
+    actual.pop("source_verse_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4184,7 +4203,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
     assert after["child_guard_counts"]["violations"] == 0
 
 
-@pytest.mark.parametrize("results", [RESULTS_V48, RESULTS_V49], ids=["v48", "v49"])
+@pytest.mark.parametrize(
+    "results", [RESULTS_V48, RESULTS_V49, RESULTS_V50], ids=["v48", "v49", "v50"]
+)
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
     zero = {
@@ -4196,7 +4217,10 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "guard_violations",
         "guard_violations_in_walkthroughs",
         "held_items_shown",
+        "english_texts_with_a_word_of_misfortune",
         "held_texts_shown",
+        "held_verses_whose_reading_is_missing",
+        "held_verses_without_the_notice",
         "hindi_guard_violations",
         "hindi_panels_repeating_a_sentence",
         "notes_naming_death_or_a_fall",
@@ -4205,6 +4229,7 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "sex_words",
         "unshown_readings_sent",
         "untranslated_sentences",
+        "verses_with_a_word_of_misfortune",
         "walkthroughs_repeating_a_sentence",
         "FAIL",
     }
@@ -4237,6 +4262,7 @@ def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None
     # The fixture is not blind: without the change, notes do name death or a fall.
     assert counts["notes_naming_death_or_a_fall"] > 0
     actual.pop("calibration_journeys")
+    actual.pop("source_verse_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4326,3 +4352,102 @@ def test_v49_shows_every_released_reading_in_both_languages_and_hides_the_notes(
         == (json.loads(RESULTS_V48.read_text())["reviewed_counts"]["lines_with_a_fear_word"])
     )
     assert '"birth_input"' not in RESULTS_V49.read_text()
+
+
+# --- v50 (NEXT-V122): the fear rule applied to the quoted source verses --------------------------
+
+
+def test_with_the_verses_shown_the_run_reproduces_v49_exactly(before_v122: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V49.read_text())
+    counts = actual.pop("source_verse_counts")
+    # The count is not blind: without the change, verses and notes do carry such words.
+    assert counts["verses_with_a_word_of_misfortune"] > 0
+    assert counts["english_texts_with_a_word_of_misfortune"] > 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V50_NEWLY_HELD: frozenset[str] = frozenset(
+    {
+        "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1",
+        "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1",
+        "provisional.bphs.d1.house_lord.2.equals_11.wealth.v1",
+        "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1",
+        "provisional.signification.bhava.2.dhana",
+        "provisional.signification.bhava.2.kutumba",
+        "provisional.signification.bhava.5.buddhi",
+        "provisional.signification.bhava.5.progeny",
+        "provisional.signification.bhava.5.vidya",
+        "provisional.signification.bhava.7.jaya",
+        "provisional.signification.graha.jupiter.progeny",
+        "provisional.signification.graha.mars.bhumi",
+        "provisional.signification.graha.mars.sadma",
+        "provisional.signification.graha.mercury.vidya",
+        "provisional.signification.graha.venus.kalatra",
+    }
+)
+"""The readings whose verse the fear rule holds since NEXT-V122."""
+
+V50_CHANGED_JOURNEYS: dict[str, tuple[str, ...]] = {
+    "children_domain_journeys": (
+        *(f"D{number:02d}" for number in range(1, 12)),
+        *("D14", "D15", "D16"),
+    ),
+    "children_journeys": ("K22", "K23", "K24", "K25", "K27"),
+    "education_journeys": tuple(f"E{number:02d}" for number in range(1, 16)),
+    "hindi_journeys": ("HD10", "HD11", "HD12", "HD13"),
+    "marriage_journeys": tuple(f"M{number:02d}" for number in range(1, 11)),
+    "property_journeys": tuple(f"P{number:02d}" for number in range(1, 10)),
+    "wealth_journeys": tuple(f"W{number:02d}" for number in range(1, 10)),
+}
+
+
+def test_v50_changes_v49_only_by_the_held_verses() -> None:
+    before = json.loads(RESULTS_V49.read_text())
+    after = json.loads(RESULTS_V50.read_text())
+    assert after["result_version"] == "consultation_quality_v50"
+    assert after["comparison_baseline"] == "consultation_quality_v49"
+    assert set(after) == set(before) | {"source_verse_counts"}
+    changed: dict[str, tuple[str, ...]] = {}
+    held = set()
+    for key, value in after.items():
+        if key.endswith("_counts") or key not in before or value == before[key]:
+            continue
+        if not isinstance(value, list):
+            assert key in {"result_version", "comparison_baseline"}, key
+            continue
+        old = {row["id"]: row for row in before[key]}
+        assert [row["id"] for row in value] == list(old)
+        rows = [row for row in value if row != old[row["id"]]]
+        changed[key] = tuple(row["id"] for row in rows)
+        for row in rows:
+            was = old[row["id"]]
+            names = {name for name in row if row[name] != was[name]}
+            if key == "hindi_journeys":
+                # Only how many different English texts the evidence keeps: the notice is one.
+                assert names == {"english_kept_for_review"}, row["id"]
+                continue
+            assert names == {"provisional_flag_on"}, row["id"]
+            for new, earlier in zip(
+                row["provisional_flag_on"], was["provisional_flag_on"], strict=True
+            ):
+                if new != earlier:
+                    # The reading, its badge and its placement line stay.
+                    assert new == earlier | {"source_verse_held": True}
+                    held.add(new["rule_id"])
+    assert changed == V50_CHANGED_JOURNEYS
+    assert held < V50_NEWLY_HELD
+
+
+def test_v50_holds_every_verse_with_a_word_of_misfortune_in_both_languages() -> None:
+    counts = json.loads(RESULTS_V50.read_text())["source_verse_counts"]
+    assert counts["verses_checked"] > 2_900
+    assert counts["verses_held"]["english"] == counts["verses_held"]["hindi"]
+    # The other two were held already, for कुलदीपक.
+    assert set(counts["verses_held"]["english"]) == V50_NEWLY_HELD | {
+        "provisional.bphs.d1.house_lord.5.equals_9.children.v1",
+        "provisional.bphs.d1.house_lord.5.equals_10.children.v1",
+    }

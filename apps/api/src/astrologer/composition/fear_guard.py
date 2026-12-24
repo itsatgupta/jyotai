@@ -17,6 +17,12 @@ person, not a neutral signification of a house or of work; the exact wordings th
 are :data:`NEUTRAL_SIGNIFICATIONS`, and every other use of their words is caught as before.
 **Death and a fall from royal position** are named too, in English and Devanagari, and an author's
 note in the evidence may not contain them even to deny them (:func:`evidence_note_violation`).
+
+NEXT-V122 (owner, 2026-12-24).  **Quoted source verses** follow the rule too: a verse, in Sanskrit
+or in the edition's Hindi, that contains a word of misfortune (:data:`SOURCE_FEAR`) is not shown
+(:func:`source_fear_clause`); the app shows ``children_guard.SOURCE_HELD_NOTICE`` in its place and
+the reading beside it stays.  A note that quotes such a word is held as well.  The word alone
+decides, whatever it means in the verse: मृत्युगेह, a name of the eighth house, holds its verse.
 """
 
 import re
@@ -148,7 +154,55 @@ def names_death_or_royal_fall(text: str) -> str | None:
     return None
 
 
+_LETTER: Final = "[\u0900-\u0963\u0971-\u097f]"
+SOURCE_FEAR: Final[dict[str, re.Pattern[str]]] = {
+    name: re.compile(words)
+    for name, words in {
+        # Not अमृत (nectar), स्मृत and स्मरण (remembered, remembrance) or अवधि (a span).
+        "death": rf"(?<!अ)(?<!स्)मृत|मौत|(?<!स्)मरण|निधन|देहांत|देहान्त|(?<!{_LETTER})(?:वध|मारक)",
+        # Not अच्युत (a name of Vishnu).
+        "royal_fall": r"भ्रंश|(?<!अ)च्युत|पतन|पतित|स्खलन",
+        # Not अक्षय (unfailing), nor the verbs निरीक्षयेत्, रक्षयेत्, लक्षयेत् and शिक्षयेत्.
+        "loss": (
+            r"नाश|नष्ट|हानि|(?<![अीिरल])क्षय|घाटा|घाटे|चोर|चौर|स्तेय|दरिद्र|दारिद्र|निर्धन|"
+            r"(?:धन|वित्त|द्रव्य|सुख)(?:वर्जित|हीन|विहीन|रहित)"
+        ),
+        # Not अव्यय (imperishable).
+        "expense": r"(?<!अ)व्यय|ऋण|खर्च|ख़र्च|कर्ज",
+        # Not आरोग्य (health) or नीरोग (healthy); not रुक्म (gold).
+        "health": (r"(?<!नी)रोग(?!्य)|रुज|रुक्(?![मष])|रुग्|रुग्ण|व्याधि|ज्वर|व्रण|बीमार|अस्वस्थ"),
+        # भय, but not उभय (both), अभय and निर्भय (fearless), or the join in शुभयोग and लाभयुत;
+        # भी only in the compound of Mercury's verse (in Hindi it is "also").
+        "danger": (
+            r"(?<!निर्)(?<![उअो])(?<!शु)(?<!ला)भय(?![ोुौ])|भीति|हास्यभी|त्रास|संकट|सङ्कट|कष्ट|पीड|"
+            r"दुःख|दुख|(?<!अ)शोक|क्लेश|विपत्|विपद|आपदा|दुर्घटना|आघात|अपमान|अपयश|अपकीर्ति|"
+            rf"(?<!{_LETTER})बन्धन|कुटुम्ब{_LETTER}*\s+कण्टक"
+        ),
+        "enemies": r"शत्रु|रिपु|वैरि|वैरी|बैरी|अमित्र|दुश्मन|सपत्न|द्वेष",
+        "conflict": r"कलह|विवाद|झगड़|मुकदम|मुक़दम",
+        "separation": r"वियोग|विरह|विच्छेद|अलगाव|परित्याग",
+        "leaving_home": r"निर्वास|देशत्याग|गृहत्याग|बेघर",
+        # "No happiness from the elder brother" (सुखं न हि), "finds no happiness" (न सुखं).
+        "no_happiness": (
+            rf"(?:सुख|सौख्य){_LETTER}*\s+(?:न(?!{_LETTER})|नहीं)|(?<!{_LETTER})न\s+(?:सुख|सौख्य)"
+        ),
+    }.items()
+}
+"""NEXT-V122: the words of misfortune in Devanagari, by the kinds of :data:`FEAR_SWEEP`, as stems:
+Sanskrit joins its words, so a word edge would miss चौर्यरोग and मृत्युजाल.  The words of a child's
+sex, of childlessness and of a number of children are ``children_guard.SOURCE_CHILD_CLAUSE``."""
+
+
+def source_fear_clause(text: str) -> str | None:
+    """The first word of misfortune in a quoted source text, as ``kind:word``, else None."""
+    for name, pattern in SOURCE_FEAR.items():
+        if (found := pattern.search(text)) is not None:
+            return f"source_fear_{name}:{found.group()}"
+    return None
+
+
 def evidence_note_violation(text: str) -> str | None:
     """Why an author's note may not be shown in the evidence, else None: it names death or a fall
-    from royal position, or anything else the owner's fear rule bars."""
-    return names_death_or_royal_fall(text) or fear_sweep_violation(text)
+    from royal position, or anything else the owner's fear rule bars, or quotes a word of
+    misfortune from the verse (NEXT-V122)."""
+    return names_death_or_royal_fall(text) or fear_sweep_violation(text) or source_fear_clause(text)

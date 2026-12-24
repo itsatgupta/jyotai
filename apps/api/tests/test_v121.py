@@ -15,6 +15,7 @@ from astrologer.application.provisional import (
     _children_guarded,
 )
 from astrologer.common.config import Settings
+from astrologer.composition.children_guard import SOURCE_HELD_NOTICE
 from astrologer.composition.fear_guard import evidence_note_violation, fear_sweep_violation
 from astrologer.composition.hindi_guard import hindi_guard_violations
 from astrologer.composition.models import REVIEWED_COMMENTARY_LABEL
@@ -110,7 +111,7 @@ NEWLY_HIDDEN = {
 }
 
 
-def test_no_evidence_note_of_any_record_names_them_and_the_verse_is_kept() -> None:
+def test_no_evidence_note_of_any_record_names_them() -> None:
     word = re.compile(r"\bdeath|\bfall from\b|मृत्यु|मरण|भ्रंश|स्खलन", re.IGNORECASE)
     hidden = set()
     records = _records()
@@ -142,8 +143,11 @@ def test_no_evidence_note_of_any_record_names_them_and_the_verse_is_kept() -> No
             if text is not None and word.search(text) and fear_sweep_without_the_new(text) is None:
                 hidden.add((item_id, name))
                 assert notes[name] in {NOTE_HELD_BY_GUARD, TRANSLATION_HELD_BY_GUARD}
-        # The Sanskrit verse is quoted as before (the owner's standing decision).
-        if not view.original_text_held:
+        # A verse that names neither is quoted; one that does is held since NEXT-V122.
+        if view.original_text_held:
+            assert view.original_text == SOURCE_HELD_NOTICE
+        else:
+            assert word.search(view.original_text) is None
             assert view.original_text == record.justification.original_text
     assert hidden == NEWLY_HIDDEN
 

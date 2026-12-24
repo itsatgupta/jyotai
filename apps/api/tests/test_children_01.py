@@ -608,4 +608,5 @@ def test_education_answers_show_the_fifth_house_learning_terms() -> None:
         ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS, facts, "children"
     )
     assert [item.rule_id for item in children] == [t.term_id for t in CHILDREN_SIGNIFICATIONS]
-    assert all(not item.justification.original_text_held for item in children)
+    # NEXT-V122: their verses name a fall from position (v.5) and death (v.33), so both are held.
+    assert all(item.justification.original_text == SOURCE_HELD_NOTICE for item in children)

@@ -538,6 +538,7 @@ class ProvisionalJustificationView(_FrozenModel):
     original_text: str
     # NEXT-CHILDREN-GUARD-01: True when ``original_text`` is the held notice in place of a
     # source verse with a child-sex or childlessness clause (the review pack keeps the verse).
+    # NEXT-V122: or with a word of misfortune the owner's fear rule names.
     original_text_held: bool = False
     # None while the rule's wording is held (NEXT-MARRIAGE-01): the draft translation then
     # stays in the final review pack and is not sent to the app.

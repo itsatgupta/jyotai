@@ -40,6 +40,10 @@ statement (``wording_held``), a held source verse by ``SOURCE_HELD_NOTICE``
 held field by ``CHILD_HELD_NOTICE``.  The record itself is unchanged and the review pack
 keeps every verse in full.
 
+NEXT-V122 (owner, 2026-12-24): a source verse with a word of death, a fall from position or any
+other misfortune the fear rule names (``fear_guard.source_fear_clause``) is held in the same way;
+the item stays when its own statement passes the guards.
+
 NEXT-CONSOLIDATE-01: an item whose only content would be the held-wording notice (a rule with
 held wording, or any item whose statement the children guard holds) is not sent at all: it
 says nothing about the chart.  It stays in the final review pack (``knowledge.review_pack``
@@ -70,6 +74,7 @@ from astrologer.composition.evaluative_guard import evaluative_violation
 from astrologer.composition.fear_guard import (
     evidence_note_violation,
     names_death_or_royal_fall,
+    source_fear_clause,
 )
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
@@ -252,7 +257,8 @@ def _children_guarded(
     def guarded_note(name: str, text: str) -> str:
         """An author's note (the reasoning, the transcription notes, why a translation is held):
         also held when it names what the owner's fear rule bars (NEXT-V11-REVIEWED), death and a
-        fall from royal position among them (NEXT-V121)."""
+        fall from royal position among them (NEXT-V121), or quotes a word of misfortune from the
+        verse (NEXT-V122)."""
         shown_text = guarded(name, text)
         if shown_text != text or evidence_note_violation(text) is None:
             return shown_text
@@ -273,8 +279,11 @@ def _children_guarded(
         statement, wording_held, translation_held = HELD_STATEMENT, True, True
         held_reason = CHILD_HELD_NOTICE
     original = justification.original_text
-    original_held = source_child_clause(original) is not None or (
-        has_child_term(original) and not glossed
+    # NEXT-V122: the owner's fear rule reaches the quoted verse as well.
+    original_held = (
+        source_child_clause(original) is not None
+        or source_fear_clause(original) is not None
+        or (has_child_term(original) and not glossed)
     )
     if original_held:
         held_fields.append("original_text")
@@ -283,7 +292,10 @@ def _children_guarded(
         held_fields.append("draft_translation")
         translation = None
         held_reason = held_reason or CHILD_HELD_NOTICE
-    if translation is not None and quoted_translation_violation(translation) is not None:
+    if translation is not None and (
+        quoted_translation_violation(translation) is not None
+        or source_fear_clause(translation) is not None
+    ):
         held_fields.append("draft_translation")
         translation = None
         held_reason = held_reason or TRANSLATION_HELD_BY_GUARD
