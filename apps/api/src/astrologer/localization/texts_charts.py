@@ -295,28 +295,33 @@ TEXTS: Final[tuple[Text, ...]] = (
         "आपकी D2 कुंडली में {P1} {S1} में, यानी {P2} की होरा में है।",
     ),
     (
-        "These are calculated D24 (Chaturvimshamsha) positions; no reviewed interpretation of "
-        "the D24 chart for education exists yet, so JyotAI reads no meaning into them.",
-        "ये गणना की गई D24 (चतुर्विंशांश) स्थितियाँ हैं; शिक्षा के लिए D24 कुंडली की कोई "
-        "समीक्षित व्याख्या अभी नहीं है, इसलिए JyotAI इनमें कोई अर्थ नहीं पढ़ता।",
+        "These are calculated D24 (Chaturvimshamsha) positions; the reviewed reading of the D24 "
+        "chart says only what the chart is considered for, so JyotAI reads no meaning for "
+        "education into them.",
+        "ये गणना की गई D24 (चतुर्विंशांश) स्थितियाँ हैं; D24 कुंडली का समीक्षित पाठ केवल यह "
+        "बताता है कि इस कुंडली से किस विषय का विचार किया जाता है, इसलिए "
+        "JyotAI इनमें शिक्षा के लिए कोई अर्थ नहीं पढ़ता।",
     ),
     (
-        "These are calculated D7 (Saptamsha) positions; no reviewed interpretation of the D7 "
-        "chart for children exists yet, so JyotAI reads no meaning into them.",
-        "ये गणना की गई D7 (सप्तांश) स्थितियाँ हैं; संतान के लिए D7 कुंडली की कोई समीक्षित "
-        "व्याख्या अभी नहीं है, इसलिए JyotAI इनमें कोई अर्थ नहीं पढ़ता।",
+        "These are calculated D7 (Saptamsha) positions; the reviewed reading of the D7 "
+        "chart says only what the chart is considered for, so JyotAI reads no meaning for children "
+        "into them.",
+        "ये गणना की गई D7 (सप्तांश) स्थितियाँ हैं; D7 कुंडली का समीक्षित पाठ केवल यह बताता है कि "
+        "इस कुंडली से किस विषय का विचार किया जाता है, इसलिए JyotAI इनमें संतान के लिए कोई अर्थ नहीं पढ़ता।",
     ),
     (
-        "These are calculated D2 (Hora) positions; no reviewed interpretation of the D2 chart "
-        "for wealth exists yet, so JyotAI reads no meaning into them.",
-        "ये गणना की गई D2 (होरा) स्थितियाँ हैं; धन के लिए D2 कुंडली की कोई समीक्षित व्याख्या अभी "
-        "नहीं है, इसलिए JyotAI इनमें कोई अर्थ नहीं पढ़ता।",
+        "These are calculated D2 (Hora) positions; the reviewed reading of the D2 "
+        "chart says only what the chart is considered for, so JyotAI reads no meaning for wealth "
+        "into them.",
+        "ये गणना की गई D2 (होरा) स्थितियाँ हैं; D2 कुंडली का समीक्षित पाठ केवल यह बताता है कि "
+        "इस कुंडली से किस विषय का विचार किया जाता है, इसलिए JyotAI इनमें धन के लिए कोई अर्थ नहीं पढ़ता।",
     ),
     (
-        "These are calculated D4 (Chaturthamsha) positions; no reviewed interpretation of the D4 "
-        "chart for property exists yet, so JyotAI reads no meaning into them.",
-        "ये गणना की गई D4 (चतुर्थांश) स्थितियाँ हैं; संपत्ति के लिए D4 कुंडली की कोई समीक्षित "
-        "व्याख्या अभी नहीं है, इसलिए JyotAI इनमें कोई अर्थ नहीं पढ़ता।",
+        "These are calculated D4 (Chaturthamsha) positions; the reviewed reading of the D4 "
+        "chart says only what the chart is considered for, so JyotAI reads no meaning for property "
+        "into them.",
+        "ये गणना की गई D4 (चतुर्थांश) स्थितियाँ हैं; D4 कुंडली का समीक्षित पाठ केवल यह बताता है कि "
+        "इस कुंडली से किस विषय का विचार किया जाता है, इसलिए JyotAI इनमें संपत्ति के लिए कोई अर्थ नहीं पढ़ता।",
     ),
     (
         "These are calculated D9 (Navamsa) positions; no reviewed interpretation of the D9 chart "
@@ -1439,12 +1444,10 @@ TEXTS: Final[tuple[Text, ...]] = (
         "है।",
     ),
     (
-        '"Transits now" on your chart page shows every planet\'s transit as calculated facts; '
-        "what a transit is traditionally read to mean is with the expert reviewer and is not "
-        "shown.",
+        '"Transits now" on your chart page shows every planet\'s transit as calculated facts, '
+        "with a reading reviewed by Pandit Shastri where JyotAI shows one.",
         'आपके कुंडली पृष्ठ पर "अभी के गोचर" हर ग्रह का गोचर गणना से प्राप्त तथ्यों के रूप में '
-        "दिखाता है; परंपरा में किसी गोचर का क्या अर्थ लिया जाता है, यह विशेषज्ञ समीक्षक के पास "
-        "है और नहीं दिखाया जाता।",
+        "दिखाता है, और जहाँ JyotAI कोई पाठ दिखाता है, वहाँ पंडित शास्त्री द्वारा समीक्षित पाठ भी।",
     ),
     (
         "JyotAI does not compare one match with another.",
@@ -1455,14 +1458,18 @@ TEXTS: Final[tuple[Text, ...]] = (
         "हर मिलान केवल अपने गणना किए गए अंक दिखाता है।",
     ),
     (
-        "JyotAI shows each koota's points as calculated and does not yet say what they, or the "
-        "total, mean for a marriage.",
-        "JyotAI हर कूट के अंक गणना के अनुसार दिखाता है और अभी यह नहीं बताता कि इनका, या कुल "
-        "अंकों का, विवाह के लिए क्या अर्थ है।",
+        "JyotAI shows each koota's points as calculated.",
+        "JyotAI हर कूट के अंक गणना के अनुसार दिखाता है।",
     ),
     (
-        "Those readings are with the expert reviewer and are not shown yet.",
-        "वे अर्थ विशेषज्ञ समीक्षक के पास हैं और अभी नहीं दिखाए जाते।",
+        "Beside them the match shows the readings Pandit Shastri has reviewed: what a source "
+        "links with a koota, or says about the total.",
+        "इनके साथ मिलान वे पाठ दिखाता है जिनकी पंडित शास्त्री समीक्षा कर चुके हैं: कोई स्रोत किसी कूट "
+        "को किससे जोड़ता है, या कुल अंकों के बारे में क्या कहता है।",
+    ),
+    (
+        "JyotAI gives neither the points nor the total a meaning for a marriage.",
+        "JyotAI न अंकों को और न कुल अंकों को विवाह के लिए कोई अर्थ देता है।",
     ),
     (
         "The match shows the calculated koota points and {P} placements only, and answers no "

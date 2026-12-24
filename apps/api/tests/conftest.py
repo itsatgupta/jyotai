@@ -15,6 +15,7 @@ from before_v11 import (
     hindi_v4,
     hindi_v5,
 )
+from before_v125 import restore as restore_v124_wording
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -138,7 +139,25 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v124(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v125(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V125: the app of release 1.2.4: wording that no longer matched the review status (the
+    evidence notes, the lines that say no reviewed interpretation exists or that a reading is with
+    the reviewer); the v52 baseline reproduces byte for byte."""
+    from astrologer.localization import localize
+
+    def clear() -> None:
+        localize.translate_text.cache_clear()
+        localize._translate_whole.cache_clear()
+
+    restore_v124_wording(monkeypatch)
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
+
+
+@pytest.fixture
+def before_v124(monkeypatch: pytest.MonkeyPatch, before_v125: None) -> Iterator[None]:
     """NEXT-V124: the app of release 1.2.3: P1 and P6 under the general approval, and the Hindi of
     their plain words owner-approved; the v51 baseline reproduces byte for byte."""
     from astrologer.application import answer

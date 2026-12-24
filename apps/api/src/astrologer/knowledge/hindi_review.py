@@ -164,7 +164,13 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
         Section(
             "H2",
             "Answers (direct line, at a glance, periods, natal, Dasha, evidence)",
-            pairs((*texts_answers.TEXTS, *texts_notices.TEXTS)),
+            pairs(
+                (
+                    *texts_answers.TEXTS,
+                    *texts_notices.TEXTS,
+                    *texts_notices.REVIEW_NOTE_TEXTS,
+                )
+            ),
         ),
         Section(
             "H3",

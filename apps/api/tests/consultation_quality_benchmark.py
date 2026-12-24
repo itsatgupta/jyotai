@@ -782,6 +782,12 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["settled_counts"] = _settled_counts(
         responses if plain_words_pass else [], [*pages, *asked]
     )
+    # v53 (NEXT-V125): no text says a review is pending that is done; without it the run is v52's.
+    result["result_version"] = "consultation_quality_v53"
+    result["comparison_baseline"] = "consultation_quality_v52"
+    result["review_status_counts"] = _review_status_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -4740,7 +4746,8 @@ def _transit_line_kind(text: str) -> str | None:
         return f"sade_sati:{planet}"
     if text.startswith("JyotAI gives no verdict on any planet or transit"):
         return f"verdict:{planet}"
-    if "what a transit is traditionally read to mean" in text:
+    # NEXT-V125: the line named the pending review before.
+    if re.search("what a transit is traditionally read to mean|where JyotAI shows one", text):
         return f"position:{planet}"
     return None
 
@@ -6531,6 +6538,49 @@ def _settled_counts(
         "replies_checked": 2 * len(pairs),
         "shown_with": dict(sorted(shown.items())),
         "labels_of_the_general_approval": under_general,
+    }
+
+
+# NEXT-V125: wording that no longer matches the review status, English and Hindi.
+_STALE_STATUS: Final = re.compile(
+    r"asked to decide(?:\.| it)|not yet seen this wording|under the general approval"
+    r"|\(provisional\)|with the flag|provisional (?:[A-Z]\w+ (?:and [A-Z]\w+ )?)?records?"
+    # A yoga's condition whose source is still a question for him keeps its words.
+    r"|(?<!its source is )with the expert reviewer|pending expert review"
+    r"|interpretation for \w+ exists yet|interpretation is shown for your chart"
+    r"|interpretation of this Dasha is not yet"
+    r"|no reviewed interpretation of the D(?:2|4|7|24) "
+    r"|(?<!स्रोत )विशेषज्ञ समीक्षक के पास|अर्थ विशेषज्ञ समीक्षा के लिए लंबित|व्याख्या नहीं दिखाई जाती"
+    r"|के लिए अभी कोई समीक्षित व्याख्या नहीं|दशा की कोई समीक्षित"
+    r"|D(?:2|4|7|24) कुंडली की कोई समीक्षित व्याख्या"
+)
+
+
+def _review_status_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every text a reply of the flag-on pass or a chart page sends, in English and Hindi: those
+    whose wording no longer matches the review status; and each reviewed reading of an answer, by
+    how it was approved."""
+    from astrologer.localization.localize import localize_payload
+
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    stale: Counter[str] = Counter()
+    scopes: Counter[str] = Counter()
+    notes = 0
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            stale[side] += sum(bool(_STALE_STATUS.search(text)) for text in _strings_shown(data))
+            for item in _walk_dicts(data):
+                if item.get("approval") == "REVIEWER_APPROVED":
+                    scopes[f"{side}: {item.get('review_scope')}, {item['reviewed_on']}"] += 1
+                    notes += "review_note" in item
+    return {
+        "replies_checked": 2 * len(pairs),
+        "stale_status_wording_english": stale["english"],
+        "stale_status_wording_hindi": stale["hindi"],
+        "readings_by_approval": dict(sorted(scopes.items())),
+        "readings_with_their_own_review_note": notes,
     }
 
 

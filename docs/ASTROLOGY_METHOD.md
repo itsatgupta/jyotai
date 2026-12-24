@@ -1814,6 +1814,10 @@ bounded context only, not an event guarantee; no PD or transit refinement is adm
 **NEXT-V124 (2026-12-24): all seven are reviewed by Pandit Shastri**, P1 and P6 "approved as written" on 2026-12-24 (P1 is
 the tenth lord's; P6 keeps its word split), the others as a whole on 2026-12-23. Register `jyotish.general-approval@v5`.
 
+**NEXT-V125 (2026-12-24): the evidence says so.** The records stay as he approved them; `knowledge/review_status.py` words their
+status from the register when a reading is shown ("approved it individually, as written, on 24 Dec 2026", or "with the review packs, as a
+whole, on 23 Dec 2026"). It words the review status only, never a verse, a translation, a statement or an open question of method.
+
 **NEXT-PANEL-FIX (owner decision, 2026-12-12): all seven are shown again**, as before NEXT-TIMING-FIX: corpus
 `jyotish.provisional.career-timing@v3` is v1's records, register `jyotish.general-approval@v3` is v1's 40 entries; the
 owner and Pandit Shastri check P1, P3, P4 and P6 first after launch. Record

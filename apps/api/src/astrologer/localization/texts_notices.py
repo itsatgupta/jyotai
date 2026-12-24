@@ -113,3 +113,26 @@ TEXTS: Final[tuple[Text, ...]] = (
 
 EVIDENCE_NOTICES: Final[dict[str, str]] = {item[0]: item[1] for item in TEXTS}
 """Each evidence notice and its Hindi."""
+
+REVIEW_NOTE_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        "Pandit Shastri was asked which house lord's Dasha the verse speaks of, because the "
+        "edition's Hindi differs from its Sanskrit.",
+        "पंडित शास्त्री से पूछा गया था कि श्लोक किस भाव के स्वामी की दशा की बात करता है, क्योंकि इस "
+        "संस्करण की हिंदी इसके संस्कृत पाठ से अलग है।",
+    ),
+    (
+        "On {D} he approved the reading as written, with the tenth-house lord.",
+        "{D1} को उन्होंने यह पाठ, दसवें भाव के स्वामी के साथ, जैसा लिखा है वैसा ही स्वीकृत किया।",
+    ),
+    (
+        "Pandit Shastri was asked how to divide the printed words that describe this period.",
+        "पंडित शास्त्री से पूछा गया था कि इस अवधि का वर्णन करने वाले मुद्रित शब्दों को कैसे अलग किया जाए।",
+    ),
+    (
+        "On {D} he approved the reading as written, with the word division it uses.",
+        "{D1} को उन्होंने यह पाठ, इसमें किए गए शब्द-विभाजन के साथ, जैसा लिखा है वैसा ही स्वीकृत किया।",
+    ),
+)
+"""NEXT-V125: what the reviewer was asked and decided on a reading he approved individually
+(``knowledge.review_status``)."""

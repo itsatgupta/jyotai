@@ -598,8 +598,10 @@ def test_the_web_shows_the_same_label_and_counts_the_drafts() -> None:
     )
     assert constant is not None and int(constant.group(1)) == len(drafts) == 0
     about = (WEB / "components/About.tsx").read_text()
-    assert "approved the content of the review packs as a whole for launch" in about
-    assert "written by AI from the classical text" in about
+    # NEXT-V125: no item carries the label any more, so the page explains the approvals there are.
+    assert "GENERAL_APPROVAL_LABEL" not in about
+    assert "approved the review packs together, as a whole" in about
+    assert "written with AI before they were shown" in about
     # True of every covered item.
     covered = [i for i in review_pack_items() if uncovered_reason(i) is None]
     assert {i.justification.author for i in covered} == {PROVISIONAL_AUTHOR_AI_DRAFTED}

@@ -48,6 +48,9 @@ NEXT-CONSOLIDATE-01: an item whose only content would be the held-wording notice
 held wording, or any item whose statement the children guard holds) is not sent at all: it
 says nothing about the chart.  It stays in the final review pack (``knowledge.review_pack``
 reads the corpus, not answers), and the record is unchanged.
+
+NEXT-V125 (owner, 2026-12-24): the evidence of a reviewed item says the review it has now
+(``knowledge.review_status``), before every guard above runs on it.
 """
 
 import logging
@@ -106,6 +109,7 @@ from astrologer.knowledge.provisional import (
     provisional_badge,
 )
 from astrologer.knowledge.provisional_signification import ProvisionalSignificationCorpus
+from astrologer.knowledge.review_status import as_reviewed, review_note, review_scope
 from astrologer.knowledge.wording_checks import quoted_translation_violation
 
 # Domain wording guards applied to every provisional statement and placement line.
@@ -166,7 +170,7 @@ def provisional_interpretations(
         held = rule.wording == "held"
         shown = _children_guarded(
             rule.rule_id,
-            rule.justification,
+            as_reviewed(approvals, rule),
             statement=rule.statement,
             placement=placement,
             wording_held=held,
@@ -182,6 +186,8 @@ def provisional_interpretations(
                 badge=_badge(status, rule.justification),
                 approval=status,
                 reviewed_on=approvals.reviewed_on(rule),
+                review_scope=review_scope(approvals, rule),
+                review_note=review_note(approvals, rule),
                 domain=rule.domain.value,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -356,7 +362,7 @@ def provisional_signification_items(
             continue
         shown = _children_guarded(
             term.term_id,
-            term.justification,
+            as_reviewed(approvals, term),
             statement=term.statement,
             placement=placement,
             wording_held=False,
@@ -372,6 +378,8 @@ def provisional_signification_items(
                 badge=_badge(status, term.justification),
                 approval=status,
                 reviewed_on=approvals.reviewed_on(term),
+                review_scope=review_scope(approvals, term),
+                review_note=review_note(approvals, term),
                 domain=domain,
                 placement_explanation=shown.placement,
                 statement=shown.statement,
@@ -453,7 +461,7 @@ def career_timing_reading_items(
             continue
         shown = _children_guarded(
             reading.reading_id,
-            reading.justification,
+            as_reviewed(approvals, reading),
             statement=reading.statement,
             placement=placement,
             wording_held=False,
@@ -469,6 +477,8 @@ def career_timing_reading_items(
                 badge=_badge(status, reading.justification),
                 approval=status,
                 reviewed_on=approvals.reviewed_on(reading),
+                review_scope=review_scope(approvals, reading),
+                review_note=review_note(approvals, reading),
                 domain="career",
                 placement_explanation=shown.placement,
                 statement=shown.statement,

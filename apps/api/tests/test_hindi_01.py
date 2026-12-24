@@ -473,26 +473,32 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    assert not any(fresh.values())
-    # Five approved texts of the About page and the old labels are no longer in the app.
+    # NEXT-V125 (the wording of the review status) is in use and awaits the owner's tick.
+    assert {section: count for section, count in fresh.items() if count} == NEW_IN_V125
+    # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
+    # (H4); and the 15 lines NEXT-V125 worded anew or removed.
+    gone = {"H1": 5 + 4, "H2": 4, "H4": 1, "H5": 7}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1564
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1549
     given = hindi_review.approvals()
     for part in parts:
         assert hindi_review.approved_on(part) == (
-            "2026-12-23, 2026-12-24" if part.section_id in NEW_IN_V11_REVIEWED else "2026-12-23"
+            None
+            if part.section_id in NEW_IN_V125
+            else "2026-12-23, 2026-12-24"
+            if part.section_id in NEW_IN_V11_REVIEWED
+            else "2026-12-23"
         )
         later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
-        gone = {"H1": 5, "H4": 1}.get(part.section_id, 0)
-        in_use = len(part.texts) - fresh[part.section_id] + gone
+        in_use = len(part.texts) - fresh[part.section_id] + gone.get(part.section_id, 0)
         assert batches == [in_use - sum(later), *later]
-    assert "1564 owner-approved" in sheet and "0 DRAFT" in sheet
-    assert "- [ ] Approve the" not in sheet
+    assert "1549 owner-approved" in sheet and "23 DRAFT" in sheet
+    assert sheet.count("- [ ] Approve the") == len(NEW_IN_V125)
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
-    assert sheet.count("Owner-approved (2026-12-23).") == 4
+    assert sheet.count("Owner-approved (2026-12-23).") == 3
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
     review = REPO / "docs" / "review"
     owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
@@ -532,6 +538,10 @@ NEW_IN_V11_REVIEWED: dict[str, int] = {"H1": 6, "H2": 5, "H4": 1}
 # The Hindi evidence notices of NEXT-V123, approved in its brief (2026-12-24): the web's two lines
 # for a held translation and their two headings (H1), the notices the API sends (H2).
 NEW_IN_V123: dict[str, int] = {"H1": 4, "H2": 18}
+# NEXT-V125: the review status as it is now: the note above the reviewed readings, the About page's
+# entries and labels (H1), the answers' lines and the notes on P1 and P6 (H2), the divisional
+# charts' framing, the transit line and the reply on what a koota means (H5).
+NEW_IN_V125: dict[str, int] = {"H1": 7, "H2": 8, "H5": 8}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -610,16 +620,16 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert hindi_review.new_texts(h3, given) == (*already, added)
     assert hindi_review.approved_on(h3, given) is None
     sheet = hindi_review.render(record=record)
-    assert "339 texts. 1 new since then, DRAFT, in use (below)." in sheet
-    assert "- [ ] Approve the 1 new texts of H5" in sheet
-    ticked = sheet.replace(
-        "- [ ] Approve the 1 new texts of H5", "- [x] Approve the 1 new texts of H5"
-    )
+    fresh = len(already) + 1
+    assert f"332 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
+    tick = f"Approve the {fresh} new texts of H5"
+    assert f"- [ ] {tick}" in sheet
+    ticked = sheet.replace(f"- [ ] {tick}", f"- [x] {tick}")
     outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
     assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
     assert hindi_review.approved_on(h3, given) == "2026-12-23, 2027-01-05"
-    assert len(given["H5"]) == 3 and len(given["H5"][2]["text_sha256"]) == 1
+    assert len(given["H5"]) == 3 and len(given["H5"][2]["text_sha256"]) == fresh
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:

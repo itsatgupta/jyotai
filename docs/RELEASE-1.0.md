@@ -1,5 +1,17 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.5 (tag `v1.2.5`)
+
+2026-12-24. **What JyotAI says about its own review status is up to date**, in English and Hindi. No reading, rule or
+calculation changed.
+
+- The note above the reviewed readings says which Pandit Shastri approved together, as a whole (23 Dec 2026), and which
+  individually, as written (24 Dec 2026).
+- The evidence of the seven Career timing readings says how each was approved; the two he was asked about show the decision.
+- The About page explains the labels in use, and no longer the general approval, which no reading carries.
+- Answers no longer say that no reviewed interpretation exists, or that a reading is with the reviewer, beside readings he has reviewed.
+- **To roll back:** `33f2c5b` (code `7dccc1a`), either side alone.
+
 ## Release 1.2.4 (tag `v1.2.4`)
 
 - **P1 and P6 are reviewed.** Pandit Shastri approved both Career timing readings as written (relayed by the owner on
@@ -144,6 +156,7 @@ many?".
 | Item | State | Who |
 | --- | --- | --- |
 | **Hindi of the readings** | 67 drafts shown since 1.2, to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
+| **Wording of the review status (1.2.5)** | 23 Hindi and 7 English texts in use, to tick (`hindi-texts-review.md`; `plain-words-review.md`, Parts D, F and G) | Atul |
 | **Readings held by the fear rule** | 24 items; each needs new wording to be shown | Pandit Shastri, Atul |
 | **18 held rules and the method questions in the packs** | Held; the approval as a whole does not answer the questions | Pandit Shastri |
 | **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
@@ -170,7 +183,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2.4, go back to `f39c071`; for 1.2.3, to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.5, go back to `33f2c5b`; for 1.2.4, to `f39c071`; for 1.2.3, to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

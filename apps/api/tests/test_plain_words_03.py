@@ -125,18 +125,18 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     part_g = sheet[sheet.index("## Part G.") :]
     assert sheet[: sheet.index("## Part D.")].count("- [ ]") == 0
     assert part_d.count("### D") == 34
-    assert part_d.count("Owner-approved (2026-12-14).") == 31
+    assert part_d.count("Owner-approved (2026-12-14).") == 30
     assert part_d.count("Owner-approved (2026-12-20).") == 3
-    assert part_d.count("- [ ] Approve\n") == 0
+    assert part_d.count("- [ ] Approve\n") == 1  # NEXT-V125: what a koota means
     assert part_d.index("### D32.") > part_d.rindex("Owner-approved (2026-12-14).")
     assert part_e.count("### E") == 60
     assert part_e.count("Owner-approved (2026-12-20).") == 60
     assert part_e.count("- [ ] Approve\n") == 0
-    assert part_f.count("### F") == part_f.count("Owner-approved (2026-12-20).") == 40
-    assert part_f.count("- [ ] Approve\n") == 0
+    assert part_f.count("### F") == part_f.count("Owner-approved (2026-12-20).") + 1 == 40
+    assert part_f.count("- [ ] Approve\n") == 1  # NEXT-V125: where a planet is
     # NEXT-HINDI-01 step 0 (owner sign-off, 2026-12-20): all 42 Part G texts approved as written.
-    assert part_g.count("### G") == part_g.count("Owner-approved (2026-12-20).") == 42
-    assert part_g.count("- [ ] Approve\n") == 0
+    assert part_g.count("### G") == part_g.count("Owner-approved (2026-12-20).") + 5 == 42
+    assert part_g.count("- [ ] Approve\n") == 5  # NEXT-V125: the framing, in four examples too
     assert "project owner approved (2026-12-04)" in sheet
     assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24

@@ -52,9 +52,9 @@ LIMIT_TIMING: Final = (
     "These are calculated periods and chart facts; they do not predict income, an amount of "
     "money or a financial outcome."
 )
-THEMES_PENDING: Final = "Reviewed wealth meanings for these periods are pending expert review."
+THEMES_PENDING: Final = "JyotAI has no reviewed wealth meanings for these periods yet."
 OUTLOOK_LEAD: Final = (
-    "No reviewed Wealth interpretation is shown for your chart, so JyotAI shows the calculated "
+    "No reviewed Wealth rule is shown for your chart, so JyotAI shows the calculated "
     "wealth factors in your D1 chart without reading meaning into them"
 )
 OUTLOOK_LEAD_REVIEWED: Final = (

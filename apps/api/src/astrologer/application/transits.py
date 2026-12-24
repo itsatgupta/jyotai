@@ -141,8 +141,8 @@ VERDICT_LINE: Final = (
 POSITION_LINE: Final = (
     "As of {date}, {planet_in} is moving through {sign}: your {lagna_house} house from the "
     "Lagna and the {moon_house} sign from your Moon, from {entered_on} to {leaves_on}. "
-    '"Transits now" on your chart page shows every planet\'s transit as calculated facts; what '
-    "a transit is traditionally read to mean is with the expert reviewer and is not shown."
+    '"Transits now" on your chart page shows every planet\'s transit as calculated facts, '
+    "with a reading reviewed by Pandit Shastri where JyotAI shows one."
 )
 UNAVAILABLE_LINE: Final = (
     'The transit for this date could not be calculated; "Transits now" on your chart page shows '

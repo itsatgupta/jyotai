@@ -75,9 +75,9 @@ LIMIT_TIMING: Final = (
     "These are calculated periods and chart facts; they do not predict whether or when "
     "children will come, how many, or any medical matter."
 )
-THEMES_PENDING: Final = "Reviewed children meanings for these periods are pending expert review."
+THEMES_PENDING: Final = "JyotAI has no reviewed children meanings for these periods yet."
 OUTLOOK_LEAD: Final = (
-    "No reviewed Children interpretation is shown for your chart, so JyotAI shows the "
+    "No reviewed Children rule is shown for your chart, so JyotAI shows the "
     "calculated children factors in your D1 chart without reading meaning into them"
 )
 OUTLOOK_LEAD_REVIEWED: Final = (

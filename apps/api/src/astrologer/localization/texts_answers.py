@@ -176,9 +176,9 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
     (
         "These are calculated chart relationships, counted from your D1 Lagna; a reviewed {DOM} "
-        "interpretation of this Dasha is not yet available.",
-        "ये गणना किए गए कुंडली-संबंध हैं, आपके D1 लग्न से गिने गए; इस दशा की कोई समीक्षित {DOM1} "
-        "व्याख्या अभी उपलब्ध नहीं है।",
+        "rule that interprets this Dasha is not yet available.",
+        "ये गणना किए गए कुंडली-संबंध हैं, आपके D1 लग्न से गिने गए; इस दशा की व्याख्या करने वाला "
+        "कोई समीक्षित {DOM1} नियम अभी उपलब्ध नहीं है।",
     ),
     (
         "These are the reviewed themes associated with this period; actual results depend on the "
@@ -889,8 +889,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "समीक्षित करियर समय-संदर्भ: व्यापक अवधि, पूरे {Y1} में: {X1}",
     ),
     (
-        "Reviewed {DOM} meanings for these periods are pending expert review.",
-        "इन अवधियों के समीक्षित {DOM1} अर्थ विशेषज्ञ समीक्षा के लिए लंबित हैं।",
+        "JyotAI has no reviewed {DOM} meanings for these periods yet.",
+        "JyotAI के पास इन अवधियों के लिए अभी कोई समीक्षित {DOM1} अर्थ नहीं हैं।",
     ),
     (
         "Review packet 0a-{NUM} (research/next_dasha_01_review/review-packet.md); D1 tenth-house "
@@ -990,9 +990,9 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{D1} को आपकी महादशा {P1} से {P2} में बदलती है।",
     ),
     (
-        "No reviewed {DOM} interpretation is shown for your chart, so JyotAI shows the "
+        "No reviewed {DOM} rule is shown for your chart, so JyotAI shows the "
         "calculated {DOM} factors in your D1 chart without reading meaning into them: {T}",
-        "आपकी कुंडली के लिए कोई समीक्षित {DOM1} व्याख्या नहीं दिखाई जाती, इसलिए JyotAI आपकी D1 "
+        "आपकी कुंडली के लिए कोई समीक्षित {DOM1} नियम नहीं दिखाया जाता, इसलिए JyotAI आपकी D1 "
         "कुंडली में {DOM2} से जुड़े गणना किए गए कारक, उनमें कोई अर्थ पढ़े बिना, दिखाता है: {T1}",
     ),
     (
@@ -1003,9 +1003,9 @@ TEXTS: Final[tuple[Text, ...]] = (
         "दिखाता है: {T1}",
     ),
     (
-        "No reviewed interpretation for {DOM} exists yet, so JyotAI shows the calculated {DOM} "
+        "No reviewed rule for {DOM} exists yet, so JyotAI shows the calculated {DOM} "
         "factors in your D1 chart without reading meaning into them: {T}",
-        "{DOM1} के लिए अभी कोई समीक्षित व्याख्या नहीं है, इसलिए JyotAI आपकी D1 कुंडली में {DOM2} "
+        "{DOM1} के लिए अभी कोई समीक्षित नियम नहीं है, इसलिए JyotAI आपकी D1 कुंडली में {DOM2} "
         "से जुड़े गणना किए गए कारक, उनमें कोई अर्थ पढ़े बिना, दिखाता है: {T1}",
     ),
     (

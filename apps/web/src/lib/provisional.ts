@@ -1,3 +1,6 @@
+import type { ProvisionalInterpretation } from "./contracts";
+import { t, tf } from "./i18n";
+
 // NEXT-PROVISIONAL-01: the "Show provisional interpretations (beta)" preference, per browser.
 export const PROVISIONAL_STORAGE_KEY = "jyotai-show-provisional";
 export const PROVISIONAL_TOGGLE_LABEL = "Show provisional interpretations (beta)";
@@ -12,6 +15,19 @@ export const GENERAL_APPROVAL_NOTE = "Shown under Pandit Shastri's general appro
 // NEXT-V11-REVIEWED: the part of an answer that shows the readings Pandit Shastri approved.
 export const REVIEWED_HEADING = "Readings reviewed by Pandit Shastri";
 export const REVIEWED_NOTE = "Pandit Shastri approved these readings together, as a whole, on the date shown. They were written by AI from the classical text and are kept apart from the reviewed rules above.";
+// NEXT-V125: the packs were approved together, as a whole; two Career timing readings individually.
+export const REVIEWED_INDIVIDUALLY_NOTE = "Pandit Shastri approved each reading here individually, as written, on the date shown. They were written by AI from the classical text and are kept apart from the reviewed rules above.";
+export const REVIEWED_MIXED_NOTE = "Pandit Shastri approved the readings dated {whole} together, as a whole, and those dated {individual} individually, as written. They were written by AI from the classical text and are kept apart from the reviewed rules above.";
+
+/** The note above the reviewed readings: which were approved as a whole and which individually. An
+ * item without a scope (an API older than the field) was approved with the packs, as a whole. */
+export function reviewedNote(items: readonly Pick<ProvisionalInterpretation, "review_scope" | "reviewed_on">[]): string {
+  const dates = (individual: boolean) => [...new Set(items.filter((item) => (item.review_scope === "individual") === individual).map((item) => item.reviewed_on ?? ""))].join(", ");
+  const whole = dates(false);
+  const individual = dates(true);
+  if (!individual) return t(REVIEWED_NOTE);
+  return whole ? tf(REVIEWED_MIXED_NOTE, { whole, individual }) : t(REVIEWED_INDIVIDUALLY_NOTE);
+}
 
 export function readShowProvisional(storage: Pick<Storage, "getItem"> | undefined = globalThis.localStorage): boolean {
   try { return storage?.getItem(PROVISIONAL_STORAGE_KEY) === "on"; }

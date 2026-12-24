@@ -90,6 +90,8 @@ for (const theme of ["light", "dark"]) {
       check(X(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/, /बृहस्पति अंतर्दशा \(गौण\)[^\n]*26 अगस्त 2026 से 8 मार्च 2029/).test(all), "career: no P2 period");
       check(X(/Saturn Mahadasha \(primary\)/, /शनि महादशा \(प्रमुख\)/).test(all) && X(/king's shelter/, /राजा/).test(all), "career: P1 not shown again");
       const p1 = own.locator(".provisional-item").filter({ hasText: X("king's shelter", "नृपाश्रय") });
+      // NEXT-V125: P2 was approved with the packs, P1 individually: the note says which is which.
+      check(X(/dated 23 Dec 2026 together, as a whole, and those dated 24 Dec 2026 individually/, /23 दिसंबर 2026 की तिथि वाले पाठों को एक साथ, समग्र रूप से, और 24 दिसंबर 2026 की तिथि वाले पाठों को अलग-अलग/).test(await own.locator(".provisional-note").innerText()), "career: the note does not say how each reading was approved");
       check(await p1.count() === 1 && await p1.locator(".provisional-badge").innerText() === P1_LABEL, "career: P1 without its label and date");
     }
     if (area === "career" || area === "marriage") {
@@ -110,6 +112,17 @@ for (const theme of ["light", "dark"]) {
     await noOverflow(page, area);
     await section.evaluate((element) => element.scrollIntoView({ block: "start" }));
     await section.screenshot({ path: `${out}/${area}-${theme}.png` });
+    if (area === "career") {
+      // NEXT-V125: P1's evidence says what he was asked and decided, in the page's language.
+      const answer = page.locator(".detailed-answer").last();
+      await answer.locator(".evidence-details > summary").first().click();
+      const evidence = answer.locator(".provisional-justifications");
+      const shown = await evidence.innerText();
+      check(shown.includes(X("On 24 Dec 2026 he approved the reading as written, with the tenth-house lord.", "24 दिसंबर 2026 को उन्होंने यह पाठ, दसवें भाव के स्वामी के साथ, जैसा लिखा है वैसा ही स्वीकृत किया।")), "career: P1's evidence without the decision");
+      check(!/asked to decide\.|not yet seen this wording|under the general approval/.test(shown), "career: a finished step still open in the evidence");
+      await evidence.screenshot({ path: `${out}/evidence-career-${theme}.png` });
+      await noOverflow(page, "career evidence");
+    }
     if (area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
       const paragraph = answer.locator('.plain-words-paragraph[data-topic="provisional"]');
@@ -133,6 +146,9 @@ for (const theme of ["light", "dark"]) {
   await page.waitForTimeout(500);
   const top = (await labels.boundingBox())?.y ?? -1;
   check(Math.abs(top) < 250, `the link does not scroll to the labels (top ${Math.round(top)})`);
+  const about = await labels.innerText();
+  for (const label of [REVIEWED_LABEL, L("Owner-approved; Pandit Shastri's review pending"), L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
+  check(!about.includes(LABEL), "about: the general approval's label explained, which no item carries");
   await noOverflow(page, "about");
   await labels.screenshot({ path: `${out}/about-${theme}.png` });
   await ctx.close();

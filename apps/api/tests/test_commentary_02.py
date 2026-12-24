@@ -462,8 +462,8 @@ def test_the_label_is_the_same_wherever_a_commentary_is_used() -> None:
         (REVIEWED_COMMENTARY_LABEL, reading),
     ):
         assert f'"{label}"' in shown_by and f'"{label}"' in contracts
-    # The About page explains what "general approval" means.
-    assert "GENERAL_APPROVAL_LABEL" in about
+    # The About page explains the reviewed label; no item carries the other (NEXT-V125).
+    assert "REVIEWED_COMMENTARY_LABEL" in about and "GENERAL_APPROVAL_LABEL" not in about
     assert "itemised review" in component
     # The review pack and the printable pack carry it.
     for pack in ("commentary-review.md", "sitting-2-pack.md"):
