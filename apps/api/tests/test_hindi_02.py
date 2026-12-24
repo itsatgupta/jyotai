@@ -689,7 +689,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
         approved_on=date(2027, 1, 5),
         channel="test",
     )
-    assert len(outcome.approved) == 69
+    assert len(outcome.approved) == 67  # NEXT-V124: two fewer
     path = tmp_path / "record.json"
     record.write_corpus(updated, path)
     monkeypatch.setattr(record, "RECORD", path)

@@ -135,6 +135,8 @@ class Item:
     flag: str = ""
     choices: tuple[str, ...] = ()
     write_lines: tuple[str, ...] = ()
+    # NEXT-V124: the reviewer's recorded answer, in place of the choices and the ruled space.
+    answered: str = ""
 
 
 @dataclass(frozen=True)
@@ -370,14 +372,27 @@ def _timing_condition(reading: CareerTimingReading) -> str:
     return f"Natal: {' and '.join(natal) if natal else 'none'}. Dasha: {period}."
 
 
+def _answers() -> dict[str, str]:
+    """NEXT-V124: the readings whose question the reviewer answered on its own (P1 and P6)."""
+    register = active_general_approvals()
+    return {
+        item.item_id: f"approved as written, {item.review.approved_on.isoformat()} "
+        f"({item.review.channel})."
+        for item in register.items
+        if item.review is not None
+    }
+
+
 def first_timing_items() -> tuple[Item, ...]:
     """NEXT-TIMING-FIX: the four readings held on 2026-12-11, first in the pack: the exact
     question, then the earlier quote beside the printed verse and its Hindi.  NEXT-PANEL-FIX: shown
     again since 2026-12-12, so each gives the wording the app shows and why it was held."""
     readings = {reading.code: reading for reading in ACTIVE_CAREER_TIMING_READINGS.readings}
+    answers = _answers()
     items = []
     for question in FIRST_TIMING_QUESTIONS:
         reading = readings[question.code]
+        answered = answers.get(reading.reading_id, "")
         assert reading.wording == "shown"
         fields = [
             Field_("The question", question.question, sanskrit=True),
@@ -408,8 +423,9 @@ def first_timing_items() -> tuple[Item, ...]:
                 quote_label="Verse, as the edition prints it (corrected quote)",
                 quote_sanskrit=True,
                 shown=reading.statement,
-                choices=_FIRST_CHOICES,
-                write_lines=_VERDICT_LINES,
+                choices=() if answered else _FIRST_CHOICES,
+                write_lines=() if answered else _VERDICT_LINES,
+                answered=answered,
             )
         )
     return tuple(items)
@@ -739,15 +755,24 @@ def _approved_as_a_whole() -> list[str]:
     ids = [item.item_id for item in register.items]
     ids += [record.commentary_id for record in active_commentary_corpus().records]
     held = sorted(item for item in ids if is_held(item))
-    still = [item.item_id for item in register.items if item.status != "REVIEWER_APPROVED"]
+    settled = [item for item in register.items if item.review is not None]
+    answer = settled[0].review if settled else None
+    p1_p6 = (
+        "That approval did not answer the question on P1 (is the clause about the tenth or the "
+        "eighth lord?) or on P6 (how do the words of the second line divide?). "
+        + (
+            f"You answered both on {answer.approved_on.isoformat()}: approved as written "
+            f"({', '.join(f'`{item.item_id}`' for item in settled)})."
+            if answer is not None
+            else "Both are still open, and kept under your general approval."
+        )
+    )
     return [
         f"Recorded on {review.approved_on.isoformat()}: you approved this pack as a whole "
         f'({review.channel}). Its items are now labelled "{REVIEWED_COMMENTARY_LABEL}", with the '
-        "date. P3 and P4 are shown with the corrected quotations printed here. Still open, and "
-        "kept under your general approval, because the approval does not answer their question: "
-        "P1 (is the clause about the tenth or the eighth lord?) and P6 (how do the words of the "
-        f"second line divide?): {', '.join(f'`{item}`' for item in still)}. Held from display by "
-        f"the owner's fear rule although approved: {', '.join(f'`{item}`' for item in held)}, and "
+        "date. P3 and P4 are shown with the corrected quotations printed here. "
+        f"{p1_p6} Held from display by the owner's fear rule although approved: "
+        f"{', '.join(f'`{item}`' for item in held)}, and "
         "the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below "
         "says how an item was shown before that date, it is the pack as you read it.",
     ]
@@ -803,6 +828,8 @@ def to_markdown(sections: Sequence[Section]) -> str:
                         "",
                     ]
                 )
+            if item.answered:
+                lines.extend([f"**Answered:** {item.answered}", ""])
             if item.choices:
                 lines.extend([*(f"- [ ] {choice}" for choice in item.choices), ""])
             lines.extend(f"{label}:\n" for label in item.write_lines)
@@ -911,6 +938,10 @@ def to_html(sections: Sequence[Section]) -> str:
                 body.append(
                     '<div class="quote"><b>Proposed wording (held: not shown in the app):</b> '
                     f"{_html_text(item.proposed)}</div>"
+                )
+            if item.answered:
+                body.append(
+                    f'<div class="choices"><b>Answered:</b> {html.escape(item.answered)}</div>'
                 )
             if item.choices:
                 body.append(

@@ -8,8 +8,9 @@
 // NEXT-TIMING-FIX: the Career and Marriage panels show their commentaries after the walkthrough,
 // each labelled. NEXT-PANEL-FIX: P1 (this chart's Saturn Mahadasha) is shown again beside P2, and
 // the commentary on the 7th lord in the 12th (this chart) shows with the toggle off.
-// NEXT-V11-REVIEWED: the readings are reviewed, with the date, but P1, which keeps the general
-// approval in a section of its own; the commentary on the 7th lord in the 12th is held.
+// NEXT-V11-REVIEWED: the readings are reviewed, with the date; the commentary on the 7th lord in
+// the 12th is held. NEXT-V124: P1 is reviewed too, with its own date; no reading is left under the
+// general approval's label.
 import { chromium } from "playwright";
 import { L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage } from "./lang.mjs";
 
@@ -21,6 +22,7 @@ import fs from "node:fs";
 const out = process.argv[2];
 const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 const LABEL = L("Approved by Pandit Shastri (general approval); itemised review after launch");
+const P1_LABEL = `${REVIEWED_LABEL} · ${X("24 Dec 2026", "24 दिसंबर 2026")}`;
 const SOURCE_HELD_NOTICE = X("The source verse is held for expert review; the full verse is in the final review pack.", "मूल श्लोक विशेषज्ञ समीक्षा के लिए रोका गया है; पूरा श्लोक अंतिम समीक्षा संग्रह में है।");
 fs.mkdirSync(out, { recursive: true });
 
@@ -77,7 +79,8 @@ for (const theme of ["light", "dark"]) {
     const text = await section.innerText();
     const own = page.locator(".detailed-answer").last().locator(".general-approval-readings");
     const labels = (await own.evaluateAll((sections) => sections.map((item) => item.querySelector(".provisional-badge")?.textContent ?? "")));
-    check(labels.join() === (area === "career" ? [READING_LABEL, LABEL] : [READING_LABEL]).join(), `${area}: labels ${labels.join()}`);
+    check(labels.length === 1 && [READING_LABEL, P1_LABEL].includes(labels[0]), `${area}: labels ${labels.join()}`);
+    check(!(await page.locator(".detailed-answer").last().innerText()).includes(LABEL), `${area}: the general approval's label shown`);
     check(await section.getByRole("link", { name: L("What the review labels mean") }).count() === 1, `${area}: no link to the labels`);
     check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
@@ -86,6 +89,8 @@ for (const theme of ["light", "dark"]) {
       const all = (await own.allInnerTexts()).join("\n");
       check(X(/Jupiter Antardasha \(secondary\) in the Saturn Mahadasha: 26 Aug 2026 to 8 Mar 2029/, /बृहस्पति अंतर्दशा \(गौण\)[^\n]*26 अगस्त 2026 से 8 मार्च 2029/).test(all), "career: no P2 period");
       check(X(/Saturn Mahadasha \(primary\)/, /शनि महादशा \(प्रमुख\)/).test(all) && X(/king's shelter/, /राजा/).test(all), "career: P1 not shown again");
+      const p1 = own.locator(".provisional-item").filter({ hasText: X("king's shelter", "नृपाश्रय") });
+      check(await p1.count() === 1 && await p1.locator(".provisional-badge").innerText() === P1_LABEL, "career: P1 without its label and date");
     }
     if (area === "career" || area === "marriage") {
       const answer = page.locator(".detailed-answer").last();

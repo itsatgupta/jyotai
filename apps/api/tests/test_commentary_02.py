@@ -620,7 +620,9 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
         assert labels["Why it was held (2026-12-11)"] == HOLD_REASONS[question.code]
         assert item.shown == reading.statement == before[question.code].statement
         assert not item.proposed
-        assert item.choices == ("Approve", "Edit", "Hold", "Reject")
+        # NEXT-V124: P1 and P6 are answered (``test_v124``).
+        answered = question.code in {"P1", "P6"}
+        assert item.choices == (() if answered else ("Approve", "Edit", "Hold", "Reject"))
         assert re.search(r"[ऀ-ॿ]", item.quote) and re.search(r"[ऀ-ॿ]", question.hindi)
     assert "मानस्ति तपोधीश" in held[1].quote and "बुद्धीशदशा" in held[2].quote
     assert "दशाशुभास्यात्" in held[3].quote and "अष्टमेश" in held[0].fields[5].text

@@ -19,6 +19,9 @@ What it does not do:
   v3 of the timing readings), and P2, P5a and P5b as printed.
 
 ``python -m astrologer.knowledge.whole_approval --approved-on YYYY-MM-DD --channel TEXT``
+
+NEXT-V124: his answer on P1 and P6 ("approved as written") is recorded with ``--settle``: both, and
+the Hindi of their plain words, become ``REVIEWER_APPROVED`` with the answer's own date.
 """
 
 import argparse
@@ -54,7 +57,13 @@ UNSETTLED: Final[dict[str, str]] = {
         "P6: how the words of v.83's second line divide"
     ),
 }
-"""The items whose question to the reviewer the relayed approval does not answer."""
+"""The items whose question to the reviewer the relayed approval does not answer (answered on
+2026-12-24: :func:`settle_register`, :func:`settle_hindi`)."""
+
+SETTLED_SCOPE: Final = (
+    "P1 and P6 approved as written: P1 stays with the tenth lord; P6 keeps its word split and "
+    "wording. The Hindi of their plain words is approved as written too."
+)
 
 ITEM_SCOPE: Final = (
     "Every item of the review packs, approved as a whole. It does not settle P1's lord or P6's "
@@ -149,13 +158,70 @@ def review_hindi(
     return corpus.model_copy(update=changed), outcome
 
 
+def settle_register(
+    register: general_approval.GeneralApprovalRegister, *, approved_on: date, channel: str
+) -> general_approval.GeneralApprovalRegister:
+    """NEXT-V124: the register with the :data:`UNSETTLED` items reviewed, each with its own date."""
+    review = general_approval.ItemReview(
+        approved_on=approved_on, channel=channel, scope=SETTLED_SCOPE
+    )
+    items = tuple(
+        item.model_copy(update={"status": "REVIEWER_APPROVED", "review": review})
+        if item.item_id in UNSETTLED
+        else item
+        for item in register.items
+    )
+    return register.model_copy(update={"version": _next(register.version), "items": items})
+
+
+def is_settled_hindi(record: hindi_expert_texts.HindiExpertRecord) -> bool:
+    """The Hindi of P1's and P6's plain words (part 2 of the Hindi pack).  The Hindi of the two
+    readings themselves (part 5) is confirmed with the other readings' Hindi."""
+    return record.source_id in UNSETTLED and record.item_id.startswith("2.")
+
+
+def settle_hindi(
+    corpus: hindi_expert_texts.HindiExpertCorpus, *, approved_on: date, channel: str
+) -> hindi_expert_texts.HindiExpertCorpus:
+    """NEXT-V124: the Hindi record with those two texts ``REVIEWER_APPROVED`` as drafted."""
+    approval = hindi_expert_texts.HindiApproval(
+        reviewer=REVIEWER_NAME, approved_on=approved_on, channel=channel, edited=False
+    )
+    records = []
+    for record in corpus.records:
+        if is_settled_hindi(record):
+            if words := hindi_expert_texts.unexcepted_words(record.english, record.draft):
+                raise ValueError(f"{record.item_id}: {', '.join(words)}")
+            record = record.model_copy(
+                update={
+                    "status": "REVIEWER_APPROVED",
+                    "hindi": record.draft,
+                    "hindi_sha256": hindi_expert_texts.sha256(record.draft),
+                    "approval": approval,
+                }
+            )
+        records.append(record)
+    changed = {"version": _next(corpus.version), "records": tuple(records)}
+    return corpus.model_copy(update=changed)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Record the approval of the packs as a whole.")
     parser.add_argument("--approved-on", type=date.fromisoformat, required=True)
     parser.add_argument("--channel", required=True, help="how the decision reached engineering")
+    parser.add_argument("--settle", action="store_true", help="record the answer on P1 and P6")
     args = parser.parse_args(argv)
     on, channel = args.approved_on, args.channel
     register = general_approval.active_general_approvals()
+    if args.settle:
+        if all(i.status == "REVIEWER_APPROVED" for i in register.items if i.item_id in UNSETTLED):
+            parser.error("the answer on P1 and P6 is already recorded")
+        hindi = settle_hindi(hindi_expert_texts.load_corpus(), approved_on=on, channel=channel)
+        settled = settle_register(register, approved_on=on, channel=channel)
+        _write(general_approval.REGISTER_FILE, settled)
+        hindi_expert_texts.write_corpus(hindi)
+        print(json.dumps({"settled": list(UNSETTLED)}, indent=2))
+        return 0
     if register.review is not None:
         parser.error("the approval as a whole is already recorded")
     outcome: dict[str, Any] = {}

@@ -5,13 +5,39 @@ fixture runs the app on them; the tests of the recorders tick packs whose items 
 from astrologer.knowledge import commentary, general_approval, hindi_expert_texts
 from astrologer.knowledge.fear_sweep import HELD_BY, HELD_ON, RELEASED
 from astrologer.knowledge.owner_approval import OWNER_APPROVED, ReadingHold
+from astrologer.knowledge.whole_approval import UNSETTLED, is_settled_hindi
+
+
+def general_approvals_v4() -> general_approval.GeneralApprovalRegister:
+    """NEXT-V124: P1 and P6 under the general approval, the rest reviewed as a whole."""
+    register = general_approval.active_general_approvals()
+    items = tuple(
+        item.model_copy(update={"status": "REVIEWER_GENERAL_APPROVAL", "review": None})
+        if item.item_id in UNSETTLED
+        else item
+        for item in register.items
+    )
+    return register.model_copy(update={"version": "v4", "items": items})
+
+
+def hindi_v5() -> hindi_expert_texts.HindiExpertCorpus:
+    """NEXT-V124: the Hindi record of release 1.2.3, the two texts of P1 and P6 owner-approved."""
+    corpus = hindi_expert_texts.load_corpus()
+    records = tuple(
+        item.model_copy(update={"status": OWNER_APPROVED, "approval": None})
+        if is_settled_hindi(item)
+        else item
+        for item in corpus.records
+    )
+    return corpus.model_copy(update={"version": "v5", "records": records})
 
 
 def general_approvals_v3() -> general_approval.GeneralApprovalRegister:
     """Every item under the general approval, none reviewed."""
     register = general_approval.active_general_approvals()
     items = tuple(
-        item.model_copy(update={"status": "REVIEWER_GENERAL_APPROVAL"}) for item in register.items
+        item.model_copy(update={"status": "REVIEWER_GENERAL_APPROVAL", "review": None})
+        for item in register.items
     )
     return register.model_copy(update={"version": "v3", "review": None, "items": items})
 
@@ -48,7 +74,7 @@ def hindi_v2() -> hindi_expert_texts.HindiExpertCorpus:
 def hindi_v4() -> hindi_expert_texts.HindiExpertCorpus:
     """NEXT-V121: the Hindi record of release 1.2, with the four texts of the released readings
     held."""
-    corpus = hindi_expert_texts.load_corpus()
+    corpus = hindi_v5()
     holds = {text: release.hold for release in RELEASED.values() for text in release.texts}
     records = tuple(
         item

@@ -19,6 +19,7 @@ from astrologer.application.career_comparison import WHY_NO_RANKING
 from astrologer.application.career_synthesis import WHY_FRAMING
 from astrologer.application.detailed_answer import _NO_TIMING_RULE as NO_TIMING_RULE
 from astrologer.composition.children_guard import SOURCE_HELD_NOTICE
+from astrologer.composition.models import GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL
 from astrologer.knowledge.fear_sweep import RELEASED
 from astrologer.knowledge.provisional_signification import PROPERTY_SIGNIFICATIONS
 from astrologer.timing_rules.models import (
@@ -77,6 +78,7 @@ RESULTS_V48 = Path(__file__).parent / "fixtures" / "consultation_quality_v48_res
 RESULTS_V49 = Path(__file__).parent / "fixtures" / "consultation_quality_v49_results.json"
 RESULTS_V50 = Path(__file__).parent / "fixtures" / "consultation_quality_v50_results.json"
 RESULTS_V51 = Path(__file__).parent / "fixtures" / "consultation_quality_v51_results.json"
+RESULTS_V52 = Path(__file__).parent / "fixtures" / "consultation_quality_v52_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -84,13 +86,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v51_api_responses() -> None:
-    # NEXT-V123: the replay points at v51; v50 and earlier stay as historical records
-    # (``test_with_the_notices_in_english_the_run_reproduces_v50_exactly``).
+def test_frozen_consultation_journeys_reproduce_v52_api_responses() -> None:
+    # NEXT-V124: the replay points at v52; v51 and earlier stay as historical records
+    # (``test_with_p1_and_p6_open_the_run_reproduces_v51_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V51.read_text())
+    expected = json.loads(RESULTS_V52.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V51.read_text()
+    assert '"birth_input"' not in RESULTS_V52.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3774,6 +3776,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
     actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3985,6 +3988,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
     actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4132,6 +4136,7 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
     actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4210,8 +4215,8 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
 
 @pytest.mark.parametrize(
     "results",
-    [RESULTS_V48, RESULTS_V49, RESULTS_V50, RESULTS_V51],
-    ids=["v48", "v49", "v50", "v51"],
+    [RESULTS_V48, RESULTS_V49, RESULTS_V50, RESULTS_V51, RESULTS_V52],
+    ids=["v48", "v49", "v50", "v51", "v52"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4231,6 +4236,7 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "hindi_guard_violations",
         "hindi_panels_repeating_a_sentence",
         "hindi_texts_whose_guard_result_bhi_changes",
+        "labels_of_the_general_approval",
         "notices_failing_the_hindi_guard",
         "notices_in_an_english_reply_in_hindi",
         "notices_left_in_english",
@@ -4275,6 +4281,7 @@ def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None
     actual.pop("calibration_journeys")
     actual.pop("source_verse_counts")
     actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4374,6 +4381,7 @@ def test_with_the_verses_shown_the_run_reproduces_v49_exactly(before_v122: None)
     expected = json.loads(RESULTS_V49.read_text())
     counts = actual.pop("source_verse_counts")
     actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     # The count is not blind: without the change, verses and notes do carry such words.
     assert counts["verses_with_a_word_of_misfortune"] > 0
     assert counts["english_texts_with_a_word_of_misfortune"] > 0
@@ -4473,6 +4481,7 @@ def test_with_the_notices_in_english_the_run_reproduces_v50_exactly(before_v123:
     actual = run()
     expected = json.loads(RESULTS_V50.read_text())
     counts = actual.pop("hindi_notice_counts")
+    actual.pop("settled_counts")
     # The count is not blind: without the change, the notices are in English.
     assert counts["notices_left_in_english"] > 0 and counts["notices_shown"] == {}
     for key in ("result_version", "comparison_baseline"):
@@ -4517,3 +4526,89 @@ def test_v51_shows_every_notice_in_hindi_and_bhi_holds_nothing() -> None:
     assert counts["hindi_replies_with_a_notice"] > 300
     assert counts["hindi_texts_with_bhi"] > 1_500
     assert counts["notices_shown"][SOURCE_HELD_NOTICE] > 600
+
+
+# --- v52 (NEXT-V124): P1 and P6 reviewed ---------------------------------------------------------
+
+
+def test_with_p1_and_p6_open_the_run_reproduces_v51_exactly(before_v124: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V51.read_text())
+    # The count is not blind: before, both languages say the general approval's label.
+    counts = actual.pop("settled_counts")
+    assert counts["labels_of_the_general_approval"] > 0
+    assert all(GENERAL_APPROVAL_LABEL in key for key in counts["shown_with"])
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V52_CHANGED_JOURNEYS = {
+    "journeys": (
+        *("J03", "J07", "J09", "J10", "J20", "J23", "J24", "J25", "J26"),
+        *("J32", "J33", "J34"),
+    ),
+    "comparison_journeys": ("C02", "C04"),
+}
+
+
+def test_v52_changes_v51_only_by_the_label_of_p1() -> None:
+    before = json.loads(RESULTS_V51.read_text())
+    after = json.loads(RESULTS_V52.read_text())
+    assert after["result_version"] == "consultation_quality_v52"
+    assert after["comparison_baseline"] == "consultation_quality_v51"
+    assert set(after) == set(before) | {"settled_counts"}
+
+    def relabelled(value: Any) -> Any:
+        if isinstance(value, dict):
+            new = {key: relabelled(item) for key, item in value.items()}
+            if new.get("rule_id") == P1 and new.get("badge") == GENERAL_APPROVAL_LABEL:
+                new["badge"] = REVIEWED_COMMENTARY_LABEL
+            return new
+        return [relabelled(item) for item in value] if isinstance(value, list) else value
+
+    rows: dict[str, tuple[str, ...]] = {}
+    for key, value in before.items():
+        if key.endswith("_counts") or key in {"result_version", "comparison_baseline"}:
+            continue
+        assert relabelled(value) == after[key], key
+        if value != after[key]:
+            pairs = zip(value, after[key], strict=True)
+            rows[key] = tuple(new["id"] for old, new in pairs if old != new)
+    assert rows == V52_CHANGED_JOURNEYS
+    # The counts: the labels moved, and one more Hindi string (the date) where P1 shows.
+    changed: dict[str, Any] = {}
+
+    def walk(old: Any, new: Any, path: str) -> None:
+        if isinstance(old, dict) and isinstance(new, dict):
+            for name in old.keys() | new.keys():
+                walk(old.get(name), new.get(name), f"{path}.{name}")
+        elif old != new:
+            changed[path] = (old, new)
+
+    for key, value in before.items():
+        if key.endswith("_counts"):
+            walk(value, after[key], key)
+    strings = {path for path in changed if path.endswith(".hindi_strings_checked")}
+    assert all(changed[path][1] > changed[path][0] for path in strings)
+    labels = "reviewed_counts.shown_by_label."
+    moved = changed[labels + GENERAL_APPROVAL_LABEL][0]
+    gained = changed[labels + REVIEWED_COMMENTARY_LABEL]
+    assert gained[1] - gained[0] == moved and changed[labels + GENERAL_APPROVAL_LABEL][1] is None
+    assert set(changed) - strings == {
+        labels + GENERAL_APPROVAL_LABEL,
+        labels + REVIEWED_COMMENTARY_LABEL,
+        "enable_all_counts.hindi_expert_texts.review_pending",
+        "general_approval_counts.register",
+    }
+
+
+def test_v52_shows_p1_reviewed_in_both_languages() -> None:
+    counts = json.loads(RESULTS_V52.read_text())["settled_counts"]
+    assert counts["labels_of_the_general_approval"] == 0
+    # No chart of the benchmark's journeys has P6 (``test_v124`` asks one that has).
+    assert counts["shown_with"] == {
+        f"P1 english: {REVIEWED_COMMENTARY_LABEL} · 24 Dec 2026": 50,
+        f"P1 hindi: {REVIEWED_COMMENTARY_LABEL} · 24 दिसंबर 2026": 50,
+    }

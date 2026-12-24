@@ -775,6 +775,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["hindi_notice_counts"] = _hindi_notice_counts(
         responses if plain_words_pass else [], [*pages, *asked]
     )
+    # v52 (NEXT-V124): P1 and P6 reviewed ("approved as written"), with the Hindi of their plain
+    # words; without it the run is v51's.
+    result["result_version"] = "consultation_quality_v52"
+    result["comparison_baseline"] = "consultation_quality_v51"
+    result["settled_counts"] = _settled_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -6492,6 +6499,39 @@ def _hindi_notice_counts(
             text in english_of for text in _strings_shown(english)
         )
     return {**dict(sorted(counts.items())), "notices_shown": dict(sorted(shown.items()))}
+
+
+# --- v52 (NEXT-V124) --------------------------------------------------------------------------
+
+
+def _settled_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """P1 and P6 wherever a reply of the flag-on pass or a chart page shows them, in English and
+    Hindi: the label and date of each, and any reading still under the general approval's."""
+    from astrologer.knowledge.whole_approval import UNSETTLED
+    from astrologer.localization.localize import localize_payload, translate_text
+
+    hindi_label = translate_text(GENERAL_APPROVAL_LABEL)
+    assert hindi_label is not None
+    codes = {item_id: why.split(":")[0] for item_id, why in UNSETTLED.items()}
+    shown: Counter[str] = Counter()
+    under_general = 0
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            for item in _walk_dicts(data):
+                if item.get("rule_id") in codes and "badge" in item:
+                    label = f"{item['badge']} · {item.get('reviewed_on')}"
+                    shown[f"{codes[item['rule_id']]} {side}: {label}"] += 1
+            under_general += sum(
+                text in (GENERAL_APPROVAL_LABEL, hindi_label[0]) for text in _strings_shown(data)
+            )
+    return {
+        "replies_checked": 2 * len(pairs),
+        "shown_with": dict(sorted(shown.items())),
+        "labels_of_the_general_approval": under_general,
+    }
 
 
 def _strings_shown(value: Any) -> Iterator[str]:

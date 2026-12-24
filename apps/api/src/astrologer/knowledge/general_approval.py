@@ -183,6 +183,14 @@ class ApprovedItem(_Frozen):
     domains: tuple[str, ...] = Field(min_length=1)
     content_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     status: Literal["REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"] = "REVIEWER_GENERAL_APPROVAL"
+    review: ItemReview | None = Field(default=None, exclude_if=lambda value: value is None)
+    """NEXT-V124: the item's own review, where it is not the register's (P1 and P6)."""
+
+    @model_validator(mode="after")
+    def _only_a_reviewed_item_has_a_review(self) -> "ApprovedItem":
+        if self.review is not None and self.status != "REVIEWER_APPROVED":
+            raise ValueError("only a reviewed item carries a review")
+        return self
 
 
 class GeneralApprovalRegister(_Frozen):
@@ -226,11 +234,18 @@ class GeneralApprovalRegister(_Frozen):
             return "DRAFT"
         return entry.status
 
-    def reviewed_on(self, status: str) -> str | None:
-        """The date shown with a reviewed item's label, else None."""
-        if status != "REVIEWER_APPROVED" or self.review is None:
+    def review_of(self, item: Item) -> ItemReview | None:
+        """The review of a ``REVIEWER_APPROVED`` item: its own, or the register's; else None."""
+        if self.status(item) != "REVIEWER_APPROVED":
             return None
-        return display_date(self.review.approved_on)
+        item_id = item_identity(item)[1]
+        own = next((entry.review for entry in self.items if entry.item_id == item_id), None)
+        return own or self.review
+
+    def reviewed_on(self, item: Item) -> str | None:
+        """The date shown with a reviewed item's label, else None."""
+        review = self.review_of(item)
+        return None if review is None else display_date(review.approved_on)
 
 
 NO_GENERAL_APPROVAL: Final = GeneralApprovalRegister(version="v0")

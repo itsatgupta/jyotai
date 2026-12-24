@@ -753,6 +753,16 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(screen.getByText("Readings reviewed by Pandit Shastri: full justification")).toBeInTheDocument();
   });
 
+  it("dates each reading where the dates of the readings differ (NEXT-V124)", () => {
+    const reviewed = { ...approvedItem, rule_id: "reviewed", badge: "Reviewed by Pandit Shastri" as const, approval: "REVIEWER_APPROVED" as const, reviewed_on: "23 Dec 2026", statement: "The text names gain." };
+    const p1 = { ...timingReading, badge: reviewed.badge, approval: reviewed.approval, reviewed_on: "24 Dec 2026" };
+    render(<QuestionAnalysis result={approvedResult([p1, reviewed])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    const section = screen.getByRole("region", { name: REVIEWED_HEADING });
+    expect(within(section).getByText("Reviewed by Pandit Shastri · 24 Dec 2026").closest(".provisional-item")).toHaveTextContent(p1.statement);
+    expect(within(section).getByText("Reviewed by Pandit Shastri · 23 Dec 2026").closest(".provisional-item")).toHaveTextContent(reviewed.statement);
+    expect(section.querySelectorAll(".provisional-badge")).toHaveLength(2);
+  });
+
   it("keeps a draft behind the toggle, and never shows held wording as an approved reading", () => {
     const held = { ...approvedItem, rule_id: "held", statement: "A provisional source verse exists for this placement; its wording is held for the expert review.", wording_held: true };
     const view = (showProvisional: boolean) => <QuestionAnalysis result={approvedResult([approvedItem, { ...provisionalItem, rule_id: "draft", approval: "DRAFT" as const, statement: "A draft reading." }, held])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={showProvisional} onShowProvisionalChange={vi.fn()} />;

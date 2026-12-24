@@ -13,7 +13,7 @@ from astrologer.application.matching import active_matching_interpretation
 from astrologer.composition.fear_guard import fear_sweep_violation, transit_children_violation
 from astrologer.composition.hindi_guard import HINDI_GUARDS, hindi_guard_violations
 from astrologer.composition.models import GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL
-from astrologer.knowledge import hindi_expert_texts, whole_approval
+from astrologer.knowledge import general_approval, hindi_expert_texts, whole_approval
 from astrologer.knowledge.commentary import CommentaryLibrary, active_commentary_corpus
 from astrologer.knowledge.fear_sweep import (
     HOLDS,
@@ -21,7 +21,6 @@ from astrologer.knowledge.fear_sweep import (
     is_held,
     shown_rule_statement,
 )
-from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.hindi_review_pack import render_open
 from astrologer.knowledge.transit_interpretation import active_transit_interpretation
 from astrologer.knowledge.varga_interpretation import active_varga_interpretation
@@ -64,8 +63,9 @@ def test_each_reading_pack_is_reviewed_or_held(pack: str) -> None:
         assert (reading.status == "HELD") == is_held(reading.reading_id)
 
 
+@pytest.mark.usefixtures("before_v124")
 def test_the_sitting_2_readings_are_reviewed_but_p1_and_p6() -> None:
-    register = active_general_approvals()
+    register = general_approval.active_general_approvals()
     assert register.review is not None and register.review.approved_on == ON
     status = Counter(item.status for item in register.items)
     assert status == {"REVIEWER_APPROVED": 38, "REVIEWER_GENERAL_APPROVAL": 2}
@@ -186,7 +186,7 @@ def test_the_held_career_rule_says_its_wording_is_withheld() -> None:
 def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
     corpus = hindi_expert_texts.load_corpus()
     status = Counter(r.status for r in corpus.records)
-    assert status == {"REVIEWER_APPROVED": 116, "HELD": 4, "OWNER_APPROVED_REVIEW_PENDING": 69}
+    assert status == {"REVIEWER_APPROVED": 118, "HELD": 4, "OWNER_APPROVED_REVIEW_PENDING": 67}
     shown = hindi_expert_texts.approved_hindi()
     for load, _, _ in PACKS.values():
         readings = load().shown()
@@ -194,7 +194,7 @@ def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
             assert shown[reading.text].hindi == READING_DRAFTS[reading.reading_id]
     pack = (REPO / "docs/review/hindi-readings-pack.md").read_text()
     assert pack == render_open()
-    assert pack.count("- [ ] Approve (स्वीकृत)") == 69
+    assert pack.count("- [ ] Approve (स्वीकृत)") == 67  # NEXT-V124: P1 and P6's two reviewed
     for item_id, text in READING_DRAFTS.items():
         assert text in pack
         assert not is_held(item_id)  # no Hindi is drafted for a held reading
