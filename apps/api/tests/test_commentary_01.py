@@ -285,10 +285,9 @@ def test_the_shipped_corpus_holds_a_record_for_every_situation() -> None:
         assert record.drafted_by.model_id == "claude-opus-5-5"
         assert "no API call" in record.drafted_by.drafted_by
         # Bound to its situation, citing listed sources, passing every check.
-        # NEXT-V11-REVIEWED: the fear rule's guard names two of the three commentaries held; the
-        # one on the 12th house explains a held rule, and its own words are clean.
+        # NEXT-V11-REVIEWED: the fear rule's guard names the commentary held.
         problem = record_problem(record, catalogue)
-        if is_held(record.commentary_id) and record.commentary_id != "career.natal.lord10_in_12":
+        if is_held(record.commentary_id):
             assert problem and problem.startswith("fear_sweep_"), record.commentary_id
         else:
             assert problem is None, record.commentary_id

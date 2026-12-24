@@ -4,7 +4,7 @@ Prepared 2026-12-11 by engineering (NEXT-COMMENTARY-02; extended by NEXT-GENERAL
 
 Contents: Start here, the Career timing readings P1, P3, P4 and P6, held from 2026-12-11 and shown again under your general approval since 2026-12-12 (please decide these first); Part 1, the 35 commentaries (your itemised review after the general approval); Part 2, the Career timing readings P2 and P5, also shown under your general approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and Part 5, the 19 significations now shown under your general approval.
 
-Recorded on 2026-12-23: you approved this pack as a whole (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner). Its items are now labelled "Reviewed by Pandit Shastri", with the date. P3 and P4 are shown with the corrected quotations printed here. Still open, and kept under your general approval, because the approval does not answer their question: P1 (is the clause about the tenth or the eighth lord?) and P6 (how do the words of the second line divide?): `provisional.bphs.timing.career.10th_lord.dasha.v1`, `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`. Held from display by the owner's fear rule although approved: `career.natal.lord10_in_12`, `career.natal.lord10_in_6`, `marriage.natal.lord7_in_12`, `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`, and the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below says how an item was shown before that date, it is the pack as you read it.
+Recorded on 2026-12-23: you approved this pack as a whole (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner). Its items are now labelled "Reviewed by Pandit Shastri", with the date. P3 and P4 are shown with the corrected quotations printed here. Still open, and kept under your general approval, because the approval does not answer their question: P1 (is the clause about the tenth or the eighth lord?) and P6 (how do the words of the second line divide?): `provisional.bphs.timing.career.10th_lord.dasha.v1`, `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`. Held from display by the owner's fear rule although approved: `marriage.natal.lord7_in_12`, `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`, and the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below says how an item was shown before that date, it is the pack as you read it.
 
 Mark your choice in each box and write on the lines; nothing here is decided by engineering, the project owner or any AI. Engineering records your marked pack afterwards, with the date and how it reached us.
 
@@ -428,7 +428,7 @@ Notes:
 
 - **Situation:** The running Mahadasha belongs to your 10th lord
 - **Condition (calculated by code):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** REVIEWER_APPROVED
 
@@ -448,7 +448,7 @@ Notes:
 
 - **Situation:** The running Antardasha belongs to your 10th lord
 - **Condition (calculated by code):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** REVIEWER_APPROVED
 
@@ -468,7 +468,7 @@ Notes:
 
 - **Situation:** The 10th lord also rules the Lagna
 - **Condition (calculated by code):** `jyotish.d1.house.10.lord` = `jyotish.d1.house.1.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle that the Lagna lord stands for the person and that a planet ruling two houses joins their matters (house lordship as the app calculates it); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Status:** REVIEWER_APPROVED
 
@@ -490,7 +490,7 @@ Notes:
 
 - **Situation:** The 10th lord in one of its own signs
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.own_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **Status:** REVIEWER_APPROVED
@@ -513,7 +513,7 @@ Notes:
 
 - **Situation:** The 10th lord in its sign of exaltation
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.exaltation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **Status:** REVIEWER_APPROVED
@@ -536,7 +536,7 @@ Notes:
 
 - **Situation:** The 10th lord in its sign of debilitation
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.debilitation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **Status:** REVIEWER_APPROVED
@@ -559,7 +559,7 @@ Notes:
 
 - **Situation:** The 10th lord in a kendra (angular house)
 - **Condition (calculated by code):** `jyotish.d1.house.<P>.kendra` = true, where P = `jyotish.d1.house_lord.10.placement_house` (kendra: houses 1, 4, 7, 10)
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** Shown only with the 10th lord in the 1st, 4th, 10th houses: never where that placement's own natal rule is held or paused (owner decision, 2026-12-06). It speaks only to the kendra principle.
 - **Status:** REVIEWER_APPROVED
@@ -580,7 +580,7 @@ Notes:
 
 - **Situation:** The 10th lord in a trikona (trine)
 - **Condition (calculated by code):** `jyotish.d1.house.<P>.trikona` = true, where P = `jyotish.d1.house_lord.10.placement_house` (trikona: houses 1, 5, 9)
-- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Status:** REVIEWER_APPROVED
 

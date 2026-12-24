@@ -462,26 +462,27 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23);
     # NEXT-V1-RELEASE step 0: the 40 that task added, with the allowed line "क्या चाहिए";
     # NEXT-V1-SIGNOFF: the 14 NEXT-V1-RELEASE added.  NEXT-V1-ENABLE-ALL added eight (one in place
-    # of the About page's Hindi entry), signed off by NEXT-V11-REVIEWED step 0.
-    added = [ADDED_IN_HINDI_02, ADDED_IN_V1_RELEASE, NEW_IN_ENABLE_ALL]
+    # of the About page's Hindi entry), signed off by NEXT-V11-REVIEWED step 0; NEXT-V121 step 0
+    # (2026-12-24): the 12 NEXT-V11-REVIEWED added.
+    added = [ADDED_IN_HINDI_02, ADDED_IN_V1_RELEASE, NEW_IN_ENABLE_ALL, NEW_IN_V11_REVIEWED]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    assert {key: count for key, count in fresh.items() if count} == NEW_IN_V11_REVIEWED
+    assert not any(fresh.values())
     # Five approved texts of the About page and the old labels are no longer in the app.
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1530
+    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1542
     given = hindi_review.approvals()
     for part in parts:
         assert hindi_review.approved_on(part) == (
-            None if part.section_id in NEW_IN_V11_REVIEWED else "2026-12-23"
+            "2026-12-23, 2026-12-24" if part.section_id in NEW_IN_V11_REVIEWED else "2026-12-23"
         )
         later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
         gone = {"H1": 5, "H4": 1}.get(part.section_id, 0)
         in_use = len(part.texts) - fresh[part.section_id] + gone
         assert batches == [in_use - sum(later), *later]
-    assert "1530 owner-approved" in sheet and "12 DRAFT" in sheet
-    assert sheet.count("- [ ] Approve the") == 3
+    assert "1542 owner-approved" in sheet and "0 DRAFT" in sheet
+    assert "- [ ] Approve the" not in sheet
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
@@ -497,9 +498,10 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     owner = (review / "hindi-texts-review.owner-2026-12-23-v1-signoff.md").read_text()
     assert owner.startswith("> Ticked by engineering on the owner's written instruction")
     assert owner.count("- [x] Approve the") == 3 and "- [ ] Approve" not in owner
-    owner = (review / "hindi-texts-review.owner-2026-12-23-v11-reviewed.md").read_text()
-    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
-    assert owner.count("- [x] Approve the") == 3 and "- [ ] Approve" not in owner
+    for name in ("2026-12-23-v11-reviewed", "2026-12-24-v121"):
+        owner = (review / f"hindi-texts-review.owner-{name}.md").read_text()
+        assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+        assert owner.count("- [x] Approve the") == 3 and "- [ ] Approve" not in owner
 
 
 # The Hindi texts NEXT-HINDI-02 added after the owner's approval: the Dasha view's four labels
@@ -513,9 +515,10 @@ ADDED_IN_V1_RELEASE: dict[str, int] = {"H2": 8, "H4": 2, "H6": 4}
 # The Hindi texts NEXT-V1-ENABLE-ALL added, awaiting the owner: the About page's label, its meaning
 # and the new Hindi entry (H1); the two notes and the two reading labels (H4); a locator (H5).
 NEW_IN_ENABLE_ALL: dict[str, int] = {"H1": 3, "H4": 4, "H5": 1}
-# The Hindi texts NEXT-V11-REVIEWED added, DRAFT until the owner signs them off: the "Reviewed by
-# Pandit Shastri" label, headings and About entries (H1); the walkthrough's lead-in, the timing
-# note, two sentences of the held rule and one of a closing (H2); the note on the Hindi (H4).
+# The Hindi texts NEXT-V11-REVIEWED added, signed off on 2026-12-24 (NEXT-V121 step 0): the
+# "Reviewed by Pandit Shastri" label, headings and About entries (H1); the walkthrough's lead-in,
+# the timing note, two sentences of the held rule and one of a closing (H2); the note on the Hindi
+# (H4).
 NEW_IN_V11_REVIEWED: dict[str, int] = {"H1": 6, "H2": 5, "H4": 1}
 
 

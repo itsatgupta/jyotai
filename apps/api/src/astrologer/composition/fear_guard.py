@@ -11,6 +11,12 @@ hints at the same thing, and is caught too.
 What a sentence denies is not a prediction: a limit ("does not establish ... profit or loss",
 "does not guarantee children, establish their number", "rather than to health") is set aside
 before the check.  The Hindi words are ``hindi_guard.HINDI_GUARDS["fear_sweep"]``.
+
+NEXT-V121 (owner, 2026-12-24).  **Calibration:** the rule holds predictions of misfortune for the
+person, not a neutral signification of a house or of work; the exact wordings the owner restored
+are :data:`NEUTRAL_SIGNIFICATIONS`, and every other use of their words is caught as before.
+**Death and a fall from royal position** are named too, in English and Devanagari, and an author's
+note in the evidence may not contain them even to deny them (:func:`evidence_note_violation`).
 """
 
 import re
@@ -68,6 +74,39 @@ FEAR_SWEEP: Final[dict[str, re.Pattern[str]]] = {
 }
 """Each kind the owner's rule names, and its English words."""
 
+# NEXT-V121: the notes quote the verse's Sanskrit and the edition's Hindi, so these two kinds have
+# their Devanagari words here too, as stems: मृत्यु also inside मृत्युगेह and मृत्युपति, मरण but
+# not स्मरण (remembrance).
+FEAR_SWEEP["death"] = re.compile(
+    r"\b(?:deaths?|deadly|dead|die|dies|died|dying|demise)\b|"
+    r"मृत्यु|मौत|(?<!स्)मरण|निधन|देहांत|देहान्त|मृतक",
+    re.IGNORECASE,
+)
+FEAR_SWEEP["royal_fall"] = re.compile(
+    r"\b(?:fall|falls|falling|fell|fallen|downfall|loss|removal|removed|deposed)\s+from\s+"
+    r"(?:(?:a|the|his|her|their|one['’]s)\s+)?"
+    r"(?:(?:royal|kingly|high)\s+(?:position|office|power|rank|status|authority)|"
+    r"kingship|(?:the\s+)?throne|power)\b|"
+    r"राज्याप?भ्रंश|राज्यच्युत|पदच्युत|"
+    r"(?:राज्य|राजपद|राजगद्दी|सिंहासन|सत्ता)\s+(?:से|के|का|की)\s+"
+    r"(?:पतन|स्खलन|भ्रंश|च्युत|गिर|हट|हानि|नाश)",
+    re.IGNORECASE,
+)
+
+NEUTRAL_SIGNIFICATIONS: Final = re.compile(
+    # The reviewed Career rule for the 10th lord in the 6th or 12th, and its plain words.
+    r"\bcompetition, disputes, subordinate (?:or service environments|settings)\b"
+    r"|\bexpenditure of effort\b"
+    # The same rule and its commentary for the 6th house.
+    r"|\bovercoming opposition\b|\bthe house of service, effort and opposition\b"
+    # The themes of the 6th and 12th houses in a period.
+    r"|\b6th house \(adversaries, opposition, competition\)"
+    r"|\b12th house \(expenditure\)",
+    re.IGNORECASE,
+)
+"""NEXT-V121: the significations of a house or of work the owner restored on 2026-12-24
+(``knowledge.fear_sweep.RELEASED``), as exact wordings: nothing else is let through."""
+
 _LIMIT: Final = re.compile(
     r"\b(?:(?:does|do|did|can|could)(?:\s+not|n['’]t)|cannot|(?:is|are)\s+not|never|nor)\s+"
     r"(?:(?:by\s+(?:itself|themselves)|on\s+its\s+own|necessarily)\s+)?"
@@ -92,8 +131,24 @@ def transit_children_violation(text: str) -> str | None:
 
 def fear_sweep_violation(text: str) -> str | None:
     """The first thing in ``text`` the owner's fear rule bars, as ``kind:word``, else None."""
-    remaining = _LIMIT.sub(" ", text)
+    remaining = NEUTRAL_SIGNIFICATIONS.sub(" ", _LIMIT.sub(" ", text))
     for name, pattern in FEAR_SWEEP.items():
         if (found := pattern.search(remaining)) is not None:
             return f"fear_sweep_{name}:{found.group().lower()}"
     return None
+
+
+def names_death_or_royal_fall(text: str) -> str | None:
+    """The first word of death or of a fall from royal position in ``text``, denied or not, else
+    None (NEXT-V121)."""
+    for name in ("death", "royal_fall"):
+        pattern = FEAR_SWEEP.get(name)
+        if pattern is not None and (found := pattern.search(text)) is not None:
+            return f"fear_sweep_{name}:{found.group().lower()}"
+    return None
+
+
+def evidence_note_violation(text: str) -> str | None:
+    """Why an author's note may not be shown in the evidence, else None: it names death or a fall
+    from royal position, or anything else the owner's fear rule bars."""
+    return names_death_or_royal_fall(text) or fear_sweep_violation(text)

@@ -67,7 +67,10 @@ from astrologer.composition.children_guard import (
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.education_guard import education_wording_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
-from astrologer.composition.fear_guard import fear_sweep_violation
+from astrologer.composition.fear_guard import (
+    evidence_note_violation,
+    names_death_or_royal_fall,
+)
 from astrologer.composition.marriage_guard import marriage_wording_violation
 from astrologer.composition.models import (
     GENERAL_APPROVAL_LABEL,
@@ -248,12 +251,22 @@ def _children_guarded(
 
     def guarded_note(name: str, text: str) -> str:
         """An author's note (the reasoning, the transcription notes, why a translation is held):
-        also held when it names what the owner's fear rule bars (NEXT-V11-REVIEWED)."""
+        also held when it names what the owner's fear rule bars (NEXT-V11-REVIEWED), death and a
+        fall from royal position among them (NEXT-V121)."""
         shown_text = guarded(name, text)
-        if shown_text != text or fear_sweep_violation(text) is None:
+        if shown_text != text or evidence_note_violation(text) is None:
             return shown_text
         held_fields.append(name)
         return TRANSLATION_HELD_BY_GUARD if name == "held_reason" else NOTE_HELD_BY_GUARD
+
+    def guarded_convention(text: str) -> str:
+        """JyotAI's own convention: held only for a word of death or of a fall from royal
+        position (NEXT-V121)."""
+        shown_text = guarded("convention", text)
+        if shown_text != text or names_death_or_royal_fall(text) is None:
+            return shown_text
+        held_fields.append("convention")
+        return NOTE_HELD_BY_GUARD
 
     if holds(statement):
         held_fields.append("statement")
@@ -283,7 +296,7 @@ def _children_guarded(
         draft_translation=translation,
         interpretive_reasoning=guarded_note("reasoning", justification.interpretive_reasoning),
         conventions=tuple(
-            dict.fromkeys(guarded("convention", item) for item in justification.conventions)
+            dict.fromkeys(guarded_convention(item) for item in justification.conventions)
         ),
         confidence=justification.confidence.value,
         author=justification.author,

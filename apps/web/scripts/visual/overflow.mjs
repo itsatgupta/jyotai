@@ -179,8 +179,7 @@ for (const width of widths) {
       await answer.locator(".plain-words > summary").waitFor({ timeout: 30000 });
       await answer.locator(".plain-words > summary").click();
       const shown = await answer.locator(".plain-words-commentary").count();
-      // NEXT-V11-REVIEWED: this chart's Career rule and its commentaries are held.
-      if (area !== "Career" && shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
+      if (shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
       results.push({ tag, ...(await measure(cpage, `consultation (${area} answer, panel open, ${shown} commentaries)`)) });
     }
     await cctx.close();

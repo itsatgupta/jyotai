@@ -7,7 +7,7 @@ import sys
 from collections.abc import Iterator
 
 import pytest
-from before_v11 import commentary_v2, general_approvals_v3, hindi_v2
+from before_v11 import commentary_v2, general_approvals_v3, hindi_v2, hindi_v4
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -206,6 +206,52 @@ def before_v11_reviewed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
     monkeypatch.undo()
     for table, content in zip(tables, saved, strict=True):
         table.update(content)
+    clear()
+
+
+@pytest.fixture
+def before_v121(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V121: the app of release 1.2: the five readings the owner's calibration released held
+    again, with their Hindi, and evidence notes that name death or a fall from royal position
+    shown; the v48 baseline reproduces byte for byte."""
+    from astrologer import main
+    from astrologer.application.plain_words_panel import PlainWordsPanel
+    from astrologer.composition import fear_guard
+    from astrologer.knowledge import (
+        commentary,
+        fear_sweep,
+        hindi_expert_texts,
+        plain_words_paraphrases,
+    )
+    from astrologer.localization import expert_texts, localize
+
+    def clear() -> None:
+        localize.translate_text.cache_clear()
+        localize._translate_whole.cache_clear()
+        expert_texts.admitted_texts.cache_clear()
+        plain_words_paraphrases.rule_catalogue.cache_clear()
+        commentary.situation_catalogue.cache_clear()
+        commentary.held_or_paused_placements.cache_clear()
+
+    for item_id, release in fear_sweep.RELEASED.items():
+        monkeypatch.setitem(fear_sweep.HOLDS, item_id, release.hold)
+    for kind in ("death", "royal_fall"):
+        monkeypatch.delitem(fear_guard.FEAR_SWEEP, kind)
+    hindi = hindi_v4()
+    approved = hindi_expert_texts.approved_from(hindi)
+    said = hindi_expert_texts.sentence_map(approved)
+    monkeypatch.setattr(hindi_expert_texts, "load_corpus", lambda path=None: hindi)
+    for module in (hindi_expert_texts, localize):
+        monkeypatch.setattr(module, "approved_hindi", lambda: approved)
+        monkeypatch.setattr(module, "approved_sentences", lambda: said)
+    clear()
+    state = main.app.state
+    built = state.commentary_library, state.plain_words_panel
+    state.commentary_library = commentary.CommentaryLibrary()
+    state.plain_words_panel = PlainWordsPanel(commentary=state.commentary_library)
+    yield
+    state.commentary_library, state.plain_words_panel = built
+    monkeypatch.undo()
     clear()
 
 

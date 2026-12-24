@@ -1,5 +1,20 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.1 (tag `v1.2.1`)
+
+- **The owner's fear rule is calibrated.** It holds predictions of misfortune for the person: loss, illness, death, theft,
+  danger, separation, harm to relatives, and whether or how many children. It does not hold neutral meanings of a house or
+  of work.
+- **Shown again, under their earlier labels, in English and Hindi:** the reviewed Career rule for the 10th lord in the 6th
+  or 12th house, its two commentaries, and the period themes of the 6th house ("adversaries, opposition, competition")
+  and the 12th ("expenditure"). The other 24 readings stay held.
+- **Evidence notes** that name death or a fall from royal position are hidden, in both languages: nine more notes, on
+  seven items. The Sanskrit verses are quoted as before.
+- **Signed off by the owner:** the 12 Hindi texts and two About page entries of 1.2. No text waits for him.
+- **Unchanged:** all calculations, the health, children and distress replies, and the AI view (off, cap 0).
+- **Every changed answer:** `docs/HANDOVER.md`, "Fear rule calibrated, evidence notes".
+- **To roll back to 1.2**, use the git steps under "How to roll back" with `--source=c64f921`, both sides together.
+
 ## Release 1.2 (tag `v1.2.0`)
 
 **New:** Pandit Shastri approved the six review packs as a whole (relayed by the owner on 2026-12-23, who keeps the written
@@ -18,7 +33,7 @@ confirmation). What is shown from them is now marked "Reviewed by Pandit Shastri
 - **Held on the owner's standing rule, even if approved:** any reading that predicts or suggests loss, expense, illness,
   danger, enemies, conflict, separation, leaving home, or whether or how many children. The wording guards now catch such
   words in English and Hindi. Most transit readings fell under it, so "Transits now" often shows facts only. One reviewed
-  Career rule (10th lord in the 6th or 12th) now says that its wording is withheld.
+  Career rule (10th lord in the 6th or 12th) said that its wording is withheld (shown again since 1.2.1).
 - **The readings are in Hindi too:** 67 new texts, with the same label as the English and a note that their Hindi awaits
   Pandit Shastri's confirmation.
 - **Unchanged:** all calculations, the earlier held rules, the health and distress replies, no verdict in matching or
@@ -65,7 +80,7 @@ the words come from fixed texts. It is ready for the owner's use; the list under
 **Owner sign-off: complete (2026-12-23).** Every text of the app that needs the owner's approval has it ("owner-approved,
 not independently certified"): Parts A to G of `docs/review/plain-words-review.md` and all 1,528 Hindi texts of
 `docs/review/hindi-texts-review.md`, the 14 written for 1.0 included (NEXT-V1-SIGNOFF, after the tag; no wording
-changed). (Release 1.2 adds 12 Hindi texts and two About page entries that await it.) What remains is Pandit Shastri's open questions, the test of the AI view, and the wider-launch items below.
+changed). (The 12 Hindi texts and two About page entries of 1.2 were approved on 2026-12-24.) What remains is Pandit Shastri's open questions, the test of the AI view, and the wider-launch items below.
 
 ## What is live
 
@@ -96,9 +111,8 @@ many?".
 | --- | --- | --- |
 | **Hindi of the readings** | 67 drafts shown since 1.2, and the Hindi of P1 and P6: 69 to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
 | **P1 and P6** | Shown under his general approval: P1's lord (tenth or eighth) and P6's word split need his answer | Pandit Shastri |
-| **Readings held by the fear rule** | 29 items; each needs new wording to be shown | Pandit Shastri, Atul |
+| **Readings held by the fear rule** | 24 items; each needs new wording to be shown | Pandit Shastri, Atul |
 | **18 held rules and the method questions in the packs** | Held; the approval as a whole does not answer the questions | Pandit Shastri |
-| **New app texts of 1.2** | 12 Hindi texts and two About page entries, in use as drafts | Atul |
 | **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
 
 The packs are in `docs/review/`. His tick in a pack changes a label to "Reviewed by Pandit Shastri" or removes the text.
@@ -123,7 +137,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2, go back to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.1, go back to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

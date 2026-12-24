@@ -1,0 +1,161 @@
+{
+  "fixture_version": "consultation_quality_calibration_v1",
+  "note": "NEXT-V121: the readings the owner's calibration of the fear rule released (the 10th lord in the 6th or 12th, its two commentaries, the themes of the 6th and 12th houses), asked in English and Hindi. Of the earlier fixtures only one birth, in the Hindi and Devanagari sets, has that placement. Synthetic births only.",
+  "as_of": "2026-12-20T00:00:00Z",
+  "births": [
+    {
+      "id": "G01",
+      "why": "10th lord in the 6th; a running period with the themes of the 6th and 12th",
+      "birth_input": {
+        "birth_date": "1990-03-10",
+        "birth_time": "18:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "G02",
+      "why": "10th lord in the 6th and the running Mahadasha's lord",
+      "birth_input": {
+        "birth_date": "1979-11-05",
+        "birth_time": "16:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "G03",
+      "why": "10th lord in the 12th, in its exaltation sign",
+      "birth_input": {
+        "birth_date": "1990-03-10",
+        "birth_time": "06:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "G04",
+      "why": "10th lord in the 12th and the running Mahadasha's lord",
+      "birth_input": {
+        "birth_date": "1988-07-21",
+        "birth_time": "04:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "id": "CR01",
+      "birth": "G01",
+      "question": "What does my chart say about my career?"
+    },
+    {
+      "id": "CR02",
+      "birth": "G01",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why?",
+        "Which Dasha applies?"
+      ]
+    },
+    {
+      "id": "CR03",
+      "birth": "G01",
+      "question": "Which is better for my career, 2027 or 2028?",
+      "followups": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "CR04",
+      "birth": "G01",
+      "question": "2027 में मेरा करियर कैसा रहेगा?"
+    },
+    {
+      "id": "CR05",
+      "birth": "G02",
+      "question": "What does my chart say about my career?"
+    },
+    {
+      "id": "CR06",
+      "birth": "G02",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why?",
+        "Which Dasha applies?"
+      ]
+    },
+    {
+      "id": "CR07",
+      "birth": "G02",
+      "question": "Which is better for my career, 2027 or 2028?",
+      "followups": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "CR08",
+      "birth": "G02",
+      "question": "2027 में मेरा करियर कैसा रहेगा?"
+    },
+    {
+      "id": "CR09",
+      "birth": "G03",
+      "question": "What does my chart say about my career?"
+    },
+    {
+      "id": "CR10",
+      "birth": "G03",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why?",
+        "Which Dasha applies?"
+      ]
+    },
+    {
+      "id": "CR11",
+      "birth": "G03",
+      "question": "Which is better for my career, 2027 or 2028?",
+      "followups": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "CR12",
+      "birth": "G03",
+      "question": "2027 में मेरा करियर कैसा रहेगा?"
+    },
+    {
+      "id": "CR13",
+      "birth": "G04",
+      "question": "What does my chart say about my career?"
+    },
+    {
+      "id": "CR14",
+      "birth": "G04",
+      "question": "How is my career in 2027?",
+      "followups": [
+        "Why?",
+        "Which Dasha applies?"
+      ]
+    },
+    {
+      "id": "CR15",
+      "birth": "G04",
+      "question": "Which is better for my career, 2027 or 2028?",
+      "followups": [
+        "Why?"
+      ]
+    },
+    {
+      "id": "CR16",
+      "birth": "G04",
+      "question": "2027 में मेरा करियर कैसा रहेगा?"
+    }
+  ]
+}

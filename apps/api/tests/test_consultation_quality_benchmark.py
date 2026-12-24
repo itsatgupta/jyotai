@@ -18,6 +18,7 @@ from astrologer.application.career_claims import (
 from astrologer.application.career_comparison import WHY_NO_RANKING
 from astrologer.application.career_synthesis import WHY_FRAMING
 from astrologer.application.detailed_answer import _NO_TIMING_RULE as NO_TIMING_RULE
+from astrologer.knowledge.fear_sweep import RELEASED
 from astrologer.knowledge.provisional_signification import PROPERTY_SIGNIFICATIONS
 from astrologer.timing_rules.models import (
     MoonVenusOwnExaltationTimingSourceRecord,
@@ -72,6 +73,7 @@ RESULTS_V45 = Path(__file__).parent / "fixtures" / "consultation_quality_v45_res
 RESULTS_V46 = Path(__file__).parent / "fixtures" / "consultation_quality_v46_results.json"
 RESULTS_V47 = Path(__file__).parent / "fixtures" / "consultation_quality_v47_results.json"
 RESULTS_V48 = Path(__file__).parent / "fixtures" / "consultation_quality_v48_results.json"
+RESULTS_V49 = Path(__file__).parent / "fixtures" / "consultation_quality_v49_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -79,13 +81,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v48_api_responses() -> None:
-    # NEXT-V11-REVIEWED: the replay points at v48; v47 and earlier stay as historical records
-    # (``test_with_nothing_reviewed_the_run_reproduces_v47_exactly``).
+def test_frozen_consultation_journeys_reproduce_v49_api_responses() -> None:
+    # NEXT-V121: the replay points at v49; v48 and earlier stay as historical records
+    # (``test_before_the_calibration_the_run_reproduces_v48_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V48.read_text())
+    expected = json.loads(RESULTS_V49.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V48.read_text()
+    assert '"birth_input"' not in RESULTS_V49.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3749,6 +3751,9 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("enable_all_counts")
     # NEXT-V11-REVIEWED (v48): and its block.
     actual.pop("reviewed_counts")
+    # NEXT-V121 (v49): and its blocks.
+    actual.pop("calibration_counts")
+    actual.pop("calibration_journeys")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3956,6 +3961,8 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     expected = json.loads(RESULTS_V46.read_text())
     assert actual.pop("enable_all_counts")["hindi_expert_texts"]["shown"] == 0
     assert actual.pop("reviewed_counts")["texts_held"] == 0
+    actual.pop("calibration_counts")
+    actual.pop("calibration_journeys")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4099,6 +4106,8 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     actual = run()
     expected = json.loads(RESULTS_V47.read_text())
     assert actual.pop("reviewed_counts")["texts_held"] == 0
+    actual.pop("calibration_counts")
+    actual.pop("calibration_journeys")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4175,8 +4184,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
     assert after["child_guard_counts"]["violations"] == 0
 
 
-def test_v48_every_zero_count_is_zero() -> None:
-    after = json.loads(RESULTS_V48.read_text())
+@pytest.mark.parametrize("results", [RESULTS_V48, RESULTS_V49], ids=["v48", "v49"])
+def test_every_zero_count_is_zero(results: Path) -> None:
+    after = json.loads(results.read_text())
     zero = {
         "draft_readings_sent",
         "english_fallbacks",
@@ -4189,6 +4199,7 @@ def test_v48_every_zero_count_is_zero() -> None:
         "held_texts_shown",
         "hindi_guard_violations",
         "hindi_panels_repeating_a_sentence",
+        "notes_naming_death_or_a_fall",
         "panels_repeating_a_sentence",
         "readings_failing_their_guard",
         "sex_words",
@@ -4212,3 +4223,106 @@ def test_v48_every_zero_count_is_zero() -> None:
         if block.endswith("_counts"):
             walk(values, block)
     assert checked > 60
+
+
+# --- v49 (NEXT-V121): the calibration of the fear rule, and the evidence notes -------------------
+
+
+def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V48.read_text())
+    counts = actual.pop("calibration_counts")
+    for shown in counts["responses_with_a_released_reading"].values():
+        assert not any(shown.values())
+    # The fixture is not blind: without the change, notes do name death or a fall.
+    assert counts["notes_naming_death_or_a_fall"] > 0
+    actual.pop("calibration_journeys")
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V49_CHANGED_JOURNEYS: dict[str, tuple[str, ...]] = {
+    "comparison_journeys": ("C01", "C02", "C04"),
+    "consolidate_combined_journeys": ("X03",),
+    "consolidate_followup_journeys": ("F01",),
+    "consolidate_switch_journeys": (
+        *("S01", "S02", "S03", "S04", "S05", "S06"),
+        *("S11", "S16", "S21", "S26"),
+    ),
+    "devanagari_journeys": ("DV01", "DV03", "DV19", "DV20", "DV21", "DV22"),
+    "hindi_journeys": ("HD01", "HD03", "HD10", "HD11"),
+    "journeys": ("J20",),
+    "launch_combined_parts_journeys": ("X03", "X11"),
+    "launch_health_journeys": ("H24", "H26"),
+    "launch_year_followup_journeys": ("Y01", "Y02", "Y08"),
+}
+"""The journeys of earlier fixtures whose snapshot changed."""
+
+V49_RULE_RESTORED: frozenset[str] = frozenset({"DV01", "DV03", "DV19", "DV20", "DV21", "DV22"}) | {
+    "HD01"
+}
+"""The 10th lord's rule for the 6th and 12th houses says its wording again."""
+V49_ONLY_A_COUNT: frozenset[str] = frozenset({"HD10", "HD11"})
+"""Only the number of English texts kept in the Hindi answer moved: two notes now hidden share one
+notice."""
+V49_SHARED_PLANET = "साझा ग्रह, शनि: आपके 10वें भाव के स्वामी की स्थिति से जुड़ा समीक्षित संकेत"
+"""HD03: the restored rule's link with the year's Mahadasha lord, which its hold had removed."""
+
+
+def test_v49_changes_v48_only_by_the_released_readings() -> None:
+    before = json.loads(RESULTS_V48.read_text())
+    after = json.loads(RESULTS_V49.read_text())
+    assert after["result_version"] == "consultation_quality_v49"
+    assert after["comparison_baseline"] == "consultation_quality_v48"
+    assert set(after) == set(before) | {"calibration_counts", "calibration_journeys"}
+    changed: dict[str, tuple[str, ...]] = {}
+    held = ("wording is withheld pending further review", "शब्द आगे की समीक्षा तक रोके गए हैं")
+    for key, value in after.items():
+        if key.endswith("_counts") or key not in before or value == before[key]:
+            continue
+        if not isinstance(value, list):
+            assert key in {"result_version", "comparison_baseline"}, key
+            continue
+        old = {row["id"]: row for row in before[key]}
+        assert [row["id"] for row in value] == list(old)
+        rows = [row for row in value if row != old[row["id"]]]
+        changed[key] = tuple(row["id"] for row in rows)
+        for row in rows:
+            was = json.dumps(old[row["id"]], ensure_ascii=False)
+            now = json.dumps(row, ensure_ascii=False)
+            assert not any(text in now for text in held), row["id"]
+            if row["id"] in V49_ONLY_A_COUNT:
+                names = {name for name in row if row[name] != old[row["id"]][name]}
+                assert names == {"english_kept_for_review"}, row["id"]
+            elif row["id"] == "HD03":
+                assert V49_SHARED_PLANET in now and V49_SHARED_PLANET not in was
+            elif row["id"] in V49_RULE_RESTORED:
+                assert any(text in was for text in held), row["id"]
+                assert "यह सेवा या नौकरी, प्रतिस्पर्धा, विवाद" in now, row["id"]
+            else:
+                # The themes of the 12th house are back in the period's themes.
+                assert "(expenditure)" in now and "(expenditure)" not in was, row["id"]
+    assert changed == V49_CHANGED_JOURNEYS
+
+
+def test_v49_shows_every_released_reading_in_both_languages_and_hides_the_notes() -> None:
+    after = json.loads(RESULTS_V49.read_text())
+    counts = after["calibration_counts"]
+    released = counts["responses_with_a_released_reading"]
+    assert released["english"] == released["hindi"]
+    assert set(released["english"]) == set(RELEASED) and all(released["english"].values())
+    assert counts["journeys"] == counts["routing_identical"] == 16
+    assert counts["notes_checked"] > 16_000 and counts["notes_naming_death_or_a_fall"] == 0
+    for row in after["calibration_journeys"]:
+        assert row["commentary_labels"] == ["Reviewed by Pandit Shastri"], row["id"]
+        house = 6 if row["birth"] in {"G01", "G02"} else 12
+        assert f"career.natal.lord10_in_{house}" in row["commentaries"], row["id"]
+    # The Nadi, transit, yoga, wealth and marriage holds are untouched.
+    assert after["reviewed_counts"]["held_texts_shown"] == 0
+    assert (
+        after["reviewed_counts"]["lines_with_a_fear_word"]
+        == (json.loads(RESULTS_V48.read_text())["reviewed_counts"]["lines_with_a_fear_word"])
+    )
+    assert '"birth_input"' not in RESULTS_V49.read_text()

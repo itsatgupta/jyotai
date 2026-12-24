@@ -7,6 +7,12 @@ approved it**.  :data:`HOLDS` lists every reading the sweep of 2026-12-23 held, 
 the kind and the reason; the word lists that find such wording are ``composition.fear_guard``
 (English) and ``composition.hindi_guard`` (Hindi, ``fear_sweep``).
 
+**Calibration (owner, 2026-12-24, NEXT-V121): the standing rule.**  It holds *predictions of
+misfortune for the person*: loss, illness, death, theft, danger, separation, harm to relatives,
+and whether or how many children.  It does not hold a neutral signification of a house or of work
+("the 6th house: adversaries, opposition, competition").  :data:`RELEASED` lists the five holds
+that lifted; everything else the sweep held stays held.
+
 A held reading keeps its text and any approval in its record; it is shown nowhere:
 
 * a reading of the matching, yoga, transit and divisional-chart packs has the status ``HELD``;
@@ -15,7 +21,8 @@ A held reading keeps its text and any approval in its record; it is shown nowher
 * a commentary is not in the library the answers read;
 * a signification is left out of Period themes;
 * a reviewed rule keeps its record and its place in the answer, with :data:`HELD_RULE_STATEMENT`
-  in place of its wording, as v.76 (the 10th lord in the 8th) already is.
+  in place of its wording, as v.76 (the 10th lord in the 8th) already is (none is held by this rule
+  since NEXT-V121).
 """
 
 from collections.abc import Mapping
@@ -109,28 +116,64 @@ HOLDS: Final[Mapping[str, Hold]] = {
     "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": Hold(
         "children", 'Describes "wealth through children", so having them.'
     ),
-    # Sitting 2: a reviewed Career rule.
-    "bphs.d1.house_lord.10.in_6_or_12.v1": Hold(
-        "enemies, conflict, expense",
-        'Names "competition, disputes ... overcoming opposition" (6th) and "expenditure" (12th). '
-        "One text covers both houses, so both are held.",
-    ),
-    # Sitting 2: the astrologer's commentaries.
-    "career.natal.lord10_in_6": Hold(
-        "conflict", 'Speaks of "service, effort and opposition" and "overcoming opposition".'
-    ),
-    "career.natal.lord10_in_12": Hold(
-        "expense", "Explains the held rule for the 10th lord in the 6th or 12th house."
-    ),
+    # Sitting 2: one of the astrologer's commentaries.
     "marriage.natal.lord7_in_12": Hold(
         "separation", 'Reads the marriage as "touched by distance", with "time spent apart".'
     ),
-    # Period themes.
-    "bphs.signification.bhava.6": Hold(
-        "enemies, conflict", 'Lists "adversaries, opposition, competition" as themes of a period.'
-    ),
-    "bphs.signification.bhava.12": Hold("expense", 'Lists "expenditure" as a theme of a period.'),
 }
+
+
+@dataclass(frozen=True)
+class Release:
+    """A hold the owner lifted: what it was, and why the rule does not reach it."""
+
+    hold: Hold
+    why: str
+    texts: tuple[str, ...] = ()
+    """The source ids of its texts that have a Hindi (``knowledge.hindi_expert_texts``)."""
+
+
+RELEASED_ON: Final = date(2026, 12, 24)
+RELEASED_BY: Final = "Project owner (Atul), calibration of the fear rule (NEXT-V121)"
+
+RELEASED: Final[Mapping[str, Release]] = {
+    "bphs.d1.house_lord.10.in_6_or_12.v1": Release(
+        Hold(
+            "enemies, conflict, expense",
+            'Names "competition, disputes ... overcoming opposition" (6th) and "expenditure" '
+            "(12th). One text covers both houses, so both are held.",
+        ),
+        "It names kinds of work and working places, and says it is not an adverse indication.",
+        (
+            "bphs.bhavesha-phala.10th-lord.6-or-12.career.interpretation.admit02",
+            "bphs.d1.house_lord.10.in_6_or_12.v1",
+        ),
+    ),
+    "career.natal.lord10_in_6": Release(
+        Hold("conflict", 'Speaks of "service, effort and opposition" and "overcoming opposition".'),
+        "It names the 6th house and the work of solving problems.",
+        ("career.natal.lord10_in_6",),
+    ),
+    "career.natal.lord10_in_12": Release(
+        Hold("expense", "Explains the held rule for the 10th lord in the 6th or 12th house."),
+        "Its rule is restored; it names work that is distant or out of sight.",
+        ("career.natal.lord10_in_12",),
+    ),
+    "bphs.signification.bhava.6": Release(
+        Hold(
+            "enemies, conflict",
+            'Lists "adversaries, opposition, competition" as themes of a period.',
+        ),
+        "It names what the 6th house stands for, not an event for the person.",
+    ),
+    "bphs.signification.bhava.12": Release(
+        Hold("expense", 'Lists "expenditure" as a theme of a period.'),
+        "It names what the 12th house stands for, not an event for the person.",
+    ),
+}
+"""NEXT-V121: the five holds of 2026-12-23 the owner lifted on 2026-12-24, each shown again under
+the label it had.  Their exact wordings are ``composition.fear_guard.NEUTRAL_SIGNIFICATIONS``; the
+Hindi of their texts was released with ``python -m astrologer.knowledge.fear_release``."""
 
 # The wording a held rule shows, exactly as v.76's admitted statement words it.
 _RULE_PLACEMENT: Final[Mapping[str, str]] = {

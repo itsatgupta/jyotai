@@ -3,7 +3,8 @@ whole and the owner's fear sweep, rebuilt from the shipped ones.  The ``before_v
 fixture runs the app on them; the tests of the recorders tick packs whose items are still open."""
 
 from astrologer.knowledge import commentary, general_approval, hindi_expert_texts
-from astrologer.knowledge.owner_approval import OWNER_APPROVED
+from astrologer.knowledge.fear_sweep import HELD_BY, HELD_ON, RELEASED
+from astrologer.knowledge.owner_approval import OWNER_APPROVED, ReadingHold
 
 
 def general_approvals_v3() -> general_approval.GeneralApprovalRegister:
@@ -42,3 +43,24 @@ def hindi_v2() -> hindi_expert_texts.HindiExpertCorpus:
         if item.item_id[0] in "123"
     )
     return corpus.model_copy(update={"version": "v2", "records": records})
+
+
+def hindi_v4() -> hindi_expert_texts.HindiExpertCorpus:
+    """NEXT-V121: the Hindi record of release 1.2, with the four texts of the released readings
+    held."""
+    corpus = hindi_expert_texts.load_corpus()
+    holds = {text: release.hold for release in RELEASED.values() for text in release.texts}
+    records = tuple(
+        item
+        if (hold := holds.get(item.source_id or "")) is None
+        else item.model_copy(
+            update={
+                "status": "HELD",
+                "hold": ReadingHold(
+                    held_by=HELD_BY, held_on=HELD_ON, kind=hold.kind, reason=hold.why
+                ),
+            }
+        )
+        for item in corpus.records
+    )
+    return corpus.model_copy(update={"version": "v4", "records": records})

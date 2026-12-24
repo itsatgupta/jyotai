@@ -104,10 +104,14 @@ EXCEPTIONS: Final[dict[str, tuple[GuardException, ...]]] = {
         GuardException("hindi_certainty:गारंटी", "negation", "does not guarantee"),
     ),
     # 1.31 `bphs.bhavesha-phala.10th-lord.6-or-12.career.interpretation.admit02`
+    # NEXT-V121: the source's words for work of the 6th and 12th houses (the owner's calibration).
     "5db4c39552a33742": (
         GuardException(
             "hindi_judgement:प्रतिकूल", "negation", "not by itself an adverse career indication"
         ),
+        GuardException("hindi_fear_sweep:विवाद", "source", "disputes"),
+        GuardException("hindi_fear_sweep:विरोध", "source", "overcoming opposition"),
+        GuardException("hindi_fear_sweep:व्यय", "source", "expenditure of effort"),
     ),
     # 1.32 `bphs.bhavesha-phala.10th-lord.9.career.interpretation.admit02`
     "4453cd52f9adbf15": (
@@ -144,6 +148,8 @@ EXCEPTIONS: Final[dict[str, tuple[GuardException, ...]]] = {
     # 2.3 `bphs.d1.house_lord.10.in_6_or_12.v1`
     "9d30b19426f3614d": (
         GuardException("hindi_fear:चेतावनी", "negation", "not by itself a career warning"),
+        GuardException("hindi_fear_sweep:विवाद", "source", "disputes"),
+        GuardException("hindi_fear_sweep:विरोध", "source", "overcoming opposition"),
     ),
     # 2.4 `bphs.d1.house_lord.10.equals_9.v1`
     "e98685d4d4f41cef": (GuardException("hindi_remedy:पूजा", "source", "worship"),),
@@ -195,6 +201,7 @@ EXCEPTIONS: Final[dict[str, tuple[GuardException, ...]]] = {
         GuardException(
             "hindi_judgement:प्रतिकूल", "negation", "not by itself an adverse career indication"
         ),
+        GuardException("hindi_fear_sweep:विरोध", "source", "opposition"),
     ),
     # 3.10 `career.natal.lord10_in_12`
     "63f09fc9ef39d336": (
@@ -237,7 +244,7 @@ EXCEPTIONS: Final[dict[str, tuple[GuardException, ...]]] = {
     # `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`
     "b4fd42c47bbd2787": (GuardException("hindi_judgement:शुभ", "source", "शुभ"),),
 }
-"""57 words in 44 items."""
+"""75 words in 53 items."""
 
 
 def allowed_words(english_sha256: str) -> frozenset[str]:
