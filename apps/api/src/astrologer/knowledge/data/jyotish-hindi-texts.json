@@ -617,6 +617,18 @@
           "250dd5eaa214e5f23028f8cec29790d13868213bb053a217bcac1d1e3c828961",
           "44e1435cb876a6ef99e77601dbb112d786f56539e722ad7a9d5687e28305b5db"
         ]
+      },
+      {
+        "approved_on": "2026-12-24",
+        "texts_sha256": "32c6b58e70ce58aef4fe3579fa0b8ef6eb2984e99afbeb3fe58200e532658af9",
+        "text_sha256": [
+          "bf311f8e60cdc56b2bc59b8f92f68c3dc7f62c29436f778f93145e2c93895b00",
+          "a9966fce6f570c9b97422b0c7a0d41ed12dd73ae35b16cefcc53f6672145e41a",
+          "254b479dbf5c355e41c9a3058a3c4b345e74cbe77812b0070f847ad00eb33c40",
+          "6e4158c32563248e84591c71cec09cebaa5783aedd59370ed7171cc825622d1a",
+          "be707c5c5d0719982a3526ab7f6cffa35328e9d020f2b9561caa888dc173867f",
+          "074cc65e019e9bd054572b42c098b9985371a12be5c9b26878371961a484bfb6"
+        ]
       }
     ],
     "H2": [
@@ -1092,6 +1104,17 @@
           "dca250e0bcdfe8c807fd302baad73c5b25a5f7acaad1438b31ad3bc0fc708039",
           "f78752f184a1689b0f803636acc6bd0d4954db4f7681f9728495a8723b900d1f"
         ]
+      },
+      {
+        "approved_on": "2026-12-24",
+        "texts_sha256": "4740d74f314f4bb7f5502f73e042a47e5da6ef3c3b0cdade498380937f40d2d3",
+        "text_sha256": [
+          "5fa872b579d3a2574702548ae5544f1f0044a348660f9a672eceaaa0b61afa14",
+          "d47a4d4970919650218729169fb80d0b356e9c783d840a45167c2bd642f0d2f9",
+          "0ab26f98eb64a8fc403d3b98f0f5258fc30da834740f20543339fd686848412f",
+          "45aa937b54c315b1ee593eb39742fc43f62fea0eadd91cccc481516edce696d6",
+          "d5b4ff0a6ac6c4a65f086a9b68b08b41dcda6fdd731ae815ff7e8d06bce41bc7"
+        ]
       }
     ],
     "H3": [
@@ -1232,6 +1255,13 @@
           "51e9af5420a3af038d381cc85ca753fa6ea38a0200102fb7bc6d8e0060db5db6",
           "250dd5eaa214e5f23028f8cec29790d13868213bb053a217bcac1d1e3c828961",
           "074cc65e019e9bd054572b42c098b9985371a12be5c9b26878371961a484bfb6"
+        ]
+      },
+      {
+        "approved_on": "2026-12-24",
+        "texts_sha256": "b0f8a6105e435244ca49231908ef200c350744647d08938fd7d34682d72542a7",
+        "text_sha256": [
+          "84da3c367243f17edca231d13d1243e1a34725bdab07b82958b7c16eb12182cf"
         ]
       }
     ],
