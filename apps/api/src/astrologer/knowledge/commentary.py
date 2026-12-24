@@ -76,6 +76,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.models import GENERAL_APPROVAL_LABEL as GENERAL_APPROVAL_LABEL
 from astrologer.composition.models import REVIEWED_COMMENTARY_LABEL as REVIEWED_COMMENTARY_LABEL
 from astrologer.composition.models import CommentaryLabel
@@ -94,7 +95,9 @@ from astrologer.composition.plain_words import (
     _entities,
 )
 from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
+from astrologer.knowledge.fear_sweep import held_rule_ids, is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
+from astrologer.knowledge.owner_approval import reviewed_on
 from astrologer.knowledge.plain_words_paraphrases import _FEAR, rule_catalogue
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.reviewer_guard import ai_review_violation
@@ -191,7 +194,9 @@ def _placement(facts: Mapping[str, object], house: int) -> int | None:
     return value if isinstance(value, int) and not isinstance(value, bool) else None
 
 
-_PLACEMENT_RULE_ID: Final = re.compile(r"^bphs\.d1\.house_lord\.(\d{1,2})\.equals_(\d{1,2})\.v\d+$")
+_PLACEMENT_RULE_ID: Final = re.compile(
+    r"^bphs\.d1\.house_lord\.(\d{1,2})\.(?:equals|in)_(\d{1,2}(?:_or_\d{1,2})?)\.v\d+$"
+)
 _PLACEMENT_FACT: Final = re.compile(r"^jyotish\.d1\.house_lord\.(\d{1,2})\.placement_house$")
 
 
@@ -202,13 +207,15 @@ def held_or_paused_placements() -> Mapping[int, frozenset[int]]:
     NEXT-PANEL-FIX, 2026-12-12: nor does a running period of that lord):
     the reviewed rules whose wording is withheld or paused (the 10th lord in the 8th, v.76; in
     the 7th, v.72 मद) and the provisional rules whose wording is held (the 7th lord in the 1st,
-    2nd, 4th, 6th, 7th, 8th, 9th and 10th)."""
+    2nd, 4th, 6th, 7th, 8th, 9th and 10th).  NEXT-V11-REVIEWED: and the reviewed rules the
+    owner's fear sweep holds (the 10th lord in the 6th or 12th)."""
     found: dict[int, set[int]] = {}
-    for rule_id in WITHHELD_WORDING_RULE_IDS:
+    for rule_id in WITHHELD_WORDING_RULE_IDS | held_rule_ids():
         match = _PLACEMENT_RULE_ID.match(rule_id)
         if match is None:
             raise ValueError(f"a withheld rule this module cannot read: {rule_id}")
-        found.setdefault(int(match.group(1)), set()).add(int(match.group(2)))
+        placements = {int(house) for house in match.group(2).split("_or_")}
+        found.setdefault(int(match.group(1)), set()).update(placements)
     for provisional in ACTIVE_PROVISIONAL_CORPUS.rules:
         if provisional.wording != "held":
             continue
@@ -954,7 +961,8 @@ def commentary_violation(text: str, situation: CommentarySituation) -> str | Non
             return f"domain_wording:{domain}:{bad.lower()}"
     if (fear := _FEAR.search(text)) is not None:
         return f"fear_wording:{fear.group().lower()}"
-    return None
+    # NEXT-V11-REVIEWED: the owner's fear rule (``composition.fear_guard``).
+    return fear_sweep_violation(text)
 
 
 # --- the corpus ---------------------------------------------------------------------------------
@@ -1086,6 +1094,11 @@ class CommentaryRecord(_Frozen):
             return REVIEWED_COMMENTARY_LABEL
         return GENERAL_APPROVAL_LABEL
 
+    @property
+    def reviewed_on(self) -> str | None:
+        """The date shown with the label once the reviewer approved it, else None."""
+        return reviewed_on(self.status, self.reviewer_approval)
+
 
 class CommentaryCorpus(_Frozen):
     corpus_id: Literal["jyotish.commentary"]
@@ -1159,14 +1172,14 @@ class CommentaryLibrary:
     the set), loaded once.  With none unlocked, ``active`` is False and the view runs exactly as
     before (input, prompts and checks v5)."""
 
-    corpus: CommentaryCorpus = field(default_factory=active_commentary_corpus)
+    corpus: CommentaryCorpus = field(default_factory=lambda: active_commentary_corpus())
     situations: Sequence[CommentarySituation] = field(default_factory=situation_catalogue)
 
     def __post_init__(self) -> None:
         by_id = {situation.situation_id: situation for situation in self.situations}
         self._approved: dict[str, CommentaryRecord] = {}
         for record in self.corpus.records:
-            if not record.unlocked:
+            if not record.unlocked or is_held(record.commentary_id):
                 continue
             problem = record_problem(record, self.situations)
             if problem is not None:

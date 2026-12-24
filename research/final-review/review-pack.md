@@ -97,7 +97,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 37; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
@@ -264,7 +264,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 9; PDF p. 183 (printed p. 185); Hindi PDF p. 184.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about children (पुत्र; the text says 'son'), the family and conduct, are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्री names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -316,7 +316,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 17; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about conduct, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause सुतहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -368,7 +368,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -470,7 +470,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 10; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about pride, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -522,7 +522,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 12; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole; held from display by the owner's fear rule
 - **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रवान names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -625,7 +625,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 15; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (the wife, an elder brother) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -675,7 +675,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -725,7 +725,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 54; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — Every Wealth item keeps its full translation in the review pack (NEXT-PROPERTY-01). The statement shown already names each clause of the verse.
 
 **Original text**
@@ -784,7 +784,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -1096,7 +1096,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -1160,7 +1160,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 40; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
@@ -1310,7 +1310,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 56; PDF p. 191 (printed p. 193).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
@@ -1666,7 +1666,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुखेशभावफलम् (Sukhesha-phala), verse 27; PDF p. 186 (printed p. 188).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (honour, daring, trickery, the family, pleasures) are not property themes; only the property clause is shown, and the full translation is kept for the expert review.
 
 **Original text**
@@ -1733,7 +1733,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1782,7 +1782,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1831,7 +1831,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 4; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include the maternal uncle, dance, medicine, humour and fortune); the full translation is kept for the expert review and is not shown in an education answer.
 
 **Original text**
@@ -1883,7 +1883,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -1932,7 +1932,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -1981,7 +1981,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 11; PDF p. 148 (printed p. 150).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include children (पुत्र; the text says 'son'), the wife and livestock); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -2031,7 +2031,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include one's own work, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a wealth answer.
 
 **Original text**
@@ -2085,7 +2085,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149). Corroboration: अथ भावकारकमाह v.36, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include amulets, mantras, learning, composition and a fall from royal position); the full translation is kept for the expert review and is not shown in a children answer.
 
 **Original text**
@@ -2135,7 +2135,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ स्थिरकारकमाह vv. 30 and 33, PDF p. 107 (printed p. 109); अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include one's own work, wealth, the house, friends, the husband and death); the full translation is kept for the expert review and is not shown in a children answer.
 
 **Original text**
@@ -2189,7 +2189,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 7; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses include death, which is not a marriage term; the full translation is kept for the expert review and is not shown in a marriage answer.
 
 **Original text**
@@ -2238,7 +2238,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110); अथ स्थिरकारकमाह v.33, PDF p. 107 (printed p. 109).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
@@ -2291,7 +2291,7 @@ Corpus `jyotish.provisional.signification@v6` · 8 terms.
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2340,7 +2340,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2389,7 +2389,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2438,7 +2438,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2488,7 +2488,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2538,7 +2538,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include one's own work, wealth, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2588,7 +2588,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include the wife, happiness, music and ornaments); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**
@@ -2637,7 +2637,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 1; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; shown by default under your general approval (2026-12-11)
+- **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include kingship, gems, the king and the father); the full translation is kept for the expert review and is not shown in a property answer.
 
 **Original text**

@@ -113,6 +113,14 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
     expect(shown[0].querySelector(".general-approval-badge")).toHaveTextContent(label);
   });
 
+  it("shows a reviewed reading's paragraph with the reviewer's label and the date (NEXT-V11-REVIEWED)", () => {
+    const reviewed = { ...paragraph("provisional", "In plain words, the reading above reviewed by Pandit Shastri means (owner-approved, not independently certified): …", false), badge: "Reviewed by Pandit Shastri", reviewed_on: "23 Dec 2026" };
+    render(<PlainWords explanation={{ ...panel, paragraphs: [...panel.paragraphs, reviewed] }} />);
+    const shown = document.querySelector('[data-topic="provisional"] .provisional-badge');
+    expect(shown).toHaveTextContent("Reviewed by Pandit Shastri · 23 Dec 2026");
+    expect(shown).not.toHaveClass("general-approval-badge");
+  });
+
   it("shows each provisional paragraph with its own badge, only with the toggle on", () => {
     const { rerender } = render(<PlainWords explanation={panel} />);
     expect(document.querySelector(".plain-words-provisional")).toBeNull();

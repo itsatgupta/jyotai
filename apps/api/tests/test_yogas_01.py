@@ -45,6 +45,7 @@ from astrologer.knowledge.owner_approval import (
     OWNER_APPROVED,
     OWNER_APPROVED_LABEL,
     REVIEWER_LABEL,
+    before_whole_approval,
 )
 from astrologer.knowledge.yoga_interpretation import (
     CONDITION_SOURCES,
@@ -340,6 +341,7 @@ def _all_texts(result: Any) -> list[str]:
     ]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_one_synthetic_chart_meets_one_yoga_of_every_family() -> None:
     result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH))
     assert {y.family for y in result.yogas} == set(YogaFamily)
@@ -541,8 +543,9 @@ def test_every_condition_source_is_quoted_and_dhana_and_budhaditya_say_no_verse_
     assert "गजकेसरी" in YOGA_SOURCES["bphs.hi.anekayoga.v1-2"].quote
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_thirteen_readings_owner_approved_cited_and_guarded() -> None:
-    corpus = active_yoga_interpretation()
+    corpus = before_whole_approval(active_yoga_interpretation())
     assert corpus.release_id == "jyotish.yoga.interpretation@v2"
     assert [r.kind for r in corpus.readings] == list(YogaKind)
     assert {r.status for r in corpus.readings} == {OWNER_APPROVED} and corpus.approved() == {}
@@ -558,6 +561,7 @@ def test_thirteen_readings_owner_approved_cited_and_guarded() -> None:
         assert reading.drafted_by.model_id == "claude-opus-5-5"
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_each_met_yogas_reading_is_shown_with_its_label_once_per_kind() -> None:
     corpus = active_yoga_interpretation()
     result = (
@@ -630,9 +634,11 @@ def _tick(sheet: str, reading_id: str, choice: str, edit: str = "") -> str:
 
 
 def test_the_review_pack_is_current_and_only_the_reviewers_ticks_make_a_reading_reviewed() -> None:
-    corpus = active_yoga_interpretation()
-    text = PACK.read_text()
-    assert text == render(corpus)
+    shipped = active_yoga_interpretation()
+    assert PACK.read_text() == render(shipped)
+    assert "- [ ] Approve\n" not in PACK.read_text()  # NEXT-V11-REVIEWED: none is open
+    corpus = before_whole_approval(shipped)
+    text = render(corpus)
     assert text.count("- [ ] Approve\n") == 13
     assert "Kemadruma" in text  # named only as left out, on the owner's instruction
     updated, outcome = apply_review(

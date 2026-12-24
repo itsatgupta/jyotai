@@ -4,6 +4,8 @@ Prepared 2026-12-11 by engineering (NEXT-COMMENTARY-02; extended by NEXT-GENERAL
 
 Contents: Start here, the Career timing readings P1, P3, P4 and P6, held from 2026-12-11 and shown again under your general approval since 2026-12-12 (please decide these first); Part 1, the 35 commentaries (your itemised review after the general approval); Part 2, the Career timing readings P2 and P5, also shown under your general approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and Part 5, the 19 significations now shown under your general approval.
 
+Recorded on 2026-12-23: you approved this pack as a whole (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner). Its items are now labelled "Reviewed by Pandit Shastri", with the date. P3 and P4 are shown with the corrected quotations printed here. Still open, and kept under your general approval, because the approval does not answer their question: P1 (is the clause about the tenth or the eighth lord?) and P6 (how do the words of the second line divide?): `provisional.bphs.timing.career.10th_lord.dasha.v1`, `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`. Held from display by the owner's fear rule although approved: `career.natal.lord10_in_12`, `career.natal.lord10_in_6`, `marriage.natal.lord7_in_12`, `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`, and the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below says how an item was shown before that date, it is the pack as you read it.
+
 Mark your choice in each box and write on the lines; nothing here is decided by engineering, the project owner or any AI. Engineering records your marked pack afterwards, with the date and how it reached us.
 
 This file is the diffable copy of `docs/review/sitting-2-pack.pdf`; regenerate both with `cd apps/api && uv run python -m astrologer.knowledge.sitting2_pack --pdf`.
@@ -164,7 +166,7 @@ Notes:
 
 Your general approval of all 35 commentaries for launch is recorded (2026-12-06; written confirmation of 2026-12-06, kept by the project owner (Atul); relayed to engineering in the NEXT-COMMENTARY-02 brief) as its own status, not as an item-by-item approval: the app labels each "Approved by Pandit Shastri (general approval); itemised review after launch". It made no provisional rule reviewed, released no held or paused verse and changed no guard. (Parts 2, 4 and 5: your general approval of the rest of the packs, 2026-12-11.)
 
-Please mark one box for each: Approve (the text, its condition and its source are right; it is then labelled "Reviewed commentary"), Edit (write your text, three to five sentences; the app's checks run on it) or Reject (it is removed from the app).
+Please mark one box for each: Approve (the text, its condition and its source are right; it is then labelled "Reviewed by Pandit Shastri"), Edit (write your text, three to five sentences; the app's checks run on it) or Reject (it is removed from the app).
 
 How the app uses them: at most 2 per answer, in this order: a timing rule's, a natal rule's, a running period's, a synthesis point's; each only when its condition holds. A running period or a synthesis point about a house lord is never shown where that lord sits in a placement whose own rule is held or paused (the running periods since 2026-12-12). A commentary on a provisional rule is shown wherever that rule is: since 2026-12-12 by default, under your general approval (K21, the 7th lord in the 12th). A commentary may stand in for its rule's plain words, but the rule is still named. The whole Astrologer's view stays within 400 words. The view is switched off at launch. Since 2026-12-11 (the project owner's decision) the same commentaries, chosen the same way, are shown in the 'In plain words' panel, word for word with the label, without any AI at runtime.
 
@@ -177,7 +179,7 @@ Flagged for your specific judgement (⚑): K16, K17, K18, K19, K26, K27, K28, K2
 - **Accompanies the rule:** With the D1 tenth-house lord in the first house, this is contextual evidence for career matters. The text associates this placement with poetic or literary ability, more comfort later in life, and wealth that grows over time. These broader life themes do not by themselves establish a profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** With the tenth-house lord in the first house, this is context for career matters. The text links the placement with poetic or literary ability, greater comfort later in life, and wealth that grows over time. On its own, this does not establish a profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 71; PDF p. 193 (printed p. 195)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -198,7 +200,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the second or third house, this is contextual evidence for career matters. The text associates this placement with a high-minded, virtuous and articulate nature, and with truthfulness and dharma. These broader life themes do not by themselves establish a profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** With the tenth-house lord in the second or third house, this is context for career matters. The text links the placement with a principled, virtuous and well-spoken nature, and with truthfulness and dharma. On their own, these broader life themes do not establish a profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -219,7 +221,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the second or third house, this is contextual evidence for career matters. The text associates this placement with a high-minded, virtuous and articulate nature, and with truthfulness and dharma. These broader life themes do not by themselves establish a profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** With the tenth-house lord in the second or third house, this is context for career matters. The text links the placement with a principled, virtuous and well-spoken nature, and with truthfulness and dharma. On their own, these broader life themes do not establish a profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 72; PDF p. 193 (printed p. 195)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -240,7 +242,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the fourth house, this is contextual evidence for career matters. This placement connects karma or profession with property, homeland, the institutional environment, public position, education or administration, depending on the rest of the chart. The text also associates the placement with knowledge, comfort, courage, devotion or worship, and dharmic and truth-oriented qualities. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** With the tenth-house lord in the fourth house, this is context for career matters, not proof on its own. The placement links work with property, homeland, institutions, public position, education or administration, depending on the rest of the chart. The text also associates it with knowledge, comfort, courage, devotion or worship, and truth-oriented qualities. On its own, this does not establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -261,7 +263,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the fifth or eleventh house, this is contextual evidence for career matters. For career, the fifth house connects karma or profession with intelligence, creativity, counsel, decision-making and merit, and the eleventh house connects it with gains, fulfilment and networks. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** When the tenth-house lord sits in the fifth or eleventh house, this is context for career matters, not proof on its own. The fifth house links work or karma with intelligence, creativity, counsel, decision-making and merit, and the eleventh house links it with gains, fulfilment and networks. On their own, these do not establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -282,7 +284,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the sixth or twelfth house, this is contextual evidence for career matters; it is not by itself an adverse career indication. In the sixth house it can indicate service or employment, competition, disputes, subordinate or service environments, overcoming opposition, and work involving problem solving. In the twelfth house it can indicate foreign connection, institutions, hospitals or large organizations, remote or behind-the-scenes work, expenditure of effort, and work away from the birthplace. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** When the D1 tenth-house lord is in the sixth or twelfth house, this is context for career matters, not by itself a career warning. In the sixth house it can show up as service or employment, competition, disputes, subordinate settings, overcoming opposition, or problem-solving work. In the twelfth house it can show up as foreign connections, institutions, hospitals or large organizations, remote or behind-the-scenes work, putting in effort, or work away from your birthplace. These do not on their own establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -303,7 +305,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the ninth house, this is contextual evidence for career matters, read as a dharma–karma relationship between the 9th and 10th houses. It can connect career with dharma, higher learning, mentors, institutions, father or guru influences, travel or foreign connections, and ethical or advisory roles. The text also associates this placement with family support or protection, good companions or friends, maternal devotion, and worship. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** This is context for career matters, read as a link between dharma and karma. With the tenth-house lord in the ninth house, the text connects career with dharma, learning, mentors, institutions, father or guru influences, travel or foreign connections, and ethical or advisory roles. It also links the placement with family support, companions or friends, maternal devotion and worship. By itself, this does not establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 77; PDF p. 194
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -324,7 +326,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the tenth house, this is contextual evidence for career matters. This placement indicates a strong connection with profession, status and public activity. The text also associates the placement with knowledge, comfort, courage, devotion or worship, and dharmic and truth-oriented qualities. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** With the tenth-house lord in the tenth house, this is context for career matters. The placement is closely linked with profession, status and public activity, and the text also links it with knowledge, comfort, courage, devotion or worship, and dharmic, truth-oriented qualities. By itself, this does not establish a specific profession, promotion, income or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 73; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -345,7 +347,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the fifth or eleventh house, this is contextual evidence for career matters. For career, the fifth house connects karma or profession with intelligence, creativity, counsel, decision-making and merit, and the eleventh house connects it with gains, fulfilment and networks. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** When the tenth-house lord sits in the fifth or eleventh house, this is context for career matters, not proof on its own. The fifth house links work or karma with intelligence, creativity, counsel, decision-making and merit, and the eleventh house links it with gains, fulfilment and networks. On their own, these do not establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 74; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -366,7 +368,7 @@ Notes:
 - **Accompanies the rule:** With the D1 tenth-house lord in the sixth or twelfth house, this is contextual evidence for career matters; it is not by itself an adverse career indication. In the sixth house it can indicate service or employment, competition, disputes, subordinate or service environments, overcoming opposition, and work involving problem solving. In the twelfth house it can indicate foreign connection, institutions, hospitals or large organizations, remote or behind-the-scenes work, expenditure of effort, and work away from the birthplace. These do not by themselves establish a specific profession, promotion, income, or timing.
 - **Its plain words (owner-approved, not independently certified):** When the D1 tenth-house lord is in the sixth or twelfth house, this is context for career matters, not by itself a career warning. In the sixth house it can show up as service or employment, competition, disputes, subordinate settings, overcoming opposition, or problem-solving work. In the twelfth house it can show up as foreign connections, institutions, hospitals or large organizations, remote or behind-the-scenes work, putting in effort, or work away from your birthplace. These do not on their own establish a specific profession, promotion, income, or timing.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ कर्मेशभावफलम्, verse 75; PDF p. 193
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -387,7 +389,7 @@ Notes:
 - **Accompanies the rule:** In the reviewed BPHS Dasha-phala passage, when the D1 tenth-house lord is placed in the fourth house, that lord’s Dasha is described as rājya-pradāyinī: the combination is associated with authority, position, office or status-related results during the lord's Dasha, subject to the overall strength and condition of the 10th lord and the chart. It does not guarantee employment, promotion, office, authority, income, a government role, or a specific event or date.
 - **Its plain words (owner-approved, not independently certified):** The reviewed BPHS passage says that when the tenth-house lord sits in the fourth house in the D1 chart, that lord's Dasha is described as rājya-pradāyinī, meaning it is linked with authority, position, office or status-related results. This depends on the overall strength and condition of the tenth lord and the chart. The text does not guarantee employment, promotion, office, authority, income, a government role, or any specific event or date.
 - **Source cited:** BPHS (selected edition), अथ दशाफलाध्यायः / Dasha-phala, verse 87 (reviewed timing rule bphs.timing.vimshottari.career.10th_lord.in_4.md.v1)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -408,7 +410,7 @@ Notes:
 - **Accompanies the rule:** During a Moon Mahadasha and Venus Antardasha, when natal D1 Venus is in its own sign or exaltation sign, the reviewed BPHS passage describes rājya-lābha, gain or benefit connected with authority, position or status. JyotishAI presents the complete deterministic Moon/Venus Antardasha interval only as bounded career/status-related timing context. It does not guarantee employment, promotion, office, authority, government role, income, salary change, or a specific event.
 - **Its plain words (owner-approved, not independently certified):** During a Moon Mahadasha and Venus Antardasha, when Venus in the natal D1 chart is in its own sign or its sign of exaltation, the reviewed text describes gain connected with authority, position or status. The app shows the full Moon/Venus Antardasha period only as context for timing related to career and status. It does not guarantee employment, promotion, office, authority, a government role, income, a salary change or any specific event.
 - **Source cited:** BPHS (selected edition), अथान्तर्दशादिफलविचाराध्यायः, verse 140; PDF p. 466 (printed p. 468) (reviewed timing rule bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -426,9 +428,9 @@ Notes:
 
 - **Situation:** The running Mahadasha belongs to your 10th lord
 - **Condition (calculated by code):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -446,9 +448,9 @@ Notes:
 
 - **Situation:** The running Antardasha belongs to your 10th lord
 - **Condition (calculated by code):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -466,9 +468,9 @@ Notes:
 
 - **Situation:** The 10th lord also rules the Lagna
 - **Condition (calculated by code):** `jyotish.d1.house.10.lord` = `jyotish.d1.house.1.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle that the Lagna lord stands for the person and that a planet ruling two houses joins their matters (house lordship as the app calculates it); no verse of the selected edition located in this repository yet: the reviewer may supply one
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -488,10 +490,10 @@ Notes:
 
 - **Situation:** The 10th lord in one of its own signs
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.own_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -511,10 +513,10 @@ Notes:
 
 - **Situation:** The 10th lord in its sign of exaltation
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.exaltation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -534,10 +536,10 @@ Notes:
 
 - **Situation:** The 10th lord in its sign of debilitation
 - **Condition (calculated by code):** `jyotish.d1.planet.<L>.debilitation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -557,10 +559,10 @@ Notes:
 
 - **Situation:** The 10th lord in a kendra (angular house)
 - **Condition (calculated by code):** `jyotish.d1.house.<P>.kendra` = true, where P = `jyotish.d1.house_lord.10.placement_house` (kendra: houses 1, 4, 7, 10)
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** Shown only with the 10th lord in the 1st, 4th, 10th houses: never where that placement's own natal rule is held or paused (owner decision, 2026-12-06). It speaks only to the kendra principle.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -578,9 +580,9 @@ Notes:
 
 - **Situation:** The 10th lord in a trikona (trine)
 - **Condition (calculated by code):** `jyotish.d1.house.<P>.trikona` = true, where P = `jyotish.d1.house_lord.10.placement_house` (trikona: houses 1, 5, 9)
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 6th, 7th, 8th or 12th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -602,7 +604,7 @@ Notes:
 - **Its plain words (owner-approved, not independently certified):** This text says that when the lord of the seventh house in the D1 chart is placed in the twelfth house, the spouse is described as beautiful (चारु). This is what the text says, not a fixed fact about any particular person.
 - **Source cited:** BPHS (selected edition), भावेशफलाध्यायः, अथ सप्तमेशभावफलम्, verse 56; PDF p. 191 (printed p. 193) (provisional rule provisional.bphs.d1.house_lord.7.equals_12.marriage.v1)
 - **Engineering's note:** The rule itself is provisional (not yet reviewed item by item). Approving this commentary does not admit the rule. Since 2026-12-12 (the project owner's decision) the commentary shows wherever the rule shows: by default, as the rule is under your general approval, next to the provisional item.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -622,7 +624,7 @@ Notes:
 - **Condition (calculated by code):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.7.lord`
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -642,7 +644,7 @@ Notes:
 - **Condition (calculated by code):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.7.lord`
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -662,7 +664,7 @@ Notes:
 - **Condition (calculated by code):** the lord of the Mahadasha running on the answer's date (as the panel states it) = venus (the kāraka JyotAI shows for the area)
 - **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md) · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -682,7 +684,7 @@ Notes:
 - **Condition (calculated by code):** the lord of the Antardasha running on the answer's date (as the panel states it) = venus (the kāraka JyotAI shows for the area)
 - **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md) · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -705,7 +707,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -728,7 +730,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -751,7 +753,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -774,7 +776,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** Every kendra placement of the 7th lord has a held or paused natal rule, so this commentary cannot show (owner decision, 2026-12-06) until the reviewer releases one of those rules.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -795,7 +797,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** Shown only with the 7th lord in the 5th house: never where that placement's own natal rule is held or paused (owner decision, 2026-12-06). It speaks only to the trikona principle.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -815,7 +817,7 @@ Notes:
 - **Condition (calculated by code):** `jyotish.d1.house.7.lord` = venus
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -838,7 +840,7 @@ Notes:
 - **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -861,7 +863,7 @@ Notes:
 - **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -884,7 +886,7 @@ Notes:
 - **Never shown with:** Venus as the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one · BPHS (selected edition), सूर्यादिग्रहाणां कारकत्वम्, verse 6; PDF p. 109 (printed p. 111); corroboration: अथ भावकारकमाह verse 37, PDF p. 108, and अथ स्थिरकारकमाह verse 33, PDF p. 107 (provisional signification provisional.signification.graha.venus.kalatra)
 - **Engineering's note:** As for the 7th lord's dignity: the glossary shows dignity as a calculated fact only; approving this lets the view explain it, without judging.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 
@@ -907,7 +909,7 @@ Notes:
 - **Never shown with:** the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th or 10th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of vargottama (the same sign in the D1 and the D9 Navamsa), as the app calculates it (application/marriage_d9.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Engineering's note:** Approving this would be JyotAI's first reviewed D9 reading (open item 14): the glossary says no reviewed method for reading the D9 has been approved yet.
-- **Status:** general approval (2026-12-06); labelled "Approved by Pandit Shastri (general approval); itemised review after launch"
+- **Status:** REVIEWER_APPROVED
 
 **The commentary:**
 

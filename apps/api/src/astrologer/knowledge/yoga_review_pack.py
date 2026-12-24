@@ -31,7 +31,12 @@ from typing import Final
 from astrologer.application.yogas import CONDITIONS, GAJAKESARI_SECOND_CONDITION, NAMES
 from astrologer.astrology.yogas import YogaKind
 from astrologer.composition.yoga_guard import reading_violation
-from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
+from astrologer.knowledge.owner_approval import (
+    OPEN_FOR_REVIEW,
+    pack_state_line,
+    status_counts,
+    verdict_line,
+)
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.yoga_interpretation import (
     CONDITION_SOURCES,
@@ -166,10 +171,8 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         "",
         "JyotAI now shows the yogas below as calculated facts: the name, the condition, how the "
         "chart meets it, and the planets and houses involved, with the source. It gives no "
-        "verdict on any yoga, no ranking and no strength. It also shows the readings in Part 2: "
-        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
-        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
-        "reject.",
+        "verdict on any yoga, no ranking and no strength. Of the readings in Part 2, "
+        f"{pack_state_line(corpus)}",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
         f"{status_counts(statuses)}.",
@@ -220,7 +223,7 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         lines += [f"**Question:** {QUESTIONS[family]}", "", "Your answer:", ""]
     lines += ["### Not detected", "", NOT_DETECTED, ""]
     lines += [
-        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
+        f"## Part 2. Readings ({len(corpus.readings)})",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), each saying what "
         "its cited verse links the yoga with, or that no source read states a reading. Parts of "
@@ -236,7 +239,7 @@ def render(corpus: YogaInterpretationCorpus) -> str:
         lines += [f"Sources: {cited}.", ""]
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
-        lines += [f"Status: **{reading.status}**.", ""]
+        lines += [verdict_line(reading), ""]
         if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",

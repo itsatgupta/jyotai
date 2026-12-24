@@ -4,6 +4,7 @@ import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { PlainWords } from "./PlainWords";
 import { PendingNote } from "./Reading";
+import { labelText } from "../lib/labels";
 import { YogasInAnswer } from "./Yogas";
 import { VargasInAnswer } from "./Vargas";
 import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
@@ -12,7 +13,7 @@ import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTim
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf, textLanguage } from "../lib/i18n";
 import { HINDI_MONTHS } from "../lib/hindi";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, PROVISIONAL_TOGGLE_LABEL, REVIEWED_HEADING, REVIEWED_NOTE } from "../lib/provisional";
 
 const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spirituality", "Travel", "Friends"];
 // Timing lines the API appends to a non-ledger answer; NEXT-CLEANUP-01 adds the factual line
@@ -193,7 +194,9 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
   // draft only while the toggle is on.
   const items = answer.provisional_interpretations ?? [];
   const approved = items.filter((item) => item.approval === "REVIEWER_GENERAL_APPROVAL" && !item.wording_held);
-  const drafts = showProvisional ? items.filter((item) => item.approval !== "REVIEWER_GENERAL_APPROVAL") : [];
+  // NEXT-V11-REVIEWED: the readings the reviewer approved, in their own part, labelled and dated.
+  const reviewed = items.filter((item) => item.approval === "REVIEWER_APPROVED" && !item.wording_held);
+  const drafts = showProvisional ? items.filter((item) => item.approval !== "REVIEWER_GENERAL_APPROVAL" && item.approval !== "REVIEWER_APPROVED") : [];
   const timingSentence = timingSentences.find((sentence) => answer.answer.endsWith(sentence));
   const hasTiming = timingSentence !== undefined;
   const directAnswer = timingSentence ? answer.answer.slice(0, -timingSentence.length).trim() : answer.answer;
@@ -237,7 +240,8 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       {answer.timing ? <CareerTiming timing={answer.timing} concise={Boolean(ledger)} /> : hasTiming && <section><h4>{t("Timing")}</h4><p>{timingSentence}</p></section>}
       {ledger && (answer.limitations?.length ?? 0) > 0 && <section className="limitation-panel"><h4>{t("What this does not establish")}</h4><ul>{answer.limitations?.map((item) => <li key={item}>{item}</li>)}</ul></section>}
     </>}
-    {approved.length > 0 && <GeneralApprovalReadings items={approved} />}
+    {reviewed.length > 0 && <ApprovedReadings items={reviewed} heading={REVIEWED_HEADING} note={REVIEWED_NOTE} className="reviewed-readings general-approval-readings" />}
+    {approved.length > 0 && <ApprovedReadings items={approved} heading={GENERAL_APPROVAL_HEADING} note={GENERAL_APPROVAL_NOTE} className="general-approval-readings" />}
     {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
     <YogasInAnswer result={answer.yogas} />
     <VargasInAnswer result={answer.vargas} />
@@ -252,6 +256,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       {!ledger && selection && <details className="technical-disclosure"><summary>{t("Technical rule details")}</summary><p className="evidence-state-line">{selection.selected_matched.length} MATCH · {selection.relevant_unmatched.length} NO_MATCH/FALSE · {selection.relevant_unknown.length} UNKNOWN</p><RuleDiagnostics selection={selection} /></details>}
       {hasPlannedConsultation && answer.timing && <CareerTiming timing={answer.timing} concise />}
       <RuleReviewTypes items={answer.rule_review_types} />
+      {reviewed.length > 0 && <ProvisionalJustifications items={reviewed} heading={t("Readings reviewed by Pandit Shastri: full justification")} />}
       {approved.length > 0 && <ProvisionalJustifications items={approved} heading={t("Readings under general approval: full justification")} />}
       {drafts.length > 0 && <ProvisionalJustifications items={drafts} />}
       <QuestionUnderstanding intents={intents} />
@@ -394,14 +399,14 @@ const HELD_TRANSLATION = "Held with the wording until the expert review (it is i
 // NEXT-WEALTH-01: a shown statement (or a signification term) whose translation alone is held.
 const TRANSLATION_ONLY_HELD = "Not shown in the app; the full translation is in the final review pack.";
 
-function ProvisionalBadge({ label }: { label: ProvisionalInterpretation["badge"] }) {
-  return <span className={label === GENERAL_APPROVAL_LABEL ? "provisional-badge general-approval-badge" : "provisional-badge"}>{t(label)}</span>;
+function ProvisionalBadge({ label, reviewedOn }: { label: ProvisionalInterpretation["badge"]; reviewedOn?: string }) {
+  return <span className={label === GENERAL_APPROVAL_LABEL ? "provisional-badge general-approval-badge" : "provisional-badge"}>{labelText(label, reviewedOn)}</span>;
 }
 
-/** NEXT-GENERAL-APPROVAL: the readings the reviewer's general approval covers, shown by default
- * under one label and apart from the reviewed answer; each carries the label again in the evidence. */
-function GeneralApprovalReadings({ items }: { items: ProvisionalInterpretation[] }) {
-  return <section className="general-approval-readings" aria-label={t(GENERAL_APPROVAL_HEADING)}><h4>{t(GENERAL_APPROVAL_HEADING)}</h4><ProvisionalBadge label={GENERAL_APPROVAL_LABEL} /><p className="provisional-note">{t(GENERAL_APPROVAL_NOTE)} <a href="#about-review-labels">{t("What the review labels mean")}</a></p>{items.map((item) => <article className="provisional-item" key={item.rule_id}><p className="provisional-placement">{item.placement_explanation}</p><p lang={textLanguage(item.statement)}>{item.statement}</p>{item.periods && item.periods.length > 0 && <ul className="general-approval-periods">{item.periods.map((period) => <li key={period}>{period}</li>)}</ul>}</article>)}</section>;
+/** The readings Pandit Shastri approved (NEXT-V11-REVIEWED), or that his general approval covers
+ * (NEXT-GENERAL-APPROVAL), shown by default under one label and apart from the reviewed answer; each carries the label again in the evidence. */
+function ApprovedReadings({ items, heading, note, className }: { items: ProvisionalInterpretation[]; heading: string; note: string; className: string }) {
+  return <section className={className} aria-label={t(heading)}><h4>{t(heading)}</h4><ProvisionalBadge label={items[0].badge} reviewedOn={items[0].reviewed_on} /><p className="provisional-note">{t(note)} <a href="#about-review-labels">{t("What the review labels mean")}</a></p>{items.map((item) => <article className="provisional-item" key={item.rule_id}><p className="provisional-placement">{item.placement_explanation}</p><p lang={textLanguage(item.statement)}>{item.statement}</p>{item.periods && item.periods.length > 0 && <ul className="general-approval-periods">{item.periods.map((period) => <li key={period}>{period}</li>)}</ul>}</article>)}</section>;
 }
 
 /** NEXT-PROVISIONAL-01: matched draft provisional rules, kept apart from the reviewed answer. */

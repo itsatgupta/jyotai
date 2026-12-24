@@ -49,7 +49,7 @@ export function TransitsList({ result }: { result: TransitsResponse }) {
     {result.plain_words && <details className="transits-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="transits-plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="transits-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic}>{paragraph.heading && <strong className="transit-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="transits-plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic}>{paragraph.heading && <strong className="transit-walkthrough-heading">{paragraph.heading}. </strong>}<LabelledText label={paragraph.label} text={paragraph.text} reviewedOn={paragraph.reviewed_on} /></p>)}
     </details>}
   </div>;
 }

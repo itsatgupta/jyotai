@@ -114,6 +114,7 @@ def test_the_panel_shows_the_commentaries_the_view_would_carry_chart_by_chart() 
     assert compared == 2 * 2 * len(BIRTHS) and shown >= 12
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("provisional", [False, True])
 def test_each_commentary_is_verbatim_labelled_and_after_the_walkthrough(provisional: bool) -> None:
     test_client = _public()
@@ -168,6 +169,7 @@ class _Spy(CommentaryLibrary):
         return super().select(context, limit)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_never_a_synthesis_point_where_the_house_lords_own_rule_is_held() -> None:
     """On synthetic charts where a synthesis condition holds but the lord sits where that house's
     own natal rule is held or paused, the panel never shows that point (the view's rule)."""
@@ -276,6 +278,7 @@ READING_BIRTHS = {
 }
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("reading_id", READING_IDS)
 def test_a_reading_shows_its_approved_plain_words_and_a_draft_would_not(
     reading_id: str,

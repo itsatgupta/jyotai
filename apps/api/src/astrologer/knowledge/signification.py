@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from astrologer.astrology.dasha import DashaLord
 from astrologer.composition.comparison_guard import ranking_violation
 from astrologer.composition.evaluative_guard import evaluative_violation
+from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
 from astrologer.knowledge.reviewer_guard import ai_review_violation
 
@@ -142,7 +143,9 @@ class SignificationCorpus:
         return self._by_subject.get(("graha", lord))
 
     def bhava(self, house: int) -> SignificationEntry | None:
-        return self._by_subject.get(("bhava", str(house)))
+        """The house's entry; None for one the owner's fear sweep holds (``fear_sweep``)."""
+        entry = self._by_subject.get(("bhava", str(house)))
+        return None if entry is not None and is_held(entry.rule_id) else entry
 
 
 def _check_review(review: ReviewRecord, what: str) -> None:

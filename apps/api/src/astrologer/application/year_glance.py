@@ -53,6 +53,7 @@ from astrologer.knowledge.admit02_pack_v1 import (
     WITHHELD_WORDING_CLAUSES,
     WITHHELD_WORDING_RULE_IDS,
 )
+from astrologer.knowledge.fear_sweep import HELD_RULE_CLAUSE, held_rule_ids
 
 GLANCE_VERSION: Final = "year-glance-v1"
 
@@ -318,10 +319,10 @@ def _natal_bullet(
             clauses.append(f"your chart matches {joined}")
         clauses.extend(
             dict.fromkeys(
-                WITHHELD_WORDING_CLAUSES[rule.split("@")[0]]
+                clause
                 for claim in withheld
                 for rule in claim.rule_ids
-                if rule.split("@")[0] in WITHHELD_WORDING_CLAUSES
+                if (clause := _withheld_clause(rule.split("@")[0])) is not None
             )
         )
         clause = "; ".join(clauses)
@@ -337,8 +338,15 @@ def _natal_bullet(
     return sentence, lead is not None
 
 
+def _withheld_clause(rule_id: str) -> str | None:
+    if rule_id in held_rule_ids():
+        return HELD_RULE_CLAUSE
+    return WITHHELD_WORDING_CLAUSES.get(rule_id)
+
+
 def _wording_withheld(claim: CareerClaim) -> bool:
-    return any(rule.split("@")[0] in WITHHELD_WORDING_RULE_IDS for rule in claim.rule_ids)
+    withheld = WITHHELD_WORDING_RULE_IDS | held_rule_ids()
+    return any(rule.split("@")[0] in withheld for rule in claim.rule_ids)
 
 
 def _timing_bullet(

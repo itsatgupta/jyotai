@@ -555,6 +555,7 @@ def test_education_answers_show_no_other_domain_term_and_no_date_claim() -> None
                 assert not re.search(rf"\b{term}\b", own, re.IGNORECASE), (name, term)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_flag_off_shows_only_items_under_general_approval() -> None:
     # NEXT-GENERAL-APPROVAL: was "no item at all" until 2026-12-11.
     for name in PROFILES:
@@ -765,6 +766,7 @@ def test_no_reviewed_text_was_reworded() -> None:
         assert PUTRA_GLOSS not in record.statement
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_wealth_v12_answer_shows_the_new_gloss() -> None:
     answer = (
         _ask()

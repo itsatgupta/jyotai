@@ -9,8 +9,9 @@ export const L = (english) => (LANG === "hi" ? HINDI[english] ?? english : engli
 /** Start this browser context in the checked language. */
 export const initLanguage = (ctx) => ctx.addInitScript((language) => { if (language === "hi") localStorage.setItem("jyotai-language", "hi"); }, LANG);
 
-// NEXT-V1-ENABLE-ALL: a reading shown on the owner's approval carries this label, everywhere.
-export const READING_LABEL = L("Owner-approved; Pandit Shastri's review pending");
+// NEXT-V11-REVIEWED: a reading Pandit Shastri approved carries this label and the date, everywhere.
+export const REVIEWED_LABEL = L("Reviewed by Pandit Shastri");
+export const READING_LABEL = `${REVIEWED_LABEL} · ${LANG === "hi" ? "23 दिसंबर 2026" : "23 Dec 2026"}`;
 /** Every reading of ``scope`` (beside the facts and in an open walkthrough) carries the label. */
 export async function readingsLabelled(scope) {
   const labels = await scope.locator("[data-reading], [data-topic=reading]").evaluateAll((items) => items.map((item) => item.querySelector(".provisional-badge")?.textContent ?? ""));

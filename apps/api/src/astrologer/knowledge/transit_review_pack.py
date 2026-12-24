@@ -40,7 +40,12 @@ from astrologer.astrology.combustion import (
     RETROGRADE_ORBS,
 )
 from astrologer.composition.transit_guard import transit_reading_violation
-from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
+from astrologer.knowledge.owner_approval import (
+    OPEN_FOR_REVIEW,
+    pack_state_line,
+    status_counts,
+    verdict_line,
+)
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.knowledge.transit_interpretation import (
     CORPUS_FILE,
@@ -153,10 +158,8 @@ def render(corpus: TransitInterpretationCorpus) -> str:
         "the house that sign is counted from the Lagna and from the Moon, and the dates it "
         "entered the sign and leaves it, Saturn and Jupiter first; and whether each planet of "
         "the birth chart is combust. These are calculated facts. JyotAI gives no verdict on any "
-        "transit, no warning and no remedy. It also shows the readings in Part 2: "
-        "they carry the label \"Owner-approved; Pandit Shastri's review pending\" (the owner's "
-        "decision of 2026-12-23). Your verdict on each is still needed: approve, edit, hold or "
-        "reject.",
+        "transit, no warning and no remedy. Of the readings in Part 2, "
+        f"{pack_state_line(corpus)}",
         "",
         f"- Readings `{corpus.release_id}`: {len(corpus.readings)} records; "
         f"{status_counts(statuses)}.",
@@ -221,7 +224,7 @@ def render(corpus: TransitInterpretationCorpus) -> str:
             leaves_on="<date>",
         ),
         "",
-        f"## Part 2. Readings ({len(corpus.readings)}; owner-approved, your review pending)",
+        f"## Part 2. Readings ({len(corpus.readings)})",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), one for Saturn and "
         "one for Jupiter in each sign counted from the Moon, each saying what Phaladeepika 26 "
@@ -245,7 +248,7 @@ def render(corpus: TransitInterpretationCorpus) -> str:
             lines += [f"Left out: {reading.left_out}", ""]
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
-        lines += [f"Status: **{reading.status}**.", ""]
+        lines += [verdict_line(reading), ""]
         if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",

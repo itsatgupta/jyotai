@@ -55,7 +55,9 @@ from astrologer.knowledge.career_timing_readings import (
     CareerTimingReading,
     CareerTimingReadingCorpus,
 )
+from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
+from astrologer.knowledge.owner_approval import display_date
 from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalRule
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.provisional_signification import (
@@ -76,7 +78,7 @@ SCOPE: Final = (
     "2026-12-12; the owner and the reviewer check them first after launch."
 )
 ItemKind = Literal["rule", "signification", "timing"]
-ApprovalStatus = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL"]
+ApprovalStatus = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED", "HELD"]
 Item = ProvisionalRule | ProvisionalSignification | CareerTimingReading
 
 
@@ -147,19 +149,47 @@ class GeneralApproval(_Frozen):
         )
 
 
+class ItemReview(_Frozen):
+    """NEXT-V11-REVIEWED: the reviewer's approval of the items with the status
+    ``REVIEWER_APPROVED``: the date, how it reached engineering and what it covers.  Like every
+    review record it may not name or cite an AI agent or a pre-review."""
+
+    reviewer: Literal["Pandit Shastri"] = "Pandit Shastri"
+    qualification: Literal["Acharya"] = "Acharya"
+    approved_on: date
+    channel: str = Field(min_length=3, max_length=400)
+    scope: str = Field(min_length=3, max_length=1000)
+
+    @model_validator(mode="after")
+    def _a_human_review(self) -> "ItemReview":
+        record = ReviewRecord(
+            category=ReviewCategory.INTERPRETATION_REVIEW,
+            status=ReviewStatus.REVIEWED,
+            reviewer=f"{self.reviewer}, {self.qualification}",
+            reviewed_at=datetime(
+                self.approved_on.year, self.approved_on.month, self.approved_on.day, tzinfo=UTC
+            ),
+            notes=f"{self.channel} {self.scope}",
+        )
+        if (problem := ai_review_violation(record)) is not None:
+            raise ValueError(problem)
+        return self
+
+
 class ApprovedItem(_Frozen):
     kind: ItemKind
     item_id: str = Field(min_length=1, max_length=128)
     item_version: str = Field(min_length=1, max_length=32)
     domains: tuple[str, ...] = Field(min_length=1)
     content_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
-    status: Literal["REVIEWER_GENERAL_APPROVAL"] = "REVIEWER_GENERAL_APPROVAL"
+    status: Literal["REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"] = "REVIEWER_GENERAL_APPROVAL"
 
 
 class GeneralApprovalRegister(_Frozen):
     register_id: Literal["jyotish.general-approval"] = "jyotish.general-approval"
     version: str = Field(pattern=r"^v\d+$")
     approval: GeneralApproval | None = None
+    review: ItemReview | None = None
     items: tuple[ApprovedItem, ...] = ()
 
     @model_validator(mode="after")
@@ -169,6 +199,9 @@ class GeneralApprovalRegister(_Frozen):
             raise ValueError("one general-approval entry per item")
         if self.items and self.approval is None:
             raise ValueError("a register with items carries the approval")
+        reviewed = any(item.status == "REVIEWER_APPROVED" for item in self.items)
+        if reviewed != (self.review is not None):
+            raise ValueError("a register with reviewed items (and only one) carries the review")
         return self
 
     @property
@@ -176,9 +209,12 @@ class GeneralApprovalRegister(_Frozen):
         return f"{self.register_id}@{self.version}"
 
     def status(self, item: Item) -> ApprovalStatus:
-        """``REVIEWER_GENERAL_APPROVAL`` when an entry covers exactly this content and its wording
-        is shown; otherwise ``DRAFT`` (the beta toggle only)."""
+        """The entry's status (``REVIEWER_APPROVED``, or ``REVIEWER_GENERAL_APPROVAL``) when it
+        covers exactly this content and its wording is shown; ``HELD`` for an item the owner's fear
+        sweep holds, approved or not (never shown); otherwise ``DRAFT`` (the beta toggle only)."""
         kind, item_id, version = item_identity(item)
+        if is_held(item_id):
+            return "HELD"
         entry = next((entry for entry in self.items if entry.item_id == item_id), None)
         if (
             entry is None
@@ -188,7 +224,13 @@ class GeneralApprovalRegister(_Frozen):
             or wording_held(item)
         ):
             return "DRAFT"
-        return "REVIEWER_GENERAL_APPROVAL"
+        return entry.status
+
+    def reviewed_on(self, status: str) -> str | None:
+        """The date shown with a reviewed item's label, else None."""
+        if status != "REVIEWER_APPROVED" or self.review is None:
+            return None
+        return display_date(self.review.approved_on)
 
 
 NO_GENERAL_APPROVAL: Final = GeneralApprovalRegister(version="v0")

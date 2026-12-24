@@ -28,6 +28,7 @@ from typing import Any, Final
 from pydantic import BaseModel, ValidationError
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
+from astrologer.knowledge.fear_sweep import held_rule_statements
 from astrologer.knowledge.hindi_expert_texts import (
     ApprovedHindi,
     approved_for,
@@ -163,12 +164,22 @@ def _translate_whole(text: str) -> tuple[str, tuple[str, ...]] | None:
     return None
 
 
+def _held_hindi(text: str) -> str | None:
+    """NEXT-V11-REVIEWED: the Hindi of the fixed wording a held rule shows instead of its own."""
+    if not any(text in statement for statement in held_rule_statements()):
+        return None
+    found = translate_text(text)
+    return found[0] if found is not None and not found[1] else None
+
+
 def _nested(text: str, out: Rendering) -> str | None:
     approved = approved_hindi().get(text)
     if approved is None and text in admitted_texts():
         approved = approved_for(text)
     if approved is not None:
         return approved.hindi
+    if (held := _held_hindi(text)) is not None:
+        return held
     if text in admitted_texts():
         out.expert_texts.append(text)
         return text
@@ -327,6 +338,9 @@ def _expert(text: str, ctx: _Context) -> str:
     if approved is not None:
         ctx.hindi.append(approved.hindi)
         return approved.hindi
+    if (held := _held_hindi(text)) is not None:
+        ctx.hindi.append(held)
+        return held
     ctx.used_expert.append(text)
     return text
 
@@ -335,7 +349,7 @@ def _record_expert(value: Any, ctx: _Context) -> Any:
     """An expert-held field: each text with approved Hindi in Hindi, every other one kept and
     listed."""
     if isinstance(value, str):
-        if approved_for(value) is not None:
+        if approved_for(value) is not None or _held_hindi(value) is not None:
             return _expert(value, ctx)
         if _LATIN_RUN.search(value):
             ctx.used_expert.append(value)

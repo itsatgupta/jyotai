@@ -336,6 +336,7 @@ def test_link_model_rejects_a_one_sided_citation() -> None:
         )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_node_period_lord_links_only_through_calculated_placement() -> None:
     """Rahu has no sign rulership under the convention; only its KNOWN placement can link."""
     birth = BirthInput(

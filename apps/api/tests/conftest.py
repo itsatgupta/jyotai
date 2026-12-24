@@ -3,9 +3,11 @@ developer's shell (NEXT-ASTRO-VIEW-01).  With ``EXPLAINER_API_KEY`` exported, an
 test would otherwise hold a real Anthropic client and could call it."""
 
 import os
+import sys
 from collections.abc import Iterator
 
 import pytest
+from before_v11 import commentary_v2, general_approvals_v3, hindi_v2
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -129,7 +131,86 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_enable_all(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v11_reviewed(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V11-REVIEWED: the app as it was before Pandit Shastri's approval of the packs as a
+    whole and the owner's fear sweep: nothing held by the sweep, the readings of the four packs
+    owner-approved with his review pending (corpora v2), the readings of Sitting 2 and the
+    commentaries under his general approval, and no Hindi of the readings; earlier baselines
+    reproduce byte for byte."""
+    from astrologer import main
+    from astrologer.application import answer, matching, transits, vargas, yogas
+    from astrologer.application.plain_words_panel import PlainWordsPanel
+    from astrologer.composition import fear_guard, hindi_guard, transit_guard
+    from astrologer.knowledge import (
+        commentary,
+        fear_sweep,
+        general_approval,
+        hindi_expert_texts,
+        plain_words_paraphrases,
+        yoga_interpretation,
+    )
+    from astrologer.knowledge.owner_approval import before_whole_approval
+    from astrologer.localization import expert_texts, localize
+
+    def clear() -> None:
+        localize.translate_text.cache_clear()
+        localize._translate_whole.cache_clear()
+        expert_texts.admitted_texts.cache_clear()
+        plain_words_paraphrases.rule_catalogue.cache_clear()
+        commentary.situation_catalogue.cache_clear()
+        commentary.held_or_paused_placements.cache_clear()
+
+    tables: tuple[dict[str, object], ...] = (
+        fear_sweep.HOLDS,
+        fear_guard.FEAR_SWEEP,
+        yoga_interpretation.ELIDED_QUOTES,
+    )
+    saved = [dict(table) for table in tables]
+    for table in tables:
+        table.clear()
+    monkeypatch.delitem(hindi_guard.HINDI_GUARDS, "fear_sweep")
+    monkeypatch.setattr(transit_guard, "transit_children_violation", lambda text: None)
+    for module, name in (
+        (matching, "active_matching_interpretation"),
+        (transits, "active_transit_interpretation"),
+        (vargas, "active_varga_interpretation"),
+        (yogas, "active_yoga_interpretation"),
+    ):
+        v2 = before_whole_approval(getattr(module, name)())
+        monkeypatch.setattr(module, name, lambda v2=v2: v2)
+        home = sys.modules[type(v2).__module__]
+        monkeypatch.setattr(home, name, lambda v2=v2: v2)
+    v3 = general_approvals_v3()
+    shipped_register = general_approval.active_general_approvals
+    for module in (answer, general_approval):
+        # ``no_general_approval``, set up before this fixture, stays in force.
+        if module.active_general_approvals is shipped_register:
+            monkeypatch.setattr(module, "active_general_approvals", lambda: v3)
+    commentaries = commentary_v2()
+    monkeypatch.setattr(commentary, "active_commentary_corpus", lambda: commentaries)
+    hindi = hindi_v2()
+    approved = hindi_expert_texts.approved_from(hindi)
+    said = hindi_expert_texts.sentence_map(approved)
+    monkeypatch.setattr(hindi_expert_texts, "load_corpus", lambda path=None: hindi)
+    for module in (hindi_expert_texts, localize):
+        monkeypatch.setattr(module, "approved_hindi", lambda: approved)
+        monkeypatch.setattr(module, "approved_sentences", lambda: said)
+    clear()
+    # The app built at import holds a commentary library of its own.
+    state = main.app.state
+    built = state.commentary_library, state.plain_words_panel
+    state.commentary_library = commentary.CommentaryLibrary()
+    state.plain_words_panel = PlainWordsPanel(commentary=state.commentary_library)
+    yield
+    state.commentary_library, state.plain_words_panel = built
+    monkeypatch.undo()
+    for table, content in zip(tables, saved, strict=True):
+        table.update(content)
+    clear()
+
+
+@pytest.fixture
+def before_enable_all(monkeypatch: pytest.MonkeyPatch, before_v11_reviewed: None) -> Iterator[None]:
     """NEXT-V1-ENABLE-ALL: the app as it was before the owner approved the drafts awaiting Pandit
     Shastri: the readings of the four packs (corpora v1) and the Hindi of the expert-held texts
     are DRAFT and shown nowhere; earlier baselines reproduce byte for byte."""

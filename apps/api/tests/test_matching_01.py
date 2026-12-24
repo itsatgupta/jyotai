@@ -69,6 +69,7 @@ from astrologer.knowledge.owner_approval import (
     OWNER_APPROVED_LABEL,
     REVIEWER_LABEL,
     before_owner_approval,
+    before_whole_approval,
 )
 from astrologer.knowledge.wording_checks import strict_statement_violation
 from astrologer.main import create_app
@@ -379,6 +380,7 @@ def _texts(response: Any) -> list[str]:
     ]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_every_text_of_sixty_synthetic_matches_passes_every_guard_and_says_each_sentence_once() -> (
     None
 ):
@@ -466,6 +468,7 @@ def _match(client: TestClient, question: str | None = None, **headers: str) -> d
     return data
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_endpoint_returns_eight_kootas_the_total_and_mars_with_no_verdict() -> None:
     data = _match(_client(plain_words_enabled=True))
     assert [k["koota"] for k in data["kootas"]] == [k.value for k in Koota]
@@ -524,8 +527,9 @@ def test_a_second_birth_that_cannot_be_read_is_refused() -> None:
 # --- the readings ---------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_nine_readings_are_owner_approved_cited_and_pass_every_guard() -> None:
-    corpus = active_matching_interpretation()
+    corpus = before_whole_approval(active_matching_interpretation())
     assert corpus.release_id == "jyotish.matching.interpretation@v2"
     assert [r.koota for r in corpus.readings] == [k.value for k in Koota] + [None]
     for reading in corpus.readings:
@@ -544,7 +548,7 @@ def test_the_nine_readings_are_owner_approved_cited_and_pass_every_guard() -> No
 
 
 def _approved_corpus(reading_ids: set[str]) -> MatchingInterpretationCorpus:
-    corpus = active_matching_interpretation()
+    corpus = before_whole_approval(active_matching_interpretation())
     pack = render(corpus)
     for reading_id in reading_ids:
         head = pack.index(f"`{reading_id}`")
@@ -555,10 +559,11 @@ def _approved_corpus(reading_ids: set[str]) -> MatchingInterpretationCorpus:
     return updated
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_every_reading_shows_with_its_label_and_the_reviewers_approval_changes_it() -> None:
     first = ENGINE.calculate(BirthInput.model_validate(PAIR_AGREE[0]))
     second = ENGINE.calculate(BirthInput.model_validate(PAIR_AGREE[1]))
-    corpus = active_matching_interpretation()
+    corpus = before_whole_approval(active_matching_interpretation())
     shipped = build_matching(first, second, first_side=MatchSide.BRIDE)
     assert [r.text for r in shipped.readings] == [r.text for r in corpus.readings]
     assert {r.label for r in shipped.readings} == {OWNER_APPROVED_LABEL}
@@ -590,8 +595,9 @@ def test_every_reading_shows_with_its_label_and_the_reviewers_approval_changes_i
     assert after_review.interpretation_release == "jyotish.matching.interpretation@v3"
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_reviewers_edit_must_pass_the_guard_and_hold_or_reject_shows_nothing() -> None:
-    corpus = active_matching_interpretation()
+    corpus = before_whole_approval(active_matching_interpretation())
     pack = render(corpus)
 
     def tick(text: str, reading_id: str, choice: str, edit: str = "") -> str:
@@ -623,7 +629,9 @@ def test_the_review_pack_is_current() -> None:
     assert PACK.read_text() == render(active_matching_interpretation())
     text = PACK.read_text()
     assert text.count("**Question:**") == 9  # one per koota and one on the Mars wording
-    assert text.count("- [ ] Approve\n") == 9
+    assert text.count("- [ ] Approve\n") == 0  # NEXT-V11-REVIEWED: none is open
+    before = render(before_whole_approval(active_matching_interpretation()))
+    assert before.count("- [ ] Approve\n") == 9
 
 
 def test_every_text_on_the_owners_sheet_part_d_passes_the_matching_guard() -> None:

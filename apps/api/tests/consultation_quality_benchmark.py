@@ -35,7 +35,11 @@ from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
 from astrologer.common.config import Settings
 from astrologer.composition import DeterministicAnswerComposer
 from astrologer.composition.comparison_guard import ranking_violation
-from astrologer.composition.models import GENERAL_APPROVAL_LABEL
+from astrologer.composition.models import (
+    GENERAL_APPROVAL_LABEL,
+    REVIEWED_COMMENTARY_LABEL,
+    SHOWN_BY_DEFAULT,
+)
 from astrologer.evidence import InterpretationEvidenceBuilder
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.main import create_app
@@ -80,9 +84,27 @@ METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
 SUBSTANTIVE_INITIAL = {"J03", "J07", "J08", "J09", "J10", "J12", "J13", "J30", "J32", "J33"}
 
 
+# v48 (NEXT-V11-REVIEWED): the labels of what is shown by default, and each approval's.
+SHOWN_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL})
+_APPROVAL_LABELS: Final = {
+    "REVIEWER_GENERAL_APPROVAL": GENERAL_APPROVAL_LABEL,
+    "REVIEWER_APPROVED": REVIEWED_COMMENTARY_LABEL,
+}
+
+
+def _says_reviewed(item: dict[str, Any]) -> bool:
+    """Whether an item calls itself reviewed; the label of one the reviewer approved (v48) is
+    set aside."""
+    parts = dict(item)
+    approval = parts.get("approval", "REVIEWER_APPROVED")  # a journey's snapshot leaves it out
+    if approval == "REVIEWER_APPROVED" and parts.get("badge") == REVIEWED_COMMENTARY_LABEL:
+        parts.pop("badge")
+    return bool(_REVIEWED_WORD.search(json.dumps(parts, ensure_ascii=False)))
+
+
 def _approved(answer: dict[str, Any]) -> list[dict[str, Any]]:
-    """v36: the items of ``answer`` the reviewer's general approval covers, as the reader sees
-    them."""
+    """v36: the items of ``answer`` the reviewer's general approval covers, or (v48) that he
+    approved, as the reader sees them."""
     return [
         {
             key: item[key]
@@ -90,7 +112,7 @@ def _approved(answer: dict[str, Any]) -> list[dict[str, Any]]:
             if key in item
         }
         for item in answer["provisional_interpretations"]
-        if item["approval"] == "REVIEWER_GENERAL_APPROVAL"
+        if item["approval"] in SHOWN_BY_DEFAULT
     ]
 
 
@@ -720,7 +742,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     # "Pandit Shastri's review pending"; without them the run is v46's.
     result["result_version"] = "consultation_quality_v47"
     result["comparison_baseline"] = "consultation_quality_v46"
-    result["enable_all_counts"] = _run_enable_all()
+    pages: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    result["enable_all_counts"] = _run_enable_all(pages)
+    # v48 (NEXT-V11-REVIEWED): Pandit Shastri's approval of the packs as a whole, the owner's fear
+    # sweep and the Hindi of the readings; without them the run is v47's.
+    result["result_version"] = "consultation_quality_v48"
+    result["comparison_baseline"] = "consultation_quality_v47"
+    result["reviewed_counts"] = _reviewed_counts(responses if plain_words_pass else [], pages)
     return result
 
 
@@ -1707,10 +1735,8 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
                 counts["signification_items_flag_on"] += item.get("kind") == "signification"
                 matched[item["rule_id"]] += 1
                 justification = item["justification"]
-                expected_badge = (
-                    GENERAL_APPROVAL_LABEL
-                    if item["approval"] == "REVIEWER_GENERAL_APPROVAL"
-                    else f"Provisional · {justification['confidence']} confidence"
+                expected_badge = _APPROVAL_LABELS.get(
+                    item["approval"], f"Provisional · {justification['confidence']} confidence"
                 )
                 counts["items_with_badge"] += (
                     item["badge"] == expected_badge and item["tier"] == "provisional"
@@ -1742,9 +1768,7 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
                 counts["items_failing_guards"] += not _passes_guards(
                     item["statement"], item["placement_explanation"]
                 )
-                counts["items_labelled_reviewed"] += bool(
-                    _REVIEWED_WORD.search(json.dumps(item, ensure_ascii=False))
-                )
+                counts["items_labelled_reviewed"] += _says_reviewed(item)
         counts["provisional_ids_in_reviewed_parts"] += sum(
             rule_id in reviewed_text for rule_id in provisional_ids
         )
@@ -2571,6 +2595,7 @@ def _children_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
 
     # v29 (NEXT-EDUCATION-01, A1): the gloss format "children (पुत्र; the text says 'son')".
     from astrologer.composition.children_guard import CHILD_GLOSS_PUTRA as PUTRA_GLOSS
+    from astrologer.knowledge.fear_sweep import is_held
     from astrologer.questions.children_scope import ChildQuestionScope
 
     replies = {scope.value: reply for scope, reply in CHILD_SCOPE_REPLIES.items()}
@@ -2608,7 +2633,9 @@ def _children_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             counts["other_domain_answers"] += 1
             glossed = [i for i in row["provisional_flag_on"] if PUTRA_GLOSS in i["statement"]]
             counts["provisional_statements_with_putra_gloss"] += len(glossed)
-            ok = ok and domains == ["wealth"] and len(glossed) == 1
+            # v48: "wealth through children" is held by the owner's fear rule: not shown at all.
+            shown = not is_held("provisional.bphs.d1.house_lord.2.equals_5.wealth.v1")
+            ok = ok and domains == ["wealth"] and len(glossed) == shown
         gates["PASS" if ok else "FAIL"] += 1
     keys = (
         "journeys",
@@ -2797,9 +2824,7 @@ def _children_domain_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             )
             for i in on
         )
-        counts["provisional_items_labelled_reviewed"] += sum(
-            bool(_REVIEWED_WORD.search(json.dumps(i, ensure_ascii=False))) for i in on
-        )
+        counts["provisional_items_labelled_reviewed"] += sum(_says_reviewed(i) for i in on)
         provisional_ids.update(i["rule_id"] for i in on)
         ok = ok and row["provisional_items_flag_off"] == 0
         ok = ok and row["reviewed_parts_identical_flag_on"]
@@ -3042,9 +3067,7 @@ def _education_counts(rows: list[dict[str, Any]]) -> dict[str, Any]:
             )
             for i in on
         )
-        counts["provisional_items_labelled_reviewed"] += sum(
-            bool(_REVIEWED_WORD.search(json.dumps(i, ensure_ascii=False))) for i in on
-        )
+        counts["provisional_items_labelled_reviewed"] += sum(_says_reviewed(i) for i in on)
         provisional_ids.update(i["rule_id"] for i in on)
         ok = ok and row["provisional_items_flag_off"] == 0
         ok = ok and row["reviewed_parts_identical_flag_on"]
@@ -3662,7 +3685,7 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
                 violations[bad] += 1
             provisional = [p for p in paragraphs if p["provisional"]]
             # v36: a paragraph about an item under general approval is shown by default.
-            drafts = [p for p in provisional if not p.get("general_approval")]
+            drafts = [p for p in provisional if p.get("badge") not in SHOWN_LABELS]
             terms = [p for p in paragraphs if p["topic"] == "term"]
             counts["raw_status_codes"] += len(raw)
             counts["repeated_walkthrough_steps"] += len(repeats)
@@ -3712,7 +3735,8 @@ def _plain_words_counts(responses: list[dict[str, Any]], unchanged: bool) -> dic
             repeated.update(twice)
             counts["panels_repeating_a_sentence"] += bool(twice)
             counts["commentaries_not_shown_by_default"] += sum(
-                p["topic"] == "commentary" and not p.get("general_approval") for p in paragraphs
+                p["topic"] == "commentary" and p.get("badge") not in SHOWN_LABELS
+                for p in paragraphs
             )
             ok = (
                 expected
@@ -3745,7 +3769,7 @@ _PANEL_SENTENCE = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
 # since NEXT-GENERAL-APPROVAL template v3 ("the reading above under general approval").
 _PARAPHRASE_LINE = re.compile(
     r"In plain words(?:, the (?:(?:reviewed rule|reviewed timing rule|provisional item) above|"
-    r"reading above under general approval) means)? "
+    r"reading above (?:under general approval|reviewed by Pandit Shastri)) means)? "
     r"\(owner-approved, not independently certified\): "
 )
 
@@ -3866,7 +3890,7 @@ def _panel_commentary_counts(result: dict[str, Any]) -> dict[str, Any]:
                             "marriage",
                         } or (situation.domain != domain)
                         counts["without_the_label"] += not (
-                            item["label"] == GENERAL_APPROVAL_LABEL and item["badge_is_label"]
+                            item["label"] in SHOWN_LABELS and item["badge_is_label"]
                         )
                         counts["not_verbatim"] += not item["verbatim"]
                         counts["not_after_the_walkthrough"] += not item["after_walkthrough"]
@@ -4584,7 +4608,7 @@ def _general_approval_counts(groups: dict[str, list[dict[str, Any]]]) -> dict[st
                         counts["items"] += 1
                         kinds[item["kind"]] += 1
                         shown[item["rule_id"]] += 1
-                        counts["items_with_the_label"] += item["badge"] == GENERAL_APPROVAL_LABEL
+                        counts["items_with_the_label"] += item["badge"] in SHOWN_LABELS
                         counts["items_outside_the_register"] += item["rule_id"] not in covered
                         counts["held_items_shown"] += item["rule_id"] in held_ids
                         counts["guard_violations"] += sum(
@@ -5366,7 +5390,7 @@ def _repeats(paragraphs: list[str]) -> bool:
 
 # The fixed labels the API keeps in English (typed as Literals) and the web shows from its own
 # Hindi dictionary (apps/web/src/lib/hindi.ts).
-_WEB_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, "Reviewed commentary"})
+_WEB_LABELS: Final = SHOWN_LABELS
 
 
 def _hindi_violations(text: str, pending: list[str]) -> int:
@@ -5398,6 +5422,10 @@ def _check_hindi(response: dict[str, Any], english: dict[str, Any], tally: Count
     tally["english_texts_kept_for_review"] += len(pending)
     tally["fixed_labels_shown_from_the_web_dictionary"] += json.dumps(response).count(
         json.dumps(GENERAL_APPROVAL_LABEL)
+    ) + sum(
+        item.get(key) == REVIEWED_COMMENTARY_LABEL
+        for item in _walk_dicts(response)
+        for key in ("badge", "label")
     )
     for text in _prose_strings(response):
         tally["hindi_strings_checked"] += 1
@@ -5946,7 +5974,9 @@ _ENABLE_ALL_BIRTH: Final = {
 }
 
 
-def _run_enable_all() -> dict[str, Any]:
+def _run_enable_all(
+    recorder: list[tuple[dict[str, Any], dict[str, Any]]] | None = None,
+) -> dict[str, Any]:
     """Every reading of the four packs asked for where it applies (each kind of yoga, Saturn and
     Jupiter in every sign from one Moon, the four divisional charts, a match), in English and
     Hindi: each shown once with its label, by its own guard; none held, rejected or DRAFT; no
@@ -5955,7 +5985,7 @@ def _run_enable_all() -> dict[str, Any]:
     from astrologer.application import matching, transits, vargas, yogas
     from astrologer.composition.children_guard import child_wording_violation
     from astrologer.composition.hindi_guard import hindi_guard_violations
-    from astrologer.composition.matching_guard import matching_wording_violation
+    from astrologer.composition.matching_guard import matching_reading_violation
     from astrologer.composition.transit_guard import transit_reading_violation
     from astrologer.composition.varga_guard import varga_reading_violation
     from astrologer.composition.yoga_guard import reading_violation
@@ -5989,12 +6019,18 @@ def _run_enable_all() -> dict[str, Any]:
         ),
     ]
     corpora = {
-        "matching": (matching.active_matching_interpretation(), matching_wording_violation),
+        "matching": (matching.active_matching_interpretation(), matching_reading_violation),
         "yogas": (yogas.active_yoga_interpretation(), reading_violation),
         "transits": (transits.active_transit_interpretation(), transit_reading_violation),
         "vargas": (vargas.active_varga_interpretation(), varga_reading_violation),
     }
     seen: dict[str, set[str]] = {pack: set() for pack in corpora}
+
+    def hindi_of(text: str) -> str:
+        """v48: the Hindi a Hindi answer shows for a reading ("" while it keeps the English)."""
+        found = hindi_expert_texts.approved_hindi().get(text)
+        return found.hindi if found is not None else ""
+
     labels: Counter[str] = Counter()
     tally: Counter[str] = Counter({key: 0 for key in _HINDI_COUNT_KEYS})
     extra: Counter[str] = Counter(
@@ -6007,7 +6043,10 @@ def _run_enable_all() -> dict[str, Any]:
     )
     for pack, endpoint, body in pages:
         corpus, guard = corpora[pack]
-        texts = {reading.reading_id: reading.text for reading in corpus.readings}
+        said = {
+            reading.reading_id: f"{reading.text}\n{hindi_of(reading.text)}"
+            for reading in corpus.readings
+        }
         answers = {}
         for language in ("en", "hi"):
             data = client.post(
@@ -6023,11 +6062,12 @@ def _run_enable_all() -> dict[str, Any]:
             for reading in found:
                 seen[pack].add(reading["reading_id"])
                 labels[reading["label"]] += 1
-                extra["readings_failing_their_guard"] += (
+                # A Hindi reading is checked with its listed exceptions (hindi_guard_violations).
+                extra["readings_failing_their_guard"] += language == "en" and (
                     guard(reading["text"]) is not None
                     or child_wording_violation(reading["text"]) is not None
                 )
-                assert reading["text"] in texts[reading["reading_id"]]
+                assert reading["text"] in said[reading["reading_id"]]
             sent = json.dumps(data, ensure_ascii=False)
             extra["unshown_readings_sent"] += sum(text in sent for text in _unshown(corpus))
             for item in _walk_dicts(data):
@@ -6043,6 +6083,8 @@ def _run_enable_all() -> dict[str, Any]:
         tally["chart_pages"] += 1
         _check_english(answers["en"], tally)
         _check_hindi(answers["hi"], answers["en"], tally)
+        if recorder is not None:
+            recorder.append((answers["en"], answers["hi"]))
     hindi = hindi_expert_texts.load_corpus()
     shown = hindi_expert_texts.approved_hindi()
     keys = (
@@ -6080,6 +6122,70 @@ def _run_enable_all() -> dict[str, Any]:
                 for word in hindi_guard_violations(item.hindi)
             ),
         },
+    }
+
+
+# --- v48 (NEXT-V11-REVIEWED) ------------------------------------------------------------------
+
+
+def _held_reading_texts() -> tuple[str, ...]:
+    """Every text the owner's fear sweep holds, in English and in its Hindi draft."""
+    from astrologer.application import matching, transits, vargas, yogas
+    from astrologer.knowledge.commentary import active_commentary_corpus
+    from astrologer.knowledge.fear_sweep import is_held
+    from astrologer.knowledge.hindi_expert_texts import load_corpus
+
+    texts: set[str] = set()
+    for corpus in (
+        matching.active_matching_interpretation(),
+        yogas.active_yoga_interpretation(),
+        transits.active_transit_interpretation(),
+        vargas.active_varga_interpretation(),
+    ):
+        texts.update(r.text for r in corpus.readings if is_held(r.reading_id))
+    texts.update(r.text for r in active_commentary_corpus().records if is_held(r.commentary_id))
+    for record in load_corpus().records:
+        if record.status == "HELD":
+            texts.update((record.english, record.draft))
+    return tuple(sorted(texts))
+
+
+def _reviewed_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every answer of the flag-on pass and every chart page, in English and Hindi: the labels
+    of what is shown, no text the fear sweep holds, and each fixed line the sweep's words find
+    (the health, children and distress replies: limits, not readings), listed in full."""
+    from astrologer.composition.fear_guard import fear_sweep_violation
+    from astrologer.composition.hindi_guard import HINDI_GUARDS
+    from astrologer.localization.localize import localize_payload
+
+    held = _held_reading_texts()
+    labels: Counter[str] = Counter()
+    counts: Counter[str] = Counter({"responses": 0, "held_texts_shown": 0})
+    found: dict[str, set[str]] = {"english": set(), "hindi": set()}
+    word = HINDI_GUARDS.get("fear_sweep")
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            counts["responses"] += 1
+            sent = json.dumps(data, ensure_ascii=False)
+            counts["held_texts_shown"] += sum(text in sent for text in held)
+            for item in _walk_dicts(data):
+                label = item.get("badge") or item.get("label")
+                if isinstance(label, str) and ("Shastri" in label or "शास्त्री" in label):
+                    labels[label] += 1
+            for text in _prose_strings(data, citations=False):
+                for sentence in re.split(r"(?<=[।.!?])\s+", text):
+                    if side == "english" and fear_sweep_violation(sentence):
+                        found[side].add(sentence)
+                    if side == "hindi" and word is not None and word.search(sentence):
+                        found[side].add(sentence)
+    return {
+        "texts_held": len(held),
+        **dict(sorted(counts.items())),
+        "shown_by_label": dict(sorted(labels.items())),
+        "lines_with_a_fear_word": {side: sorted(lines) for side, lines in found.items()},
     }
 
 

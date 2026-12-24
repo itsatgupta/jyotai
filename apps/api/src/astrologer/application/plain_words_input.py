@@ -41,7 +41,11 @@ from astrologer.application.domain_pipeline import DomainConfig
 from astrologer.astrology.chart import Chart, Nakshatra
 from astrologer.astrology.dasha import DashaLord, lord_for_nakshatra
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
-from astrologer.composition.models import DetailedComposedAnswer, ProvisionalInterpretation
+from astrologer.composition.models import (
+    SHOWN_BY_DEFAULT,
+    DetailedComposedAnswer,
+    ProvisionalInterpretation,
+)
 from astrologer.composition.plain_words import (
     NEGATED,
     PLANETS,
@@ -208,7 +212,7 @@ def shown_provisional_items(
     return tuple(
         item
         for item in answer.provisional_interpretations
-        if include_provisional or item.approval == "REVIEWER_GENERAL_APPROVAL"
+        if include_provisional or item.approval in SHOWN_BY_DEFAULT
     )
 
 

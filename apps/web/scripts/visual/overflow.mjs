@@ -132,7 +132,7 @@ for (const width of widths) {
     await toggle.check();
     await page.locator("#question").fill("When will I have children?");
     await page.locator("#question").press("Enter");
-    await page.locator(".general-approval-readings").waitFor({ timeout: 30000 });
+    await page.locator(".general-approval-readings").first().waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Children answer, toggle on)")) });
     // NEXT-EDUCATION-01: an Education timing answer in a new consultation (toggle on).
     await page.getByRole("button", { name: L("New Consultation") }).click();
@@ -179,7 +179,8 @@ for (const width of widths) {
       await answer.locator(".plain-words > summary").waitFor({ timeout: 30000 });
       await answer.locator(".plain-words > summary").click();
       const shown = await answer.locator(".plain-words-commentary").count();
-      if (shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
+      // NEXT-V11-REVIEWED: this chart's Career rule and its commentaries are held.
+      if (area !== "Career" && shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
       results.push({ tag, ...(await measure(cpage, `consultation (${area} answer, panel open, ${shown} commentaries)`)) });
     }
     await cctx.close();

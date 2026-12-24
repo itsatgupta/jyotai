@@ -31,7 +31,7 @@ const hindiWords = (words) => new RegExp(`${HI_B}(?:${words})${HI_E}`);
 const HINDI_SEX = "पुरुष|स्त्री|नर|मादा|बेटा|बेटी|बेटे|लड़का|लड़की|लड़के|पुत्र|पुत्री";
 const banned = X(/\b(?:male|female|masculine|feminine|sons?|daughters?|boys?|girls?|strong|weak|good|bad|auspicious|inauspicious|favou?rable|will\s+(?:have|give|get|gain))\b/i, hindiWords(`${HINDI_SEX}|शक्तिशाली|बलवान|कमज़ोर|कमजोर|अच्छा|अच्छी|बुरा|बुरी|शुभ|अशुभ|अनुकूल|होगा|होगी|मिलेगा|मिलेगी`));
 // The D7's reading quotes the verse's word once, as the gloss the guard allows by name.
-const GLOSS = "(पुत्र; the text says 'son')";
+const GLOSS = X("(पुत्र; the text says 'son')", "(पुत्र; ग्रंथ का शब्द)");
 const sexWords = X(/\b(?:male|female|masculine|feminine|sons?|daughters?|boys?|girls?)\b/i, hindiWords(HINDI_SEX));
 const checks = [];
 const check = (name, ok, detail = "") => { checks.push({ name, ok }); console.log(`${ok ? "ok  " : "FAIL"} ${name}${detail ? ` (${detail})` : ""}`); };

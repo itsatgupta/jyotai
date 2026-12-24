@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from before_v11 import commentary_v2
 from pydantic import ValidationError
 
 from astrologer.composition.astro_view import (
@@ -62,6 +63,7 @@ from astrologer.knowledge.commentary import (
     situation_catalogue,
 )
 from astrologer.knowledge.commentary_review import apply_review, render
+from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.glossary import active_glossary
 from astrologer.knowledge.plain_words_paraphrases import rule_catalogue
 
@@ -274,16 +276,22 @@ def test_conditions_are_exact_over_the_calculated_facts() -> None:
 def test_the_shipped_corpus_holds_a_record_for_every_situation() -> None:
     """Every situation has its record, bound and passing every check.  (NEXT-COMMENTARY-01
     shipped them DRAFT, unlocking nothing; since NEXT-COMMENTARY-02 they carry the reviewer's
-    general approval: ``test_commentary_02``.)"""
+    general approval, ``test_commentary_02``, and since NEXT-V11-REVIEWED his approval.)"""
     corpus = active_commentary_corpus()
     catalogue = situation_catalogue()
     assert [r.commentary_id for r in corpus.records] == [s.situation_id for s in catalogue]
     for record in corpus.records:
-        assert record.reviewer_approval is None and record.owner_approval is None
+        assert record.reviewer_approval is not None and record.owner_approval is None
         assert record.drafted_by.model_id == "claude-opus-5-5"
         assert "no API call" in record.drafted_by.drafted_by
         # Bound to its situation, citing listed sources, passing every check.
-        assert record_problem(record, catalogue) is None, record.commentary_id
+        # NEXT-V11-REVIEWED: the fear rule's guard names two of the three commentaries held; the
+        # one on the 12th house explains a held rule, and its own words are clean.
+        problem = record_problem(record, catalogue)
+        if is_held(record.commentary_id) and record.commentary_id != "career.natal.lord10_in_12":
+            assert problem and problem.startswith("fear_sweep_"), record.commentary_id
+        else:
+            assert problem is None, record.commentary_id
         sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z\"'(])", record.text)
         assert 3 <= len(sentences) <= 5
     library = CommentaryLibrary(corpus=draft_corpus())
@@ -438,8 +446,11 @@ def test_the_review_pack_is_current_and_lists_every_commentary() -> None:
     corpus = active_commentary_corpus()
     pack = render(corpus)
     assert PACK.read_text() == pack, "re-render: python -m astrologer.knowledge.commentary_review"
-    # NEXT-COMMENTARY-02: the shipped pack is for the itemised review after the general approval.
-    assert "**Status: GENERAL APPROVAL, ITEMISED REVIEW AFTER LAUNCH.**" in pack
+    # NEXT-V11-REVIEWED: every commentary is approved; before it, the itemised review was open.
+    assert "**Status: REVIEWED.**" in pack
+    before = render(commentary_v2())
+    assert "**Status: GENERAL APPROVAL, ITEMISED REVIEW AFTER LAUNCH.**" in before
+    assert before.count("- [ ] Approve\n- [ ] Edit\n- [ ] Reject") == 35
     assert f'"{GENERAL_APPROVAL_LABEL}"' in pack
     assert f'"{REVIEWED_COMMENTARY_LABEL}"' in pack
     # The pack as NEXT-COMMENTARY-01 rendered it, from the DRAFT corpus.
@@ -453,7 +464,7 @@ def test_the_review_pack_is_current_and_lists_every_commentary() -> None:
     for record in corpus.records:
         assert f"> {record.text}" in pack
         assert " · ".join(record.sources) in pack
-    assert pack.count("- [ ] Approve\n- [ ] Edit\n- [ ] Reject") == 35
+    assert pack.count("- [ ] Approve\n- [ ] Edit\n- [ ] Reject") == 0
     assert "without an API call" in pack
 
 
@@ -814,7 +825,7 @@ def test_v7_instructions_give_the_judge_the_leads_and_glossary_phrases_word_for_
 
 
 def test_the_web_marks_each_commentary_with_the_same_label() -> None:
-    web = (REPO / "apps/web/src/components/AstrologersView.tsx").read_text()
+    web = (REPO / "apps/web/src/components/Reading.tsx").read_text()
     assert f'"{REVIEWED_COMMENTARY_LABEL}"' in web
 
 

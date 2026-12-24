@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it } from "vitest";
 
 import { setCurrentLanguage, t, textLanguage } from "../lib/i18n";
 import { About } from "./About";
-import { LabelledText, OWNER_APPROVED_LABEL, PendingNote, Readings } from "./Reading";
+import { LabelledText, OWNER_APPROVED_LABEL, PendingNote, REVIEWED_LABEL, Readings } from "./Reading";
+import { labelText } from "../lib/labels";
 
 const HINDI_LABEL = "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित";
 const TEXT = "Raja means 'king'. BPHS names a relation of lords (राजयोगादिकं भवेत्).";
@@ -44,10 +45,21 @@ describe("readings shown on the owner's approval (NEXT-V1-ENABLE-ALL)", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("explains the label on the About page", () => {
+  // NEXT-V11-REVIEWED: a reading Pandit Shastri approved carries his label and the date.
+  it("shows a reviewed reading with the reviewer's label and the date, in both languages", () => {
+    const { rerender } = render(<Readings className="yogas-readings" readings={[{ reading_id: "yoga.raja.v1", label: REVIEWED_LABEL, reviewed_on: "23 Dec 2026", text: TEXT }]} />);
+    expect(screen.getByText("Reviewed by Pandit Shastri · 23 Dec 2026")).toHaveClass("provisional-badge");
+    setCurrentLanguage("hi");
+    expect(labelText(REVIEWED_LABEL, "23 दिसंबर 2026")).toBe("पंडित शास्त्री द्वारा समीक्षित · 23 दिसंबर 2026");
+    rerender(<p><LabelledText label={REVIEWED_LABEL} text={TEXT} /></p>);
+    expect(screen.getByText("पंडित शास्त्री द्वारा समीक्षित")).toBeInTheDocument();
+  });
+
+  it("explains the reviewed label on the About page, and names no label nothing carries", () => {
     render(<About onDelete={() => Promise.resolve("deleted")} />);
-    expect(screen.getByText(OWNER_APPROVED_LABEL)).toBeInTheDocument();
-    expect(screen.getByText(/They are not reviewed rules and not a verdict/)).toBeInTheDocument();
-    expect(screen.queryByText(/awaiting the owner's sign-off/)).toBeNull();
+    expect(screen.getByText(REVIEWED_LABEL)).toBeInTheDocument();
+    expect(screen.getByText(/He approved the review packs together, as a whole/)).toBeInTheDocument();
+    expect(screen.getByText(/They are not predictions and not a verdict/)).toBeInTheDocument();
+    expect(screen.queryByText(OWNER_APPROVED_LABEL)).toBeNull();
   });
 });

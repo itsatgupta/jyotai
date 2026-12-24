@@ -11,6 +11,22 @@ approval unlocks a commentary.
 
 Open items are numbered as in `docs/HANDOVER.md` ("Open items") and `docs/LAUNCH_CHECKLIST.md`.
 
+## Start with these (NEXT-V11-REVIEWED, 2026-12-23)
+
+The owner relayed Pandit Shastri's approval of all six packs as a whole. It is recorded; the sections below are kept as
+history. What it does not settle:
+
+1. **P1** (Career timing, v.79): is the clause about the tenth lord or the eighth (the edition's Hindi says अष्टमेश)?
+2. **P6** (v.83, second line): how do the words divide?
+3. **The Hindi of the readings:** 67 drafts by engineering, and the Hindi of P1 and P6. Approve / Edit / Reject in
+   `docs/review/hindi-readings-pack.pdf`.
+4. **Readings held by the owner's fear rule:** 29 items, listed with reasons in `docs/HANDOVER.md` ("Reviewed packs, fear
+   sweep and the readings' Hindi"). Is there a faithful wording without loss, expense, illness, danger, enemies, conflict,
+   separation, leaving home or children? First: the 10th lord in the 6th and in the 12th, as two separate texts.
+5. **The method questions in the packs** (one per koota table and yoga condition, seven on transits, six on divisional
+   charts): an approval as a whole gives no answer to them.
+6. **The 18 held rules** stay held.
+
 ## 0. Start here: four Career timing readings to check first (NEXT-TIMING-FIX, 2026-12-11; NEXT-PANEL-FIX, 2026-12-12)
 
 The owner set **P1, P3, P4 and P6** back to held on 2026-12-11 and, on 2026-12-12, decided to show them again under

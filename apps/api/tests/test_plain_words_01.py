@@ -356,6 +356,7 @@ DOMAIN_QUESTIONS = {
 RAW_CODE = re.compile(r"\b[A-Z]{2,}(?:_[A-Z]+)+\b|\b(?:MATCH|UNKNOWN|UNSUPPORTED)\b")
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("domain", sorted(DOMAIN_QUESTIONS))
 def test_every_domain_answer_gets_the_walkthroughs_terms_and_timing_note(domain: str) -> None:
     (answer,) = _answers(_client(plain_words_enabled=True), DOMAIN_QUESTIONS[domain])

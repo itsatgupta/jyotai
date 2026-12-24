@@ -410,6 +410,7 @@ def test_x18_v2_is_a_labelled_convention_with_md_primary_ad_secondary() -> None:
     assert X18_BASIS_LABEL in principle.source_locator
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_dignity_is_a_calculated_modifier_that_never_changes_a_result() -> None:
     facts: dict[str, object] = {
         "jyotish.d1.house.10.lord": "mars",
@@ -460,6 +461,7 @@ def test_v71_printed_reading_is_recorded() -> None:
     assert _interpretation("bphs.d1.house_lord.10.equals_1.v1").passage_id == PASSAGE_IN_1_READING
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_period_themes_compact_form_with_one_closing() -> None:
     answer = _answer(TENTH_LORD_IN[6], 2028)
     themes = next(s for s in answer.consultation_sections if s.kind == "period_themes")

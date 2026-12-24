@@ -92,6 +92,7 @@ def _spied(*, provisional: bool, birth: dict[str, Any], domain: str) -> tuple[An
 # --- 2. the commentary on the 7th lord in the 12th shows by default ------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("provisional", [False, True])
 def test_the_v56_commentary_shows_by_default_where_its_rule_does(provisional: bool) -> None:
     answer, context = _spied(provisional=provisional, birth=V56_BIRTH, domain="marriage")
@@ -109,6 +110,7 @@ def test_the_v56_commentary_shows_by_default_where_its_rule_does(provisional: bo
     assert paragraph["rule_ids"] == [f"{rule['rule_id']}@{rule['rule_version']}"]
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_a_draft_rule_still_needs_the_toggle_for_its_commentary(no_general_approval: None) -> None:
     """With no general approval the rule is a DRAFT: its commentary only with the toggle, and not
     labelled as shown by default (the web hides it while the toggle is off)."""
@@ -122,6 +124,7 @@ def test_a_draft_rule_still_needs_the_toggle_for_its_commentary(no_general_appro
     assert paragraph["provisional"] is True and not paragraph.get("general_approval", False)
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_view_carries_the_panels_commentaries_on_the_new_charts() -> None:
     """As ``test_timing_fix`` does for its charts: on each chart of this task, both areas, toggle
     off and on, the view's commentaries are the panel's (stand-in writer, no model call); the v.56
@@ -162,6 +165,7 @@ def test_the_view_carries_the_panels_commentaries_on_the_new_charts() -> None:
 # --- 3. no Dasha commentary where the lord's own placement rule is held --------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_running_period_commentaries_about_a_house_lord_carry_their_house() -> None:
     dasha = [s for s in situation_catalogue() if s.type == "dasha_role"]
     assert {s.situation_id: s.lord_of for s in dasha} == {

@@ -26,6 +26,7 @@ from typing import Any
 import anthropic
 import httpx2
 import pytest
+from before_v11 import commentary_v2
 from pydantic import SecretStr, ValidationError
 
 from astrologer.composition.anthropic_messages import AnthropicMessagesTransport
@@ -114,8 +115,9 @@ HELD_OUT_BIRTHS = [
 # --- the general approval, as recorded ------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_shipped_corpus_carries_the_reviewers_general_approval_of_all_35() -> None:
-    corpus = active_commentary_corpus()
+    corpus = commentary_v2()
     assert corpus.release_id == "jyotish.commentary@v2"
     assert len(corpus.records) == 35
     assert Counter(r.status for r in corpus.records) == {"REVIEWER_GENERAL_APPROVAL": 35}
@@ -143,13 +145,14 @@ def test_the_shipped_corpus_carries_the_reviewers_general_approval_of_all_35() -
     assert create_app().state.commentary_library.approved_count == 35
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_recorder_reproduces_the_shipped_corpus_from_the_drafts() -> None:
-    """The shipped JSON is exactly what ``--general-approval`` writes from the DRAFT corpus."""
+    """The corpus before NEXT-V11-REVIEWED is what ``--general-approval`` writes from the drafts."""
     updated, outcome = record_general_approval(
         draft_corpus(), approved_on=date(2026, 12, 6), channel=CHANNEL
     )
     assert len(outcome.recorded) == 35 and outcome.refused == ()
-    assert updated == active_commentary_corpus()
+    assert updated == commentary_v2()
     # A record that could not be shown anyway is refused and named, never approved.
     broken = draft_corpus()
     records = [r.model_dump() for r in broken.records]
@@ -189,6 +192,7 @@ def test_the_general_approval_is_a_human_decision_with_its_own_status() -> None:
     assert not CommentaryLibrary(corpus=owner).active
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_general_approval_promotes_no_rule_releases_no_held_verse_changes_no_guard() -> None:
     # No provisional rule is promoted: the provisional corpus is the one before, every rule in it
     # provisional, the eight Marriage 7th-lord rules still held.
@@ -210,7 +214,7 @@ def test_the_general_approval_promotes_no_rule_releases_no_held_verse_changes_no
     assert "career.natal.lord10_in_7" not in natal and "career.natal.lord10_in_8" not in natal
     assert {s for s in natal if s.startswith("marriage.")} == {"marriage.natal.lord7_in_12"}
     # The guards still apply in full: an edit in the itemised review that fails one is refused.
-    corpus = active_commentary_corpus()
+    corpus = commentary_v2()
     pack = _tick(
         render(corpus), "career.natal.lord10_in_4", "Edit", edit="It will rise. Surely. Soon."
     )
@@ -221,8 +225,9 @@ def test_the_general_approval_promotes_no_rule_releases_no_held_verse_changes_no
     assert updated == corpus
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_itemised_review_after_launch_moves_each_record_on() -> None:
-    corpus = active_commentary_corpus()
+    corpus = commentary_v2()
     pack = render(corpus)
     assert pack.count("- [ ] Approve\n- [ ] Edit\n- [ ] Reject") == 35  # all open
     pack = _tick(pack, "career.natal.lord10_in_4", "Approve", notes="verse 73 fits")
@@ -251,7 +256,7 @@ def test_the_itemised_review_after_launch_moves_each_record_on() -> None:
 
 def test_held_or_paused_placements_are_read_from_the_corpora() -> None:
     held = held_or_paused_placements()
-    assert held[10] == frozenset({7, 8})  # v.72 मद paused, v.76 withheld
+    assert held[10] == frozenset({6, 7, 8, 12})  # v.72 मद paused, v.76 withheld, 6/12 held
     assert held[7] == frozenset({1, 2, 4, 6, 7, 8, 9, 10})  # the eight held Marriage rules
     lords = {s.situation_id: s.lord_of for s in situation_catalogue() if s.type == "synthesis"}
     assert lords == {
@@ -384,6 +389,7 @@ def test_synthetic_charts_with_a_held_or_paused_placement_get_no_synthesis_point
 # --- owner decisions 2 and 4: two at most, 400 words, the label everywhere -----------------------
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_shipped_corpus_runs_the_preview_view_at_v8_with_the_general_approval_label() -> None:
     writer, judge = FakeWriter(), FakeJudge()
     test_client = client(view_writer(writer, judge), commentary=CommentaryLibrary())
@@ -411,6 +417,7 @@ def test_the_shipped_corpus_runs_the_preview_view_at_v8_with_the_general_approva
         assert "Pandit Shastri" not in request.user_payload_json
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_every_career_and_marriage_view_has_at_most_two_commentaries_in_the_owners_order() -> None:
     from test_commentary_01 import BASELINE_BIRTHS
 
@@ -448,16 +455,21 @@ def test_the_label_is_the_same_wherever_a_commentary_is_used() -> None:
     component = (web / "components/AstrologersView.tsx").read_text()
     contracts = (web / "lib/contracts.ts").read_text()
     about = (web / "components/About.tsx").read_text()
-    for label in (GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL):
-        assert f'"{label}"' in component and f'"{label}"' in contracts
+    reading = (web / "components/Reading.tsx").read_text()
+    for label, shown_by in (
+        (GENERAL_APPROVAL_LABEL, component),
+        (REVIEWED_COMMENTARY_LABEL, reading),
+    ):
+        assert f'"{label}"' in shown_by and f'"{label}"' in contracts
     # The About page explains what "general approval" means.
     assert "GENERAL_APPROVAL_LABEL" in about
     assert "itemised review" in component
     # The review pack and the printable pack carry it.
-    assert f"'{GENERAL_APPROVAL_LABEL}'" in (REPO / "docs/review/commentary-review.md").read_text()
-    assert GENERAL_APPROVAL_LABEL in (REPO / "docs/review/sitting-2-pack.md").read_text()
+    for pack in ("commentary-review.md", "sitting-2-pack.md"):
+        assert REVIEWED_COMMENTARY_LABEL in (REPO / "docs/review" / pack).read_text()
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_health_page_reports_the_view_version_the_preview_runs() -> None:
     unlocked = client(view_writer(FakeWriter(), FakeJudge()), commentary=CommentaryLibrary())
     health = unlocked.get("/health/explainer", headers={PREVIEW_HEADER: TOKEN}).json()

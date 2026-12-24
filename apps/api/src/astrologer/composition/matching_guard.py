@@ -24,6 +24,7 @@ from typing import Final
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.comparison_guard import RANKING_LANGUAGE
 from astrologer.composition.evaluative_guard import EVALUATIVE_LANGUAGE
+from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.marriage_guard import marriage_wording_violation
 
 MATCHING_VERDICT: Final = re.compile(
@@ -61,3 +62,9 @@ def matching_wording_violation(text: str) -> str | None:
     if (word := child_wording_violation(text)) is not None:
         return f"child_wording:{word.lower()}"
     return None
+
+
+def matching_reading_violation(text: str) -> str | None:
+    """As :func:`matching_wording_violation`, for a reading: the owner's fear rule too
+    (``fear_guard``, NEXT-V11-REVIEWED)."""
+    return matching_wording_violation(text) or fear_sweep_violation(text)

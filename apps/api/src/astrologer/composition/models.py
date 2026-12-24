@@ -316,6 +316,12 @@ class CareerSynthesis(_FrozenModel):
     year: int
     reviewed_claim_ids: tuple[str, ...] = ()
     withheld_claim_ids: tuple[str, ...] = ()
+    # Why their wording is not shown, where it is not v.72's or v.76's source verification
+    # (NEXT-V11-REVIEWED: a rule held by the owner's fear sweep).
+    withheld_reason: str = Field(
+        default="pending source verification",
+        exclude_if=lambda value: value == "pending source verification",
+    )
     links: tuple[SynthesisLink, ...] = ()
     year_spanning_claim_ids: tuple[str, ...] = ()
     out_of_scope: tuple[str, ...] = ()
@@ -517,7 +523,11 @@ ProvisionalBadge = Literal[
     "Provisional · medium confidence",
     "Provisional · low confidence",
     "Approved by Pandit Shastri (general approval); itemised review after launch",
+    "Reviewed by Pandit Shastri",
 ]
+ItemApproval = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"]
+SHOWN_BY_DEFAULT: Final = frozenset({"REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"})
+"""The approvals under which a provisional item is shown without the beta toggle."""
 
 
 class ProvisionalJustificationView(_FrozenModel):
@@ -570,22 +580,26 @@ class ProvisionalInterpretation(_FrozenModel):
     # signification term of a graha or bhava, tagged for this domain).
     # NEXT-GENERAL-APPROVAL: "timing" (a Career timing reading, P1–P6; see ``periods``).
     kind: Literal["rule", "signification", "timing"] = "rule"
-    approval: Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL"] = "DRAFT"
+    # NEXT-V11-REVIEWED: REVIEWER_APPROVED once he approved the item (its badge "Reviewed by Pandit
+    # Shastri", with the date in ``reviewed_on``); it stays apart from the reviewed answer text.
+    approval: ItemApproval = "DRAFT"
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
     # A timing reading's calculated Dasha periods in the asked range, with their dates ("Saturn
     # Mahadasha (primary): 1 Jan 2030 to 1 Jan 2049."); serialized only when present.
     periods: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
 
 
 # The labels a commentary carries wherever it is used (the web shows the one the API sends; a test
-# keeps the web's copies equal).  "Reviewed commentary": the reviewer approved it item by item.
+# keeps the web's copies equal).  "Reviewed by Pandit Shastri" ("Reviewed commentary" before
+# NEXT-V11-REVIEWED): the reviewer approved it.
 # NEXT-COMMENTARY-02: the general-approval label, for the reviewer's general approval of the whole
 # set for launch with the itemised review after launch (owner's record, 2026-12-06).
-REVIEWED_COMMENTARY_LABEL: Final = "Reviewed commentary"
+REVIEWED_COMMENTARY_LABEL: Final = "Reviewed by Pandit Shastri"
 GENERAL_APPROVAL_LABEL: Final = (
     "Approved by Pandit Shastri (general approval); itemised review after launch"
 )
 CommentaryLabel = Literal[
-    "Reviewed commentary",
+    "Reviewed by Pandit Shastri",
     "Approved by Pandit Shastri (general approval); itemised review after launch",
 ]
 
@@ -593,14 +607,16 @@ CommentaryLabel = Literal[
 class ShownCommentary(_FrozenModel):
     """NEXT-COMMENTARY-01: a commentary the Astrologer's view or, since NEXT-TIMING-FIX, the "In
     plain words" panel shows: its id and version, the reviewer who unlocked it and the sources it
-    rests on.  ``label`` is what the web shows with it (NEXT-COMMENTARY-02: "Reviewed commentary"
-    after the itemised review, the general-approval label before it)."""
+    rests on.  ``label`` is what the web shows with it (NEXT-COMMENTARY-02: "Reviewed by
+    Pandit Shastri" once he approved it, the general-approval label before it)."""
 
     commentary_id: str
     commentary_version: str
     label: CommentaryLabel
     reviewer: str
     sources: tuple[str, ...] = ()
+    # NEXT-V11-REVIEWED: the date of the expert's review, shown with it ("23 Dec 2026").
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 # NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough (the live model's
@@ -658,6 +674,8 @@ class PlainWordsParagraph(_FrozenModel):
     # NEXT-GENERAL-APPROVAL: a paragraph about an item the reviewer's general approval covers:
     # shown by default, with ``badge`` the general-approval label; serialized only when true.
     general_approval: bool = Field(default=False, exclude_if=lambda value: not value)
+    # NEXT-V11-REVIEWED: the date of the expert's review, shown with the label ("23 Dec 2026").
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
     # NEXT-TIMING-FIX: the commentary a "commentary" paragraph shows (its text verbatim), with the
     # label, the reviewer and the sources; ``badge`` repeats the label, so a web app older than
     # this field still shows it.  Serialized only on such a paragraph.

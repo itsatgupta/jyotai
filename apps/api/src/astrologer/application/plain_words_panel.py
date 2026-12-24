@@ -77,6 +77,7 @@ from astrologer.astrology.dasha import DashaChain, DashaLord, lord_for_nakshatra
 from astrologer.composition.models import (
     DETERMINISTIC_EXPLAINER_VERSION,
     DETERMINISTIC_TEMPLATE_VERSION,
+    SHOWN_BY_DEFAULT,
     DetailedComposedAnswer,
     PlainWordsExplanation,
     PlainWordsParagraph,
@@ -181,6 +182,14 @@ PROVISIONAL_LEAD: Final = "In plain words, the provisional item above means ({la
 # label, not the reading's: the reading's is the paragraph's badge.
 GENERAL_APPROVAL_LEAD: Final = (
     "In plain words, the reading above under general approval means ({label}): {text}"
+)
+# NEXT-V11-REVIEWED: the same two wordings for the readings the reviewer approved.
+REVIEWED_LEAD: Final = (
+    "In plain words, the reading above reviewed by Pandit Shastri means ({label}): {text}"
+)
+REVIEWED_TIMING_NOTE: Final = (
+    "The dates of the timing readings shown are those of the calculated Dasha periods, not the "
+    "dates of events."
 )
 GENERAL_APPROVAL_TIMING_NOTE: Final = (
     "The timing readings shown under general approval have not been reviewed one by one yet. "
@@ -479,10 +488,7 @@ class PlainWordsPanel:
             *(() if shows_provisional else ("provisional",)),
         }
         paragraphs += self._terms(domain, shown_text, panel_text, skip)
-        readings = any(
-            item.kind == "timing" and item.approval == "REVIEWER_GENERAL_APPROVAL"
-            for item in shown_items
-        )
+        readings = {item.approval for item in shown_items if item.kind == "timing"}
         paragraphs.append(_timing_note(answer, domain, packet, readings=readings))
         paragraphs += self._provisional(shown_items)
         # NEXT-TIMING-FIX: chosen and placed last, so that nothing above (the terms, the rules,
@@ -529,7 +535,7 @@ class PlainWordsPanel:
         by_default = {
             item.rule_id
             for item in answer.provisional_interpretations
-            if item.approval == "REVIEWER_GENERAL_APPROVAL"
+            if item.approval in SHOWN_BY_DEFAULT
         }
         paragraphs[len(walkthroughs) : len(walkthroughs)] = [
             _commentary_paragraph(item, rules_by_default=by_default) for item in commentaries
@@ -615,14 +621,18 @@ class PlainWordsPanel:
             if record is None or record.kind not in {"provisional", "timing_reading"}:
                 continue
             approved = item.approval == "REVIEWER_GENERAL_APPROVAL"
+            reviewed = item.approval == "REVIEWER_APPROVED"
             lead = GENERAL_APPROVAL_LEAD if approved else PROVISIONAL_LEAD
+            if reviewed:
+                lead = REVIEWED_LEAD
             paragraph = _rule_paragraph("provisional", lead, item.statement, record)
             paragraphs.append(
                 paragraph.model_copy(
                     update={
-                        "provisional": True,
+                        "provisional": not reviewed,
                         "badge": item.badge,
                         "general_approval": approved,
+                        "reviewed_on": item.reviewed_on,
                     }
                 )
             )
@@ -752,12 +762,14 @@ def _commentary_paragraph(
         provisional=situation.provisional or record.status != "REVIEWER_APPROVED",
         general_approval=by_default and record.status == "REVIEWER_GENERAL_APPROVAL",
         badge=record.label,
+        reviewed_on=record.reviewed_on,
         commentary=ShownCommentary(
             commentary_id=record.commentary_id,
             commentary_version=record.commentary_version,
             label=record.label,
             reviewer=REVIEWER_NAME,
             sources=record.sources,
+            reviewed_on=record.reviewed_on,
         ),
     )
 
@@ -1042,10 +1054,10 @@ def _timing_note(
     domain: str,
     packet: PlainWordsPacket,
     *,
-    readings: bool = False,
+    readings: Collection[str] = (),
 ) -> PlainWordsParagraph:
     """The answer's timing position in plain words; never a status code.  ``readings``: the
-    answer also shows Career timing readings under general approval."""
+    approvals of the Career timing readings the answer also shows."""
     has_periods = any(item.kind == "period" for item in packet.items)
     name = _DOMAIN_NAMES.get(domain, domain)
     if answer.career_comparison is not None:
@@ -1058,8 +1070,10 @@ def _timing_note(
         text = TIMING_NOTES["domain_periods"].format(domain=name)
     else:
         text = TIMING_NOTES["domain_natal"].format(domain=name)
-    if readings:
+    if "REVIEWER_GENERAL_APPROVAL" in readings:
         text = f"{text} {GENERAL_APPROVAL_TIMING_NOTE}"
+    elif "REVIEWER_APPROVED" in readings:
+        text = f"{text} {REVIEWED_TIMING_NOTE}"
     cites = [item.id for item in packet.items if item.label == "timing status"]
     return PlainWordsParagraph(
         topic="no_date_or_ranking",

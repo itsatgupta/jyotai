@@ -55,7 +55,11 @@ from astrologer.composition.astro_view import (
     ViewRule,
 )
 from astrologer.composition.children_guard import CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE
-from astrologer.composition.models import GENERAL_APPROVAL_LABEL, DetailedComposedAnswer
+from astrologer.composition.models import (
+    GENERAL_APPROVAL_LABEL,
+    SHOWN_BY_DEFAULT,
+    DetailedComposedAnswer,
+)
 from astrologer.composition.plain_words import PLANETS, _entities
 from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
 from astrologer.knowledge.plain_words_paraphrases import ParaphraseRecord, statement_sha256
@@ -369,7 +373,8 @@ def build_astro_view_input(
                 f"prov:v{index}",
                 "provisional item",
                 provisional.statement,
-                general_approval=provisional.approval == "REVIEWER_GENERAL_APPROVAL",
+                # NEXT-V11-REVIEWED: the view (off) gives a reviewed reading the weaker label.
+                general_approval=provisional.approval in SHOWN_BY_DEFAULT,
             )
     # NEXT-PANEL-FIX-2 (v8): the label of the readings under general approval, rendered by the app
     # from its reference (the models read its role only).

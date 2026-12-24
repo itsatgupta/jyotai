@@ -48,7 +48,7 @@ from astrologer.composition.transit_models import (
     TransitsPanel,
     TransitsResponse,
 )
-from astrologer.knowledge.owner_approval import reading_label
+from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.transit_interpretation import (
     TransitInterpretationCorpus,
     TransitReading,
@@ -272,7 +272,11 @@ def _shown(planet: GocharaPlanet, zone: ZoneInfo) -> TransitShown:
 
 
 def transits_panel(
-    snapshot: GocharaSnapshot, timezone: str, readings: Sequence[TransitReading] = ()
+    snapshot: GocharaSnapshot,
+    timezone: str,
+    readings: Sequence[TransitReading] = (),
+    *,
+    pending: bool = True,
 ) -> TransitsPanel:
     """How each transit house is counted, one paragraph per occupied sign; each sentence once;
     Saturn's and Jupiter's readings, with their label, after the sign each is in."""
@@ -312,7 +316,10 @@ def transits_panel(
         bodies = {member.body.value for member in members}
         paragraphs += [
             TransitParagraph(
-                topic="reading", text=reading.text, label=reading_label(reading.status)
+                topic="reading",
+                text=reading.text,
+                label=reading_label(reading.status),
+                reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
             )
             for reading in readings
             if reading.body in bodies
@@ -321,7 +328,7 @@ def transits_panel(
         TransitParagraph(topic="dates", text=DATES_SENTENCE.format(timezone=timezone)),
         TransitParagraph(topic="nodes", text=NODES_SENTENCE),
     ]
-    if not readings:
+    if pending and not readings:
         paragraphs.append(TransitParagraph(topic="pending", text=PENDING_READINGS_NOTE))
     texts = say_once([paragraph.text for paragraph in paragraphs])
     return TransitsPanel(
@@ -384,11 +391,15 @@ def build_transits(
     notes = (
         HIGHLIGHT_NOTE,
         NO_VERDICT_NOTE,
-        *(() if allowed else (PENDING_READINGS_NOTE,)),
+        *(() if available else (PENDING_READINGS_NOTE,)),
         TIMEZONE_NOTE.format(timezone=timezone),
         METHOD_NOTE,
     )
-    panel = transits_panel(snapshot, timezone, allowed) if include_panel else None
+    panel = (
+        transits_panel(snapshot, timezone, allowed, pending=not available)
+        if include_panel
+        else None
+    )
     _guarded(
         [
             lead,
@@ -410,6 +421,7 @@ def build_transits(
             house_from_moon=reading.house_from_moon,
             text=text,
             label=reading_label(reading.status),
+            reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
             source_ids=reading.source_ids,
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)

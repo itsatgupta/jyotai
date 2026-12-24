@@ -84,13 +84,18 @@ def _quote(text: str) -> list[str]:
 def _status_line(item: ProvisionalRule | ProvisionalSignification) -> str:
     """NEXT-GENERAL-APPROVAL: still pending the itemised review; shown by default or not."""
     register = active_general_approvals()
-    covered = register.status(item) == "REVIEWER_GENERAL_APPROVAL" and register.approval
-    shown = (
-        f"shown by default under your general approval ({register.approval.approved_on})"
-        if covered and register.approval is not None
-        else "not covered by your general approval"
-    )
-    return f"- **Status:** {item.justification.status.value} — pending expert review; {shown}"
+    status = register.status(item)
+    pending = "pending expert review"
+    shown = "not covered by your general approval"
+    if status == "REVIEWER_GENERAL_APPROVAL" and register.approval is not None:
+        shown = f"shown by default under your general approval ({register.approval.approved_on})"
+    elif status == "REVIEWER_APPROVED" and register.review is not None:
+        pending = f"approved by you as part of the packs as a whole ({register.review.approved_on})"
+        shown = "shown by default"
+    elif status == "HELD":
+        pending = "approved by you as part of the packs as a whole"
+        shown = "held from display by the owner's fear rule"
+    return f"- **Status:** {item.justification.status.value} — {pending}; {shown}"
 
 
 def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:

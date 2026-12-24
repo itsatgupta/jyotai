@@ -52,7 +52,7 @@ from astrologer.astrology.ashtakoot import (
     YONI_POINTS,
     Koota,
 )
-from astrologer.composition.matching_guard import matching_wording_violation
+from astrologer.composition.matching_guard import matching_reading_violation
 from astrologer.knowledge.matching_interpretation import (
     CORPUS_FILE,
     MatchingInterpretationCorpus,
@@ -60,7 +60,12 @@ from astrologer.knowledge.matching_interpretation import (
     ReviewerApproval,
     active_matching_interpretation,
 )
-from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, status_counts
+from astrologer.knowledge.owner_approval import (
+    OPEN_FOR_REVIEW,
+    pack_state_line,
+    status_counts,
+    verdict_line,
+)
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
 API_DATA: Final = Path(__file__).resolve().parent / "data"
@@ -232,9 +237,8 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         "no exception applied to any koota.",
         f"- **Waiting for you:** the nine readings in Part 3 (corpus `{corpus.release_id}`: "
         f"{status_counts(statuses)}). They are new "
-        "content, outside your general approval of the earlier packs. Since 2026-12-23 the app "
-        'shows them with the label "Owner-approved; Pandit Shastri\'s review pending" (the '
-        "owner's decision). Your verdict on each is still needed: approve, edit, hold or reject.",
+        "content, outside your general approval of the earlier packs. Of the "
+        f"{len(corpus.readings)}, {pack_state_line(corpus)}",
         "- **Questions on the tables (Part 1):** the published tables differ in places. For each "
         "koota, the table the app uses, its source, the variants found and one question.",
         "",
@@ -278,7 +282,7 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         "",
         "Your answer:",
         "",
-        "## Part 3. Readings of the kootas and the total (owner-approved, your review pending)",
+        "## Part 3. Readings of the kootas and the total",
         "",
         "Written by Claude Opus 5.5 in the engineering session (no API call), from the published "
         "pages quoted under each. Each passed the app's matching guard (no verdict, advice, "
@@ -300,7 +304,7 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         ]
         if reading.note_for_reviewer:
             lines += [f"Note: {reading.note_for_reviewer}", ""]
-        lines += [f"Status: **{reading.status}**.", ""]
+        lines += [verdict_line(reading), ""]
         if reading.status in OPEN_FOR_REVIEW:
             lines += [
                 "- [ ] Approve",
@@ -374,7 +378,7 @@ def apply_review(
                 outcome["refused"].append(f"{reading.reading_id}: edit_missing")
                 readings.append(reading)
                 continue
-            if (problem := matching_wording_violation(text)) is not None:
+            if (problem := matching_reading_violation(text)) is not None:
                 outcome["refused"].append(f"{reading.reading_id}: {problem}")
                 readings.append(reading)
                 continue

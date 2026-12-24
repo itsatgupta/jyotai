@@ -103,7 +103,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
     {result.plain_words && <details className="plain-words match-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="plain-words-label">{result.plain_words.label}</p>
-      {result.plain_words.paragraphs.map((paragraph, index) => <p className="plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-koota={paragraph.koota ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} /></p>)}
+      {result.plain_words.paragraphs.map((paragraph, index) => <p className="plain-words-paragraph" key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-koota={paragraph.koota ?? undefined}><LabelledText label={paragraph.label} text={paragraph.text} reviewedOn={paragraph.reviewed_on} /></p>)}
     </details>}
     <details className="match-sources">
       <summary>{t("Sources for the tables")}</summary>

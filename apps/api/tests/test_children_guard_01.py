@@ -356,6 +356,7 @@ def test_the_children_answer_stays_for_other_children_questions() -> None:
         assert child_wording_violation(text) is None
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_wealth_v12_item_shows_the_putra_gloss() -> None:
     (answer,) = _answer(SECOND_IN_5, "What does my chart say about wealth?").answers
     (item,) = [
@@ -723,6 +724,7 @@ def test_glossable_terms_and_house_names_are_not_source_clauses(text: str) -> No
     assert source_child_clause(text) is None
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("rule_id", sorted(HELD_VERSES))
 def test_a_source_verse_with_a_child_clause_shows_the_held_notice(rule_id: str) -> None:
     house, clause = HELD_VERSES[rule_id]
@@ -746,6 +748,7 @@ def test_a_source_verse_with_a_child_clause_shows_the_held_notice(rule_id: str) 
     assert item.justification.interpretive_reasoning == rule.justification.interpretive_reasoning
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_wealth_vv_10_and_17_show_the_held_notice_in_the_answer() -> None:
     for birth_house in (2, 10):
         rule_id = next(rid for rid, (house, _) in HELD_VERSES.items() if house == birth_house)
@@ -818,6 +821,7 @@ def test_suta_with_its_gloss_passes() -> None:
     )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_v12_reasoning_glosses_sutabhava() -> None:
     (active,) = [rule for rule in GLOSS_REVISIONS if rule.rule_id == RULE_2_IN_5_WEALTH.rule_id]
     reasoning = active.justification.interpretive_reasoning

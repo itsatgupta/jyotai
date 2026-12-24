@@ -19,7 +19,7 @@ the open tab ("Delete my data" clears them).
 """
 
 import logging
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -44,14 +44,17 @@ from astrologer.astrology.ashtakoot import (
     sides,
 )
 from astrologer.astrology.chart import Chart, format_degree_in_sign
-from astrologer.composition.matching_guard import matching_wording_violation
+from astrologer.composition.matching_guard import (
+    matching_reading_violation,
+    matching_wording_violation,
+)
 from astrologer.composition.no_repeat import say_once
 from astrologer.knowledge.matching_interpretation import (
     MatchingInterpretationCorpus,
     MatchingReading,
     active_matching_interpretation,
 )
-from astrologer.knowledge.owner_approval import reading_label
+from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.localization.models import Localization, localization_field
 
 _LOGGER = logging.getLogger(__name__)
@@ -156,6 +159,8 @@ class MatchingParagraph(BaseModel):
     koota: Koota | None = None
     # A reading's label (topic "reading"); left out of every other paragraph.
     label: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-V11-REVIEWED: the date of the expert's review, shown with the label ("23 Dec 2026").
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class MatchingPanel(BaseModel):
@@ -185,6 +190,8 @@ class ShownReading(BaseModel):
     koota: Koota | None
     text: str
     label: str
+    # NEXT-V11-REVIEWED: the date of the expert's review, shown with the label ("23 Dec 2026").
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
     sources: tuple[str, ...]
 
 
@@ -322,7 +329,15 @@ def matching_panel(
         if reading is None:
             return ()
         label = reading_label(reading.status)
-        return (MatchingParagraph(topic="reading", koota=koota, text=reading.text, label=label),)
+        return (
+            MatchingParagraph(
+                topic="reading",
+                koota=koota,
+                text=reading.text,
+                label=label,
+                reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
+            ),
+        )
 
     paragraphs = [
         MatchingParagraph(
@@ -397,9 +412,12 @@ class MatchingWordingError(RuntimeError):
     """A fixed matching text failed its wording guard (a code defect; never shown)."""
 
 
-def _guarded(texts: Sequence[str]) -> None:
+def _guarded(
+    texts: Sequence[str],
+    violation: Callable[[str], str | None] = matching_wording_violation,
+) -> None:
     for text in texts:
-        if (problem := matching_wording_violation(text)) is not None:
+        if (problem := violation(text)) is not None:
             _LOGGER.error("matching_wording_violation guard=%s", problem.split(":", 1)[0])
             raise MatchingWordingError(problem)
 
@@ -458,11 +476,12 @@ def build_matching(
             koota=Koota(reading.koota) if reading.koota else None,
             text=text,
             label=reading_label(reading.status),
+            reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
             sources=tuple(source.url for source in reading.sources),
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)
     )
-    _guarded([reading.text for reading in readings])
+    _guarded([reading.text for reading in readings], matching_reading_violation)
     used = sorted({source for item in result.kootas for source in KOOTA_SOURCES[item.koota]})
     return MatchingResponse(
         methodology=METHODOLOGY,

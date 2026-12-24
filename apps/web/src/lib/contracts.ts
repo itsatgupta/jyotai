@@ -189,9 +189,11 @@ export type ProvisionalInterpretation = {
   rule_id: string;
   rule_version: string;
   tier: "provisional";
-  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel;
+  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel | ReviewedLabel;
+  /** NEXT-V11-REVIEWED: the date of the expert's review ("23 Dec 2026"), with the reviewed label. */
+  reviewed_on?: string;
   /** NEXT-GENERAL-APPROVAL: absent from an API older than this field (read as DRAFT). */
-  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL";
+  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED";
   domain: string;
   placement_explanation: string;
   statement: string;
@@ -222,6 +224,8 @@ export type PlainWordsParagraph = {
   badge?: string;
   /** NEXT-GENERAL-APPROVAL: the paragraph explains an item under general approval (shown by default). */
   general_approval?: boolean;
+  /** NEXT-V11-REVIEWED: the date of the expert's review, on a paragraph with the reviewed label. */
+  reviewed_on?: string;
   /** NEXT-TIMING-FIX: on a "commentary" paragraph, the commentary with its label, reviewer and sources
    * (`badge` repeats the label). */
   commentary?: ShownCommentary;
@@ -260,16 +264,18 @@ export type PlainWordsExplanation = {
 export type AstroViewSegment = { text: string; commentary?: string };
 export type AstroViewParagraph = { text: string; cites: string[]; segments?: AstroViewSegment[] };
 /** NEXT-COMMENTARY-01: a commentary the view shows, unlocked by the expert reviewer.
- * NEXT-COMMENTARY-02: `label` is what the reader sees with it: "Reviewed commentary" after his
- * item-by-item review, or the general-approval label before it (owner's record, 2026-12-06). */
+ * NEXT-COMMENTARY-02: `label` is what the reader sees with it: "Reviewed by Pandit Shastri" once
+ * he approved it, or the general-approval label before it (owner's record, 2026-12-06). */
 export type GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
-export type CommentaryLabel = "Reviewed commentary" | GeneralApprovalLabel;
+export type ReviewedLabel = "Reviewed by Pandit Shastri";
+export type CommentaryLabel = ReviewedLabel | GeneralApprovalLabel;
 export type ShownCommentary = {
   commentary_id: string;
   commentary_version: string;
   label: CommentaryLabel;
   reviewer: string;
   sources: string[];
+  reviewed_on?: string;
 };
 
 /** NEXT-ASTRO-VIEW-01: the AI-written explanation under the panel, fetched after the answer is
@@ -638,10 +644,10 @@ export type KootaResult = { koota: KootaId; name: string; max_points: number; po
 export type MarsPlacement = { mars_sign: string; from_lagna: number; from_moon: number; from_venus: number };
 export type MatchPerson = { chart: "first" | "second"; side: MatchSide; display_name?: string | null; moon: { sign: string; degree_in_sign: string; nakshatra: string; pada: number }; moon_degree_dms: string; lagna_sign: string; mars: MarsPlacement; mars_line: string };
 export type TableSource = { source_id: string; title: string; url: string; accessed_on: string; cites: string; note: string };
-export type MatchingParagraph = { topic: string; text: string; label?: string | null; koota?: KootaId | null };
+export type MatchingParagraph = { topic: string; text: string; label?: string | null; reviewed_on?: string; koota?: KootaId | null };
 export type MatchingPanel = { template_version: string; label: string; model_id: "none"; paragraphs: MatchingParagraph[] };
 export type MatchingReply = { kind: "child" | "health" | "advice" | "mars" | "ranking" | "meaning" | "other"; text: string };
-export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; sources: string[] };
+export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; reviewed_on?: string; sources: string[] };
 export type MatchingResponse = {
   localization?: Localization;
   response_version: string;
@@ -678,11 +684,11 @@ export type YogaShown = {
   source_note?: string;
 };
 
-export type YogaParagraph = { topic: "lagna" | "aspects" | "yoga" | "reading" | "pending"; text: string; label?: string | null; yoga_id?: string | null; heading?: string | null };
+export type YogaParagraph = { topic: "lagna" | "aspects" | "yoga" | "reading" | "pending"; text: string; label?: string | null; reviewed_on?: string; yoga_id?: string | null; heading?: string | null };
 
 export type YogasPanel = { template_version: string; label: string; model_id: "none"; paragraphs: YogaParagraph[] };
 
-export type ShownYogaReading = { reading_id: string; kind: string; text: string; label: string; source_ids: string[] };
+export type ShownYogaReading = { reading_id: string; kind: string; text: string; label: string; reviewed_on?: string; source_ids: string[] };
 
 export type YogaSource = { source_id: string; work: string; locator: string; quote: string; url?: string | null; cite: string; note?: string };
 
@@ -715,11 +721,11 @@ export type VargaPoint = {
   same_sign: boolean;
 };
 
-export type VargaParagraph = { topic: "method" | "point" | "reading" | "pending"; text: string; label?: string | null; body?: string | null };
+export type VargaParagraph = { topic: "method" | "point" | "reading" | "pending"; text: string; label?: string | null; reviewed_on?: string; body?: string | null };
 
 export type VargaPanel = { template_version: string; label: string; model_id: "none"; chart_type: VargaKey; paragraphs: VargaParagraph[] };
 
-export type ShownVargaReading = { reading_id: string; chart_type: VargaKey; text: string; label: string; source_ids: string[] };
+export type ShownVargaReading = { reading_id: string; chart_type: VargaKey; text: string; label: string; reviewed_on?: string; source_ids: string[] };
 
 export type VargaSource = { source_id: string; work: string; locator: string; quote: string; url?: string | null; cite: string; note?: string };
 
@@ -778,11 +784,11 @@ export type TransitShown = {
   moon_line?: string | null;
 };
 
-export type TransitParagraph = { topic: "basis" | "sign" | "reading" | "dates" | "nodes" | "pending"; text: string; label?: string | null; heading?: string | null };
+export type TransitParagraph = { topic: "basis" | "sign" | "reading" | "dates" | "nodes" | "pending"; text: string; label?: string | null; reviewed_on?: string; heading?: string | null };
 
 export type TransitsPanel = { template_version: string; label: string; model_id: "none"; paragraphs: TransitParagraph[] };
 
-export type ShownTransitReading = { reading_id: string; body: string; house_from_moon: number; text: string; label: string; source_ids: string[] };
+export type ShownTransitReading = { reading_id: string; body: string; house_from_moon: number; text: string; label: string; reviewed_on?: string; source_ids: string[] };
 
 export type TransitsResponse = {
   localization?: Localization;

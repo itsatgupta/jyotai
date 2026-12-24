@@ -482,6 +482,7 @@ def test_children_answers_show_no_other_domain_term_and_pass_every_guard(
     )
 
 
+@pytest.mark.usefixtures("before_v11_reviewed")
 def test_the_flag_off_shows_only_items_under_general_approval() -> None:
     # NEXT-GENERAL-APPROVAL: was "no item at all" until 2026-12-11.
     items = _answer("fifth_in_9", OUTLOOK).provisional_interpretations

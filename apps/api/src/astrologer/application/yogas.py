@@ -51,15 +51,15 @@ from astrologer.composition.yoga_models import (
     YogasPanel,
     YogasResponse,
 )
-from astrologer.knowledge.owner_approval import reading_label
+from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.yoga_interpretation import (
     COMBUSTION_SOURCE_ID,
     CONDITION_SOURCES,
     NO_VERSE_LOCATED,
-    YOGA_SOURCES,
     YogaInterpretationCorpus,
     YogaReading,
     active_yoga_interpretation,
+    shown_source,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -512,7 +512,11 @@ def heading(fact: YogaFact) -> str:
 
 
 def yogas_panel(
-    chart: Chart, facts: Sequence[YogaFact], readings: Sequence[YogaReading] = ()
+    chart: Chart,
+    facts: Sequence[YogaFact],
+    readings: Sequence[YogaReading] = (),
+    *,
+    pending: bool = True,
 ) -> YogasPanel | None:
     """The walkthrough of ``facts`` (None when no yoga is shown), each sentence said once; the
     reading of each kind, with its label, after the last yoga of that kind."""
@@ -539,10 +543,13 @@ def yogas_panel(
         if last[fact.kind] == index and (reading := by_kind.get(fact.kind)) is not None:
             paragraphs.append(
                 YogaParagraph(
-                    topic="reading", text=reading.text, label=reading_label(reading.status)
+                    topic="reading",
+                    text=reading.text,
+                    label=reading_label(reading.status),
+                    reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
                 )
             )
-    if not readings:
+    if pending and not readings:
         paragraphs.append(YogaParagraph(topic="pending", text=PENDING_READINGS_NOTE))
     texts = say_once([paragraph.text for paragraph in paragraphs])
     by_id = {fact.yoga_id: fact for fact in facts}
@@ -626,11 +633,11 @@ def build_yogas(
     _guarded([reading.text for reading in allowed], reading_violation)
     if not shown:
         notes: tuple[str, ...] = (NONE_MET_NOTE, CHECKED_NOTE)
-    elif allowed:
+    elif allowed or available:
         notes = (NO_VERDICT_NOTE, CHECKED_NOTE)
     else:
         notes = (NO_VERDICT_NOTE, PENDING_READINGS_NOTE, CHECKED_NOTE)
-    panel = yogas_panel(chart, facts, allowed) if include_panel else None
+    panel = yogas_panel(chart, facts, allowed, pending=not available) if include_panel else None
     _guarded(
         [
             lead,
@@ -649,6 +656,7 @@ def build_yogas(
             kind=reading.kind,
             text=text,
             label=reading_label(reading.status),
+            reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
             source_ids=reading.source_ids,
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)
@@ -665,8 +673,8 @@ def build_yogas(
         yogas=shown,
         notes=notes,
         sources=(
-            *(YOGA_SOURCES[sid] for sid in conditions),
-            *(YOGA_SOURCES[sid].model_copy(update={"note": ""}) for sid in of_readings),
+            *(shown_source(sid) for sid in conditions),
+            *(shown_source(sid).model_copy(update={"note": ""}) for sid in of_readings),
         ),
         plain_words=panel,
         interpretation_release=corpus.release_id,
