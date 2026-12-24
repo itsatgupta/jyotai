@@ -1,6 +1,6 @@
 {
   "register_id": "jyotish.general-approval",
-  "version": "v4",
+  "version": "v5",
   "approval": {
     "reviewer": "Pandit Shastri",
     "qualification": "Acharya",
@@ -354,7 +354,14 @@
         "career"
       ],
       "content_sha256": "7973c5b52db579bab8c3dc6bc97c5a92c3fd1d76f89757403882997fe979c5ce",
-      "status": "REVIEWER_GENERAL_APPROVAL"
+      "status": "REVIEWER_APPROVED",
+      "review": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-24",
+        "channel": "P1 and P6 approved as written; relayed by the project owner (Atul) on 2026-12-24; written confirmation kept by the owner",
+        "scope": "P1 and P6 approved as written: P1 stays with the tenth lord; P6 keeps its word split and wording. The Hindi of their plain words is approved as written too."
+      }
     },
     {
       "kind": "timing",
@@ -414,7 +421,14 @@
         "career"
       ],
       "content_sha256": "ce0b25929c7b9b8577ffa34265b622d6e214f911b2fbbf58cadb5016fe2313e9",
-      "status": "REVIEWER_GENERAL_APPROVAL"
+      "status": "REVIEWER_APPROVED",
+      "review": {
+        "reviewer": "Pandit Shastri",
+        "qualification": "Acharya",
+        "approved_on": "2026-12-24",
+        "channel": "P1 and P6 approved as written; relayed by the project owner (Atul) on 2026-12-24; written confirmation kept by the owner",
+        "scope": "P1 and P6 approved as written: P1 stays with the tenth lord; P6 keeps its word split and wording. The Hindi of their plain words is approved as written too."
+      }
     }
   ]
 }

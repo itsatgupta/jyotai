@@ -406,7 +406,9 @@ function ProvisionalBadge({ label, reviewedOn }: { label: ProvisionalInterpretat
 /** The readings Pandit Shastri approved (NEXT-V11-REVIEWED), or that his general approval covers
  * (NEXT-GENERAL-APPROVAL), shown by default under one label and apart from the reviewed answer; each carries the label again in the evidence. */
 function ApprovedReadings({ items, heading, note, className }: { items: ProvisionalInterpretation[]; heading: string; note: string; className: string }) {
-  return <section className={className} aria-label={t(heading)}><h4>{t(heading)}</h4><ProvisionalBadge label={items[0].badge} reviewedOn={items[0].reviewed_on} /><p className="provisional-note">{t(note)} <a href="#about-review-labels">{t("What the review labels mean")}</a></p>{items.map((item) => <article className="provisional-item" key={item.rule_id}><p className="provisional-placement">{item.placement_explanation}</p><p lang={textLanguage(item.statement)}>{item.statement}</p>{item.periods && item.periods.length > 0 && <ul className="general-approval-periods">{item.periods.map((period) => <li key={period}>{period}</li>)}</ul>}</article>)}</section>;
+  // NEXT-V124: one label for the section, or one per reading where their dates differ.
+  const dated = items.some((item) => item.reviewed_on !== items[0].reviewed_on);
+  return <section className={className} aria-label={t(heading)}><h4>{t(heading)}</h4>{!dated && <ProvisionalBadge label={items[0].badge} reviewedOn={items[0].reviewed_on} />}<p className="provisional-note">{t(note)} <a href="#about-review-labels">{t("What the review labels mean")}</a></p>{items.map((item) => <article className="provisional-item" key={item.rule_id}>{dated && <ProvisionalBadge label={item.badge} reviewedOn={item.reviewed_on} />}<p className="provisional-placement">{item.placement_explanation}</p><p lang={textLanguage(item.statement)}>{item.statement}</p>{item.periods && item.periods.length > 0 && <ul className="general-approval-periods">{item.periods.map((period) => <li key={period}>{period}</li>)}</ul>}</article>)}</section>;
 }
 
 /** NEXT-PROVISIONAL-01: matched draft provisional rules, kept apart from the reviewed answer. */

@@ -255,8 +255,7 @@ def render_open() -> str:
         "Sanskrit as the edition prints it, and Western digits. "
         f"{len(records)} texts. Each English text is shown with its own label; its Hindi is shown "
         "with the same label on the owner's instruction of 2026-12-23, and awaits your "
-        "confirmation. Items 2.x are the plain words of the Career timing readings P1 and P6, "
-        "whose own questions are still open.",
+        "confirmation.",
         "",
         "To review: tick one box per item. Engineering records the ticks with `--apply`.",
         "",

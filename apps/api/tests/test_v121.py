@@ -225,6 +225,7 @@ def test_the_released_readings_carry_the_label_they_had() -> None:
         assert entry is not None and entry.review.status.value == "reviewed"
 
 
+@pytest.mark.usefixtures("before_v124")
 def test_the_release_of_the_hindi_restores_four_records_and_no_other() -> None:
     before = hindi_v4()
     after, released, refused = release_hindi(before)

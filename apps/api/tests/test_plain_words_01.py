@@ -16,7 +16,7 @@ import astrologer.api.analyze as analyze_api
 from astrologer.api.explainer import PREVIEW_HEADER
 from astrologer.application.consultation import ConsultationStore, _precision
 from astrologer.application.plain_words_panel import (
-    GENERAL_APPROVAL_TIMING_NOTE,
+    REVIEWED_TIMING_NOTE,
     TIMING_NOTES,
     PlainWordsPanel,
 )
@@ -539,13 +539,13 @@ def test_an_approved_timing_rule_paraphrase_follows_a_matched_window() -> None:
         f"In plain words, the reviewed timing rule above means ({OWNER_APPROVED_LABEL}): "
     )
     assert "In the reviewed BPHS" not in rule["text"]
-    # NEXT-GENERAL-APPROVAL: this chart shows the P1 timing reading, so the note says what it is
-    # (NEXT-TIMING-FIX held P1 and the note was the plain MATCH note; NEXT-PANEL-FIX shows it
-    # again).
+    # NEXT-GENERAL-APPROVAL: this chart shows the P1 timing reading, so the note says what its
+    # dates are (NEXT-TIMING-FIX held P1 and the note was the plain MATCH note; NEXT-PANEL-FIX
+    # shows it again).  NEXT-V124: P1 is reviewed.
     (reading,) = [i for i in answer["provisional_interpretations"] if i["kind"] == "timing"]
     assert reading["rule_id"] == "provisional.bphs.timing.career.10th_lord.dasha.v1"
     assert _text(_panel(answer), "no_date_or_ranking") == (
-        f"{TIMING_NOTES['MATCH']} {GENERAL_APPROVAL_TIMING_NOTE}"
+        f"{TIMING_NOTES['MATCH']} {REVIEWED_TIMING_NOTE}"
     )
 
 

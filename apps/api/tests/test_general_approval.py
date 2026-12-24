@@ -614,7 +614,8 @@ def test_the_itemised_review_pack_has_a_verdict_space_for_every_newly_shown_item
         # Its own entry is the last mention (K21 also names the rule it accompanies).
         section = pack[pack.rindex(f"`{identity}`") :]
         section = section[: section.find("\n### ") if "\n### " in section else None]
-        assert "- [ ] Approve" in section and "- [ ] Reject" in section, identity
+        if "**Answered:** approved as written" not in section:  # NEXT-V124: P1 and P6
+            assert "- [ ] Approve" in section and "- [ ] Reject" in section, identity
         assert item.statement in section
         if isinstance(item, CareerTimingReading):
             assert "Wording drafted by AI under your general approval" in section

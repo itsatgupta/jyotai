@@ -7,7 +7,14 @@ import sys
 from collections.abc import Iterator
 
 import pytest
-from before_v11 import commentary_v2, general_approvals_v3, hindi_v2, hindi_v4
+from before_v11 import (
+    commentary_v2,
+    general_approvals_v3,
+    general_approvals_v4,
+    hindi_v2,
+    hindi_v4,
+    hindi_v5,
+)
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -131,7 +138,42 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v123(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_v124(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V124: the app of release 1.2.3: P1 and P6 under the general approval, and the Hindi of
+    their plain words owner-approved; the v51 baseline reproduces byte for byte."""
+    from astrologer.application import answer
+    from astrologer.knowledge import general_approval, hindi_expert_texts
+    from astrologer.localization import localize
+
+    def clear() -> None:
+        localize.translate_text.cache_clear()
+        localize._translate_whole.cache_clear()
+
+    v4 = general_approvals_v4()
+    shipped = general_approval.active_general_approvals
+
+    def register() -> general_approval.GeneralApprovalRegister:
+        return v4
+
+    for module in (answer, general_approval):
+        # ``no_general_approval``, set up before this fixture, stays in force.
+        if module.active_general_approvals is shipped:
+            monkeypatch.setattr(module, "active_general_approvals", register)
+    hindi = hindi_v5()
+    approved = hindi_expert_texts.approved_from(hindi)
+    said = hindi_expert_texts.sentence_map(approved)
+    monkeypatch.setattr(hindi_expert_texts, "load_corpus", lambda path=None: hindi)
+    for module in (hindi_expert_texts, localize):
+        monkeypatch.setattr(module, "approved_hindi", lambda: approved)
+        monkeypatch.setattr(module, "approved_sentences", lambda: said)
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
+
+
+@pytest.fixture
+def before_v123(monkeypatch: pytest.MonkeyPatch, before_v124: None) -> None:
     """NEXT-V123: the app of release 1.2.2: the notices in a reading's evidence stay in English in a
     Hindi answer; the v50 baseline reproduces byte for byte."""
     from astrologer.localization import localize

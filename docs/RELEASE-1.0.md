@@ -1,5 +1,16 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.4 (tag `v1.2.4`)
+
+- **P1 and P6 are reviewed.** Pandit Shastri approved both Career timing readings as written (relayed by the owner on
+  2026-12-24, who keeps the written confirmation), with the Hindi of their plain words. They now say "Reviewed by Pandit
+  Shastri · 24 Dec 2026" ("पंडित शास्त्री द्वारा समीक्षित · 24 दिसंबर 2026"). No reading is left under the general approval.
+- **Where readings in one answer were approved on different days, each shows its own label and date.**
+- **Unchanged:** the wording of both, every other answer, all calculations, every held text, and the AI view (off, cap 0).
+- **Details and changed journeys:** `docs/HANDOVER.md`, "P1 and P6 reviewed".
+- **To roll back to 1.2.3**, use the git steps under "How to roll back" with `--source=f39c071`. Either side can go back
+  alone.
+
 ## Release 1.2.3 (tag `v1.2.3`)
 
 - **On Hindi pages the evidence notices are in Hindi:** a verse, note or translation that is held, and why a full
@@ -45,13 +56,13 @@ confirmation). What is shown from them is now marked "Reviewed by Pandit Shastri
 
 | Pack | Reviewed and shown | Held |
 | --- | --- | --- |
-| Sitting 2: readings and Career timing | 37 of 40 | 1; P1 and P6 stay under his general approval |
+| Sitting 2: readings and Career timing | 37 of 40 | 1; P1 and P6 stayed under his general approval (reviewed since 1.2.4) |
 | Sitting 2: commentaries | 32 of 35 | 3 |
 | Matching | 8 of 9 | 1 (Nadi) |
 | Yogas | 11 of 13 | 2 (Ruchaka, Sasa) |
 | Transits | 5 of 24 | 19 |
 | Divisional charts | 4 of 4 | 0 |
-| Hindi | 112 of 122 | 8; the Hindi of P1 and P6 stays owner-approved |
+| Hindi | 112 of 122 | 8; the Hindi of P1 and P6 stayed owner-approved (reviewed since 1.2.4) |
 
 - **Held on the owner's standing rule, even if approved:** any reading that predicts or suggests loss, expense, illness,
   danger, enemies, conflict, separation, leaving home, or whether or how many children. The wording guards now catch such
@@ -132,8 +143,7 @@ many?".
 
 | Item | State | Who |
 | --- | --- | --- |
-| **Hindi of the readings** | 67 drafts shown since 1.2, and the Hindi of P1 and P6: 69 to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
-| **P1 and P6** | Shown under his general approval: P1's lord (tenth or eighth) and P6's word split need his answer | Pandit Shastri |
+| **Hindi of the readings** | 67 drafts shown since 1.2, to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
 | **Readings held by the fear rule** | 24 items; each needs new wording to be shown | Pandit Shastri, Atul |
 | **18 held rules and the method questions in the packs** | Held; the approval as a whole does not answer the questions | Pandit Shastri |
 | **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
@@ -160,7 +170,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2.3, go back to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.4, go back to `f39c071`; for 1.2.3, to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

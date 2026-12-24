@@ -16,9 +16,9 @@ Open items are numbered as in `docs/HANDOVER.md` ("Open items") and `docs/LAUNCH
 The owner relayed Pandit Shastri's approval of all six packs as a whole. It is recorded; the sections below are kept as
 history. What it does not settle:
 
-1. **P1** (Career timing, v.79): is the clause about the tenth lord or the eighth (the edition's Hindi says अष्टमेश)?
-2. **P6** (v.83, second line): how do the words divide?
-3. **The Hindi of the readings:** 67 drafts by engineering, and the Hindi of P1 and P6. Approve / Edit / Reject in
+1. **P1** (Career timing, v.79), the tenth lord or the eighth: **answered 2026-12-24, approved as written** (tenth lord).
+2. **P6** (v.83, second line), how the words divide: **answered 2026-12-24, approved as written** (current split).
+3. **The Hindi of the readings:** 67 drafts by engineering. Approve / Edit / Reject in
    `docs/review/hindi-readings-pack.pdf`.
 4. **Readings held by the owner's fear rule:** 24 items (five of the first 29 were restored on 2026-12-24, among them the
    10th lord in the 6th or 12th), listed with reasons in `docs/HANDOVER.md` ("Reviewed packs, fear

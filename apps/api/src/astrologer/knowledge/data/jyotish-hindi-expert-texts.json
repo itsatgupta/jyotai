@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.hindi.expert-texts",
-  "version": "v5",
+  "version": "v6",
   "reviewer": "Pandit Shastri",
   "records": [
     {
@@ -2017,10 +2017,16 @@
       "english_sha256": "2ec5c5a86dbd3ac93c149ee873f2393766f01e57a06fc3246692739355cf2e71",
       "draft": "ग्रंथ आपके 10वें भाव के स्वामी ग्रह की दशा को राजाश्रय (नृपाश्रय) के माध्यम से धन (वित्त) से जोड़ता है, जिसे यहाँ अधिकार-संपन्न लोगों या संस्थाओं के सहयोग के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह 10वें भाव के स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह नौकरी, पदोन्नति, पद, आय, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "2125612ff0737dba54e69e97b93cc06b0e660628d3b23b413e373e07925805bf",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ आपके 10वें भाव के स्वामी ग्रह की दशा को राजाश्रय (नृपाश्रय) के माध्यम से धन (वित्त) से जोड़ता है, जिसे यहाँ अधिकार-संपन्न लोगों या संस्थाओं के सहयोग के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह 10वें भाव के स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह नौकरी, पदोन्नति, पद, आय, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "2125612ff0737dba54e69e97b93cc06b0e660628d3b23b413e373e07925805bf",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-24",
+        "channel": "P1 and P6 approved as written; relayed by the project owner (Atul) on 2026-12-24; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -2083,10 +2089,16 @@
       "english_sha256": "d848c8c8e6b5e267ecbaca2fafa94b9d92a47e5d446d7019340fe8c24e364bf0",
       "draft": "आपकी D1 कुंडली में 5वें भाव का स्वामी 10वें भाव के स्वामी वाली राशि में हो, तो ग्रंथ, जैसा संस्करण का हिंदी पाठ पढ़ता है, 5वें भाव के स्वामी की दशा को शुभ कहता है, एक संस्कृत शब्द जिसका अनुवाद साक्ष्य में है। यह शब्द अवधि की गुणवत्ता की बात करता है और काम या प्रतिष्ठा का कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह नौकरी, पदोन्नति, पद, आय, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "d039e350c50c2144b85ace9e8389e0c24b4f80aba8108896f4efbbd7ba1e752b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "आपकी D1 कुंडली में 5वें भाव का स्वामी 10वें भाव के स्वामी वाली राशि में हो, तो ग्रंथ, जैसा संस्करण का हिंदी पाठ पढ़ता है, 5वें भाव के स्वामी की दशा को शुभ कहता है, एक संस्कृत शब्द जिसका अनुवाद साक्ष्य में है। यह शब्द अवधि की गुणवत्ता की बात करता है और काम या प्रतिष्ठा का कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह नौकरी, पदोन्नति, पद, आय, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "d039e350c50c2144b85ace9e8389e0c24b4f80aba8108896f4efbbd7ba1e752b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-24",
+        "channel": "P1 and P6 approved as written; relayed by the project owner (Atul) on 2026-12-24; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
