@@ -515,9 +515,10 @@ ADDED_IN_V1_RELEASE: dict[str, int] = {"H2": 8, "H4": 2, "H6": 4}
 # The Hindi texts NEXT-V1-ENABLE-ALL added, awaiting the owner: the About page's label, its meaning
 # and the new Hindi entry (H1); the two notes and the two reading labels (H4); a locator (H5).
 NEW_IN_ENABLE_ALL: dict[str, int] = {"H1": 3, "H4": 4, "H5": 1}
-# The Hindi texts NEXT-V11-REVIEWED added, signed off on 2026-12-24 (NEXT-V121 step 0): the "Reviewed by
-# Pandit Shastri" label, headings and About entries (H1); the walkthrough's lead-in, the timing
-# note, two sentences of the held rule and one of a closing (H2); the note on the Hindi (H4).
+# The Hindi texts NEXT-V11-REVIEWED added, signed off on 2026-12-24 (NEXT-V121 step 0): the
+# "Reviewed by Pandit Shastri" label, headings and About entries (H1); the walkthrough's lead-in,
+# the timing note, two sentences of the held rule and one of a closing (H2); the note on the Hindi
+# (H4).
 NEW_IN_V11_REVIEWED: dict[str, int] = {"H1": 6, "H2": 5, "H4": 1}
 
 

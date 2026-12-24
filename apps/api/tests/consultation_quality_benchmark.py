@@ -749,6 +749,17 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["result_version"] = "consultation_quality_v48"
     result["comparison_baseline"] = "consultation_quality_v47"
     result["reviewed_counts"] = _reviewed_counts(responses if plain_words_pass else [], pages)
+    # v49 (NEXT-V121): the owner's calibration of the fear rule (five readings shown again) and the
+    # evidence notes that name death or a fall from royal position hidden; without them the run is
+    # v48's.
+    result["result_version"] = "consultation_quality_v49"
+    result["comparison_baseline"] = "consultation_quality_v48"
+    asked: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    result["calibration_journeys"], checks = _run_calibration(asked)
+    result["calibration_counts"] = {
+        **checks,
+        **_calibration_counts(responses if plain_words_pass else [], [*pages, *asked]),
+    }
     return result
 
 
@@ -6186,6 +6197,141 @@ def _reviewed_counts(
         **dict(sorted(counts.items())),
         "shown_by_label": dict(sorted(labels.items())),
         "lines_with_a_fear_word": {side: sorted(lines) for side, lines in found.items()},
+    }
+
+
+# --- v49 (NEXT-V121) --------------------------------------------------------------------------
+
+_NOTE_FIELDS: Final = ("interpretive_reasoning", "transcription_notes", "held_reason")
+# Its own list, wider than the guard's, so that the count does not rest on the guard it checks.
+_DEATH_OR_FALL: Final = re.compile(
+    r"\bdeath|\bdead\b|\bdie[sd]?\b|\bdying\b|\bfall from\b|मृत्यु|मौत|मरण|निधन|भ्रंश|स्खलन|पदच्युत",
+    re.IGNORECASE,
+)
+
+
+CALIBRATION_FIXTURE: Final = (
+    Path(__file__).parent / "fixtures" / "consultation_quality_calibration_v1.json"
+)
+
+
+def _run_calibration(
+    recorder: list[tuple[dict[str, Any], dict[str, Any]]],
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """v49: every journey of ``CALIBRATION_FIXTURE`` (four charts with the 10th lord in the 6th or
+    the 12th; the earlier fixtures have one birth), follow-ups included, in English and Hindi."""
+    fixture = json.loads(CALIBRATION_FIXTURE.read_text())
+    births = {birth["id"]: birth["birth_input"] for birth in fixture["births"]}
+    API_MODULE.consultation_store = ConsultationStore()
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    tally: Counter[str] = Counter({key: 0 for key in _HINDI_COUNT_KEYS})
+    rows: list[dict[str, Any]] = []
+    for case in fixture["journeys"]:
+        turns: dict[str, list[dict[str, Any]]] = {}
+        for language in ("en", "hi"):
+            seen: list[dict[str, Any]] = []
+            for question in (case["question"], *case.get("followups", ())):
+                body = {
+                    "birth_input": births[case["birth"]],
+                    "as_of": fixture["as_of"],
+                    "question": question,
+                    "language": language,
+                }
+                if seen:
+                    body["consultation_id"] = seen[0]["state"]["consultation_id"]
+                status, response = _post(client, body)
+                assert status == 200 and response is not None, (case["id"], question, status)
+                seen.append(response)
+            turns[language] = seen
+        same = True
+        for english, hindi in zip(turns["en"], turns["hi"], strict=True):
+            recorder.append((english, hindi))
+            tally["turns_per_language"] += 1
+            same = same and _routing(english) == _routing(hindi)
+            _check_english(english, tally)
+            _check_hindi(hindi, english, tally)
+            for side, data in (("english", english), ("hindi", hindi)):
+                for panel in _panels(data):
+                    tally[f"{side}_panels_checked"] += 1
+                    tally[f"{side}_panels_repeating_a_sentence"] += _repeats(panel)
+        tally["routing_identical"] += same
+        rows.append(
+            {
+                "id": case["id"],
+                "birth": case["birth"],
+                "question": case["question"],
+                "routing_identical": same,
+                "english": [_turn_text(turn) for turn in turns["en"]],
+                "hindi": [_turn_text(turn) for turn in turns["hi"]],
+                "commentaries": sorted(
+                    {
+                        item["commentary_id"]
+                        for item in _walk_dicts(turns["en"])
+                        if "commentary_id" in item
+                    }
+                ),
+                "commentary_labels": sorted(
+                    {item["label"] for item in _walk_dicts(turns["en"]) if "commentary_id" in item}
+                ),
+            }
+        )
+    unused = ("chart_pages", "journeys_as_expected")
+    return rows, {
+        "journeys": len(rows),
+        **{key: tally[key] for key in sorted(tally) if key not in unused},
+    }
+
+
+def _calibration_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every evidence note of the flag-on pass and the chart pages, in English and Hindi: how many
+    are hidden, by item and field, and how many still name death or a fall from royal position;
+    and how often each reading the calibration released is shown."""
+    from astrologer.application.provisional import NOTE_HELD_BY_GUARD, TRANSLATION_HELD_BY_GUARD
+    from astrologer.knowledge.fear_sweep import RELEASED
+    from astrologer.localization.localize import localize_payload
+
+    notices = {NOTE_HELD_BY_GUARD, TRANSLATION_HELD_BY_GUARD}
+    rule = "In the sixth house it can indicate service or employment, competition, disputes"
+    rule_hindi = "6ठे भाव में यह सेवा या नौकरी, प्रतिस्पर्धा, विवाद"
+    # The glosses are admitted terms, in English in a Hindi answer too.
+    themes = {
+        "bphs.signification.bhava.6": "(adversaries, opposition, competition)",
+        "bphs.signification.bhava.12": "(expenditure)",
+    }
+    counts: Counter[str] = Counter({"notes_checked": 0, "notes_naming_death_or_a_fall": 0})
+    hidden: Counter[str] = Counter()
+    shown: dict[str, Counter[str]] = {
+        side: Counter({item: 0 for item in RELEASED}) for side in ("english", "hindi")
+    }
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            for item in _walk_dicts(data):
+                if "justification" in item and "rule_id" in item:
+                    view = item["justification"]
+                    notes = {name: view.get(name) for name in _NOTE_FIELDS}
+                    notes |= {f"convention {i}": c for i, c in enumerate(view["conventions"])}
+                    for name, text in notes.items():
+                        if text is None:
+                            continue
+                        counts["notes_checked"] += 1
+                        counts["notes_naming_death_or_a_fall"] += bool(_DEATH_OR_FALL.search(text))
+                        hidden[f"{item['rule_id']} {name}"] += side == "english" and text in notices
+                if item.get("commentary_id") in RELEASED:
+                    shown[side][item["commentary_id"]] += 1
+            sent = json.dumps(data, ensure_ascii=False)
+            said = rule if side == "english" else rule_hindi
+            shown[side]["bphs.d1.house_lord.10.in_6_or_12.v1"] += said in sent
+            for item_id, gloss in themes.items():
+                shown[side][item_id] += gloss in sent
+    return {
+        **dict(sorted(counts.items())),
+        "notes_hidden": {name: count for name, count in sorted(hidden.items()) if count},
+        "responses_with_a_released_reading": {
+            side: dict(sorted(found.items())) for side, found in shown.items()
+        },
     }
 
 

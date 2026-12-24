@@ -75,11 +75,11 @@ def test_the_sitting_2_readings_are_reviewed_but_p1_and_p6() -> None:
     assert held == ["provisional.bphs.d1.house_lord.2.equals_5.wealth.v1"]
 
 
-def test_the_commentaries_are_reviewed_and_three_are_held() -> None:
+def test_the_commentaries_are_reviewed_and_one_is_held() -> None:
     corpus = active_commentary_corpus()
     assert {r.status for r in corpus.records} == {"REVIEWER_APPROVED"}
     assert {r.label for r in corpus.records} == {REVIEWED_COMMENTARY_LABEL}
-    assert CommentaryLibrary().approved_count == 32
+    assert CommentaryLibrary().approved_count == 34  # NEXT-V121: two released
 
 
 def test_the_approval_is_recorded_once(capsys: pytest.CaptureFixture[str]) -> None:
@@ -161,13 +161,15 @@ def test_no_shown_reading_breaks_the_fear_rule() -> None:
 
 
 def test_every_hold_states_its_kind_and_reason() -> None:
-    # 1 matching, 2 yogas, 19 transits; 1 wealth reading, 1 reviewed rule, 3 commentaries, 2 themes.
-    assert len(HOLDS) == 29
+    # 1 matching, 2 yogas, 19 transits; 1 wealth reading, 1 commentary.  NEXT-V121 released the
+    # other five of the 29 (``test_v121.py``).
+    assert len(HOLDS) == 24
     for item_id, hold in HOLDS.items():
         assert hold.kind and len(hold.why) > 20, item_id
     assert "matching.koota.nadi.v1" in HOLDS and "transit.jupiter.moon_1.v1" in HOLDS
 
 
+@pytest.mark.usefixtures("before_v121")
 def test_the_held_career_rule_says_its_wording_is_withheld() -> None:
     (rule_id,) = held_rule_ids()
     said = shown_rule_statement(rule_id, "competition, disputes and expenditure")
@@ -184,7 +186,7 @@ def test_the_held_career_rule_says_its_wording_is_withheld() -> None:
 def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
     corpus = hindi_expert_texts.load_corpus()
     status = Counter(r.status for r in corpus.records)
-    assert status == {"REVIEWER_APPROVED": 112, "HELD": 8, "OWNER_APPROVED_REVIEW_PENDING": 69}
+    assert status == {"REVIEWER_APPROVED": 116, "HELD": 4, "OWNER_APPROVED_REVIEW_PENDING": 69}
     shown = hindi_expert_texts.approved_hindi()
     for load, _, _ in PACKS.values():
         readings = load().shown()

@@ -256,7 +256,8 @@ def test_the_itemised_review_after_launch_moves_each_record_on() -> None:
 
 def test_held_or_paused_placements_are_read_from_the_corpora() -> None:
     held = held_or_paused_placements()
-    assert held[10] == frozenset({6, 7, 8, 12})  # v.72 मद paused, v.76 withheld, 6/12 held
+    # v.72 मद paused, v.76 withheld; the 6th and 12th released again (NEXT-V121).
+    assert held[10] == frozenset({7, 8})
     assert held[7] == frozenset({1, 2, 4, 6, 7, 8, 9, 10})  # the eight held Marriage rules
     lords = {s.situation_id: s.lord_of for s in situation_catalogue() if s.type == "synthesis"}
     assert lords == {

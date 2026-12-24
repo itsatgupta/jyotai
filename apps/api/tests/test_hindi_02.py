@@ -570,7 +570,7 @@ def test_each_guard_word_of_a_draft_has_its_listed_exception() -> None:
                     near = sentence[max(0, position - 60) : position + len(word) + 80]
                     assert NEGATIONS.search(near), (item_id, exception, sentence)
     assert flagged == len(EXCEPTIONS) == 53
-    assert sum(len(items) for items in EXCEPTIONS.values()) == 69
+    assert sum(len(items) for items in EXCEPTIONS.values()) == 75
 
 
 def _ticked(pack: str, item_id: str, box: str, wording: str = "") -> str:
@@ -719,7 +719,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     finally:
         monkeypatch.undo()
         reset()
-    assert len(record.approved_hindi()) == 181
+    assert len(record.approved_hindi()) == 185
 
 
 def test_only_the_record_and_the_pack_read_the_drafts() -> None:
