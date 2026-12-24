@@ -1,4 +1,31 @@
-# JyotAI 1.0 and 1.1
+# JyotAI 1.0, 1.1 and 1.2
+
+## Release 1.2 (tag `v1.2.0`)
+
+**New:** Pandit Shastri approved the six review packs as a whole (relayed by the owner on 2026-12-23, who keeps the written
+confirmation). What is shown from them is now marked "Reviewed by Pandit Shastri" ("पंडित शास्त्री द्वारा समीक्षित") with the date.
+
+| Pack | Reviewed and shown | Held |
+| --- | --- | --- |
+| Sitting 2: readings and Career timing | 37 of 40 | 1; P1 and P6 stay under his general approval |
+| Sitting 2: commentaries | 32 of 35 | 3 |
+| Matching | 8 of 9 | 1 (Nadi) |
+| Yogas | 11 of 13 | 2 (Ruchaka, Sasa) |
+| Transits | 5 of 24 | 19 |
+| Divisional charts | 4 of 4 | 0 |
+| Hindi | 112 of 122 | 8; the Hindi of P1 and P6 stays owner-approved |
+
+- **Held on the owner's standing rule, even if approved:** any reading that predicts or suggests loss, expense, illness,
+  danger, enemies, conflict, separation, leaving home, or whether or how many children. The wording guards now catch such
+  words in English and Hindi. Most transit readings fell under it, so "Transits now" often shows facts only. One reviewed
+  Career rule (10th lord in the 6th or 12th) now says that its wording is withheld.
+- **The readings are in Hindi too:** 67 new texts, with the same label as the English and a note that their Hindi awaits
+  Pandit Shastri's confirmation.
+- **Unchanged:** all calculations, the earlier held rules, the health and distress replies, no verdict in matching or
+  transits, and the AI view (off, cap 0).
+- **Every held reading and every changed answer:** `docs/HANDOVER.md`, "Reviewed packs, fear sweep and the readings' Hindi".
+- **To roll back to before 1.2**, use the git steps under "How to roll back" with `--source=3d79885`. Roll back both sides
+  together: the older web does not show the new label's date.
 
 ## Release 1.1 (2026-12-23, tag `v1.1.0`)
 
@@ -38,7 +65,7 @@ the words come from fixed texts. It is ready for the owner's use; the list under
 **Owner sign-off: complete (2026-12-23).** Every text of the app that needs the owner's approval has it ("owner-approved,
 not independently certified"): Parts A to G of `docs/review/plain-words-review.md` and all 1,528 Hindi texts of
 `docs/review/hindi-texts-review.md`, the 14 written for 1.0 included (NEXT-V1-SIGNOFF, after the tag; no wording
-changed). (Release 1.1 adds 8 Hindi texts and one About page entry that await it.) What remains is Pandit Shastri's packs, the test of the AI view, and the wider-launch items below.
+changed). (Release 1.2 adds 12 Hindi texts and two About page entries that await it.) What remains is Pandit Shastri's open questions, the test of the AI view, and the wider-launch items below.
 
 ## What is live
 
@@ -50,7 +77,7 @@ changed). (Release 1.1 adds 8 Hindi texts and one About page entry that await it
 | **Yogas** | Thirteen kinds of yoga, each with its condition, its source and how the chart meets it; on the chart page and beside Career and Wealth answers. No strength or ranking |
 | **Transits** | "Transits now" for today or any date: each planet's sign, house from the Lagna and the Moon, entry and exit dates; combustion on the birth chart. No warnings or remedies |
 | **Divisional charts** | D9 and D10, and the D2, D4, D7 and D24 beside Wealth, Property, Children and Education answers and on the chart page. Calculated facts only |
-| **Hindi** | An English / हिंदी switch for every answer, panel and chart page; questions in English, Hinglish or Devanagari get the same answer. Since 1.1 the reviewed rules are in Hindi too, marked as awaiting Pandit Shastri's review; the pack readings are in English |
+| **Hindi** | An English / हिंदी switch for every answer, panel and chart page; questions in English, Hinglish or Devanagari get the same answer. Since 1.2 the rules and the readings are in Hindi too |
 | **Privacy** | Consent before the first chart, "Delete my data", no birth details or question text in the server's logs |
 
 **Always declined, in all three scripts:** a child's sex, how many children, whether someone will have children at all,
@@ -67,16 +94,14 @@ many?".
 
 | Item | State | Who |
 | --- | --- | --- |
-| **Matching pack** | 9 readings shown since 1.1, his itemised review pending; one question per koota table | Pandit Shastri |
-| **Yoga pack** | 13 readings shown since 1.1, his itemised review pending; one question per condition | Pandit Shastri |
-| **Transit pack** | 24 readings shown since 1.1, his itemised review pending; seven questions | Pandit Shastri |
-| **Divisional chart pack** | 4 readings shown since 1.1, his itemised review pending; six questions on the methods | Pandit Shastri |
-| **Hindi pack** | 122 Hindi texts shown since 1.1, his itemised review pending | Pandit Shastri |
-| **Sitting 2 pack** | Itemised review of what is shown under his general approval (labelled so in the app), the Career timing readings P1, P3, P4 and P6 first; 18 rules stay held | Pandit Shastri |
+| **Hindi of the readings** | 67 drafts shown since 1.2, and the Hindi of P1 and P6: 69 to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
+| **P1 and P6** | Shown under his general approval: P1's lord (tenth or eighth) and P6's word split need his answer | Pandit Shastri |
+| **Readings held by the fear rule** | 29 items; each needs new wording to be shown | Pandit Shastri, Atul |
+| **18 held rules and the method questions in the packs** | Held; the approval as a whole does not answer the questions | Pandit Shastri |
+| **New app texts of 1.2** | 12 Hindi texts and two About page entries, in use as drafts | Atul |
 | **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
 
-The packs are in `docs/review/` (`matching-`, `yoga-`, `transit-`, `varga-`, `hindi-review-pack.pdf`, `sitting-2-pack.pdf`).
-His tick in a pack changes a label to "Reviewed by Pandit Shastri" or removes the text.
+The packs are in `docs/review/`. His tick in a pack changes a label to "Reviewed by Pandit Shastri" or removes the text.
 
 **Held, shown nowhere:** wording that is fear-based or fatalistic, or about childlessness, a child's sex, fidelity or
 poverty, and the 18 held rules.
@@ -98,7 +123,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.1, go back to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2, go back to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

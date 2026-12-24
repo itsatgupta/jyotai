@@ -2,7 +2,7 @@
 // browser. Usage:
 //   node scripts/visual/transits.mjs <outDir> [baseUrl]
 // At 390 px, light and dark: a synthetic profile (1990-01-21 12:00 New Delhi time, 28.61, 77.21;
-// its D1 has Venus and Saturn combust), the chart page's "Transits now" (today, then 2027-10-20,
+// its D1 has Venus and Saturn combust), the chart page's "Transits now" (today, then 2028-10-20,
 // then today again; the walkthrough opened when the API sends it), the D1 planet cards' combust
 // badges, then "Am I in Sade Sati?" and "Is Saturn bad for me?" in the consultation. Checks: nine
 // planets, Saturn and Jupiter first, each with its houses from the Lagna and the Moon and its dates;
@@ -76,20 +76,23 @@ for (const theme of ["light", "dark"]) {
     const occupied = new Set(await section.locator(".transit-now").evaluateAll((items) => items.map((item) => item.getAttribute("data-sign")))).size;
     check(`${theme}: the walkthrough counts each occupied sign once`, signs === occupied, `${signs} of ${occupied}`);
   }
-  const labelled = await readingsLabelled(section);
-  check(`${theme}: Saturn's and Jupiter's readings carry their label`, labelled.ok, labelled.count);
+  // NEXT-V11-REVIEWED: on this date both planets' readings are held by the owner's fear rule.
+  const held = await readingsLabelled(section);
+  check(`${theme}: no held reading of Saturn or Jupiter is shown`, held.count === 0, held.count);
   let found = (await section.innerText()).match(banned);
   check(`${theme}: no dosha, warning, fear, remedy or verdict word in "Transits now"`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));
   await section.screenshot({ path: path.join(out, `${theme}-1-transits-today.png`) });
-  await section.locator("#transits-date-input").fill("2027-10-20");
+  await section.locator("#transits-date-input").fill("2028-10-20");
   await section.getByRole("button", { name: L("Show transits") }).click();
-  await section.locator(".transits[data-date='2027-10-20']").waitFor({ timeout: 30000 });
-  check(`${theme}: a chosen date is shown with its own lead`, (await section.locator(".transits-lead").innerText()).includes(X("20 Oct 2027", "20 अक्टूबर 2027")));
+  await section.locator(".transits[data-date='2028-10-20']").waitFor({ timeout: 30000 });
+  check(`${theme}: a chosen date is shown with its own lead`, (await section.locator(".transits-lead").innerText()).includes(X("20 Oct 2028", "20 अक्टूबर 2028")));
+  const labelled = await readingsLabelled(section);
+  check(`${theme}: Saturn's reading carries its label`, labelled.ok, labelled.count);
   found = (await section.innerText()).match(banned);
   check(`${theme}: no banned word on the chosen date`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chosen date`, !(await overflowing(page)));
-  await section.screenshot({ path: path.join(out, `${theme}-2-transits-2027-10-20.png`) });
+  await section.screenshot({ path: path.join(out, `${theme}-2-transits-2028-10-20.png`) });
   await section.getByRole("button", { name: L("Today") }).click();
   await section.locator(".transits[data-date='today']").waitFor({ timeout: 30000 });
   check(`${theme}: "Today" goes back to today's transits`, true);

@@ -91,7 +91,8 @@ for (const theme of ["light", "dark"]) {
       await answer.locator(".plain-words > summary").click();
       const commentaries = answer.locator(".plain-words-commentary");
       const count = await commentaries.count();
-      check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
+      // The Career chart's 10th lord is in the 12th: that rule and its commentaries are held.
+      check(area === "career" ? count === 0 : count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
       for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(REVIEWED_LABEL), `${area}: a commentary without its label`);
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
       check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
@@ -104,7 +105,7 @@ for (const theme of ["light", "dark"]) {
     await section.screenshot({ path: `${out}/${area}-${theme}.png` });
     if (area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
-      const paragraph = answer.locator(".plain-words-provisional");
+      const paragraph = answer.locator('.plain-words-paragraph[data-topic="provisional"]');
       check((await paragraph.first().innerText()).includes(REVIEWED_LABEL), "marriage: the panel paragraph has no label");
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
       await answer.locator(".evidence-details > summary").first().click();
