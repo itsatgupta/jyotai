@@ -29,6 +29,7 @@ from astrologer.knowledge.general_approval import (
 from astrologer.knowledge.review_pack import build_markdown, latest_record_date
 from astrologer.knowledge.varga_interpretation import VARGA_SOURCES
 from astrologer.knowledge.yoga_interpretation import YOGA_SOURCES, shown_source
+from astrologer.localization.texts_notices import EVIDENCE_NOTICES
 from astrologer.main import create_app
 
 # --- the words -----------------------------------------------------------------------------------
@@ -256,7 +257,10 @@ def test_an_answer_shows_the_reading_with_the_notice_in_both_languages(
         items = data["answers"][0]["provisional_interpretations"]
         item = next(i for i in items if i["rule_id"] == f"provisional.signification.{held}")
         assert item["statement"] and not item["wording_held"]
-        assert item["justification"]["original_text"] == SOURCE_HELD_NOTICE
+        # NEXT-V123: in Hindi on a Hindi page.
+        assert item["justification"]["original_text"] == (
+            EVIDENCE_NOTICES[SOURCE_HELD_NOTICE] if language == "hi" else SOURCE_HELD_NOTICE
+        )
         assert item["justification"]["original_text_held"] is True
         assert kept not in json.dumps(data, ensure_ascii=False)
         # A verse without such a word is still quoted.

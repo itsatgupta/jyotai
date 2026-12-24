@@ -433,6 +433,11 @@ export const HINDI: Record<string, string> = {
   "What would you like to ask about your chart?": "आप अपनी कुंडली के बारे में क्या पूछना चाहेंगे?",
   "Where you are in time": "समय में आप कहाँ हैं",
   "Why no ranking": "क्रम क्यों नहीं",
+  // NEXT-V123: the evidence notices (the held translation and why).
+  "Held with the wording until the expert review (it is in the final review pack).": "शब्दों के साथ विशेषज्ञ समीक्षा तक रोका गया है (यह अंतिम समीक्षा संग्रह में है)।",
+  "Not shown in the app; the full translation is in the final review pack.": "ऐप में नहीं दिखाया गया; पूरा अनुवाद अंतिम समीक्षा संग्रह में है।",
+  "Why the translation is not shown": "अनुवाद क्यों नहीं दिखाया गया",
+  "Why the wording is held": "शब्द क्यों रोके गए हैं",
   "Why this applies": "यह क्यों लागू होता है",
   "Why this period applies": "यह अवधि क्यों लागू होती है",
   "Written by AI from the evidence above; the evidence is the source of truth.": "ऊपर के साक्ष्य से AI द्वारा लिखा गया; साक्ष्य ही प्रामाणिक है।",

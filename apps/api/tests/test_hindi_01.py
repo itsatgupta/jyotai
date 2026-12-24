@@ -463,14 +463,20 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V1-RELEASE step 0: the 40 that task added, with the allowed line "क्या चाहिए";
     # NEXT-V1-SIGNOFF: the 14 NEXT-V1-RELEASE added.  NEXT-V1-ENABLE-ALL added eight (one in place
     # of the About page's Hindi entry), signed off by NEXT-V11-REVIEWED step 0; NEXT-V121 step 0
-    # (2026-12-24): the 12 NEXT-V11-REVIEWED added.
-    added = [ADDED_IN_HINDI_02, ADDED_IN_V1_RELEASE, NEW_IN_ENABLE_ALL, NEW_IN_V11_REVIEWED]
+    # (2026-12-24): the 12 NEXT-V11-REVIEWED added; NEXT-V123: its 22 evidence notices.
+    added = [
+        ADDED_IN_HINDI_02,
+        ADDED_IN_V1_RELEASE,
+        NEW_IN_ENABLE_ALL,
+        NEW_IN_V11_REVIEWED,
+        NEW_IN_V123,
+    ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     assert not any(fresh.values())
     # Five approved texts of the About page and the old labels are no longer in the app.
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1542
+    assert approved == 1474 + sum(sum(batch.values()) for batch in added) - 6 == 1564
     given = hindi_review.approvals()
     for part in parts:
         assert hindi_review.approved_on(part) == (
@@ -481,7 +487,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         gone = {"H1": 5, "H4": 1}.get(part.section_id, 0)
         in_use = len(part.texts) - fresh[part.section_id] + gone
         assert batches == [in_use - sum(later), *later]
-    assert "1542 owner-approved" in sheet and "0 DRAFT" in sheet
+    assert "1564 owner-approved" in sheet and "0 DRAFT" in sheet
     assert "- [ ] Approve the" not in sheet
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
@@ -502,6 +508,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         owner = (review / f"hindi-texts-review.owner-{name}.md").read_text()
         assert owner.startswith("> Ticked by engineering on the owner's written instruction")
         assert owner.count("- [x] Approve the") == 3 and "- [ ] Approve" not in owner
+    owner = (review / "hindi-texts-review.owner-2026-12-24-v123.md").read_text()
+    assert owner.startswith("> Ticked by engineering on the owner's written instruction")
+    assert owner.count("- [x] Approve the") == 2 and "- [ ] Approve" not in owner
 
 
 # The Hindi texts NEXT-HINDI-02 added after the owner's approval: the Dasha view's four labels
@@ -520,6 +529,9 @@ NEW_IN_ENABLE_ALL: dict[str, int] = {"H1": 3, "H4": 4, "H5": 1}
 # the timing note, two sentences of the held rule and one of a closing (H2); the note on the Hindi
 # (H4).
 NEW_IN_V11_REVIEWED: dict[str, int] = {"H1": 6, "H2": 5, "H4": 1}
+# The Hindi evidence notices of NEXT-V123, approved in its brief (2026-12-24): the web's two lines
+# for a held translation and their two headings (H1), the notices the API sends (H2).
+NEW_IN_V123: dict[str, int] = {"H1": 4, "H2": 18}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

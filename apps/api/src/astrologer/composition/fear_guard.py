@@ -28,6 +28,18 @@ decides, whatever it means in the verse: मृत्युगेह, a name of 
 import re
 from typing import Final
 
+# NEXT-GENERAL-APPROVAL: the evidence is open to everyone now that approved items show by default,
+# so a translation with a clause JyotAI never shows is held, like the verse's other clauses.
+TRANSLATION_HELD_BY_GUARD: Final = (
+    "The verse's other clauses are of a kind JyotAI does not show; only the clause above is shown, "
+    "and the full translation is kept for the expert review."
+)
+
+NOTE_HELD_BY_GUARD: Final = (
+    "This note names clauses of the verse that JyotAI does not show; it is kept for the expert "
+    "review."
+)
+
 FEAR_SWEEP: Final[dict[str, re.Pattern[str]]] = {
     name: re.compile(rf"\b(?:{words})\b", re.IGNORECASE)
     for name, words in {
@@ -172,7 +184,8 @@ SOURCE_FEAR: Final[dict[str, re.Pattern[str]]] = {
         # Not आरोग्य (health) or नीरोग (healthy); not रुक्म (gold).
         "health": (r"(?<!नी)रोग(?!्य)|रुज|रुक्(?![मष])|रुग्|रुग्ण|व्याधि|ज्वर|व्रण|बीमार|अस्वस्थ"),
         # भय, but not उभय (both), अभय and निर्भय (fearless), or the join in शुभयोग and लाभयुत;
-        # भी only in the compound of Mercury's verse (in Hindi it is "also").
+        # भी (fear) only inside हास्यभी, the compound of Mercury's verse: the Hindi word भी is
+        # "also", and no guard may match it (tests/test_v123.py).
         "danger": (
             r"(?<!निर्)(?<![उअो])(?<!शु)(?<!ला)भय(?![ोुौ])|भीति|हास्यभी|त्रास|संकट|सङ्कट|कष्ट|पीड|"
             r"दुःख|दुख|(?<!अ)शोक|क्लेश|विपत्|विपद|आपदा|दुर्घटना|आघात|अपमान|अपयश|अपकीर्ति|"

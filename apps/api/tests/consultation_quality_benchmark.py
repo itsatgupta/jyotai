@@ -768,6 +768,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["source_verse_counts"] = _source_verse_counts(
         responses if plain_words_pass else [], [*pages, *asked]
     )
+    # v51 (NEXT-V123): the notices of the evidence in Hindi in a Hindi answer; without it the run is
+    # v50's.
+    result["result_version"] = "consultation_quality_v51"
+    result["comparison_baseline"] = "consultation_quality_v50"
+    result["hindi_notice_counts"] = _hindi_notice_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -6363,7 +6370,10 @@ def _source_verse_counts(
     a limit ("does not predict an illness"), so there only the quoted fields are."""
     from astrologer.composition.children_guard import SOURCE_HELD_NOTICE
     from astrologer.localization.localize import localize_payload
+    from astrologer.localization.texts_notices import EVIDENCE_NOTICES
 
+    # NEXT-V123: a Hindi answer has the notice in Hindi.
+    notices = {SOURCE_HELD_NOTICE, EVIDENCE_NOTICES[SOURCE_HELD_NOTICE]}
     counts: Counter[str] = Counter(
         {
             "replies_checked": 0,
@@ -6389,7 +6399,7 @@ def _source_verse_counts(
                     if view.get("original_text_held"):
                         held[side][item["rule_id"]] += 1
                         counts["held_verses_without_the_notice"] += (
-                            view["original_text"] != SOURCE_HELD_NOTICE
+                            view["original_text"] not in notices
                         )
                         counts["held_verses_whose_reading_is_missing"] += not item[
                             "statement"
@@ -6407,6 +6417,81 @@ def _source_verse_counts(
         **dict(sorted(counts.items())),
         "verses_held": {side: dict(sorted(found.items())) for side, found in held.items()},
     }
+
+
+# --- v51 (NEXT-V123) --------------------------------------------------------------------------
+
+# Any English line that says a text is held, kept or not shown, apart from the app's own list.
+_ENGLISH_NOTICE: Final = re.compile(
+    r"held for expert review|kept for the expert review|is not displayed; the full translation|"
+    r"keeps its full translation in the review pack"
+)
+_BHI: Final = re.compile("(?<![\u0900-\u0963\u0971-\u097f])भी(?![\u0900-\u0963\u0971-\u097f])")
+
+
+def _hindi_notice_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """The notices of every reading's evidence in the flag-on pass and the chart pages, localized:
+    how many of each, any left in English, any Hindi guard word in one; and the Hindi texts that say
+    भी ("also"), with any whose guard result that word changes (it must change none)."""
+    from astrologer.composition.hindi_guard import hindi_guard_violations
+    from astrologer.localization.localize import localize_payload
+    from astrologer.localization.texts_notices import EVIDENCE_NOTICES
+
+    english_of = {hindi: english for english, hindi in EVIDENCE_NOTICES.items()}
+    counts: Counter[str] = Counter(
+        {
+            "hindi_replies_checked": 0,
+            "hindi_replies_with_a_notice": 0,
+            "english_fallbacks": 0,
+            "untranslated_sentences": 0,
+            "notices_left_in_english": 0,
+            "notices_failing_the_hindi_guard": 0,
+            "notices_in_an_english_reply_in_hindi": 0,
+            "hindi_texts_with_bhi": 0,
+            "hindi_texts_whose_guard_result_bhi_changes": 0,
+        }
+    )
+    shown: Counter[str] = Counter()
+    localized = [(r["response"], localize_payload(r["response"])) for r in responses]
+    pairs = [
+        (english, {**hindi, "localization": block.model_dump(mode="json")})
+        for english, (hindi, block) in localized
+    ] + pages
+    for english, hindi in pairs:
+        block = hindi.get("localization") or {}
+        counts["hindi_replies_checked"] += 1
+        counts["english_fallbacks"] += block.get("fallback") == "english"
+        counts["untranslated_sentences"] += len(block.get("untranslated") or ())
+        before = shown.total()
+        for item in _walk_dicts(hindi):
+            if "justification" not in item or "rule_id" not in item:
+                continue
+            for name in (
+                "original_text",
+                "held_reason",
+                "interpretive_reasoning",
+                "transcription_notes",
+            ):
+                text = item["justification"].get(name)
+                if text is None:
+                    continue
+                counts["notices_left_in_english"] += bool(_ENGLISH_NOTICE.search(text))
+                if text in english_of:
+                    shown[english_of[text]] += 1
+                    counts["notices_failing_the_hindi_guard"] += bool(hindi_guard_violations(text))
+        counts["hindi_replies_with_a_notice"] += shown.total() > before
+        for text in _strings_shown(hindi):
+            if _BHI.search(text):
+                counts["hindi_texts_with_bhi"] += 1
+                counts["hindi_texts_whose_guard_result_bhi_changes"] += hindi_guard_violations(
+                    text
+                ) != hindi_guard_violations(_BHI.sub(" ", text))
+        counts["notices_in_an_english_reply_in_hindi"] += sum(
+            text in english_of for text in _strings_shown(english)
+        )
+    return {**dict(sorted(counts.items())), "notices_shown": dict(sorted(shown.items()))}
 
 
 def _strings_shown(value: Any) -> Iterator[str]:

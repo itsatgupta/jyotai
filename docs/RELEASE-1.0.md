@@ -1,5 +1,16 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.3 (tag `v1.2.3`)
+
+- **On Hindi pages the evidence notices are in Hindi:** a verse, note or translation that is held, and why a full
+  translation is not shown. 22 texts, owner-approved on 2026-12-24. The rest of the evidence stays in English.
+- **Checked: no guard holds the Hindi word भी ("also").** No Hindi sentence was ever held or dropped for it; tests now
+  keep it so.
+- **Unchanged:** every English answer, every held verse and reading, all calculations, and the AI view (off, cap 0).
+- **Details and changed journeys:** `docs/HANDOVER.md`, "भी, Hindi evidence notices".
+- **To roll back to 1.2.2**, use the git steps under "How to roll back" with `--source=fc8e8a5`. Either side can go back
+  alone.
+
 ## Release 1.2.2 (tag `v1.2.2`)
 
 - **The owner's fear rule now covers the quoted source verses.** Where a verse, in Sanskrit or in the edition's Hindi,
@@ -149,7 +160,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2.2, go back to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.3, go back to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

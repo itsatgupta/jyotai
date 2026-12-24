@@ -21,7 +21,7 @@ import fs from "node:fs";
 const out = process.argv[2];
 const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 const LABEL = L("Approved by Pandit Shastri (general approval); itemised review after launch");
-const SOURCE_HELD_NOTICE = "The source verse is held for expert review; the full verse is in the final review pack.";
+const SOURCE_HELD_NOTICE = X("The source verse is held for expert review; the full verse is in the final review pack.", "मूल श्लोक विशेषज्ञ समीक्षा के लिए रोका गया है; पूरा श्लोक अंतिम समीक्षा संग्रह में है।");
 fs.mkdirSync(out, { recursive: true });
 
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
@@ -112,11 +112,12 @@ for (const theme of ["light", "dark"]) {
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
       await answer.locator(".evidence-details > summary").first().click();
       // NEXT-V122: this chart's three marriage verses name death or poverty: the notice is in their
-      // place (in English on a Hindi page too, like the rest of the evidence).
+      // place. NEXT-V123: on a Hindi page every notice of the evidence is in Hindi.
       const evidence = await answer.locator(".provisional-justifications").innerText();
       const notices = await answer.locator(".provisional-justifications .provisional-source-held").allInnerTexts();
       check(notices.length === 3 && notices.every((notice) => notice === SOURCE_HELD_NOTICE), `marriage: ${notices.length} held verses in the evidence`);
       check(!/मृत्यु|मरण|दरिद्र|निर्धन/.test(evidence), "marriage: a word of misfortune in the evidence");
+      check(X(!evidence.includes("विशेषज्ञ समीक्षा"), !/held for expert review|kept for the expert review|is not shown|Not shown in the app/.test(evidence)), "marriage: an evidence notice in the other language");
       await answer.locator(".provisional-justifications").screenshot({ path: `${out}/evidence-${theme}.png` });
       await noOverflow(page, "evidence");
     }
