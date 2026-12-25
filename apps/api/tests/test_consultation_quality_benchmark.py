@@ -81,6 +81,7 @@ RESULTS_V50 = Path(__file__).parent / "fixtures" / "consultation_quality_v50_res
 RESULTS_V51 = Path(__file__).parent / "fixtures" / "consultation_quality_v51_results.json"
 RESULTS_V52 = Path(__file__).parent / "fixtures" / "consultation_quality_v52_results.json"
 RESULTS_V53 = Path(__file__).parent / "fixtures" / "consultation_quality_v53_results.json"
+RESULTS_V54 = Path(__file__).parent / "fixtures" / "consultation_quality_v54_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -88,13 +89,13 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v53_api_responses() -> None:
-    # NEXT-V125: the replay points at v53; v52 and earlier stay as historical records
-    # (``test_with_the_old_status_wording_the_run_reproduces_v52_exactly``).
+def test_frozen_consultation_journeys_reproduce_v54_api_responses() -> None:
+    # NEXT-V126: the replay points at v54; v53 and earlier stay as historical records
+    # (``test_with_the_old_evidence_wording_the_run_reproduces_v53_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V53.read_text())
+    expected = json.loads(RESULTS_V54.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V53.read_text()
+    assert '"birth_input"' not in RESULTS_V54.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -3780,6 +3781,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3993,6 +3995,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4142,6 +4145,7 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4220,12 +4224,14 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
 
 @pytest.mark.parametrize(
     "results",
-    [RESULTS_V48, RESULTS_V49, RESULTS_V50, RESULTS_V51, RESULTS_V52, RESULTS_V53],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53"],
+    [RESULTS_V48, RESULTS_V49, RESULTS_V50, RESULTS_V51, RESULTS_V52, RESULTS_V53, RESULTS_V54],
+    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
     zero = {
+        "approved_readings_with_a_pending_adoption",
+        "author_lines_not_in_the_page_language",
         "draft_readings_sent",
         "english_fallbacks",
         "english_guard_violations",
@@ -4249,6 +4255,8 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "panels_repeating_a_sentence",
         "readings_failing_their_guard",
         "sex_words",
+        "stale_evidence_wording_english",
+        "stale_evidence_wording_hindi",
         "stale_status_wording_english",
         "stale_status_wording_hindi",
         "unshown_readings_sent",
@@ -4290,6 +4298,7 @@ def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None
     actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4391,6 +4400,7 @@ def test_with_the_verses_shown_the_run_reproduces_v49_exactly(before_v122: None)
     actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     # The count is not blind: without the change, verses and notes do carry such words.
     assert counts["verses_with_a_word_of_misfortune"] > 0
     assert counts["english_texts_with_a_word_of_misfortune"] > 0
@@ -4492,6 +4502,7 @@ def test_with_the_notices_in_english_the_run_reproduces_v50_exactly(before_v123:
     counts = actual.pop("hindi_notice_counts")
     actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     # The count is not blind: without the change, the notices are in English.
     assert counts["notices_left_in_english"] > 0 and counts["notices_shown"] == {}
     for key in ("result_version", "comparison_baseline"):
@@ -4547,6 +4558,7 @@ def test_with_p1_and_p6_open_the_run_reproduces_v51_exactly(before_v124: None) -
     # The count is not blind: before, both languages say the general approval's label.
     counts = actual.pop("settled_counts")
     actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     assert counts["labels_of_the_general_approval"] > 0
     assert all(GENERAL_APPROVAL_LABEL in key for key in counts["shown_with"])
     for key in ("result_version", "comparison_baseline"):
@@ -4633,6 +4645,7 @@ def test_with_the_old_status_wording_the_run_reproduces_v52_exactly(before_v125:
     expected = json.loads(RESULTS_V52.read_text())
     # The count is not blind: before, both languages have the stale wording.
     counts = actual.pop("review_status_counts")
+    actual.pop("evidence_wording_counts")
     assert counts["stale_status_wording_english"] > 1_000
     assert counts["stale_status_wording_hindi"] > 1_000
     for key in ("result_version", "comparison_baseline"):
@@ -4717,3 +4730,66 @@ def test_v53_says_how_each_reading_was_approved() -> None:
         "hindi: whole, 23 दिसंबर 2026": 1083,
     }
     assert counts["readings_with_their_own_review_note"] == 100
+
+
+# --- v54 (NEXT-V126): the evidence says what is true now -----------------------------------------
+
+
+def test_with_the_old_evidence_wording_the_run_reproduces_v53_exactly(before_v126: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V53.read_text())
+    # The count is not blind: before, every author line said "(pending)", in English on every page.
+    counts = actual.pop("evidence_wording_counts")
+    assert counts["approved_readings_with_a_pending_adoption"] == 2 * 1133
+    assert counts["author_lines_not_in_the_page_language"] == 1133
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+# The journeys whose recorded row changed: a Hindi reply's author line is no longer in English.
+# The English replies with a reading changed in their evidence only, which the rows do not keep
+# (listed in ``docs/RELEASE-1.0.md``, 1.2.6).
+V54_CHANGED_JOURNEYS = {"hindi_journeys": _ids("HD01-02 HD04-13 HD19 HD21")}
+
+
+def test_v54_changes_v53_only_by_the_author_lines_now_in_hindi() -> None:
+    before = json.loads(RESULTS_V53.read_text())
+    after = json.loads(RESULTS_V54.read_text())
+    assert after["result_version"] == "consultation_quality_v54"
+    assert after["comparison_baseline"] == "consultation_quality_v53"
+    assert set(after) == set(before) | {"evidence_wording_counts"}
+    changed: dict[str, tuple[str, ...]] = {}
+    for key, value in before.items():
+        if key in {"result_version", "comparison_baseline"} or value == after[key]:
+            continue
+        if key.endswith("_counts"):
+            name = "english_texts_kept_for_review"
+            assert after[key][name] < value[name], key
+            value[name] = after[key][name]
+            assert value == after[key], key
+            continue
+        rows = []
+        for old, new in zip(value, after[key], strict=True):
+            if old != new:
+                rows.append(new["id"])
+                assert new["english_kept_for_review"] == old["english_kept_for_review"] - 1
+                assert {**old, "english_kept_for_review": 0} == {
+                    **new,
+                    "english_kept_for_review": 0,
+                }
+        changed[key] = tuple(rows)
+    assert changed == V54_CHANGED_JOURNEYS
+
+
+def test_v54_names_the_owners_adoption_on_every_reading() -> None:
+    counts = json.loads(RESULTS_V54.read_text())["evidence_wording_counts"]
+    english = "english, REVIEWER_APPROVED: drafted_by: AI agent; adopted_by: project owner"
+    hindi = "hindi, REVIEWER_APPROVED: मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक"
+    assert counts["author_lines"] == {
+        f"{english} (11 Dec 2026)": 1083,
+        f"{english} (12 Dec 2026)": 50,
+        f"{hindi} (11 दिसंबर 2026)": 1083,
+        f"{hindi} (12 दिसंबर 2026)": 50,
+    }
