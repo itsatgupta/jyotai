@@ -56,12 +56,14 @@ from astrologer.knowledge.commentary import (
 )
 from astrologer.knowledge.commentary_review import specific_judgement
 from astrologer.knowledge.fear_sweep import is_held
+from astrologer.knowledge.general_approval import Item as ReviewItem
 from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
-from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalJustification
+from astrologer.knowledge.provisional import ProvisionalCorpus
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.provisional_signification import ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS
 from astrologer.knowledge.review_pack import export_pdf, find_repository_root
+from astrologer.knowledge.review_status import author_line, translation_heading
 from astrologer.knowledge.reviewer_identity import reviewer_record_line
 from astrologer.knowledge.signification_admit02_v1 import (
     PERIOD_THEMES_CLOSING_V2,
@@ -347,12 +349,13 @@ _AI_WORDING: Final = (
 _ITEMISED: Final = ("Approve", "Edit", "Reject")
 
 
-def _evidence_fields(justification: ProvisionalJustification) -> list[Field_]:
+def _evidence_fields(item: ReviewItem) -> list[Field_]:
+    register, justification = active_general_approvals(), item.justification
     fields = [
-        Field_("Draft translation", justification.draft_translation, sanskrit=True),
+        Field_(translation_heading(register, item), justification.draft_translation, sanskrit=True),
         Field_("Reading", justification.interpretive_reasoning, sanskrit=True),
         Field_("Confidence (the author's own)", justification.confidence.value),
-        Field_("Author", justification.author),
+        Field_("Author", author_line(register, item)),
     ]
     if justification.transcription_notes:
         fields.append(Field_("Notes", justification.transcription_notes, sanskrit=True))
@@ -411,7 +414,7 @@ def first_timing_items() -> tuple[Item, ...]:
         fields += [
             Field_("Why it was held (2026-12-11)", HOLD_REASONS[question.code], sanskrit=True),
             Field_("Condition (calculated by code)", _timing_condition(reading)),
-            *_evidence_fields(reading.justification),
+            *_evidence_fields(reading),
             Field_("Wording", f"{_AI_WORDING}."),
             Field_("Your verdicts so far", question.so_far, sanskrit=True),
         ]
@@ -445,7 +448,7 @@ def timing_items() -> tuple[Item, ...]:
                     Field_("Reading id", f"`{reading.reading_id}` ({reading.reading_version})"),
                     Field_("Locator", reading.justification.locator, sanskrit=True),
                     Field_("Condition (calculated by code)", _timing_condition(reading)),
-                    *_evidence_fields(reading.justification),
+                    *_evidence_fields(reading),
                     Field_("Wording", f"{_AI_WORDING}."),
                     Field_("Your verdicts so far", question.so_far, sanskrit=True),
                     Field_("Asked now", question.asked, sanskrit=True),
@@ -475,7 +478,7 @@ def newly_shown_rule_items(corpus: ProvisionalCorpus) -> tuple[Item, ...]:
         fields = [
             Field_("Rule", f"`{rule.rule_id}` ({rule.rule.rule_version})"),
             Field_("Locator", rule.justification.locator, sanskrit=True),
-            *_evidence_fields(rule.justification),
+            *_evidence_fields(rule),
         ]
         if rule.translation_held_reason:
             fields.append(
@@ -513,7 +516,7 @@ def newly_shown_signification_items() -> tuple[Item, ...]:
         fields = [
             Field_("Term", f"`{term.term_id}` ({term.term_version})"),
             Field_("Locator", term.justification.locator, sanskrit=True),
-            *_evidence_fields(term.justification),
+            *_evidence_fields(term),
         ]
         if term.translation_held_reason:
             fields.append(

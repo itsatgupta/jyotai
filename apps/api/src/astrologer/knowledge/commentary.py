@@ -1166,6 +1166,20 @@ class SelectedCommentary:
         return self.record.text
 
 
+def _as_now(record: CommentaryRecord) -> CommentaryRecord:
+    """NEXT-V126: ``record`` as shown: what it says of the app as it is now
+    (``knowledge.review_status``).  The corpus keeps the text the reviewer approved."""
+    from astrologer.knowledge.general_approval import active_general_approvals
+    from astrologer.knowledge.review_status import commentary_as_now, source_as_now
+
+    register = active_general_approvals()
+    text = commentary_as_now(record.text)
+    sources = tuple(source_as_now(register, source) for source in record.sources)
+    if text == record.text and sources == record.sources:
+        return record
+    return record.model_copy(update={"text": text, "sources": sources})
+
+
 @dataclass
 class CommentaryLibrary:
     """The commentaries the reviewer unlocked (his approval of each, or his general approval of
@@ -1217,7 +1231,7 @@ class CommentaryLibrary:
                 record = self._approved.get(situation.situation_id)
                 if record is None or not situation.holds(context):
                     continue
-                found.append(SelectedCommentary(situation, record))
+                found.append(SelectedCommentary(situation, _as_now(record)))
                 if limit is not None and len(found) >= limit:
                     return tuple(found)
         return tuple(found)

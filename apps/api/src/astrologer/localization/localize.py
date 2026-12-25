@@ -43,7 +43,7 @@ from astrologer.localization.models import Language, Localization
 from astrologer.localization.patterns import Entry, Rendering, fill
 from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
-from astrologer.localization.texts_notices import EVIDENCE_NOTICES
+from astrologer.localization.texts_notices import AUTHOR_PREFIX, EVIDENCE_NOTICES
 from astrologer.localization.texts_panel import OWNER_APPROVED_NOTE, SOME_ENGLISH_NOTE
 
 logger = logging.getLogger(__name__)
@@ -176,10 +176,18 @@ def _held_hindi(text: str) -> str | None:
     return found[0] if found is not None and not found[1] else None
 
 
+def _author_hindi(text: str) -> str | None:
+    """NEXT-V126: the Hindi of a reading's author line, with the owner's adoption and its date."""
+    if not text.startswith(AUTHOR_PREFIX):
+        return None
+    found = translate_text(text)
+    return None if found is None else found[0]
+
+
 def _own_hindi(text: str) -> str | None:
     """The Hindi of a fixed line of JyotAI's own in an expert-held field: an evidence notice
-    (NEXT-V123) or a held rule's wording."""
-    return EVIDENCE_NOTICES.get(text) or _held_hindi(text)
+    (NEXT-V123), the author line (NEXT-V126) or a held rule's wording."""
+    return EVIDENCE_NOTICES.get(text) or _author_hindi(text) or _held_hindi(text)
 
 
 def _nested(text: str, out: Rendering) -> str | None:

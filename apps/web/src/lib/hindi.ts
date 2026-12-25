@@ -440,6 +440,9 @@ export const HINDI: Record<string, string> = {
   "Held with the wording until the expert review (it is in the final review pack).": "शब्दों के साथ विशेषज्ञ समीक्षा तक रोका गया है (यह अंतिम समीक्षा संग्रह में है)।",
   "Not shown in the app; the full translation is in the final review pack.": "ऐप में नहीं दिखाया गया; पूरा अनुवाद अंतिम समीक्षा संग्रह में है।",
   "Why the translation is not shown": "अनुवाद क्यों नहीं दिखाया गया",
+  // NEXT-V126: the heading of a reading's translation, by whether the reading is approved.
+  "Translation": "अनुवाद",
+  "Draft translation": "मसौदा अनुवाद",
   "Why the wording is held": "शब्द क्यों रोके गए हैं",
   "Why this applies": "यह क्यों लागू होता है",
   "Why this period applies": "यह अवधि क्यों लागू होती है",

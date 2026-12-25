@@ -176,7 +176,8 @@ export type ProvisionalJustification = {
   interpretive_reasoning: string;
   conventions: string[];
   confidence: "high" | "medium" | "low";
-  author: "project owner, provisional" | "drafted_by: AI agent; adopted_by: project owner (pending)";
+  /** NEXT-V126: names the owner's adoption with its date; "(pending)" until the owner approves. */
+  author: string;
   status: "provisional";
   transcription_notes?: string | null;
   held_reason?: string | null;

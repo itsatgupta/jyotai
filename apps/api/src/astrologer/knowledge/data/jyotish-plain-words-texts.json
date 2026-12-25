@@ -90,8 +90,8 @@
     },
     {
       "title": "Reply to a question beside a match: meaning",
-      "text_sha256": "430c5ddc6e558b4ab8bb1c00443cbd0b351ab0dbd57c0bc04332ba3ca403d5ec",
-      "approved_on": "2026-12-14"
+      "text_sha256": "5017cacdbd1359165cbe94d1d2eb555924c949bd2979794b7ca0b7a47b9c2248",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Reply to a question beside a match: other",
@@ -565,8 +565,8 @@
     },
     {
       "title": "Transits: Consultation: where a planet is",
-      "text_sha256": "e4f528a996287184eb42cd02bbcb32d33311441ae4b280d3c4d9eab5bd2717f3",
-      "approved_on": "2026-12-20"
+      "text_sha256": "f7d114ce1e28d737795815fd9ecd2fab5fa6b2ec64e815c5800434a9a4445f56",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Transits: Consultation: transit unavailable",
@@ -730,8 +730,8 @@
     },
     {
       "title": "Vargas: Answer: framing line",
-      "text_sha256": "1d2a3ee4b80a2b7d772a5bff55919dc13bf5ff508a822c99da15b5990d81eaa3",
-      "approved_on": "2026-12-20"
+      "text_sha256": "a1ad8739afee00a999aa5ef35266840dda3f5813346bcf1b699ce4bcc778bd2b",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Vargas: Walkthrough: readings pending",
@@ -790,8 +790,8 @@
     },
     {
       "title": "Vargas: Wealth answer, the D2 section (example: 1990-01-21)",
-      "text_sha256": "a66b6c9670ccd9407b3b0fabe659b7d2f0692f37ecfa81b7374398f8829f624d",
-      "approved_on": "2026-12-20"
+      "text_sha256": "68517254457b68dd14c73ddd9e56a558f4e50fe70feab15373c4fb12dc41f2bb",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Vargas: Wealth walkthrough, the Lagna in the D2 (example: 1990-01-21)",
@@ -815,8 +815,8 @@
     },
     {
       "title": "Vargas: Property answer, the D4 section (example: 1990-01-21)",
-      "text_sha256": "3ef61df8973c008bb88820ce15658d3446bca78dbbd5847d8085545604235b96",
-      "approved_on": "2026-12-20"
+      "text_sha256": "1dca52f3b6d1087d39a1d6f83a6c5a3ebe18272e1c04e4141d00819d036f115c",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Vargas: Property walkthrough, the Lagna in the D4 (example: 1990-01-21)",
@@ -845,8 +845,8 @@
     },
     {
       "title": "Vargas: Children answer, the D7 section (example: 1990-01-21)",
-      "text_sha256": "66340a4c2bad1e4511645be85556b8624399e27fb3616f28ea24cdaf080bc13c",
-      "approved_on": "2026-12-20"
+      "text_sha256": "5f9a8395d8424bfac5c373a53bb5f881c7732b782f4445e19f51dae4cc7f7f49",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Vargas: Children walkthrough, the Lagna in the D7 (example: 1990-01-21)",
@@ -865,8 +865,8 @@
     },
     {
       "title": "Vargas: Education answer, the D24 section (example: 1990-01-21)",
-      "text_sha256": "530ce859aae21ea077d2e95edbeb749efb53821a498726448fc6fd3b77e21a6f",
-      "approved_on": "2026-12-20"
+      "text_sha256": "9adcd2f09be058565a083bf89e85af9a71355c286e391ac316b0333c13847206",
+      "approved_on": "2026-12-25"
     },
     {
       "title": "Vargas: Education walkthrough, the Lagna in the D24 (example: 1990-01-21)",

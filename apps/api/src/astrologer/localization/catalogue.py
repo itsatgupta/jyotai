@@ -30,7 +30,10 @@ AREAS: Final = (
     ("replies", texts_replies.TEXTS),
     ("panel", texts_panel.TEXTS),
     ("charts", texts_charts.TEXTS),
-    ("notices", (*texts_notices.TEXTS, *texts_notices.REVIEW_NOTE_TEXTS)),
+    (
+        "notices",
+        (*texts_notices.TEXTS, *texts_notices.REVIEW_NOTE_TEXTS, *texts_notices.AUTHOR_TEXTS),
+    ),
 )
 
 
