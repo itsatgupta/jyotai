@@ -136,3 +136,16 @@ REVIEW_NOTE_TEXTS: Final[tuple[Text, ...]] = (
 )
 """NEXT-V125: what the reviewer was asked and decided on a reading he approved individually
 (``knowledge.review_status``)."""
+
+AUTHOR_PREFIX: Final = "drafted_by: AI agent;"
+AUTHOR_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        f"{AUTHOR_PREFIX} adopted_by: project owner ({{D}})",
+        "मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक ({D1})",
+    ),
+    (
+        f"{AUTHOR_PREFIX} adopted_by: project owner (pending)",
+        "मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक (लंबित)",
+    ),
+)
+"""NEXT-V126: a reading's author line: the owner's adoption with its date, or that it is pending."""

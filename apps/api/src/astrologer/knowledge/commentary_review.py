@@ -90,11 +90,12 @@ def specific_judgement(situation: CommentarySituation) -> str | None:
     if isinstance(condition, SignDignity) and condition.dignity == "debilitation_sign":
         return (
             "Debilitation (nīca). The draft reads a debilitated planet as qualities that come "
-            "through effort and adjustment rather than ease, and names nīca-bhaṅga, which the app "
-            "does not calculate (no strength model). Sitting 1 item 21: dignity is a modifier, "
-            "never 'debilitated = negative'. Please judge whether this reading and its wording "
-            "are right, and whether nīca should be explained at all while nīca-bhaṅga is not "
-            "calculated."
+            "through effort and adjustment rather than ease, and says that the app does not "
+            "calculate nīca-bhaṅga. Since 2026-12-20 the app checks one condition of it (Neecha "
+            "Bhanga Raja yoga), so since 2026-12-25 it shows that clause as 'which this commentary "
+            "does not take into account'; the rest is word for word. Sitting 1 item 21: dignity is "
+            "a modifier, never 'debilitated = negative'. Please judge whether this reading and its "
+            "wording are right."
         )
     if isinstance(condition, SignDignity):
         word = "own sign (svakṣetra)" if condition.dignity == "own_sign" else "exaltation (uccha)"

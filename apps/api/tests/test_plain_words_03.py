@@ -117,8 +117,8 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     # Part D (NEXT-MATCHING-01): the texts of "Match two charts". NEXT-YOGAS-01 (owner sign-off,
     # 2026-12-14): D1-D31 approved as written.  NEXT-TRANSITS-01 (owner sign-off, 2026-12-20):
     # D32-D34 and E1-E57 approved.  NEXT-VARGAS-01 (owner sign-off, 2026-12-20): E58-E60
-    # (Gajakesari's second condition) and the 40 Part F texts approved; Part G (the divisional
-    # charts' texts) is new and awaits the owner.
+    # (Gajakesari's second condition) and the 40 Part F texts approved.  NEXT-V126 (2026-12-25): the
+    # seven lines NEXT-V125 worded anew.
     part_d = sheet[sheet.index("## Part D.") : sheet.index("## Part E.")]
     part_e = sheet[sheet.index("## Part E.") : sheet.index("## Part F.")]
     part_f = sheet[sheet.index("## Part F.") : sheet.index("## Part G.")]
@@ -127,16 +127,17 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     assert part_d.count("### D") == 34
     assert part_d.count("Owner-approved (2026-12-14).") == 30
     assert part_d.count("Owner-approved (2026-12-20).") == 3
-    assert part_d.count("- [ ] Approve\n") == 1  # NEXT-V125: what a koota means
+    assert part_d.count("Owner-approved (2026-12-25).") == 1  # what a koota means
     assert part_d.index("### D32.") > part_d.rindex("Owner-approved (2026-12-14).")
     assert part_e.count("### E") == 60
     assert part_e.count("Owner-approved (2026-12-20).") == 60
     assert part_e.count("- [ ] Approve\n") == 0
     assert part_f.count("### F") == part_f.count("Owner-approved (2026-12-20).") + 1 == 40
-    assert part_f.count("- [ ] Approve\n") == 1  # NEXT-V125: where a planet is
+    assert part_f.count("Owner-approved (2026-12-25).") == 1  # where a planet is
     # NEXT-HINDI-01 step 0 (owner sign-off, 2026-12-20): all 42 Part G texts approved as written.
     assert part_g.count("### G") == part_g.count("Owner-approved (2026-12-20).") + 5 == 42
-    assert part_g.count("- [ ] Approve\n") == 5  # NEXT-V125: the framing, in four examples too
+    assert part_g.count("Owner-approved (2026-12-25).") == 5  # the framing, in four examples too
+    assert "- [ ]" not in sheet
     assert "project owner approved (2026-12-04)" in sheet
     assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24

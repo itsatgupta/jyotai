@@ -327,7 +327,9 @@ NOT_DRAFTED: Final[dict[str, tuple[str, ...]]] = {
         "clause. Not used (a review-pack question).",
         "Venus: its kāraka verse (v.6, PDF p. 109) names गीतशास्त्र (the science of music) and "
         "काव्य (poetry), particular arts rather than learning; not used.",
-        "D24 (Chaturviṁśāṁśa): not calculated by JyotAI, so no D24 fact is shown (open item).",
+        # NEXT-V126: calculated since NEXT-VARGAS-01.
+        "D24 (Chaturviṁśāṁśa): calculated since 2026-12-20 (vargas-v2) and shown beside an "
+        "Education answer as positions only. No Education rule is drafted from it.",
     ),
 }
 
@@ -366,13 +368,16 @@ REVIEWER_QUESTIONS: Final[tuple[tuple[str, str], ...]] = (
         "Is Mercury rightly drafted as the kāraka of learning (विद्या)?",
         "कारकत्वमाह v.4 (PDF p. 109) lists ज्योतिर्विद्या (astrology), गणित (mathematics) and "
         "शिल्पविद्या (the crafts) 'and the like' among Mercury's matters. JyotAI drafted one "
-        "provisional Education term, Mercury: learning (विद्या), high confidence, shown only with "
-        "the provisional toggle. Please confirm, narrow (the named branches only) or reject.",
+        "Education term, Mercury: learning (विद्या), high confidence, which you approved with the "
+        "packs, as a whole. Please confirm, narrow (the named branches only) or reject.",
     ),
     (
-        "Should D24 (Chaturviṁśāṁśa) be calculated and shown for education, and by which method?",
-        "JyotAI calculates D1, D2, D9 and D10 only; no D24 is shown. A reviewer-approved D24 "
-        "method (and whether any D24 reading belongs in an Education answer) is needed first.",
+        "Is the D24 (Chaturviṁśāṁśa) method right, and does any D24 reading belong in an "
+        "Education answer?",
+        "Since 2026-12-20 JyotAI calculates the D24 as the edition's षोडशवर्गाध्यायः gives it and "
+        "shows its positions beside an Education answer, with no meaning for education read into "
+        "them. The method and its variants are asked in the divisional-chart pack "
+        "(docs/review/varga-review-pack.pdf).",
     ),
 )
 

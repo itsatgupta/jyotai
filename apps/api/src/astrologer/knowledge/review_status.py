@@ -9,9 +9,21 @@ as a whole) and its date.  A DRAFT item, or one under the general approval, keep
 
 Only the review status is worded anew.  Questions of method that are still open (which domain a
 term belongs to, the source's page check) stay as recorded.
+
+NEXT-V126 (owner, 2026-12-25), in the same way, for what else is no longer true:
+
+* the author line names the owner's adoption with its date (:func:`adopted_on`) on every item the
+  owner has approved; "(pending)" stays on an item he has not (the rules with held wording);
+* its translation is headed "Translation", and "Draft translation" only on a DRAFT item
+  (:func:`translation_heading`);
+* a commentary no longer says that JyotAI does not calculate nīca-bhaṅga (it checks one condition of
+  it since NEXT-YOGAS-01), and a source it cites is no longer called provisional once it is reviewed
+  (:func:`commentary_as_now`).
 """
 
 import re
+from collections.abc import Mapping
+from datetime import date
 from typing import Final, Literal
 
 from astrologer.knowledge.career_timing_readings import CAREER_TIMING_WORDING_NOTE
@@ -21,7 +33,10 @@ from astrologer.knowledge.general_approval import (
     item_identity,
 )
 from astrologer.knowledge.owner_approval import display_date
-from astrologer.knowledge.provisional import ProvisionalJustification
+from astrologer.knowledge.provisional import (
+    PROVISIONAL_AUTHOR_AI_DRAFTED,
+    ProvisionalJustification,
+)
 
 ReviewScope = Literal["whole", "individual"]
 """Approved with the review packs, together, or on its own."""
@@ -83,9 +98,96 @@ def review_note(register: GeneralApprovalRegister, item: Item) -> str | None:
     return None if note is None else note.format(date=register.reviewed_on(item))
 
 
+# The owner's decision to show an item: the register's (2026-12-11, every item it lists) or, for the
+# four Career timing readings he held that day and showed again (P1, P3, P4, P6; NEXT-PANEL-FIX),
+# the later one (``docs/admissions/jyotish.general-approval.review-packs.v3.md``).
+SHOWN_AGAIN_ON: Final = date(2026, 12, 12)
+SHOWN_AGAIN: Final = frozenset(
+    {
+        P1_ID,
+        "provisional.bphs.timing.career.9th_lord.in_10.md.v1",
+        "provisional.bphs.timing.career.5th_lord.in_10.md.v1",
+        P6_ID,
+    }
+)
+_ADOPTED_AUTHOR: Final = "drafted_by: AI agent; adopted_by: project owner ({date})"
+TranslationHeading = Literal["Translation", "Draft translation"]
+
+
+def adopted_on(register: GeneralApprovalRegister, item: Item) -> date | None:
+    """The date the project owner approved the item for display; None while he has not."""
+    if register.approval is None or register.status(item) == "DRAFT":
+        return None
+    item_id = item_identity(item)[1]
+    if all(entry.item_id != item_id for entry in register.items):
+        return None
+    return SHOWN_AGAIN_ON if item_id in SHOWN_AGAIN else register.approval.approved_on
+
+
+def author_line(register: GeneralApprovalRegister, item: Item) -> str:
+    """Who drafted the item and the owner's adoption with its date, or "(pending)"."""
+    author = item.justification.author
+    adopted = adopted_on(register, item)
+    if adopted is None or author != PROVISIONAL_AUTHOR_AI_DRAFTED:
+        return author
+    return _ADOPTED_AUTHOR.format(date=display_date(adopted))
+
+
+def translation_heading(register: GeneralApprovalRegister, item: Item) -> TranslationHeading:
+    return "Draft translation" if register.status(item) == "DRAFT" else "Translation"
+
+
+# What a commentary says of the app that is no longer true, and what is, in English and Hindi.  Each
+# record stays as Pandit Shastri approved it (bound by its SHA-256).
+COMMENTARY_NOW: Final[Mapping[str, tuple[tuple[str, str], ...]]] = {
+    "en": (
+        (
+            "(nīca-bhaṅga), which this app does not calculate, so",
+            "(nīca-bhaṅga), which this commentary does not take into account, so",
+        ),
+    ),
+    "hi": (
+        (
+            "(नीचभंग) की भी जाँच करती है, जिनकी गणना यह ऐप नहीं करता, इसलिए",
+            "(नीचभंग) की भी जाँच करती है, जिन पर यह टिप्पणी विचार नहीं करती, इसलिए",
+        ),
+    ),
+}
+_PROVISIONAL_SOURCE: Final = re.compile(r"\(provisional (?:rule|signification) (?P<id>[^)\s]+)\)")
+
+
+def commentary_as_now(text: str, language: Literal["en", "hi"] = "en") -> str:
+    """A commentary's text with what it says of the app as it is now."""
+    for old, new in COMMENTARY_NOW[language]:
+        text = text.replace(old, new)
+    return text
+
+
+def commentary_as_approved(text: str) -> str:
+    """The text of the record behind a commentary shown as :func:`commentary_as_now` words it."""
+    for old, new in COMMENTARY_NOW["en"]:
+        text = text.replace(new, old)
+    return text
+
+
+def source_as_now(register: GeneralApprovalRegister, source: str) -> str:
+    """A source a commentary cites: a reading Pandit Shastri approved is not called provisional."""
+    reviewed = {entry.item_id for entry in register.items if entry.status == "REVIEWER_APPROVED"}
+    return _PROVISIONAL_SOURCE.sub(
+        lambda found: (
+            f"(reviewed reading {found['id']})" if found["id"] in reviewed else found.group()
+        ),
+        source,
+    )
+
+
 def as_reviewed(register: GeneralApprovalRegister, item: Item) -> ProvisionalJustification:
-    """The item's justification, its notes worded for the review it has now."""
+    """The item's justification: its author line with the owner's adoption, and its notes worded
+    for the review it has now."""
     justification = item.justification
+    author = author_line(register, item)
+    if author != justification.author:
+        justification = justification.model_copy(update={"author": author})
     review = register.review_of(item)
     scope = review_scope(register, item)
     if review is None or scope is None:

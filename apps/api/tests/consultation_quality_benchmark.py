@@ -788,6 +788,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["review_status_counts"] = _review_status_counts(
         responses if plain_words_pass else [], [*pages, *asked]
     )
+    # v54 (NEXT-V126): the evidence says who adopted a reading and when, and no commentary says of
+    # the app what is no longer true; without it the run is v53's.
+    result["result_version"] = "consultation_quality_v54"
+    result["comparison_baseline"] = "consultation_quality_v53"
+    result["evidence_wording_counts"] = _evidence_wording_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -1798,11 +1805,7 @@ def _provisional_counts(client: TestClient, fixture: dict[str, Any]) -> dict[str
                             "confidence",
                         )
                     )
-                    and justification["author"]
-                    in {
-                        "project owner, provisional",
-                        "drafted_by: AI agent; adopted_by: project owner (pending)",
-                    }
+                    and _AUTHOR.fullmatch(justification["author"]) is not None
                 )
                 counts["items_failing_guards"] += not _passes_guards(
                     item["statement"], item["placement_explanation"]
@@ -6581,6 +6584,63 @@ def _review_status_counts(
         "stale_status_wording_hindi": stale["hindi"],
         "readings_by_approval": dict(sorted(scopes.items())),
         "readings_with_their_own_review_note": notes,
+    }
+
+
+# --- v54 (NEXT-V126) --------------------------------------------------------------------------
+
+# The owner's adoption with its date; "(pending)" on an item he has not approved.
+_AUTHOR: Final = re.compile(
+    r"project owner, provisional"
+    r"|drafted_by: AI agent; adopted_by: project owner \((?:pending|1[12] Dec 2026)\)"
+)
+_AUTHOR_HINDI: Final = re.compile(
+    r"मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक \((?:लंबित|1[12] दिसंबर 2026)\)"
+)
+_STALE_EVIDENCE: Final = re.compile(
+    r"which this app does not calculate|D(?:2|4|7|24) \([^)]*\): not calculated"
+    r"|calculates D1, D2, D9 and D10 only|\(provisional (?:rule|signification) "
+    r"|जिनकी गणना यह ऐप नहीं करता|\(अस्थायी (?:नियम|कारकत्व) "
+)
+
+
+def _evidence_wording_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every reply of the flag-on pass and chart page, in English and Hindi: the author line of
+    each reading by its approval, and each text that says of the app or of a cited reading what is
+    no longer true."""
+    from astrologer.localization.localize import localize_payload
+
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    authors: Counter[str] = Counter()
+    counts: Counter[str] = Counter(
+        {
+            "approved_readings_with_a_pending_adoption": 0,
+            "author_lines_not_in_the_page_language": 0,
+            "stale_evidence_wording_english": 0,
+            "stale_evidence_wording_hindi": 0,
+        }
+    )
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            known = _AUTHOR if side == "english" else _AUTHOR_HINDI
+            counts[f"stale_evidence_wording_{side}"] += sum(
+                bool(_STALE_EVIDENCE.search(text)) for text in _strings_shown(data)
+            )
+            for item in _walk_dicts(data):
+                if "badge" not in item or "justification" not in item:
+                    continue
+                author = item["justification"]["author"]
+                authors[f"{side}, {item.get('approval') or 'not approved'}: {author}"] += 1
+                counts["author_lines_not_in_the_page_language"] += known.fullmatch(author) is None
+                counts["approved_readings_with_a_pending_adoption"] += bool(
+                    item.get("approval") and re.search(r"pending|लंबित", author)
+                )
+    return {
+        "replies_checked": 2 * len(pairs),
+        **dict(sorted(counts.items())),
+        "author_lines": dict(sorted(authors.items())),
     }
 
 

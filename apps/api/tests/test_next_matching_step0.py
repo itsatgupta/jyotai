@@ -18,6 +18,7 @@ from astrologer.composition.astro_view import said_once_in_view
 from astrologer.composition.models import PlainWordsParagraph
 from astrologer.composition.no_repeat import say_once, sentences
 from astrologer.knowledge.commentary import CommentaryLibrary
+from astrologer.knowledge.review_status import commentary_as_now
 
 sys.path.insert(0, str(Path(__file__).parent))
 from test_astro_view_01 import QUESTIONS, answers  # noqa: E402
@@ -84,7 +85,8 @@ def test_the_view_says_a_sentence_once_and_keeps_each_commentary_whole() -> None
 
 def test_no_commentary_is_shortened_and_no_panel_repeats_a_sentence() -> None:
     """Every panel of the panel-fix charts (synthetic), every area, toggle off and on: each
-    commentary is its record's text word for word, and no sentence is said twice."""
+    commentary is its record's text word for word (NEXT-V126: with what it says of the app as it is
+    now), and no sentence is said twice."""
     library = CommentaryLibrary()
     records = {record.commentary_id: record for record in library.corpus.records}
     client = _public()
@@ -105,7 +107,7 @@ def test_no_commentary_is_shortened_and_no_panel_repeats_a_sentence() -> None:
                         if paragraph["topic"] == "commentary":
                             commentaries += 1
                             record = records[paragraph["commentary"]["commentary_id"]]
-                            assert paragraph["text"] == record.text
+                            assert paragraph["text"] == commentary_as_now(record.text)
     assert panels > 100 and commentaries > 0
 
 

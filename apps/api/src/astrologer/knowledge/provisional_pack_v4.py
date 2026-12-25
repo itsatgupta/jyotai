@@ -176,9 +176,13 @@ REVIEWER_QUESTIONS: Final[tuple[tuple[str, str], ...]] = (
         "be a Property item, a Wealth item, or neither?",
     ),
     (
-        "Should D4 (Chaturthāṁśa) be calculated and shown for property, and by which method?",
-        "JyotAI calculates D1, D2, D9 and D10 only; no D4 is shown. A reviewer-approved D4 "
-        "method (and whether any D4 reading belongs in a Property answer) is needed first.",
+        # NEXT-V126: calculated since NEXT-VARGAS-01.
+        "Is the D4 (Chaturthāṁśa) method right, and does any D4 reading belong in a Property "
+        "answer?",
+        "Since 2026-12-20 JyotAI calculates the D4 as the edition's षोडशवर्गाध्यायः gives it and "
+        "shows its positions beside a Property answer, with no meaning for property read into "
+        "them. The method and its variants are asked in the divisional-chart pack "
+        "(docs/review/varga-review-pack.pdf).",
     ),
 )
 

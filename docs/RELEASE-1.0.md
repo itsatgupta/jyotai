@@ -1,5 +1,19 @@
 # JyotAI 1.0, 1.1 and 1.2
 
+## Release 1.2.6 (tag `v1.2.6`)
+
+2026-12-25. **The evidence says what is true now**, in English and Hindi. No reading, rule, verse, label or calculation changed.
+
+- Each reading's author line names the owner's adoption with its date (11 or 12 Dec 2026), no longer "(pending)", and is in Hindi on
+  Hindi pages. An approved reading's translation is headed "Translation" ("अनुवाद"), no longer "Draft translation".
+- Three commentaries on a planet in its sign of debilitation say that they do not take nīca-bhaṅga into account. They used to say the
+  app does not calculate it, but "Yogas in your chart" checks a condition of it since 1.0.
+- A reading Pandit Shastri has reviewed is no longer called "provisional" where a commentary cites it.
+- The review packs say that the D4, D7 and D24 are calculated.
+- The owner approved the 23 Hindi and 7 English texts of 1.2.5 and the six Hindi texts of this release (2026-12-25). None is pending.
+- **Every change and changed journey:** `docs/HANDOVER.md`, "The evidence, as it is now".
+- **To roll back:** `c49bdc7` (code `aeed4ef`), either side alone.
+
 ## Release 1.2.5 (tag `v1.2.5`)
 
 2026-12-24. **What JyotAI says about its own review status is up to date**, in English and Hindi. No reading, rule or
@@ -156,7 +170,7 @@ many?".
 | Item | State | Who |
 | --- | --- | --- |
 | **Hindi of the readings** | 67 drafts shown since 1.2, to confirm (`hindi-readings-pack.pdf`) | Pandit Shastri |
-| **Wording of the review status (1.2.5)** | 23 Hindi and 7 English texts in use, to tick (`hindi-texts-review.md`; `plain-words-review.md`, Parts D, F and G) | Atul |
+| **Three commentaries reworded in 1.2.6** | One clause on nīca-bhaṅga, on the owner's instruction; for his next sitting (`next-sitting-agenda.md`) | Pandit Shastri |
 | **Readings held by the fear rule** | 24 items; each needs new wording to be shown | Pandit Shastri, Atul |
 | **18 held rules and the method questions in the packs** | Held; the approval as a whole does not answer the questions | Pandit Shastri |
 | **The AI view ("Astrologer's view")** | Not yet tested on its current version (v8: never run on the real model). Off for everyone: `ASTRO_VIEW_ENABLED` unset and `EXPLAINER_DAILY_CALL_CAP=0`, so no model call is made, with or without the preview token. Steps: `docs/HANDOVER.md`, "Enable the Astrologer's view later" | Atul |
@@ -183,7 +197,7 @@ explained differences, not passed (`docs/validation/CROSSCHECK-RESULTS.md`).
 
 ## How to roll back
 
-For 1.2.5, go back to `33f2c5b`; for 1.2.4, to `f39c071`; for 1.2.3, to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
+For 1.2.6, go back to `c49bdc7`; for 1.2.5, to `33f2c5b`; for 1.2.4, to `f39c071`; for 1.2.3, to `fc8e8a5`; for 1.2.2, to `64d9f2c`; for 1.2.1, to `c64f921`; for 1.2, to `3d79885`; for 1.1, to `fcf0e26` (see the top of this page). For 1.0, the previous live version is **`008e615`** (`main` at `d0ae9c4`, which adds only documents).
 
 **The sure way, in git** (works however many commits came after; both sites deploy it by themselves in a few minutes)
 

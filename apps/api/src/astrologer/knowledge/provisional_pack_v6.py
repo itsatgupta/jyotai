@@ -318,7 +318,9 @@ NOT_DRAFTED: Final[dict[str, tuple[str, ...]]] = {
         "यन्त्र, मन्त्र (amulets, mantras), प्रबन्ध (composition; uncertain reading) and "
         "राज्यापभ्रंश (a fall from royal position) are not drafted; विद्या and बुद्धि are "
         "drafted for Education (provisional), not for Children.",
-        "D7 (Saptāṁśa): not calculated by JyotAI, so no D7 fact is shown (open item).",
+        # NEXT-V126: calculated since NEXT-VARGAS-01.
+        "D7 (Saptāṁśa): calculated since 2026-12-20 (vargas-v2) and shown beside a Children answer "
+        "as positions only. No Children rule is drafted from it.",
     ),
 }
 
@@ -356,14 +358,16 @@ REVIEWER_QUESTIONS: Final[tuple[tuple[str, str], ...]] = (
         "May the reviewed Career terms of the 5th house (विद्या 'learning', बुद्धि 'intellect') "
         "be tagged Education?",
         "They are admitted for Career and tagged Career only. JyotAI drafted the same two words "
-        "as provisional Education significations (द्वादशभावविचाराध्यायः v.5, PDF p. 147), shown "
-        "only with the provisional toggle. A reviewed Education tag would replace them.",
+        "as Education significations (द्वादशभावविचाराध्यायः v.5, PDF p. 147), which you approved "
+        "with the packs, as a whole; a reviewed Education tag on the Career terms would replace "
+        "them.",
     ),
     (
-        "Should D7 (Saptāṁśa) be calculated and shown for children, and by which method?",
-        "Your Sitting 1 verdict lists 'possibly D7'. JyotAI calculates D1, D2, D9 and D10 only; "
-        "no D7 is shown. A reviewer-approved D7 method (and whether any D7 reading belongs in a "
-        "Children answer) is needed first.",
+        "Is the D7 (Saptāṁśa) method right, and does any D7 reading belong in a Children answer?",
+        "Your Sitting 1 verdict lists 'possibly D7'. Since 2026-12-20 JyotAI calculates the D7 as "
+        "the edition's षोडशवर्गाध्यायः gives it and shows its positions beside a Children answer, "
+        "with no meaning for children read into them. The method and its variants are asked in the "
+        "divisional-chart pack (docs/review/varga-review-pack.pdf).",
     ),
 )
 

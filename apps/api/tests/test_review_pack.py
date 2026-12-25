@@ -3,6 +3,7 @@
 from datetime import date
 from pathlib import Path
 
+from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.provisional import ProvisionalCorpus
 from astrologer.knowledge.provisional_pack_v3 import WEALTH_RULES
@@ -58,8 +59,16 @@ def test_every_provisional_rule_appears_once_with_its_justification_and_decision
             assert f"- **Translation:** not shown in the app — {rule.translation_held_reason}" in (
                 pack
             )
-    assert "**Author:** drafted_by: AI agent; adopted_by: project owner (pending)" in pack
-    assert "**Nothing in this pack is reviewed.**" in pack
+    # NEXT-V126: the owner's adoption with its date on an approved item; "(pending)" and "Draft
+    # translation" on the rules with held wording only.
+    items = (*ACTIVE_PROVISIONAL_CORPUS.rules, *SIGNIFICATIONS.terms)
+    drafts = sum(active_general_approvals().status(item) == "DRAFT" for item in items)
+    author = "**Author:** drafted_by: AI agent; adopted_by: project owner"
+    assert pack.count(f"{author} (pending)") == pack.count("**Draft translation**") == drafts
+    assert pack.count(f"{author} (11 Dec 2026)") == len(items) - drafts
+    assert pack.count("**Translation**") == len(items) - drafts
+    assert "Nothing in this pack is reviewed" not in pack
+    assert "**You approved the rules and terms below whose wording is not held" in pack
 
 
 def test_rules_are_grouped_by_domain_in_domain_order() -> None:

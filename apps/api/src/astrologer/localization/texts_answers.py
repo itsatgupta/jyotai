@@ -1779,6 +1779,18 @@ TEXTS: Final[tuple[Text, ...]] = (
         "BPHS (selected edition), {Q}, verse {NUM}; PDF p. {NUM} (provisional signification {Q})",
         "BPHS (चयनित संस्करण), {Q1}, श्लोक {NUM1}; PDF पृ. {NUM2} (अस्थायी कारकत्व {Q2})",
     ),
+    # NEXT-V126: a reading a commentary cites, once Pandit Shastri has approved it.
+    (
+        "BPHS (selected edition), {Q}, verse {NUM}; PDF p. {NUM} (printed p. {NUM}); "
+        "corroboration: {Q} (reviewed reading {Q})",
+        "BPHS (चयनित संस्करण), {Q1}, श्लोक {NUM1}; PDF पृ. {NUM2} (मुद्रित पृ. {NUM3}); पुष्टि: "
+        "{Q2} (समीक्षित पाठ {Q3})",
+    ),
+    (
+        "BPHS (selected edition), {Q}, verse {NUM}; PDF p. {NUM} (printed p. {NUM}) (reviewed "
+        "reading {Q})",
+        "BPHS (चयनित संस्करण), {Q1}, श्लोक {NUM1}; PDF पृ. {NUM2} (मुद्रित पृ. {NUM3}) (समीक्षित पाठ {Q2})",
+    ),
     (
         "No co-reference link was found for this year.",
         "इस वर्ष के लिए कोई साझा संदर्भ-संबंध नहीं मिला।",

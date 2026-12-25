@@ -48,6 +48,7 @@ from astrologer.knowledge.owner_approval import (
     OwnerApproval,
     ReadingHold,
 )
+from astrologer.knowledge.review_status import commentary_as_approved, commentary_as_now
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 from astrologer.localization.expert_hindi_exceptions import allowed_words
 
@@ -236,7 +237,11 @@ def approved_sentences() -> Mapping[str, ApprovedHindi]:
 
 def approved_for(text: str) -> ApprovedHindi | None:
     """The approved Hindi of an expert-held text, or of some of one's sentences; None when any
-    part of ``text`` has none."""
+    part of ``text`` has none.  NEXT-V126: a commentary shown with what it says of the app as it is
+    now has its approved Hindi, reworded in the same way."""
+    if (approved := commentary_as_approved(text)) != text:
+        item = approved_for(approved)
+        return None if item is None else replace(item, hindi=commentary_as_now(item.hindi, "hi"))
     if (whole := approved_hindi().get(text)) is not None:
         return whole
     known = approved_sentences()

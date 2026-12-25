@@ -600,7 +600,7 @@ const provisionalItem = {
     source_work: "Brihat Parashara Hora Shastra (selected edition)", locator: "Sutesha-phala, verse 40; PDF p. 188",
     original_text: "सुतेशे कामगे मानी सर्वधर्मसमन्वितः ।", draft_translation: "When the lord of the fifth is in the seventh…",
     interpretive_reasoning: "Devotional qualities, so Spirituality.", conventions: ["Houses counted from the D1 Lagna."],
-    confidence: "low" as const, author: "drafted_by: AI agent; adopted_by: project owner (pending)" as const, status: "provisional" as const, transcription_notes: "Kept as printed.",
+    confidence: "low" as const, author: "drafted_by: AI agent; adopted_by: project owner (pending)", status: "provisional" as const, transcription_notes: "Kept as printed.",
   },
 };
 
@@ -635,6 +635,8 @@ describe("QuestionAnalysis provisional tier (NEXT-PROVISIONAL-01)", () => {
     for (const text of [provisionalItem.justification.original_text, provisionalItem.justification.draft_translation, provisionalItem.justification.interpretive_reasoning, provisionalItem.justification.locator, "drafted_by: AI agent; adopted_by: project owner (pending)", "Houses counted from the D1 Lagna.", "Low (author's own)", "Kept as printed."]) {
       expect(disclosure).toHaveTextContent(text);
     }
+    // NEXT-V126: a draft keeps "Draft translation".
+    expect(disclosure).toHaveTextContent("Draft translation");
     expect(disclosure?.querySelector(".provisional-badge")).toHaveTextContent("Provisional · low confidence");
     expect(section.textContent).not.toMatch(/\breviewed\b/i);
   });
@@ -751,6 +753,26 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(screen.getByRole("region", { name: GENERAL_APPROVAL_HEADING })).toHaveTextContent(timingReading.statement);
     expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
     expect(screen.getByText("Readings reviewed by Pandit Shastri: full justification")).toBeInTheDocument();
+  });
+
+  it("heads an approved reading's translation \"Translation\" and names the owner's adoption, in both languages (NEXT-V126)", () => {
+    const reviewed = (author: string) => ({ ...approvedItem, badge: "Reviewed by Pandit Shastri" as const, approval: "REVIEWER_APPROVED" as const, reviewed_on: "23 Dec 2026", justification: { ...approvedItem.justification, author } });
+    const headings = () => [...document.querySelectorAll(".provisional-justifications dt")].map((item) => item.textContent);
+    const english = render(<QuestionAnalysis result={approvedResult([reviewed("drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)")])} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(headings()).toContain("Translation");
+    expect(headings()).not.toContain("Draft translation");
+    expect(document.querySelector(".provisional-justifications")).toHaveTextContent("adopted_by: project owner (11 Dec 2026)");
+    english.unmount();
+    setCurrentLanguage("hi");
+    try {
+      const author = "मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक (11 दिसंबर 2026)";
+      render(<QuestionAnalysis result={approvedResult([reviewed(author)])} onAnalyze={vi.fn()} loading={false} error="" />);
+      expect(headings()).toContain("अनुवाद");
+      expect(headings()).not.toContain("मसौदा अनुवाद");
+      expect(screen.getByText(author)).toHaveAttribute("lang", "hi");
+    } finally {
+      setCurrentLanguage("en");
+    }
   });
 
   it("dates each reading where the dates of the readings differ (NEXT-V124)", () => {

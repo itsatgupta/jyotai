@@ -370,7 +370,7 @@ one final expert review. Provisional and reviewed content are never mixed:
   draft translation, interpretive reasoning, conventions used, confidence (high/medium/low;
   the author's own confidence in the reading, not a strength) and the author: "drafted_by: AI
   agent; adopted_by: project owner (pending)" for an AI-drafted rule (every rule so far, the
-  three seed rules included), or "project owner, provisional" for one the owner wrote. The
+  three seed rules included; since NEXT-V126 shown with the adoption's date once the owner approved it), or "project owner, provisional" for one the owner wrote. The
   owner's adoption is not a review. Status is `ReviewStatus.PROVISIONAL`, which the existing
   admission flow never accepts as REVIEWED. Ids start with `provisional.` and may not collide
   with reviewed ids. Conditions use D1 house-lord placement facts only (D1, static,
@@ -427,7 +427,7 @@ No reviewed natal or timing rule exists for marriage. Marriage answers
   terms excluded). A failing section is dropped.
 
 **Provisional 7th-lord rules** (corpus `jyotish.provisional@v2` = v1 unchanged + 9 Marriage
-rules; drafted by an AI agent, owner adoption pending). Source: BPHS Bhavesha-phala,
+rules; drafted by an AI agent; the owner has since approved the items shown (NEXT-V126)). Source: BPHS Bhavesha-phala,
 अथ सप्तमेशभावफलम्, vv. 50–56, PDF pp. 190–191 (printed 192–193), read from the page images.
 All seven verses (all 12 houses) were located:
 
@@ -473,7 +473,7 @@ each `reviewed` or `provisional`; an answer shows only the terms tagged for the 
   when a marriage will happen."
 
 **Provisional Marriage significations** (`knowledge/provisional_signification.py`, corpus
-`jyotish.provisional.signification@v1`; drafted by an AI agent, owner adoption pending; the
+`jyotish.provisional.signification@v1`; drafted by an AI agent; the owner has since approved the items shown (NEXT-V126); the
 same justification record as a provisional rule, read from the page images). Tags on the
 term's own record, always `provisional`. Shown only with `include_provisional` as items of
 kind `signification` in `provisional_interpretations` (badge = author's confidence; placement
@@ -544,7 +544,7 @@ NEXT-VARGAS-01 the D2 is shown as calculated facts: "Divisional charts D2, D4, D
 Out of scope, one line each: investment/trading/gambling advice, amounts of money, fatalistic
 questions. Wording guard `composition/wealth_guard.py` (no poverty, loss, debt, ruin …).
 
-**Provisional Wealth** (toggle only; drafted by an AI agent, owner adoption pending; read from the
+**Provisional Wealth** (toggle only; drafted by an AI agent; the owner has since approved the items shown (NEXT-V126); read from the
 page images of the selected edition).
 
 | Item | Term / statement shown | Source | Confidence |
@@ -599,7 +599,7 @@ buy, sell or invest advice; legal matters; fatalistic questions (losing a home, 
 I ever own"). Guard `composition/property_guard.py` (no loss, dispute, accident, ruin …, no "good
 time to buy", no "will appreciate").
 
-**Provisional Property** (toggle only; drafted by an AI agent, owner adoption pending; read from
+**Provisional Property** (toggle only; drafted by an AI agent; the owner has since approved the items shown (NEXT-V126); read from
 the page images of the selected edition; every translation stays in the review pack).
 
 | Item | Term / statement shown | Source | Confidence |
@@ -1817,6 +1817,12 @@ the tenth lord's; P6 keeps its word split), the others as a whole on 2026-12-23.
 **NEXT-V125 (2026-12-24): the evidence says so.** The records stay as he approved them; `knowledge/review_status.py` words their
 status from the register when a reading is shown ("approved it individually, as written, on 24 Dec 2026", or "with the review packs, as a
 whole, on 23 Dec 2026"). It words the review status only, never a verse, a translation, a statement or an open question of method.
+
+**NEXT-V126 (2026-12-25): the evidence says what is true now.** In the same way, the author line shown names the owner's adoption with
+its date ("adopted_by: project owner (11 Dec 2026)"; P1, P3, P4 and P6, shown again a day later, 12 Dec 2026), and "(pending)" stays on
+the 18 rules with held wording. An approved item's translation is headed "Translation". The three debilitation commentaries say that they
+do not take nīca-bhaṅga into account, no longer that the app does not calculate it (NEXT-YOGAS-01 checks one condition of it), and a
+reviewed reading a commentary cites is no longer called provisional.
 
 **NEXT-PANEL-FIX (owner decision, 2026-12-12): all seven are shown again**, as before NEXT-TIMING-FIX: corpus
 `jyotish.provisional.career-timing@v3` is v1's records, register `jyotish.general-approval@v3` is v1's 40 entries; the

@@ -27,6 +27,10 @@ history. What it does not settle:
 5. **The method questions in the packs** (one per koota table and yoga condition, seven on transits, six on divisional
    charts): an approval as a whole gives no answer to them.
 6. **The 18 held rules** stay held.
+7. **One clause reworded in three commentaries he approved** (2026-12-25, the owner's instruction; K18, K28, K34): they said of
+   nīca-bhaṅga "which this app does not calculate", which stopped being true when "Yogas in your chart" began to check one
+   condition of it (Neecha Bhanga Raja yoga). The app now shows "which this commentary does not take into account"; his record
+   is unchanged. Is that wording right?
 
 ## 0. Start here: four Career timing readings to check first (NEXT-TIMING-FIX, 2026-12-11; NEXT-PANEL-FIX, 2026-12-12)
 
@@ -63,7 +67,7 @@ Also asked (P5): the edition prints प्राहुज्योतिः wher
   for the verdict (Approve / Edit / Reject). The Markdown pack `docs/review/commentary-review.md`
   holds the same entries with tick boxes for recording.
 - **Asked for his specific judgement (flagged ⚑):** the debilitation (nīca) commentaries (K18, K28,
-  K34: nīca-bhaṅga is not calculated), the sign-dignity ones (K16, K17, K26, K27, K32, K33; the
+  K34: nīca-bhaṅga, which they do not take into account), the sign-dignity ones (K16, K17, K26, K27, K32, K33; the
   glossary shows dignity as a fact only; Sitting 1 item 21), vargottama (K35: the first D9 reading,
   item 14) and the kendras (K19, K29).
 - **Owner decisions he should know (2026-12-06):** at most two commentaries per answer (timing

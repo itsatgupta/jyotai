@@ -546,10 +546,8 @@ class ProvisionalJustificationView(_FrozenModel):
     interpretive_reasoning: str
     conventions: tuple[str, ...]
     confidence: Literal["high", "medium", "low"]
-    author: Literal[
-        "project owner, provisional",
-        "drafted_by: AI agent; adopted_by: project owner (pending)",
-    ]
+    # NEXT-V126: the owner's adoption with its date, "(pending)" while he has not approved the item.
+    author: str
     status: Literal["provisional"]
     transcription_notes: str | None = None
     held_reason: str | None = None

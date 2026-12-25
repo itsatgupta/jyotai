@@ -60,10 +60,11 @@ def test_the_evidence_of_a_reviewed_item_names_no_finished_step_as_open(item: An
     before = content_sha256(item)
     notes = _notes(item)
     assert _OLD.search(notes) is None and "  " not in notes
-    # The record he approved is as it was; its verse, translation and author are untouched.
+    # The record he approved is as it was; its verse and translation are untouched (its author line
+    # names the owner's adoption: ``test_v126``).
     assert content_sha256(item) == before
     shown, kept = as_reviewed(REGISTER, item), item.justification
-    changed = {"interpretive_reasoning", "conventions", "transcription_notes"}
+    changed = {"author", "interpretive_reasoning", "conventions", "transcription_notes"}
     assert shown.model_dump(exclude=changed) == kept.model_dump(exclude=changed)
 
 

@@ -120,6 +120,11 @@ for (const theme of ["light", "dark"]) {
       const shown = await evidence.innerText();
       check(shown.includes(X("On 24 Dec 2026 he approved the reading as written, with the tenth-house lord.", "24 दिसंबर 2026 को उन्होंने यह पाठ, दसवें भाव के स्वामी के साथ, जैसा लिखा है वैसा ही स्वीकृत किया।")), "career: P1's evidence without the decision");
       check(!/asked to decide\.|not yet seen this wording|under the general approval/.test(shown), "career: a finished step still open in the evidence");
+      // NEXT-V126: the owner's adoption with its date, and "Translation" on an approved reading.
+      check(shown.includes(X("adopted_by: project owner (12 Dec 2026)", "अपनाया: JyotAI के संचालक (12 दिसंबर 2026)")), "career: P1's evidence without the owner's adoption");
+      const headings = await evidence.locator("dt").allTextContents();
+      check(headings.includes(X("Translation", "अनुवाद")) && !headings.some((heading) => /Draft|मसौदा/.test(heading)), "career: an approved reading's translation called a draft");
+      check(!/\(pending\)|\(लंबित\)/.test(shown), "career: an adoption still pending");
       await evidence.screenshot({ path: `${out}/evidence-career-${theme}.png` });
       await noOverflow(page, "career evidence");
     }

@@ -28,11 +28,9 @@ from typing import Final
 
 from astrologer.composition.children_guard import source_child_clause
 from astrologer.composition.fear_guard import source_fear_clause
-from astrologer.knowledge.general_approval import (
-    GENERAL_APPROVAL_LABEL,
-    active_general_approvals,
-)
+from astrologer.knowledge.general_approval import active_general_approvals
 from astrologer.knowledge.models import JyotishDomain
+from astrologer.knowledge.owner_approval import REVIEWER_LABEL
 from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalRule
 from astrologer.knowledge.provisional_pack_v7 import (
     ACTIVE_PROVISIONAL_CORPUS,
@@ -44,6 +42,7 @@ from astrologer.knowledge.provisional_signification import (
     ProvisionalSignification,
     ProvisionalSignificationCorpus,
 )
+from astrologer.knowledge.review_status import author_line, translation_heading
 from astrologer.knowledge.reviewer_identity import reviewer_record_line
 from astrologer.rules.models import ConditionDefinition, ConditionKind, ConditionOperation
 
@@ -127,7 +126,7 @@ def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
         f"- **Source:** {j.source_work}",
         f"- **Verse / locator:** {j.locator}",
         f"- **Confidence (author's):** {j.confidence.value}",
-        f"- **Author:** {j.author}",
+        f"- **Author:** {author_line(active_general_approvals(), rule)}",
         _status_line(rule),
         *(
             [f"- **Wording:** held in the app — {rule.held_reason}"]
@@ -145,7 +144,7 @@ def _rule_section(number: int, rule: ProvisionalRule) -> list[str]:
         "",
         *_quote(j.original_text),
         "",
-        "**Draft translation**",
+        f"**{translation_heading(active_general_approvals(), rule)}**",
         "",
         *_quote(j.draft_translation),
         "",
@@ -202,7 +201,7 @@ def _signification_section(number: int, term: ProvisionalSignification) -> list[
         f"- **Source:** {j.source_work}",
         f"- **Verse / locator:** {j.locator}",
         f"- **Confidence (author's):** {j.confidence.value}",
-        f"- **Author:** {j.author}",
+        f"- **Author:** {author_line(active_general_approvals(), term)}",
         _status_line(term),
         *(
             [f"- **Translation:** not shown in the app — {term.translation_held_reason}"]
@@ -215,7 +214,7 @@ def _signification_section(number: int, term: ProvisionalSignification) -> list[
         "",
         *_quote(j.original_text),
         "",
-        "**Draft translation**",
+        f"**{translation_heading(active_general_approvals(), term)}**",
         "",
         *_quote(j.draft_translation),
         "",
@@ -272,15 +271,16 @@ def build_markdown(
         # NEXT-LAUNCH-02: open item 1 closed (``knowledge/reviewer_identity.py``).
         f"Reviewer on record: {reviewer_record_line()}.",
         "",
-        "**Nothing in this pack is reviewed.** Every rule below is a provisional rule pending "
-        'this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: '
-        'project owner (pending)" means an AI agent drafted it and the project owner has not '
-        'yet adopted it; "project owner, provisional" means the project owner wrote it. '
-        "Since 2026-12-11 a rule or term whose wording is not held is shown in the app by "
-        f'default, labelled "{GENERAL_APPROVAL_LABEL}", because the project owner recorded that '
-        "your general approval covers the review packs. Your decision on each is still open: "
-        "`docs/review/sitting-2-pack.pdf` has the same entries with space to write. A rule with "
-        "held wording is not shown at all.",
+        # NEXT-V126: the review and the owner's adoption, as they are now.
+        "**You approved the rules and terms below whose wording is not held, with the review packs "
+        "as a whole**, on 2026-12-23 (relayed by the project owner, who keeps the written "
+        f'confirmation). The app shows them by default, labelled "{REVIEWER_LABEL}" with that '
+        "date, but for one the owner's fear rule holds; you may still approve, change or reject "
+        "any of them. Each rule's status line says where it stands and its author line who wrote "
+        'it: "drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)" means an AI agent '
+        "drafted it and the project owner approved it for display on that date; "
+        '"(pending)" means the owner has not. A rule with held wording is pending this review and '
+        "is not shown at all.",
         "",
         "## How to decide",
         "",
@@ -294,8 +294,8 @@ def build_markdown(
         "",
         "A rule marked **Wording: held** has a located verse whose domain clause is "
         "fear-based, accusatory, a health statement or otherwise not fit to show as it stands. "
-        "The app shows nothing for it, and your general approval does not cover it. To approve "
-        "it, write the wording the app should show (Change).",
+        "The app shows nothing for it, and your approval of the packs does not cover it. To "
+        "approve it, write the wording the app should show (Change).",
         "",
         "Ticking a box admits nothing by itself: engineering records your decision and runs "
         "the existing admission flow with your review record.",

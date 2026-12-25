@@ -60,6 +60,7 @@ BIRTH = {
     "latitude": 0,
     "longitude": 0,
 }
+KOOTA_TITLE = "Reply to a question beside a match: meaning"
 FIRST = {
     "birth_date": "1995-02-20",
     "birth_time": "18:00:00",
@@ -84,7 +85,12 @@ def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -
     texts = matching_texts()
     approvals = matching_text_approvals()
     dates = [matching_text_approved_on(title, text, approvals) for title, text in texts]
-    assert dates[:31] == ["2026-12-14"] * 31
+    # The line on what a koota means was worded anew (NEXT-V125) and approved so on 2026-12-25
+    # (NEXT-V126): the record keeps the approval of the text in use.
+    assert [title for (title, _), on in zip(texts, dates, strict=True) if on is None] == [
+        KOOTA_TITLE
+    ]
+    assert [on for on in dates[:31] if on] == ["2026-12-14"] * 30
     # D32-D34 were new in NEXT-YOGAS-01; the owner approved them on 2026-12-20 (NEXT-TRANSITS-01).
     assert [title for title, _ in texts[31:]] == [
         MATCHING_TOTAL_NOTE_TITLE,
@@ -119,7 +125,13 @@ def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     part_g = OWNER_SHEET_2026_12_20_PART_G.read_text()
     approvals, outcome = apply_matching_texts(part_g, date(2026, 12, 20), approvals)
     assert len(outcome.approved) == 42 and outcome.unknown == ()
-    assert matching_texts_record(approvals) == json.loads(RECORD.read_text())
+    # NEXT-V126: the seven lines NEXT-V125 worded anew carry their approval of 2026-12-25 instead.
+    then, now = matching_texts_record(approvals), json.loads(RECORD.read_text())
+    anew = {a["title"] for a in now["approvals"] if a["approved_on"] == "2026-12-25"}
+    assert len(anew) == 7 and KOOTA_TITLE in anew
+    for record in (then, now):
+        record["approvals"] = [a for a in record["approvals"] if a["title"] not in anew]
+    assert then == now and len(now["approvals"]) == 176 - 7
 
 
 def test_an_approval_is_bound_to_the_text_as_approved() -> None:

@@ -4,7 +4,7 @@ Corpus `jyotish.provisional@v7` · 32 provisional rules · generated 2026-11-28 
 
 Reviewer on record: Pandit Shastri (given name not supplied), Acharya; name confirmed by the project owner on 2026-11-29.
 
-**Nothing in this pack is reviewed.** Every rule below is a provisional rule pending this review. Its author line says who wrote it: "drafted_by: AI agent; adopted_by: project owner (pending)" means an AI agent drafted it and the project owner has not yet adopted it; "project owner, provisional" means the project owner wrote it. Since 2026-12-11 a rule or term whose wording is not held is shown in the app by default, labelled "Approved by Pandit Shastri (general approval); itemised review after launch", because the project owner recorded that your general approval covers the review packs. Your decision on each is still open: `docs/review/sitting-2-pack.pdf` has the same entries with space to write. A rule with held wording is not shown at all.
+**You approved the rules and terms below whose wording is not held, with the review packs as a whole**, on 2026-12-23 (relayed by the project owner, who keeps the written confirmation). The app shows them by default, labelled "Reviewed by Pandit Shastri" with that date, but for one the owner's fear rule holds; you may still approve, change or reject any of them. Each rule's status line says where it stands and its author line who wrote it: "drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)" means an AI agent drafted it and the project owner approved it for display on that date; "(pending)" means the owner has not. A rule with held wording is pending this review and is not shown at all.
 
 ## How to decide
 
@@ -14,7 +14,7 @@ For each rule, tick one box:
 - **Change:** write the corrected wording or condition. The rule is admitted with your wording.
 - **Reject:** the rule is removed from the provisional corpus.
 
-A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory, a health statement or otherwise not fit to show as it stands. The app shows nothing for it, and your general approval does not cover it. To approve it, write the wording the app should show (Change).
+A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory, a health statement or otherwise not fit to show as it stands. The app shows nothing for it, and your approval of the packs does not cover it. To approve it, write the wording the app should show (Change).
 
 Ticking a box admits nothing by itself: engineering records your decision and runs the existing admission flow with your review record.
 
@@ -96,14 +96,14 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 37; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
 > सुतेशे मातृभवने चिरं मातृसुखं भवेत् । लक्ष्मीयुक्तः सुबुद्धिश्च सचिवोऽप्यथवा गुरुः ॥ ३७ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the fifth is in the fourth (the house of the mother), there is long-lasting happiness from the mother; the native is endowed with prosperity (Lakshmi), of sound intelligence, and a minister/adviser or else a teacher (guru).
 
@@ -252,7 +252,7 @@ Reviewer name, qualification, date: ______________________________
 - The 1st house (v.1, PDF p. 146: ज्ञान, knowledge) and the 3rd house (v.3, PDF p. 147: उपदेश, instruction or counsel): located; neither verse names learning (विद्या), so neither house is used (a review-pack question).
 - Jupiter: its kāraka verse (कारकत्वमाह v.5, PDF p. 109) names no learning or knowledge; it is the bhāva-kāraka of the 5th house (v.37, PDF p. 108), which is not a learning clause. Not used (a review-pack question).
 - Venus: its kāraka verse (v.6, PDF p. 109) names गीतशास्त्र (the science of music) and काव्य (poetry), particular arts rather than learning; not used.
-- D24 (Chaturviṁśāṁśa): not calculated by JyotAI, so no D24 fact is shown (open item).
+- D24 (Chaturviṁśāṁśa): calculated since 2026-12-20 (vargas-v2) and shown beside an Education answer as positions only. No Education rule is drafted from it.
 
 ## Wealth
 
@@ -263,7 +263,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 9; PDF p. 183 (printed p. 185); Hindi PDF p. 184.
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about children (पुत्र; the text says 'son'), the family and conduct, are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्री names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -272,7 +272,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे च तनौ पुत्री स्वकुटुम्बस्य कण्टकः । धनवान्निष्ठुरः कामी परकार्येषु तत्परः ॥ ९ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the first (तनु), the native has sons, is a thorn to his own family, wealthy, harsh, lustful and busy with others' affairs. [Hindi: धनेश लग्न में हो तो जातक पुत्रवान्, अपने कुटुम्ब का कंटक, धनी, निष्ठुर, कामी और दूसरे के कार्य में तत्पर होता है।]
 
@@ -315,7 +315,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 17; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about conduct, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause सुतहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -324,7 +324,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशो दशमे यस्य कामी मानी च पण्डितः । बहुदारधनैर्युक्तः सुतहीनो प्रजायते ॥ १७ ॥
 
-**Draft translation**
+**Translation**
 
 > He whose second lord is in the tenth is lustful, honoured and learned; he is endowed with many wives and wealth, and is without sons. [Hindi: धनेश दशम भाव में हो तो जातक कामी, मानी, पंडित, अनेक स्त्री तथा धन से युक्त और पुत्रहीन होता है।]
 
@@ -367,7 +367,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -376,7 +376,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे नवमे लाभे धनवानुद्यमी पटुः । बाल्ये रोगी सुखी पश्चाद्यावदायुः समाप्यते ॥ १६ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the ninth or the eleventh (लाभ), the native is wealthy, enterprising and skilful; ill in childhood, he is happy afterwards for the rest of his life. [Hindi: धनेश नवम भाव वा लाभभाव में हो तो जातक धनी, उद्यमी, विद्वान् होता है। बाल्य अवस्था में रोगी और पीछे आयु पर्यंत सुखी होता है।]
 
@@ -470,7 +470,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 10; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses, about pride, wives and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रहीन names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -479,7 +479,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे धनगे मर्त्यः धनवान् गर्वसंयुतः । भार्याद्वयं त्रयं वापि पुत्रहीनः प्रजायते ॥ १० ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the second, the person is wealthy and proud; he has two or three wives and is without sons. [Hindi: धनेश धनभाव में हो जातक धनी, धर्म से युक्त होता है। उसे २ या ३ स्त्रियाँ होती है और पुत्रहीन होता है।]
 
@@ -522,7 +522,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 12; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole; held from display by the owner's fear rule
 - **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रवान names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -531,7 +531,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे सुतभावस्थे पुत्रतो धनवान् भवेत् । कृपणो दुःखभाग्जातो यशस्वी पुत्रवान् भवेत् ॥ १२ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the fifth, the native becomes wealthy through a son; he is miserly, has his share of sorrow, is famous and has sons. [Hindi: धनेश पाँचवें भाव में हो तो पुत्र से धनी, कृपण, दुःख भोगने वाला, यशस्वी और पुत्रवान् होता है।]
 
@@ -626,7 +626,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 15; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (the wife, an elder brother) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -635,7 +635,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे मृत्युगेहस्थे भूमिद्रव्यं लभेद् ध्रुवम् । जायासौख्यं भवेत्स्वल्पं ज्येष्ठभ्रातृसुखं न हि ॥ १५ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the eighth, the native surely gains wealth from the ground (or land and goods); there is little happiness from the wife and no happiness from an elder brother. [Hindi: धनेश आठवें भाव में हो तो जातक को भूमिगत द्रव्य का लाभ, स्त्री का सुख अल्प और ज्येष्ठ भाई का सुख नहीं होता है।]
 
@@ -677,7 +677,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 16; PDF p. 184 (printed p. 186); Hindi PDF p. 185.
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (childhood illness, later happiness) are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — it contains रोग, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -686,7 +686,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनेशे नवमे लाभे धनवानुद्यमी पटुः । बाल्ये रोगी सुखी पश्चाद्यावदायुः समाप्यते ॥ १६ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the second is in the ninth or the eleventh (लाभ), the native is wealthy, enterprising and skilful; ill in childhood, he is happy afterwards for the rest of his life. [Hindi: धनेश नवम भाव वा लाभभाव में हो तो जातक धनी, उद्यमी, विद्वान् होता है। बाल्य अवस्था में रोगी और पीछे आयु पर्यंत सुखी होता है।]
 
@@ -728,7 +728,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 54; PDF p. 190 (printed p. 192).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — Every Wealth item keeps its full translation in the review pack (NEXT-PROPERTY-01). The statement shown already names each clause of the verse.
 
@@ -736,7 +736,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सर्वगुणयुतो मानी भवेत्सर्वधनाधिपः । सदैव हर्षसंयुक्तः सप्तमेशे सुते स्थिते ॥ ५४ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the seventh is placed in the fifth, the native is endowed with all virtues, honoured, master of all kinds of wealth, and always joyful.
 
@@ -787,7 +787,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -796,7 +796,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सुतेशे नवमे कर्मे पुत्रो भूपसमो भवेत् । अथवा ग्रन्थकर्ता च विख्यातः कुलदीपकः ॥ ४१ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
@@ -1099,7 +1099,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's second line (an author, renown and an epithet that can hint at a child's sex) is not displayed; the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
@@ -1108,7 +1108,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सुतेशे नवमे कर्मे पुत्रो भूपसमो भवेत् । अथवा ग्रन्थकर्ता च विख्यातः कुलदीपकः ॥ ४१ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the fifth is in the ninth or the tenth (कर्म), the son is like a king, or an author, renowned, the lamp of the family (कुलदीपक). [Hindi: सुतेश ९वें या १०वें भाव में हो तो जातक का पुत्र राजा के समान होता है अथवा प्रसिद्ध ग्रंथकर्त्ता होता है।]
 
@@ -1152,7 +1152,7 @@ Reviewer name, qualification, date: ______________________________
 - Fifth lord in the 11th house: verse 42 (सुतेशे लाभभवने पण्डितो जनवल्लभः । ग्रन्थकर्ता महादक्षो बहुपुत्रधनान्वितः ॥ ४२ ॥), PDF p. 188 (printed p. 190), located. The reviewed Children rule for this placement (bphs.d1.house_lord.5.in_11.children.v1) was confirmed by the reviewer as supporting evidence (Sitting 1 item 16) and is shown instead; the verse's progeny clause (बहुपुत्र) also gives a number of children, which JyotAI does not show. No provisional rule is proposed.
 - Mars as a Children kāraka: कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह v.3, PDF p. 109: the compound सत्त्वसद्मभूमिपुत्रशील… can be read भूमि + पुत्र (as the Hindi does) or भूमिपुत्र, an epithet of Mars. Jupiter is named for children in four verses (vv. 5, 30, 33, 37); Mars is not used and no Mars term is drafted.
 - 5th-house terms that are not progeny terms (द्वादशभावविचाराध्यायः v.5, PDF p. 147): यन्त्र, मन्त्र (amulets, mantras), प्रबन्ध (composition; uncertain reading) and राज्यापभ्रंश (a fall from royal position) are not drafted; विद्या and बुद्धि are drafted for Education (provisional), not for Children.
-- D7 (Saptāṁśa): not calculated by JyotAI, so no D7 fact is shown (open item).
+- D7 (Saptāṁśa): calculated since 2026-12-20 (vargas-v2) and shown beside a Children answer as positions only. No Children rule is drafted from it.
 
 ## Spirituality
 
@@ -1163,14 +1163,14 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 40; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 
 **Original text**
 
 > सुतेशे कामगे मानी सर्वधर्मसमन्वितः । तुंगबष्टिस्तनुस्वामी भक्तियुक्तैकचेतसा ॥ ४० ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the fifth is in the seventh, the native is proud/honoured, endowed with all dharmas, [tall-nosed (per the Hindi)], and devoted with a single-pointed mind.
 
@@ -1315,7 +1315,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सप्तमेशभावफलम् (Saptamesha-phala), verse 56; PDF p. 191 (printed p. 193).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Source verse:** held in the app — it contains दरिद्र, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
@@ -1323,7 +1323,7 @@ Reviewer name, qualification, date: ______________________________
 
 > द्वादशस्थे सप्तमेशे दरिद्रः कृपणो महान् । चारुकन्या भवेद्भार्या वस्त्राज्जीवी च निर्धनी ॥ ५६ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the seventh is in the twelfth, the native is without means and very miserly; his wife is a beautiful maiden; he lives by cloth and is without wealth. [Hindi: सप्तमेश १२वें भाव में हो तो जातक दरिद्र, अत्यंत कृपण, स्त्री सुंदरी, और वस्त्र से जीविका करने वाला निर्धन होता है।]
 
@@ -1676,7 +1676,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुखेशभावफलम् (Sukhesha-phala), verse 27; PDF p. 186 (printed p. 188).
 - **Confidence (author's):** low
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses (honour, daring, trickery, the family, pleasures) are not property themes; only the property clause is shown, and the full translation is kept for the expert review.
 
@@ -1684,7 +1684,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सर्वसम्पद्युतो मानी साहसी कुहकान्वितः । कुटुम्बसंयुतो भोगी सुखेशे च धनस्थिते ॥ २७ ॥
 
-**Draft translation**
+**Translation**
 
 > When the lord of the fourth is in the second (धन), the native is endowed with all kinds of possessions, honoured, daring, given to trickery, has his family with him and enjoys pleasures. [Hindi: सुखेश धनभाव में हो तो जातक सभी सम्पत्तियों से युक्त, मानी, साहसी, इन्द्रजाल करने वाला, कुटुम्ब से युक्त और भोगी होता है।]
 
@@ -1743,7 +1743,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 - **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -1752,7 +1752,7 @@ Corpus `jyotish.provisional.signification@v6` · 3 terms.
 
 > यन्त्रमन्त्रौ तथा विद्या बुद्धेश्चैव प्रबन्धकम् । पुत्रराज्यापभ्रंशादि पश्येत्पुत्रालयाद् बुधः ॥ ५ ॥
 
-**Draft translation**
+**Translation**
 
 > From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।]
 
@@ -1793,7 +1793,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include amulets, mantras, children (पुत्र; the text says 'son') and a fall from royal position); the full translation is kept for the expert review and is not shown in an education answer.
 - **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -1802,7 +1802,7 @@ Reviewer name, qualification, date: ______________________________
 
 > यन्त्रमन्त्रौ तथा विद्या बुद्धेश्चैव प्रबन्धकम् । पुत्रराज्यापभ्रंशादि पश्येत्पुत्रालयाद् बुधः ॥ ५ ॥
 
-**Draft translation**
+**Translation**
 
 > From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।]
 
@@ -1843,7 +1843,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 4; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not education terms (they include the maternal uncle, dance, medicine, humour and fortune); the full translation is kept for the expert review and is not shown in an education answer.
 - **Source verse:** held in the app — it contains हास्यभी, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -1852,7 +1852,7 @@ Reviewer name, qualification, date: ______________________________
 
 > ज्योतिर्विद्यामातुलगणितकार्यनर्तनवैद्यहास्यभीश्रीशिल्पविद्यादिकारको बुधः ॥ ४ ॥
 
-**Draft translation**
+**Translation**
 
 > Mercury (बुध) is the kāraka of the science of the stars (ज्योतिर्विद्या), the maternal uncle, mathematics (गणितकार्य), dance, medicine (वैद्य), humour, fear, fortune (श्री), the crafts (शिल्पविद्या) and the like. [Hindi: ज्योतिष विद्या, मामा, गणित विद्या, नृत्य, वैद्यक, हास्य, भय, लक्ष्मी, शिल्पविद्या का कारक बुध है।]
 
@@ -1896,7 +1896,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 - **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -1905,7 +1905,7 @@ Corpus `jyotish.provisional.signification@v6` · 4 terms.
 
 > धनं धान्यं कुटुम्बं च मृत्युजालममित्रकम् । धातुरत्नादिकं सर्वं धनस्थानाद्विचारयेत् ॥ २ ॥
 
-**Draft translation**
+**Translation**
 
 > From the house of wealth (the second), one should consider wealth, grain, family, the net of death, enemies, and metals, gems and the like. [Hindi (PDF p. 147): दूसरे भाव में धन, धान्य, कुटुंब, मृत्यु, शत्रु का और धातु, रत्न आदि का विचार करना चाहिए।]
 
@@ -1946,7 +1946,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 2; PDF p. 146 (printed p. 148).
 - **Confidence (author's):** low
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include death and enemies); the full translation is kept for the expert review and is not shown in a wealth answer.
 - **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -1955,7 +1955,7 @@ Reviewer name, qualification, date: ______________________________
 
 > धनं धान्यं कुटुम्बं च मृत्युजालममित्रकम् । धातुरत्नादिकं सर्वं धनस्थानाद्विचारयेत् ॥ २ ॥
 
-**Draft translation**
+**Translation**
 
 > From the house of wealth (the second), one should consider wealth, grain, family, the net of death, enemies, and metals, gems and the like. [Hindi (PDF p. 147): दूसरे भाव में धन, धान्य, कुटुंब, मृत्यु, शत्रु का और धातु, रत्न आदि का विचार करना चाहिए।]
 
@@ -1996,7 +1996,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 11; PDF p. 148 (printed p. 150).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include children (पुत्र; the text says 'son'), the wife and livestock); the full translation is kept for the expert review and is not shown in a wealth answer.
 
@@ -2004,7 +2004,7 @@ Reviewer name, qualification, date: ______________________________
 
 > नानावस्तुभवस्यापि पुत्रजायादिकस्य च । लाभवृद्धिपशूनां च भवस्थानाद्विचारयेत् ॥ ११ ॥
 
-**Draft translation**
+**Translation**
 
 > From the house of gains (भव, the eleventh), one should consider the acquisition of various things, sons, wife and the like, gain, and the increase of livestock. [Hindi: एकादश भाव से अनेक वस्तुओं की प्राप्ति, पुत्र, स्त्री, पशुओं की वृद्धि तथा लाभ आदि का विचार करना चाहिए।]
 
@@ -2046,7 +2046,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not wealth terms (they include one's own work, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a wealth answer.
 
@@ -2054,7 +2054,7 @@ Reviewer name, qualification, date: ______________________________
 
 > स्वकर्मयजनदेवब्राह्मणधनगृहकाञ्चनवस्त्रपुत्रमित्रान्दोलनादिकारको गुरुः ॥ ५ ॥ | v.37: सूर्यो गुरुः कुजः सोमो गुरुर्भौमः सितः शनिः । गुरुश्चन्द्रसुतो जीवो मन्दश्च भावकारकः ॥ ३७ ॥
 
-**Draft translation**
+**Translation**
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth (धन), house, gold, cloth, sons, friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter (the second), Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus, Saturn, Jupiter, Mercury, Jupiter (the eleventh), Saturn.
 
@@ -2100,7 +2100,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 5; PDF p. 147 (printed p. 149). Corroboration: अथ भावकारकमाह v.36, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include amulets, mantras, learning, composition and a fall from royal position); the full translation is kept for the expert review and is not shown in a children answer.
 - **Source verse:** held in the app — it contains भ्रंश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -2109,7 +2109,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
 > यन्त्रमन्त्रौ तथा विद्या बुद्धेश्चैव प्रबन्धकम् । पुत्रराज्यापभ्रंशादि पश्येत्पुत्रालयाद् बुधः ॥ ५ ॥ | v.36: सुते सुतं विजानीयाद्दारा सप्तमभावतः । सुतस्थाने ग्रहस्तिष्ठेत्सोऽपि कारक उच्यते ॥ ३६ ॥
 
-**Draft translation**
+**Translation**
 
 > v.5: From the fifth house, the house of sons (पुत्रालय), the wise should examine amulets (यन्त्र), mantras, learning (विद्या), intelligence (बुद्धि), composition (प्रबन्ध), sons (पुत्र) and the fall from royal position (राज्यापभ्रंश). [Hindi: पाँचवें भाव से यंत्र, मंत्र, विद्या, बुद्धि, प्रबंध, पुत्र और राज्य के स्खलन का विचार करना चाहिए।] v.36: from the fifth, sons (सुत); from the seventh house, the wife; a graha placed in the fifth is also called its kāraka. [Hindi: पंचम भाव पुत्र का और सातवाँ स्त्री का कारक होता है।]
 
@@ -2151,7 +2151,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111). Corroboration: अथ स्थिरकारकमाह vv. 30 and 33, PDF p. 107 (printed p. 109); अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not children terms (they include one's own work, wealth, the house, friends, the husband and death); the full translation is kept for the expert review and is not shown in a children answer.
 - **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -2160,7 +2160,7 @@ Reviewer name, qualification, date: ______________________________
 
 > स्वकर्मयजनदेवब्राह्मणधनगृहकाञ्चनवस्त्रपुत्रमित्रान्दोलनादिकारको गुरुः ॥ ५ ॥ | v.30: बुधान्मातुलमाख्यातो मातृतुल्यानपि द्विज । गुरुणा चात्र विज्ञेया पुत्रस्वामिपितामहाः ॥ ३० ॥ | v.33: देवेज्यात्पञ्चमे पुत्रो दैत्येज्याद्द्यूनभे स्त्रियः । मन्दादष्टमतो मृत्युस्तातादीनां विचिन्तयेत् ॥ ३३ ॥ | v.37: सूर्यो गुरुः कुजः सोमो गुरुर्भौमः सितः शनिः । गुरुश्चन्द्रसुतो जीवो मन्दश्च भावकारकः ॥ ३७ ॥
 
-**Draft translation**
+**Translation**
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth, house, gold, cloth, sons (पुत्र), friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.30: from Mercury the maternal uncle and those like the mother; from Jupiter, sons, the husband and the paternal grandfather. [Hindi: गुरु से पुत्र और पितामह आदि का विचार होता है।] v.33: from Jupiter (देवेज्य), the fifth for sons; from Venus the seventh for the wife; from Saturn the eighth for death. v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter, Mars, Moon (Hindi: Mercury), Jupiter (the fifth), Mars, Venus, Saturn, Jupiter, Mercury, Jupiter, Saturn.
 
@@ -2206,7 +2206,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 7; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other clauses include death, which is not a marriage term; the full translation is kept for the expert review and is not shown in a marriage answer.
 - **Source verse:** held in the app — it contains मरण, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -2215,7 +2215,7 @@ Corpus `jyotish.provisional.signification@v6` · 2 terms.
 
 > जायामध्वप्रयाणं च व्यापारं हतवीक्षणम् । मरणं च स्वदेहस्य जायाभावान्निरीक्षयेत् ॥ ७ ॥
 
-**Draft translation**
+**Translation**
 
 > From the house of the wife (the seventh), one should examine the wife, journeys on the road, trade, lost things, and the death of one's own body. [Hindi: सप्तम भाव से स्त्री, मार्ग, यात्रा, व्यापार, नष्ट वस्तु और मृत्यु का विचार करना चाहिए।]
 
@@ -2256,7 +2256,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111). Corroboration: अथ भावकारकमाह v.37, PDF p. 108 (printed p. 110); अथ स्थिरकारकमाह v.33, PDF p. 107 (printed p. 109).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Source verse:** held in the app — it contains मृत, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
@@ -2264,7 +2264,7 @@ Reviewer name, qualification, date: ______________________________
 
 > कलत्रकार्मुकसुखगीतशास्त्रकाव्यपुष्पसुकुमारयौवनाभरणरजतयानस्वर्गलोकमौक्तिकविभवकवितारसादिकारको भृगुः ॥ ६ ॥ | v.37: सूर्यो गुरुः कुजः सोमो गुरुर्भौमः सितः शनिः । गुरुश्चन्द्रसुतो जीवो मन्दश्च भावकारकः ॥ ३७ ॥ | v.33: देवेज्यात्पञ्चमे पुत्रो दैत्येज्याद्द्यूनभे स्त्रियः । मन्दादष्टमतो मृत्युस्तातादीनां विचिन्तयेत् ॥ ३३ ॥
 
-**Draft translation**
+**Translation**
 
 > v.6: Bhṛgu (Venus) is the kāraka of the wife (कलत्र), the bow, happiness, music, poetry, flowers, youth, ornaments, silver, vehicles, … [Hindi: स्त्री, धनुष, सुख, गीतशास्त्र … के कारक शुक्र हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter, Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus (सितः, the seventh), Saturn, Jupiter, Mercury, Jupiter, Saturn. v.33: from Venus (दैत्येज्य), the seventh house is examined for the wife.
 
@@ -2310,7 +2310,7 @@ Corpus `jyotish.provisional.signification@v6` · 8 terms.
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2318,7 +2318,7 @@ Corpus `jyotish.provisional.signification@v6` · 8 terms.
 
 > वाहनस्याथ बन्धूनां मातृसौख्यादिकानपि । निधिक्षेत्रं गृहं चापि पातालाच्च निरीक्षयेत् ॥ ४ ॥
 
-**Draft translation**
+**Translation**
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
@@ -2359,7 +2359,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2367,7 +2367,7 @@ Reviewer name, qualification, date: ______________________________
 
 > वाहनस्याथ बन्धूनां मातृसौख्यादिकानपि । निधिक्षेत्रं गृहं चापि पातालाच्च निरीक्षयेत् ॥ ४ ॥
 
-**Draft translation**
+**Translation**
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
@@ -2408,7 +2408,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** द्वादशभावविचाराध्यायः (अथ द्वादशभावेषु विचार्यत्वमाह), verse 4; PDF p. 147 (printed p. 149).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include relatives, the mother's happiness and treasure); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2416,7 +2416,7 @@ Reviewer name, qualification, date: ______________________________
 
 > वाहनस्याथ बन्धूनां मातृसौख्यादिकानपि । निधिक्षेत्रं गृहं चापि पातालाच्च निरीक्षयेत् ॥ ४ ॥
 
-**Draft translation**
+**Translation**
 
 > From the fourth house (पाताल), one should examine vehicles, relatives, the happiness of the mother and the like, treasure, fields (land) and the house. [Hindi: चौथे भाव से वाहन (सवारी) का, बंधुओं का, मातृसुख का, निधि (गड़े धन) का, क्षेत्र (खेत) तथा गृह का विचार करना चाहिए।]
 
@@ -2457,7 +2457,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 - **Source verse:** held in the app — it contains चौर, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -2466,7 +2466,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सत्त्वसद्मभूमिपुत्रशीलचौर्यरोगब्रह्मभ्रातृपराक्रमाग्निसाहसराजशत्रुकारकः कुजः ॥ ३ ॥
 
-**Draft translation**
+**Translation**
 
 > Kuja (Mars) is the kāraka of strength, the dwelling (सद्म), land (भूमि), sons, conduct, theft, disease, ब्रह्म (left untranslated; the Hindi keeps ब्रह्म), brothers, valour, fire, daring and the king's enemies. [Hindi: ओज, भूमि, पुत्र, शील, चोर, रोग, ब्रह्म, भाई, पराक्रम, अग्नि, साहस और राजशत्रु के कारक भौम हैं।]
 
@@ -2508,7 +2508,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 3; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include disease, theft, children (पुत्र; the text says 'son'), brothers and the king's enemies); the full translation is kept for the expert review and is not shown in a property answer.
 - **Source verse:** held in the app — it contains चौर, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
@@ -2517,7 +2517,7 @@ Reviewer name, qualification, date: ______________________________
 
 > सत्त्वसद्मभूमिपुत्रशीलचौर्यरोगब्रह्मभ्रातृपराक्रमाग्निसाहसराजशत्रुकारकः कुजः ॥ ३ ॥
 
-**Draft translation**
+**Translation**
 
 > Kuja (Mars) is the kāraka of strength, the dwelling (सद्म), land (भूमि), sons, conduct, theft, disease, ब्रह्म (left untranslated; the Hindi keeps ब्रह्म), brothers, valour, fire, daring and the king's enemies. [Hindi: ओज, भूमि, पुत्र, शील, चोर, रोग, ब्रह्म, भाई, पराक्रम, अग्नि, साहस और राजशत्रु के कारक भौम हैं।]
 
@@ -2559,7 +2559,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 5; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include one's own work, wealth, children (पुत्र; the text says 'son') and friends); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2567,7 +2567,7 @@ Reviewer name, qualification, date: ______________________________
 
 > स्वकर्मयजनदेवब्राह्मणधनगृहकाञ्चनवस्त्रपुत्रमित्रान्दोलनादिकारको गुरुः ॥ ५ ॥ | v.37: सूर्यो गुरुः कुजः सोमो गुरुर्भौमः सितः शनिः । गुरुश्चन्द्रसुतो जीवो मन्दश्च भावकारकः ॥ ३७ ॥
 
-**Draft translation**
+**Translation**
 
 > v.5: Guru (Jupiter) is the kāraka of one's own work, sacrifice, the gods, brāhmaṇas, wealth (धन), house, gold, cloth, sons, friends, swings and the like. [Hindi: अपने कार्य, यज्ञ, देवता, ब्राह्मण, धन, गृह, सुवर्ण, वस्त्र, पुत्र, मित्र, आंदोलन आदि के कारक गुरु हैं।] v.37: the kārakas of the houses from the Lagna are, in order, Sun, Jupiter (the second), Mars, Moon (Hindi: Mercury), Jupiter, Mars, Venus, Saturn, Jupiter, Mercury, Jupiter (the eleventh), Saturn.
 
@@ -2609,7 +2609,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 6; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** high
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include the wife, happiness, music and ornaments); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2617,7 +2617,7 @@ Reviewer name, qualification, date: ______________________________
 
 > कलत्रकार्मुकसुखगीतशास्त्रकाव्यपुष्पसुकुमारयौवनाभरणरजतयानस्वर्गलोकमौक्तिकविभवकवितारसादिकारको भृगुः ॥ ६ ॥
 
-**Draft translation**
+**Translation**
 
 > Bhṛgu (Venus) is the kāraka of the wife, the bow, happiness, music, poetry, flowers, youth, ornaments, silver, vehicles (यान), heaven, pearls, splendour, verse, taste and the like. [Hindi: स्त्री, धनुष, सुख, गीतशास्त्र, काव्यशास्त्र, पुष्प, यौवन, आभूषण, चाँदी, सवारी, स्वर्गलोक, मोती, वैभव, कविता, रस आदि के कारक शुक्र हैं।]
 
@@ -2658,7 +2658,7 @@ Reviewer name, qualification, date: ______________________________
 - **Source:** Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)
 - **Verse / locator:** कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, verse 1; PDF p. 109 (printed p. 111).
 - **Confidence (author's):** medium
-- **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
+- **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
 - **Status:** provisional — approved by you as part of the packs as a whole (2026-12-23); shown by default
 - **Translation:** not shown in the app — The verse's other matters are not property terms (they include kingship, gems, the king and the father); the full translation is kept for the expert review and is not shown in a property answer.
 
@@ -2666,7 +2666,7 @@ Reviewer name, qualification, date: ______________________________
 
 > राज्यविद्रुमरक्तवस्त्रमाणिक्यराजवनपर्वतक्षेत्रपितृकारको रविः ॥ १ ॥
 
-**Draft translation**
+**Translation**
 
 > Ravi (the Sun) is the kāraka of kingship, coral, red cloth, rubies, the king, forests, mountains, क्षेत्र (fields or regions) and the father. [Hindi: राज्य, मूँगा, रक्तवस्त्र, मानिक, राज, वन, पर्वत, क्षेत्र और पिता का कारक सूर्य होता है।]
 
@@ -2731,9 +2731,9 @@ Fourth lord in the 2nd (v.27): सर्वसम्पद्युत, Hindi '�
 
 Answer: ______________________________
 
-### Q6. Should D4 (Chaturthāṁśa) be calculated and shown for property, and by which method?
+### Q6. Is the D4 (Chaturthāṁśa) method right, and does any D4 reading belong in a Property answer?
 
-JyotAI calculates D1, D2, D9 and D10 only; no D4 is shown. A reviewer-approved D4 method (and whether any D4 reading belongs in a Property answer) is needed first.
+Since 2026-12-20 JyotAI calculates the D4 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside a Property answer, with no meaning for property read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
 Answer: ______________________________
 
@@ -2763,13 +2763,13 @@ Answer: ______________________________
 
 ### Q11. May the reviewed Career terms of the 5th house (विद्या 'learning', बुद्धि 'intellect') be tagged Education?
 
-They are admitted for Career and tagged Career only. JyotAI drafted the same two words as provisional Education significations (द्वादशभावविचाराध्यायः v.5, PDF p. 147), shown only with the provisional toggle. A reviewed Education tag would replace them.
+They are admitted for Career and tagged Career only. JyotAI drafted the same two words as Education significations (द्वादशभावविचाराध्यायः v.5, PDF p. 147), which you approved with the packs, as a whole; a reviewed Education tag on the Career terms would replace them.
 
 Answer: ______________________________
 
-### Q12. Should D7 (Saptāṁśa) be calculated and shown for children, and by which method?
+### Q12. Is the D7 (Saptāṁśa) method right, and does any D7 reading belong in a Children answer?
 
-Your Sitting 1 verdict lists 'possibly D7'. JyotAI calculates D1, D2, D9 and D10 only; no D7 is shown. A reviewer-approved D7 method (and whether any D7 reading belongs in a Children answer) is needed first.
+Your Sitting 1 verdict lists 'possibly D7'. Since 2026-12-20 JyotAI calculates the D7 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside a Children answer, with no meaning for children read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
 Answer: ______________________________
 
@@ -2787,12 +2787,12 @@ Answer: ______________________________
 
 ### Q15. Is Mercury rightly drafted as the kāraka of learning (विद्या)?
 
-कारकत्वमाह v.4 (PDF p. 109) lists ज्योतिर्विद्या (astrology), गणित (mathematics) and शिल्पविद्या (the crafts) 'and the like' among Mercury's matters. JyotAI drafted one provisional Education term, Mercury: learning (विद्या), high confidence, shown only with the provisional toggle. Please confirm, narrow (the named branches only) or reject.
+कारकत्वमाह v.4 (PDF p. 109) lists ज्योतिर्विद्या (astrology), गणित (mathematics) and शिल्पविद्या (the crafts) 'and the like' among Mercury's matters. JyotAI drafted one Education term, Mercury: learning (विद्या), high confidence, which you approved with the packs, as a whole. Please confirm, narrow (the named branches only) or reject.
 
 Answer: ______________________________
 
-### Q16. Should D24 (Chaturviṁśāṁśa) be calculated and shown for education, and by which method?
+### Q16. Is the D24 (Chaturviṁśāṁśa) method right, and does any D24 reading belong in an Education answer?
 
-JyotAI calculates D1, D2, D9 and D10 only; no D24 is shown. A reviewer-approved D24 method (and whether any D24 reading belongs in an Education answer) is needed first.
+Since 2026-12-20 JyotAI calculates the D24 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside an Education answer, with no meaning for education read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
 Answer: ______________________________
