@@ -62,7 +62,7 @@ Guard words: hindi_fear:कठिनाई, hindi_fear:पीड़ा, hindi_fe
 
 Approved exceptions: hindi_fear:कठिनाई (the source word: "difficulty"); hindi_fear:पीड़ा (the source word: "affliction"); hindi_certainty:गारंटी (negated: "does not guarantee")
 
-Status: HELD by the owner's fear rule (enemies): shown nowhere, in either language. The English says: enemy.
+Status: HELD by the owner's fear rule (enemies): shown nowhere, in either language. The English says: enemy. Any gentler wording shown in its place is in `docs/review/gentle-wording-sheet.md`.
 
 ### 1.5 `bphs.bhavesha-phala.10th-lord.9.interpretation`
 
@@ -112,7 +112,7 @@ Guard words: hindi_fear:कठिनाई, hindi_fear:पीड़ा, hindi_fe
 
 Approved exceptions: hindi_fear:कठिनाई (the source word: "difficulty"); hindi_fear:पीड़ा (the source word: "affliction")
 
-Status: HELD by the owner's fear rule (enemies): shown nowhere, in either language. The English says: adversarial.
+Status: HELD by the owner's fear rule (enemies): shown nowhere, in either language. The English says: adversarial. Any gentler wording shown in its place is in `docs/review/gentle-wording-sheet.md`.
 
 ### 1.9 `bphs.bhavesha-phala.10th-lord.9.interpretation.v2`
 
@@ -854,7 +854,7 @@ English (as shown): With the second-house lord in the fifth house, the text desc
 
 हिंदी मसौदा: 2रे भाव का स्वामी 5वें भाव में हो, तो ग्रंथ संतान के माध्यम से आने वाले धन का वर्णन करता है। यही ग्रंथ कहता है।
 
-Status: HELD by the owner's fear rule (children): shown nowhere, in either language. Describes "wealth through children", so having them.
+Status: HELD by the owner's fear rule (children): shown nowhere, in either language. Describes "wealth through children", so having them. Any gentler wording shown in its place is in `docs/review/gentle-wording-sheet.md`.
 
 ### 2.32 `provisional.bphs.d1.house_lord.2.equals_8.wealth.v1`
 
@@ -1156,7 +1156,7 @@ English (as shown): When the lord of your 7th house sits in your 12th house, the
 
 हिंदी मसौदा: जब आपके 7वें भाव का स्वामी आपके 12वें भाव में हो, तो साझेदारी के भाव का शासन दूर के स्थानों, विश्राम और त्याग के भाव से होता है। अस्थायी पाठ जीवनसाथी को सुंदर (चारु) बताता है, एक ऐसा शब्द जिसका प्रयोग परंपरा रूप के साथ-साथ सौम्यता और आकर्षण के लिए भी करती है। पाराशरी परंपरा में 12वें भाव में 7वें भाव के स्वामी को अक्सर दूरी से छुई साझेदारी के रूप में पढ़ा जाता है: दूसरे स्थान का जीवनसाथी, अलग या विदेश में बिताया समय, या ऐसा साझा जीवन जो एकांत और शांति को महत्व देता है। यह विचार आमंत्रित करता है कि किसी निकट संबंध में अवकाश, विश्राम और उदारता का आपके लिए क्या अर्थ है।
 
-Status: HELD by the owner's fear rule (separation): shown nowhere, in either language. Reads the marriage as "touched by distance", with "time spent apart".
+Status: HELD by the owner's fear rule (separation): shown nowhere, in either language. Reads the marriage as "touched by distance", with "time spent apart". Any gentler wording shown in its place is in `docs/review/gentle-wording-sheet.md`.
 
 ### 3.12 `career.timing.v87_lord10_in_4_md`
 
