@@ -473,20 +473,19 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V125,
         NEW_IN_V126,
         NEW_IN_V130,
+        NEW_IN_GENTLE_LIVE,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    # NEXT-GENTLE-LIVE: six texts of the web (the About entry and two reworded ones, a heading
-    # with its note and its evidence heading) and the two notes beside a gentler wording await his
-    # sign-off, in use meanwhile like every new text before them.
-    assert {part: count for part, count in fresh.items() if count} == {"H1": 6, "H2": 2}
+    # NEXT-V141: the owner signed off the eight NEXT-GENTLE-LIVE added (2026-12-26); none waits.
+    assert not any(fresh.values())
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
     # NEXT-GENTLE-LIVE: two entries of the About page, reworded (H1).
     gone = {"H1": 5 + 4 + 2 + 2, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1576
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1584
     given = hindi_review.approvals()
     for part in parts:
         approved_on = hindi_review.approved_on(part)
@@ -500,13 +499,15 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
             else "2026-12-23"
         )
         if part.section_id in NEW_IN_V125 | NEW_IN_V130:
-            assert given[part.section_id][-1]["approved_on"] == "2026-12-25"
+            assert given[part.section_id][-1]["approved_on"] == (
+                "2026-12-26" if part.section_id in NEW_IN_GENTLE_LIVE else "2026-12-25"
+            )
         later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
         in_use = len(part.texts) - fresh[part.section_id] + gone.get(part.section_id, 0)
         assert batches == [in_use - sum(later), *later]
-    assert "1576 owner-approved" in sheet and "8 DRAFT" in sheet
-    assert sheet.count("- [ ] Approve the ") == 2
+    assert "1584 owner-approved" in sheet and " 0 DRAFT" in sheet
+    assert "- [ ]" not in sheet
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
@@ -560,6 +561,9 @@ NEW_IN_V126: dict[str, int] = {"H1": 2, "H2": 4}
 # NEXT-V130: the About page's "Hindi" (H1), the note on the readings' Hindi (H4), the notes on the
 # D2 (whole and by sentence), the D24 and a yoga with no verse located (H5).
 NEW_IN_V130: dict[str, int] = {"H1": 1, "H4": 1, "H5": 4}
+# NEXT-GENTLE-LIVE, signed off on 2026-12-26 (NEXT-V141): the About entry and two reworded ones, a
+# heading with its note and its evidence heading (H1); the two notes beside a gentler wording (H2).
+NEW_IN_GENTLE_LIVE: dict[str, int] = {"H1": 6, "H2": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

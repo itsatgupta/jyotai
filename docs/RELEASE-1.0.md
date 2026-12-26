@@ -14,7 +14,7 @@ Shastri's review pending" ("संचालक द्वारा स्वी�
 - **In answers** they stand in their own part, "Readings approved by JyotAI's owner", apart from the reviewed ones. The About page
   explains the label again.
 - **Review sheet:** `docs/review/gentle-wording-sheet.md` and `.pdf`, with Approve, Edit and Reject for each.
-- **Awaiting the owner's sign-off:** 8 new Hindi texts of the app itself (Part H).
+- **Owner sign-off:** the 8 new Hindi texts of the app itself (Part H), approved as written on 2026-12-26 (NEXT-V141).
 - **Changed journeys in the benchmark (v56).** Each gains a gentler wording, in its own part or beside the fact it reads:
   - main J22 J34; education E04 E06 E09 E12 E14; children K25 and children domain E09; marriage M06-08; wealth W01-04 W08-09
   - launch H27 X02 Y04 Y07; consolidate F03 F06, S02 S05 S07 S10-15 S18 S20 S23 S25-30, X02 X06; Hindi HD12 HD13 HG26
