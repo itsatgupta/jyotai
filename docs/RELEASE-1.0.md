@@ -1,4 +1,19 @@
-# JyotAI 1.0, 1.1 and 1.2
+# JyotAI 1.0 to 1.3
+
+## Release 1.3.0 (tag `v1.3.0`)
+
+2026-12-25. **Pandit Shastri's go-ahead, relayed by the owner: the Hindi of the readings is reviewed and the methods are approved as
+currently implemented.** No reading, rule, verse, calculation or guard changed.
+
+- **The Hindi of 67 readings** is reviewed as drafted. A Hindi page says "Reviewed by Pandit Shastri · 25 Dec 2026" of it, in Hindi,
+  where it said that his confirmation was pending. No text waits for his confirmation any more.
+- **47 questions of method** in the review packs are answered "approved as currently implemented". The evidence, two notes on the
+  divisional charts and the note on a yoga with no verse located say so, with the date. They do not say that he checked a page or
+  named a verse: neither is recorded.
+- **Still held:** the 24 readings of the owner's fear rule and the 18 held rules. Three questions that ask for their wording stay open.
+- The About page says who approved which Hindi, and no longer explains a label that no text carries.
+- **Every change and changed journey:** `docs/HANDOVER.md`, "The Hindi reviewed, the methods approved".
+- **To roll back:** `cea878b` (code `e2737ab`), either side alone.
 
 ## Release 1.2.6 (tag `v1.2.6`)
 
