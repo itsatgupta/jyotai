@@ -1,10 +1,10 @@
-import type { Localization, ReviewedLabel } from "../lib/contracts";
+import type { Localization, OwnerApprovedLabel, ReviewedLabel } from "../lib/contracts";
 import { t, textLanguage } from "../lib/i18n";
 import { labelText } from "../lib/labels";
 
-// NEXT-V1-ENABLE-ALL: the label of a reading the owner approved for display while Pandit Shastri's
-// itemised review is pending (the API sends it with the reading; its Hindi too).
-export const OWNER_APPROVED_LABEL = "Owner-approved; Pandit Shastri's review pending";
+// NEXT-V142: the label of a gentler wording, on the owner's final approval (2026-12-26): no review
+// is planned (the API sends it with the reading; its Hindi too).
+export const OWNER_APPROVED_LABEL: OwnerApprovedLabel = "Owner-approved, not independently certified";
 
 // NEXT-V11-REVIEWED: the label of a reading Pandit Shastri approved, shown with the date.
 export const REVIEWED_LABEL: ReviewedLabel = "Reviewed by Pandit Shastri";

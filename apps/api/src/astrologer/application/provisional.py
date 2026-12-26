@@ -106,7 +106,7 @@ from astrologer.knowledge.gentle_wordings import (
     shown_wording,
     wording_release,
 )
-from astrologer.knowledge.owner_approval import OWNER_APPROVED_LABEL, REVIEWER_LABEL
+from astrologer.knowledge.owner_approval import OWNER_FINAL, REVIEWER_LABEL, reading_label
 from astrologer.knowledge.provisional import (
     HELD_STATEMENT,
     ProvisionalCorpus,
@@ -243,8 +243,12 @@ def _gentle_item(
     return ProvisionalInterpretation(
         rule_id=rule.rule_id,
         rule_version=rule.rule.rule_version,
-        badge=REVIEWER_LABEL if reviewed else OWNER_APPROVED_LABEL,
-        approval="REVIEWER_APPROVED" if reviewed else "OWNER_APPROVED_REVIEW_PENDING",
+        badge=reading_label(gentle.status),
+        approval="REVIEWER_APPROVED"
+        if reviewed
+        else "OWNER_APPROVED_FINAL"
+        if gentle.status == OWNER_FINAL
+        else "OWNER_APPROVED_REVIEW_PENDING",
         reviewed_on=reviewed_on(gentle),
         review_scope="individual" if reviewed else None,
         domain=rule.domain.value,

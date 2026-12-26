@@ -300,8 +300,9 @@ def build_markdown(
         "A rule marked **Wording: held** has a located verse whose domain clause is "
         "fear-based, accusatory, a health statement or otherwise not fit to show as it stands. "
         "The app shows nothing of that clause, and your approval of the packs does not cover it. "
-        "To approve it, write the wording the app should show (Change); where a gentler wording "
-        "is shown already, give your verdict in `docs/review/gentle-wording-sheet.md`.",
+        "To approve it, write the wording the app should show (Change). Where a gentler wording "
+        "is shown already, the owner approved it and asks no review of it "
+        "(`docs/review/gentle-wording-sheet.md`, kept as a record).",
         "",
         "Ticking a box admits nothing by itself: engineering records your decision and runs "
         "the existing admission flow with your review record.",

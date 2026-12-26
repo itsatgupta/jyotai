@@ -169,9 +169,9 @@ def test_a_reply_leaves_nothing_open_in_either_language(area: str) -> None:
             },
         ).json()
         assert [text for text in _strings_shown(reply) if _OPEN_METHOD.search(text)] == []
-        # NEXT-GENTLE-LIVE: only a reply with a gentler wording awaits him.
         sent = json.dumps(reply, ensure_ascii=False)
-        assert (OWNER_APPROVED_NOTE in sent) == (language == "hi" and "wording_release" in sent)
+        # NEXT-V142: no Hindi awaits him; the owner's approval of the gentler wordings is final.
+        assert OWNER_APPROVED_NOTE not in sent
         if area == "wealth":
             note = (reply.get("localization") or {}).get("hindi_reviewed_note")
             assert note == (

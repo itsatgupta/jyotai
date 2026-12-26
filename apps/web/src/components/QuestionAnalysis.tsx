@@ -197,7 +197,8 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
   // NEXT-V11-REVIEWED: the readings the reviewer approved, in their own part, labelled and dated.
   const reviewed = items.filter((item) => item.approval === "REVIEWER_APPROVED" && !item.wording_held);
   // NEXT-GENTLE-LIVE: gentler wordings of held readings, approved by the owner.
-  const ownerApproved = items.filter((item) => item.approval === "OWNER_APPROVED_REVIEW_PENDING" && !item.wording_held);
+  // NEXT-V142: his approval is final; the earlier status is read too, while the API still sends it.
+  const ownerApproved = items.filter((item) => (item.approval === "OWNER_APPROVED_FINAL" || item.approval === "OWNER_APPROVED_REVIEW_PENDING") && !item.wording_held);
   const drafts = showProvisional ? items.filter((item) => item.approval === undefined || item.approval === "DRAFT") : [];
   const timingSentence = timingSentences.find((sentence) => answer.answer.endsWith(sentence));
   const hasTiming = timingSentence !== undefined;

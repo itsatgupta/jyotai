@@ -757,7 +757,7 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
   });
 
   it("shows a gentler wording by default in its own part, labelled as the owner's, in both languages (NEXT-GENTLE-LIVE)", () => {
-    const gentle: ProvisionalInterpretation = { ...approvedItem, rule_id: "gentle", badge: OWNER_APPROVED_LABEL, approval: "OWNER_APPROVED_REVIEW_PENDING" as const, wording_release: "jyotish.gentle-wordings@v2", statement: "The text speaks of spending, a theme to be mindful of." };
+    const gentle: ProvisionalInterpretation = { ...approvedItem, rule_id: "gentle", badge: OWNER_APPROVED_LABEL, approval: "OWNER_APPROVED_FINAL" as const, wording_release: "jyotish.gentle-wordings@v3", statement: "The text speaks of spending, a theme to be mindful of." };
     const reviewed = { ...approvedItem, rule_id: "reviewed", badge: "Reviewed by Pandit Shastri" as const, approval: "REVIEWER_APPROVED" as const, reviewed_on: "23 Dec 2026", statement: "The text calls the native wealthy." };
     const english = render(<QuestionAnalysis result={approvedResult([reviewed, gentle])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
     const section = screen.getByRole("region", { name: OWNER_APPROVED_HEADING });
@@ -774,7 +774,7 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     setCurrentLanguage("hi");
     try {
       render(<QuestionAnalysis result={approvedResult([gentle])} onAnalyze={vi.fn()} loading={false} error="" />);
-      expect(screen.getByRole("region", { name: "JyotAI के संचालक द्वारा स्वीकृत पाठ" })).toHaveTextContent("पंडित शास्त्री की समीक्षा लंबित है");
+      expect(screen.getByRole("region", { name: "JyotAI के संचालक द्वारा स्वीकृत पाठ" })).toHaveTextContent("ये स्वतंत्र रूप से प्रमाणित नहीं हैं");
     } finally {
       setCurrentLanguage("en");
     }

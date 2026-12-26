@@ -6,7 +6,7 @@ import { About } from "./About";
 import { LabelledText, OWNER_APPROVED_LABEL, PendingNote, REVIEWED_LABEL, Readings } from "./Reading";
 import { labelText } from "../lib/labels";
 
-const HINDI_LABEL = "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित";
+const HINDI_LABEL = "JyotAI के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं";
 const TEXT = "Raja means 'king'. BPHS names a relation of lords (राजयोगादिकं भवेत्).";
 
 afterEach(() => { cleanup(); setCurrentLanguage("en"); });

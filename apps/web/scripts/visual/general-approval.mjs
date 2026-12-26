@@ -161,10 +161,11 @@ for (const theme of ["light", "dark"]) {
   const top = (await labels.boundingBox())?.y ?? -1;
   check(Math.abs(top) < 250, `the link does not scroll to the labels (top ${Math.round(top)})`);
   const about = await labels.innerText();
-  for (const label of [REVIEWED_LABEL, OWNER_LABEL, L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
+  for (const label of [REVIEWED_LABEL, OWNER_LABEL]) check(about.includes(label), `about: "${label}" not explained`);
   check(!about.includes(LABEL), "about: the general approval's label explained, which no item carries");
   // NEXT-V130: his review of the readings' Hindi, with its date.  NEXT-GENTLE-LIVE: what a gentler
-  // wording is, and that it awaits him.
+  // wording is.  NEXT-V142: nothing on the page says that a review is pending.
+  check(!/pending|लंबित/i.test(about), "about: a review said to be pending");
   check(X(/can leave out part of what the verse says/, /श्लोक की कोई बात छूट सकती है/).test(about), "about: not said that a gentler wording can leave out part of a verse");
   check(about.includes(X("25 Dec 2026", "25 दिसंबर 2026")) && about.includes(X("26 Dec 2026", "26 दिसंबर 2026")), "about: the dates of his Hindi review and of the owner's approval");
   await noOverflow(page, "about");

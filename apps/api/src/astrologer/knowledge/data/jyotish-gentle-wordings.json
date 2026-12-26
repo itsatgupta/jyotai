@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.gentle-wordings",
-  "version": "v2",
+  "version": "v3",
   "records": [
     {
       "item_id": "matching.koota.nadi.v1",
@@ -12,13 +12,13 @@
       "keeps": "One of the source's three subjects, constitution, glossed as natural make-up.",
       "left_out": "Health and the prospects of progeny, the source's other two subjects.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -32,13 +32,13 @@
       "keeps": "Every trait of the first wording; \"victorious over opponents\" becomes \"victorious\".",
       "left_out": "Over whom the native is victorious (opponents); and, as before, the lifespan and the manner of death.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -52,13 +52,13 @@
       "keeps": "Every trait of the first wording; \"shrewd about opponents\" becomes \"shrewd\".",
       "left_out": "About whom the native is shrewd (opponents); and, as before, \"usurps other people's wealth\" and the lifespan.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -72,13 +72,13 @@
       "keeps": "Leaving one's country becomes \"places far from home\"; heavy expense becomes \"spending\"; both as themes to be mindful of.",
       "left_out": "That the native \"may have to\" leave, that the expense is heavy, and the ill-will in the rest of the sentence.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -92,13 +92,13 @@
       "keeps": "Three of the verse's four subjects: position, friends and business.",
       "left_out": "That position is lost, friends are separated and business is obstructed; and disease, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -112,13 +112,13 @@
       "keeps": "The verse's subject: relations.",
       "left_out": "The sorrow; and the humiliation and danger from cattle in the rest of the sentence.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -132,13 +132,13 @@
       "keeps": "Two of the verse's three results, in the words the first wording gave them.",
       "left_out": "The acquisition of children, which JyotAI never speaks of.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -152,13 +152,13 @@
       "keeps": "Both of the verse's subjects; \"enemies\" becomes \"people who see things differently\".",
       "left_out": "That trouble comes from them; and disease, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -172,13 +172,13 @@
       "keeps": "The journey and the happiness with one's spouse, as in the first wording.",
       "left_out": "Happiness with one's children, which suggests having them; and the word 'auspicious'.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -192,13 +192,13 @@
       "keeps": "Two of the verse's subjects: wearisome journeys (\"long journeys\") and money.",
       "left_out": "Fatigue, ill luck, the loss of money and misery.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -212,13 +212,13 @@
       "keeps": "Two of the verse's three subjects: property and position.",
       "left_out": "The danger; and children, which JyotAI never speaks of here.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -232,13 +232,13 @@
       "keeps": "Two of the verse's three results: a new position and honour.",
       "left_out": "The acquisition of children, which JyotAI never speaks of.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -252,13 +252,13 @@
       "keeps": "The verse's subject: property.",
       "left_out": "The grief and fear.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -288,13 +288,13 @@
       "keeps": "One of the verse's two subjects: wealth.",
       "left_out": "The trouble; and children, which JyotAI never speaks of here.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -324,13 +324,13 @@
       "keeps": "The clause on wealth; \"confusion\" becomes \"clear thinking\".",
       "left_out": "That wealth declines; and the loss of children, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -344,13 +344,13 @@
       "keeps": "The travelling; \"depressed by fear\" becomes \"peace of mind\".",
       "left_out": "The wife's suffering, which has no gentler wording; and that the native is depressed by fear.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -364,13 +364,13 @@
       "keeps": "Two of the verse's four subjects: friends and wealth.",
       "left_out": "The loss; children and cattle; and disease, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -384,13 +384,13 @@
       "keeps": "Finance; the obstacles in the rest of the sloka become \"work that asks for patience\".",
       "left_out": "The loss; and the death of an elder, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -404,13 +404,13 @@
       "keeps": "Both of the verse's subjects: the native's conduct and honour.",
       "left_out": "That the deed is sinful and honour is lost; and disease, which has no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -424,13 +424,13 @@
       "keeps": "The verse's subject: business and whether it repays the effort.",
       "left_out": "That the business is worthless and fruitless and wearies the native; and the theft and the family's sickness, which have no gentler wording.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -444,13 +444,13 @@
       "keeps": "The wealth clause पुत्रतो धनवान्, with the wider word \"family\" for पुत्र.",
       "left_out": "That the wealth comes through a son or children.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -464,13 +464,13 @@
       "keeps": "The whole commentary; \"touched by distance\" becomes \"with a link to another place\".",
       "left_out": "\"Time spent apart or abroad\".",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -484,13 +484,13 @@
       "keeps": "Wisdom, daring and the livelihood; धनवर्जितः (without wealth) becomes a theme to be mindful of.",
       "left_out": "That the native is without wealth; and the clause on the eldest son.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -504,13 +504,13 @@
       "keeps": "Both wealth clauses: wealth from an enemy becomes \"through competition\"; its loss through an enemy becomes a theme to be mindful of.",
       "left_out": "The words enemy, loss and 'certainly'; and the ailment.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -524,13 +524,13 @@
       "keeps": "The learning clause, and that it is not settled whom it describes.",
       "left_out": "That the edition's Hindi reads the clause as describing the son; the comparison with a king; कुलदीपक.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -592,13 +592,13 @@
       "keeps": "The verse's intellect clause, as it stands.",
       "left_out": "The clause on a son; fickle, harsh of speech; wealthy (not a learning theme).",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },
@@ -644,13 +644,13 @@
       "keeps": "The learning clause, and that it is not settled whom it describes.",
       "left_out": "That the edition's Hindi reads the clause as describing the son; the comparison with a king; कुलदीपक.",
       "why_held": "",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "OWNER_APPROVED_FINAL",
       "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session, no API call",
       "drafted_on": "2026-12-26",
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-26",
-        "channel": "the owner's written decision, task NEXT-GENTLE-LIVE; Pandit Shastri gave his go-ahead to gentler wording in principle"
+        "channel": "the owner's written decisions of 2026-12-26: tasks NEXT-GENTLE-LIVE (approved; Pandit Shastri gave his go-ahead to gentler wording in principle) and NEXT-V142 (his approval is final; no reviewer review is planned)"
       },
       "reviewer_approval": null
     },

@@ -13,6 +13,8 @@ approval it had, and the gentler wording is laid over it where an answer is buil
 
 * ``OWNER_APPROVED_REVIEW_PENDING``: shown, in English and Hindi, labelled "Owner-approved; Pandit
   Shastri's review pending";
+* ``OWNER_APPROVED_FINAL`` (NEXT-V142): the same, and the owner's approval is final: no review is
+  planned, and the label is "Owner-approved, not independently certified";
 * ``REVIEWER_APPROVED``: he approved it, as written or with his edit: "Reviewed by Pandit Shastri";
 * ``REJECTED``: he rejected it, so the item is held again;
 * ``HELD``: no honest gentler wording exists (``why_held``), so the item stays held;
@@ -32,6 +34,9 @@ Usage (from ``apps/api``)::
     uv run python -m astrologer.knowledge.gentle_wordings \\
         --apply ../../docs/review/gentle-wording-sheet.md --approved-on YYYY-MM-DD \\
         --channel "<how his verdicts reached engineering>"
+
+NEXT-V142: ``--owner-final --approved-on YYYY-MM-DD --channel "<his decision>"`` made the owner's
+approval final (2026-12-26).  The sheet is kept as a record; nothing waits for a tick.
 """
 
 import argparse
@@ -58,11 +63,14 @@ from astrologer.knowledge.owner_approval import (
     OPEN_FOR_REVIEW,
     OWNER_APPROVED,
     OWNER_APPROVED_LABEL,
+    OWNER_FINAL,
+    OWNER_FINAL_LABEL,
     REVIEWER_LABEL,
     OwnerApproval,
     ReadingStatus,
     display_date,
     may_be_shown,
+    reading_label,
 )
 from astrologer.knowledge.reviewer_identity import REVIEWER_NAME
 
@@ -114,7 +122,7 @@ class GentleWording(BaseModel):
             raise ValueError("a held item says why no gentler wording exists")
         if self.status not in {"HELD", "REJECTED"} and self.english is None:
             raise ValueError("a gentler wording has its English")
-        if self.status == OWNER_APPROVED and self.owner_approval is None:
+        if self.status in {OWNER_APPROVED, OWNER_FINAL} and self.owner_approval is None:
             raise ValueError("an owner-approved wording carries his approval")
         if (self.status == "REVIEWER_APPROVED") != (self.reviewer_approval is not None):
             raise ValueError("a reviewed wording (and only one) carries the reviewer's verdict")
@@ -355,6 +363,10 @@ RULE_NOTES: Final[Mapping[str, str]] = {
         "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
         "from the verse, and JyotAI's owner approved it; Pandit Shastri's review is pending."
     ),
+    OWNER_FINAL: (
+        "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
+        "from the verse, and JyotAI's owner approved it; it is not independently certified."
+    ),
     "REVIEWER_APPROVED": (
         "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
         "from the verse, and Pandit Shastri approved it."
@@ -390,6 +402,24 @@ def approve_by_owner(
                 )
         records.append(record)
     return (_next(corpus, records) if approved else corpus), approved, refused
+
+
+def finalise_by_owner(corpus: GentleCorpus, approval: OwnerApproval) -> GentleCorpus:
+    """NEXT-V142: the owner's approval made final on every wording that awaited a review."""
+    records = [
+        record.model_copy(update={"status": OWNER_FINAL, "owner_approval": approval})
+        if record.status == OWNER_APPROVED
+        else record
+        for record in corpus.records
+    ]
+    return corpus if tuple(records) == corpus.records else _next(corpus, records)
+
+
+def owner_final_on(corpus: GentleCorpus) -> date | None:
+    """When the owner made his approval final, or None while a review is awaited."""
+    dates = [r.owner_approval.approved_on for r in corpus.records if r.owner_approval is not None]
+    final = any(record.status == OWNER_FINAL for record in corpus.records)
+    return max(dates) if final and dates else None
 
 
 _HEADING: Final = re.compile(r"^### G\d+\. .*?`(?P<item>[^`\s]+)`[ \t]*$", re.M)
@@ -445,7 +475,7 @@ def apply_review(
     for record in corpus.records:
         records.append(record)
         block = blocks.get(record.item_id)
-        if block is None or record.status not in {*OPEN_FOR_REVIEW, "HELD"}:
+        if block is None or record.status not in {*OPEN_FOR_REVIEW, OWNER_FINAL, "HELD"}:
             continue
         item = record.item_id
         choices = [match.group("choice") for match in _TICK.finditer(block)]
@@ -528,9 +558,9 @@ def pack_line(item_id: str) -> str:
     """What a review pack says of a held item's gentler wording."""
     if (gentle := shown_wording(item_id)) is None:
         return ""
-    label = REVIEWER_LABEL if gentle.status == "REVIEWER_APPROVED" else OWNER_APPROVED_LABEL
     return (
-        f'A gentler wording is shown in its place, labelled "{label}": '
+        "A gentler wording is shown in its place, labelled "
+        f'"{reading_label(gentle.status)}": '
         "`docs/review/gentle-wording-sheet.md`."
     )
 
@@ -541,6 +571,12 @@ def question_line(question: str) -> str:
     if not items:
         return ""
     shown = sum(shown_wording(item) is not None for item in items)
+    if shown and owner_final_on(active_gentle_wordings()) is not None:
+        return (
+            f"Since 2026-12-26: a gentler wording is shown for {shown} of these {len(items)} "
+            "items. The owner's approval of it is final and no review is planned; "
+            "`docs/review/gentle-wording-sheet.md` is kept as a record."
+        )
     return (
         f"Since 2026-12-26: a gentler wording is shown for {shown} of these {len(items)} items; "
         "the others stay held. `docs/review/gentle-wording-sheet.md` has each, with boxes for your "
@@ -617,12 +653,27 @@ def render(corpus: GentleCorpus) -> str:
     """The reviewer's sheet as Markdown."""
     worded = [record for record in corpus.records if record.english is not None]
     held = [record for record in corpus.records if record.english is None]
-    shown = sum(record.status in {OWNER_APPROVED, "REVIEWER_APPROVED"} for record in worded)
+    shown = sum(
+        may_be_shown(record.status, record.reviewer_approval, record.owner_approval)
+        for record in worded
+    )
     number = {record.item_id: n for n, record in enumerate((*worded, *held), 1)}
     by_id = {record.item_id: record for record in corpus.records}
+    closed = owner_final_on(corpus)
     lines = [
         "# Gentler wordings: sheet for Pandit Shastri",
         "",
+        *(
+            ()
+            if closed is None
+            else (
+                f"**Kept as a record; nothing here waits for a tick.** On {closed.isoformat()} the "
+                f"project owner (Atul) decided that his approval of the {shown} wordings is final "
+                f'and that no review is planned. The app labels them "{OWNER_FINAL_LABEL}". Below '
+                "is the sheet as it was prepared.",
+                "",
+            )
+        ),
         "Generated by `cd apps/api && uv run python -m astrologer.knowledge.gentle_wordings "
         "--write ../../docs/review/gentle-wording-sheet.md` (NEXT-GENTLE-LIVE, 2026-12-26); "
         "printable copy `docs/review/gentle-wording-sheet.pdf` (`--pdf`).",
@@ -716,6 +767,7 @@ def print_pdf(markdown: str, *, desktop: Path = DESKTOP_PDF) -> int:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="The gentler wordings and their review sheet.")
     parser.add_argument("--owner-approve", action="store_true", help="record the owner's decision")
+    parser.add_argument("--owner-final", action="store_true", help="make his approval final")
     parser.add_argument("--apply", type=Path, help="record the reviewer's ticks of this sheet")
     parser.add_argument("--approved-on", type=date.fromisoformat)
     parser.add_argument("--channel", default="")
@@ -724,8 +776,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--desktop", type=Path, default=DESKTOP_PDF, help="the PDF's copy")
     parser.add_argument("--record", type=Path, default=RECORD, help="the record to read and write")
     args = parser.parse_args(argv)
-    if (args.owner_approve or args.apply) and (args.approved_on is None or not args.channel):
-        parser.error("--owner-approve and --apply need --approved-on YYYY-MM-DD and --channel")
+    if (args.owner_approve or args.owner_final or args.apply) and (
+        args.approved_on is None or not args.channel
+    ):
+        parser.error(
+            "--owner-approve, --owner-final and --apply need --approved-on YYYY-MM-DD and --channel"
+        )
     corpus = GentleCorpus.model_validate_json(args.record.read_text("utf-8"))
     failed = 0
     if args.owner_approve:
@@ -734,6 +790,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(json.dumps({"approved": approved, "refused": refused}, indent=2, ensure_ascii=False))
         write_corpus(corpus, args.record)
         failed = int(bool(refused))
+    if args.owner_final:
+        final = OwnerApproval(approved_on=args.approved_on, channel=args.channel)
+        corpus = finalise_by_owner(corpus, final)
+        write_corpus(corpus, args.record)
     if args.apply is not None:
         corpus, outcome = apply_review(
             args.apply.read_text("utf-8"),

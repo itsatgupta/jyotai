@@ -15,7 +15,7 @@ from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.knowledge import gentle_wordings as g
 from astrologer.knowledge import hindi_expert_texts
 from astrologer.knowledge.fear_sweep import HOLDS
-from astrologer.knowledge.owner_approval import OWNER_APPROVED, OWNER_APPROVED_LABEL, REVIEWER_LABEL
+from astrologer.knowledge.owner_approval import OWNER_FINAL, OWNER_FINAL_LABEL, REVIEWER_LABEL
 from astrologer.knowledge.provisional import HELD_STATEMENT
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.localization import localize
@@ -51,7 +51,7 @@ def test_each_wording_passes_every_guard_in_both_languages_and_is_the_owners(rec
     assert g.problem_with(record) is None
     assert record.hindi is not None
     assert fear_sweep_violation(record.english) is None
-    assert record.status == OWNER_APPROVED and record.reviewer_approval is None
+    assert record.status == OWNER_FINAL and record.reviewer_approval is None
     assert record.owner_approval.approved_on == date(2026, 12, 26)
     assert record.keeps and record.left_out
 
@@ -145,13 +145,13 @@ def test_a_held_rule_is_shown_in_its_gentler_wording_with_its_evidence(language:
     record = RECORDS[SPENDING]
     assert item is not None
     assert item["statement"] == (record.english if language == "en" else record.hindi)
-    assert item["approval"] == OWNER_APPROVED
+    assert item["approval"] == OWNER_FINAL
     assert "reviewed_on" not in item or item["reviewed_on"] is None
     assert item["wording_release"] == g.active_gentle_wordings().release_id
     assert "26 " in item["justification"]["author"]
     if language == "en":
-        assert item["badge"] == OWNER_APPROVED_LABEL
-        assert item["justification"]["interpretive_reasoning"] == g.RULE_NOTES[OWNER_APPROVED]
+        assert item["badge"] == OWNER_FINAL_LABEL
+        assert item["justification"]["interpretive_reasoning"] == g.RULE_NOTES[OWNER_FINAL]
     # Nothing of the wording that is held, nor of the verse it translates.
     (rule,) = [r for r in ACTIVE_PROVISIONAL_CORPUS.rules if r.rule_id == SPENDING]
     sent = json.dumps(item, ensure_ascii=False)
@@ -225,6 +225,8 @@ def test_the_sheet_is_current_and_has_each_item_with_its_boxes() -> None:
         assert (record.english or record.why_held) in sheet
     for question in ("Q3", "Q10", "Q14"):
         assert f"### {question}. " in sheet
+    # NEXT-V142: kept as a record, with the owner's decision and its date.
+    assert "Kept as a record; nothing here waits for a tick.** On 2026-12-26" in sheet
     assert SHEET.with_suffix(".pdf").read_bytes().startswith(b"%PDF")
 
 
@@ -242,7 +244,7 @@ def test_approve_edit_and_reject_are_recorded_and_the_rest_waits() -> None:
     assert outcome.rejected == (SATURN,) and outcome.refused == ()
     assert outcome.hindi_needed == (six,)  # the draft's Hindi does not say what the edit says
     assert len(outcome.unticked) == 42 - 3
-    assert updated.version == "v3"
+    assert updated.version == "v4"
     assert records[SPENDING].status == "REVIEWER_APPROVED"
     assert records[SPENDING].reviewer_approval is not None
     assert records[six].english == edit.replace("rivals", "service")
@@ -312,7 +314,7 @@ def test_the_packs_say_where_a_gentler_wording_is_shown() -> None:
     def pack(path: str) -> str:
         return (REPO / path).read_text("utf-8")
 
-    line = f'A gentler wording is shown in its place, labelled "{OWNER_APPROVED_LABEL}"'
+    line = f'A gentler wording is shown in its place, labelled "{OWNER_FINAL_LABEL}"'
     assert pack("docs/review/transit-review-pack.md").count(line) == 17
     assert pack("docs/review/yoga-review-pack.md").count(line) == 2
     assert pack("docs/review/matching-review-pack.md").count(line) == 1

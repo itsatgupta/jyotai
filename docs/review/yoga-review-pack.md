@@ -217,7 +217,7 @@ Sources: BPHS Ch. 75 vv. 1-2 (Santhanam numbering), BPHS Ch. 75 vv. 3-22 (Santha
 
 Note: Please confirm or correct the reading, and the choice to leave out the lifespan and the manner of death the verses give (vv. 3-7 end with both).
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies): Describes the person as "victorious over opponents". A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies): Describes the person as "victorious over opponents". A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R6. Bhadra yoga · `yoga.bhadra.v1`
 
@@ -257,7 +257,7 @@ Sources: BPHS Ch. 75 vv. 1-2 (Santhanam numbering), BPHS Ch. 75 vv. 3-22 (Santha
 
 Note: Please confirm or correct the reading. The verses also say the native 'usurps other people's wealth'; the draft leaves this out: please say whether that is right.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies): Describes the person as "shrewd about opponents". A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies): Describes the person as "shrewd about opponents". A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R10. Neecha Bhanga Raja yoga · `yoga.neecha_bhanga_raja.v1`
 

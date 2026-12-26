@@ -13,7 +13,7 @@ export const initLanguage = (ctx) => ctx.addInitScript((language) => { if (langu
 export const REVIEWED_LABEL = L("Reviewed by Pandit Shastri");
 export const READING_LABEL = `${REVIEWED_LABEL} · ${LANG === "hi" ? "23 दिसंबर 2026" : "23 Dec 2026"}`;
 /** NEXT-GENTLE-LIVE: the label of a held reading's gentler wording. */
-export const OWNER_LABEL = LANG === "hi" ? "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित" : "Owner-approved; Pandit Shastri's review pending";
+export const OWNER_LABEL = L("Owner-approved, not independently certified");
 /** Every reading of ``scope`` (beside the facts and in an open walkthrough) carries its label;
  * ``owner``: how many are gentler wordings. */
 export async function readingsLabelled(scope) {
