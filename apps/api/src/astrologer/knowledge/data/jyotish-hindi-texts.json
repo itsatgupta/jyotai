@@ -667,6 +667,18 @@
         "text_sha256": [
           "4dc0f47a0073843498f760fd8b41374cd0fe611034dc85a624369b5a85742cba"
         ]
+      },
+      {
+        "approved_on": "2026-12-26",
+        "texts_sha256": "478bd8730af0e0b2193bfe59f0fddc98916eee9ec9ca0c0e708f5efd4621ef64",
+        "text_sha256": [
+          "6a65bd4a91eb27a6f8bdc92808a17dc358e5918dbc8d232eb7c4bd961dab7908",
+          "da21ed769e6c9eb8567d69f388188024c47a66b2be7ed7520e87ebb9e4d79d8c",
+          "4bf6dc1e84e1a5b1b9c1c847dfb59166400d0e560395c15a9bf1f160e9c763d3",
+          "fde4fcead307d3060d811e28a7b470dde95fa65e13c20e015ad0bf8e96f89581",
+          "d0381b302ef72aa8caefda7a200215f445c6f7b7e3ed1be103af4ec55f4b9608",
+          "c472e6bf1e10ffd31a0544e2558d7f8c86a45778dd3de59ae6d8b855bf9f3139"
+        ]
       }
     ],
     "H2": [
@@ -1200,6 +1212,14 @@
           "60719495f556a33c9388a7a800bcaba78581bf0b275ff5ee8a6ab1be505afc45",
           "e91f8a54096e4e25d1c23e140657818aa0c22baa1d9eadd0136ceaf697632fe3",
           "231abd8fa7ccc56caed60195ef1419313dcb5ef6b7ce236f60f8d968f50fc872"
+        ]
+      },
+      {
+        "approved_on": "2026-12-26",
+        "texts_sha256": "3984f68a015e479e629123ebab07a584d6488010316246886a22d06af177071f",
+        "text_sha256": [
+          "d72b22074e035729ea0e37ad9bb1084d256d9ddded3859dc60bfe55e5511ddec",
+          "4876ed680c1858d800a913630c3b1d30011ce315d871c7f940effedb096ec4d5"
         ]
       }
     ],
