@@ -59,6 +59,7 @@ from astrologer.knowledge.commentary import (
     situation_catalogue,
 )
 from astrologer.knowledge.fear_sweep import is_held
+from astrologer.knowledge.gentle_wordings import pack_line
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
 from astrologer.knowledge.reviewer_identity import reviewer_record_line
 
@@ -196,7 +197,8 @@ def render(
                 f"{statuses['REVIEWER_APPROVED']} commentaries are recorded as approved by you; "
                 f'the app labels each "{REVIEWED_COMMENTARY_LABEL}" with the date. Held from '
                 "display by the owner's fear rule although approved: "
-                f"{', '.join(f'`{item}`' for item in held)}.",
+                f"{', '.join(f'`{item}`' for item in held)}. "
+                f"{' '.join(filter(None, map(pack_line, held)))}",
                 "",
             ]
             if statuses.get("REVIEWER_APPROVED")

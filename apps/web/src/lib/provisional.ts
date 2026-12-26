@@ -38,3 +38,8 @@ export function writeShowProvisional(value: boolean, storage: Pick<Storage, "set
   try { storage?.setItem(PROVISIONAL_STORAGE_KEY, value ? "on" : "off"); }
   catch { /* Storage may be unavailable. */ }
 }
+
+// NEXT-GENTLE-LIVE: the gentler wordings of held readings, approved by the owner (2026-12-26) and
+// awaiting Pandit Shastri. What such a wording is, is explained on the About page, not beside one.
+export const OWNER_APPROVED_HEADING = "Readings approved by JyotAI's owner";
+export const OWNER_APPROVED_NOTE = "Written by AI from the classical text and approved by JyotAI's owner; Pandit Shastri's review is pending. They are kept apart from the reviewed rules above.";

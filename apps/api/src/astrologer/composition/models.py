@@ -524,9 +524,18 @@ ProvisionalBadge = Literal[
     "Provisional · low confidence",
     "Approved by Pandit Shastri (general approval); itemised review after launch",
     "Reviewed by Pandit Shastri",
+    # NEXT-GENTLE-LIVE: a gentler wording the owner approved (``knowledge.gentle_wordings``).
+    "Owner-approved; Pandit Shastri's review pending",
 ]
-ItemApproval = Literal["DRAFT", "REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"]
-SHOWN_BY_DEFAULT: Final = frozenset({"REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED"})
+ItemApproval = Literal[
+    "DRAFT",
+    "REVIEWER_GENERAL_APPROVAL",
+    "REVIEWER_APPROVED",
+    "OWNER_APPROVED_REVIEW_PENDING",
+]
+SHOWN_BY_DEFAULT: Final = frozenset(
+    {"REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED", "OWNER_APPROVED_REVIEW_PENDING"}
+)
 """The approvals under which a provisional item is shown without the beta toggle."""
 
 
@@ -592,6 +601,8 @@ class ProvisionalInterpretation(_FrozenModel):
     # A timing reading's calculated Dasha periods in the asked range, with their dates ("Saturn
     # Mahadasha (primary): 1 Jan 2030 to 1 Jan 2049."); serialized only when present.
     periods: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    # NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one.
+    wording_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 # The labels a commentary carries wherever it is used (the web shows the one the API sends; a test
@@ -606,6 +617,7 @@ GENERAL_APPROVAL_LABEL: Final = (
 CommentaryLabel = Literal[
     "Reviewed by Pandit Shastri",
     "Approved by Pandit Shastri (general approval); itemised review after launch",
+    "Owner-approved; Pandit Shastri's review pending",
 ]
 
 
@@ -622,6 +634,8 @@ class ShownCommentary(_FrozenModel):
     sources: tuple[str, ...] = ()
     # NEXT-V11-REVIEWED: the date of the expert's review, shown with it ("23 Dec 2026").
     reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one.
+    wording_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 # NEXT-PLAINWORDS-01: "dasha" is the deterministic panel's Dasha walkthrough (the live model's

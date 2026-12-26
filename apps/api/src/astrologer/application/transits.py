@@ -48,6 +48,7 @@ from astrologer.composition.transit_models import (
     TransitsPanel,
     TransitsResponse,
 )
+from astrologer.knowledge.gentle_wordings import with_gentle, wording_release
 from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.transit_interpretation import (
     TransitInterpretationCorpus,
@@ -372,7 +373,7 @@ def build_transits(
     interpretation: TransitInterpretationCorpus | None = None,
 ) -> TransitsResponse:
     """Every planet's transit at ``instant`` for ``chart``'s reader."""
-    corpus = interpretation or active_transit_interpretation()
+    corpus = interpretation or with_gentle(active_transit_interpretation())
     timezone = chart.birth_input.timezone
     zone = ZoneInfo(timezone)
     snapshot = engine.snapshot(chart, instant)
@@ -422,6 +423,7 @@ def build_transits(
             text=text,
             label=reading_label(reading.status),
             reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
+            wording_release=wording_release(reading.reading_id),
             source_ids=reading.source_ids,
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)

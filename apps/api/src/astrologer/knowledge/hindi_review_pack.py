@@ -146,7 +146,8 @@ def _status_line(record: Any) -> list[str]:
     if record.status == "HELD":
         return [
             f"Status: HELD by the owner's fear rule ({record.hold.kind}): shown nowhere, in either "
-            f"language. {record.hold.reason}",
+            f"language. {record.hold.reason} Any gentler wording shown in its place is in "
+            "`docs/review/gentle-wording-sheet.md`.",
             "",
         ]
     if record.status == "REJECTED":

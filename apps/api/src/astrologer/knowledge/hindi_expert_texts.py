@@ -221,7 +221,27 @@ def approved_hindi() -> Mapping[str, ApprovedHindi]:
     """The approved Hindi of the expert-held texts, read once per process."""
     if not RECORD.exists():
         return {}
-    return approved_from(load_corpus())
+    return {**approved_from(load_corpus()), **_gentle_hindi()}
+
+
+def _gentle_hindi() -> dict[str, ApprovedHindi]:
+    """NEXT-GENTLE-LIVE: the Hindi of the gentler wordings shown, approved with their English; no
+    exception to the Hindi guard is allowed for one."""
+    from astrologer.knowledge.gentle_wordings import shown_wordings
+
+    return {
+        record.english: ApprovedHindi(
+            item_id=f"gentle:{record.item_id}",
+            hindi=record.hindi,
+            allowed=frozenset(),
+            review_pending=record.status == OWNER_APPROVED,
+            confirmed_on=None
+            if record.reviewer_approval is None
+            else record.reviewer_approval.approved_on,
+        )
+        for record in shown_wordings().values()
+        if record.english is not None and record.hindi is not None
+    }
 
 
 _BREAK: Final = re.compile(r"(?<=[।.!?])\s+")

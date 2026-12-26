@@ -791,7 +791,9 @@ def _approved_as_a_whole() -> list[str]:
         "date. P3 and P4 are shown with the corrected quotations printed here. "
         f"{p1_p6}{methods} Held from display by the owner's fear rule although approved: "
         f"{', '.join(f'`{item}`' for item in held)}, and "
-        "the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below "
+        "the reviewed Career rule of the 10th lord in the 6th or 12th house. Since 2026-12-26 the "
+        "app shows a gentler wording in place of the first two "
+        "(`docs/review/gentle-wording-sheet.md`). Where an entry below "
         "says how an item was shown before that date, it is the pack as you read it.",
     ]
 
