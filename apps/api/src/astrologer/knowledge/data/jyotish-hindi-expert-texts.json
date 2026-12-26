@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.hindi.expert-texts",
-  "version": "v6",
+  "version": "v7",
   "reviewer": "Pandit Shastri",
   "records": [
     {
@@ -2958,10 +2958,16 @@
       "english_sha256": "44a39f09e0be736707b244e373e7bc2fb07a66ee938c1d087fffdfab861aa36d",
       "draft": "वर्ण पहला कूट है और 36 में से 1 अंक का है। यह दोनों चंद्र राशियों के वर्ण-समूहों की तुलना सारणी के क्रम में करता है: ब्राह्मण, क्षत्रिय, वैश्य, शूद्र। इसके लिए पढ़ा गया स्रोत अंक का नियम बताता है, पर यह नहीं कि यह कूट क्या दर्शाता माना जाता है।",
       "draft_sha256": "e3059a6f8e59f14cd238e87773985a55ea6431be1913da844d3fc3eb414d13e3",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "वर्ण पहला कूट है और 36 में से 1 अंक का है। यह दोनों चंद्र राशियों के वर्ण-समूहों की तुलना सारणी के क्रम में करता है: ब्राह्मण, क्षत्रिय, वैश्य, शूद्र। इसके लिए पढ़ा गया स्रोत अंक का नियम बताता है, पर यह नहीं कि यह कूट क्या दर्शाता माना जाता है।",
       "hindi_sha256": "e3059a6f8e59f14cd238e87773985a55ea6431be1913da844d3fc3eb414d13e3",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -2976,10 +2982,16 @@
       "english_sha256": "bec8c1bfc7f811ea1fecd49909756af9c9a7d636a3ec833120678b8edd89e00b",
       "draft": "वश्य 36 में से 2 अंकों तक का है और दोनों चंद्र राशियों के वश्य-समूहों की तुलना करता है। स्रोत के अनुसार इसका प्रयोग परंपरा में दोनों व्यक्तियों के बीच पारस्परिक आकर्षण, प्रभाव और तालमेल को देखने के लिए होता है।",
       "draft_sha256": "d6e4ea4352f9081cff5c1b8886fae00c272ef7ec4cfd1f3428eda4e50d1c7856",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "वश्य 36 में से 2 अंकों तक का है और दोनों चंद्र राशियों के वश्य-समूहों की तुलना करता है। स्रोत के अनुसार इसका प्रयोग परंपरा में दोनों व्यक्तियों के बीच पारस्परिक आकर्षण, प्रभाव और तालमेल को देखने के लिए होता है।",
       "hindi_sha256": "d6e4ea4352f9081cff5c1b8886fae00c272ef7ec4cfd1f3428eda4e50d1c7856",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -2994,10 +3006,16 @@
       "english_sha256": "b24da918e22753365baa209a9bc057c95087b9cbd107807ebf994d186eeab838",
       "draft": "तारा 36 में से 3 अंकों तक का है और एक चंद्रमा से दूसरे तक नक्षत्रों को दोनों ओर से गिनता है। स्रोत हर उस गिनती के लिए 1.5 अंक देता है जिसमें 9 से भाग देने पर शेष 3, 5 या 7 न हो, और यह नहीं बताता कि यह कूट क्या दर्शाता माना जाता है।",
       "draft_sha256": "9b34d43e3145a17f9fe506ae24f2069af15e8b105b7b2f78a3b5435c3ac9625b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "तारा 36 में से 3 अंकों तक का है और एक चंद्रमा से दूसरे तक नक्षत्रों को दोनों ओर से गिनता है। स्रोत हर उस गिनती के लिए 1.5 अंक देता है जिसमें 9 से भाग देने पर शेष 3, 5 या 7 न हो, और यह नहीं बताता कि यह कूट क्या दर्शाता माना जाता है।",
       "hindi_sha256": "9b34d43e3145a17f9fe506ae24f2069af15e8b105b7b2f78a3b5435c3ac9625b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3012,10 +3030,16 @@
       "english_sha256": "0fada9a3d3521f43fef448814f85e5c4a0e81c8d42bacb60fc36a70aa2f52e73",
       "draft": "योनि 36 में से 4 अंकों तक का है और दोनों चंद्र नक्षत्रों के पशु-प्रतीकों की तुलना करता है। स्रोत के अनुसार परंपरा इसे शारीरिक निकटता, अंतरंगता और पारस्परिक आकर्षण से जोड़ती है।",
       "draft_sha256": "cd32c699fe69dcfae41788e6af4b487d0c238c2f0e4eb13296a169303ecdc25b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "योनि 36 में से 4 अंकों तक का है और दोनों चंद्र नक्षत्रों के पशु-प्रतीकों की तुलना करता है। स्रोत के अनुसार परंपरा इसे शारीरिक निकटता, अंतरंगता और पारस्परिक आकर्षण से जोड़ती है।",
       "hindi_sha256": "cd32c699fe69dcfae41788e6af4b487d0c238c2f0e4eb13296a169303ecdc25b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3030,10 +3054,16 @@
       "english_sha256": "289e5c6cc21965e35e08828b111eb62de1ea648f2c5ac644e075c60cda255d08",
       "draft": "ग्रह मैत्री 36 में से 5 अंकों तक का है और दोनों चंद्र राशियों के स्वामियों के नैसर्गिक संबंध की तुलना करता है। स्रोत के अनुसार मित्र राशि-स्वामी दोनों व्यक्तियों के बीच बौद्धिक सामंजस्य और भावनात्मक समझ का संकेत देते हैं।",
       "draft_sha256": "c76169e998d545eb1f142bc2e613b8bbedacc51a0da2b1ec1560bd33cc8aa723",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रह मैत्री 36 में से 5 अंकों तक का है और दोनों चंद्र राशियों के स्वामियों के नैसर्गिक संबंध की तुलना करता है। स्रोत के अनुसार मित्र राशि-स्वामी दोनों व्यक्तियों के बीच बौद्धिक सामंजस्य और भावनात्मक समझ का संकेत देते हैं।",
       "hindi_sha256": "c76169e998d545eb1f142bc2e613b8bbedacc51a0da2b1ec1560bd33cc8aa723",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3048,10 +3078,16 @@
       "english_sha256": "eec40694224e532ac8a14b7d97f20092317ec60ea4623760bb6e79ce872fbdf0",
       "draft": "गण 36 में से 6 अंकों तक का है और दोनों चंद्र नक्षत्रों के गण-समूहों की तुलना करता है। स्रोत के अनुसार यह स्वभाव और व्यवहार-शैली की समानता और पारिवारिक जीवन में तालमेल बैठाने की क्षमता का संकेत देता है, और इसका संबंध स्वभाव से है, स्वास्थ्य से नहीं।",
       "draft_sha256": "1c95177e80bd8d657d668d023be94be046eae6ee22f50bde67cc50cce51cf2b3",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "गण 36 में से 6 अंकों तक का है और दोनों चंद्र नक्षत्रों के गण-समूहों की तुलना करता है। स्रोत के अनुसार यह स्वभाव और व्यवहार-शैली की समानता और पारिवारिक जीवन में तालमेल बैठाने की क्षमता का संकेत देता है, और इसका संबंध स्वभाव से है, स्वास्थ्य से नहीं।",
       "hindi_sha256": "1c95177e80bd8d657d668d023be94be046eae6ee22f50bde67cc50cce51cf2b3",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3066,10 +3102,16 @@
       "english_sha256": "127bfb3ad7304714111c816977b6f0b987b50e6f82be862c4f9df8d1a7de365c",
       "draft": "भकूट 36 में से 7 अंकों तक का है और यह तुलना करता है कि दोनों चंद्र राशियाँ, दोनों ओर से गिनने पर, एक-दूसरे से कितनी दूर हैं। स्रोत इसके लिए जो श्लोक छापता है, वह 6 और 8, 5 और 9, तथा 2 और 12 की स्थितियों का नाम लेता है, जिनके लिए सारणी कोई अंक नहीं देती। स्रोत उस श्लोक का कोई अंग्रेज़ी अर्थ नहीं देता।",
       "draft_sha256": "e0441d54f079af6edc754afc8b676bde64e0ca3de72e9f3df952ede4a9d48d2c",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "भकूट 36 में से 7 अंकों तक का है और यह तुलना करता है कि दोनों चंद्र राशियाँ, दोनों ओर से गिनने पर, एक-दूसरे से कितनी दूर हैं। स्रोत इसके लिए जो श्लोक छापता है, वह 6 और 8, 5 और 9, तथा 2 और 12 की स्थितियों का नाम लेता है, जिनके लिए सारणी कोई अंक नहीं देती। स्रोत उस श्लोक का कोई अंग्रेज़ी अर्थ नहीं देता।",
       "hindi_sha256": "e0441d54f079af6edc754afc8b676bde64e0ca3de72e9f3df952ede4a9d48d2c",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3084,10 +3126,16 @@
       "english_sha256": "523ed24c30c49ffedf747613cd330ecbc2b371e14b2bd9a362dbe2e4b32965a8",
       "draft": "आठों कूट 1 से 8 अंक तक के हैं, कुल मिलाकर 36। प्रकाशित मार्गदर्शिकाएँ कुल अंकों को प्रचलित वर्गों में बताती हैं; स्रोत 36 में से 18 को प्रचलित विभाजक रेखा बताता है और सूक्ष्म वर्गों के लिए ज्योतिर्निबंध का नाम लेता है। JyotAI कुल अंक दिखाता है और किसी मिलान पर कोई वर्ग लागू नहीं करता।",
       "draft_sha256": "e28ee14d5650349838409c9192036fdfc29234d208bde751e7d80270b4801c92",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "आठों कूट 1 से 8 अंक तक के हैं, कुल मिलाकर 36। प्रकाशित मार्गदर्शिकाएँ कुल अंकों को प्रचलित वर्गों में बताती हैं; स्रोत 36 में से 18 को प्रचलित विभाजक रेखा बताता है और सूक्ष्म वर्गों के लिए ज्योतिर्निबंध का नाम लेता है। JyotAI कुल अंक दिखाता है और किसी मिलान पर कोई वर्ग लागू नहीं करता।",
       "hindi_sha256": "e28ee14d5650349838409c9192036fdfc29234d208bde751e7d80270b4801c92",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3102,10 +3150,16 @@
       "english_sha256": "1df983541cc31213d8b702790a265ab3598be2c154fd5a0045c02272667d96a7",
       "draft": "राज का अर्थ है 'राजा'। BPHS केंद्र के स्वामी और त्रिकोण के स्वामी के संबंध को राज योगों का मूल बताता है (राजयोगादिकं भवेत्), और अध्याय 34, श्लोक 11-12 का अंग्रेज़ी पाठ कहता है कि इसमें जन्मा व्यक्ति राजा बनता है और प्रसिद्ध होता है। श्लोक इसे अधिकार, प्रतिष्ठा और पहचान से जोड़ते हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "9587f23da2269b6f3edb3a01f3e0cdea27d8c66b53cde2c95102218767dfb2d6",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "राज का अर्थ है 'राजा'। BPHS केंद्र के स्वामी और त्रिकोण के स्वामी के संबंध को राज योगों का मूल बताता है (राजयोगादिकं भवेत्), और अध्याय 34, श्लोक 11-12 का अंग्रेज़ी पाठ कहता है कि इसमें जन्मा व्यक्ति राजा बनता है और प्रसिद्ध होता है। श्लोक इसे अधिकार, प्रतिष्ठा और पहचान से जोड़ते हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "9587f23da2269b6f3edb3a01f3e0cdea27d8c66b53cde2c95102218767dfb2d6",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3120,10 +3174,16 @@
       "english_sha256": "678772f1fef4364997d509986b010ba19be61a2aa66556a4262dba4af1920642",
       "draft": "धन का अर्थ है 'संपत्ति'। इस संकलन के लिए पढ़ा गया कोई स्रोत इस संयोग का नाम लेकर उल्लेख नहीं करता और न यह बताता है कि इसका क्या अर्थ माना जाता है, इसलिए यहाँ कोई पारंपरिक अर्थ नहीं दिया गया है; JyotAI केवल यह दिखाता है कि शर्त पूरी होती है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "ce1b403040f7ae289f5706e8c517d99217b9723b9cb6ebee69021946432c3bb2",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "धन का अर्थ है 'संपत्ति'। इस संकलन के लिए पढ़ा गया कोई स्रोत इस संयोग का नाम लेकर उल्लेख नहीं करता और न यह बताता है कि इसका क्या अर्थ माना जाता है, इसलिए यहाँ कोई पारंपरिक अर्थ नहीं दिया गया है; JyotAI केवल यह दिखाता है कि शर्त पूरी होती है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "ce1b403040f7ae289f5706e8c517d99217b9723b9cb6ebee69021946432c3bb2",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3138,10 +3198,16 @@
       "english_sha256": "78593b848e330d0825dda2951bd451ee2f0577d187818cdb10860d8e52508d51",
       "draft": "गजकेसरी हाथी (गज) और सिंह (केसरी) को जोड़ता है। संस्करण का श्लोक 2 कहता है कि इसमें जन्मा व्यक्ति तेजस्वी, धनवान, बुद्धिमान, गुणी और राजा का प्रिय होता है (तेजस्वी धनवान् मेधावी गुणसम्पन्नो राजप्रियकरो)। श्लोक इसे बुद्धि, गुण और सम्मान से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "36bc565fde831fca4fd30d61b2791ff5f9ff15386f1113c03e1c8b7482e7b1f9",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "गजकेसरी हाथी (गज) और सिंह (केसरी) को जोड़ता है। संस्करण का श्लोक 2 कहता है कि इसमें जन्मा व्यक्ति तेजस्वी, धनवान, बुद्धिमान, गुणी और राजा का प्रिय होता है (तेजस्वी धनवान् मेधावी गुणसम्पन्नो राजप्रियकरो)। श्लोक इसे बुद्धि, गुण और सम्मान से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "36bc565fde831fca4fd30d61b2791ff5f9ff15386f1113c03e1c8b7482e7b1f9",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3156,10 +3222,16 @@
       "english_sha256": "ac8f598ac6c67bbdd7968f966119a494a85b48ad6702407705e9c9d99ff7062b",
       "draft": "बुधादित्य बुध और आदित्य (सूर्य) को जोड़ता है। इस संकलन के लिए पढ़े गए ग्रंथों में इसका नाम लेने वाला कोई श्लोक नहीं मिला, इसलिए यहाँ कोई पारंपरिक अर्थ नहीं दिया गया है। आकाश में बुध सूर्य के पास रहता है, इसलिए बहुत-सी कुंडलियों में दोनों एक ही राशि में होते हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "e0bec38377b4c6be898b093bb3e80bc5ff33a17babbbc1c2d32a3589c17ac2a2",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "बुधादित्य बुध और आदित्य (सूर्य) को जोड़ता है। इस संकलन के लिए पढ़े गए ग्रंथों में इसका नाम लेने वाला कोई श्लोक नहीं मिला, इसलिए यहाँ कोई पारंपरिक अर्थ नहीं दिया गया है। आकाश में बुध सूर्य के पास रहता है, इसलिए बहुत-सी कुंडलियों में दोनों एक ही राशि में होते हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "e0bec38377b4c6be898b093bb3e80bc5ff33a17babbbc1c2d32a3589c17ac2a2",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3174,10 +3246,16 @@
       "english_sha256": "76a8b9be1a60e5dd568aa25a3415ab80de938351f8091e5f89eef8d37e962080",
       "draft": "भद्र बुध का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 8-12 इसमें जन्मे व्यक्ति को हर विषय में विद्वान, शास्त्रों का ज्ञाता और परिवार का रक्षक बताते हैं। श्लोक इसे विद्या और कौशल से जोड़ते हैं; उनका शरीर-वर्णन, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "554f8f76d51b9bb2ea978efb63c6dccae8aeee4899ac6a6644b94612849f73db",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "भद्र बुध का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 8-12 इसमें जन्मे व्यक्ति को हर विषय में विद्वान, शास्त्रों का ज्ञाता और परिवार का रक्षक बताते हैं। श्लोक इसे विद्या और कौशल से जोड़ते हैं; उनका शरीर-वर्णन, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "554f8f76d51b9bb2ea978efb63c6dccae8aeee4899ac6a6644b94612849f73db",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3192,10 +3270,16 @@
       "english_sha256": "171e16ae3a4f0091253605c526238324ee4ca02b61795717b83c8d2479e4c945",
       "draft": "हंस बृहस्पति का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 13-16 इसमें जन्मे व्यक्ति को सुंदर रूप और तीक्ष्ण बुद्धि वाला, जीवन का पूरा आनंद लेने वाला बताते हैं। श्लोक इसे बुद्धि और सौम्यता से जोड़ते हैं; उनका शरीर-वर्णन, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "77ea6c15a0ff94f47869734a1e720ad7477b91676f8e69ec9fd0ba714f0165d3",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "हंस बृहस्पति का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 13-16 इसमें जन्मे व्यक्ति को सुंदर रूप और तीक्ष्ण बुद्धि वाला, जीवन का पूरा आनंद लेने वाला बताते हैं। श्लोक इसे बुद्धि और सौम्यता से जोड़ते हैं; उनका शरीर-वर्णन, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "77ea6c15a0ff94f47869734a1e720ad7477b91676f8e69ec9fd0ba714f0165d3",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3210,10 +3294,16 @@
       "english_sha256": "9be1d026b68c3d971c199dc65ae55bedf1c3310b3310b352e72531a7d8ccc078",
       "draft": "मालव्य शुक्र का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 17-19 इसमें जन्मे व्यक्ति को चंद्रमा जैसी कांति वाला, सुडौल रूप वाला और सुखपूर्वक जीने वाला बताते हैं। श्लोक इसे सौम्यता और सुख-सुविधा से जोड़ते हैं; उनके शरीर के माप, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "ad7d8c146d0cab5f5de12375e1f54f74497a51ad83c1e3179d59fb268f59168f",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "मालव्य शुक्र का पंच महापुरुष योग है। BPHS अध्याय 75, श्लोक 17-19 इसमें जन्मे व्यक्ति को चंद्रमा जैसी कांति वाला, सुडौल रूप वाला और सुखपूर्वक जीने वाला बताते हैं। श्लोक इसे सौम्यता और सुख-सुविधा से जोड़ते हैं; उनके शरीर के माप, क्षेत्र और जीवनकाल यहाँ छोड़ दिए गए हैं। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "ad7d8c146d0cab5f5de12375e1f54f74497a51ad83c1e3179d59fb268f59168f",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3228,10 +3318,16 @@
       "english_sha256": "e7ede0a531ece797709c280fc967d294bedc0238591ce1436a1b02ff63166385",
       "draft": "नीच भंग का अर्थ है कि ग्रह की नीच स्थिति हटी हुई मानी जाती है (नीचभङ्ग)। फलदीपिका अध्याय 7, श्लोक 26 कहता है कि इस शर्त के साथ जन्मा व्यक्ति राजा और न्यायप्रिय शासक बनता है। श्लोक इसे प्रतिष्ठा और न्यायपूर्ण अधिकार से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "83eaf1d53d89f297037c478c1036d6e9a45b2303bba568933f5cddf4fedf98cf",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "नीच भंग का अर्थ है कि ग्रह की नीच स्थिति हटी हुई मानी जाती है (नीचभङ्ग)। फलदीपिका अध्याय 7, श्लोक 26 कहता है कि इस शर्त के साथ जन्मा व्यक्ति राजा और न्यायप्रिय शासक बनता है। श्लोक इसे प्रतिष्ठा और न्यायपूर्ण अधिकार से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "83eaf1d53d89f297037c478c1036d6e9a45b2303bba568933f5cddf4fedf98cf",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3246,10 +3342,16 @@
       "english_sha256": "0b1adc47115a90686ee53ae89405a676cc9910f78b4294a6d85f679b275fa805",
       "draft": "हर्ष तीन विपरीत राज योगों में से एक है, जो 6ठे भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 63 इसे सुख और आनंद से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "1006e7e1e0d9bc908c5a749d3c020be5c1347c17ce77673592a2647ee01aa074",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "हर्ष तीन विपरीत राज योगों में से एक है, जो 6ठे भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 63 इसे सुख और आनंद से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "1006e7e1e0d9bc908c5a749d3c020be5c1347c17ce77673592a2647ee01aa074",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3264,10 +3366,16 @@
       "english_sha256": "ec551fa84a43199a349f2bab26c05c7ba92c5f6c84ceadaed8dbc4f495443adc",
       "draft": "सरल तीन विपरीत राज योगों में से एक है, जो 8वें भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 65 इसे दृढ़ता, निर्भयता और समृद्धि से जोड़ता है; जीवनकाल के बारे में श्लोक का शब्द यहाँ छोड़ दिया गया है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "9cf17e78008b1afe562a71632242051d557a9c0a1d62c0cc8fa5954386449683",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "सरल तीन विपरीत राज योगों में से एक है, जो 8वें भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 65 इसे दृढ़ता, निर्भयता और समृद्धि से जोड़ता है; जीवनकाल के बारे में श्लोक का शब्द यहाँ छोड़ दिया गया है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "9cf17e78008b1afe562a71632242051d557a9c0a1d62c0cc8fa5954386449683",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3282,10 +3390,16 @@
       "english_sha256": "f0ec67b7d73912fb4e41a8ac02a04fc3fac47a394b70afc47293975baccd77f7",
       "draft": "विमल तीन विपरीत राज योगों में से एक है, जो 12वें भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 69 इसे मितव्ययिता, बचत और सबके प्रति दयालुता से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "625cc9343c081982b6058da3e2aa4d25522149664ec86baf38f155f4bc25fa4e",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "विमल तीन विपरीत राज योगों में से एक है, जो 12वें भाव के स्वामी से बनता है। फलदीपिका अध्याय 6, श्लोक 69 इसे मितव्ययिता, बचत और सबके प्रति दयालुता से जोड़ता है। यह कुंडली का एक कारक है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "625cc9343c081982b6058da3e2aa4d25522149664ec86baf38f155f4bc25fa4e",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3300,10 +3414,16 @@
       "english_sha256": "369287c13f0a3ff08a24c6c4c5b210f179d4b84df0fc710804bbf1214817fe79",
       "draft": "फलदीपिका (26.18) चंद्रमा से 2री राशि में बृहस्पति के गोचर को धन प्राप्त करने और घर में सुख से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "001c5272ba98a690f32cc0f463c700cc3ec78a2a486bf04935b5013efabd6bc7",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "फलदीपिका (26.18) चंद्रमा से 2री राशि में बृहस्पति के गोचर को धन प्राप्त करने और घर में सुख से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "001c5272ba98a690f32cc0f463c700cc3ec78a2a486bf04935b5013efabd6bc7",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3318,10 +3438,16 @@
       "english_sha256": "5f10b759bde075183ab8f25d7286166b1d3bcd4bed4ce1c7265d8b4cdb1ea83b",
       "draft": "फलदीपिका (26.20) चंद्रमा से 9वीं राशि में बृहस्पति के गोचर को हर प्रकार की समृद्धि से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "620a9aaa658d464ed077228cf0d64fa992a20477dce6d4595e91efa30b891cf5",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "फलदीपिका (26.20) चंद्रमा से 9वीं राशि में बृहस्पति के गोचर को हर प्रकार की समृद्धि से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "620a9aaa658d464ed077228cf0d64fa992a20477dce6d4595e91efa30b891cf5",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3336,10 +3462,16 @@
       "english_sha256": "7fb91d0e079a17ba51ca69e1188f83b174327dcad26d72c53df26902a6846eaa",
       "draft": "फलदीपिका (26.22) चंद्रमा से 3री राशि में शनि के गोचर को पद या नौकरी, सेवक और धन प्राप्त करने से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "5e2b20588cfa067483052ba9ca088f69bdd29cad36764481a6e136b4901f4c3e",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "फलदीपिका (26.22) चंद्रमा से 3री राशि में शनि के गोचर को पद या नौकरी, सेवक और धन प्राप्त करने से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "5e2b20588cfa067483052ba9ca088f69bdd29cad36764481a6e136b4901f4c3e",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3354,10 +3486,16 @@
       "english_sha256": "591b886cc72e0626e253a58dcdae9c5f55bca15b95d720c6f6c0b16ea1e0343f",
       "draft": "फलदीपिका (26.22) चंद्रमा से 6ठी राशि में शनि के गोचर को हर ओर सुख से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "ebed61eb5981f5d00af41203493e71adbf675b4633094feea132a3ef39c796e3",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "फलदीपिका (26.22) चंद्रमा से 6ठी राशि में शनि के गोचर को हर ओर सुख से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "ebed61eb5981f5d00af41203493e71adbf675b4633094feea132a3ef39c796e3",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3372,10 +3510,16 @@
       "english_sha256": "c6c015de306f30f19fb609b486050e0729e99895966baa8005187fb5a25c7647",
       "draft": "फलदीपिका (26.23) चंद्रमा से 11वीं राशि में शनि के गोचर को हर प्रकार के सुख और धन से, और अनोखे सम्मान से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "5773f87def65a567adc300d890414ad80c030c3cda8e773947a06612ef53d81b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "फलदीपिका (26.23) चंद्रमा से 11वीं राशि में शनि के गोचर को हर प्रकार के सुख और धन से, और अनोखे सम्मान से जोड़ती है। गोचर को पूरी कुंडली के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होता है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "5773f87def65a567adc300d890414ad80c030c3cda8e773947a06612ef53d81b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3390,10 +3534,16 @@
       "english_sha256": "e92d489b1f67d87047d02917e95e6d55da4c702f8bc20562f066b09eb7684119",
       "draft": "संस्करण D2 (होरा) को वह कुंडली बताता है जिसमें धन और संपत्ति का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 1: होरायां सम्पदादिकम्; उसकी हिंदी: होरा से द्रव्य का)। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "d5d383b17de8dcb50375deabede2ba9a5d92e70a3d9fd0c81b6b11c800432070",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "संस्करण D2 (होरा) को वह कुंडली बताता है जिसमें धन और संपत्ति का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 1: होरायां सम्पदादिकम्; उसकी हिंदी: होरा से द्रव्य का)। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "d5d383b17de8dcb50375deabede2ba9a5d92e70a3d9fd0c81b6b11c800432070",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3408,10 +3558,16 @@
       "english_sha256": "68d492c27140e9479ce39f3486a82e65122d31adcbaa484d8290e9f7e3b6db84",
       "draft": "संस्करण D4 (चतुर्थांश) को वह कुंडली बताता है जिसमें भाग्य का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 2: तुर्यांशे भाग्यचिन्तनम्)। श्लोक भाग्य का नाम लेता है, भूमि या घर का नहीं; JyotAI संपत्ति के उत्तरों के साथ D4 संचालक के प्रदर्शन-निर्णय से दिखाता है। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "c5d8ee3e0ed44ee0d1b343710fdab04f58aa3d05431a71cb20b230a725b9d214",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "संस्करण D4 (चतुर्थांश) को वह कुंडली बताता है जिसमें भाग्य का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 2: तुर्यांशे भाग्यचिन्तनम्)। श्लोक भाग्य का नाम लेता है, भूमि या घर का नहीं; JyotAI संपत्ति के उत्तरों के साथ D4 संचालक के प्रदर्शन-निर्णय से दिखाता है। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "c5d8ee3e0ed44ee0d1b343710fdab04f58aa3d05431a71cb20b230a725b9d214",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3426,10 +3582,16 @@
       "english_sha256": "c0affda4c5302f3bca8c60f63d9b7880e304a49f2b38884e7be02c4b172c4d53",
       "draft": "संस्करण D7 (सप्तांश) को वह कुंडली बताता है जिसमें संतान (पुत्र; ग्रंथ का शब्द) और पौत्र-पौत्रियों का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 2)। JyotAI D7 को केवल गणना की गई स्थितियों के रूप में दिखाता है और इससे न बच्चे का लिंग पढ़ता है, न संतान की संख्या, न यह कि संतान आएगी या नहीं। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "76b2aafad4dc466b4d3c5c91da9157108bc7d0117f467c592798fd50cd4d929f",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "संस्करण D7 (सप्तांश) को वह कुंडली बताता है जिसमें संतान (पुत्र; ग्रंथ का शब्द) और पौत्र-पौत्रियों का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 2)। JyotAI D7 को केवल गणना की गई स्थितियों के रूप में दिखाता है और इससे न बच्चे का लिंग पढ़ता है, न संतान की संख्या, न यह कि संतान आएगी या नहीं। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "76b2aafad4dc466b4d3c5c91da9157108bc7d0117f467c592798fd50cd4d929f",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3444,10 +3606,16 @@
       "english_sha256": "385c75d8b705e5e6b44a8d70ef80f6e0380246b7b8d3ede0d0f4285797410996",
       "draft": "संस्करण D24 (चतुर्विंशांश) को वह कुंडली बताता है जिसमें विद्या का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 5: विद्याया वेदवाह्वंशे, 'विद्या का, 24वें भाग में')। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "draft_sha256": "ae004013c6d2f45df71c1e3b5350991e956cf8762bf91721f5ed4bcaf8c7959d",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "संस्करण D24 (चतुर्विंशांश) को वह कुंडली बताता है जिसमें विद्या का विचार किया जाता है (षोडशवर्गविवेकाध्यायः श्लोक 5: विद्याया वेदवाह्वंशे, 'विद्या का, 24वें भाग में')। वर्ग कुंडली को D1 के साथ मिलाकर पढ़ा जाता है, और यह कैसे लागू होती है, इस पर JyotAI कोई निर्णय नहीं देता।",
       "hindi_sha256": "ae004013c6d2f45df71c1e3b5350991e956cf8762bf91721f5ed4bcaf8c7959d",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3462,10 +3630,16 @@
       "english_sha256": "245d065b7f8c7c8b3ce9e5e511d8a06c6976383a4e60a37a67f8e6aa550f1e58",
       "draft": "D1 के 2रे भाव का स्वामी पहले भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) बताता है।",
       "draft_sha256": "d8e14fb4d6dca84543e94b9c4b1f31bbc1b3cf8cfb4a960df210990abc4d7811",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी पहले भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) बताता है।",
       "hindi_sha256": "d8e14fb4d6dca84543e94b9c4b1f31bbc1b3cf8cfb4a960df210990abc4d7811",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3480,10 +3654,16 @@
       "english_sha256": "98b4c9b9901f0744a8814145eb83fb7a8346010e1c38233e6837b75d521cebe7",
       "draft": "D1 के 2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को संपत्ति (धन) से जोड़ता है।",
       "draft_sha256": "9d3d48730fb652f5a9bab1aa329fcbd6951320f5a82e3a796798341a5eb996d3",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को संपत्ति (धन) से जोड़ता है।",
       "hindi_sha256": "9d3d48730fb652f5a9bab1aa329fcbd6951320f5a82e3a796798341a5eb996d3",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3498,10 +3678,16 @@
       "english_sha256": "16eb82165fadff427b4cfe0a63dcbca106041c5853da1cd412c622aae7aa1fdf",
       "draft": "D1 के 2रे भाव का स्वामी 11वें भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) और उद्यमशील (उद्यमी) बताता है।",
       "draft_sha256": "dc79a8976df5ef413501bb0389c8ed064f8ffb4ab3da4704a3b6b2b93640ca38",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी 11वें भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) और उद्यमशील (उद्यमी) बताता है।",
       "hindi_sha256": "dc79a8976df5ef413501bb0389c8ed064f8ffb4ab3da4704a3b6b2b93640ca38",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3516,10 +3702,16 @@
       "english_sha256": "ced7058385c095107cf17b2165dde1bb38ea9dad657696d458c6c25464673cf9",
       "draft": "D1 के 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) बताता है।",
       "draft_sha256": "8cd481e00b0c256b282ae8c2aa6be8d1d0f3964d26a5dcacbe535476f40609e7",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) बताता है।",
       "hindi_sha256": "8cd481e00b0c256b282ae8c2aa6be8d1d0f3964d26a5dcacbe535476f40609e7",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3534,10 +3726,16 @@
       "english_sha256": "93d4b6b30049f343ec5766751eefa64bb252a99fe9cdda158141652164a87af2",
       "draft": "D1 के 2रे भाव का स्वामी 8वें भाव में हो, तो ग्रंथ भूमि से जुड़े धन-लाभ (भूमिद्रव्य) का वर्णन करता है।",
       "draft_sha256": "fee281bc7b1521dc069254a33d9cb31fb524867a1bad50f641ee77055d98eede",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी 8वें भाव में हो, तो ग्रंथ भूमि से जुड़े धन-लाभ (भूमिद्रव्य) का वर्णन करता है।",
       "hindi_sha256": "fee281bc7b1521dc069254a33d9cb31fb524867a1bad50f641ee77055d98eede",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3552,10 +3750,16 @@
       "english_sha256": "50c2cd90404c7c83a9bac0bb4039038e17c3e27aa4217aadd47c704af6ab2607",
       "draft": "D1 के 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) और उद्यमशील (उद्यमी) बताता है।",
       "draft_sha256": "e8dfebe005023dab54c5b971a0a5968073ea41e2b86f18fb1942430128f3acd2",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ जातक को धनी (धनवान्) और उद्यमशील (उद्यमी) बताता है।",
       "hindi_sha256": "e8dfebe005023dab54c5b971a0a5968073ea41e2b86f18fb1942430128f3acd2",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3570,10 +3774,16 @@
       "english_sha256": "a5e10a0c8492323b6344ba84663a50156c7a77b7e9848837edd9613db936802f",
       "draft": "D1 के 4थे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ जातक को हर प्रकार की संपदा से युक्त (सर्वसम्पद्युत) बताता है।",
       "draft_sha256": "503aa4d096f7b9b6f6d77e1e2e72ca4a108fc85deb54f08ddf29eec77a685151",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 4थे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ जातक को हर प्रकार की संपदा से युक्त (सर्वसम्पद्युत) बताता है।",
       "hindi_sha256": "503aa4d096f7b9b6f6d77e1e2e72ca4a108fc85deb54f08ddf29eec77a685151",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3588,10 +3798,16 @@
       "english_sha256": "011dedafce79a279f0e4d1a71d3726149915d70d7dc21f7371a0a8fac775cec8",
       "draft": "D1 के 5वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ संतान (पुत्र; ग्रंथ का शब्द) की तुलना राजा से करता है (पुत्रो भूपसमो)। यह नहीं बताता कि संतान होगी या नहीं, कब, या कितनी।",
       "draft_sha256": "16619be728b7239377c287b50fd29605fbc007077696ff108f8f48d58f55934b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ संतान (पुत्र; ग्रंथ का शब्द) की तुलना राजा से करता है (पुत्रो भूपसमो)। यह नहीं बताता कि संतान होगी या नहीं, कब, या कितनी।",
       "hindi_sha256": "16619be728b7239377c287b50fd29605fbc007077696ff108f8f48d58f55934b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3606,10 +3822,16 @@
       "english_sha256": "664eaab93c2448fdd949e7e5e7a2f1e5d732c6096d9fb8e5a05ad28336528ca1",
       "draft": "D1 के 5वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ इस स्थिति को बुद्धि (सुबुद्धि) और सलाहकार या शिक्षक की भूमिका (सचिव, गुरु) से जोड़ता है। वही श्लोक माता से मिलने वाले स्थायी सुख और समृद्धि (लक्ष्मी) का भी नाम लेता है।",
       "draft_sha256": "120589c23e510dd0257a8e807ca8f252d0ad45330e84841b3028a58a1939e63b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ इस स्थिति को बुद्धि (सुबुद्धि) और सलाहकार या शिक्षक की भूमिका (सचिव, गुरु) से जोड़ता है। वही श्लोक माता से मिलने वाले स्थायी सुख और समृद्धि (लक्ष्मी) का भी नाम लेता है।",
       "hindi_sha256": "120589c23e510dd0257a8e807ca8f252d0ad45330e84841b3028a58a1939e63b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3624,10 +3846,16 @@
       "english_sha256": "e5172c8c932305756d53e79e33d9b17b97a740d96e9607ce63627675bfb9b9e1",
       "draft": "D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मान पाने (मानी) से जोड़ता है।",
       "draft_sha256": "b0fa0758558e6784475f81c6eecca3ad8f1db4c7c4f16b2df3ffaa4fa87c4a3b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मान पाने (मानी) से जोड़ता है।",
       "hindi_sha256": "b0fa0758558e6784475f81c6eecca3ad8f1db4c7c4f16b2df3ffaa4fa87c4a3b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3642,10 +3870,16 @@
       "english_sha256": "943e9811b67bc79fa14d914940ac8e18ab907f7991d064cebbf430bf983de3e6",
       "draft": "D1 के 5वें भाव का स्वामी 9वें भाव में हो, तो ग्रंथ संतान (पुत्र; ग्रंथ का शब्द) की तुलना राजा से करता है (पुत्रो भूपसमो)। यह नहीं बताता कि संतान होगी या नहीं, कब, या कितनी।",
       "draft_sha256": "d953d5bf0db84b661d075c09330d5a43a295885434f6447b03bf464c94408e8d",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 9वें भाव में हो, तो ग्रंथ संतान (पुत्र; ग्रंथ का शब्द) की तुलना राजा से करता है (पुत्रो भूपसमो)। यह नहीं बताता कि संतान होगी या नहीं, कब, या कितनी।",
       "hindi_sha256": "d953d5bf0db84b661d075c09330d5a43a295885434f6447b03bf464c94408e8d",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3660,10 +3894,16 @@
       "english_sha256": "a1f6ada8274980db63aa4fb0fdc59d884ef9dd921a486c729475517810550ebe",
       "draft": "D1 के 7वें भाव का स्वामी 12वें भाव में हो, तो ग्रंथ जीवनसाथी को सुंदर (चारु) बताता है।",
       "draft_sha256": "df1ac0d5bc690ba1d2a27543dfbbb06e92303f5b51b5d4cf2a1579da3d2847cb",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 7वें भाव का स्वामी 12वें भाव में हो, तो ग्रंथ जीवनसाथी को सुंदर (चारु) बताता है।",
       "hindi_sha256": "df1ac0d5bc690ba1d2a27543dfbbb06e92303f5b51b5d4cf2a1579da3d2847cb",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3678,10 +3918,16 @@
       "english_sha256": "e6ccfd5239012aace2bd45b5fb02fe86ea8a589c9989702ca16c38ebb6283b8e",
       "draft": "D1 के 7वें भाव का स्वामी 5वें भाव में हो, तो ग्रंथ इस स्थिति को हर प्रकार के धन के स्वामित्व (सर्वधनाधिप), सम्मान पाने (मानी), अनेक गुणों और निरंतर प्रसन्नता से जोड़ता है।",
       "draft_sha256": "b141258f29392a9f3122e40ddbe11e03bbee732d812fb8588f599b621ba6c12f",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 7वें भाव का स्वामी 5वें भाव में हो, तो ग्रंथ इस स्थिति को हर प्रकार के धन के स्वामित्व (सर्वधनाधिप), सम्मान पाने (मानी), अनेक गुणों और निरंतर प्रसन्नता से जोड़ता है।",
       "hindi_sha256": "b141258f29392a9f3122e40ddbe11e03bbee732d812fb8588f599b621ba6c12f",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3696,10 +3942,16 @@
       "english_sha256": "6971027b2be307d1eaef37674bcd167467c7fa76d1a99751a0d2cd835747a1bc",
       "draft": "ग्रंथ 7वें भाव से विचारे जाने वाले विषयों में जीवनसाथी (जाया) को गिनता है।",
       "draft_sha256": "b3026899de41a00b362729f52163326cad0e635ce51f49fbf065c52af3f74a35",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 7वें भाव से विचारे जाने वाले विषयों में जीवनसाथी (जाया) को गिनता है।",
       "hindi_sha256": "b3026899de41a00b362729f52163326cad0e635ce51f49fbf065c52af3f74a35",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3714,10 +3966,16 @@
       "english_sha256": "b713c7379c199b741d98dd09d72462ae11af8f18958cba64c54621e063f6b6f0",
       "draft": "ग्रंथ शुक्र को जीवनसाथी (कलत्र) का कारक बताता है।",
       "draft_sha256": "c576c13870e5234d0ecf3cd19a548df7fa6eacfa7b715300b16fc19771f19eb4",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ शुक्र को जीवनसाथी (कलत्र) का कारक बताता है।",
       "hindi_sha256": "c576c13870e5234d0ecf3cd19a548df7fa6eacfa7b715300b16fc19771f19eb4",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3732,10 +3990,16 @@
       "english_sha256": "f4c44ab2dcd8b666cb67a46ed674945525cbc51f1d3af4cb4822a86335320d70",
       "draft": "ग्रंथ 2रे भाव से विचारे जाने वाले विषयों में सबसे पहले संपत्ति (धन) को गिनता है, और इस भाव को धन का स्थान (धनस्थान) कहता है।",
       "draft_sha256": "ebed6b644f55261c3f28a6cbe3535b5e5360c82f460ce507b91c74c702871799",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 2रे भाव से विचारे जाने वाले विषयों में सबसे पहले संपत्ति (धन) को गिनता है, और इस भाव को धन का स्थान (धनस्थान) कहता है।",
       "hindi_sha256": "ebed6b644f55261c3f28a6cbe3535b5e5360c82f460ce507b91c74c702871799",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3750,10 +4014,16 @@
       "english_sha256": "15dfba656657e65eae58fe56ea262d52bdb148569143a91ddbe5f5bae8310109",
       "draft": "ग्रंथ 2रे भाव से विचारे जाने वाले विषयों में परिवार (कुटुम्ब) को गिनता है, और इस भाव को धन का स्थान (धनस्थान) कहता है।",
       "draft_sha256": "bc3ce23cba9beb62e725d6b6ca06a80111a3d26ad57da4d6cb2f7aebfa6a11cd",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 2रे भाव से विचारे जाने वाले विषयों में परिवार (कुटुम्ब) को गिनता है, और इस भाव को धन का स्थान (धनस्थान) कहता है।",
       "hindi_sha256": "bc3ce23cba9beb62e725d6b6ca06a80111a3d26ad57da4d6cb2f7aebfa6a11cd",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3768,10 +4038,16 @@
       "english_sha256": "f67908fa19c1b60338019ff44f7e638401487893ed819f57190ccb1b29b4bdca",
       "draft": "ग्रंथ 11वें भाव से विचारे जाने वाले विषयों में लाभ को गिनता है।",
       "draft_sha256": "3f1d19d4a33a52b44f825f7bcf9c5b84c0b348452bf7cbdff25085c97545db0e",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 11वें भाव से विचारे जाने वाले विषयों में लाभ को गिनता है।",
       "hindi_sha256": "3f1d19d4a33a52b44f825f7bcf9c5b84c0b348452bf7cbdff25085c97545db0e",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3786,10 +4062,16 @@
       "english_sha256": "33c7edf3b21d2f5560d68b31ce1c87d2f70e988bc20e864a313817cf49e60235",
       "draft": "ग्रंथ बृहस्पति को संपत्ति (धन) का एक कारक बताता है।",
       "draft_sha256": "c9f557eacdd34f9335ac3845bfb1aa51e46ada83cb3d12fc1433b3846e42bf5d",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ बृहस्पति को संपत्ति (धन) का एक कारक बताता है।",
       "hindi_sha256": "c9f557eacdd34f9335ac3845bfb1aa51e46ada83cb3d12fc1433b3846e42bf5d",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3804,10 +4086,16 @@
       "english_sha256": "45f785c2208f2f7cd79be60ac41d6fe4eb2ed323dbad8a69aa357d1afcdd1a87",
       "draft": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में घर (गृह) को गिनता है।",
       "draft_sha256": "7441fe959fee1a31f8b97665ae92e2c6482307d0de5bff36f3b6587852007967",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में घर (गृह) को गिनता है।",
       "hindi_sha256": "7441fe959fee1a31f8b97665ae92e2c6482307d0de5bff36f3b6587852007967",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3822,10 +4110,16 @@
       "english_sha256": "6719f3cca36181c1a6106a678d7dc03bd63105ee71532e17fc62f4bcfcba4bdd",
       "draft": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में खेत या भूमि (क्षेत्र) को गिनता है।",
       "draft_sha256": "d8b76303116c10ccd62e293874cdca0e1edb9ded2605a51788813d6711a855b8",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में खेत या भूमि (क्षेत्र) को गिनता है।",
       "hindi_sha256": "d8b76303116c10ccd62e293874cdca0e1edb9ded2605a51788813d6711a855b8",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3840,10 +4134,16 @@
       "english_sha256": "71fc3bf60bbfb23f2aef819bb48364bcd5504db65371aa2555ae436bd074d95e",
       "draft": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में सबसे पहले वाहन को गिनता है।",
       "draft_sha256": "a21ec762989fdf1c4b3d5515eb292bee3f8f6c3585e91448139de0230ea5d457",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 4थे भाव से विचारे जाने वाले विषयों में सबसे पहले वाहन को गिनता है।",
       "hindi_sha256": "a21ec762989fdf1c4b3d5515eb292bee3f8f6c3585e91448139de0230ea5d457",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3858,10 +4158,16 @@
       "english_sha256": "4d3579e876e781dbea465686292e595850b73b21946f6c5bbec8566f1f8ffc69",
       "draft": "ग्रंथ मंगल को भूमि का एक कारक बताता है।",
       "draft_sha256": "426a4f2e2ea9ac1435280f6514f1299211861e8b8c4dd63dd306b2605b85192a",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ मंगल को भूमि का एक कारक बताता है।",
       "hindi_sha256": "426a4f2e2ea9ac1435280f6514f1299211861e8b8c4dd63dd306b2605b85192a",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3876,10 +4182,16 @@
       "english_sha256": "5707e0d494f4e475b9171e3c9d35614c31fe967f27a0c253d69f360f2b3afdee",
       "draft": "ग्रंथ मंगल को निवास (सद्म) का एक कारक बताता है; संस्करण की हिंदी इस शब्द का अनुवाद नहीं देती, इसलिए यह अर्थ अस्थायी है।",
       "draft_sha256": "b018e5ce50b80c0cc584e41a55f01f7ff722b3e61564b407b82d0663035bbf4b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ मंगल को निवास (सद्म) का एक कारक बताता है; संस्करण की हिंदी इस शब्द का अनुवाद नहीं देती, इसलिए यह अर्थ अस्थायी है।",
       "hindi_sha256": "b018e5ce50b80c0cc584e41a55f01f7ff722b3e61564b407b82d0663035bbf4b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3894,10 +4206,16 @@
       "english_sha256": "206e4c1a17da0e4e4c7b38af6275cf3ed69234d3b8316acb694e4c688bd0b2fb",
       "draft": "ग्रंथ बृहस्पति को घर (गृह) का एक कारक बताता है।",
       "draft_sha256": "935dcb0556e01ddaefcb60f9b0aa9e8dde6b00e75026a0d58a2f5d6ac3b4a9ef",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ बृहस्पति को घर (गृह) का एक कारक बताता है।",
       "hindi_sha256": "935dcb0556e01ddaefcb60f9b0aa9e8dde6b00e75026a0d58a2f5d6ac3b4a9ef",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3912,10 +4230,16 @@
       "english_sha256": "99cdfe3a85a35b0e23b229d629b6e1ac1ac4dac4ea1d7bb3de3d22712bda7928",
       "draft": "ग्रंथ शुक्र को वाहन (यान) का एक कारक बताता है।",
       "draft_sha256": "7773bf5bb8c309103030ff08e7afcaae205268674a47958491ff1617a1b3e5ff",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ शुक्र को वाहन (यान) का एक कारक बताता है।",
       "hindi_sha256": "7773bf5bb8c309103030ff08e7afcaae205268674a47958491ff1617a1b3e5ff",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3930,10 +4254,16 @@
       "english_sha256": "1b05c27013a800f31bf4c98ec9446e131e1090feda961d80eea844498d15857b",
       "draft": "ग्रंथ सूर्य को क्षेत्र का एक कारक बताता है, जिसे यहाँ खेत या भूमि के अर्थ में पढ़ा गया है; इस शब्द का अर्थ प्रदेश भी हो सकता है, इसलिए यह अर्थ अस्थायी है।",
       "draft_sha256": "12ce3bcc8a517919c217b963cc68938f159dac906d7162f06631dde31c1bc6c1",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ सूर्य को क्षेत्र का एक कारक बताता है, जिसे यहाँ खेत या भूमि के अर्थ में पढ़ा गया है; इस शब्द का अर्थ प्रदेश भी हो सकता है, इसलिए यह अर्थ अस्थायी है।",
       "hindi_sha256": "12ce3bcc8a517919c217b963cc68938f159dac906d7162f06631dde31c1bc6c1",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3948,10 +4278,16 @@
       "english_sha256": "712009e1a75e5cb5f0ef4adb2843df177905b293a798fc9c57a030884fa91c72",
       "draft": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में संतान (पुत्र; ग्रंथ का शब्द) को गिनता है, और इस भाव को पुत्रालय कहता है।",
       "draft_sha256": "c6c5c9894e817da0db62f4caac1d76330ccc00d96a8c3b330a2f51ce9893f9d4",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में संतान (पुत्र; ग्रंथ का शब्द) को गिनता है, और इस भाव को पुत्रालय कहता है।",
       "hindi_sha256": "c6c5c9894e817da0db62f4caac1d76330ccc00d96a8c3b330a2f51ce9893f9d4",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3966,10 +4302,16 @@
       "english_sha256": "355404a060114fac876c19ccf253ef03fdf0c86a59a79338b14746e848d9f176",
       "draft": "ग्रंथ बृहस्पति को संतान (पुत्र; ग्रंथ का शब्द) का एक कारक बताता है।",
       "draft_sha256": "6fe2e3cf2d5907bfe50a3da5cc0448fb61478963b02ba1b128a200c9bd8db049",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ बृहस्पति को संतान (पुत्र; ग्रंथ का शब्द) का एक कारक बताता है।",
       "hindi_sha256": "6fe2e3cf2d5907bfe50a3da5cc0448fb61478963b02ba1b128a200c9bd8db049",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -3984,10 +4326,16 @@
       "english_sha256": "a2d9ea4506520058b4d618359d4ae1f372be0340c240c740ae4eea109b596f5b",
       "draft": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में विद्या को गिनता है।",
       "draft_sha256": "b4de6befc44bf53ee0a6f4d8c1972434b8dc527de3771aa0a13be70968a1dfea",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में विद्या को गिनता है।",
       "hindi_sha256": "b4de6befc44bf53ee0a6f4d8c1972434b8dc527de3771aa0a13be70968a1dfea",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4002,10 +4350,16 @@
       "english_sha256": "a91c964dae115d51dd2a1000bfcb5974a87aa1866c08379e4325cb956568f85e",
       "draft": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में बुद्धि (श्लोक में रूप बुद्धेः है) को गिनता है।",
       "draft_sha256": "281ec6956f5ba7c3fea8c9e3467882fa2b49d4fc62213a861a4e2f281f555078",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ 5वें भाव से विचारे जाने वाले विषयों में बुद्धि (श्लोक में रूप बुद्धेः है) को गिनता है।",
       "hindi_sha256": "281ec6956f5ba7c3fea8c9e3467882fa2b49d4fc62213a861a4e2f281f555078",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4020,10 +4374,16 @@
       "english_sha256": "78a24595cded55de3a1c48f316eb6704a09e5855dc7a5456272b126d3e7d79fd",
       "draft": "ग्रंथ बुध को विद्या का एक कारक बताता है।",
       "draft_sha256": "deff9bb1e2b63402dfde7667025ede6db825ae4de8b6497760956209e0ece095",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "ग्रंथ बुध को विद्या का एक कारक बताता है।",
       "hindi_sha256": "deff9bb1e2b63402dfde7667025ede6db825ae4de8b6497760956209e0ece095",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4038,10 +4398,16 @@
       "english_sha256": "33cfa15eefd44263e8b07f72d14bee686af8be724ab6682a41bfe3d61d51481a",
       "draft": "10वें भाव के स्वामी की दशा के लिए ग्रंथ राजा के आश्रय (नृपाश्रय) से धन (वित्त) का नाम लेता है, जिसे यहाँ अधिकार रखने वाले लोगों या संस्थाओं के सहयोग के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "cbd960007a7c9f13504a4011f0cd217ee5299fd33cc7c8e4868799877023aa33",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "10वें भाव के स्वामी की दशा के लिए ग्रंथ राजा के आश्रय (नृपाश्रय) से धन (वित्त) का नाम लेता है, जिसे यहाँ अधिकार रखने वाले लोगों या संस्थाओं के सहयोग के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "cbd960007a7c9f13504a4011f0cd217ee5299fd33cc7c8e4868799877023aa33",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4056,10 +4422,16 @@
       "english_sha256": "b0cafae1f0bc455d9623c91994f5b93232c021a1467a3310aeecacc6048828c0",
       "draft": "11वें भाव के स्वामी की दशा के लिए ग्रंथ लाभ का नाम लेता है, जिसे यहाँ प्राप्ति या फ़ायदे के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन में बदलाव, पदोन्नति या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "35db6743586a97b8ef8b2ff26b0f4c56069fd59c7bb12536a8c2eeb1e88ae6f4",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "11वें भाव के स्वामी की दशा के लिए ग्रंथ लाभ का नाम लेता है, जिसे यहाँ प्राप्ति या फ़ायदे के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन में बदलाव, पदोन्नति या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "35db6743586a97b8ef8b2ff26b0f4c56069fd59c7bb12536a8c2eeb1e88ae6f4",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4074,10 +4446,16 @@
       "english_sha256": "fd9c8d3df5a36ddfc84ff4931c33a1bfe2feb6d6cbf89273cc5538092ef7c2cb",
       "draft": "D1 के 9वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्वामी की दशा को राज्य देने वाली बताता है, जिसे यहाँ अधिकार, पद या प्रतिष्ठा के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "1fb240f8ad8d30774a0f9159add430a502491997d1cc7393b6bc0f36deb3e274",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 9वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्वामी की दशा को राज्य देने वाली बताता है, जिसे यहाँ अधिकार, पद या प्रतिष्ठा के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "1fb240f8ad8d30774a0f9159add430a502491997d1cc7393b6bc0f36deb3e274",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4092,10 +4470,16 @@
       "english_sha256": "fa0c5b2eecd652498a553423fa1222e1ee8482f8fa2ec0e3842e9be8c8e670c7",
       "draft": "D1 के 5वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्वामी की दशा को सम्पत् देने वाली बताता है, जिसे यहाँ समृद्धि, धन या साधनों के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन में बदलाव, पदोन्नति या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "ce95918e7d623265e72163deb8daf7086ed2c2fe5f96d4fda8bcf0132b7f02ae",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्वामी की दशा को सम्पत् देने वाली बताता है, जिसे यहाँ समृद्धि, धन या साधनों के रूप में पढ़ा गया है। यह उस अवधि का व्यापक संदर्भ है, जो इस स्वामी की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन में बदलाव, पदोन्नति या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "ce95918e7d623265e72163deb8daf7086ed2c2fe5f96d4fda8bcf0132b7f02ae",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4110,10 +4494,16 @@
       "english_sha256": "898ad09a80af7557b0106742a834538aed0b9de9a869333209d7382ea279241d",
       "draft": "D1 के 4थे भाव का स्वामी 10वें भाव में और 10वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ 4थे भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "e3a1fbbdff9205e87649da2cb745d504a7cc24148e8e231681bb51f9eabc518b",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 4थे भाव का स्वामी 10वें भाव में और 10वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ 4थे भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "e3a1fbbdff9205e87649da2cb745d504a7cc24148e8e231681bb51f9eabc518b",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4128,10 +4518,16 @@
       "english_sha256": "e934a48f914299f265ba9911258669174126ea8afcc186d7231321351a719632",
       "draft": "D1 के 4थे भाव का स्वामी 10वें भाव में और 10वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ 10वें भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "c8f19c5835bf8d09e17edf837082ecf5187fb4d7a20028eb7090bae90193587a",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 4थे भाव का स्वामी 10वें भाव में और 10वें भाव का स्वामी 4थे भाव में हो, तो ग्रंथ 10वें भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "c8f19c5835bf8d09e17edf837082ecf5187fb4d7a20028eb7090bae90193587a",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",
@@ -4146,10 +4542,16 @@
       "english_sha256": "b4fd42c47bbd2787b6293f63bc1482bfedff55fe5e8c1a2cd7bf203e84cf1631",
       "draft": "D1 के 5वें भाव का स्वामी 10वें भाव के स्वामी की ही राशि में हो, तो ग्रंथ, जैसा संस्करण की हिंदी उसे पढ़ती है, 5वें भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "1537c61f2d9817da23a53bd67e2844e3cafd9947cbb4bfdd6c1853cc835b0309",
-      "status": "OWNER_APPROVED_REVIEW_PENDING",
+      "status": "REVIEWER_APPROVED",
       "hindi": "D1 के 5वें भाव का स्वामी 10वें भाव के स्वामी की ही राशि में हो, तो ग्रंथ, जैसा संस्करण की हिंदी उसे पढ़ती है, 5वें भाव के स्वामी की दशा को शुभ कहता है, जो अवधि की गुणवत्ता का शब्द है (इसका अनुवाद साक्ष्य में है)। ग्रंथ काम या प्रतिष्ठा के लिए कोई फल नहीं बताता, इसलिए यह केवल संदर्भ है। यह कोई नौकरी, पदोन्नति, पद, आय या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "hindi_sha256": "1537c61f2d9817da23a53bd67e2844e3cafd9947cbb4bfdd6c1853cc835b0309",
-      "approval": null,
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-25",
+        "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+        "edited": false,
+        "notes": ""
+      },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
         "approved_on": "2026-12-23",

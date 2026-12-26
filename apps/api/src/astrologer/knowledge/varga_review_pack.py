@@ -29,6 +29,7 @@ from typing import Final
 
 from astrologer.application.vargas import D7_NOTE, METHODS, NAMES, VARGA_CHARTS
 from astrologer.composition.varga_guard import varga_reading_violation
+from astrologer.knowledge.method_answers import pack_answer
 from astrologer.knowledge.owner_approval import (
     OPEN_FOR_REVIEW,
     pack_state_line,
@@ -195,7 +196,7 @@ def render(corpus: VargaInterpretationCorpus) -> str:
             lines += ["Source:" if len(source_ids) == 1 else "Sources:", ""]
             for source_id in source_ids:
                 lines += _source_block(source_id)
-        lines += [f"**Question:** {question}", "", "Your answer:", ""]
+        lines += [f"**Question:** {question}", "", pack_answer(f"varga.{index}", question), ""]
     lines += [
         f"## Part 2. Readings ({len(corpus.readings)})",
         "",

@@ -178,6 +178,14 @@ class ApprovedHindi:
     """The guard words its approved exceptions allow."""
     review_pending: bool = False
     """Shown on the owner's approval; the reviewer's verdict is open."""
+    confirmed_on: date | None = None
+    """NEXT-V130: when the reviewer approved the Hindi of a reading (Parts 4 and 5 of the pack),
+    which came after his approval of its English."""
+
+
+def is_reading_hindi(record: HindiExpertRecord) -> bool:
+    """The Hindi of a reading (Parts 4 and 5 of the pack: ``hindi_review_pack.reading_parts``)."""
+    return record.item_id.split(".")[0] in {"4", "5"}
 
 
 def approved_from(corpus: HindiExpertCorpus) -> dict[str, ApprovedHindi]:
@@ -201,6 +209,9 @@ def approved_from(corpus: HindiExpertCorpus) -> dict[str, ApprovedHindi]:
             hindi=record.hindi,
             allowed=allowed_words(record.english_sha256),
             review_pending=record.status == OWNER_APPROVED,
+            confirmed_on=record.approval.approved_on
+            if record.approval is not None and is_reading_hindi(record)
+            else None,
         )
     return found
 
@@ -254,6 +265,7 @@ def approved_for(text: str) -> ApprovedHindi | None:
         hindi=" ".join(item.hindi for item in items),
         allowed=frozenset().union(*(item.allowed for item in items)),
         review_pending=any(item.review_pending for item in items),
+        confirmed_on=max((i.confirmed_on for i in items if i.confirmed_on), default=None),
     )
 
 

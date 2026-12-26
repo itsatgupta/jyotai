@@ -1,0 +1,292 @@
+{
+  "corpus_id": "jyotish.method-answers",
+  "version": "v1",
+  "reviewer": "Pandit Shastri",
+  "answered_on": "2026-12-25",
+  "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
+  "answer": "approved as currently implemented",
+  "questions": [
+    {
+      "question_id": "matching.varna",
+      "pack": "matching",
+      "title": "varna",
+      "question_sha256": "3f773df8a3ab3b5558b41f6c423cbb75a506531c135e6b24986efd1489b7d28e"
+    },
+    {
+      "question_id": "matching.vashya",
+      "pack": "matching",
+      "title": "vashya",
+      "question_sha256": "0a2f2fd258b7ec30d113c2f828cae8331cb139a698efe8e3e054ca14208a65c9"
+    },
+    {
+      "question_id": "matching.tara",
+      "pack": "matching",
+      "title": "tara",
+      "question_sha256": "3f9876624ef1e47ed805585652a0d89aa23d68aaca928dd595d4c2dd66dffe5f"
+    },
+    {
+      "question_id": "matching.yoni",
+      "pack": "matching",
+      "title": "yoni",
+      "question_sha256": "ee612f3288f07074b897397bc8434a1f584698750294cf366db2c300e11865b1"
+    },
+    {
+      "question_id": "matching.graha_maitri",
+      "pack": "matching",
+      "title": "graha_maitri",
+      "question_sha256": "1e5818d88eb7dbcd5cf470cf337a28df8f15ba575c2b80f1f2fc664c877a0ff3"
+    },
+    {
+      "question_id": "matching.gana",
+      "pack": "matching",
+      "title": "gana",
+      "question_sha256": "d1839e5ccb50825472c93e4fc07c4e91d748948cd8c12b9e5b42f099f5393f05"
+    },
+    {
+      "question_id": "matching.bhakoot",
+      "pack": "matching",
+      "title": "bhakoot",
+      "question_sha256": "5c1fc38cff4a96668bc90b0bf8c63b20e1f605a29696d4b44f89e7f13fb1f4ef"
+    },
+    {
+      "question_id": "matching.nadi",
+      "pack": "matching",
+      "title": "nadi",
+      "question_sha256": "5c1fc38cff4a96668bc90b0bf8c63b20e1f605a29696d4b44f89e7f13fb1f4ef"
+    },
+    {
+      "question_id": "matching.mars",
+      "pack": "matching",
+      "title": "Mars placement",
+      "question_sha256": "9d4a62c51a43427b135ba35c0e8dcb911bc8630f0bd485cde2ca6cc3b0abeb7a"
+    },
+    {
+      "question_id": "yoga.raja",
+      "pack": "yoga",
+      "title": "Raja yoga",
+      "question_sha256": "92e6ce31b723de6373342b8a77a7bd5b7a47174934139dccebce51665f876693"
+    },
+    {
+      "question_id": "yoga.dhana",
+      "pack": "yoga",
+      "title": "Dhana yoga",
+      "question_sha256": "251287fbb4d8ceb7defa409069694c57be3b9061028c77a8b2ffbb83a4a983d7"
+    },
+    {
+      "question_id": "yoga.gajakesari",
+      "pack": "yoga",
+      "title": "Gajakesari yoga",
+      "question_sha256": "f9da3dc95ddc9467797870a410e0780b26e8bf1f0dddd2abe5b87a71bb4e498b"
+    },
+    {
+      "question_id": "yoga.budhaditya",
+      "pack": "yoga",
+      "title": "Budhaditya yoga",
+      "question_sha256": "02fa33f7d9e059f6d942074aee75199db2347cc8fe20c8f5fe6b6ff8d3d43439"
+    },
+    {
+      "question_id": "yoga.pancha_mahapurusha",
+      "pack": "yoga",
+      "title": "Pancha Mahapurusha yogas (Ruchaka, Bhadra, Hamsa, Malavya, Sasa)",
+      "question_sha256": "a741ad91c20f29772623822cf543f47d2e90479384dd62160a59320df7beb52d"
+    },
+    {
+      "question_id": "yoga.neecha_bhanga_raja",
+      "pack": "yoga",
+      "title": "Neecha Bhanga Raja yoga",
+      "question_sha256": "b4e823c1c2e17ea8146d374b075cc009cf3da44811b37213cd5c19deb534d9c3"
+    },
+    {
+      "question_id": "yoga.viparita_raja",
+      "pack": "yoga",
+      "title": "Viparita Raja yogas (Harsha, Sarala, Vimala)",
+      "question_sha256": "5884aee27e10e3244e8bbf401811977cbd4ccf9a260a9feb29ec1ded2a6d7785"
+    },
+    {
+      "question_id": "transit.1",
+      "pack": "transit",
+      "title": "Combustion orbs",
+      "question_sha256": "af5dd1245620edd39ae48273df3a7e23873d82c68966a1041b7872ea5c048cbe"
+    },
+    {
+      "question_id": "transit.2",
+      "pack": "transit",
+      "title": "Combustion in Gajakesari yoga",
+      "question_sha256": "b52e4eed23b0fa40de0b9d2076aa553f518dc16e3ce85e9eb276838285845231"
+    },
+    {
+      "question_id": "transit.3",
+      "pack": "transit",
+      "title": "Transits from the Lagna and from the Moon",
+      "question_sha256": "1b6f06d80286e1a22cf5155d15a6f5c95d27d0f3913aea9128b06d34e6f18a1b"
+    },
+    {
+      "question_id": "transit.4",
+      "pack": "transit",
+      "title": "Saturn from the Moon (Sade Sati, Dhaiya)",
+      "question_sha256": "4bc2fbb55a352cbacdef7994326b6351612933fbffb8bd545453a3fc432d0771"
+    },
+    {
+      "question_id": "transit.5",
+      "pack": "transit",
+      "title": "Vedha",
+      "question_sha256": "dd7fac26135b59e8f669d37dd6f135bbd5743c194752f2bf9bc88ecb44bfd15d"
+    },
+    {
+      "question_id": "transit.6",
+      "pack": "transit",
+      "title": "Readings whose verse is fear-based",
+      "question_sha256": "ac0828a54a89ed5a22278d5888c25733b61892ec2aded3dccc52cfd25edc8f21"
+    },
+    {
+      "question_id": "transit.7",
+      "pack": "transit",
+      "title": "The other planets",
+      "question_sha256": "5684878de33efe7f11ad0e9fa9fe3715bae62ae25177255151c66ac42f4ea7b3"
+    },
+    {
+      "question_id": "varga.1",
+      "pack": "varga",
+      "title": "D2 (Hora): the Sun's and the Moon's halves",
+      "question_sha256": "05a1e5884d12c0338473c5558bcfce55455e45368ad037df050cb2e23e8f1720"
+    },
+    {
+      "question_id": "varga.2",
+      "pack": "varga",
+      "title": "D4 (Chaturthamsha): the 1st, 4th, 7th and 10th signs",
+      "question_sha256": "fcbc32e22ada66df94ab03d4513b3c38965a45fe894526802718ea48fb5ffaaf"
+    },
+    {
+      "question_id": "varga.3",
+      "pack": "varga",
+      "title": "D7 (Saptamsha): odd signs from themselves, even signs from the 7th",
+      "question_sha256": "f2cfa71c7aa4dcfffc7ed754219f1afa3688902b383553a23d4860cbf86dcc4c"
+    },
+    {
+      "question_id": "varga.4",
+      "pack": "varga",
+      "title": "D24 (Chaturvimshamsha, Siddhamsha): from Leo or from Cancer",
+      "question_sha256": "1d64b5b7b803a18283e39d6d24ea163832d590397853462c8b027f167d2368b6"
+    },
+    {
+      "question_id": "varga.5",
+      "pack": "varga",
+      "title": "Vargottama outside the D9",
+      "question_sha256": "cfa61c35e93f46c8a43f1dfe869d4f3a7c3c18e84b7aeb3b4523a87ccac3d682"
+    },
+    {
+      "question_id": "varga.6",
+      "pack": "varga",
+      "title": "Which points are shown, and where",
+      "question_sha256": "28ba35fb262d2a79dc5b196380027328d15c0056e88c4f078da954e030f348e7"
+    },
+    {
+      "question_id": "sitting-2.P2",
+      "pack": "sitting-2",
+      "title": "Dasha of the eleventh-house lord (v.79, clause)",
+      "question_sha256": "43749e6e49ed04dcf94ed7d15224a197415cc4a660295f2c448bf1961073c5bc"
+    },
+    {
+      "question_id": "sitting-2.P3",
+      "pack": "sitting-2",
+      "title": "Dasha of the ninth lord placed in the tenth (v.89, second line)",
+      "question_sha256": "9b4ece7cbeda9c5f8ed2f0a9e3428fd7a91264f62c077502efe2a012a9f6683d"
+    },
+    {
+      "question_id": "sitting-2.P4",
+      "pack": "sitting-2",
+      "title": "Dasha of the fifth lord placed in the tenth (v.89, first line)",
+      "question_sha256": "26d9e058ec2ba360a59d46364d1ef3b37451a5beb5f37051e7b41b10f40ff073"
+    },
+    {
+      "question_id": "sitting-2.P5a",
+      "pack": "sitting-2",
+      "title": "Exchange of the fourth and tenth lords: the fourth lord's Dasha (v.85)",
+      "question_sha256": "64acc703faa72d38b2b93c1585db5d4f8ff05a4ad99574cbd1dd0a194e141756"
+    },
+    {
+      "question_id": "sitting-2.P5b",
+      "pack": "sitting-2",
+      "title": "Exchange of the fourth and tenth lords: the tenth lord's Dasha (v.85)",
+      "question_sha256": "1c6b1f7e6f991418efa10c0ea8b57ed02c4bf3d32156702a49e6a9d24ae22a03"
+    },
+    {
+      "question_id": "final-review.q1",
+      "pack": "final-review",
+      "title": "Which house is the kāraka of the wife: the 2nd (v.35) or the 7th (v.36)?",
+      "question_sha256": "e50a02b16d08659a458001a5b0cc6c3b65ecc4fbf340bcd027a56e843e845bc9"
+    },
+    {
+      "question_id": "final-review.q2",
+      "pack": "final-review",
+      "title": "May the reviewed Career terms of the 2nd and 11th houses also be tagged Wealth?",
+      "question_sha256": "56ab913d6adffc7c5beae1643bcdf8e10310ef54f4a0ad3360975b4fbba4cbfe"
+    },
+    {
+      "question_id": "final-review.q4",
+      "pack": "final-review",
+      "title": "Which kārakas should a Property answer use?",
+      "question_sha256": "25d9eece73bbfd509c0e878dad70ceaa76439e086a21dc5743ae7089d49c06e3"
+    },
+    {
+      "question_id": "final-review.q5",
+      "pack": "final-review",
+      "title": "Are सम्पद् (v.27) and the Hindi संपत्ति for सर्वधनाधिप (v.29) property or wealth?",
+      "question_sha256": "eb99cf2822be4f1eb933d17fe1846185e5e88f56d8b783c417ed3cefb0ec7b17"
+    },
+    {
+      "question_id": "final-review.q6",
+      "pack": "final-review",
+      "title": "Is the D4 (Chaturthāṁśa) method right, and does any D4 reading belong in a Property answer?",
+      "question_sha256": "d6e3113b16c4640ba706d550eb02c6f361ed66139ee13ee45ad5f9c61a099204"
+    },
+    {
+      "question_id": "final-review.q7",
+      "pack": "final-review",
+      "title": "Is \"children (पुत्र; the text says 'son')\" (and \"children (सुत; the text says 'son')\") the right display for पुत्र and सुत?",
+      "question_sha256": "c8201e925599a2e5d1a8e4fa12fd877d0d8d6f6eb22cc2927abab673c102dc69"
+    },
+    {
+      "question_id": "final-review.q8",
+      "pack": "final-review",
+      "title": "Which factors should a Children answer use?",
+      "question_sha256": "d9bd610e5518a283d889b0ff1eab0ef13d56208d5cf36f3755fd9bc57587e13e"
+    },
+    {
+      "question_id": "final-review.q9",
+      "pack": "final-review",
+      "title": "Fifth lord in the 9th or 10th (v.41): may the progeny clause be shown, and is the source verse rightly held?",
+      "question_sha256": "c1f0d6d16ff3508801a360a802ec34da8be4b34133a3490d10345f3409e729e4"
+    },
+    {
+      "question_id": "final-review.q11",
+      "pack": "final-review",
+      "title": "May the reviewed Career terms of the 5th house (विद्या 'learning', बुद्धि 'intellect') be tagged Education?",
+      "question_sha256": "2a1e0a6216d19b499202ba43a0e45abfefd3761d01c6e9910cf3794fb249f950"
+    },
+    {
+      "question_id": "final-review.q12",
+      "pack": "final-review",
+      "title": "Is the D7 (Saptāṁśa) method right, and does any D7 reading belong in a Children answer?",
+      "question_sha256": "081069e1d81b8222a78a8db9d168cfbf27b5dcd0e78d473427b6fafaa4d64c01"
+    },
+    {
+      "question_id": "final-review.q13",
+      "pack": "final-review",
+      "title": "Which factors should an Education answer use?",
+      "question_sha256": "9d5fa514c3688665e9af417707eb1ae797c68551d5286c78f4c624c4a14c50c5"
+    },
+    {
+      "question_id": "final-review.q15",
+      "pack": "final-review",
+      "title": "Is Mercury rightly drafted as the kāraka of learning (विद्या)?",
+      "question_sha256": "7737f1adb83339ffd1997133b91593b000ebc73f0eb03b42b46f9016f1a37c9a"
+    },
+    {
+      "question_id": "final-review.q16",
+      "pack": "final-review",
+      "title": "Is the D24 (Chaturviṁśāṁśa) method right, and does any D24 reading belong in an Education answer?",
+      "question_sha256": "70915d8e8c1f59dbffa1a0deb90dca0735d102b85808bbad403d75d278652996"
+    }
+  ]
+}

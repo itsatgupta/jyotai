@@ -125,6 +125,10 @@ for (const theme of ["light", "dark"]) {
       const headings = await evidence.locator("dt").allTextContents();
       check(headings.includes(X("Translation", "अनुवाद")) && !headings.some((heading) => /Draft|मसौदा/.test(heading)), "career: an approved reading's translation called a draft");
       check(!/\(pending\)|\(लंबित\)/.test(shown), "career: an adoption still pending");
+      // NEXT-V130: the method approved, and in Hindi the date of the readings' Hindi.
+      check(shown.includes("on 25 Dec 2026 Pandit Shastri approved the method as currently implemented") && !shown.includes("not yet verified by the reviewer"), "career: P1's evidence without the approval of the method");
+      const noteText = (await page.locator(".hindi-pending-note").allInnerTexts()).join(" ");
+      check(X(noteText === "", noteText.includes("पंडित शास्त्री द्वारा समीक्षित · 25 दिसंबर 2026") && !noteText.includes("लंबित")), "career: the note on the readings' Hindi");
       await evidence.screenshot({ path: `${out}/evidence-career-${theme}.png` });
       await noOverflow(page, "career evidence");
     }
@@ -152,8 +156,11 @@ for (const theme of ["light", "dark"]) {
   const top = (await labels.boundingBox())?.y ?? -1;
   check(Math.abs(top) < 250, `the link does not scroll to the labels (top ${Math.round(top)})`);
   const about = await labels.innerText();
-  for (const label of [REVIEWED_LABEL, L("Owner-approved; Pandit Shastri's review pending"), L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
+  for (const label of [REVIEWED_LABEL, L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
   check(!about.includes(LABEL), "about: the general approval's label explained, which no item carries");
+  // NEXT-V130: his review of the readings' Hindi, with its date; nothing awaits his confirmation.
+  check(!about.includes(L("Owner-approved; Pandit Shastri's review pending")), "about: a label no text carries is explained");
+  check(about.includes(X("25 Dec 2026", "25 दिसंबर 2026")) && !/awaits his|लंबित/.test(about), "about: the readings' Hindi still awaits his confirmation");
   await noOverflow(page, "about");
   await labels.screenshot({ path: `${out}/about-${theme}.png` });
   await ctx.close();

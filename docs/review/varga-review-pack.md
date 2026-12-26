@@ -28,11 +28,11 @@ Source:
 
 > सूर्येन्दोर्विषमे राशौ समे तद्विपरीतकम्॥४॥ … राशेरर्द्धं भवेद्धोरा ताश्चतुर्विंशतिः स्मृताः। मेषादि तासां होराणां परिवृत्तिद्वयं भवेत्॥५॥ (Hindi: विषम राशि में पहली होरा सूर्य की और दूसरी चन्द्रमा की होती है। सम राशि में पहली होरा चन्द्रमा की और दूसरी सूर्य की होती है।)
 
-Note: The verse names the lords of the halves (the Sun and the Moon); the D2 chart draws the Sun's hora as Leo and the Moon's as Cancer, the signs they rule (a drawing convention). v.5's last line (two rounds of the signs from Aries) is read by some as a different, cyclical hora: a question for Pandit Shastri.
+Note: The verse names the lords of the halves (the Sun and the Moon); the D2 chart draws the Sun's hora as Leo and the Moon's as Cancer, the signs they rule (a drawing convention). v.5's last line (two rounds of the signs from Aries) is read by some as a different, cyclical hora; JyotAI does not use it, and on 25 Dec 2026 Pandit Shastri approved the method as implemented.
 
 **Question:** Is the Sun and Moon hora the one to show beside a wealth answer? Is drawing it as Leo and Cancer right? How do you read v.5's last line?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.2. D4 (Chaturthamsha): the 1st, 4th, 7th and 10th signs
 
@@ -54,7 +54,7 @@ Note: पुत्र is shown in the app only inside the gloss "children (प�
 
 **Question:** Is this your method for the D4? Is the D4 right beside a Property answer, and if so, from which source?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.3. D7 (Saptamsha): odd signs from themselves, even signs from the 7th
 
@@ -72,7 +72,7 @@ Note: The edition's printed table has two cells that differ from the verse (Scor
 
 **Question:** Do you confirm the verse's method and the three corrections? Is there a D7 variant in your tradition JyotAI should list?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.4. D24 (Chaturvimshamsha, Siddhamsha): from Leo or from Cancer
 
@@ -86,11 +86,11 @@ Source:
 
 > सिद्धांशकानामधिपाः सिंहादोजभके गृहे। कर्काद्युग्मभके खेटे स्कन्दः पशुधरोऽनलः॥२१॥ … गोविन्दो मदनो भीमः सिंहादौ विषमे क्रमात्। कर्कादौ समभे भीमाद्विलोमेन विचिन्तयेत्॥२२॥ (Hindi: एक राशि में १ अंश १५ कला के २४ चतुर्विंशांश होते हैं। विषम राशि लग्न हो तो सिंह से और सम राशि में कर्क से गणना कर २४ राशियों का चतुर्विंशांश होता है।)
 
-Note: The edition's Hindi applies विलोमेन (in reverse) to the order of the deities (from Bhima backwards), and its table counts the signs forward from Cancer; a reading that counts the signs backwards in an even sign is a variant, a question for Pandit Shastri.
+Note: The edition's Hindi applies विलोमेन (in reverse) to the order of the deities (from Bhima backwards), and its table counts the signs forward from Cancer; a reading that counts the signs backwards in an even sign is a variant; JyotAI does not use it, and on 25 Dec 2026 Pandit Shastri approved the method as implemented.
 
 **Question:** Which reading of v.22 do you use for the signs of an even sign's parts?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.5. Vargottama outside the D9
 
@@ -98,7 +98,7 @@ Classically a planet is vargottama when it is in the same sign in the D1 and the
 
 **Question:** Should the word be used outside the D9, or should the line say only 'the same sign'?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.6. Which points are shown, and where
 
@@ -106,7 +106,7 @@ Beside a Wealth answer JyotAI shows the D2 Lagna and the D2 signs of the 2nd lor
 
 **Question:** Should a divisional chart's own house lords (for example the D7's 5th lord) be shown instead, or as well?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ## Part 2. Readings (4)
 

@@ -4,7 +4,7 @@ Prepared 2026-12-11 by engineering (NEXT-COMMENTARY-02; extended by NEXT-GENERAL
 
 Contents: Start here, the Career timing readings P1, P3, P4 and P6, held from 2026-12-11 and shown again under your general approval since 2026-12-12 (please decide these first); Part 1, the 35 commentaries (your itemised review after the general approval); Part 2, the Career timing readings P2 and P5, also shown under your general approval, and the X18 reading; Part 3, the 8 held Marriage rules of the 7th lord; Part 4, the 14 provisional rules and Part 5, the 19 significations now shown under your general approval.
 
-Recorded on 2026-12-23: you approved this pack as a whole (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner). Its items are now labelled "Reviewed by Pandit Shastri", with the date. P3 and P4 are shown with the corrected quotations printed here. That approval did not answer the question on P1 (is the clause about the tenth or the eighth lord?) or on P6 (how do the words of the second line divide?). You answered both on 2026-12-24: approved as written (`provisional.bphs.timing.career.10th_lord.dasha.v1`, `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`). Held from display by the owner's fear rule although approved: `marriage.natal.lord7_in_12`, `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`, and the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below says how an item was shown before that date, it is the pack as you read it.
+Recorded on 2026-12-23: you approved this pack as a whole (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner). Its items are now labelled "Reviewed by Pandit Shastri", with the date. P3 and P4 are shown with the corrected quotations printed here. That approval did not answer the question on P1 (is the clause about the tenth or the eighth lord?) or on P6 (how do the words of the second line divide?). You answered both on 2026-12-24: approved as written (`provisional.bphs.timing.career.10th_lord.dasha.v1`, `provisional.bphs.timing.career.5th_lord.joined_10th_lord.md.v1`). The questions on P2, P3, P4 and P5 you answered on 25 Dec 2026: approved as currently implemented. Held from display by the owner's fear rule although approved: `marriage.natal.lord7_in_12`, `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`, and the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below says how an item was shown before that date, it is the pack as you read it.
 
 Mark your choice in each box and write on the lines; nothing here is decided by engineering, the project owner or any AI. Engineering records your marked pack afterwards, with the date and how it reached us.
 
@@ -74,14 +74,7 @@ Please mark one box for each: Approve (the reading of the verse and the wording 
 
 > With the D1 ninth-house lord in the tenth house, the text describes this lord's Dasha as giving राज्य, read here as authority, office or status. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish a job, a promotion, an office, an income or any specific event or date.
 
-- [ ] Approve
-- [ ] Edit
-- [ ] Hold
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+**Answered:** approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### P4. Dasha of the fifth lord placed in the tenth (v.89, first line)
 
@@ -110,14 +103,7 @@ Notes:
 
 > With the D1 fifth-house lord in the tenth house, the text describes this lord's Dasha as giving सम्पत्, read here as prosperity, wealth or resources. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish an amount, a salary change, a promotion or any specific event or date.
 
-- [ ] Approve
-- [ ] Edit
-- [ ] Hold
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+**Answered:** approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### P6. Fifth lord joined with the tenth lord (v.83, second line)
 
@@ -939,13 +925,7 @@ Plain-English wording for these three, for the 'In plain words' panel, waits for
 
 > For the Dasha of the eleventh-house lord, the text names gain (लाभ), read here as gains or benefits. This is broad context for the period, subject to the condition of this lord and the whole chart. It does not establish an amount, a salary change, a promotion or any specific event or date.
 
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+**Answered:** approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### P5a. Exchange of the fourth and tenth lords: the fourth lord's Dasha (v.85)
 
@@ -970,13 +950,7 @@ Notes:
 
 > With the D1 fourth-house lord in the tenth house and the tenth-house lord in the fourth house, the text calls the Dasha of the fourth-house lord शुभ, a word for the quality of the period (its translation is in the evidence). The text names no result for work or status, so this is context only. It does not establish a job, a promotion, an office, an income or any specific event or date.
 
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+**Answered:** approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### P5b. Exchange of the fourth and tenth lords: the tenth lord's Dasha (v.85)
 
@@ -1001,13 +975,7 @@ Notes:
 
 > With the D1 fourth-house lord in the tenth house and the tenth-house lord in the fourth house, the text calls the Dasha of the tenth-house lord शुभ, a word for the quality of the period (its translation is in the evidence). The text names no result for work or status, so this is context only. It does not establish a job, a promotion, an office, an income or any specific event or date.
 
-- [ ] Approve
-- [ ] Edit
-- [ ] Reject
-
-Your text (for Edit):
-
-Notes:
+**Answered:** approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### The X18 reading
 

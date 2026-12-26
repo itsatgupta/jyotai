@@ -306,9 +306,10 @@ CONDITION_SOURCES: Final[dict[YogaKind, tuple[str, ...]]] = {
 }
 NO_VERSE_LOCATED: Final = (
     "No verse naming this condition was found in the BPHS edition JyotAI uses or in Phaladeepika "
-    "(chapters 6 and 7); it is the condition commonly given, and its source is with the expert "
-    "reviewer."
+    "(chapters 6 and 7); it is the condition commonly given, and on 25 Dec 2026 Pandit Shastri "
+    "approved it as JyotAI checks it."
 )
+"""NEXT-V130: he approved the condition as implemented; he named no verse, so none is cited."""
 
 
 # NEXT-V11-REVIEWED: a source's words as the app shows them, where the quotation the pack keeps

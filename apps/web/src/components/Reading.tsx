@@ -22,11 +22,11 @@ export function Readings({ readings, className, itemClassName }: { readings: { r
 }
 
 /** The notes of a Hindi response: that part of its Hindi is owner-approved with Pandit
- * Shastri's confirmation pending, and that some texts are in English (the API words both). */
+ * Shastri's confirmation pending, that he reviewed the Hindi of its readings (with the date), and that some texts are in English (the API words both). */
 export function PendingNote({ response }: { response: { localization?: Partial<Localization> | null } }) {
   const localization = response.localization;
   if (!localization) return null;
   if (localization.fallback === "english") return <p className="hindi-pending-note" lang="hi">{t("This answer is shown in English: its Hindi version could not be shown.")}</p>;
-  const notes = [localization.owner_approved_note, localization.pending_note].filter(Boolean);
+  const notes = [localization.owner_approved_note, localization.hindi_reviewed_note, localization.pending_note].filter(Boolean);
   return notes.length ? <p className="hindi-pending-note" lang="hi">{notes.join(" ")}</p> : null;
 }

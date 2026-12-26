@@ -31,6 +31,7 @@ from typing import Final
 from astrologer.application.yogas import CONDITIONS, GAJAKESARI_SECOND_CONDITION, NAMES
 from astrologer.astrology.yogas import YogaKind
 from astrologer.composition.yoga_guard import reading_violation
+from astrologer.knowledge.method_answers import pack_answer
 from astrologer.knowledge.owner_approval import (
     OPEN_FOR_REVIEW,
     pack_state_line,
@@ -220,7 +221,8 @@ def render(corpus: YogaInterpretationCorpus) -> str:
             lines += ["Variants and further verses:", ""]
             for source_id in EXTRA_SOURCES[family]:
                 lines += _source_lines(source_id)
-        lines += [f"**Question:** {QUESTIONS[family]}", "", "Your answer:", ""]
+        question = QUESTIONS[family]
+        lines += [f"**Question:** {question}", "", pack_answer(f"yoga.{family}", question), ""]
     lines += ["### Not detected", "", NOT_DETECTED, ""]
     lines += [
         f"## Part 2. Readings ({len(corpus.readings)})",

@@ -29,6 +29,7 @@ from typing import Final
 from astrologer.composition.children_guard import source_child_clause
 from astrologer.composition.fear_guard import source_fear_clause
 from astrologer.knowledge.general_approval import active_general_approvals
+from astrologer.knowledge.method_answers import answer_line
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.owner_approval import REVIEWER_LABEL
 from astrologer.knowledge.provisional import ProvisionalCorpus, ProvisionalRule
@@ -362,7 +363,8 @@ def build_markdown(
         lines += ["## Questions for the reviewer", ""]
         for index, (title, text) in enumerate(questions, start=1):
             lines += [f"### Q{index}. {title}", "", text, ""]
-            lines += ["Answer: ______________________________", ""]
+            answer = answer_line(f"final-review.q{index}", f"{title}\n{text}")
+            lines += [f"Answer: {answer or '______________________________'}", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -87,7 +87,8 @@ VARGA_SOURCES: Final[dict[str, VargaSource]] = {
             "The verse names the lords of the halves (the Sun and the Moon); the D2 chart draws "
             "the Sun's hora as Leo and the Moon's as Cancer, the signs they rule (a drawing "
             "convention). v.5's last line (two rounds of the signs from Aries) is read by some as "
-            "a different, cyclical hora: a question for Pandit Shastri.",
+            "a different, cyclical hora; JyotAI does not use it, and on 25 Dec 2026 Pandit "
+            "Shastri approved the method as implemented.",
         ),
         _source(
             "bphs.hi.shodashavarga.v8",
@@ -121,8 +122,8 @@ VARGA_SOURCES: Final[dict[str, VargaSource]] = {
             "BPHS (the Hindi edition JyotAI uses), षोडशवर्गाध्यायः vv. 21-22, PDF pp. 54-55",
             "The edition's Hindi applies विलोमेन (in reverse) to the order of the deities (from "
             "Bhima backwards), and its table counts the signs forward from Cancer; a reading that "
-            "counts the signs backwards in an even sign is a variant, a question for Pandit "
-            "Shastri.",
+            "counts the signs backwards in an even sign is a variant; JyotAI does not use "
+            "it, and on 25 Dec 2026 Pandit Shastri approved the method as implemented.",
         ),
         _source(
             "bphs.hi.shodashavarga_viveka.v1",

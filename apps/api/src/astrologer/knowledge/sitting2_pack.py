@@ -58,6 +58,7 @@ from astrologer.knowledge.commentary_review import specific_judgement
 from astrologer.knowledge.fear_sweep import is_held
 from astrologer.knowledge.general_approval import Item as ReviewItem
 from astrologer.knowledge.general_approval import active_general_approvals
+from astrologer.knowledge.method_answers import answer_line, methods_approved_on
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus, rule_catalogue
 from astrologer.knowledge.provisional import ProvisionalCorpus
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
@@ -395,7 +396,13 @@ def first_timing_items() -> tuple[Item, ...]:
     items = []
     for question in FIRST_TIMING_QUESTIONS:
         reading = readings[question.code]
-        answered = answers.get(reading.reading_id, "")
+        # NEXT-V130: P3 and P4 by the go-ahead on the packs' method questions.
+        asked = " ".join((question.question, question.context)).strip()
+        answered = (
+            answers.get(reading.reading_id)
+            or answer_line(f"sitting-2.{question.code}", asked)
+            or ""
+        )
         assert reading.wording == "shown"
         fields = [
             Field_("The question", question.question, sanskrit=True),
@@ -441,6 +448,7 @@ def timing_items() -> tuple[Item, ...]:
     for question in TIMING_QUESTIONS:
         reading = readings[question.code]
         assert reading.wording == "shown"
+        answered = answer_line(f"sitting-2.{question.code}", question.asked) or ""
         items.append(
             Item(
                 heading=f"{question.code}. {question.title}",
@@ -458,8 +466,9 @@ def timing_items() -> tuple[Item, ...]:
                 quote_label="Verse, as the edition prints it",
                 quote_sanskrit=True,
                 shown=reading.statement,
-                choices=_ITEMISED,
-                write_lines=_VERDICT_LINES,
+                choices=() if answered else _ITEMISED,
+                write_lines=() if answered else _VERDICT_LINES,
+                answered=answered,
             )
         )
     return tuple(items)
@@ -770,11 +779,17 @@ def _approved_as_a_whole() -> list[str]:
             else "Both are still open, and kept under your general approval."
         )
     )
+    methods = (
+        ""
+        if (on := methods_approved_on()) is None
+        else f" The questions on P2, P3, P4 and P5 you answered on {on}: approved as currently "
+        "implemented."
+    )
     return [
         f"Recorded on {review.approved_on.isoformat()}: you approved this pack as a whole "
         f'({review.channel}). Its items are now labelled "{REVIEWED_COMMENTARY_LABEL}", with the '
         "date. P3 and P4 are shown with the corrected quotations printed here. "
-        f"{p1_p6} Held from display by the owner's fear rule although approved: "
+        f"{p1_p6}{methods} Held from display by the owner's fear rule although approved: "
         f"{', '.join(f'`{item}`' for item in held)}, and "
         "the reviewed Career rule of the 10th lord in the 6th or 12th house. Where an entry below "
         "says how an item was shown before that date, it is the pack as you read it.",
