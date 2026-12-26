@@ -31,9 +31,24 @@ OWNER_APPROVED: Final = "OWNER_APPROVED_REVIEW_PENDING"
 OWNER_APPROVED_LABEL: Final[Literal["Owner-approved; Pandit Shastri's review pending"]] = (
     "Owner-approved; Pandit Shastri's review pending"
 )
+# NEXT-V142 (owner decision, 2026-12-26): the owner's approval is final; no review is planned.
+OWNER_FINAL: Final = "OWNER_APPROVED_FINAL"
+OWNER_FINAL_LABEL: Final[Literal["Owner-approved, not independently certified"]] = (
+    "Owner-approved, not independently certified"
+)
 REVIEWER_LABEL: Final[Literal["Reviewed by Pandit Shastri"]] = "Reviewed by Pandit Shastri"
+ReadingLabel = Literal[
+    "Reviewed by Pandit Shastri",
+    "Owner-approved; Pandit Shastri's review pending",
+    "Owner-approved, not independently certified",
+]
 ReadingStatus = Literal[
-    "DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED", "HELD"
+    "DRAFT",
+    "OWNER_APPROVED_REVIEW_PENDING",
+    "OWNER_APPROVED_FINAL",
+    "REVIEWER_APPROVED",
+    "REJECTED",
+    "HELD",
 ]
 OPEN_FOR_REVIEW: Final = frozenset({"DRAFT", OWNER_APPROVED})
 """The statuses on which the reviewer's verdict is still open (his packs show the tick boxes)."""
@@ -63,15 +78,17 @@ class ReadingHold(BaseModel):
 
 def may_be_shown(status: str, reviewer_approval: object, owner_approval: object) -> bool:
     """Whether a reading may be shown: the reviewer approved it, or the owner did while the
-    reviewer's verdict is open.  A held or rejected reading never is."""
+    reviewer's verdict is open or for good.  A held or rejected reading never is."""
     if status == "REVIEWER_APPROVED":
         return reviewer_approval is not None
-    return status == OWNER_APPROVED and owner_approval is not None
+    return status in {OWNER_APPROVED, OWNER_FINAL} and owner_approval is not None
 
 
-def reading_label(status: str) -> str:
+def reading_label(status: str) -> ReadingLabel:
     """The label a shown reading carries."""
-    return REVIEWER_LABEL if status == "REVIEWER_APPROVED" else OWNER_APPROVED_LABEL
+    if status == "REVIEWER_APPROVED":
+        return REVIEWER_LABEL
+    return OWNER_FINAL_LABEL if status == OWNER_FINAL else OWNER_APPROVED_LABEL
 
 
 def reviewed_on(status: str, approval: Any) -> str | None:

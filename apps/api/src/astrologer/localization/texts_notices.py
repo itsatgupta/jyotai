@@ -120,6 +120,12 @@ GENTLE_TEXTS: Final[tuple[Text, ...]] = (
     ),
     (
         "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
+        "from the verse, and JyotAI's owner approved it; it is not independently certified.",
+        "यह कथन श्लोक के विषय को अधिक सौम्य शब्दों में बताता है। इसका मसौदा एक AI एजेंट ने श्लोक से तैयार "
+        "किया, और JyotAI के संचालक ने इसे स्वीकृत किया; यह स्वतंत्र रूप से प्रमाणित नहीं है।",
+    ),
+    (
+        "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
         "from the verse, and Pandit Shastri approved it.",
         "यह कथन श्लोक के विषय को अधिक सौम्य शब्दों में बताता है। इसका मसौदा एक AI एजेंट ने श्लोक से तैयार "
         "किया, और पंडित शास्त्री ने इसे स्वीकृत किया।",

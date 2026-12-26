@@ -322,7 +322,7 @@ def test_held_verses_are_not_shown(name: str, rule: object) -> None:
     # NEXT-GENTLE-LIVE: the gentler wording is, never the verse's own clause.
     on = _consult(OUTLOOK, PROFILES[name], True)
     (item,) = [i for i in on["provisional_interpretations"] if i["rule_id"] == rule.rule_id]  # type: ignore[attr-defined]
-    assert item["badge"] == "Owner-approved; Pandit Shastri's review pending"
+    assert item["badge"] == "Owner-approved, not independently certified"
     assert HELD_STATEMENT not in json.dumps(on, ensure_ascii=False)
     text = json.dumps(on, ensure_ascii=False)
     assert rule.justification.draft_translation not in text  # type: ignore[attr-defined]

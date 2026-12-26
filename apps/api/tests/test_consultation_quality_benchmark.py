@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 from before_v125 import reworded
-from consultation_quality_benchmark import run
+from consultation_quality_benchmark import OWNER_FINAL_LABELS, run
 
 from astrologer.application.career_claims import (
     TIMING_FULL_TEXT_POINTER,
@@ -84,6 +84,7 @@ RESULTS_V53 = Path(__file__).parent / "fixtures" / "consultation_quality_v53_res
 RESULTS_V54 = Path(__file__).parent / "fixtures" / "consultation_quality_v54_results.json"
 RESULTS_V55 = Path(__file__).parent / "fixtures" / "consultation_quality_v55_results.json"
 RESULTS_V56 = Path(__file__).parent / "fixtures" / "consultation_quality_v56_results.json"
+RESULTS_V57 = Path(__file__).parent / "fixtures" / "consultation_quality_v57_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -97,15 +98,16 @@ def _without_gentle(actual: dict[str, Any]) -> None:
     assert all(row["english"] is row["hindi"] is None for row in actual.pop("gentle_journeys"))
     counts = actual.pop("gentle_counts")
     assert counts["gentle_wordings_seen"] == 0 and counts["held_items"] == 42
+    assert actual.pop("owner_final_counts")["gentle_wordings_by_label"] == {}
 
 
-def test_frozen_consultation_journeys_reproduce_v56_api_responses() -> None:
-    # NEXT-GENTLE-LIVE: the replay points at v56; v55 and earlier stay as historical records
-    # (``test_with_no_gentler_wording_the_run_reproduces_v55_exactly``).
+def test_frozen_consultation_journeys_reproduce_v57_api_responses() -> None:
+    # NEXT-V142: the replay points at v57; v56 and earlier stay as historical records
+    # (``test_with_the_review_awaited_the_run_reproduces_v56_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V56.read_text())
+    expected = json.loads(RESULTS_V57.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V56.read_text()
+    assert '"birth_input"' not in RESULTS_V57.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4264,8 +4266,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V54,
         RESULTS_V55,
         RESULTS_V56,
+        RESULTS_V57,
     ],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56"],
+    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4314,6 +4317,8 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "held_original_texts_shown",
         "panels_saying_a_sentence_twice",
         "untranslated_texts_in_hindi_replies",
+        "texts_awaiting_his_review_english",
+        "texts_awaiting_his_review_hindi",
     }
     if results == RESULTS_V56:
         # NEXT-GENTLE-LIVE: the gentler wordings do await him, and a Hindi reply says so.
@@ -5029,3 +5034,52 @@ def test_v56_shows_27_held_readings_in_a_gentler_wording_and_15_nowhere() -> Non
             if row["item"] in in_answers
             else "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित"
         ), row["item"]
+
+
+# --- v57 (NEXT-V142): the owner's approval of the gentler wordings is final ----------------------
+
+
+def test_with_the_review_awaited_the_run_reproduces_v56_exactly(before_v142: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V56.read_text())
+    # The count is not blind: before, both languages said that his review was awaited.
+    counts = actual.pop("owner_final_counts")
+    assert counts["texts_awaiting_his_review_english"] > 0
+    assert counts["texts_awaiting_his_review_hindi"] > 0
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+# The rows of v56 that show a gentler wording (V56_CHANGED_ROWS but the Hindi journeys, whose rows
+# keep no label) and the 27 journeys that show one each.
+V57_CHANGED_ROWS = {
+    **{key: ids for key, ids in V56_CHANGED_ROWS.items() if key != "hindi_journeys"},
+    "gentle_journeys": _ids("GW01-13 GW15 GW17-27 GW31 GW34"),
+}
+
+
+def test_v57_changes_v56_only_by_the_label_of_the_gentler_wordings() -> None:
+    before = json.loads(RESULTS_V56.read_text())
+    after = json.loads(RESULTS_V57.read_text())
+    assert after["result_version"] == "consultation_quality_v57"
+    assert after["comparison_baseline"] == "consultation_quality_v56"
+    assert set(after) == set(before) | {"owner_final_counts"}
+    changed = {
+        key: tuple(new["id"] for old, new in zip(value, after[key], strict=True) if old != new)
+        for key, value in before.items()
+        if isinstance(value, list) and value != after[key]
+    }
+    assert changed == V57_CHANGED_ROWS
+    # Nothing else: with the label, and the record's release, put back, every row is v56's.
+    text = json.dumps({key: after[key] for key in changed}, ensure_ascii=False)
+    for new, old in (
+        (OWNER_FINAL_LABELS[0], "Owner-approved; Pandit Shastri's review pending"),
+        (OWNER_FINAL_LABELS[1], "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित"),
+        ("jyotish.gentle-wordings@v3", "jyotish.gentle-wordings@v2"),
+    ):
+        text = text.replace(new, old)
+    assert json.loads(text) == {key: before[key] for key in changed}
+    counts = after["owner_final_counts"]["gentle_wordings_by_label"]
+    assert set(counts) == set(OWNER_FINAL_LABELS)

@@ -763,7 +763,8 @@ def _commentary_paragraph(
         provisional=situation.provisional or record.status != "REVIEWER_APPROVED",
         # The web's sign that a paragraph not yet reviewed shows without the toggle.
         general_approval=by_default
-        and record.status in {"REVIEWER_GENERAL_APPROVAL", "OWNER_APPROVED_REVIEW_PENDING"},
+        and record.status
+        in {"REVIEWER_GENERAL_APPROVAL", "OWNER_APPROVED_REVIEW_PENDING", "OWNER_APPROVED_FINAL"},
         badge=record.label,
         reviewed_on=record.reviewed_on,
         commentary=ShownCommentary(

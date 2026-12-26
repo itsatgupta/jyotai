@@ -11,7 +11,6 @@ export const PLAIN_WORDS_HEADING = "In plain words";
 export const PLAIN_WORDS_PANEL_LABEL = "Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is the source of truth.";
 export const PLAIN_WORDS_GLOSSARY_NOTE = "Term explanations come from a provisional glossary, pending owner and expert review.";
 // NEXT-V125: the label on the panel's plain words, explained on the About page.
-export const OWNER_ONLY_LABEL = "owner-approved, not independently certified";
 export const PLAIN_WORDS_GLOSSARY_OWNER_NOTE = "Term explanations are owner-approved, not independently certified.";
 export const PLAIN_WORDS_PROVISIONAL_LABEL = "Provisional";
 export const DETERMINISTIC_EXPLAINER = "plain-words-deterministic-v1";

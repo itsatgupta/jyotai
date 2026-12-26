@@ -200,7 +200,7 @@ export type ProvisionalInterpretation = {
   review_scope?: "whole" | "individual";
   review_note?: string;
   /** NEXT-GENERAL-APPROVAL: absent from an API older than this field (read as DRAFT). */
-  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED" | "OWNER_APPROVED_REVIEW_PENDING";
+  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED" | "OWNER_APPROVED_REVIEW_PENDING" | "OWNER_APPROVED_FINAL";
   /** NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one. */
   wording_release?: string;
   domain: string;
@@ -278,7 +278,7 @@ export type AstroViewParagraph = { text: string; cites: string[]; segments?: Ast
 export type GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
 export type ReviewedLabel = "Reviewed by Pandit Shastri";
 /** NEXT-GENTLE-LIVE: a gentler wording of a held reading. */
-export type OwnerApprovedLabel = "Owner-approved; Pandit Shastri's review pending";
+export type OwnerApprovedLabel = "Owner-approved, not independently certified";
 export type CommentaryLabel = ReviewedLabel | GeneralApprovalLabel | OwnerApprovedLabel;
 export type ShownCommentary = {
   commentary_id: string;

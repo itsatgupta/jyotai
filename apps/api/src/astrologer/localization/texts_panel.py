@@ -48,6 +48,12 @@ TEXTS: Final[tuple[Text, ...]] = (
         "Owner-approved; Pandit Shastri's review pending",
         "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित",
     ),
+    # NEXT-V142: the label of a gentler wording, on the owner's final approval (the Hindi of the
+    # panel's own "owner-approved, not independently certified", which he approved).
+    (
+        "Owner-approved, not independently certified",
+        "JyotAI के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं",
+    ),
     ("Reviewed by Pandit Shastri", "पंडित शास्त्री द्वारा समीक्षित"),
     (
         "Approved by Pandit Shastri (general approval); itemised review after launch",

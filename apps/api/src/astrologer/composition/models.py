@@ -526,15 +526,23 @@ ProvisionalBadge = Literal[
     "Reviewed by Pandit Shastri",
     # NEXT-GENTLE-LIVE: a gentler wording the owner approved (``knowledge.gentle_wordings``).
     "Owner-approved; Pandit Shastri's review pending",
+    # NEXT-V142: the owner's approval is final.
+    "Owner-approved, not independently certified",
 ]
 ItemApproval = Literal[
     "DRAFT",
     "REVIEWER_GENERAL_APPROVAL",
     "REVIEWER_APPROVED",
     "OWNER_APPROVED_REVIEW_PENDING",
+    "OWNER_APPROVED_FINAL",
 ]
 SHOWN_BY_DEFAULT: Final = frozenset(
-    {"REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED", "OWNER_APPROVED_REVIEW_PENDING"}
+    {
+        "REVIEWER_GENERAL_APPROVAL",
+        "REVIEWER_APPROVED",
+        "OWNER_APPROVED_REVIEW_PENDING",
+        "OWNER_APPROVED_FINAL",
+    }
 )
 """The approvals under which a provisional item is shown without the beta toggle."""
 
@@ -618,6 +626,8 @@ CommentaryLabel = Literal[
     "Reviewed by Pandit Shastri",
     "Approved by Pandit Shastri (general approval); itemised review after launch",
     "Owner-approved; Pandit Shastri's review pending",
+    # NEXT-V142: the owner's approval is final.
+    "Owner-approved, not independently certified",
 ]
 
 

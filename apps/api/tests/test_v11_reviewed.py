@@ -22,7 +22,7 @@ from astrologer.knowledge.fear_sweep import (
     shown_rule_statement,
 )
 from astrologer.knowledge.hindi_review_pack import render_open
-from astrologer.knowledge.owner_approval import OWNER_APPROVED_LABEL
+from astrologer.knowledge.owner_approval import OWNER_FINAL_LABEL
 from astrologer.knowledge.transit_interpretation import active_transit_interpretation
 from astrologer.knowledge.varga_interpretation import active_varga_interpretation
 from astrologer.knowledge.yoga_interpretation import active_yoga_interpretation
@@ -83,7 +83,7 @@ def test_the_commentaries_are_reviewed_and_one_is_held() -> None:
     # NEXT-V121: two released; NEXT-GENTLE-LIVE: the held one is shown in a gentler wording.
     assert CommentaryLibrary().approved_count == 35
     (gentle,) = [r for r in CommentaryLibrary()._approved.values() if is_held(r.commentary_id)]
-    assert gentle.label == OWNER_APPROVED_LABEL and gentle.reviewed_on is None
+    assert gentle.label == OWNER_FINAL_LABEL and gentle.reviewed_on is None
 
 
 def test_the_approval_is_recorded_once(capsys: pytest.CaptureFixture[str]) -> None:

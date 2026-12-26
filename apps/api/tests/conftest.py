@@ -169,6 +169,39 @@ def before_v140(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 @pytest.fixture
+def before_v142(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V142: the app of release 1.4.0: the 27 gentler wordings awaiting Pandit Shastri's
+    review (record v2) under their earlier label; the v56 baseline reproduces byte for byte."""
+    from astrologer.knowledge import gentle_wordings, hindi_expert_texts
+    from astrologer.knowledge.owner_approval import OWNER_APPROVED, OWNER_FINAL
+    from astrologer.localization import localize
+
+    caches = (
+        hindi_expert_texts.approved_hindi,
+        hindi_expert_texts.approved_sentences,
+        localize.translate_text,
+        localize._translate_whole,
+    )
+
+    def clear() -> None:
+        for cached in caches:
+            cached.cache_clear()
+
+    records = tuple(
+        record.model_copy(update={"status": OWNER_APPROVED})
+        if record.status == OWNER_FINAL
+        else record
+        for record in gentle_wordings.active_gentle_wordings().records
+    )
+    earlier = gentle_wordings.GentleCorpus(version="v2", records=records)
+    monkeypatch.setattr(gentle_wordings, "active_gentle_wordings", lambda: earlier)
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
+
+
+@pytest.fixture
 def before_v130(monkeypatch: pytest.MonkeyPatch, before_v140: None) -> Iterator[None]:
     """NEXT-V130: the app of release 1.2.6: the questions of method open in the evidence, the yogas
     and the divisional charts, and the Hindi of the readings awaiting Pandit Shastri; the v54

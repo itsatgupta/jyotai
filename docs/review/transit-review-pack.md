@@ -143,7 +143,7 @@ Left out: The rest of the sentence (ill-will) is left out.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (expense, leaving home): Links the transit with "leaving one's country" and "heavy expense". A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (expense, leaving home): Links the transit with "leaving one's country" and "heavy expense". A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R2. Jupiter in the 2nd from the Moon · `transit.jupiter.moon_2.v1`
 
@@ -165,7 +165,7 @@ Left out: Loss of position, separation from friends, obstacles to business and d
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, separation, health): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for position, friendships, business and health. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, separation, health): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for position, friendships, business and health. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R4. Jupiter in the 4th from the Moon · `transit.jupiter.moon_4.v1`
 
@@ -177,7 +177,7 @@ Left out: Sorrow through relations (and, in the rest of the sentence, humiliatio
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for relatives and standing (the verse: sorrow through relations). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for relatives and standing (the verse: sorrow through relations). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R5. Jupiter in the 5th from the Moon · `transit.jupiter.moon_5.v1`
 
@@ -189,7 +189,7 @@ Left out: 'Friendship with the good' is given as 'friendships' and 'royal favour
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with children (the verse: obtaining children). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with children (the verse: obtaining children). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R6. Jupiter in the 6th from the Moon · `transit.jupiter.moon_6.v1`
 
@@ -201,7 +201,7 @@ Left out: Trouble from enemies and cousins (and disease) are not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies, health): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for opponents, cousins and health. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (enemies, health): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for opponents, cousins and health. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R7. Jupiter in the 7th from the Moon · `transit.jupiter.moon_7.v1`
 
@@ -213,7 +213,7 @@ Left out: The word 'auspicious' is not repeated (JyotAI shows no such verdict wo
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with happiness with one's children, so with having them. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with happiness with one's children, so with having them. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R8. Jupiter in the 8th from the Moon · `transit.jupiter.moon_8.v1`
 
@@ -225,7 +225,7 @@ Left out: Fatigue from journeys, ill luck, loss of money and misery are not rest
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for journeys and money (the verse: loss of money). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for journeys and money (the verse: loss of money). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R9. Jupiter in the 9th from the Moon · `transit.jupiter.moon_9.v1`
 
@@ -247,7 +247,7 @@ Left out: Danger to property, position and children is not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (danger, loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for property, position and children. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (danger, loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for property, position and children. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R11. Jupiter in the 11th from the Moon · `transit.jupiter.moon_11.v1`
 
@@ -257,7 +257,7 @@ The verse (Phaladeepika 26.20, as printed): "Acquisition of children, new positi
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with children (the verse: obtaining children). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (children): Links the transit with children (the verse: obtaining children). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R12. Jupiter in the 12th from the Moon · `transit.jupiter.moon_12.v1`
 
@@ -269,7 +269,7 @@ Left out: Grief and fear through property are not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.7) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for property (the verse: grief and fear). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for property (the verse: grief and fear). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R13. Saturn in the 1st from the Moon · `transit.saturn.moon_1.v1`
 
@@ -293,7 +293,7 @@ Left out: Trouble to wealth and children is not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: trouble to wealth and children). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: trouble to wealth and children). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R15. Saturn in the 3rd from the Moon · `transit.saturn.moon_3.v1`
 
@@ -327,7 +327,7 @@ Left out: Decline of wealth, loss of children (and confusion) are not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of wealth and children). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss, children): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of wealth and children). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R18. Saturn in the 6th from the Moon · `transit.saturn.moon_6.v1`
 
@@ -349,7 +349,7 @@ Left out: The wife's suffering and being "depressed by fear" are not restated.
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (health, danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: the wife's suffering, fear on journeys). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (health, danger): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: the wife's suffering, fear on journeys). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R20. Saturn in the 8th from the Moon · `transit.saturn.moon_8.v1`
 
@@ -361,7 +361,7 @@ Left out: Loss in children, cattle, friends and wealth (and disease) is not rest
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: losses, and disease). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: losses, and disease). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R21. Saturn in the 9th from the Moon · `transit.saturn.moon_9.v1`
 
@@ -373,7 +373,7 @@ Left out: Loss in finance (and obstacles, and the death of an elder, in the rest
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of money). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of money). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R22. Saturn in the 10th from the Moon · `transit.saturn.moon_10.v1`
 
@@ -385,7 +385,7 @@ Left out: A sinful deed (and loss of honour and disease, in the rest of the slok
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of honour). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one (the verse: loss of honour). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R23. Saturn in the 11th from the Moon · `transit.saturn.moon_11.v1`
 
@@ -407,7 +407,7 @@ Left out: Being wearied by worthless, fruitless business (and, in the rest of th
 
 Note: Please confirm or correct the reading, or give the wording JyotAI should show. Vedha (26.5) is not checked.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (expense, loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for work and expenses (the verse: fruitless business, theft, sickness). A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (expense, loss): The text names the area and says JyotAI does not restate the result, so it suggests an unwelcome one for work and expenses (the verse: fruitless business, theft, sickness). A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ## How your verdicts are recorded
 

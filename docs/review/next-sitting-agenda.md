@@ -13,10 +13,9 @@ Open items are numbered as in `docs/HANDOVER.md` ("Open items") and `docs/LAUNCH
 
 ## Start with these (NEXT-V11-REVIEWED, 2026-12-23)
 
-**First (NEXT-GENTLE-LIVE, 2026-12-26): `docs/review/gentle-wording-sheet.pdf`.** Of the 42 held readings, 27 are now shown
-in one gentler wording each, in English and Hindi, labelled "Owner-approved; Pandit Shastri's review pending"; 15 have no
-honest gentler wording and stay held. Tick Approve, Edit or Reject for each (Keep held or Edit for the 15). This sheet
-replaces items 4 and 6 below and questions 3, 10 and 14 in item 5. Record: `python -m astrologer.knowledge.gentle_wordings --apply`.
+**Closed (owner decision, 2026-12-26, NEXT-V142): the gentler wordings.** 27 of the 42 held readings are shown in a gentler wording, "Owner-approved,
+not independently certified"; 15 stay held. The owner's approval is final and no review is planned, so nothing is asked about
+them. For these, items 4 and 6 below and questions 3 and 14 in item 5 are closed too. Record: `docs/review/gentle-wording-sheet.md`.
 
 The owner relayed Pandit Shastri's approval of all six packs as a whole. It is recorded; the sections below are kept as
 history. What it does not settle:
@@ -32,7 +31,7 @@ history. What it does not settle:
    charts, and those of the Career timing readings and the final review pack): **answered 2026-12-25, "approved as currently
    implemented"** (47). Open: questions 3, 10 and 14 of the final review pack, which ask for the wording of held Wealth, Children and
    Education verses.
-6. **The 18 held rules:** five have a gentler wording since 2026-12-26; 13 stay held (see the sheet above).
+6. **The 18 held rules:** five have a gentler wording since 2026-12-26; 13 stay held (closed, above).
 7. **One clause reworded in three commentaries he approved** (2026-12-25, the owner's instruction; K18, K28, K34): they said of
    nīca-bhaṅga "which this app does not calculate", which stopped being true when "Yogas in your chart" began to check one
    condition of it (Neecha Bhanga Raja yoga). The app now shows "which this commentary does not take into account"; his record

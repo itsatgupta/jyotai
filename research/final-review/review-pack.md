@@ -14,7 +14,7 @@ For each rule, tick one box:
 - **Change:** write the corrected wording or condition. The rule is admitted with your wording.
 - **Reject:** the rule is removed from the provisional corpus.
 
-A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory, a health statement or otherwise not fit to show as it stands. The app shows nothing of that clause, and your approval of the packs does not cover it. To approve it, write the wording the app should show (Change); where a gentler wording is shown already, give your verdict in `docs/review/gentle-wording-sheet.md`.
+A rule marked **Wording: held** has a located verse whose domain clause is fear-based, accusatory, a health statement or otherwise not fit to show as it stands. The app shows nothing of that clause, and your approval of the packs does not cover it. To approve it, write the wording the app should show (Change). Where a gentler wording is shown already, the owner approved it and asks no review of it (`docs/review/gentle-wording-sheet.md`, kept as a record).
 
 Ticking a box admits nothing by itself: engineering records your decision and runs the existing admission flow with your review record.
 
@@ -45,7 +45,7 @@ Domains with no provisional rule yet: General, Career, Business, Travel (residen
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -145,7 +145,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 38; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Wording:** held in the app — The verse's intellect clause (मतिमान्, intelligent) stands beside a judgement of conduct (क्रूरभाषी, harsh of speech; क्षणिक, fickle) and an alarming clause about a child; JyotAI shows neither insulting nor alarming text (owner decision, NEXT-EDUCATION-01). The expert review decides the wording.
 - **Source verse:** held in the app — its clause पुत्रो न जीव names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -197,7 +197,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ सुतेशभावफलम् (Sutesha-phala), verse 41; PDF p. 188 (printed p. 190).
 - **Confidence (author's):** low
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Wording:** held in the app — The verse's learning clause (ग्रन्थकर्ता, an author; विख्यात, renowned) may describe the child, as the edition's Hindi reads it, rather than the native, so it is not shown as the native's learning; the source verse is also held under the children wording rule. The expert review decides the wording.
 - **Source verse:** held in the app — its clause कुलदीपक names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -419,7 +419,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 18; PDF p. 185 (printed p. 187).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Wording:** held in the app — The verse predicts being without wealth. Owner rule: a verse that predicts poverty or loss is held, not shown; the expert review decides the wording.
 - **Source verse:** held in the app — its clause ज्येष्ठपुत्र names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -523,7 +523,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 12; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)
-- **Status:** provisional — approved by you as part of the packs as a whole; held from display by the owner's fear rule. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — approved by you as part of the packs as a whole; held from display by the owner's fear rule. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Translation:** not shown in the app — The verse's other clauses, about miserliness, sorrow, fame and children (पुत्र; the text says 'son'), are not wealth themes; only the wealth clause is shown, and the full translation is kept for the expert review.
 - **Source verse:** held in the app — its clause पुत्रवान names a child's sex or denies children (children wording rule, NEXT-CHILDREN-GUARD-01); the verse is given in full below.
 
@@ -575,7 +575,7 @@ Reviewer name, qualification, date: ______________________________
 - **Verse / locator:** भावेशफलाध्यायः, अथ धनेशभावफलम् (Dhanesha-phala), verse 13; PDF p. 184 (printed p. 186).
 - **Confidence (author's):** high
 - **Author:** drafted_by: AI agent; adopted_by: project owner (pending)
-- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+- **Status:** provisional — pending expert review; not covered by your general approval. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 - **Wording:** held in the app — The verse predicts a loss of wealth. Owner rule: a verse that predicts poverty or loss is held, not shown; the expert review decides the wording.
 - **Source verse:** held in the app — it contains नाश, a word of misfortune (the owner's fear rule, NEXT-V122); the verse is given in full below.
 
@@ -2717,7 +2717,7 @@ Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead
 
 Both verses are recorded in full above but held in the app (owner rule: no verse predicting poverty or loss is shown). Should either be shown, and with what wording?
 
-Since 2026-12-26: a gentler wording is shown for 2 of these 2 items; the others stay held. `docs/review/gentle-wording-sheet.md` has each, with boxes for your verdict; those verdicts answer this question.
+Since 2026-12-26: a gentler wording is shown for 2 of these 2 items. The owner's approval of it is final and no review is planned; `docs/review/gentle-wording-sheet.md` is kept as a record.
 
 Answer: ______________________________
 
@@ -2787,7 +2787,7 @@ Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead
 
 v.38 ends with मतिमान् (intelligent), but the same verse calls the native harsh of speech and fickle and has an alarming clause about a child. v.41's ग्रन्थकर्ता च विख्यातः (an author, renowned) may describe the child, as the edition's Hindi reads it, or the native. Owner decision: no insulting, accusatory or alarming text; the app shows the held statement.
 
-Since 2026-12-26: a gentler wording is shown for 3 of these 3 items; the others stay held. `docs/review/gentle-wording-sheet.md` has each, with boxes for your verdict; those verdicts answer this question.
+Since 2026-12-26: a gentler wording is shown for 3 of these 3 items. The owner's approval of it is final and no review is planned; `docs/review/gentle-wording-sheet.md` is kept as a record.
 
 Answer: ______________________________
 

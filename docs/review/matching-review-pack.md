@@ -323,7 +323,7 @@ Quoted from:
 
 Note: Health and children are high-stakes topics in the app (no medical statement, the children guards). The draft keeps the tradition's words as the tradition's and adds that JyotAI makes no statement about a person. Hold it if you prefer Nadi without a reading.
 
-Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (health, children): Links the koota with health, constitution and the prospects of children. A gentler wording is shown in its place, labelled "Owner-approved; Pandit Shastri's review pending": `docs/review/gentle-wording-sheet.md`.
+Status: **HELD**; approved by Pandit Shastri, 2026-12-23 (approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner); held from display by the owner's fear rule, 2026-12-23 (health, children): Links the koota with health, constitution and the prospects of children. A gentler wording is shown in its place, labelled "Owner-approved, not independently certified": `docs/review/gentle-wording-sheet.md`.
 
 ### R9. The total · `matching.total.v1` (v1)
 

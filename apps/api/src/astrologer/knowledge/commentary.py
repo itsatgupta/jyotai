@@ -97,7 +97,12 @@ from astrologer.composition.plain_words import (
 from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
 from astrologer.knowledge.fear_sweep import held_rule_ids, is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
-from astrologer.knowledge.owner_approval import OWNER_APPROVED_LABEL, reviewed_on
+from astrologer.knowledge.owner_approval import (
+    OWNER_APPROVED,
+    OWNER_FINAL,
+    reading_label,
+    reviewed_on,
+)
 from astrologer.knowledge.plain_words_paraphrases import _FEAR, rule_catalogue
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.reviewer_guard import ai_review_violation
@@ -141,6 +146,7 @@ CommentaryStatus = Literal[
     "REJECTED",
     # NEXT-GENTLE-LIVE: only the gentler wording of a commentary the fear rule holds.
     "OWNER_APPROVED_REVIEW_PENDING",
+    "OWNER_APPROVED_FINAL",
 ]
 # The statuses that let the view show a commentary: the reviewer's own, item by item, or his
 # general approval (NEXT-COMMENTARY-02).  The owner's approval alone never does.
@@ -1098,8 +1104,8 @@ class CommentaryRecord(_Frozen):
         """The label shown wherever this commentary is used."""
         if self.status == "REVIEWER_APPROVED":
             return REVIEWED_COMMENTARY_LABEL
-        if self.status == "OWNER_APPROVED_REVIEW_PENDING":
-            return OWNER_APPROVED_LABEL
+        if self.status in {OWNER_APPROVED, OWNER_FINAL}:
+            return reading_label(self.status)
         return GENERAL_APPROVAL_LABEL
 
     @property

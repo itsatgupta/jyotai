@@ -477,15 +477,19 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    # NEXT-V141: the owner signed off the eight NEXT-GENTLE-LIVE added (2026-12-26); none waits.
-    assert not any(fresh.values())
+    # NEXT-V141: the owner signed off the eight NEXT-GENTLE-LIVE added (2026-12-26).  NEXT-V142:
+    # the label of a gentler wording (H1, H4), the note above them and two reworded About entries
+    # (H1), and the note in their evidence (H2) await his sign-off, in use meanwhile.
+    assert {part: n for part, n in fresh.items() if n} == {"H1": 4, "H2": 1, "H4": 1}
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
     # NEXT-GENTLE-LIVE: two entries of the About page, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2, "H2": 4, "H4": 1, "H5": 7 + 4}
+    # NEXT-V142: the label in lower case and the earlier one, the note, two entries of the About
+    # page, reworded, and "There are none at the moment." (H1).
+    gone = {"H1": 5 + 4 + 2 + 2 + 6, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1584
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1578
     given = hindi_review.approvals()
     for part in parts:
         approved_on = hindi_review.approved_on(part)
@@ -506,8 +510,8 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
         in_use = len(part.texts) - fresh[part.section_id] + gone.get(part.section_id, 0)
         assert batches == [in_use - sum(later), *later]
-    assert "1584 owner-approved" in sheet and " 0 DRAFT" in sheet
-    assert "- [ ]" not in sheet
+    assert "1578 owner-approved" in sheet and " 6 DRAFT" in sheet
+    assert sheet.count("- [ ] Approve the ") == 3
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
@@ -601,7 +605,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
 
     record = tmp_path / "record.json"
     sheet = hindi_review.render(record=record).replace(
-        "- [ ] Approve all 37 texts of H4 as written", "- [x] Approve all 37 texts of H4 as written"
+        "- [ ] Approve all 38 texts of H4 as written", "- [x] Approve all 38 texts of H4 as written"
     )
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["approved"] == ["H4"] and "H1" in outcome["unticked"]
@@ -609,7 +613,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     assert data["label"] == "owner-approved, not independently certified"
     h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
     assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
-    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 37
+    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 38
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
     assert hindi_review.new_texts(changed, data["approvals"]) == (("x", "बदला हुआ"),)

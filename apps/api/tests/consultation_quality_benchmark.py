@@ -88,13 +88,25 @@ SUBSTANTIVE_INITIAL = {"J03", "J07", "J08", "J09", "J10", "J12", "J13", "J30", "
 # v48 (NEXT-V11-REVIEWED): the labels of what is shown by default, and each approval's.
 # v56 (NEXT-GENTLE-LIVE): and the label of a gentler wording the owner approved.
 OWNER_PENDING_LABEL: Final = "Owner-approved; Pandit Shastri's review pending"
+# v57 (NEXT-V142): its label since the owner's approval is final.
+OWNER_FINAL_LABEL: Final = "Owner-approved, not independently certified"
+OWNER_FINAL_LABELS: Final = (
+    OWNER_FINAL_LABEL,
+    "JyotAI के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं",
+)
 SHOWN_LABELS: Final = frozenset(
-    {GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL, OWNER_PENDING_LABEL}
+    {
+        GENERAL_APPROVAL_LABEL,
+        REVIEWED_COMMENTARY_LABEL,
+        OWNER_PENDING_LABEL,
+        OWNER_FINAL_LABEL,
+    }
 )
 _APPROVAL_LABELS: Final = {
     "REVIEWER_GENERAL_APPROVAL": GENERAL_APPROVAL_LABEL,
     "REVIEWER_APPROVED": REVIEWED_COMMENTARY_LABEL,
     "OWNER_APPROVED_REVIEW_PENDING": OWNER_PENDING_LABEL,
+    "OWNER_APPROVED_FINAL": OWNER_FINAL_LABEL,
 }
 
 
@@ -824,6 +836,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     gentle: list[tuple[dict[str, Any], dict[str, Any]]] = []
     result["gentle_journeys"] = _run_gentle(gentle)
     result["gentle_counts"] = _gentle_counts(
+        responses if plain_words_pass else [], [*pages, *asked, *gentle]
+    )
+    # v57 (NEXT-V142): the owner's approval of the gentler wordings is final, and their label says
+    # so; without it the run is v56's.
+    result["result_version"] = "consultation_quality_v57"
+    result["comparison_baseline"] = "consultation_quality_v56"
+    result["owner_final_counts"] = _owner_final_counts(
         responses if plain_words_pass else [], [*pages, *asked, *gentle]
     )
     return result
@@ -6256,7 +6275,9 @@ def _reviewed_counts(
             counts["held_texts_shown"] += sum(text in sent for text in held)
             for item in _walk_dicts(data):
                 label = item.get("badge") or item.get("label")
-                if isinstance(label, str) and ("Shastri" in label or "शास्त्री" in label):
+                if isinstance(label, str) and (
+                    "Shastri" in label or "शास्त्री" in label or label in OWNER_FINAL_LABELS
+                ):
                     labels[label] += 1
             for text in _prose_strings(data, citations=False):
                 for sentence in re.split(r"(?<=[।.!?])\s+", text):
@@ -6823,6 +6844,7 @@ def _gentle_counts(
     labels = {
         "Owner-approved; Pandit Shastri's review pending",
         "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित",
+        *OWNER_FINAL_LABELS,
     }
     shown_in: Counter[str] = Counter()
     kinds = {item_id: item.kind for item_id, item in originals().items()}
@@ -6858,6 +6880,38 @@ def _gentle_counts(
         "held_items": len(kinds),
         "gentle_wordings_seen": len(shown_in),
         "replies_showing_each": dict(sorted(shown_in.items())),
+    }
+
+
+# --- v57 (NEXT-V142) -----------------------------------------------------------------------------
+
+_REVIEW_AWAITED: Final = re.compile(
+    r"review (?:of it )?(?:is )?pending|confirmation of it pending|(?:समीक्षा|पुष्टि) लंबित"
+)
+
+
+def _owner_final_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every reply of the flag-on pass and chart page, in English and Hindi: the texts that say a
+    review by Pandit Shastri is awaited (none is), and the gentler wordings by their label."""
+    from astrologer.localization.localize import localize_payload
+
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    counts: Counter[str] = Counter(
+        {"texts_awaiting_his_review_english": 0, "texts_awaiting_his_review_hindi": 0}
+    )
+    labels: Counter[str] = Counter()
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            counts[f"texts_awaiting_his_review_{side}"] += sum(
+                bool(_REVIEW_AWAITED.search(text)) for text in _strings_shown(data)
+            )
+            labels.update(item["label"] for item in _gentle_shown(data).values())
+    return {
+        "replies_checked": 2 * len(pairs),
+        **dict(sorted(counts.items())),
+        "gentle_wordings_by_label": dict(sorted(labels.items())),
     }
 
 
