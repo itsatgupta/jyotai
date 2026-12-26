@@ -1985,6 +1985,8 @@ content, outside the reviewer's general approval: shown only once Pandit Shastri
 the label "Reviewed by Pandit Shastri"). **Changed by the owner's decision of 2026-12-23 (NEXT-V1-ENABLE-ALL):** the
 matching, yoga, transit and divisional-chart readings are shown before his itemised verdict as
 `OWNER_APPROVED_REVIEW_PENDING`, labelled "Owner-approved; Pandit Shastri's review pending"; none is reviewed.
+(He approved them on 2026-12-23. Since 2026-12-26 the label for the gentler wordings of held readings is "Owner-approved,
+not independently certified", status `OWNER_APPROVED_FINAL`: the owner's approval is final, NEXT-V142.)
 
 **Cross-check.** `docs/validation/YOGAS-CROSSCHECK.md`: one synthetic chart per type against a published example (the
 edition's vv. 27-28 for Raja; worked examples for Gajakesari, Hamsa and Neecha Bhanga; diagrams for Budhaditya and

@@ -1,5 +1,24 @@
 # JyotAI 1.0 to 1.4
 
+## Release 1.4.2 (tag `v1.4.2`)
+
+2026-12-26. **The owner's approval of the 27 gentler wordings is final; no review by Pandit Shastri is planned.** Their label is now
+"Owner-approved, not independently certified" ("JyotAI के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं"). No wording, calculation or guard changed.
+
+- **No text says any more that a review of them is pending:** the label, the notes beside them and the About page, in both languages.
+- **About page:** one entry explains this label for the plain words and the gentler wordings. "Provisional" is explained only while a
+  draft exists; there is none.
+- **Awaiting the owner's sign-off:** 6 Hindi texts of the app (Part H), in use meanwhile.
+- **Changed journeys in the benchmark (v57).** The journeys that show a gentler wording, and in them only its label, the notes about its review, its
+  status and the record's release:
+  - main J22 J34; education E04 E06 E09 E12 E14; children K25 and children domain E09; marriage M06-08; wealth W01-04 W08-09
+  - launch H27 X02 Y04 Y07; consolidate F03 F06, S02 S05 S07 S10-15 S18 S20 S23 S25-30, X02 X06; Hindi HD12 HD13 HG26
+  - Career timing DV05 DV06 DM01-06 PM01-03; panel Z01 Z03 Z04
+  - matching MG01-15 MT01-08; transits T01-11 TQ16; yogas YB08 YB10 YB12 YB15 YB16 YB18 YB19 YQ14 and the yogas of transit births T06-08
+  - divisional charts Q07 Q08 Q12 Q13; the chart pages of the "enable all" run (matching, transits, yogas)
+  - GW01-13 GW15 GW17-27 GW31 GW34 (one per wording)
+- **To roll back:** `7c40cae` (V141's merge; the same answers as `v1.4.0`), either side alone.
+
 ## Release 1.4.0 (tag `v1.4.0`)
 
 2026-12-26. **27 readings that were held are shown in a gentler wording**, in English and Hindi, labelled "Owner-approved; Pandit
@@ -13,7 +32,7 @@ Shastri's review pending" ("संचालक द्वारा स्वी�
   marriage. Of the three open wording questions, 3 and 14 have a draft; 10 stays held.
 - **In answers** they stand in their own part, "Readings approved by JyotAI's owner", apart from the reviewed ones. The About page
   explains the label again.
-- **Review sheet:** `docs/review/gentle-wording-sheet.md` and `.pdf`, with Approve, Edit and Reject for each.
+- **Review sheet:** `docs/review/gentle-wording-sheet.md` and `.pdf`; since 1.4.2 a record, not an open item.
 - **Owner sign-off:** the 8 new Hindi texts of the app itself (Part H), approved as written on 2026-12-26 (NEXT-V141).
 - **Changed journeys in the benchmark (v56).** Each gains a gentler wording, in its own part or beside the fact it reads:
   - main J22 J34; education E04 E06 E09 E12 E14; children K25 and children domain E09; marriage M06-08; wealth W01-04 W08-09
