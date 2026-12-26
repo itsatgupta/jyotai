@@ -59,11 +59,11 @@ describe("readings shown on the owner's approval (NEXT-V1-ENABLE-ALL)", () => {
     expect(screen.getByText("पंडित शास्त्री द्वारा समीक्षित")).toBeInTheDocument();
   });
 
-  it("explains the reviewed label on the About page, and not the owner-approved one no text carries (NEXT-V130)", () => {
+  it("explains the reviewed label and the owner-approved one on the About page (NEXT-GENTLE-LIVE)", () => {
     render(<About onDelete={() => Promise.resolve("deleted")} />);
     expect(screen.getByText(REVIEWED_LABEL)).toBeInTheDocument();
     expect(screen.getByText(/he approved the review packs together, as a whole/)).toBeInTheDocument();
-    expect(screen.getByText(/not predictions and not a verdict/)).toBeInTheDocument();
-    expect(screen.queryByText(OWNER_APPROVED_LABEL)).not.toBeInTheDocument();
+    expect(screen.getByText(/not reviewed rules, not predictions and not a verdict/)).toBeInTheDocument();
+    expect(screen.getByText(OWNER_APPROVED_LABEL)).toBeInTheDocument();
   });
 });

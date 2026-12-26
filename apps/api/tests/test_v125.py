@@ -139,9 +139,9 @@ def test_the_reply_on_a_koota_says_its_reading_is_shown() -> None:
 
 def test_the_about_page_explains_the_labels_in_use_and_dates_each_approval() -> None:
     about = (REPO / "apps/web/src/components/About.tsx").read_text()
-    for name in ("REVIEWED_COMMENTARY_LABEL", "OWNER_ONLY_LABEL"):
+    # NEXT-GENTLE-LIVE: the gentler wordings carry the owner-approved label.
+    for name in ("REVIEWED_COMMENTARY_LABEL", "OWNER_APPROVED_LABEL", "OWNER_ONLY_LABEL"):
         assert f"<dt>{{t({name})}}</dt>" in about
-    assert "OWNER_APPROVED_LABEL" not in about  # NEXT-V130: no text carries it
     assert "GENERAL_APPROVAL_LABEL" not in about and "eneral approval" not in about
     dates = {REGISTER.reviewed_on(item) for item in APPROVED}
     assert dates == {"23 Dec 2026", "24 Dec 2026"}

@@ -562,6 +562,7 @@ def test_a_record_with_putra_but_no_recorded_gloss_holds_the_verse() -> None:
     assert item.justification.interpretive_reasoning == "The wealth clause is धनवान् (wealthy)."
 
 
+@pytest.mark.usefixtures("before_v140")
 def test_a_statement_the_guard_holds_is_not_shown() -> None:
     # NEXT-CONSOLIDATE-01: the held statement would be the item's only content; the item is
     # not shown (the guard still holds it first: the record text never reaches the reply).

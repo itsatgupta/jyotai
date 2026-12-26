@@ -97,7 +97,7 @@ from astrologer.composition.plain_words import (
 from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
 from astrologer.knowledge.fear_sweep import held_rule_ids, is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
-from astrologer.knowledge.owner_approval import reviewed_on
+from astrologer.knowledge.owner_approval import OWNER_APPROVED_LABEL, reviewed_on
 from astrologer.knowledge.plain_words_paraphrases import _FEAR, rule_catalogue
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.reviewer_guard import ai_review_violation
@@ -134,7 +134,13 @@ SELECTION_PRIORITY: Final[tuple[CommentaryType, ...]] = (
     "synthesis",
 )
 CommentaryStatus = Literal[
-    "DRAFT", "OWNER_APPROVED", "REVIEWER_GENERAL_APPROVAL", "REVIEWER_APPROVED", "REJECTED"
+    "DRAFT",
+    "OWNER_APPROVED",
+    "REVIEWER_GENERAL_APPROVAL",
+    "REVIEWER_APPROVED",
+    "REJECTED",
+    # NEXT-GENTLE-LIVE: only the gentler wording of a commentary the fear rule holds.
+    "OWNER_APPROVED_REVIEW_PENDING",
 ]
 # The statuses that let the view show a commentary: the reviewer's own, item by item, or his
 # general approval (NEXT-COMMENTARY-02).  The owner's approval alone never does.
@@ -1092,6 +1098,8 @@ class CommentaryRecord(_Frozen):
         """The label shown wherever this commentary is used."""
         if self.status == "REVIEWER_APPROVED":
             return REVIEWED_COMMENTARY_LABEL
+        if self.status == "OWNER_APPROVED_REVIEW_PENDING":
+            return OWNER_APPROVED_LABEL
         return GENERAL_APPROVAL_LABEL
 
     @property
@@ -1180,6 +1188,27 @@ def _as_now(record: CommentaryRecord) -> CommentaryRecord:
     return record.model_copy(update={"text": text, "sources": sources})
 
 
+def _gentler(record: CommentaryRecord) -> CommentaryRecord | None:
+    """NEXT-GENTLE-LIVE: a commentary the owner's fear rule holds, in the gentler wording that may
+    be shown (``knowledge.gentle_wordings``) and under that wording's own approval; else None."""
+    from astrologer.knowledge.gentle_wordings import shown_wording
+
+    if (gentle := shown_wording(record.commentary_id)) is None:
+        return None
+    approval = gentle.reviewer_approval
+    return record.model_copy(
+        update={
+            "text": gentle.english,
+            "status": gentle.status,
+            "reviewer_approval": None
+            if approval is None
+            else CommentaryReviewerApproval(
+                approved_on=approval.approved_on, channel=approval.channel, edited=approval.edited
+            ),
+        }
+    )
+
+
 @dataclass
 class CommentaryLibrary:
     """The commentaries the reviewer unlocked (his approval of each, or his general approval of
@@ -1193,8 +1222,13 @@ class CommentaryLibrary:
         by_id = {situation.situation_id: situation for situation in self.situations}
         self._approved: dict[str, CommentaryRecord] = {}
         for record in self.corpus.records:
-            if not record.unlocked or is_held(record.commentary_id):
+            if not record.unlocked:
                 continue
+            if is_held(record.commentary_id):
+                gentle = _gentler(record)
+                if gentle is None:
+                    continue
+                record = gentle
             problem = record_problem(record, self.situations)
             if problem is not None:
                 _LOGGER.warning(

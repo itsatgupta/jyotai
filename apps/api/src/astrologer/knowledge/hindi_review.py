@@ -170,6 +170,7 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
                     *texts_notices.TEXTS,
                     *texts_notices.REVIEW_NOTE_TEXTS,
                     *texts_notices.AUTHOR_TEXTS,
+                    *texts_notices.GENTLE_TEXTS,
                 )
             ),
         ),

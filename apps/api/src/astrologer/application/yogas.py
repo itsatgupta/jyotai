@@ -51,6 +51,7 @@ from astrologer.composition.yoga_models import (
     YogasPanel,
     YogasResponse,
 )
+from astrologer.knowledge.gentle_wordings import with_gentle, wording_release
 from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.yoga_interpretation import (
     COMBUSTION_SOURCE_ID,
@@ -620,7 +621,7 @@ def build_yogas(
     interpretation: YogaInterpretationCorpus | None = None,
 ) -> YogasResponse:
     """Every yoga met in ``chart`` (the chart page), or with ``domain`` only that domain's."""
-    corpus = interpretation or active_yoga_interpretation()
+    corpus = interpretation or with_gentle(active_yoga_interpretation())
     facts = detect_yogas(chart)
     if domain is not None:
         facts = tuple(fact for fact in facts if fact.family in DOMAIN_FAMILIES[domain])
@@ -657,6 +658,7 @@ def build_yogas(
             text=text,
             label=reading_label(reading.status),
             reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
+            wording_release=wording_release(reading.reading_id),
             source_ids=reading.source_ids,
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)

@@ -595,6 +595,7 @@ def test_all_twelve_fifth_lord_placements_are_accounted_for() -> None:
     assert "D24" in notes and "The 4th house" in notes
 
 
+@pytest.mark.usefixtures("before_v140")
 @pytest.mark.parametrize("house", range(1, 13))
 def test_each_placement_shows_as_recorded(house: int) -> None:
     facts = {"jyotish.d1.house_lord.5.placement_house": house}

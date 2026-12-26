@@ -192,7 +192,7 @@ export type ProvisionalInterpretation = {
   rule_id: string;
   rule_version: string;
   tier: "provisional";
-  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel | ReviewedLabel;
+  badge: "Provisional · high confidence" | "Provisional · medium confidence" | "Provisional · low confidence" | GeneralApprovalLabel | ReviewedLabel | OwnerApprovedLabel;
   /** NEXT-V11-REVIEWED: the date of the expert's review ("23 Dec 2026"), with the reviewed label. */
   reviewed_on?: string;
   /** NEXT-V125: approved with the review packs, as a whole, or individually (with what was asked
@@ -200,7 +200,9 @@ export type ProvisionalInterpretation = {
   review_scope?: "whole" | "individual";
   review_note?: string;
   /** NEXT-GENERAL-APPROVAL: absent from an API older than this field (read as DRAFT). */
-  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED";
+  approval?: "DRAFT" | "REVIEWER_GENERAL_APPROVAL" | "REVIEWER_APPROVED" | "OWNER_APPROVED_REVIEW_PENDING";
+  /** NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one. */
+  wording_release?: string;
   domain: string;
   placement_explanation: string;
   statement: string;
@@ -275,7 +277,9 @@ export type AstroViewParagraph = { text: string; cites: string[]; segments?: Ast
  * he approved it, or the general-approval label before it (owner's record, 2026-12-06). */
 export type GeneralApprovalLabel = "Approved by Pandit Shastri (general approval); itemised review after launch";
 export type ReviewedLabel = "Reviewed by Pandit Shastri";
-export type CommentaryLabel = ReviewedLabel | GeneralApprovalLabel;
+/** NEXT-GENTLE-LIVE: a gentler wording of a held reading. */
+export type OwnerApprovedLabel = "Owner-approved; Pandit Shastri's review pending";
+export type CommentaryLabel = ReviewedLabel | GeneralApprovalLabel | OwnerApprovedLabel;
 export type ShownCommentary = {
   commentary_id: string;
   commentary_version: string;

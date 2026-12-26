@@ -91,6 +91,7 @@ from astrologer.knowledge.commentary import (
     CommentaryLibrary,
     SelectedCommentary,
 )
+from astrologer.knowledge.gentle_wordings import wording_release
 from astrologer.knowledge.glossary import Glossary, GlossaryEntry, active_glossary
 from astrologer.knowledge.plain_words_paraphrases import (
     ParaphraseCorpus,
@@ -760,7 +761,9 @@ def _commentary_paragraph(
         cites=(f"commentary:{record.commentary_id}",),
         rule_ids=(f"{situation.rule_id}@{situation.rule_version}",) if situation.rule_id else (),
         provisional=situation.provisional or record.status != "REVIEWER_APPROVED",
-        general_approval=by_default and record.status == "REVIEWER_GENERAL_APPROVAL",
+        # The web's sign that a paragraph not yet reviewed shows without the toggle.
+        general_approval=by_default
+        and record.status in {"REVIEWER_GENERAL_APPROVAL", "OWNER_APPROVED_REVIEW_PENDING"},
         badge=record.label,
         reviewed_on=record.reviewed_on,
         commentary=ShownCommentary(
@@ -770,6 +773,7 @@ def _commentary_paragraph(
             reviewer=REVIEWER_NAME,
             sources=record.sources,
             reviewed_on=record.reviewed_on,
+            wording_release=wording_release(record.commentary_id),
         ),
     )
 

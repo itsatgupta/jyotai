@@ -28,7 +28,9 @@ from astrologer.knowledge.fear_sweep import HELD_BY, HELD_ON, HOLDS
 
 OWNER_NAME: Final = "Project owner (Atul)"
 OWNER_APPROVED: Final = "OWNER_APPROVED_REVIEW_PENDING"
-OWNER_APPROVED_LABEL: Final = "Owner-approved; Pandit Shastri's review pending"
+OWNER_APPROVED_LABEL: Final[Literal["Owner-approved; Pandit Shastri's review pending"]] = (
+    "Owner-approved; Pandit Shastri's review pending"
+)
 REVIEWER_LABEL: Final[Literal["Reviewed by Pandit Shastri"]] = "Reviewed by Pandit Shastri"
 ReadingStatus = Literal[
     "DRAFT", "OWNER_APPROVED_REVIEW_PENDING", "REVIEWER_APPROVED", "REJECTED", "HELD"
@@ -98,7 +100,13 @@ def verdict_line(reading: Any) -> str:
             f"held from display by the owner's fear rule, {hold.held_on.isoformat()} "
             f"({hold.kind}): {hold.reason.rstrip('.')}"
         )
-    return "; ".join(parts) + "."
+    line = "; ".join(parts) + "."
+    if reading.hold is None:
+        return line
+    # NEXT-GENTLE-LIVE: the held reading may be shown in a gentler wording.
+    from astrologer.knowledge.gentle_wordings import pack_line
+
+    return " ".join(filter(None, (line, pack_line(reading.reading_id))))
 
 
 def pack_state_line(corpus: Any) -> str:
@@ -115,7 +123,7 @@ def pack_state_line(corpus: Any) -> str:
     if held:
         parts.append(
             f"{held} are held from display by the owner's fear rule although approved (each says "
-            "why)"
+            "why, and whether a gentler wording is shown in its place)"
         )
     if waiting:
         parts.append(

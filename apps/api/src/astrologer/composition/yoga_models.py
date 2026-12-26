@@ -75,6 +75,8 @@ class ShownYogaReading(BaseModel):
     label: str
     # NEXT-V11-REVIEWED: the date of the expert's review, shown with the label ("23 Dec 2026").
     reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one.
+    wording_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
     source_ids: tuple[str, ...]
 
 

@@ -44,7 +44,7 @@ def _no_keys_or_switches_from_the_shell(monkeypatch: pytest.MonkeyPatch) -> Iter
 
 
 @pytest.fixture
-def no_general_approval(monkeypatch: pytest.MonkeyPatch) -> None:
+def no_general_approval(monkeypatch: pytest.MonkeyPatch, before_v140: None) -> None:
     """NEXT-GENERAL-APPROVAL: answers built as if the reviewer had approved none of the review
     packs: every provisional item is a DRAFT, shown only with the beta toggle."""
     from astrologer.application import answer
@@ -141,7 +141,35 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v130(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v140(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-GENTLE-LIVE: the app of release 1.3.0: no gentler wording, so every held reading is
+    shown nowhere; the v55 baseline reproduces byte for byte."""
+    from astrologer.knowledge import gentle_wordings, hindi_expert_texts
+    from astrologer.localization import localize
+
+    # The cached functions themselves: a later fixture may put a plain one in their place.
+    caches = (
+        hindi_expert_texts.approved_hindi,
+        hindi_expert_texts.approved_sentences,
+        localize.translate_text,
+        localize._translate_whole,
+    )
+
+    def clear() -> None:
+        for cached in caches:
+            cached.cache_clear()
+
+    monkeypatch.setattr(
+        gentle_wordings, "active_gentle_wordings", lambda: gentle_wordings.NO_GENTLE_WORDINGS
+    )
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
+
+
+@pytest.fixture
+def before_v130(monkeypatch: pytest.MonkeyPatch, before_v140: None) -> Iterator[None]:
     """NEXT-V130: the app of release 1.2.6: the questions of method open in the evidence, the yogas
     and the divisional charts, and the Hindi of the readings awaiting Pandit Shastri; the v54
     baseline reproduces byte for byte."""

@@ -111,7 +111,24 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
 )
 
-EVIDENCE_NOTICES: Final[dict[str, str]] = {item[0]: item[1] for item in TEXTS}
+GENTLE_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
+        "from the verse, and JyotAI's owner approved it; Pandit Shastri's review is pending.",
+        "यह कथन श्लोक के विषय को अधिक सौम्य शब्दों में बताता है। इसका मसौदा एक AI एजेंट ने श्लोक से तैयार "
+        "किया, और JyotAI के संचालक ने इसे स्वीकृत किया; पंडित शास्त्री की समीक्षा लंबित है।",
+    ),
+    (
+        "The statement gives this verse's theme in gentler words. It was drafted by an AI agent "
+        "from the verse, and Pandit Shastri approved it.",
+        "यह कथन श्लोक के विषय को अधिक सौम्य शब्दों में बताता है। इसका मसौदा एक AI एजेंट ने श्लोक से तैयार "
+        "किया, और पंडित शास्त्री ने इसे स्वीकृत किया।",
+    ),
+)
+"""NEXT-GENTLE-LIVE: the note in the evidence of a gentler wording
+(``gentle_wordings.RULE_NOTES``)."""
+
+EVIDENCE_NOTICES: Final[dict[str, str]] = {item[0]: item[1] for item in (*TEXTS, *GENTLE_TEXTS)}
 """Each evidence notice and its Hindi."""
 
 REVIEW_NOTE_TEXTS: Final[tuple[Text, ...]] = (

@@ -724,7 +724,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     finally:
         monkeypatch.undo()
         reset()
-    assert len(record.approved_hindi()) == 185
+    assert len(record.approved_hindi()) == 185 + 27  # NEXT-GENTLE-LIVE: the gentler wordings
 
 
 def test_only_the_record_and_the_pack_read_the_drafts() -> None:

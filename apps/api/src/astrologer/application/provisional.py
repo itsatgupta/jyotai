@@ -100,16 +100,23 @@ from astrologer.knowledge.general_approval import (
     ApprovalStatus,
     GeneralApprovalRegister,
 )
-from astrologer.knowledge.owner_approval import REVIEWER_LABEL
+from astrologer.knowledge.gentle_wordings import (
+    GentleWording,
+    reviewed_on,
+    shown_wording,
+    wording_release,
+)
+from astrologer.knowledge.owner_approval import OWNER_APPROVED_LABEL, REVIEWER_LABEL
 from astrologer.knowledge.provisional import (
     HELD_STATEMENT,
     ProvisionalCorpus,
     ProvisionalJustification,
+    ProvisionalRule,
     evaluate_provisional,
     provisional_badge,
 )
 from astrologer.knowledge.provisional_signification import ProvisionalSignificationCorpus
-from astrologer.knowledge.review_status import as_reviewed, review_note, review_scope
+from astrologer.knowledge.review_status import as_gentle, as_reviewed, review_note, review_scope
 from astrologer.knowledge.wording_checks import quoted_translation_violation
 
 # Domain wording guards applied to every provisional statement and placement line.
@@ -159,6 +166,13 @@ def provisional_interpretations(
     ``approvals`` covers, and the DRAFT ones with ``include_drafts``."""
     items: list[ProvisionalInterpretation] = []
     for rule, result in evaluate_provisional(corpus, facts, domain):
+        # NEXT-GENTLE-LIVE: a held rule with a gentler wording to show; the wording that is held,
+        # its translation and the notes on it are not sent.
+        if (gentle := shown_wording(rule.rule_id)) is not None:
+            item = _gentle_item(rule, gentle, result.resolved_fact_ids, facts, corpus.release_id)
+            if item is not None:
+                items.append(item)
+            continue
         status = approvals.status(rule)
         if status == "HELD" or (status == "DRAFT" and not include_drafts):
             continue
@@ -198,6 +212,49 @@ def provisional_interpretations(
             )
         )
     return tuple(items)
+
+
+def _gentle_item(
+    rule: ProvisionalRule,
+    gentle: GentleWording,
+    fact_ids: tuple[str, ...],
+    facts: Mapping[str, object],
+    corpus_release: str,
+) -> ProvisionalInterpretation | None:
+    """A held rule shown in its gentler wording (``knowledge.gentle_wordings``), through every guard
+    of its domain; None when one bars it."""
+    statement, placement = gentle.english, _placement(fact_ids, facts)
+    if statement is None or placement is None or not _passes_guards(statement, placement):
+        return None
+    if _domain_guard_fails(rule.domain.value, statement, placement):
+        return None
+    shown = _children_guarded(
+        rule.rule_id,
+        as_gentle(rule, gentle),
+        statement=statement,
+        placement=placement,
+        wording_held=False,
+        translation_held=True,
+        held_reason=TRANSLATION_HELD_BY_GUARD,
+    )
+    if _only_held_notice(rule.rule_id, shown):
+        return None
+    reviewed = gentle.status == "REVIEWER_APPROVED"
+    return ProvisionalInterpretation(
+        rule_id=rule.rule_id,
+        rule_version=rule.rule.rule_version,
+        badge=REVIEWER_LABEL if reviewed else OWNER_APPROVED_LABEL,
+        approval="REVIEWER_APPROVED" if reviewed else "OWNER_APPROVED_REVIEW_PENDING",
+        reviewed_on=reviewed_on(gentle),
+        review_scope="individual" if reviewed else None,
+        domain=rule.domain.value,
+        placement_explanation=shown.placement,
+        statement=shown.statement,
+        fact_ids=fact_ids,
+        corpus_release=corpus_release,
+        justification=shown.justification,
+        wording_release=wording_release(rule.rule_id),
+    )
 
 
 def _placement(fact_ids: tuple[str, ...], facts: Mapping[str, object]) -> str | None:

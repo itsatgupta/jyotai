@@ -13,7 +13,7 @@ import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTim
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf, textLanguage } from "../lib/i18n";
 import { HINDI_MONTHS } from "../lib/hindi";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, PROVISIONAL_TOGGLE_LABEL, REVIEWED_HEADING, reviewedNote } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE, PROVISIONAL_TOGGLE_LABEL, REVIEWED_HEADING, reviewedNote } from "../lib/provisional";
 
 const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spirituality", "Travel", "Friends"];
 // Timing lines the API appends to a non-ledger answer; NEXT-CLEANUP-01 adds the factual line
@@ -196,7 +196,9 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
   const approved = items.filter((item) => item.approval === "REVIEWER_GENERAL_APPROVAL" && !item.wording_held);
   // NEXT-V11-REVIEWED: the readings the reviewer approved, in their own part, labelled and dated.
   const reviewed = items.filter((item) => item.approval === "REVIEWER_APPROVED" && !item.wording_held);
-  const drafts = showProvisional ? items.filter((item) => item.approval !== "REVIEWER_GENERAL_APPROVAL" && item.approval !== "REVIEWER_APPROVED") : [];
+  // NEXT-GENTLE-LIVE: gentler wordings of held readings, approved by the owner.
+  const ownerApproved = items.filter((item) => item.approval === "OWNER_APPROVED_REVIEW_PENDING" && !item.wording_held);
+  const drafts = showProvisional ? items.filter((item) => item.approval === undefined || item.approval === "DRAFT") : [];
   const timingSentence = timingSentences.find((sentence) => answer.answer.endsWith(sentence));
   const hasTiming = timingSentence !== undefined;
   const directAnswer = timingSentence ? answer.answer.slice(0, -timingSentence.length).trim() : answer.answer;
@@ -242,6 +244,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
     </>}
     {reviewed.length > 0 && <ApprovedReadings items={reviewed} heading={REVIEWED_HEADING} note={reviewedNote(reviewed)} className="reviewed-readings general-approval-readings" />}
     {approved.length > 0 && <ApprovedReadings items={approved} heading={GENERAL_APPROVAL_HEADING} note={t(GENERAL_APPROVAL_NOTE)} className="general-approval-readings" />}
+    {ownerApproved.length > 0 && <ApprovedReadings items={ownerApproved} heading={OWNER_APPROVED_HEADING} note={t(OWNER_APPROVED_NOTE)} className="owner-approved-readings general-approval-readings" />}
     {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
     <YogasInAnswer result={answer.yogas} />
     <VargasInAnswer result={answer.vargas} />
@@ -258,6 +261,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       <RuleReviewTypes items={answer.rule_review_types} />
       {reviewed.length > 0 && <ProvisionalJustifications items={reviewed} heading={t("Readings reviewed by Pandit Shastri: full justification")} />}
       {approved.length > 0 && <ProvisionalJustifications items={approved} heading={t("Readings under general approval: full justification")} />}
+      {ownerApproved.length > 0 && <ProvisionalJustifications items={ownerApproved} heading={t("Readings approved by JyotAI's owner: full justification")} />}
       {drafts.length > 0 && <ProvisionalJustifications items={drafts} />}
       <QuestionUnderstanding intents={intents} />
     </details>
@@ -425,7 +429,7 @@ function noticeLanguage(text: string): "hi" | undefined {
 /** NEXT-V126: "Draft translation" only while the reading is a draft (an API older than `approval` is
  * read as one); once approved, "Translation". */
 function translationHeading(approval: ProvisionalInterpretation["approval"]): "Translation" | "Draft translation" {
-  return approval === "REVIEWER_APPROVED" || approval === "REVIEWER_GENERAL_APPROVAL" ? "Translation" : "Draft translation";
+  return approval === undefined || approval === "DRAFT" ? "Draft translation" : "Translation";
 }
 
 /** The full justification of each provisional rule, in the evidence disclosure. */

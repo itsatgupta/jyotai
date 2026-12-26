@@ -18,6 +18,7 @@ from astrologer.composition.astro_view import said_once_in_view
 from astrologer.composition.models import PlainWordsParagraph
 from astrologer.composition.no_repeat import say_once, sentences
 from astrologer.knowledge.commentary import CommentaryLibrary
+from astrologer.knowledge.gentle_wordings import shown_wording
 from astrologer.knowledge.review_status import commentary_as_now
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -107,7 +108,9 @@ def test_no_commentary_is_shortened_and_no_panel_repeats_a_sentence() -> None:
                         if paragraph["topic"] == "commentary":
                             commentaries += 1
                             record = records[paragraph["commentary"]["commentary_id"]]
-                            assert paragraph["text"] == commentary_as_now(record.text)
+                            gentle = shown_wording(record.commentary_id)
+                            text = record.text if gentle is None else gentle.english
+                            assert paragraph["text"] == commentary_as_now(text)
     assert panels > 100 and commentaries > 0
 
 

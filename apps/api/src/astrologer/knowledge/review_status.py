@@ -36,11 +36,13 @@ from astrologer.knowledge.general_approval import (
     Item,
     item_identity,
 )
+from astrologer.knowledge.gentle_wordings import RULE_NOTES, GentleWording
 from astrologer.knowledge.method_answers import methods_approved_on
 from astrologer.knowledge.owner_approval import display_date
 from astrologer.knowledge.provisional import (
     PROVISIONAL_AUTHOR_AI_DRAFTED,
     ProvisionalJustification,
+    ProvisionalRule,
 )
 
 ReviewScope = Literal["whole", "individual"]
@@ -244,6 +246,34 @@ def source_as_now(register: GeneralApprovalRegister, source: str) -> str:
     )
 
 
+def _methods_worded(text: str) -> str:
+    """A note of a shown item: not called provisional, and with his answer to each question of
+    method in place of the question."""
+    text = _RECORD.sub("", _TAG.sub("", text)).replace(_FLAG, "")
+    if (methods := methods_approved_on()) is not None:
+        for question, answer in METHODS_ANSWERED:
+            text = text.replace(question, answer.format(date=methods))
+    return text
+
+
+def as_gentle(rule: ProvisionalRule, gentle: GentleWording) -> ProvisionalJustification:
+    """NEXT-GENTLE-LIVE: the evidence beside a gentler wording of a held rule: who approved the
+    wording and when, and one note of JyotAI's own in place of the author's reasoning, which is
+    about the wording that is held.  The conventions stay."""
+    adopted = gentle.owner_approval
+    justification = rule.justification
+    return justification.model_copy(
+        update={
+            "author": justification.author
+            if adopted is None
+            else _ADOPTED_AUTHOR.format(date=display_date(adopted.approved_on)),
+            "interpretive_reasoning": RULE_NOTES[gentle.status],
+            "conventions": tuple(_methods_worded(text) for text in justification.conventions),
+            "transcription_notes": None,
+        }
+    )
+
+
 def as_reviewed(register: GeneralApprovalRegister, item: Item) -> ProvisionalJustification:
     """The item's justification: its author line with the owner's adoption, and its notes worded
     for the review it has now."""
@@ -256,18 +286,13 @@ def as_reviewed(register: GeneralApprovalRegister, item: Item) -> ProvisionalJus
     if review is None or scope is None:
         return justification
     date = display_date(review.approved_on)
-    methods = methods_approved_on()
 
     def worded(text: str) -> str:
         text = text.replace(CAREER_TIMING_WORDING_NOTE, _WORDING[scope].format(date=date))
         if scope == "individual":
             for asked, answered in _ANSWERED:
                 text = text.replace(asked, answered.format(date=date))
-        text = _RECORD.sub("", _TAG.sub("", text)).replace(_FLAG, "")
-        if methods is not None:
-            for question, answer in METHODS_ANSWERED:
-                text = text.replace(question, answer.format(date=methods))
-        return text
+        return _methods_worded(text)
 
     notes = justification.transcription_notes
     return justification.model_copy(

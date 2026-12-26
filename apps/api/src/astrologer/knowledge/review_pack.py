@@ -28,7 +28,8 @@ from typing import Final
 
 from astrologer.composition.children_guard import source_child_clause
 from astrologer.composition.fear_guard import source_fear_clause
-from astrologer.knowledge.general_approval import active_general_approvals
+from astrologer.knowledge.general_approval import active_general_approvals, item_identity
+from astrologer.knowledge.gentle_wordings import pack_line, question_line
 from astrologer.knowledge.method_answers import answer_line
 from astrologer.knowledge.models import JyotishDomain
 from astrologer.knowledge.owner_approval import REVIEWER_LABEL
@@ -96,6 +97,8 @@ def _status_line(item: ProvisionalRule | ProvisionalSignification) -> str:
     elif status == "HELD":
         pending = "approved by you as part of the packs as a whole"
         shown = "held from display by the owner's fear rule"
+    if gentle := pack_line(item_identity(item)[1]):
+        shown += f". {gentle}"
     return f"- **Status:** {item.justification.status.value} — {pending}; {shown}"
 
 
@@ -280,8 +283,9 @@ def build_markdown(
         "any of them. Each rule's status line says where it stands and its author line who wrote "
         'it: "drafted_by: AI agent; adopted_by: project owner (11 Dec 2026)" means an AI agent '
         "drafted it and the project owner approved it for display on that date; "
-        '"(pending)" means the owner has not. A rule with held wording is pending this review and '
-        "is not shown at all.",
+        '"(pending)" means the owner has not. A rule with held wording is pending this review; '
+        "its verse is not shown. Since 2026-12-26 the app shows a gentler wording for some held "
+        "rules, and each rule's status line says so.",
         "",
         "## How to decide",
         "",
@@ -295,8 +299,9 @@ def build_markdown(
         "",
         "A rule marked **Wording: held** has a located verse whose domain clause is "
         "fear-based, accusatory, a health statement or otherwise not fit to show as it stands. "
-        "The app shows nothing for it, and your approval of the packs does not cover it. To "
-        "approve it, write the wording the app should show (Change).",
+        "The app shows nothing of that clause, and your approval of the packs does not cover it. "
+        "To approve it, write the wording the app should show (Change); where a gentler wording "
+        "is shown already, give your verdict in `docs/review/gentle-wording-sheet.md`.",
         "",
         "Ticking a box admits nothing by itself: engineering records your decision and runs "
         "the existing admission flow with your review record.",
@@ -363,6 +368,8 @@ def build_markdown(
         lines += ["## Questions for the reviewer", ""]
         for index, (title, text) in enumerate(questions, start=1):
             lines += [f"### Q{index}. {title}", "", text, ""]
+            if questions is REVIEWER_QUESTIONS and (gentle := question_line(f"Q{index}")):
+                lines += [gentle, ""]
             answer = answer_line(f"final-review.q{index}", f"{title}\n{text}")
             lines += [f"Answer: {answer or '______________________________'}", ""]
     return "\n".join(lines).rstrip() + "\n"

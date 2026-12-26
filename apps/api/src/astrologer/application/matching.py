@@ -49,6 +49,7 @@ from astrologer.composition.matching_guard import (
     matching_wording_violation,
 )
 from astrologer.composition.no_repeat import say_once
+from astrologer.knowledge.gentle_wordings import with_gentle, wording_release
 from astrologer.knowledge.matching_interpretation import (
     MatchingInterpretationCorpus,
     MatchingReading,
@@ -192,6 +193,8 @@ class ShownReading(BaseModel):
     label: str
     # NEXT-V11-REVIEWED: the date of the expert's review, shown with the label ("23 Dec 2026").
     reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-GENTLE-LIVE: the release of a gentler wording shown in place of a held one.
+    wording_release: str | None = Field(default=None, exclude_if=lambda value: value is None)
     sources: tuple[str, ...]
 
 
@@ -433,7 +436,7 @@ def build_matching(
 ) -> MatchingResponse:
     """The match of ``first`` (the reader's chart) and ``second`` with ``first`` read on
     ``first_side``; with ``question``, the one fixed line that answers it."""
-    corpus = interpretation or active_matching_interpretation()
+    corpus = interpretation or with_gentle(active_matching_interpretation())
     roles = sides(first_side)
     charts = {"first": first, "second": second}
     moons = {name: moon_facts(chart) for name, chart in charts.items()}
@@ -477,6 +480,7 @@ def build_matching(
             text=text,
             label=reading_label(reading.status),
             reviewed_on=reviewed_on(reading.status, reading.reviewer_approval),
+            wording_release=wording_release(reading.reading_id),
             sources=tuple(source.url for source in reading.sources),
         )
         for reading, text in zip(allowed, say_once([r.text for r in allowed]), strict=True)

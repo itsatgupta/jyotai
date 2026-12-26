@@ -3,9 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 
 import { GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { QuestionAnalysis } from "./QuestionAnalysis";
+import { OWNER_APPROVED_LABEL } from "./Reading";
 import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
 import type { AnalysisResult, ConsultationMessage, ConsultationSection, ProvisionalInterpretation } from "../lib/contracts";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, REVIEWED_HEADING, REVIEWED_NOTE } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, REVIEWED_HEADING, REVIEWED_NOTE, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE } from "../lib/provisional";
 import { setCurrentLanguage } from "../lib/i18n";
 import { HINDI_DASHA_CONTEXT, HINDI_DASHA_REPLY } from "../test/hindiDashaReply";
 
@@ -753,6 +754,30 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(screen.getByRole("region", { name: GENERAL_APPROVAL_HEADING })).toHaveTextContent(timingReading.statement);
     expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
     expect(screen.getByText("Readings reviewed by Pandit Shastri: full justification")).toBeInTheDocument();
+  });
+
+  it("shows a gentler wording by default in its own part, labelled as the owner's, in both languages (NEXT-GENTLE-LIVE)", () => {
+    const gentle: ProvisionalInterpretation = { ...approvedItem, rule_id: "gentle", badge: OWNER_APPROVED_LABEL, approval: "OWNER_APPROVED_REVIEW_PENDING" as const, wording_release: "jyotish.gentle-wordings@v2", statement: "The text speaks of spending, a theme to be mindful of." };
+    const reviewed = { ...approvedItem, rule_id: "reviewed", badge: "Reviewed by Pandit Shastri" as const, approval: "REVIEWER_APPROVED" as const, reviewed_on: "23 Dec 2026", statement: "The text calls the native wealthy." };
+    const english = render(<QuestionAnalysis result={approvedResult([reviewed, gentle])} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
+    const section = screen.getByRole("region", { name: OWNER_APPROVED_HEADING });
+    expect(within(section).getByText(OWNER_APPROVED_LABEL)).toBeInTheDocument();
+    expect(section).toHaveTextContent(OWNER_APPROVED_NOTE);
+    expect(section).toHaveTextContent(gentle.statement);
+    expect(section).not.toHaveTextContent(reviewed.statement);
+    expect(within(section).getByRole("link", { name: "What the review labels mean" })).toHaveAttribute("href", "#about-review-labels");
+    expect(screen.getByRole("region", { name: REVIEWED_HEADING })).not.toHaveTextContent(gentle.statement);
+    expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
+    expect(screen.getByText("Readings approved by JyotAI's owner: full justification")).toBeInTheDocument();
+    expect(document.querySelector(".provisional-justifications")).not.toHaveTextContent("Draft translation");
+    english.unmount();
+    setCurrentLanguage("hi");
+    try {
+      render(<QuestionAnalysis result={approvedResult([gentle])} onAnalyze={vi.fn()} loading={false} error="" />);
+      expect(screen.getByRole("region", { name: "JyotAI के संचालक द्वारा स्वीकृत पाठ" })).toHaveTextContent("पंडित शास्त्री की समीक्षा लंबित है");
+    } finally {
+      setCurrentLanguage("en");
+    }
   });
 
   it("heads an approved reading's translation \"Translation\" and names the owner's adoption, in both languages (NEXT-V126)", () => {

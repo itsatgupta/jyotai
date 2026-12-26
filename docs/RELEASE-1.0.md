@@ -1,4 +1,28 @@
-# JyotAI 1.0 to 1.3
+# JyotAI 1.0 to 1.4
+
+## Release 1.4.0 (tag `v1.4.0`)
+
+2026-12-26. **27 readings that were held are shown in a gentler wording**, in English and Hindi, labelled "Owner-approved; Pandit
+Shastri's review pending" ("संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित"). No calculation or guard changed.
+
+- **Shown (27):** 10 Jupiter and 7 Saturn transits, the Nadi reading of matching, Ruchaka and Sasa yogas, the 2nd lord in the 5th, 6th
+  or 12th house (Wealth), the 5th lord in the 5th, 9th or 10th (Education), and the commentary on the 7th lord in the 12th.
+- **What a gentler wording is:** a theme to be mindful of in place of a prediction of misfortune. It can leave out part of the verse; the
+  review sheet says what each leaves out. AI wrote them, the owner approved them, and Pandit Shastri has not reviewed them yet.
+- **Still held (15), with no honest gentler wording:** Saturn in the 1st and 4th from the Moon, five rules on children and eight on
+  marriage. Of the three open wording questions, 3 and 14 have a draft; 10 stays held.
+- **In answers** they stand in their own part, "Readings approved by JyotAI's owner", apart from the reviewed ones. The About page
+  explains the label again.
+- **Review sheet:** `docs/review/gentle-wording-sheet.md` and `.pdf`, with Approve, Edit and Reject for each.
+- **Awaiting the owner's sign-off:** 8 new Hindi texts of the app itself (Part H).
+- **Changed journeys in the benchmark (v56).** Each gains a gentler wording, in its own part or beside the fact it reads:
+  - main J22 J34; education E04 E06 E09 E12 E14; children K25 and children domain E09; marriage M06-08; wealth W01-04 W08-09
+  - launch H27 X02 Y04 Y07; consolidate F03 F06, S02 S05 S07 S10-15 S18 S20 S23 S25-30, X02 X06; Hindi HD12 HD13 HG26
+  - Career timing DV05 DV06 DM01-06 PM01-03; panel Z01 Z03 Z04
+  - matching MG01-15 MT01-08; transits T01-11 TQ16; yogas YB08 YB10 YB12 YB15 YB16 YB18 YB19 YQ14 and the yogas of transit births T06-08
+  - divisional charts Q07 Q08 Q12 Q13; the chart pages of the "enable all" run (matching, transits, yogas)
+  - new: GW01-42, one for each held item, of which 27 show a wording and 15 show nothing
+- **To roll back:** `b25af7b` (code `a1961ea`, tag `v1.3.0`), either side alone.
 
 ## Release 1.3.0 (tag `v1.3.0`)
 

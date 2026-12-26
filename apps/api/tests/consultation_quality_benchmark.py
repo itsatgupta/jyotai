@@ -86,10 +86,15 @@ SUBSTANTIVE_INITIAL = {"J03", "J07", "J08", "J09", "J10", "J12", "J13", "J30", "
 
 
 # v48 (NEXT-V11-REVIEWED): the labels of what is shown by default, and each approval's.
-SHOWN_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL})
+# v56 (NEXT-GENTLE-LIVE): and the label of a gentler wording the owner approved.
+OWNER_PENDING_LABEL: Final = "Owner-approved; Pandit Shastri's review pending"
+SHOWN_LABELS: Final = frozenset(
+    {GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL, OWNER_PENDING_LABEL}
+)
 _APPROVAL_LABELS: Final = {
     "REVIEWER_GENERAL_APPROVAL": GENERAL_APPROVAL_LABEL,
     "REVIEWER_APPROVED": REVIEWED_COMMENTARY_LABEL,
+    "OWNER_APPROVED_REVIEW_PENDING": OWNER_PENDING_LABEL,
 }
 
 
@@ -109,7 +114,15 @@ def _approved(answer: dict[str, Any]) -> list[dict[str, Any]]:
     return [
         {
             key: item[key]
-            for key in ("rule_id", "kind", "badge", "placement_explanation", "statement", "periods")
+            for key in (
+                "rule_id",
+                "kind",
+                "badge",
+                "placement_explanation",
+                "statement",
+                "periods",
+                "wording_release",  # v56: only a gentler wording has one
+            )
             if key in item
         }
         for item in answer["provisional_interpretations"]
@@ -122,11 +135,14 @@ def _panel_commentaries(answer: dict[str, Any]) -> list[dict[str, Any]]:
     whether its text is its record's word for word, and whether it comes straight after the
     walkthrough (the owner's placement)."""
     from astrologer.knowledge.commentary import active_commentary_corpus
+    from astrologer.knowledge.gentle_wordings import shown_wordings
 
     panel = answer.get("plain_words")
     if not panel:
         return []
-    records = {r.commentary_id: r for r in active_commentary_corpus().records}
+    texts = {r.commentary_id: r.text for r in active_commentary_corpus().records}
+    # v56: a held commentary is shown in its gentler wording.
+    texts |= {i: r.english for i, r in shown_wordings().items() if i in texts and r.english}
     topics = [p["topic"] for p in panel["paragraphs"]]
     walk = sum(topic in {"derivation", "dasha"} for topic in topics)
     shown = []
@@ -134,13 +150,12 @@ def _panel_commentaries(answer: dict[str, Any]) -> list[dict[str, Any]]:
         if paragraph["topic"] != "commentary":
             continue
         commentary = paragraph["commentary"]
-        record = records.get(commentary["commentary_id"])
         shown.append(
             {
                 "commentary_id": commentary["commentary_id"],
                 "label": commentary["label"],
                 "badge_is_label": paragraph.get("badge") == commentary["label"],
-                "verbatim": record is not None and paragraph["text"] == record.text,
+                "verbatim": paragraph["text"] == texts.get(commentary["commentary_id"]),
                 "after_walkthrough": topics[:walk] == ["derivation", "dasha"][:walk]
                 and all(t == "commentary" for t in topics[walk:index]),
                 "text": paragraph["text"],
@@ -801,6 +816,15 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["comparison_baseline"] = "consultation_quality_v54"
     result["method_answer_counts"] = _method_answer_counts(
         responses if plain_words_pass else [], [*pages, *asked]
+    )
+    # v56 (NEXT-GENTLE-LIVE): 27 of the 42 held readings are shown in a gentler wording, on the
+    # owner's approval; without it the run is v55's.
+    result["result_version"] = "consultation_quality_v56"
+    result["comparison_baseline"] = "consultation_quality_v55"
+    gentle: list[tuple[dict[str, Any], dict[str, Any]]] = []
+    result["gentle_journeys"] = _run_gentle(gentle)
+    result["gentle_counts"] = _gentle_counts(
+        responses if plain_words_pass else [], [*pages, *asked, *gentle]
     )
     return result
 
@@ -4114,7 +4138,9 @@ def _unshown(corpus: Any) -> list[str]:
 def _reading_guard(corpus: Any, wording: Any, reading_guard: Any) -> Any:
     """``wording`` for the fixed texts, and for a shown reading (whole, or without a sentence said
     before) the guard written for the readings."""
-    shown = corpus.shown()
+    from astrologer.knowledge.gentle_wordings import with_gentle
+
+    shown = with_gentle(corpus).shown()
     known = {
         part.strip()
         for reading in (shown.values() if isinstance(shown, dict) else shown)
@@ -4658,8 +4684,13 @@ def _general_approval_counts(groups: dict[str, list[dict[str, Any]]]) -> dict[st
                         kinds[item["kind"]] += 1
                         shown[item["rule_id"]] += 1
                         counts["items_with_the_label"] += item["badge"] in SHOWN_LABELS
-                        counts["items_outside_the_register"] += item["rule_id"] not in covered
-                        counts["held_items_shown"] += item["rule_id"] in held_ids
+                        counts["items_outside_the_register"] += (
+                            item["rule_id"] not in covered and "wording_release" not in item
+                        )
+                        # NEXT-GENTLE-LIVE: a held item is shown only in its gentler wording.
+                        counts["held_items_shown"] += (
+                            item["rule_id"] in held_ids and "wording_release" not in item
+                        )
                         counts["guard_violations"] += sum(
                             strict_statement_violation(text) is not None for text in texts
                         )
@@ -5440,7 +5471,7 @@ def _repeats(paragraphs: list[str]) -> bool:
 
 # The fixed labels the API keeps in English (typed as Literals) and the web shows from its own
 # Hindi dictionary (apps/web/src/lib/hindi.ts).
-_WEB_LABELS: Final = SHOWN_LABELS
+_WEB_LABELS: Final = frozenset({GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL})
 
 
 def _hindi_violations(text: str, pending: list[str]) -> int:
@@ -6040,6 +6071,7 @@ def _run_enable_all(
     from astrologer.composition.varga_guard import varga_reading_violation
     from astrologer.composition.yoga_guard import reading_violation
     from astrologer.knowledge import hindi_expert_texts
+    from astrologer.knowledge.gentle_wordings import with_gentle
     from astrologer.knowledge.plain_words_review import yoga_example_charts
 
     client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
@@ -6095,7 +6127,8 @@ def _run_enable_all(
         corpus, guard = corpora[pack]
         said = {
             reading.reading_id: f"{reading.text}\n{hindi_of(reading.text)}"
-            for reading in corpus.readings
+            # NEXT-GENTLE-LIVE: a held reading in its gentler wording, where it has one.
+            for reading in with_gentle(corpus).readings
         }
         answers = {}
         for language in ("en", "hi"):
@@ -6599,10 +6632,10 @@ def _review_status_counts(
 # The owner's adoption with its date; "(pending)" on an item he has not approved.
 _AUTHOR: Final = re.compile(
     r"project owner, provisional"
-    r"|drafted_by: AI agent; adopted_by: project owner \((?:pending|1[12] Dec 2026)\)"
+    r"|drafted_by: AI agent; adopted_by: project owner \((?:pending|(?:1[12]|26) Dec 2026)\)"
 )
 _AUTHOR_HINDI: Final = re.compile(
-    r"मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक \((?:लंबित|1[12] दिसंबर 2026)\)"
+    r"मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक \((?:लंबित|(?:1[12]|26) दिसंबर 2026)\)"
 )
 _STALE_EVIDENCE: Final = re.compile(
     r"which this app does not calculate|D(?:2|4|7|24) \([^)]*\): not calculated"
@@ -6698,6 +6731,133 @@ def _method_answer_counts(
         "replies_checked": 2 * len(pairs),
         **dict(sorted(counts.items())),
         "notes_on_the_hindi_of_the_readings": dict(sorted(notes.items())),
+    }
+
+
+# --- v56 (NEXT-GENTLE-LIVE) --------------------------------------------------------------------
+
+GENTLE_FIXTURE: Final = Path(__file__).parent / "fixtures" / "consultation_quality_gentle_v1.json"
+
+
+def _run_gentle(recorder: list[tuple[dict[str, Any], dict[str, Any]]]) -> list[dict[str, Any]]:
+    """v56: every journey of ``GENTLE_FIXTURE``: each of the 42 held readings on a chart where it
+    applies, in English and Hindi: what is shown of it, or nothing."""
+    fixture = json.loads(GENTLE_FIXTURE.read_text())
+    births = {birth["id"]: birth["birth_input"] for birth in fixture["births"]}
+    API_MODULE.consultation_store = ConsultationStore()
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    rows = []
+    for case in fixture["journeys"]:
+        birth = births[case["birth"]]
+        url, body = {
+            "question": (
+                "/api/v1/analyze",
+                {
+                    "birth_input": birth,
+                    "as_of": f"{fixture['as_of']}T00:00:00Z",
+                    "question": case.get("question"),
+                },
+            ),
+            "transits": ("/api/v1/transits", {"birth_input": birth, "date": fixture["as_of"]}),
+            "yogas": ("/api/v1/yogas", {"birth_input": birth}),
+            "matching": (
+                "/api/v1/matching",
+                {"first": birth, "second": births.get(case.get("partner")), "first_side": "bride"},
+            ),
+        }[case["surface"]]
+        replies = []
+        for language in ("en", "hi"):
+            response = client.post(url, json={**body, "language": language})
+            assert response.status_code == 200, (case["id"], response.text)
+            replies.append(response.json())
+        recorder.append((replies[0], replies[1]))
+        rows.append(
+            {
+                **{key: case[key] for key in ("id", "item", "surface", "birth")},
+                "english": _gentle_shown(replies[0]).get(case["item"]),
+                "hindi": _gentle_shown(replies[1]).get(case["item"]),
+            }
+        )
+    return rows
+
+
+def _gentle_shown(data: Any) -> dict[str, dict[str, Any]]:
+    """Each gentler wording in a reply, by the held item's id: its text and label."""
+    shown: dict[str, dict[str, Any]] = {}
+    for item in _walk_dicts(data):
+        # A panel paragraph carries its commentary's text; its label is on the commentary.
+        about = item["commentary"] if isinstance(item.get("commentary"), dict) else item
+        if "wording_release" not in about or ("text" not in item and "statement" not in item):
+            continue
+        item_id = about.get("reading_id") or about.get("rule_id") or about["commentary_id"]
+        shown[item_id] = {
+            "text": item.get("text") or item["statement"],
+            "label": about.get("label") or about["badge"],
+        }
+    return shown
+
+
+def _gentle_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every reply of the flag-on pass and chart page, in English and Hindi: each gentler wording
+    shown, what any guard finds in one, the held text of any of the 42 items, a sentence a panel
+    says twice, and what a Hindi reply leaves in English."""
+    from astrologer.knowledge.gentle_wordings import english_violation, hindi_violation, originals
+    from astrologer.knowledge.hindi_expert_texts import load_corpus
+    from astrologer.localization.localize import localize_payload
+
+    held = {item.reading for item in originals().values()}
+    held |= {r.draft for r in load_corpus().records if r.status == "HELD"}
+    counts: Counter[str] = Counter(
+        {
+            "gentle_guard_violations_english": 0,
+            "gentle_guard_violations_hindi": 0,
+            "gentle_wordings_without_their_label": 0,
+            "gentle_wordings_in_one_language_only": 0,
+            "held_original_texts_shown": 0,
+            "panels_saying_a_sentence_twice": 0,
+            "untranslated_texts_in_hindi_replies": 0,
+        }
+    )
+    labels = {
+        "Owner-approved; Pandit Shastri's review pending",
+        "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित",
+    }
+    shown_in: Counter[str] = Counter()
+    kinds = {item_id: item.kind for item_id, item in originals().items()}
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    for english, hindi in pairs:
+        ours, theirs = _gentle_shown(english), _gentle_shown(hindi)
+        counts["gentle_wordings_in_one_language_only"] += len(set(ours) ^ set(theirs))
+        for item_id, item in ours.items():
+            shown_in[item_id] += 1
+            counts["gentle_guard_violations_english"] += (
+                english_violation(item_id, kinds[item_id], item["text"]) is not None
+            )
+            if item_id in theirs:
+                counts["gentle_guard_violations_hindi"] += (
+                    hindi_violation(theirs[item_id]["text"], item["text"]) is not None
+                )
+        for side in (ours, theirs):
+            counts["gentle_wordings_without_their_label"] += sum(
+                item["label"] not in labels for item in side.values()
+            )
+        for data in (english, hindi):
+            sent = json.dumps(data, ensure_ascii=False)
+            counts["held_original_texts_shown"] += sum(text in sent for text in held)
+            counts["panels_saying_a_sentence_twice"] += sum(
+                bool(_repeats(panel)) for panel in _panels(data)
+            )
+        counts["untranslated_texts_in_hindi_replies"] += len(
+            (hindi.get("localization") or {}).get("untranslated", ())
+        )
+    return {
+        "replies_checked": 2 * len(pairs),
+        **dict(sorted(counts.items())),
+        "held_items": len(kinds),
+        "gentle_wordings_seen": len(shown_in),
+        "replies_showing_each": dict(sorted(shown_in.items())),
     }
 
 

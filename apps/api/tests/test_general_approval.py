@@ -49,6 +49,7 @@ from astrologer.knowledge.general_approval import (
     uncovered_reason,
     wording_held,
 )
+from astrologer.knowledge.gentle_wordings import shown_wordings
 from astrologer.knowledge.models import ReviewStatus
 from astrologer.knowledge.provisional import (
     HELD_STATEMENT,
@@ -503,7 +504,10 @@ def test_every_area_shows_its_items_by_default_and_the_reviewed_answer_is_unchan
 
 @pytest.mark.parametrize("provisional", [False, True])
 def test_no_held_wording_is_ever_shown(provisional: bool) -> None:
+    # NEXT-GENTLE-LIVE: but one with a gentler wording is shown in that wording.
     held = {r.rule_id for r in ACTIVE_PROVISIONAL_CORPUS.rules if r.wording == "held"}
+    held -= set(shown_wordings())
+    assert len(held) == 13
     for code in BIRTHS:
         for question in AREAS.values():
             for answer in _ask(question, code, provisional):

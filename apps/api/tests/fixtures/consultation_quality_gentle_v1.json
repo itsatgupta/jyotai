@@ -1,0 +1,552 @@
+{
+  "fixture_version": "consultation_quality_gentle_v1",
+  "note": "NEXT-GENTLE-LIVE: one journey for each of the 42 held readings, on a chart where it applies: 27 have a gentler wording, 15 stay held. Synthetic births only.",
+  "as_of": "2026-12-20",
+  "births": [
+    {
+      "id": "V01",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "01:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V02",
+      "birth_input": {
+        "birth_date": "1984-04-08",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V03",
+      "birth_input": {
+        "birth_date": "1982-09-11",
+        "birth_time": "13:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V04",
+      "birth_input": {
+        "birth_date": "1983-03-11",
+        "birth_time": "04:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V05",
+      "birth_input": {
+        "birth_date": "1984-04-12",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V06",
+      "birth_input": {
+        "birth_date": "1984-04-05",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V07",
+      "birth_input": {
+        "birth_date": "1984-04-03",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V08",
+      "birth_input": {
+        "birth_date": "1984-04-01",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V09",
+      "birth_input": {
+        "birth_date": "1984-04-25",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V10",
+      "birth_input": {
+        "birth_date": "1984-04-23",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V11",
+      "birth_input": {
+        "birth_date": "1984-04-18",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V12",
+      "birth_input": {
+        "birth_date": "1984-04-16",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V13",
+      "birth_input": {
+        "birth_date": "1984-04-14",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V14",
+      "birth_input": {
+        "birth_date": "1984-04-20",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V15",
+      "birth_input": {
+        "birth_date": "1984-04-10",
+        "birth_time": "10:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V16",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "21:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V17",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "07:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V18",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "05:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V19",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "19:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V20",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "09:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V21",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "17:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V22",
+      "birth_input": {
+        "birth_date": "1986-06-07",
+        "birth_time": "09:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V23",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "15:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V24",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "13:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V25",
+      "birth_input": {
+        "birth_date": "1986-02-19",
+        "birth_time": "07:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V26",
+      "birth_input": {
+        "birth_date": "1986-02-07",
+        "birth_time": "11:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    },
+    {
+      "id": "V27",
+      "birth_input": {
+        "birth_date": "1986-06-07",
+        "birth_time": "05:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209
+      }
+    }
+  ],
+  "journeys": [
+    {
+      "id": "GW01",
+      "item": "matching.koota.nadi.v1",
+      "surface": "matching",
+      "birth": "V01",
+      "partner": "V02"
+    },
+    {
+      "id": "GW02",
+      "item": "yoga.ruchaka.v1",
+      "surface": "yogas",
+      "birth": "V03"
+    },
+    {
+      "id": "GW03",
+      "item": "yoga.sasa.v1",
+      "surface": "yogas",
+      "birth": "V04"
+    },
+    {
+      "id": "GW04",
+      "item": "transit.jupiter.moon_1.v1",
+      "surface": "transits",
+      "birth": "V05"
+    },
+    {
+      "id": "GW05",
+      "item": "transit.jupiter.moon_3.v1",
+      "surface": "transits",
+      "birth": "V02"
+    },
+    {
+      "id": "GW06",
+      "item": "transit.jupiter.moon_4.v1",
+      "surface": "transits",
+      "birth": "V06"
+    },
+    {
+      "id": "GW07",
+      "item": "transit.jupiter.moon_5.v1",
+      "surface": "transits",
+      "birth": "V07"
+    },
+    {
+      "id": "GW08",
+      "item": "transit.jupiter.moon_6.v1",
+      "surface": "transits",
+      "birth": "V08"
+    },
+    {
+      "id": "GW09",
+      "item": "transit.jupiter.moon_7.v1",
+      "surface": "transits",
+      "birth": "V09"
+    },
+    {
+      "id": "GW10",
+      "item": "transit.jupiter.moon_8.v1",
+      "surface": "transits",
+      "birth": "V10"
+    },
+    {
+      "id": "GW11",
+      "item": "transit.jupiter.moon_10.v1",
+      "surface": "transits",
+      "birth": "V11"
+    },
+    {
+      "id": "GW12",
+      "item": "transit.jupiter.moon_11.v1",
+      "surface": "transits",
+      "birth": "V12"
+    },
+    {
+      "id": "GW13",
+      "item": "transit.jupiter.moon_12.v1",
+      "surface": "transits",
+      "birth": "V13"
+    },
+    {
+      "id": "GW14",
+      "item": "transit.saturn.moon_1.v1",
+      "surface": "transits",
+      "birth": "V08"
+    },
+    {
+      "id": "GW15",
+      "item": "transit.saturn.moon_2.v1",
+      "surface": "transits",
+      "birth": "V09"
+    },
+    {
+      "id": "GW16",
+      "item": "transit.saturn.moon_4.v1",
+      "surface": "transits",
+      "birth": "V14"
+    },
+    {
+      "id": "GW17",
+      "item": "transit.saturn.moon_5.v1",
+      "surface": "transits",
+      "birth": "V11"
+    },
+    {
+      "id": "GW18",
+      "item": "transit.saturn.moon_7.v1",
+      "surface": "transits",
+      "birth": "V13"
+    },
+    {
+      "id": "GW19",
+      "item": "transit.saturn.moon_8.v1",
+      "surface": "transits",
+      "birth": "V05"
+    },
+    {
+      "id": "GW20",
+      "item": "transit.saturn.moon_9.v1",
+      "surface": "transits",
+      "birth": "V15"
+    },
+    {
+      "id": "GW21",
+      "item": "transit.saturn.moon_10.v1",
+      "surface": "transits",
+      "birth": "V02"
+    },
+    {
+      "id": "GW22",
+      "item": "transit.saturn.moon_12.v1",
+      "surface": "transits",
+      "birth": "V07"
+    },
+    {
+      "id": "GW23",
+      "item": "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1",
+      "surface": "question",
+      "birth": "V16",
+      "question": "What does my chart say about wealth?"
+    },
+    {
+      "id": "GW24",
+      "item": "marriage.natal.lord7_in_12",
+      "surface": "question",
+      "birth": "V17",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW25",
+      "item": "provisional.bphs.d1.house_lord.2.equals_12.wealth.v1",
+      "surface": "question",
+      "birth": "V18",
+      "question": "What does my chart say about wealth?"
+    },
+    {
+      "id": "GW26",
+      "item": "provisional.bphs.d1.house_lord.2.equals_6.wealth.v1",
+      "surface": "question",
+      "birth": "V19",
+      "question": "What does my chart say about wealth?"
+    },
+    {
+      "id": "GW27",
+      "item": "provisional.bphs.d1.house_lord.5.equals_10.education.v1",
+      "surface": "question",
+      "birth": "V20",
+      "question": "What does my chart say about education?"
+    },
+    {
+      "id": "GW28",
+      "item": "provisional.bphs.d1.house_lord.5.equals_12.children.v1",
+      "surface": "question",
+      "birth": "V18",
+      "question": "What does my chart say about children?"
+    },
+    {
+      "id": "GW29",
+      "item": "provisional.bphs.d1.house_lord.5.equals_2.children.v1",
+      "surface": "question",
+      "birth": "V01",
+      "question": "What does my chart say about children?"
+    },
+    {
+      "id": "GW30",
+      "item": "provisional.bphs.d1.house_lord.5.equals_5.children.v1",
+      "surface": "question",
+      "birth": "V21",
+      "question": "What does my chart say about children?"
+    },
+    {
+      "id": "GW31",
+      "item": "provisional.bphs.d1.house_lord.5.equals_5.education.v1",
+      "surface": "question",
+      "birth": "V21",
+      "question": "What does my chart say about education?"
+    },
+    {
+      "id": "GW32",
+      "item": "provisional.bphs.d1.house_lord.5.equals_6.children.v1",
+      "surface": "question",
+      "birth": "V22",
+      "question": "What does my chart say about children?"
+    },
+    {
+      "id": "GW33",
+      "item": "provisional.bphs.d1.house_lord.5.equals_8.children.v1",
+      "surface": "question",
+      "birth": "V23",
+      "question": "What does my chart say about children?"
+    },
+    {
+      "id": "GW34",
+      "item": "provisional.bphs.d1.house_lord.5.equals_9.education.v1",
+      "surface": "question",
+      "birth": "V24",
+      "question": "What does my chart say about education?"
+    },
+    {
+      "id": "GW35",
+      "item": "provisional.bphs.d1.house_lord.7.equals_1.marriage.v1",
+      "surface": "question",
+      "birth": "V25",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW36",
+      "item": "provisional.bphs.d1.house_lord.7.equals_10.marriage.v1",
+      "surface": "question",
+      "birth": "V26",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW37",
+      "item": "provisional.bphs.d1.house_lord.7.equals_2.marriage.v1",
+      "surface": "question",
+      "birth": "V01",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW38",
+      "item": "provisional.bphs.d1.house_lord.7.equals_4.marriage.v1",
+      "surface": "question",
+      "birth": "V19",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW39",
+      "item": "provisional.bphs.d1.house_lord.7.equals_6.marriage.v1",
+      "surface": "question",
+      "birth": "V16",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW40",
+      "item": "provisional.bphs.d1.house_lord.7.equals_7.marriage.v1",
+      "surface": "question",
+      "birth": "V24",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW41",
+      "item": "provisional.bphs.d1.house_lord.7.equals_8.marriage.v1",
+      "surface": "question",
+      "birth": "V27",
+      "question": "What does my chart say about my marriage?"
+    },
+    {
+      "id": "GW42",
+      "item": "provisional.bphs.d1.house_lord.7.equals_9.marriage.v1",
+      "surface": "question",
+      "birth": "V23",
+      "question": "What does my chart say about my marriage?"
+    }
+  ]
+}
