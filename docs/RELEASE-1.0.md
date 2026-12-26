@@ -8,7 +8,7 @@
 - **No text says any more that a review of them is pending:** the label, the notes beside them and the About page, in both languages.
 - **About page:** one entry explains this label for the plain words and the gentler wordings. "Provisional" is explained only while a
   draft exists; there is none.
-- **Awaiting the owner's sign-off:** 6 Hindi texts of the app (Part H), in use meanwhile.
+- **Owner sign-off:** the 6 new Hindi texts of the app itself (Part H), approved as written on 2026-12-26 (NEXT-V143).
 - **Changed journeys in the benchmark (v57).** The journeys that show a gentler wording, and in them only its label, the notes about its review, its
   status and the record's release:
   - main J22 J34; education E04 E06 E09 E12 E14; children K25 and children domain E09; marriage M06-08; wealth W01-04 W08-09
