@@ -76,9 +76,10 @@ for (const theme of ["light", "dark"]) {
     const occupied = new Set(await section.locator(".transit-now").evaluateAll((items) => items.map((item) => item.getAttribute("data-sign")))).size;
     check(`${theme}: the walkthrough counts each occupied sign once`, signs === occupied, `${signs} of ${occupied}`);
   }
-  // NEXT-V11-REVIEWED: on this date both planets' readings are held by the owner's fear rule.
-  const held = await readingsLabelled(section);
-  check(`${theme}: no held reading of Saturn or Jupiter is shown`, held.count === 0, held.count);
+  // NEXT-GENTLE-LIVE: a held reading of Saturn or Jupiter is shown only in its gentler wording.
+  const gentle = await readingsLabelled(section);
+  check(`${theme}: each reading of Saturn and Jupiter today carries its label, a gentler wording the owner's`, gentle.ok && gentle.owner > 0, `${gentle.owner} of ${gentle.count}`);
+  check(`${theme}: no line that JyotAI does not restate a result`, !/does not restate|दोहराता नहीं/.test(await section.innerText()));
   let found = (await section.innerText()).match(banned);
   check(`${theme}: no dosha, warning, fear, remedy or verdict word in "Transits now"`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));

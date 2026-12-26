@@ -383,6 +383,7 @@ def test_a_child_sex_question_with_another_part_still_gets_only_the_children_lin
 # --- held provisional items -----------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("before_v140")
 def test_held_wording_items_are_not_shown_but_stay_in_the_review_pack() -> None:
     from astrologer.application.provisional import provisional_interpretations
     from astrologer.knowledge.provisional import HELD_STATEMENT

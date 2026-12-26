@@ -29,6 +29,7 @@ from astrologer.knowledge.general_approval import (
     ACTIVE_PROVISIONAL_SIGNIFICATION_CORPUS,
     active_general_approvals,
 )
+from astrologer.knowledge.gentle_wordings import RULE_NOTES
 from astrologer.knowledge.hindi_expert_texts import approved_hindi
 from astrologer.knowledge.hindi_review import sections
 from astrologer.localization.localize import localize_payload
@@ -161,7 +162,8 @@ def test_every_evidence_notice_has_hindi_and_no_entry_is_unused() -> None:
         NOTE_HELD_BY_GUARD,
         TRANSLATION_HELD_BY_GUARD,
     }
-    assert set(EVIDENCE_NOTICES) == fixed | _displayed_reasons()
+    # NEXT-GENTLE-LIVE: and the note beside a gentler wording.
+    assert set(EVIDENCE_NOTICES) == fixed | _displayed_reasons() | set(RULE_NOTES.values())
 
 
 @pytest.mark.parametrize("english", EVIDENCE_NOTICES)

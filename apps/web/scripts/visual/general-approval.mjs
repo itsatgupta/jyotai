@@ -12,7 +12,7 @@
 // the 12th is held. NEXT-V124: P1 is reviewed too, with its own date; no reading is left under the
 // general approval's label.
 import { chromium } from "playwright";
-import { L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage } from "./lang.mjs";
+import { OWNER_LABEL, L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -100,12 +100,17 @@ for (const theme of ["light", "dark"]) {
       const commentaries = answer.locator(".plain-words-commentary");
       const count = await commentaries.count();
       check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
-      for (let index = 0; index < count; index += 1) check((await commentaries.nth(index).innerText()).startsWith(REVIEWED_LABEL), `${area}: a commentary without its label`);
+      for (let index = 0; index < count; index += 1) { const text0 = await commentaries.nth(index).innerText(); check([REVIEWED_LABEL, OWNER_LABEL].some((label) => text0.startsWith(label)), `${area}: a commentary without its label`); }
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
       check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
       // NEXT-V121: the Career chart's 10th lord is in the 12th; that rule's commentary is released.
       if (area === "career") check(await answer.locator('.plain-words-commentary[data-commentary="career.natal.lord10_in_12"]').count() === 1, "career: the released 10th-lord-in-12th commentary is not shown");
-      if (area === "marriage") check(await answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]').count() === 0, "marriage: the held 7th-lord-in-12th commentary shown");
+      if (area === "marriage") {
+        // NEXT-GENTLE-LIVE: this commentary is held; its gentler wording is shown, with the owner's label.
+        const gentle = answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]');
+        check(await gentle.count() === 1 && (await gentle.innerText()).startsWith(OWNER_LABEL), "marriage: the gentler 7th-lord-in-12th commentary without its label");
+        check(!/touched by distance|time spent apart|अलग बिताया/.test(await gentle.innerText()), "marriage: the held wording shown");
+      }
       await noOverflow(page, `${area} panel`);
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${area}-${theme}.png` });
     }
@@ -127,7 +132,7 @@ for (const theme of ["light", "dark"]) {
       check(!/\(pending\)|\(लंबित\)/.test(shown), "career: an adoption still pending");
       // NEXT-V130: the method approved, and in Hindi the date of the readings' Hindi.
       check(shown.includes("on 25 Dec 2026 Pandit Shastri approved the method as currently implemented") && !shown.includes("not yet verified by the reviewer"), "career: P1's evidence without the approval of the method");
-      const noteText = (await page.locator(".hindi-pending-note").allInnerTexts()).join(" ");
+      const noteText = (await page.locator("#ask-jyotishai .hindi-pending-note").allInnerTexts()).join(" ");
       check(X(noteText === "", noteText.includes("पंडित शास्त्री द्वारा समीक्षित · 25 दिसंबर 2026") && !noteText.includes("लंबित")), "career: the note on the readings' Hindi");
       await evidence.screenshot({ path: `${out}/evidence-career-${theme}.png` });
       await noOverflow(page, "career evidence");
@@ -156,11 +161,12 @@ for (const theme of ["light", "dark"]) {
   const top = (await labels.boundingBox())?.y ?? -1;
   check(Math.abs(top) < 250, `the link does not scroll to the labels (top ${Math.round(top)})`);
   const about = await labels.innerText();
-  for (const label of [REVIEWED_LABEL, L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
+  for (const label of [REVIEWED_LABEL, OWNER_LABEL, L("owner-approved, not independently certified")]) check(about.includes(label), `about: "${label}" not explained`);
   check(!about.includes(LABEL), "about: the general approval's label explained, which no item carries");
-  // NEXT-V130: his review of the readings' Hindi, with its date; nothing awaits his confirmation.
-  check(!about.includes(L("Owner-approved; Pandit Shastri's review pending")), "about: a label no text carries is explained");
-  check(about.includes(X("25 Dec 2026", "25 दिसंबर 2026")) && !/awaits his|लंबित/.test(about), "about: the readings' Hindi still awaits his confirmation");
+  // NEXT-V130: his review of the readings' Hindi, with its date.  NEXT-GENTLE-LIVE: what a gentler
+  // wording is, and that it awaits him.
+  check(X(/can leave out part of what the verse says/, /श्लोक की कोई बात छूट सकती है/).test(about), "about: not said that a gentler wording can leave out part of a verse");
+  check(about.includes(X("25 Dec 2026", "25 दिसंबर 2026")) && about.includes(X("26 Dec 2026", "26 दिसंबर 2026")), "about: the dates of his Hindi review and of the owner's approval");
   await noOverflow(page, "about");
   await labels.screenshot({ path: `${out}/about-${theme}.png` });
   await ctx.close();

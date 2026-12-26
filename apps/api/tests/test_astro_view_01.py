@@ -444,6 +444,7 @@ def test_the_input_never_holds_the_question_birth_details_held_text_or_justifica
                 )
 
 
+@pytest.mark.usefixtures("before_v140")
 def test_the_input_holds_the_panel_rules_plain_words_and_references() -> None:
     writer = FakeWriter()
     test_client = client(view_writer(writer))

@@ -83,6 +83,7 @@ RESULTS_V52 = Path(__file__).parent / "fixtures" / "consultation_quality_v52_res
 RESULTS_V53 = Path(__file__).parent / "fixtures" / "consultation_quality_v53_results.json"
 RESULTS_V54 = Path(__file__).parent / "fixtures" / "consultation_quality_v54_results.json"
 RESULTS_V55 = Path(__file__).parent / "fixtures" / "consultation_quality_v55_results.json"
+RESULTS_V56 = Path(__file__).parent / "fixtures" / "consultation_quality_v56_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -90,13 +91,21 @@ PART0_RULE_IDS = {
 }
 
 
-def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
-    # NEXT-V130: the replay points at v55; v54 and earlier stay as historical records
-    # (``test_with_the_methods_open_the_run_reproduces_v54_exactly``).
+def _without_gentle(actual: dict[str, Any]) -> None:
+    """The blocks v56 added, taken off a replay of an earlier version: none shows a gentler
+    wording, though the journeys and the counts look for one."""
+    assert all(row["english"] is row["hindi"] is None for row in actual.pop("gentle_journeys"))
+    counts = actual.pop("gentle_counts")
+    assert counts["gentle_wordings_seen"] == 0 and counts["held_items"] == 42
+
+
+def test_frozen_consultation_journeys_reproduce_v56_api_responses() -> None:
+    # NEXT-GENTLE-LIVE: the replay points at v56; v55 and earlier stay as historical records
+    # (``test_with_no_gentler_wording_the_run_reproduces_v55_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V55.read_text())
+    expected = json.loads(RESULTS_V56.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V55.read_text()
+    assert '"birth_input"' not in RESULTS_V56.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -132,12 +141,13 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 30,
         # v30: held-wording items (their only content is the held notice) are not shown.
-        "provisional_items_flag_on": 48,
-        "provisional_rule_items_flag_on": 3,
+        "provisional_items_flag_on": 53,
+        # v56: 3, and the 5th lord in the 5th, 9th or 10th in its gentler wording (5).
+        "provisional_rule_items_flag_on": 8,
         "provisional_signification_items_flag_on": 45,
         "provisional_items_wording_held": 0,
         # v50: every one of them, their verses naming a fall from position or fear.
-        "provisional_items_source_verse_held": 45,
+        "provisional_items_source_verse_held": 50,
         # v.37 (5th lord in the 4th, shown) sends its translation, as since v1.
         "provisional_items_with_translation_sent": 3,
         "provisional_items_failing_guards": 0,
@@ -159,7 +169,10 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
             "bphs.d1.house_lord.5.in_11.education.v1": 4,
         },
         "provisional_ids_shown_flag_on": {
+            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_4.education.v1": 3,
+            "provisional.bphs.d1.house_lord.5.equals_5.education.v1": 2,
+            "provisional.bphs.d1.house_lord.5.equals_9.education.v1": 2,
             "provisional.signification.bhava.5.buddhi": 15,
             "provisional.signification.bhava.5.vidya": 15,
             "provisional.signification.graha.mercury.vidya": 15,
@@ -169,7 +182,9 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
     education_guard = actual["education_child_guard_counts"]
     assert (education_guard["violations"], education_guard["held_text_notices"]) == (0, 0)
     # v50: the two terms of the 5th house and Mercury's, in 15 journeys.
-    assert education_guard["source_verses_held_flag_on"] == 45
+    assert (
+        education_guard["source_verses_held_flag_on"] == 50
+    )  # v56: 45, and the five gentler wordings
     assert actual["children_domain_counts"] == {
         "journeys": 16,
         "outlook_answers": 8,
@@ -254,8 +269,12 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
     # v30: v.18 (2nd lord in the 12th) has held wording, so its item is no longer shown.
     # v48: the one rule whose source verse was held is itself held by the fear rule.
     # v50: the owner's fear rule holds these verses (NEXT-V122).
-    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 71
+    assert actual["child_guard_counts"]["source_verses_held_flag_on"] == 78
     assert actual["child_guard_counts"]["source_verses_held_by_rule"] == {
+        # v56: + the three Wealth verses read in a gentler wording (7).
+        "provisional.bphs.d1.house_lord.2.equals_12.wealth.v1": 1,
+        "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 5,
+        "provisional.bphs.d1.house_lord.2.equals_6.wealth.v1": 1,
         "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
         "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1": 3,
         "provisional.signification.bhava.2.dhana": 10,
@@ -327,8 +346,9 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
         "provisional_items_flag_off": 0,
         "reviewed_parts_identical_flag_on": 12,
         # v30: held-wording items (their only content is the held notice) are not shown.
-        "provisional_items_flag_on": 40,
-        "provisional_rule_items_flag_on": 4,
+        "provisional_items_flag_on": 46,
+        # v56: + the 2nd lord in the 5th, 6th or 12th in its gentler wording (6).
+        "provisional_rule_items_flag_on": 10,
         "provisional_signification_items_flag_on": 36,
         "provisional_items_wording_held": 0,
         # v26 (carry-over A4): the v.54 items now keep their translation in the review pack.
@@ -381,17 +401,20 @@ def test_frozen_consultation_journeys_reproduce_v55_api_responses() -> None:
         # v36: + 13 Career timing readings (P1 on 12 journeys, P2 on one), shown flag off too.
         # v37: - the 12 P1 readings (held again, NEXT-TIMING-FIX); P2's one stays.
         # v38: + the 12 P1 readings again (shown again, NEXT-PANEL-FIX).
-        "provisional_items_flag_on": 77,
+        # v56: + three held rules in their gentler wording (2nd lord in the 5th, 5th in the 10th).
+        "provisional_items_flag_on": 80,
         "signification_items_flag_on": 58,
-        "items_with_badge": 77,
-        "items_with_full_justification": 77,
+        "items_with_badge": 80,
+        "items_with_full_justification": 80,
         "items_failing_guards": 0,
         "items_labelled_reviewed": 0,
         "provisional_ids_in_reviewed_parts": 0,
         "matched_rule_ids": {
             "provisional.bphs.d1.house_lord.2.equals_11.wealth.v1": 1,
+            "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_8.wealth.v1": 2,
             "provisional.bphs.d1.house_lord.2.equals_9.wealth.v1": 2,
+            "provisional.bphs.d1.house_lord.5.equals_10.education.v1": 1,
             "provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1": 1,
             "provisional.bphs.timing.career.10th_lord.dasha.v1": 12,
             "provisional.bphs.timing.career.11th_lord.dasha.v1": 1,
@@ -3784,6 +3807,7 @@ def _set_aside_hindi_02(actual: dict[str, Any], expected: dict[str, Any]) -> Non
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     for key, ids in V45_ROUTING_LABELS.items():
         rows = {row["id"]: index for index, row in enumerate(actual[key])}
         for case in ids:
@@ -3999,6 +4023,7 @@ def test_with_nothing_owner_approved_the_run_reproduces_v46_exactly(
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4150,6 +4175,7 @@ def test_with_nothing_reviewed_the_run_reproduces_v47_exactly(before_v11_reviewe
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4237,8 +4263,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V53,
         RESULTS_V54,
         RESULTS_V55,
+        RESULTS_V56,
     ],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55"],
+    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4280,7 +4307,17 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "verses_with_a_word_of_misfortune",
         "walkthroughs_repeating_a_sentence",
         "FAIL",
+        "gentle_guard_violations_english",
+        "gentle_guard_violations_hindi",
+        "gentle_wordings_in_one_language_only",
+        "gentle_wordings_without_their_label",
+        "held_original_texts_shown",
+        "panels_saying_a_sentence_twice",
+        "untranslated_texts_in_hindi_replies",
     }
+    if results == RESULTS_V56:
+        # NEXT-GENTLE-LIVE: the gentler wordings do await him, and a Hindi reply says so.
+        zero.remove("hindi_replies_with_his_review_pending")
     checked = 0
 
     def walk(value: Any, path: str) -> None:
@@ -4316,6 +4353,7 @@ def test_before_the_calibration_the_run_reproduces_v48_exactly(before_v121: None
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
         expected.pop(key)
@@ -4419,6 +4457,7 @@ def test_with_the_verses_shown_the_run_reproduces_v49_exactly(before_v122: None)
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     # The count is not blind: without the change, verses and notes do carry such words.
     assert counts["verses_with_a_word_of_misfortune"] > 0
     assert counts["english_texts_with_a_word_of_misfortune"] > 0
@@ -4522,6 +4561,7 @@ def test_with_the_notices_in_english_the_run_reproduces_v50_exactly(before_v123:
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     # The count is not blind: without the change, the notices are in English.
     assert counts["notices_left_in_english"] > 0 and counts["notices_shown"] == {}
     for key in ("result_version", "comparison_baseline"):
@@ -4579,6 +4619,7 @@ def test_with_p1_and_p6_open_the_run_reproduces_v51_exactly(before_v124: None) -
     actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     assert counts["labels_of_the_general_approval"] > 0
     assert all(GENERAL_APPROVAL_LABEL in key for key in counts["shown_with"])
     for key in ("result_version", "comparison_baseline"):
@@ -4667,6 +4708,7 @@ def test_with_the_old_status_wording_the_run_reproduces_v52_exactly(before_v125:
     counts = actual.pop("review_status_counts")
     actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     assert counts["stale_status_wording_english"] > 1_000
     assert counts["stale_status_wording_hindi"] > 1_000
     for key in ("result_version", "comparison_baseline"):
@@ -4762,6 +4804,7 @@ def test_with_the_old_evidence_wording_the_run_reproduces_v53_exactly(before_v12
     # The count is not blind: before, every author line said "(pending)", in English on every page.
     counts = actual.pop("evidence_wording_counts")
     actual.pop("method_answer_counts")
+    _without_gentle(actual)
     assert counts["approved_readings_with_a_pending_adoption"] == 2 * 1133
     assert counts["author_lines_not_in_the_page_language"] == 1133
     for key in ("result_version", "comparison_baseline"):
@@ -4825,6 +4868,7 @@ def test_with_the_methods_open_the_run_reproduces_v54_exactly(before_v130: None)
     expected = json.loads(RESULTS_V54.read_text())
     # The count is not blind: before, both languages leave questions of method open.
     counts = actual.pop("method_answer_counts")
+    _without_gentle(actual)
     assert counts["open_method_questions_english"] > 0
     assert counts["open_method_questions_hindi"] > 0
     assert counts["hindi_replies_with_his_review_pending"] > 0
@@ -4882,3 +4926,106 @@ def test_v55_leaves_no_question_of_method_open_and_dates_the_readings_hindi() ->
     assert counts["notes_on_the_hindi_of_the_readings"] == {
         "यहाँ दिखाई गई व्याख्याओं की हिंदी: पंडित शास्त्री द्वारा समीक्षित · 25 दिसंबर 2026।": 40
     }
+
+
+# --- v56 (NEXT-GENTLE-LIVE): 27 held readings shown in a gentler wording --------------------------
+
+
+def test_with_no_gentler_wording_the_run_reproduces_v55_exactly(before_v140: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V55.read_text())
+    _without_gentle(actual)
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+# The journeys whose recorded row changed.  ``docs/RELEASE-1.0.md`` (1.4.0) lists every journey
+# whose reply changed, with those that changed only in a part the rows do not keep.
+V56_CHANGED_ROWS = {
+    "journeys": _ids("J22"),
+    "wealth_journeys": _ids("W01-04 W08-09"),
+    "education_journeys": _ids("E04 E06 E09 E12 E14"),
+    "children_journeys": _ids("K25"),
+    "hindi_journeys": _ids("HD12-13"),
+    "launch_combined_parts_journeys": _ids("X02"),
+    "launch_health_journeys": _ids("H27"),
+    "launch_year_followup_journeys": _ids("Y04 Y07"),
+    "consolidate_combined_journeys": _ids("X02 X06"),
+    "consolidate_followup_journeys": _ids("F03 F06"),
+    "consolidate_switch_journeys": _ids("S02 S05 S07 S10-15 S18 S20 S23 S25-30"),
+}
+
+
+def test_v56_changes_v55_only_by_the_gentler_wordings() -> None:
+    before = json.loads(RESULTS_V55.read_text())
+    after = json.loads(RESULTS_V56.read_text())
+    assert after["result_version"] == "consultation_quality_v56"
+    assert after["comparison_baseline"] == "consultation_quality_v55"
+    assert set(after) == set(before) | {"gentle_journeys", "gentle_counts"}
+    changed = {
+        key: tuple(new["id"] for old, new in zip(value, after[key], strict=True) if old != new)
+        for key, value in before.items()
+        if isinstance(value, list) and value != after[key]
+    }
+    assert changed == V56_CHANGED_ROWS
+
+    def without(value: Any) -> Any:
+        """A row without its gentler wordings, the items flag-on lists them in too."""
+        if isinstance(value, dict):
+            kept = {key: without(part) for key, part in value.items()}
+            # Present only when the answer has an item (v36).
+            if kept.get("general_approval_items") == []:
+                kept.pop("general_approval_items")
+            return kept
+        if isinstance(value, list):
+            return [
+                without(part)
+                for part in value
+                if not (isinstance(part, dict) and part.get("rule_id") in GENTLE_RULES)
+                and not (isinstance(part, str) and part in GENTLE_RULES)
+            ]
+        return value
+
+    for key in changed:
+        for old, new in zip(before[key], after[key], strict=True):
+            if key != "hindi_journeys":
+                assert without(new) == without(old), (key, new["id"])
+
+
+GENTLE_RULES = {
+    f"provisional.bphs.d1.house_lord.{rule}.v1"
+    for rule in (
+        "2.equals_5.wealth",
+        "2.equals_6.wealth",
+        "2.equals_12.wealth",
+        "5.equals_5.education",
+        "5.equals_9.education",
+        "5.equals_10.education",
+    )
+}
+
+
+def test_v56_shows_27_held_readings_in_a_gentler_wording_and_15_nowhere() -> None:
+    after = json.loads(RESULTS_V56.read_text())
+    rows = after["gentle_journeys"]
+    assert len({row["item"] for row in rows}) == len(rows) == 42
+    shown = [row for row in rows if row["english"] is not None]
+    assert len(shown) == after["gentle_counts"]["gentle_wordings_seen"] == 27
+    for row in rows:
+        assert (row["english"] is None) == (row["hindi"] is None), row["id"]
+    assert {row["english"]["label"] for row in shown} == {
+        "Owner-approved; Pandit Shastri's review pending"
+    }
+    # The label of an answer's item is a fixed value of the API, which the web shows in Hindi.
+    in_answers = {
+        row["item"] for row in shown if not row["item"].startswith(("transit", "yoga", "mat"))
+    }
+    in_answers.add("marriage.natal.lord7_in_12")
+    for row in shown:
+        assert row["hindi"]["label"] == (
+            "Owner-approved; Pandit Shastri's review pending"
+            if row["item"] in in_answers
+            else "संचालक द्वारा स्वीकृत; पंडित शास्त्री की समीक्षा लंबित"
+        ), row["item"]
