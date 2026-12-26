@@ -620,9 +620,8 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
         assert labels["Why it was held (2026-12-11)"] == HOLD_REASONS[question.code]
         assert item.shown == reading.statement == before[question.code].statement
         assert not item.proposed
-        # NEXT-V124: P1 and P6 are answered (``test_v124``).
-        answered = question.code in {"P1", "P6"}
-        assert item.choices == (() if answered else ("Approve", "Edit", "Hold", "Reject"))
+        # NEXT-V124 and NEXT-V130: all four are answered.
+        assert item.answered and item.choices == ()
         assert re.search(r"[ऀ-ॿ]", item.quote) and re.search(r"[ऀ-ॿ]", question.hindi)
     assert "मानस्ति तपोधीश" in held[1].quote and "बुद्धीशदशा" in held[2].quote
     assert "दशाशुभास्यात्" in held[3].quote and "अष्टमेश" in held[0].fields[5].text
@@ -658,7 +657,8 @@ def test_the_sitting_2_pack_is_current_complete_and_a4() -> None:
     codes = ["P2", "P5a", "P5b"]
     assert [item.heading.split(".", 1)[0] for item in timing] == codes
     assert [question.code for question in TIMING_QUESTIONS] == codes
-    assert all(item.choices == ("Approve", "Edit", "Reject") and item.shown for item in timing)
+    # NEXT-V130: answered.
+    assert all(item.answered and not item.choices and item.shown for item in timing)
     assert all(re.search(r"[ऀ-ॿ]", item.quote) for item in timing)
     x18 = sections[2].subsections[0].items
     assert [item.heading.split(" (")[0] for item in x18] == [

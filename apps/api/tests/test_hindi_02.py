@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from before_v11 import hindi_v2
+from before_v11 import hindi_v2, hindi_v6
 from fastapi.testclient import TestClient
 
 from astrologer.api import analyze as analyze_api
@@ -676,8 +676,12 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
         localize._translate_whole.cache_clear()
 
     question = "What does my chart say about wealth?"
-    # NEXT-V11-REVIEWED: most texts are his already; a Wealth answer shows the readings' Hindi,
-    # which waits for his confirmation.
+    # NEXT-V130: his approval is recorded; the record of release 1.2.6, whose Hindi of the
+    # readings waits for his confirmation.
+    earlier = tmp_path / "earlier.json"
+    record.write_corpus(hindi_v6(), earlier)
+    monkeypatch.setattr(record, "RECORD", earlier)
+    reset()
     before = _ask(client, question, "hi", birth="H01")
     assert before["localization"]["owner_approved_note"] == localize.OWNER_APPROVED_NOTE
     english = _ask(client, question, birth="H01")
@@ -697,6 +701,7 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     try:
         after = _ask(client, question, "hi", birth="H01")
         assert "owner_approved_note" not in after["localization"]
+        assert after["localization"]["hindi_reviewed_note"].endswith("5 जनवरी 2027।")
         assert (
             after["analysis"]["answers"][0]["answer"]
             == (before["analysis"]["answers"][0]["answer"])

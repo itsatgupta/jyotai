@@ -130,7 +130,8 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     assert part_d.count("Owner-approved (2026-12-25).") == 1  # what a koota means
     assert part_d.index("### D32.") > part_d.rindex("Owner-approved (2026-12-14).")
     assert part_e.count("### E") == 60
-    assert part_e.count("Owner-approved (2026-12-20).") == 60
+    assert part_e.count("Owner-approved (2026-12-20).") == 59
+    assert part_e.count("Owner-approved (2026-12-25).") == 1  # NEXT-V130: no verse located
     assert part_e.count("- [ ] Approve\n") == 0
     assert part_f.count("### F") == part_f.count("Owner-approved (2026-12-20).") + 1 == 40
     assert part_f.count("Owner-approved (2026-12-25).") == 1  # where a planet is

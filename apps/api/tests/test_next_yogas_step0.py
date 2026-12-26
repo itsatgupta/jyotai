@@ -125,13 +125,14 @@ def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     part_g = OWNER_SHEET_2026_12_20_PART_G.read_text()
     approvals, outcome = apply_matching_texts(part_g, date(2026, 12, 20), approvals)
     assert len(outcome.approved) == 42 and outcome.unknown == ()
-    # NEXT-V126: the seven lines NEXT-V125 worded anew carry their approval of 2026-12-25 instead.
+    # NEXT-V126: the seven lines NEXT-V125 worded anew carry their approval of 2026-12-25 instead;
+    # NEXT-V130: so does the note on a yoga with no verse located.
     then, now = matching_texts_record(approvals), json.loads(RECORD.read_text())
     anew = {a["title"] for a in now["approvals"] if a["approved_on"] == "2026-12-25"}
-    assert len(anew) == 7 and KOOTA_TITLE in anew
+    assert len(anew) == 8 and KOOTA_TITLE in anew
     for record in (then, now):
         record["approvals"] = [a for a in record["approvals"] if a["title"] not in anew]
-    assert then == now and len(now["approvals"]) == 176 - 7
+    assert then == now and len(now["approvals"]) == 176 - 8
 
 
 def test_an_approval_is_bound_to_the_text_as_approved() -> None:

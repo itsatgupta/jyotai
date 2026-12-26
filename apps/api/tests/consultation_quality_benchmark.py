@@ -795,6 +795,13 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["evidence_wording_counts"] = _evidence_wording_counts(
         responses if plain_words_pass else [], [*pages, *asked]
     )
+    # v55 (NEXT-V130): the questions of method are answered and the Hindi of the readings is
+    # reviewed; without it the run is v54's.
+    result["result_version"] = "consultation_quality_v55"
+    result["comparison_baseline"] = "consultation_quality_v54"
+    result["method_answer_counts"] = _method_answer_counts(
+        responses if plain_words_pass else [], [*pages, *asked]
+    )
     return result
 
 
@@ -6641,6 +6648,56 @@ def _evidence_wording_counts(
         "replies_checked": 2 * len(pairs),
         **dict(sorted(counts.items())),
         "author_lines": dict(sorted(authors.items())),
+    }
+
+
+# --- v55 (NEXT-V130) --------------------------------------------------------------------------
+
+_OPEN_METHOD: Final = re.compile(
+    r"not yet verified by the reviewer|its source is with the expert reviewer"
+    r"|question for (?:Pandit Shastri|the reviewer)|the reviewer is asked|review-pack question"
+    r"|expert review decides|until the expert decides|is (?:left )?for the expert review"
+    r"|स्रोत विशेषज्ञ समीक्षक के पास|पंडित शास्त्री के लिए एक प्रश्न"
+)
+_METHOD_APPROVED: Final = re.compile(
+    r"25 (?:Dec|दिसंबर) 2026[^.।]*(?:approved|स्वीकृत)|approved on 25 Dec 2026 as currently"
+)
+
+
+def _method_answer_counts(
+    responses: list[dict[str, Any]], pages: list[tuple[dict[str, Any], dict[str, Any]]]
+) -> dict[str, Any]:
+    """Every reply of the flag-on pass and chart page, in English and Hindi: the texts that still
+    leave a question of method open, those that say it is answered, and the note on the Hindi of
+    the readings (his review pending, or his label with its date)."""
+    from astrologer.localization.localize import localize_payload
+
+    pairs = [(r["response"], localize_payload(r["response"])[0]) for r in responses] + pages
+    counts: Counter[str] = Counter(
+        {
+            "hindi_replies_with_his_review_pending": 0,
+            "open_method_questions_english": 0,
+            "open_method_questions_hindi": 0,
+        }
+    )
+    notes: Counter[str] = Counter()
+    for english, hindi in pairs:
+        for side, data in (("english", english), ("hindi", hindi)):
+            texts = list(_strings_shown(data))
+            counts[f"open_method_questions_{side}"] += sum(
+                bool(_OPEN_METHOD.search(text)) for text in texts
+            )
+            counts[f"answered_method_questions_{side}"] += sum(
+                bool(_METHOD_APPROVED.search(text)) for text in texts
+            )
+        localization = hindi.get("localization") or {}
+        counts["hindi_replies_with_his_review_pending"] += "owner_approved_note" in localization
+        if note := localization.get("hindi_reviewed_note"):
+            notes[note] += 1
+    return {
+        "replies_checked": 2 * len(pairs),
+        **dict(sorted(counts.items())),
+        "notes_on_the_hindi_of_the_readings": dict(sorted(notes.items())),
     }
 
 

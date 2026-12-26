@@ -79,8 +79,12 @@ def test_each_career_timing_reading_says_how_its_wording_was_approved(code: str)
     assert notes.endswith(
         f"drafted by an AI agent from the verse; Pandit Shastri approved it {how}"
     )
-    # No page check by him is recorded, so that sentence stays.
-    assert "the source is not yet verified by the reviewer" in notes
+    # NEXT-V130: he approved the method; no page check by him is recorded, and the note says so.
+    assert "the source is not yet verified by the reviewer" not in notes
+    assert (
+        "on 25 Dec 2026 Pandit Shastri approved the method as currently implemented; no page "
+        "check of his own is recorded."
+    ) in notes
 
 
 def test_the_questions_on_p1_and_p6_read_as_answered() -> None:
@@ -135,8 +139,9 @@ def test_the_reply_on_a_koota_says_its_reading_is_shown() -> None:
 
 def test_the_about_page_explains_the_labels_in_use_and_dates_each_approval() -> None:
     about = (REPO / "apps/web/src/components/About.tsx").read_text()
-    for name in ("REVIEWED_COMMENTARY_LABEL", "OWNER_APPROVED_LABEL", "OWNER_ONLY_LABEL"):
+    for name in ("REVIEWED_COMMENTARY_LABEL", "OWNER_ONLY_LABEL"):
         assert f"<dt>{{t({name})}}</dt>" in about
+    assert "OWNER_APPROVED_LABEL" not in about  # NEXT-V130: no text carries it
     assert "GENERAL_APPROVAL_LABEL" not in about and "eneral approval" not in about
     dates = {REGISTER.reviewed_on(item) for item in APPROVED}
     assert dates == {"23 Dec 2026", "24 Dec 2026"}

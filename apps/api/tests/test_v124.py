@@ -6,13 +6,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from before_v11 import general_approvals_v4, hindi_v5
+from before_v11 import general_approvals_v4, hindi_v5, hindi_v6
 from fastapi.testclient import TestClient
 from test_general_approval import AS_OF, BIRTHS, READINGS, YEAR
 
 from astrologer.common.config import Settings
 from astrologer.composition.models import GENERAL_APPROVAL_LABEL, REVIEWED_COMMENTARY_LABEL
-from astrologer.knowledge import hindi_expert_texts, whole_approval
+from astrologer.knowledge import whole_approval
 from astrologer.knowledge.career_timing_readings import CAREER_TIMING_READINGS_V1
 from astrologer.knowledge.general_approval import (
     ApprovedItem,
@@ -87,7 +87,7 @@ def test_p1_and_p6_are_reviewed_with_their_own_date_and_unchanged_wording() -> N
 
 def test_the_hindi_of_their_plain_words_is_reviewed_as_drafted() -> None:
     before = {record.item_id: record for record in hindi_v5().records}
-    changed = [r for r in hindi_expert_texts.load_corpus().records if r != before[r.item_id]]
+    changed = [r for r in hindi_v6().records if r != before[r.item_id]]
     assert [record.item_id for record in changed] == ["2.44", "2.47"]
     for record in changed:
         assert record.status == "REVIEWER_APPROVED" and record.approval is not None
@@ -108,7 +108,7 @@ def test_the_answer_is_recorded_once_and_only_there(capsys: pytest.CaptureFixtur
     )
     assert settled == active_general_approvals()
     hindi = whole_approval.settle_hindi(hindi_v5(), approved_on=ON, channel=channel)
-    assert hindi == hindi_expert_texts.load_corpus()
+    assert hindi.records == hindi_v6().records  # NEXT-V130 confirmed the readings' Hindi since
     with pytest.raises(SystemExit):
         whole_approval.main(["--settle", "--approved-on", "2026-12-24", "--channel", "again"])
     assert "already recorded" in capsys.readouterr().err
@@ -155,8 +155,9 @@ def test_the_pack_marks_both_questions_answered() -> None:
     sections = build_sections()
     items = {item.heading.split(".", 1)[0]: item for item in sections[0].items}
     for code, item in items.items():
-        assert bool(item.answered) == (code in CODES)
-        assert bool(item.choices) == bool(item.write_lines) == (code not in CODES)
+        # NEXT-V130 answered the other five.
+        assert item.answered and not item.choices and not item.write_lines
+        assert ("approved as written" in item.answered) == (code in CODES)
     assert to_markdown(sections).count("**Answered:** approved as written, 2026-12-24") == 2
     assert to_html(sections).count("<b>Answered:</b> approved as written, 2026-12-24") == 2
     pack = (REPO / "docs/review/sitting-2-pack.md").read_text()

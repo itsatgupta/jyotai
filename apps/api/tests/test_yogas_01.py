@@ -49,7 +49,6 @@ from astrologer.knowledge.owner_approval import (
 )
 from astrologer.knowledge.yoga_interpretation import (
     CONDITION_SOURCES,
-    NO_VERSE_LOCATED,
     YOGA_SOURCES,
     ReviewerApproval,
     YogaInterpretationCorpus,
@@ -343,6 +342,8 @@ def _all_texts(result: Any) -> list[str]:
 
 @pytest.mark.usefixtures("before_v11_reviewed")
 def test_one_synthetic_chart_meets_one_yoga_of_every_family() -> None:
+    from astrologer.application import yogas as yogas_app
+
     result = build_yogas(_birth_chart(ALL_FAMILIES_BIRTH))
     assert {y.family for y in result.yogas} == set(YogaFamily)
     assert result.calculation_version == YOGAS_VERSION
@@ -351,7 +352,8 @@ def test_one_synthetic_chart_meets_one_yoga_of_every_family() -> None:
     assert all(reading_violation(reading.text) is None for reading in result.readings)
     for item in result.yogas:
         assert item.condition == CONDITIONS[item.kind] and item.name == NAMES[item.kind]
-        assert item.source_ids or item.source_note == NO_VERSE_LOCATED
+        # The wording of the replayed release (``before_v130``).
+        assert item.source_ids or item.source_note == yogas_app.NO_VERSE_LOCATED
         assert set(item.source_ids) == set(CONDITION_SOURCES[item.kind])
     for text in _all_texts(result):
         assert yoga_wording_violation(text) is None, text

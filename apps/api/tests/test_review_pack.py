@@ -181,5 +181,8 @@ def test_wealth_rules_and_reviewer_questions_are_in_the_pack() -> None:
     questions = pack[pack.index("## Questions for the reviewer") :]
     for title, text in REVIEWER_QUESTIONS:
         assert title in questions and text in questions
-    assert questions.count("Answer: ______________________________") == len(REVIEWER_QUESTIONS)
+    # NEXT-V130: answered, but for the three that ask for the wording of held rules.
+    assert questions.count("Answer: ______________________________") == 3
+    answered = questions.count("Answer: approved as currently implemented, 2026-12-25")
+    assert answered == len(REVIEWER_QUESTIONS) - 3
     assert "दारकारक" in questions and "दारा सप्तमभावतः" in questions
