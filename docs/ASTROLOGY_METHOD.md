@@ -1966,7 +1966,8 @@ No yoga is weighed, ranked, called strong or weak, or cancelled; the list's orde
 the like) are not detected or shown. **Not checked:** combustion (except in Gajakesari yoga's second clause, whose verse
 names it), strength, a lord that also owns a dusthana (Santhanam
 Ch. 34 v.15), a single planet that rules both a kendra and a trikona (no Raja yoga by itself here), and every further
-form or variant above. Each is a question for Pandit Shastri (`docs/review/yoga-review-pack.md`, Part 1).
+form or variant above. Pandit Shastri approved each as currently implemented on
+2026-12-25 (`docs/review/yoga-review-pack.md`, Part 1).
 
 **Where shown.** The chart page ("Yogas in your chart", `POST /api/v1/yogas`, stateless); beside a Career answer the
 Raja, Neecha Bhanga Raja and Viparita Raja yogas, beside a Wealth answer the Dhana yogas (a display choice; the answer's
@@ -2123,3 +2124,16 @@ aspect extension, or vv.90–95's relative-house/adverse-condition clauses. Its 
 status-related timing context only; it does not establish employment, promotion, a government
 position, salary or wealth increase, authority acquisition, any exact event or date, or predictive
 certainty.
+
+## The methods as implemented, approved (NEXT-V130, 2026-12-25)
+
+Pandit Shastri answered the open questions of method in the review packs, relayed by the owner: **approved as currently implemented**.
+No calculation changed. It covers the koota tables and their variants, the conditions of the yogas, the combustion orbs and their
+units, the counting and scope of transits, the two horas (the cyclical one is not used), the D4 beside a Property answer, the D7
+against the edition's table slips, the direction of the D24, vargottama outside the D9, the smaller questions on P2-P5, and the area
+tags and kārakas of the final review pack.
+
+- **Record:** `knowledge/data/jyotish-method-answers.json`, 47 questions, each bound to the SHA-256 of its text as printed: a question
+  that changes is open again. `knowledge/method_answers.py` reads it; `knowledge/review_status.py` words the evidence from it.
+- **It is an approval of what JyotAI does.** It is not a page check of a source and names no verse, and no text says otherwise.
+- **Not answered:** questions 3, 10 and 14 of the final review pack, which ask for the wording of held verses.

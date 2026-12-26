@@ -60,6 +60,7 @@ from astrologer.knowledge.matching_interpretation import (
     ReviewerApproval,
     active_matching_interpretation,
 )
+from astrologer.knowledge.method_answers import pack_answer
 from astrologer.knowledge.owner_approval import (
     OPEN_FOR_REVIEW,
     pack_state_line,
@@ -163,6 +164,8 @@ VARIANTS: Final[dict[Koota, tuple[str, str]]] = {
     ),
 }
 
+MARS_QUESTION: Final = "Is this wording acceptable as a neutral statement of the calculated facts?"
+
 
 def _table(koota: Koota) -> list[str]:
     if koota == Koota.VARNA:
@@ -265,7 +268,7 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
             "",
             f"**Question:** {question}",
             "",
-            "Your answer:",
+            pack_answer(f"matching.{koota.value}", question),
             "",
         ]
     lines += [
@@ -278,9 +281,9 @@ def render(corpus: MatchingInterpretationCorpus) -> str:
         "no verdict about Mars for marriage. The match shows only where Mars is placed in each "
         'chart, counted from the Lagna, the Moon and Venus, as calculated facts."',
         "",
-        "**Question:** Is this wording acceptable as a neutral statement of the calculated facts?",
+        f"**Question:** {MARS_QUESTION}",
         "",
-        "Your answer:",
+        pack_answer("matching.mars", MARS_QUESTION),
         "",
         "## Part 3. Readings of the kootas and the total",
         "",

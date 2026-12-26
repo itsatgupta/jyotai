@@ -20,9 +20,22 @@ def general_approvals_v4() -> general_approval.GeneralApprovalRegister:
     return register.model_copy(update={"version": "v4", "items": items})
 
 
+def hindi_v6() -> hindi_expert_texts.HindiExpertCorpus:
+    """NEXT-V130: the Hindi record of release 1.2.6, the Hindi of the 67 readings owner-approved
+    with his confirmation pending."""
+    corpus = hindi_expert_texts.load_corpus()
+    records = tuple(
+        item.model_copy(update={"status": OWNER_APPROVED, "approval": None})
+        if hindi_expert_texts.is_reading_hindi(item)
+        else item
+        for item in corpus.records
+    )
+    return corpus.model_copy(update={"version": "v6", "records": records})
+
+
 def hindi_v5() -> hindi_expert_texts.HindiExpertCorpus:
     """NEXT-V124: the Hindi record of release 1.2.3, the two texts of P1 and P6 owner-approved."""
-    corpus = hindi_expert_texts.load_corpus()
+    corpus = hindi_v6()
     records = tuple(
         item.model_copy(update={"status": OWNER_APPROVED, "approval": None})
         if is_settled_hindi(item)

@@ -13,6 +13,10 @@ OWNER_APPROVED_NOTE: Final = (
     "नियमों के पाठ, उनके सरल शब्दों में अर्थ, टिप्पणियाँ और व्याख्याएँ यहाँ हिंदी में हैं। इस हिंदी का कुछ भाग "
     "संचालक द्वारा स्वीकृत है और उस पर पंडित शास्त्री की पुष्टि लंबित है।"
 )
+READINGS_HINDI_REVIEWED_NOTE: Final = (
+    "यहाँ दिखाई गई व्याख्याओं की हिंदी: पंडित शास्त्री द्वारा समीक्षित · {D1}।"
+)
+"""NEXT-V130: the Hindi of the readings, confirmed by the reviewer after the English was."""
 
 TEXTS: Final[tuple[Text, ...]] = (
     # Labels and lead-ins.
@@ -34,6 +38,10 @@ TEXTS: Final[tuple[Text, ...]] = (
         "The rule texts, their plain words, the commentaries and the readings are in Hindi here. "
         "Part of this Hindi is owner-approved, with Pandit Shastri's confirmation of it pending.",
         OWNER_APPROVED_NOTE,
+    ),
+    (
+        "The Hindi of the readings shown here: Reviewed by Pandit Shastri · {D}.",
+        READINGS_HINDI_REVIEWED_NOTE,
     ),
     # NEXT-V1-ENABLE-ALL (DRAFT): the label of a reading shown before his itemised review.
     (

@@ -22,6 +22,8 @@ class Localization(BaseModel):
     # NEXT-V1-ENABLE-ALL: the Hindi of a rule text, its plain words or a commentary is shown on the
     # owner's approval, Pandit Shastri's review pending: one note says so.
     owner_approved_note: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-V130: a reading's Hindi is shown, which Pandit Shastri confirmed: his label, its date.
+    hindi_reviewed_note: str | None = Field(default=None, exclude_if=lambda value: value is None)
     untranslated: tuple[str, ...] = ()
     fallback: Literal["english"] | None = None
 

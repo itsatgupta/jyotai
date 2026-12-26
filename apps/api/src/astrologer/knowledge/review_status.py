@@ -7,8 +7,7 @@ Instead the evidence of a ``REVIEWER_APPROVED`` item is worded here, when it is 
 register: the item's own review (approved individually) or the register's (approved with the packs,
 as a whole) and its date.  A DRAFT item, or one under the general approval, keeps its words.
 
-Only the review status is worded anew.  Questions of method that are still open (which domain a
-term belongs to, the source's page check) stay as recorded.
+Only the review status is worded anew.
 
 NEXT-V126 (owner, 2026-12-25), in the same way, for what else is no longer true:
 
@@ -19,6 +18,11 @@ NEXT-V126 (owner, 2026-12-25), in the same way, for what else is no longer true:
 * a commentary no longer says that JyotAI does not calculate nīca-bhaṅga (it checks one condition of
   it since NEXT-YOGAS-01), and a source it cites is no longer called provisional once it is reviewed
   (:func:`commentary_as_now`).
+
+NEXT-V130: on 2026-12-25 he approved the packs' open questions of method "as currently implemented"
+(``knowledge.method_answers``), so a reviewed item's evidence says that in place of each question
+(:data:`METHODS_ANSWERED`).  He approved the method: no page check of his own is recorded, and the
+notes on the seven Career timing readings say so.
 """
 
 import re
@@ -32,6 +36,7 @@ from astrologer.knowledge.general_approval import (
     Item,
     item_identity,
 )
+from astrologer.knowledge.method_answers import methods_approved_on
 from astrologer.knowledge.owner_approval import display_date
 from astrologer.knowledge.provisional import (
     PROVISIONAL_AUTHOR_AI_DRAFTED,
@@ -73,6 +78,64 @@ _ANSWERED: Final = (
         "Pandit Shastri was asked to decide, and approved the reading as written on {date}.",
     ),
     ("and is asked to decide it.", "and approved it as written on {date}."),
+)
+# NEXT-V130: each question of method in a reviewed item's evidence, and his answer to it.
+METHODS_ANSWERED: Final[tuple[tuple[str, str], ...]] = (
+    (
+        "the source is not yet verified by the reviewer.",
+        "on {date} Pandit Shastri approved the method as currently implemented; no page check of "
+        "his own is recorded.",
+    ),
+    (
+        "the expert review decides whether it is a Property or a Wealth clause.",
+        "Pandit Shastri was asked whether it is a Property or a Wealth clause, and on {date} "
+        "approved it as currently implemented (Property).",
+    ),
+    (
+        "Whether a verse applies unchanged to every chart is for the expert review.",
+        "Pandit Shastri was asked whether a verse applies unchanged to every chart, and on "
+        "{date} approved this use, as currently implemented.",
+    ),
+    (
+        "Whether the term applies unchanged to every chart is for the expert review.",
+        "Pandit Shastri was asked whether the term applies unchanged to every chart, and on "
+        "{date} approved this use, as currently implemented.",
+    ),
+    (
+        "the expert review decides whether it belongs to Wealth, to another domain, or to none.",
+        "Pandit Shastri was asked whether it belongs to Wealth, to another domain, or to none, and "
+        "on {date} approved it as currently implemented (Wealth).",
+    ),
+    (
+        "that conflict is a question for the reviewer in the review pack and is not used here.",
+        "that conflict is not used here, which Pandit Shastri approved on {date} as currently "
+        "implemented.",
+    ),
+    (
+        "points the same way and is left for the expert review.",
+        "points the same way and is not used.",
+    ),
+    (
+        "; the reviewer is asked.",
+        "; Pandit Shastri was asked, and on {date} approved this as currently implemented.",
+    ),
+    (
+        "Mars is not used (a review-pack question).",
+        "Mars is not used, which Pandit Shastri approved on {date} as currently implemented.",
+    ),
+    (
+        "this record lets an Education answer show it until the expert decides whether the "
+        "admitted term may be tagged Education (review-pack question).",
+        "this record lets an Education answer show it. Pandit Shastri was asked whether the "
+        "admitted term may be tagged Education instead, and on {date} approved the record "
+        "as currently implemented.",
+    ),
+    (
+        "whether it covers learning in general or the named branches only is a review-pack "
+        "question.",
+        "Pandit Shastri was asked whether it covers learning in general or the named branches "
+        "only, and on {date} approved it as currently implemented (learning in general).",
+    ),
 )
 # "Domain tag: Wealth (provisional)." and "the separate provisional Wealth and Property records".
 _TAG: Final = re.compile(r" \(provisional\)")
@@ -193,13 +256,18 @@ def as_reviewed(register: GeneralApprovalRegister, item: Item) -> ProvisionalJus
     if review is None or scope is None:
         return justification
     date = display_date(review.approved_on)
+    methods = methods_approved_on()
 
     def worded(text: str) -> str:
         text = text.replace(CAREER_TIMING_WORDING_NOTE, _WORDING[scope].format(date=date))
         if scope == "individual":
             for asked, answered in _ANSWERED:
                 text = text.replace(asked, answered.format(date=date))
-        return _RECORD.sub("", _TAG.sub("", text)).replace(_FLAG, "")
+        text = _RECORD.sub("", _TAG.sub("", text)).replace(_FLAG, "")
+        if methods is not None:
+            for question, answer in METHODS_ANSWERED:
+                text = text.replace(question, answer.format(date=methods))
+        return text
 
     notes = justification.transcription_notes
     return justification.model_copy(

@@ -472,26 +472,28 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V123,
         NEW_IN_V125,
         NEW_IN_V126,
+        NEW_IN_V130,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
-    # NEXT-V126 (2026-12-25): the 23 of NEXT-V125 and its own six; nothing awaits the owner.
+    # NEXT-V126 and NEXT-V130 (2026-12-25) recorded theirs; nothing awaits the owner.
     assert set(fresh.values()) == {0}
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
-    gone = {"H1": 5 + 4, "H2": 4, "H4": 1, "H5": 7}
+    # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
+    gone = {"H1": 5 + 4 + 2, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
     assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1578
     given = hindi_review.approvals()
     for part in parts:
         assert hindi_review.approved_on(part) == (
             ", ".join(sorted({str(batch["approved_on"]) for batch in given[part.section_id]}))
-            if part.section_id in NEW_IN_V125
+            if part.section_id in NEW_IN_V125 | NEW_IN_V130
             else "2026-12-23, 2026-12-24"
             if part.section_id in NEW_IN_V11_REVIEWED
             else "2026-12-23"
         )
-        if part.section_id in NEW_IN_V125:
+        if part.section_id in NEW_IN_V125 | NEW_IN_V130:
             assert given[part.section_id][-1]["approved_on"] == "2026-12-25"
         later = [batch[part.section_id] for batch in added if part.section_id in batch]
         batches = [len(batch["text_sha256"]) for batch in given[part.section_id]]  # type: ignore[arg-type]
@@ -549,6 +551,9 @@ NEW_IN_V125: dict[str, int] = {"H1": 7, "H2": 8, "H5": 8}
 # NEXT-V126: "Translation" and "Draft translation" (H1); the author line, with a date and pending,
 # and the source of a commentary that cites a reviewed reading, in two forms (H2).
 NEW_IN_V126: dict[str, int] = {"H1": 2, "H2": 4}
+# NEXT-V130: the About page's "Hindi" (H1), the note on the readings' Hindi (H4), the notes on the
+# D2 (whole and by sentence), the D24 and a yoga with no verse located (H5).
+NEW_IN_V130: dict[str, int] = {"H1": 1, "H4": 1, "H5": 4}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -586,7 +591,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
 
     record = tmp_path / "record.json"
     sheet = hindi_review.render(record=record).replace(
-        "- [ ] Approve all 36 texts of H4 as written", "- [x] Approve all 36 texts of H4 as written"
+        "- [ ] Approve all 37 texts of H4 as written", "- [x] Approve all 37 texts of H4 as written"
     )
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["approved"] == ["H4"] and "H1" in outcome["unticked"]
@@ -594,7 +599,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     assert data["label"] == "owner-approved, not independently certified"
     h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
     assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
-    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 36
+    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 37
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
     assert hindi_review.new_texts(changed, data["approvals"]) == (("x", "बदला हुआ"),)
@@ -636,7 +641,7 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
     assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2027-01-05"
-    assert len(given["H5"]) == 4 and len(given["H5"][3]["text_sha256"]) == fresh
+    assert len(given["H5"]) == 5 and len(given["H5"][4]["text_sha256"]) == fresh
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:

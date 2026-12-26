@@ -559,11 +559,11 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
     (
         "No verse naming this condition was found in the BPHS edition JyotAI uses or in "
-        "Phaladeepika (chapters {NUM} and {NUM}); it is the condition commonly given, and its "
-        "source is with the expert reviewer.",
+        "Phaladeepika (chapters {NUM} and {NUM}); it is the condition commonly given, and on "
+        "{D} Pandit Shastri approved it as JyotAI checks it.",
         "इस शर्त का नाम लेने वाला कोई श्लोक JyotAI द्वारा प्रयुक्त BPHS संस्करण में या फलदीपिका "
-        "(अध्याय {NUM1} और {NUM2}) में नहीं मिला; यह आम तौर पर दी जाने वाली शर्त है, और इसका "
-        "स्रोत विशेषज्ञ समीक्षक के पास है।",
+        "(अध्याय {NUM1} और {NUM2}) में नहीं मिला; यह आम तौर पर दी जाने वाली शर्त है, और {D1} "
+        "को पंडित शास्त्री ने इसे वैसे ही स्वीकृत किया जैसे JyotAI इसे जाँचता है।",
     ),
     (
         "A lord of the {NL} house and a lord of the {NL} house, two different planets, are "
@@ -1251,9 +1251,11 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
     (
         "v.{NUM}'s last line (two rounds of the signs from {S}) is read by some as a different, "
-        "cyclical hora: a question for Pandit Shastri.",
+        "cyclical hora; JyotAI does not use it, and on {D} Pandit Shastri approved the method as "
+        "implemented.",
         "श्लोक {NUM1} की अंतिम पंक्ति ({S1} से राशियों के दो चक्कर) को कुछ लोग एक अलग, चक्रीय "
-        "होरा के रूप में पढ़ते हैं: यह पंडित शास्त्री के लिए एक प्रश्न है।",
+        "होरा के रूप में पढ़ते हैं; JyotAI उसका प्रयोग नहीं करता, और {D1} को पंडित शास्त्री ने यह "
+        "विधि, जैसी लागू है वैसी ही, स्वीकृत की।",
     ),
     (
         "The edition's printed table has two cells that differ from the verse ({S}'s {N} part, "
@@ -1266,10 +1268,12 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "The edition's Hindi applies विलोमेन (in reverse) to the order of the deities (from "
         "Bhima backwards), and its table counts the signs forward from {S}; a reading that "
-        "counts the signs backwards in an even sign is a variant, a question for Pandit Shastri.",
+        "counts the signs backwards in an even sign is a variant; JyotAI does not use it, and "
+        "on {D} Pandit Shastri approved the method as implemented.",
         "संस्करण का हिंदी पाठ विलोमेन (उलटे क्रम में) को देवताओं के क्रम पर लागू करता है (भीम से "
         "पीछे की ओर), और उसकी सारणी राशियों को {S1} से आगे गिनती है; सम राशि में राशियों को पीछे "
-        "की ओर गिनने वाला पाठ एक पाठांतर है, पंडित शास्त्री के लिए एक प्रश्न।",
+        "की ओर गिनने वाला पाठ एक पाठांतर है; JyotAI उसका प्रयोग नहीं करता, और {D1} को पंडित "
+        "शास्त्री ने यह विधि, जैसी लागू है वैसी ही, स्वीकृत की।",
     ),
     (
         "{P} is not your {N} lord and is not in the same sign as {P}.",
@@ -1435,13 +1439,13 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "The verse names the lords of the halves ({P} and {P}); the D2 chart draws {P}'s hora as "
         "{S} and {P}'s as {S}, the signs they rule (a drawing convention). v.{NUM}'s last line "
-        "(two rounds of the signs from {S}) is read by some as a different, cyclical hora: a "
-        "question for Pandit Shastri.",
+        "(two rounds of the signs from {S}) is read by some as a different, cyclical hora; "
+        "JyotAI does not use it, and on {D} Pandit Shastri approved the method as implemented.",
         "श्लोक दोनों आधों के स्वामियों ({P1} और {P2}) का नाम लेता है; D2 कुंडली {P3} की होरा को "
         "{S1} और {P4} की होरा को {S2} के रूप में दिखाती है, वे राशियाँ जिनके वे स्वामी हैं "
         "(चित्रण की एक परंपरा)। श्लोक {NUM1} की अंतिम पंक्ति ({S3} से राशियों के दो चक्कर) को "
-        "कुछ लोग एक अलग, चक्रीय होरा के रूप में पढ़ते हैं: यह पंडित शास्त्री के लिए एक प्रश्न "
-        "है।",
+        "कुछ लोग एक अलग, चक्रीय होरा के रूप में पढ़ते हैं; JyotAI उसका प्रयोग नहीं करता, और {D1} "
+        "को पंडित शास्त्री ने यह विधि, जैसी लागू है वैसी ही, स्वीकृत की।",
     ),
     (
         '"Transits now" on your chart page shows every planet\'s transit as calculated facts, '

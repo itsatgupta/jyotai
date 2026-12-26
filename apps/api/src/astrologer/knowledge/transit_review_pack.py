@@ -40,6 +40,7 @@ from astrologer.astrology.combustion import (
     RETROGRADE_ORBS,
 )
 from astrologer.composition.transit_guard import transit_reading_violation
+from astrologer.knowledge.method_answers import pack_answer
 from astrologer.knowledge.owner_approval import (
     OPEN_FOR_REVIEW,
     pack_state_line,
@@ -202,7 +203,7 @@ def render(corpus: TransitInterpretationCorpus) -> str:
         if index == 5:
             lines += ["Sources:", "", *_source_block("phaladeepika.26.5")]
             lines += _source_block("phaladeepika.26.7")
-        lines += [f"**Question:** {question}", "", "Your answer:", ""]
+        lines += [f"**Question:** {question}", "", pack_answer(f"transit.{index}", question), ""]
     lines += [
         'The consultation\'s reply to a verdict question ("Is Saturn bad for me?") reads: '
         + VERDICT_LINE.format(

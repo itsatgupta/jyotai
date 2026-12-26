@@ -44,7 +44,11 @@ from astrologer.localization.patterns import Entry, Rendering, fill
 from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
 from astrologer.localization.texts_notices import AUTHOR_PREFIX, EVIDENCE_NOTICES
-from astrologer.localization.texts_panel import OWNER_APPROVED_NOTE, SOME_ENGLISH_NOTE
+from astrologer.localization.texts_panel import (
+    OWNER_APPROVED_NOTE,
+    READINGS_HINDI_REVIEWED_NOTE,
+    SOME_ENGLISH_NOTE,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -379,6 +383,16 @@ def _record_expert(value: Any, ctx: _Context) -> Any:
     return value
 
 
+def _hindi_reviewed_note(shown: list[ApprovedHindi]) -> str | None:
+    """NEXT-V130: that Pandit Shastri reviewed the Hindi of the readings shown, with the date (the
+    date beside a reading's label is that of the reading itself)."""
+    dates = [item.confirmed_on for item in shown if item.confirmed_on is not None]
+    if not dates:
+        return None
+    on = max(dates)
+    return READINGS_HINDI_REVIEWED_NOTE.format(D1=f"{on.day} {MONTHS[f'{on:%b}']} {on.year}")
+
+
 def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localization]:
     """The Hindi copy of a response's JSON and its ``localization`` block.
 
@@ -408,6 +422,7 @@ def localize_payload(payload: dict[str, Any]) -> tuple[dict[str, Any], Localizat
         if approved_hindi()
         else PENDING_NOTE,
         owner_approved_note=OWNER_APPROVED_NOTE if any(a.review_pending for a in shown) else None,
+        hindi_reviewed_note=_hindi_reviewed_note(shown),
         untranslated=tuple(dict.fromkeys(ctx.untranslated)),
     )
 

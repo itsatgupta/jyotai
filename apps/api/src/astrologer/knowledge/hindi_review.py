@@ -298,9 +298,9 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
         "that must name what they decline (the health, distress and children lines) use those "
         "words. Routing never depends on the language.",
         "- Not here: admitted rule texts, their paraphrases, the astrologer's commentaries and "
-        "the readings under general approval. The Hindi of the first three is in Pandit Shastri's "
-        "pack (`docs/review/hindi-review-pack.md`) and shown on your approval of 2026-12-23 with "
-        "one note that his review is pending; a text with no Hindi yet stays in English.",
+        "the readings. Pandit Shastri reviewed their Hindi: that of the readings on 2026-12-25 "
+        "(`docs/review/hindi-readings-pack.md`), the rest on 2026-12-23 and 2026-12-24 "
+        "(`docs/review/hindi-review-pack.md`); a text with no Hindi yet stays in English.",
         "",
     ]
     for part in parts:

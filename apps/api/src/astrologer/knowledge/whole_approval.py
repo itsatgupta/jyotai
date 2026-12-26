@@ -22,6 +22,10 @@ What it does not do:
 
 NEXT-V124: his answer on P1 and P6 ("approved as written") is recorded with ``--settle``: both, and
 the Hindi of their plain words, become ``REVIEWER_APPROVED`` with the answer's own date.
+
+NEXT-V130: his confirmation of the Hindi of the 67 readings is recorded with
+``--confirm-readings``.  A text whose English or Hindi a guard refuses, or that the fear rule holds,
+is not recorded, and is named.
 """
 
 import argparse
@@ -205,14 +209,62 @@ def settle_hindi(
     return corpus.model_copy(update=changed)
 
 
+def confirm_readings(
+    corpus: hindi_expert_texts.HindiExpertCorpus, *, approved_on: date, channel: str
+) -> tuple[hindi_expert_texts.HindiExpertCorpus, list[str], list[str]]:
+    """NEXT-V130: the Hindi record with the readings' Hindi ``REVIEWER_APPROVED`` as drafted, the
+    items approved and the ones refused."""
+    approval = hindi_expert_texts.HindiApproval(
+        reviewer=REVIEWER_NAME, approved_on=approved_on, channel=channel, edited=False
+    )
+    records, approved, refused = [], [], []
+    for record in corpus.records:
+        if record.status in OPEN_FOR_REVIEW and hindi_expert_texts.is_reading_hindi(record):
+            words = hindi_expert_texts.unexcepted_words(record.english, record.draft)
+            problem = (
+                "held by the fear rule"
+                if record.source_id in HOLDS
+                else fear_sweep_violation(record.english) or ", ".join(words)
+            )
+            if problem:
+                refused.append(f"{record.item_id}: {problem}")
+            else:
+                approved.append(record.item_id)
+                record = record.model_copy(
+                    update={
+                        "status": "REVIEWER_APPROVED",
+                        "hindi": record.draft,
+                        "hindi_sha256": hindi_expert_texts.sha256(record.draft),
+                        "approval": approval,
+                    }
+                )
+        records.append(record)
+    if not approved:
+        return corpus, approved, refused
+    changed = {"version": _next(corpus.version), "records": tuple(records)}
+    return corpus.model_copy(update=changed), approved, refused
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Record the approval of the packs as a whole.")
     parser.add_argument("--approved-on", type=date.fromisoformat, required=True)
     parser.add_argument("--channel", required=True, help="how the decision reached engineering")
     parser.add_argument("--settle", action="store_true", help="record the answer on P1 and P6")
+    parser.add_argument(
+        "--confirm-readings", action="store_true", help="record his approval of the readings' Hindi"
+    )
     args = parser.parse_args(argv)
     on, channel = args.approved_on, args.channel
     register = general_approval.active_general_approvals()
+    if args.confirm_readings:
+        confirmed, approved, refused = confirm_readings(
+            hindi_expert_texts.load_corpus(), approved_on=on, channel=channel
+        )
+        if not approved and not refused:
+            parser.error("the readings' Hindi is already confirmed")
+        hindi_expert_texts.write_corpus(confirmed)
+        print(json.dumps({"reviewed": len(approved), "refused": refused}, ensure_ascii=False))
+        return 0
     if args.settle:
         if all(i.status == "REVIEWER_APPROVED" for i in register.items if i.item_id in UNSETTLED):
             parser.error("the answer on P1 and P6 is already recorded")

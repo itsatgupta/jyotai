@@ -160,7 +160,8 @@ def test_step_0_part_f_and_e58_to_e60_are_owner_approved_on_2026_12_20() -> None
     sheet = SHEET.read_text()
     assert 'Part F** (NEXT-TRANSITS-01): the texts of "Transits now"' in sheet
     assert "40 of 40 owner-approved (2026-12-20, 2026-12-25). Nothing to tick." in sheet
-    assert "60 of 60 owner-approved (2026-12-20). Nothing to tick." in sheet
+    # NEXT-V130 worded one of them anew (2026-12-25).
+    assert "60 of 60 owner-approved (2026-12-20, 2026-12-25). Nothing to tick." in sheet
     owner = (REPO / "docs/review/plain-words-review.owner-2026-12-20-vargas.md").read_text()
     assert "approve all 40 Part F transit texts and E58–E60" in owner
 
@@ -604,7 +605,10 @@ def test_the_pack_is_current_and_only_the_reviewers_ticks_make_one_reviewed() ->
     assert "- [ ] Approve\n" not in PACK.read_text()  # NEXT-V11-REVIEWED: none is open
     corpus = before_whole_approval(shipped)
     pack = render(corpus)
-    assert pack.count("- [ ] Approve\n") == 4 and pack.count("\nYour answer:\n") == 6
+    assert pack.count("- [ ] Approve\n") == 4
+    # NEXT-V130: the six questions of method are answered.
+    assert pack.count("Your answer: **approved as currently implemented, 2026-12-25") == 6
+    assert "\nYour answer:\n" not in pack
     assert PACK_PDF.exists() and PACK_PDF.stat().st_size > 10_000
     ticked = pack.replace("- [ ] Approve\n", "- [x] Approve\n", 1)
     updated, outcome = apply_review(ticked, corpus, approved_on=date(2026, 12, 20))

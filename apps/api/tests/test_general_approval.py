@@ -616,7 +616,7 @@ def test_the_itemised_review_pack_has_a_verdict_space_for_every_newly_shown_item
         # Its own entry is the last mention (K21 also names the rule it accompanies).
         section = pack[pack.rindex(f"`{identity}`") :]
         section = section[: section.find("\n### ") if "\n### " in section else None]
-        if "**Answered:** approved as written" not in section:  # NEXT-V124: P1 and P6
+        if "**Answered:** approved as " not in section:  # NEXT-V124: P1, P6; NEXT-V130: P2-P5
             assert "- [ ] Approve" in section and "- [ ] Reject" in section, identity
         assert item.statement in section
         if isinstance(item, CareerTimingReading):

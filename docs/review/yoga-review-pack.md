@@ -44,13 +44,13 @@ Note: A variant: here a conjunction counts in a kendra or a trikona only, and a 
 
 **Question:** JyotAI counts a relation of a kendra lord (1st, 4th, 7th, 10th) and a trikona lord (5th, 9th, as the edition's Hindi glosses v.24) when they are in one sign, aspect each other, or are each in the other's sign (three of v.11's four kinds; a one-way aspect is not counted). Should the one-way aspect count? Should a conjunction count anywhere (v.24) or only in a kendra or trikona (Santhanam Ch. 34 vv. 11-12)? Should a lord that also owns the 6th, 8th or 12th be set aside (Ch. 34 v.15)? A single planet that rules both a kendra and a trikona is not counted as a Raja yoga by itself: is that right?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.2. Dhana yoga
 
 - **Dhana yoga**: A lord of the 2nd or 11th house and a lord of the 1st, 5th or 9th house, two different planets, are related: in the same sign, aspecting each other, or each in a sign the other rules.
 
-Source of the condition: No verse naming this condition was found in the BPHS edition JyotAI uses or in Phaladeepika (chapters 6 and 7); it is the condition commonly given, and its source is with the expert reviewer.
+Source of the condition: No verse naming this condition was found in the BPHS edition JyotAI uses or in Phaladeepika (chapters 6 and 7); it is the condition commonly given, and on 25 Dec 2026 Pandit Shastri approved it as JyotAI checks it.
 
 Variants and further verses:
 
@@ -62,7 +62,7 @@ Note: The edition's chapter on Dhana yogas gives twelve particular combinations 
 
 **Question:** No verse was found for the rule JyotAI checks (a lord of the 2nd or 11th related to a lord of the 1st, 5th or 9th). Which source does your tradition use? The edition's धनयोगाध्यायः gives twelve other combinations (vv. 1-12): should JyotAI check those instead, or as well? Does v.26 of राजयोगादिफलाध्यायः (no yoga from the Lagna lord with the 2nd lord) set aside a 1st-lord with 2nd-lord Dhana yoga?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.3. Gajakesari yoga
 
@@ -87,17 +87,17 @@ Note: A variant with more conditions; JyotAI does not check it.
 
 **Question:** JyotAI checks both clauses of अनेकयोगाध्यायः v.1: Jupiter in the 1st, 4th, 7th or 10th sign from the Moon, the 1st included; and (since NEXT-TRANSITS-01) the Moon aspected by Venus, Jupiter and Mercury, none of them debilitated or combust, all three as the edition's Hindi reads it (शुक्र, गुरु और बुध से; combustion orbs in the transit pack, 1.1). Should the 1st (Jupiter with the Moon) count? Is 'all three' right? Should the Santhanam variant (from the Lagna too; a benefic conjunction or aspect; not debilitated, combust or in an enemy's sign) be checked?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.4. Budhaditya yoga
 
 - **Budhaditya yoga**: The Sun and Mercury are in the same sign.
 
-Source of the condition: No verse naming this condition was found in the BPHS edition JyotAI uses or in Phaladeepika (chapters 6 and 7); it is the condition commonly given, and its source is with the expert reviewer.
+Source of the condition: No verse naming this condition was found in the BPHS edition JyotAI uses or in Phaladeepika (chapters 6 and 7); it is the condition commonly given, and on 25 Dec 2026 Pandit Shastri approved it as JyotAI checks it.
 
 **Question:** No verse naming this yoga was found. Which source does your tradition use, and with what condition (a degree limit; Mercury not combust: JyotAI now calculates combustion, but applies it only where a cited condition names it)? Since Mercury stays within about 28 degrees of the Sun, the two share a sign in many charts: should JyotAI show it at all without a further condition?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.5. Pancha Mahapurusha yogas (Ruchaka, Bhadra, Hamsa, Malavya, Sasa)
 
@@ -125,7 +125,7 @@ Note: The verses also give body measurements, a region ruled, a lifespan and, fo
 
 **Question:** JyotAI counts the kendra from the Lagna only (BPHS Ch. 75 vv. 1-2). Phaladeepika 6.4 counts from the Moon too: should JyotAI? No chapter on these yogas was found in the Hindi edition JyotAI uses: is there one under another name?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.6. Neecha Bhanga Raja yoga
 
@@ -141,7 +141,7 @@ Note: Slokas 27-29 give further forms (the two lords in mutual kendras; an aspec
 
 **Question:** JyotAI checks Phaladeepika 7.26: the lord of the debilitation sign, or the lord of the planet's exaltation sign, in a kendra from the Lagna or the Moon. Two choices are engineering's: the debilitated planet itself is not counted as a lord (Mercury, exalted in its own Virgo), and the Moon is not counted from itself. Are both right? Should slokas 27-29, or the edition's own verses on a debilitated planet aspecting the Lagna (राजयोगाध्यायः), be checked too?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.7. Viparita Raja yogas (Harsha, Sarala, Vimala)
 
@@ -159,7 +159,7 @@ Note: As printed on the OCR page ('2 th' is likely '8th', 'harpayoga' Harsha). T
 
 **Question:** JyotAI checks Phaladeepika 6.57: the 6th lord (Harsha), the 8th lord (Sarala) or the 12th lord (Vimala) in the 6th, 8th or 12th, its own house included. Some texts count only a lord in another of these houses: which does your tradition use? Is 'Viparita Raja yoga' the right name for the three together?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### Not detected
 

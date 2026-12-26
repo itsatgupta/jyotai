@@ -186,7 +186,7 @@ def test_the_held_career_rule_says_its_wording_is_withheld() -> None:
 def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
     corpus = hindi_expert_texts.load_corpus()
     status = Counter(r.status for r in corpus.records)
-    assert status == {"REVIEWER_APPROVED": 118, "HELD": 4, "OWNER_APPROVED_REVIEW_PENDING": 67}
+    assert status == {"REVIEWER_APPROVED": 118 + 67, "HELD": 4}  # NEXT-V130: the 67 readings
     shown = hindi_expert_texts.approved_hindi()
     for load, _, _ in PACKS.values():
         readings = load().shown()
@@ -194,7 +194,7 @@ def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
             assert shown[reading.text].hindi == READING_DRAFTS[reading.reading_id]
     pack = (REPO / "docs/review/hindi-readings-pack.md").read_text()
     assert pack == render_open()
-    assert pack.count("- [ ] Approve (स्वीकृत)") == 67  # NEXT-V124: P1 and P6's two reviewed
+    assert "- [ ]" not in pack and pack.count("Reviewed by Pandit Shastri, 2026-12-25") == 67
     for item_id, text in READING_DRAFTS.items():
         assert text in pack
         assert not is_held(item_id)  # no Hindi is drafted for a held reading

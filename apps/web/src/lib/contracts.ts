@@ -114,6 +114,8 @@ export type Localization = {
   pending_note?: string | null;
   // NEXT-V1-ENABLE-ALL: the Hindi of the rule texts is owner-approved, the expert's review pending.
   owner_approved_note?: string | null;
+  // NEXT-V130: a reading's Hindi is shown, which Pandit Shastri reviewed; with the date.
+  hindi_reviewed_note?: string | null;
   untranslated: string[];
   fallback?: "english" | null;
 };

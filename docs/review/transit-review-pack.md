@@ -37,7 +37,7 @@ Source: **Surya Siddhanta, Ebenezer Burgess's translation (1860), as reproduced 
 
 **Question:** Are these the orbs your tradition uses? Is longitude right for degrees of time? Should the smaller orbs of Mercury and Venus apply whenever they are retrograde? Should the Moon be called combust at all?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.2. Combustion in Gajakesari yoga
 
@@ -45,7 +45,7 @@ JyotAI now checks the second clause of अनेकयोगाध्याय�
 
 **Question:** Is 'all three' right, or does any one of them suffice? Does a planet in the Moon's sign count? Should the 'and the like' (आदि) of the Hindi add any other condition?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.3. Transits from the Lagna and from the Moon
 
@@ -61,7 +61,7 @@ Note: Transits are counted from the Moon's sign (the Janma Rasi).
 
 **Question:** Is it right to show the count from the Lagna as well, or only from the Moon? Should a planet's degree within the sign matter for when its transit applies?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.4. Saturn from the Moon (Sade Sati, Dhaiya)
 
@@ -77,7 +77,7 @@ Note: A general sloka on the 12th, 8th and 1st from the Moon; its result is fear
 
 **Question:** Is that sentence accurate, and acceptable to show? Should Sade Sati be dated by the sign (as JyotAI does) or by Saturn's distance from the natal Moon's degree?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.5. Vedha
 
@@ -99,7 +99,7 @@ Note: Vedha (obstruction) by a planet in a corresponding place; JyotAI does not 
 
 **Question:** Should a reading be shown only when no vedha applies, and with which pairs of places?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.6. Readings whose verse is fear-based
 
@@ -107,7 +107,7 @@ Where the verse's result for a place is about illness, death, loss or the like, 
 
 **Question:** Is that acceptable, or would you word those places differently?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.7. The other planets
 
@@ -115,7 +115,7 @@ Readings are drafted only for Saturn and Jupiter. Phaladeepika 26 gives results 
 
 **Question:** Should readings be drafted for the Sun, the Moon, Mars, Mercury, Venus, Rahu and Ketu too?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 The consultation's reply to a verdict question ("Is Saturn bad for me?") reads: JyotAI gives no verdict on any planet or transit for you. As of <date>, Saturn is moving through <sign>: your <n>th house from the Lagna and the <n>th sign from your Moon, from <date> to <date>. "Transits now" on your chart page shows every planet's transit as calculated facts.
 

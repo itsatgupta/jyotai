@@ -2705,13 +2705,13 @@ Reviewer name, qualification, date: ______________________________
 
 कारकाध्याय, अथ भावकारकमाह, PDF p. 108 (printed p. 110). v.35: धनभावं विजानीयाद्दारकारकमेव च (the house of wealth, the 2nd, is also the kāraka of the wife; Hindi: धनभाव स्त्रीकारक). v.36: सुते सुतं विजानीयाद्दारा सप्तमभावतः (sons from the 5th, the wife from the 7th; Hindi: सातवाँ स्त्री का कारक). JyotAI drafted no Marriage term from v.35: the 2nd-house term कुटुम्ब (family) was first proposed for Marriage (low) and is now proposed for Wealth only, and the 7th house carries जाया. Should the 2nd house carry any Marriage term, and how do v.35 and v.36 fit together?
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q2. May the reviewed Career terms of the 2nd and 11th houses also be tagged Wealth?
 
 The reviewed signification terms धन ('wealth', 2nd house) and लाभ ('gain'), वृद्धि ('increase', 11th house) were reviewed for Career only, so a Wealth answer does not show them. The provisional Wealth terms धन (2nd house), लाभ (11th house) and Jupiter as kāraka of धन are drafted separately. If the reviewed terms may be tagged Wealth (reviewed), the matching provisional terms would be withdrawn.
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q3. Wording for the held 2nd-lord verses (6th: v.13; 12th: v.18)
 
@@ -2723,37 +2723,37 @@ Answer: ______________________________
 
 कारकाध्यायः, अथ सूर्यादिग्रहाणां कारकत्वमाह, PDF p. 109 (printed p. 111): Mars is the kāraka of भूमि (land) and सद्म (dwelling; the Hindi omits सद्म), v.3; Jupiter of गृह (house), v.5; Venus of यान (vehicles), v.6; the Sun of क्षेत्र (field or region), v.1. The bhāva-kāraka list (v.37, PDF p. 108) gives the 4th house to सोमः (Moon) in the Sanskrit and to Mercury in the Hindi, without naming property. JyotAI's Property answer lists Mars, Jupiter and Venus (each has a high-confidence property term); the Sun's क्षेत्र is a provisional signification (medium) only. Which kārakas are right, and how does v.37 fit?
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q5. Are सम्पद् (v.27) and the Hindi संपत्ति for सर्वधनाधिप (v.29) property or wealth?
 
 Fourth lord in the 2nd (v.27): सर्वसम्पद्युत, Hindi 'सभी सम्पत्तियों से युक्त', drafted for Property at low confidence. Fourth lord in the 4th (v.29): सर्वधनाधिप, धनाढ्य (wealth), which the Hindi renders 'सभी प्रकार की संपत्ति'; not drafted. Should either be a Property item, a Wealth item, or neither?
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q6. Is the D4 (Chaturthāṁśa) method right, and does any D4 reading belong in a Property answer?
 
 Since 2026-12-20 JyotAI calculates the D4 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside a Property answer, with no meaning for property read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q7. Is "children (पुत्र; the text says 'son')" (and "children (सुत; the text says 'son')") the right display for पुत्र and सुत?
 
 Owner decision (NEXT-CHILDREN-GUARD-01): JyotAI never predicts or hints at the sex of a child, so where the text says पुत्र or सुत the app shows the term as written with the gloss "children (पुत्र; the text says 'son')" (second-lord verses 9, 10, 12, 13, 17, 18; the kāraka lists of Mars and Jupiter; the 11th-house verse; Venus's v.33; सुत also where it names the fifth house: सुतभाव v.12, सुतेशे vv. 37 and 40, सुते v.54). The app does not display a source verse whose clause names a child's sex or denies children (vv. 9 पुत्री, 10 पुत्रहीनः, 12 पुत्रवान्, 17 सुतहीनो, 18 ज्येष्ठपुत्रसुखं न हि): it shows a held notice, and the verses are in full in this pack. Please confirm the gloss for both terms, or give the wording to use.
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q8. Which factors should a Children answer use?
 
 JyotAI's Children answer lists the D1 5th lord and Jupiter (calculated facts with sign dignity) and the two reviewed Children rules you confirmed (Sitting 1 items 16 and 17, both supporting). Jupiter is named for children in कारकत्वमाह v.5 (PDF p. 109), स्थिरकारक vv. 30 and 33 (PDF p. 107) and the bhāva-kāraka list v.37 (PDF p. 108). Mars's v.3 compound सत्त्वसद्मभूमिपुत्र… may be read भूमि + पुत्र or भूमिपुत्र; Mars is not used. Are these the right factors, and should the 5th house's occupants (v.36: a graha in the 5th is also its kāraka) be added?
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q9. Fifth lord in the 9th or 10th (v.41): may the progeny clause be shown, and is the source verse rightly held?
 
 Statement shown (medium confidence): 'the text compares children (पुत्र; the text says 'son') to a king (पुत्रो भूपसमो)', with 'It does not say whether, when or how many children there will be.' The second line (ग्रन्थकर्ता, विख्यात, कुलदीपक) may describe the child or the native; कुलदीपक ('lamp of the family') is customarily said of a son, so the app holds the source verse. Please confirm, change or reject.
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q10. Fifth lord in the 2nd/8th (v.36), 5th (v.38), 6th/12th (v.39): held. What wording, if any, may the app show?
 
@@ -2765,19 +2765,19 @@ Answer: ______________________________
 
 They are admitted for Career and tagged Career only. JyotAI drafted the same two words as Education significations (द्वादशभावविचाराध्यायः v.5, PDF p. 147), which you approved with the packs, as a whole; a reviewed Education tag on the Career terms would replace them.
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q12. Is the D7 (Saptāṁśa) method right, and does any D7 reading belong in a Children answer?
 
 Your Sitting 1 verdict lists 'possibly D7'. Since 2026-12-20 JyotAI calculates the D7 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside a Children answer, with no meaning for children read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q13. Which factors should an Education answer use?
 
 JyotAI's Education answer lists the D1 5th lord (the 5th is the only house whose verse names learning: विद्या, बुद्धि, द्वादशभावविचाराध्यायः v.5, PDF p. 147) and Mercury, the kāraka the text names for learning (कारकत्वमाह v.4, PDF p. 109: ज्योतिर्विद्या, गणित, शिल्पविद्या), as calculated facts with sign dignity, and the three reviewed Education rules you confirmed (Sitting 1 items 12, 13, 14). Should the 1st house (v.1: ज्ञान, knowledge), the 3rd (v.3: उपदेश, instruction), the 4th or Jupiter (the 5th house's bhāva-kāraka, v.37) be added?
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q14. Fifth lord in the 5th (v.38), 9th or 10th (v.41): held for Education. What wording, if any, may the app show?
 
@@ -2789,10 +2789,10 @@ Answer: ______________________________
 
 कारकत्वमाह v.4 (PDF p. 109) lists ज्योतिर्विद्या (astrology), गणित (mathematics) and शिल्पविद्या (the crafts) 'and the like' among Mercury's matters. JyotAI drafted one Education term, Mercury: learning (विद्या), high confidence, which you approved with the packs, as a whole. Please confirm, narrow (the named branches only) or reject.
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 
 ### Q16. Is the D24 (Chaturviṁśāṁśa) method right, and does any D24 reading belong in an Education answer?
 
 Since 2026-12-20 JyotAI calculates the D24 as the edition's षोडशवर्गाध्यायः gives it and shows its positions beside an Education answer, with no meaning for education read into them. The method and its variants are asked in the divisional-chart pack (docs/review/varga-review-pack.pdf).
 
-Answer: ______________________________
+Answer: approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).

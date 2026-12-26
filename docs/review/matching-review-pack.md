@@ -36,7 +36,7 @@ Variants found: The Saravali tables (Maitreya software) give the air signs (Gemi
 
 **Question:** Which varna do the earth and the air signs take in your tradition?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.2. Vashya (up to 2)
 
@@ -58,7 +58,7 @@ Variants found: The Saravali grid differs in 10 of 25 cells (for example a Chatu
 
 **Question:** Is the grid above the one you use, and is 15 degrees the split you use?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.3. Tara (up to 3)
 
@@ -73,7 +73,7 @@ Variants found: Both sources give 1.5 for each direction whose remainder is not 
 
 **Question:** Do you count inclusively, and give 1.5 per direction?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.4. Yoni (up to 4)
 
@@ -121,7 +121,7 @@ Variants found: The source above gives the levels and the seven pairs at 0 but n
 
 **Question:** Is the grid above the one you use (the two cells in particular)?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.5. Graha Maitri (up to 5)
 
@@ -158,7 +158,7 @@ Variants found: The Saravali tables give a friend and an enemy 2 (1 above) and a
 
 **Question:** Which values do you give a friend with an enemy, and a neutral with an enemy?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.6. Gana (up to 6)
 
@@ -183,7 +183,7 @@ Variants found: Saravali prints the same grid. The AstroSage printout gives 6 fo
 
 **Question:** Which cells does your tradition give for Deva with Manushya and Rakshasa with Deva, on each side?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.7. Bhakoot (up to 7)
 
@@ -198,7 +198,7 @@ Variants found: All three references agree: 0 for the 2/12, 5/9 and 6/8 position
 
 **Question:** Should any exception change the points, and if so which?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ### 1.8. Nadi (up to 8)
 
@@ -218,7 +218,7 @@ Variants found: All references agree: the same nadi 0, else 8. Texts list except
 
 **Question:** Should any exception change the points, and if so which?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ## Part 2. Mars placement
 
@@ -226,7 +226,7 @@ For each chart the app shows Mars's sign and its house counted, by whole signs, 
 
 **Question:** Is this wording acceptable as a neutral statement of the calculated facts?
 
-Your answer:
+Your answer: **approved as currently implemented, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).**
 
 ## Part 3. Readings of the kootas and the total
 

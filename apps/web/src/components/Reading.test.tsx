@@ -41,6 +41,10 @@ describe("readings shown on the owner's approval (NEXT-V1-ENABLE-ALL)", () => {
     expect(container).toBeEmptyDOMElement();
     rerender(<PendingNote response={{ localization: { owner_approved_note: "पहली सूचना।", pending_note: "दूसरी सूचना।", fallback: null } }} />);
     expect(screen.getByText("पहली सूचना। दूसरी सूचना।")).toHaveAttribute("lang", "hi");
+    // NEXT-V130: the Hindi of the readings carries Pandit Shastri's label with its own date.
+    const reviewed = "यहाँ दिखाई गई व्याख्याओं की हिंदी: पंडित शास्त्री द्वारा समीक्षित · 25 दिसंबर 2026।";
+    rerender(<PendingNote response={{ localization: { hindi_reviewed_note: reviewed } }} />);
+    expect(screen.getByText(reviewed)).toHaveAttribute("lang", "hi");
     rerender(<PendingNote response={{ localization: { pending_note: null } }} />);
     expect(container).toBeEmptyDOMElement();
   });
@@ -55,11 +59,11 @@ describe("readings shown on the owner's approval (NEXT-V1-ENABLE-ALL)", () => {
     expect(screen.getByText("पंडित शास्त्री द्वारा समीक्षित")).toBeInTheDocument();
   });
 
-  it("explains the reviewed and the owner-approved label on the About page (NEXT-V125)", () => {
+  it("explains the reviewed label on the About page, and not the owner-approved one no text carries (NEXT-V130)", () => {
     render(<About onDelete={() => Promise.resolve("deleted")} />);
     expect(screen.getByText(REVIEWED_LABEL)).toBeInTheDocument();
     expect(screen.getByText(/he approved the review packs together, as a whole/)).toBeInTheDocument();
     expect(screen.getByText(/not predictions and not a verdict/)).toBeInTheDocument();
-    expect(screen.getByText(OWNER_APPROVED_LABEL)).toBeInTheDocument();
+    expect(screen.queryByText(OWNER_APPROVED_LABEL)).not.toBeInTheDocument();
   });
 });

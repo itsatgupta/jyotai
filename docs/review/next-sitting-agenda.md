@@ -18,15 +18,16 @@ history. What it does not settle:
 
 1. **P1** (Career timing, v.79), the tenth lord or the eighth: **answered 2026-12-24, approved as written** (tenth lord).
 2. **P6** (v.83, second line), how the words divide: **answered 2026-12-24, approved as written** (current split).
-3. **The Hindi of the readings:** 67 drafts by engineering. Approve / Edit / Reject in
-   `docs/review/hindi-readings-pack.pdf`.
+3. **The Hindi of the readings:** **answered 2026-12-25, all 67 approved as drafted** (`docs/review/hindi-readings-pack.pdf`).
 4. **Readings held by the owner's fear rule:** 24 items (five of the first 29 were restored on 2026-12-24, among them the
    10th lord in the 6th or 12th), listed with reasons in `docs/HANDOVER.md` ("Reviewed packs, fear
    sweep and the readings' Hindi"). Is there a faithful wording that predicts no loss, illness, death, theft,
    danger, separation or harm to relatives, and nothing about whether or how many children?
 5. **The method questions in the packs** (one per koota table and yoga condition, seven on transits, six on divisional
-   charts): an approval as a whole gives no answer to them.
-6. **The 18 held rules** stay held.
+   charts, and those of the Career timing readings and the final review pack): **answered 2026-12-25, "approved as currently
+   implemented"** (47). Open: questions 3, 10 and 14 of the final review pack, which ask for the wording of held Wealth, Children and
+   Education verses.
+6. **The 18 held rules** stay held: they need new wording, which the go-ahead of 2026-12-25 does not give.
 7. **One clause reworded in three commentaries he approved** (2026-12-25, the owner's instruction; K18, K28, K34): they said of
    nīca-bhaṅga "which this app does not calculate", which stopped being true when "Yogas in your chart" began to check one
    condition of it (Neecha Bhanga Raja yoga). The app now shows "which this commentary does not take into account"; his record
