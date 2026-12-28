@@ -220,15 +220,19 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false, f
   const visibleSections = plannedSections.slice(1).filter((section) => !CHART_DETAIL_KINDS.has(section.kind));
   const chartDetails = plannedSections.filter((section) => CHART_DETAIL_KINDS.has(section.kind));
   const glanceYear = answer.career_answer_plan?.requested_time_scope?.start_date.slice(0, 4);
-  // With no matched timing rule the Overview only repeats the glance, so the view hides it;
-  // the direct section stays in the data (and in the plain-text answer).
-  const hideOverview = Boolean(glance) && hasPlannedConsultation && (answer.career_answer_plan?.timing_evidence_ids.length ?? 0) === 0;
   const timingFocus = ledger?.requested_question_shape === "period" || ledger?.requested_question_shape === "promotion";
   const supportedClaims = ledger?.claims.filter((claim) => hasPlannedConsultation ? claim.kind === "APPROVED_INTERPRETATION" || claim.kind === "APPROVED_TIMING_INTERPRETATION" : timingFocus ? claim.kind === "APPROVED_TIMING_INTERPRETATION" : claim.kind === "APPROVED_INTERPRETATION") ?? [];
   const placement = ledger?.claims.find((claim) => claim.kind === "CALCULATED_FACT")?.permitted_wording;
   const natalInterpretations = ledger?.claims.filter((claim) => claim.kind === "APPROVED_INTERPRETATION").map((claim) => claim.permitted_wording) ?? [];
   const primaryAnswer = ledger ? natalInterpretations.reduce((value, wording) => value.replace(wording, ""), placement ? directAnswer.replace(placement, "") : directAnswer).trim() : directAnswer;
   const unsupported = selection && unsupportedDomains.has(selection.question_intent.domain);
+  // With no matched timing rule the Overview only repeats the glance, so the view hides it;
+  // the direct section stays in the data (and in the plain-text answer).
+  // NEXT-V160: likewise an Overview made only of the placement and the reviewed statement, each of
+  // which has its own part, with its own label, just below.
+  const hideOverview = hasPlannedConsultation
+    ? Boolean(glance) && (answer.career_answer_plan?.timing_evidence_ids.length ?? 0) === 0
+    : Boolean(ledger) && !unsupported && !primaryAnswer;
   const answerDomain = selection?.question_intent.domain ?? intents[0]?.domain;
   const state = t(!selection || (!selection.selected_matched.length && !selection.relevant_unknown.length && !selection.relevant_unmatched.length) ? "No approved rule" : selection.selected_matched.length ? "MATCH · reviewed evidence" : selection.relevant_unknown.length ? "UNKNOWN · could not evaluate" : "NO_MATCH/FALSE · rule did not match");
   // NEXT-V150: the approved readings are listed in plain words at the top; their full wordings, as
@@ -244,7 +248,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false, f
     <TextsSay section={answer.texts_say} first={first} />
     {glance && <YearGlance section={glance} year={glanceYear} />}
     {!hideOverview && <section className="direct-answer"><h4>{t("Overview")}</h4>
-      {hasPlannedConsultation ? <p>{plannedSections[0].text}</p> : unsupported ? <p>{t("No reviewed interpretation is currently available for this area from the active governed corpus.")}</p> : ledger ? <p>{primaryAnswer || directAnswer}</p> : narrative ? <><p>{narrative.summary}</p><p>{narrative.explanation}</p><p>{narrative.question_relevance}</p>{narrative.follow_up && <p>{narrative.follow_up}</p>}</> : <p>{directAnswer}</p>}
+      {hasPlannedConsultation ? <p>{plannedSections[0].text}</p> : unsupported ? <p>{t("No reviewed interpretation is currently available for this area from the active governed corpus.")}</p> : ledger ? <p>{primaryAnswer}</p> : narrative ? <><p>{narrative.summary}</p><p>{narrative.explanation}</p><p>{narrative.question_relevance}</p>{narrative.follow_up && <p>{narrative.follow_up}</p>}</> : <p>{directAnswer}</p>}
       {answer.corpus_limitation && !ledger && <p className="muted">{t("This answer reflects the current limited governed corpus.")}</p>}
     </section>}
     {hasPlannedConsultation && visibleSections.map((section) => <ConsultationBlock key={section.kind} section={section} domain={answerDomain} />)}
@@ -332,7 +336,15 @@ const LIST_KINDS = new Set<ConsultationSection["kind"]>(["chart_factors", "perio
 
 function ConsultationBlock({ section, domain }: { section: ConsultationSection; domain?: string }) {
   const lines = LIST_KINDS.has(section.kind) && section.synthesis_sentences?.length ? section.synthesis_sentences.map((sentence) => sentence.text) : null;
-  return <section className={`consultation-section consultation-${section.kind}`}><h4>{t((domain && DOMAIN_SECTION_HEADINGS[domain]?.[section.kind]) ?? SECTION_HEADINGS[section.kind])}</h4>{lines ? <ul>{lines.map((text) => <li key={text}>{text}</li>)}</ul> : <p>{section.text}</p>}</section>;
+  return <section className={`consultation-section consultation-${section.kind}`}><h4>{t((domain && DOMAIN_SECTION_HEADINGS[domain]?.[section.kind]) ?? SECTION_HEADINGS[section.kind])}</h4>{lines ? <ul>{lines.map((text) => <li key={text}>{text}</li>)}</ul> : <p>{section.kind === "natal" ? saidOnce(section.text) : section.text}</p>}</section>;
+}
+
+/** ``text`` with each of its sentences once: two reviewed statements can close with the same one
+ * in Hindi (NEXT-V160). Nothing is reworded. */
+function saidOnce(text: string): string {
+  const sentences = text.split(/(?<=[.!?।])\s+/);
+  const kept = [...new Set(sentences)];
+  return kept.length === sentences.length ? text : kept.join(" ");
 }
 
 /** "<Year> at a glance": one bullet per server sentence; nothing is reworded here. */

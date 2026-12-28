@@ -278,7 +278,7 @@ def answer_domain(
         )
     lords = _domain_lords(config, facts)
     factors = _chart_factors(config, facts, lords)
-    natal, admitted_natal = _natal_section(answer, config.domain.value)
+    natal, admitted_natal = _natal_section(answer, config.domain.value, factors)
     divisional = config.divisional(chart, facts) if config.divisional is not None else ()
     vargas = config.varga_factors(chart, facts) if config.varga_factors is not None else ()
     reviewed = bool(natal)
@@ -414,11 +414,17 @@ def _domain_lords(config: DomainConfig, facts: Mapping[str, object]) -> _Lords:
     return _Lords({lord: tuple(houses) for lord, houses in ruled.items()})
 
 
+def _already_said(sentence: str, factors: Sequence[SynthesisSentence]) -> bool:
+    """NEXT-V160: whether the chart factors, listed below the natal section, say ``sentence``."""
+    return any(sentence in factor.text for factor in factors)
+
+
 def _natal_section(
-    answer: DetailedComposedAnswer, domain: str
+    answer: DetailedComposedAnswer, domain: str, factors: Sequence[SynthesisSentence] = ()
 ) -> tuple[list[ConsultationSection], list[str]]:
     """The matched reviewed rules of ``domain``: placement line (``Supporting`` for a
-    secondary rule, then the lord's sign dignity) and the admitted statement, verbatim.
+    secondary rule, then the lord's sign dignity, unless the chart ``factors`` say it) and the
+    admitted statement, verbatim.
 
     The evidence selector is already exact-domain (``evidence.selector``); a rule of any
     other domain (e.g. the General 11th-lord-in-9/10 rule) is dropped here too."""
@@ -430,7 +436,7 @@ def _natal_section(
         line = item.placement_explanation
         if item.weight == "secondary":
             line = f"{SUPPORTING_LABEL}: {line}"
-        if item.lord_dignity:
+        if item.lord_dignity and not _already_said(item.lord_dignity, factors):
             line = f"{line} {item.lord_dignity}"
         sentences.append(SynthesisSentence(text=f"{line} {item.reviewed_statement}"))
         admitted.append(item.reviewed_statement)

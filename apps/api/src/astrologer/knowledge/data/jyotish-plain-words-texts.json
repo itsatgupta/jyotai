@@ -882,6 +882,296 @@
       "title": "Vargas: Education walkthrough, Mercury in the D24 (example: 1990-01-21)",
       "text_sha256": "fc531f9b4e56dc3b2f726f1b4e5d88abe8d112f4245a5f121c449ea188052384",
       "approved_on": "2026-12-20"
+    },
+    {
+      "title": "Dasha timeline: a date after all nine (web)",
+      "text_sha256": "2c056866087e14f0b35a2dc4f1119d64d1209aaa5490853d1991d793f9c6aec0",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: a period's status (web)",
+      "text_sha256": "0901535bb95284d769676d0083ee651af876fa044b978ecca8bcc853347754df",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: heading (web)",
+      "text_sha256": "adbd879711f00d7ad3085ac5ee0cf229e563a5d09b0f2232f81d0aa1239a6573",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: if it cannot be loaded (web)",
+      "text_sha256": "63418e96597969a0bfa8cb4fe5510d941c928695b3804d2466d8cf8ffa442cd8",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: note (web)",
+      "text_sha256": "419382d6861f1ad2345265b8cf08e61da46e2fb82159d2a7b3c999aa8aafa391",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: the first Mahadasha (web)",
+      "text_sha256": "200543566918d048469f1868c4a741aa0b876acd6e8af00d9de7c049bbfbf75b",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Dasha timeline: while loading (web)",
+      "text_sha256": "faef5e72716e00b8a9cfe7a0f70ca6803796b03c0b8376ea9b71307c82c4b18b",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: button (web)",
+      "text_sha256": "ad859f1d4f45a73f2ac99314dc0a87d03f003ed59f4e6abb5c81ac5199796c2d",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: note beside the button (web)",
+      "text_sha256": "4b23b04326d8e7b1f3a5d54fd86682415da4481ff53de05aec9953a5b342ecda",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 1",
+      "text_sha256": "4fab74ef36326c58505be5bae51f07bf0dbcbe9d3ab4e2c55a25ad9faa8e1384",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 10",
+      "text_sha256": "f0cf2f0b4accef2b0a9fe3337354954226548f39a467114a26550e1db1957d0a",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 11",
+      "text_sha256": "96a2c9459067524ed0f5702c06f0665dd3ec6f948fda2335796b49831a95b28f",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 12",
+      "text_sha256": "f774d3417bd8e1aa9ce62c6cd1d8c9ac3046b81a666b45ed6c8b9895ecafd27c",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 13",
+      "text_sha256": "c3820cdb05439e01ccc3aa792d6e289d18ca2ac036dcfe1130a758973d9ff563",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 14",
+      "text_sha256": "b40d44dfcc5a5358ec74de095539ece190f1f5f80e2d5bea8a4700f422f41464",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 15",
+      "text_sha256": "317c416d3e539fa5fe2ef78c8bb244a9073c089c6e1a9e8d3ab29be14d807c76",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 16",
+      "text_sha256": "89a8bcfc6c206dbe879b0370d0721803d74b3f690eebd3f72737b46d9b9d657c",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 17",
+      "text_sha256": "bd092425c8ce17ec135d8567bcd2ebc7add8f7ee7673f084eff69da808c36dd5",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 18",
+      "text_sha256": "99a48a9d655c2ae6bc3afcd0527c7d6d31b802d0d69c7beda4f4ec76f78621c0",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 19",
+      "text_sha256": "0cae95517158ad062d8b8e98066d81c8e9bd555617afe837bcb056510e7e4ed8",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 2",
+      "text_sha256": "e22ffb819ea2a6a2a99a32e82f90d9b52a01ba17b444279de3efdb4662905764",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 20",
+      "text_sha256": "954a6679bbc8352c94ad0496dfe6d3234af8b5ce46eb27bafbec8a20c6e4d708",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 21",
+      "text_sha256": "3ab5d1a68379d729091eb5746ece6bd8d3457ed50421d7dcc6ea2144b3bb0880",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 22",
+      "text_sha256": "3bfae1d2d885ed7cc90c15986a8eeaf3058f0fe550cf0b83b8fd8a08c2598201",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 23",
+      "text_sha256": "8d77fae624cb9e64bcc5f1b95220346159b316107cb2ef5bed053d35a36ac688",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 24",
+      "text_sha256": "37df8a93b7c8218c831f63cee13d5e5d070240c00a7ac390358bd48eabaa3e9d",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 25",
+      "text_sha256": "ddc52db0d55f7ed70772d90011170ba68120e21d4a63249fc6478512a6749013",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 26",
+      "text_sha256": "694d16e8065259bfc0bf447768ecd202d48d235189a8ac025af821bd8300a956",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 27",
+      "text_sha256": "ae1df4e22f36796ea49892e0a4016f49c686f2b6dfbdc712ec108b8132a5e62b",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 28",
+      "text_sha256": "8e34e694fc6ec6c5ed81641374ce128b7bc52c5bfff210d971cbf4bbb235d396",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 29",
+      "text_sha256": "31c7ca8042c29bdb093a5c75c892695b33197f4b5831688e46caaf462172e4c6",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 3",
+      "text_sha256": "f2dc08b468fc756e240dedf0d4d3384d40161fac5ca7b74b5581033fd9575000",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 30",
+      "text_sha256": "f498ea8e875013e49a518bb98dac28c39edf9f32f521fd04e8067f6bee8a5e98",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 31",
+      "text_sha256": "3de6b2f727fbe4419cc0c73df516152d36cf01fd7220967c7085cd644e0191da",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 4",
+      "text_sha256": "eb4c4e239122d42d1ca7a7af175d6fe393926cb14aaab56b7ab7fc056b2ccb86",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 5",
+      "text_sha256": "4a72dd92c0aede0540eaf4620d1f695ed9ec33e828884a0d22a095a2b97689f3",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 6",
+      "text_sha256": "1ded31f5d3ead81a2fe72d13855cbd8c2a8a7f8809e18294b089e611265f667c",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 7",
+      "text_sha256": "b9fe1464783e1c0d3a12dbde2686e883482a4fa03f33351af3e576d7a9d32fe0",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 8",
+      "text_sha256": "9a1c116090bc5ff5c5ad0489989e33967b14158cd1d2728a631d1254ce53c7c0",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: text 9",
+      "text_sha256": "0224231480041f78c4d110683f2e7c8226c1224639c0f30475c2be1986d4e82f",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: when it is ready (web)",
+      "text_sha256": "fc061a769496fcc58f54a652312cf6252c195a0159430657aeed052b0f4ee6c8",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Horoscope PDF: while it is made (web)",
+      "text_sha256": "1bfdf3570e82ab4cb3f04d920f1a98649a5048e88d13bf0f6167ac234a97f764",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Privacy notice: how long, the new sentences (web)",
+      "text_sha256": "7b1f3e3683b053eeb7dcc87dde45ee75df23fd5b13e06022bd0c417e0f4ccd52",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "Privacy notice: why (web, reworded)",
+      "text_sha256": "4f8a8ccd89790cd8549816e674b078d02505ccada004543e1f4716321be9f771",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: a later part of the same answer",
+      "text_sha256": "55786f5a5ba90009a565772a9fdec437089786523173457f7c04a3009132e753",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: a transit's heading",
+      "text_sha256": "f7d3411c85ad9e9d15482ef2ef8fa9382ac23cbfc54d566d2eca028eb582f8e3",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: an area's heading",
+      "text_sha256": "eb72994f393288114c91e285d65d54bbe4c02eef398e6355d1c62fc8688baa1e",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: heading (web)",
+      "text_sha256": "a805c9c31ccc3b7f8975b75d5c5f26bfe18e72941b4d244b0b932251a247c802",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: lead",
+      "text_sha256": "a49b200603b9b3d64c77d11ac0aca9a27c19f238a4f5df7a5948262d87cb232e",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: no reading about the area",
+      "text_sha256": "ae1907602efcd8281d85dd1afa3a213fa39e1c4f931ceac54e114ceb1a75edae",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: no reading for such a question",
+      "text_sha256": "e26767f6bd210c802af700ea79a7c08229f156f88bedd49da664ba8f97861f07",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: no reading for the chart as a whole",
+      "text_sha256": "625cdce85439922beeea4ecf78258a76b40a017a27c69a76b9e066329a0b5572",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: the chart's heading",
+      "text_sha256": "0d0cdde8a223902d63b1014f77d6bddabb2cde20472bed045590a487b0d00d25",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: the divisional charts' headings",
+      "text_sha256": "6d8dd447d9be7702018ef45343596a338aa46771f77c3dce16f85f756e6940a5",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: the full wordings below it (web)",
+      "text_sha256": "8d43dda5b4aa3d5fa1e848e133aa713a0f23aad8d2c8b70c06390e6309a1761e",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: the heading for a question of no one area",
+      "text_sha256": "df1a8a8bf948bc7c97bcb4919ce1d1b8f4bef33a955b874f958ec1c1e6d64b60",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: why an area's readings are listed",
+      "text_sha256": "c305641ca4cd3e7afeaed3d698c0f9c7795bda2d68dee19b043aece731ebc631",
+      "approved_on": "2026-12-28"
+    },
+    {
+      "title": "What the texts say: why the chart's readings are listed",
+      "text_sha256": "9b366d0cd1ea84d764338fc667303ac06ce85602554e13ed14abcf68c3318228",
+      "approved_on": "2026-12-28"
     }
   ]
 }

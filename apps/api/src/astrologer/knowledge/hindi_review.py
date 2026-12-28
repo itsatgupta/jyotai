@@ -183,7 +183,9 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
         Section(
             "H4",
             'The "In plain words" panel (walkthroughs, glossary, labels)',
-            pairs((*texts_panel.TEXTS, *texts_panel.TEXTS_SAY_TEXTS)),
+            pairs(
+                (*texts_panel.TEXTS, *texts_panel.TEXTS_SAY_TEXTS, *texts_panel.HOUSE_LORD_TEXTS)
+            ),
         ),
         Section(
             "H5",

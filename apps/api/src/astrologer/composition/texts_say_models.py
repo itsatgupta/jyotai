@@ -19,6 +19,7 @@ TextsSayKind = Literal[
     "varga",
     "yoga",
     "transit",
+    "house_lord",
 ]
 
 

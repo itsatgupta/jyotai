@@ -40,8 +40,8 @@ const inspect = (turn) => turn.evaluate((node) => {
       }
     }
   }
-  // A sentence of the section must be nowhere else in view; the answer body's own repeats (its
-  // Overview and its fact panel, older than the section) are only counted.
+  // A sentence is in view once: neither the section's nor, since NEXT-V160, the answer body's own
+  // (its Overview and its fact panel) are repeated.
   const twice = [...seen].filter(([, count]) => count > 1).map(([text]) => text);
   report.repeats = twice.filter((text) => inSection.has(text));
   report.olderRepeats = twice.length - report.repeats.length;
@@ -61,7 +61,7 @@ async function run(width) {
     await turn.waitFor({ timeout: 60000 });
     const report = await inspect(turn);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-    const ok = report.sections === report.answers && report.first && !report.unlabelled && report.open === (index === 0 ? 1 : 0) && !report.repeats.length && !wide;
+    const ok = report.sections === report.answers && report.first && !report.unlabelled && report.open === (index === 0 ? 1 : 0) && !report.repeats.length && !report.olderRepeats && !wide;
     console.log(`${ok ? "PASS" : "FAIL"} ${width}px ${LANG} ${question} ${JSON.stringify(report)}${wide ? " OVERFLOW" : ""}`);
     if (!ok) failures.push(`${width} ${question}`);
     if (out && index === 0 && [390, 1440].includes(width)) await turn.screenshot({ path: `${out}/texts-say-${LANG}-${width}.png` });

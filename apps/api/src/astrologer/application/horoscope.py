@@ -58,6 +58,7 @@ from astrologer.composition.horoscope_models import (
     TextBlock,
     YogaBlock,
 )
+from astrologer.composition.house_lord_models import HouseLordsResponse
 from astrologer.composition.texts_say_models import TextsSayItem
 from astrologer.composition.transit_models import TransitsResponse
 from astrologer.composition.varga_models import VargasResponse
@@ -93,6 +94,9 @@ QUESTIONS: Final[tuple[tuple[str, str], ...]] = (
             "spirituality",
         )
     ),
+)
+AREA_IN_HOUSE_LORDS: Final = (
+    'The readings about {area} that come from a house lord\'s place are under "Your house lords".'
 )
 _NOTES: Final = (
     "Astrology is an interpretive tradition, not a science. JyotAI's chart positions are "
@@ -424,9 +428,65 @@ def _held_ids() -> frozenset[str]:
     return frozenset(HOLDS) - frozenset(shown_wordings())
 
 
-def _readings_section(answers: Sequence[tuple[str, AskJyotAIResult]]) -> Section:
-    """Every approved reading that applies, by area, each reading and each sentence once."""
+def _house_lord_items(house_lords: HouseLordsResponse) -> list[TextsSayItem]:
+    """The house lords' readings, the first of each lord under its placement."""
     held = _held_ids()
+    return [
+        reading if index else reading.model_copy(update={"heading": lord.heading})
+        for lord in house_lords.lords
+        for index, reading in enumerate(_clean(lord.readings, held))
+    ]
+
+
+def _house_lords_section(house_lords: HouseLordsResponse, word: _Words) -> Section:
+    """NEXT-V160: the twelve lords, where each one is, and every reading of their placements."""
+    items = _house_lord_items(house_lords)
+    shown = {item.reading_id for item in items}
+    return Section(
+        heading="Your house lords",
+        new_page=True,
+        blocks=(
+            TextBlock(text=house_lords.lead, small=True),
+            TableBlock(
+                columns=(word("House"), "Its lord", "The lord is in house", "Approved reading"),
+                widths=(1, 1.2, 1.4, 1.4),
+                rows=tuple(
+                    (
+                        str(lord.house),
+                        word(_title(lord.planet)),
+                        str(lord.placement_house),
+                        word("Below")
+                        if any(item.reading_id in shown for item in lord.readings)
+                        else "–",
+                    )
+                    for lord in house_lords.lords
+                ),
+            ),
+            TextBlock(text=house_lords.note, small=True),
+            *(_reading_block(item) for item in items),
+        ),
+    )
+
+
+def _reading_block(item: TextsSayItem) -> ReadingBlock:
+    return ReadingBlock(
+        reading_id=item.reading_id,
+        heading=item.heading,
+        text=item.text,
+        label=item.label,
+        reviewed_on=item.reviewed_on,
+        periods=item.periods,
+    )
+
+
+def _readings_section(
+    answers: Sequence[tuple[str, AskJyotAIResult]], house_lords: HouseLordsResponse
+) -> Section:
+    """Every approved reading that applies, by area, each reading and each sentence once; the ones
+    "Your house lords" already gives are named there, not repeated."""
+    held = _held_ids()
+    before = _house_lord_items(house_lords)
+    told = {item.reading_id for item in before}
     areas: dict[str, list[TextsSayItem]] = {}
     whole: list[TextsSayItem] = []
     for area, result in answers:
@@ -435,25 +495,18 @@ def _readings_section(answers: Sequence[tuple[str, AskJyotAIResult]]) -> Section
             for group in answer.texts_say.groups if answer.texts_say is not None else ():
                 target = found if group.scope == "area" else whole
                 target.extend(_clean(group.items, held))
-    groups = said_once([*areas.values(), whole])
+    moved = {area for area, items in areas.items() if any(i.reading_id in told for i in items)}
+    _, *groups = said_once([before, *areas.values(), whole])
     blocks: list[Block] = [TextBlock(text=LEAD, small=True)]
     for (area, _), items in zip([*areas.items(), ("", whole)], groups, strict=True):
         name = AREA_NAMES.get(area, area)
         blocks.append(SubheadingBlock(text=AREA_TITLE.format(area=name) if area else CHART_TITLE))
-        blocks.extend(
-            ReadingBlock(
-                reading_id=item.reading_id,
-                heading=item.heading,
-                text=item.text,
-                label=item.label,
-                reviewed_on=item.reviewed_on,
-                periods=item.periods,
-            )
-            for item in items
-        )
-        if not items and area:
+        blocks.extend(_reading_block(item) for item in items)
+        if area in moved:
+            blocks.append(TextBlock(text=AREA_IN_HOUSE_LORDS.format(area=name), small=True))
+        elif not items and area:
             blocks.append(TextBlock(text=AREA_NONE.format(area=name)))
-    return Section(heading="What the texts say for your chart", new_page=True, blocks=tuple(blocks))
+    return Section(heading="What the texts say for your chart", blocks=tuple(blocks))
 
 
 def _clean(items: Iterable[TextsSayItem], held: frozenset[str]) -> list[TextsSayItem]:
@@ -502,6 +555,7 @@ def _english(
     yogas: YogasResponse,
     transits: TransitsResponse,
     answers: Sequence[tuple[str, AskJyotAIResult]],
+    house_lords: HouseLordsResponse,
     as_of: datetime,
     can_show: Callable[[str], bool],
 ) -> HoroscopeDocument:
@@ -518,7 +572,8 @@ def _english(
             _dasha_section(timeline, word),
             _yoga_section(yogas),
             _transit_section(transits, word),
-            _readings_section(answers),
+            _house_lords_section(house_lords, word),
+            _readings_section(answers, house_lords),
             Section(heading="Please note", blocks=tuple(TextBlock(text=note) for note in _NOTES)),
         ),
     )
@@ -536,6 +591,7 @@ def build_horoscope(
     yogas: YogasResponse,
     transits: TransitsResponse,
     answers: Sequence[tuple[str, AskJyotAIResult]],
+    house_lords: HouseLordsResponse,
     as_of: datetime,
     can_show: Callable[[str], bool] = lambda text: True,
 ) -> HoroscopeDocument:
@@ -553,6 +609,7 @@ def build_horoscope(
             yogas=yogas,
             transits=transits,
             answers=answers,
+            house_lords=house_lords,
             as_of=as_of,
             can_show=can_show,
         )

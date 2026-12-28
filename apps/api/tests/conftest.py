@@ -141,7 +141,36 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v150(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_v160(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V160: the app of release 1.5.0: no house-lord readings on an answer, and the natal
+    section repeats a dignity line the chart factors say; the v58 baseline reproduces byte for
+    byte (but for the PDF, whose new section stays)."""
+    from astrologer.application import domain_pipeline, texts_say
+    from astrologer.knowledge import hindi_expert_texts
+    from astrologer.localization import localize
+
+    caches = (
+        hindi_expert_texts.approved_hindi,
+        hindi_expert_texts.approved_sentences,
+        localize.translate_text,
+        localize._translate_whole,
+    )
+
+    def clear() -> None:
+        for cached in caches:
+            cached.cache_clear()
+
+    monkeypatch.setattr(texts_say, "_house_lord_items", lambda *_: iter(()))
+    monkeypatch.setattr(domain_pipeline, "_already_said", lambda sentence, factors: False)
+    monkeypatch.setattr(hindi_expert_texts, "_house_lord_hindi", dict)
+    clear()
+    yield
+    monkeypatch.undo()
+    clear()
+
+
+@pytest.fixture
+def before_v150(monkeypatch: pytest.MonkeyPatch, before_v160: None) -> None:
     """NEXT-V150: the app of release 1.4.2, without "What the texts say for your chart" on an
     answer; the v57 baseline reproduces byte for byte."""
     from astrologer.application.answer import AskJyotAIService

@@ -220,6 +220,8 @@ describe("JyotishAI consumer experience", () => {
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ ...context, birth_input: { ...context.birth_input, birth_date: "1991-01-15" } }) } as Response);
     // NEXT-V150: the chart page asks for the Dasha timeline first.
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ mahadashas: [], as_of_in_cycle: true }) } as Response);
+    // NEXT-V160: then for the house lords.
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ lords: [], lead: "", note: "" }) } as Response);
     // NEXT-YOGAS-01: the chart page asks for the yogas before the dashboard insights.
     vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => ({ yogas: [], notes: [], sources: [], readings: [], lead: "" }) } as Response);
     // NEXT-TRANSITS-01: then "Transits now", then the dashboard insights.

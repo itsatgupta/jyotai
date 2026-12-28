@@ -221,7 +221,7 @@ def approved_hindi() -> Mapping[str, ApprovedHindi]:
     """The approved Hindi of the expert-held texts, read once per process."""
     if not RECORD.exists():
         return {}
-    return {**approved_from(load_corpus()), **_gentle_hindi()}
+    return {**approved_from(load_corpus()), **_gentle_hindi(), **_house_lord_hindi()}
 
 
 def _gentle_hindi() -> dict[str, ApprovedHindi]:
@@ -240,6 +240,20 @@ def _gentle_hindi() -> dict[str, ApprovedHindi]:
             else record.reviewer_approval.approved_on,
         )
         for record in shown_wordings().values()
+        if record.english is not None and record.hindi is not None
+    }
+
+
+def _house_lord_hindi() -> dict[str, ApprovedHindi]:
+    """NEXT-V160: the Hindi of the new house-lord readings, approved by the owner with their
+    English; no exception to the Hindi guard is allowed for one."""
+    from astrologer.knowledge.house_lords import new_readings
+
+    return {
+        record.english: ApprovedHindi(
+            item_id=f"house-lord:{record.reading_id}", hindi=record.hindi, allowed=frozenset()
+        )
+        for record in new_readings().values()
         if record.english is not None and record.hindi is not None
     }
 
