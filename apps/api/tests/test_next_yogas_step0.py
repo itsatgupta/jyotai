@@ -101,8 +101,9 @@ def test_the_31_match_view_texts_are_owner_approved_on_2026_12_14_as_written() -
     record = json.loads(RECORD.read_text())
     assert record["label"] == "owner-approved, not independently certified"
     # 34 match-view texts and the 57 yoga texts of Part E (2026-12-20); since NEXT-VARGAS-01 also
-    # E58-E60 and the 40 Part F texts (2026-12-20); since NEXT-HINDI-01 the 42 of Part G.
-    assert len(record["approvals"]) == 34 + 57 + 3 + 40 + 42
+    # E58-E60 and the 40 Part F texts (2026-12-20); since NEXT-HINDI-01 the 42 of Part G;
+    # since NEXT-V160 the 58 of Part I (2026-12-28).
+    assert len(record["approvals"]) == 34 + 57 + 3 + 40 + 42 + 58
 
 
 # NEXT-V125 worded some approved lines anew: the owner ticked the texts as they were.
@@ -130,6 +131,10 @@ def test_applying_the_owners_ticked_sheet_reproduces_the_record() -> None:
     then, now = matching_texts_record(approvals), json.loads(RECORD.read_text())
     anew = {a["title"] for a in now["approvals"] if a["approved_on"] == "2026-12-25"}
     assert len(anew) == 8 and KOOTA_TITLE in anew
+    # NEXT-V160: the 58 texts of Part I, approved on 2026-12-28, came after the sheets above.
+    part_i = [a for a in now["approvals"] if a["approved_on"] == "2026-12-28"]
+    assert len(part_i) == 58
+    now["approvals"] = [a for a in now["approvals"] if a not in part_i]
     for record in (then, now):
         record["approvals"] = [a for a in record["approvals"] if a["title"] not in anew]
     assert then == now and len(now["approvals"]) == 176 - 8

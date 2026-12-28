@@ -274,3 +274,43 @@ TEXTS_SAY_TEXTS: Final[tuple[Text, ...]] = (
         "परियोजना-संचालक की समीक्षा (स्वतंत्र रूप से प्रमाणित नहीं)",
     ),
 )
+
+# NEXT-V160: "Your house lords" (``application.house_lords``) and its section of the PDF.
+HOUSE_LORD_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        "Each house of your birth chart has a lord: the planet that rules the sign in it.",
+        "आपकी जन्म कुंडली के हर भाव का एक स्वामी होता है: उस भाव की राशि का स्वामी ग्रह।",
+    ),
+    (
+        "Here is the house each lord is in, and what the classical text describes for that "
+        "placement.",
+        "यहाँ दिखाया गया है कि हर स्वामी किस भाव में है, और शास्त्रीय ग्रंथ उस स्थिति का क्या वर्णन करता है।",
+    ),
+    (
+        "The readings come from the chapter of the Brihat Parashara Hora Shastra on the results "
+        "of the house lords.",
+        "ये पाठ बृहत् पाराशर होरा शास्त्र के भावेशफल अध्याय से हैं।",
+    ),
+    (
+        "Each one gives part of its verse in plain words.",
+        "हर पाठ अपने श्लोक का एक भाग सरल शब्दों में बताता है।",
+    ),
+    (
+        "The chapter adds that such results depend on how strong the planets are.",
+        "अध्याय यह भी कहता है कि ऐसे फल ग्रहों के बल पर निर्भर करते हैं।",
+    ),
+    (
+        "Your {N} lord, {P}, is in the {N} house.",
+        "आपके {N1:e} भाव का स्वामी, {P1}, {N2:e} भाव में है।",
+    ),
+    ("No approved reading", "कोई स्वीकृत पाठ नहीं"),
+    ("Your house lords", "आपके भावों के स्वामी"),
+    ("Its lord", "उसका स्वामी"),
+    ("The lord is in house", "स्वामी किस भाव में है"),
+    ("Approved reading", "स्वीकृत पाठ"),
+    (
+        "The readings about {DOM} that come from a house lord's place are under \"Your house "
+        'lords".',
+        '{DOM1} के जो पाठ किसी भाव के स्वामी की स्थिति से आते हैं, वे "आपके भावों के स्वामी" में दिए गए हैं।',
+    ),
+)

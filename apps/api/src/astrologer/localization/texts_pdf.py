@@ -113,6 +113,7 @@ WORDS: Final[dict[str, str]] = {
     "Completed": "पूर्ण",
     "Current": "वर्तमान",
     "Upcoming": "आगामी",
+    "Below": "नीचे",
     "Before birth": "जन्म से पहले",
     "(R)": "(व)",
     "Nakshatra (pada)": "नक्षत्र (चरण)",

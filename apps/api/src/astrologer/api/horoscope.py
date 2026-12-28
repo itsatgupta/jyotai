@@ -27,6 +27,7 @@ from astrologer.application.context import (
 from astrologer.application.dasha_timeline import TimelineInstantError, build_dasha_timeline
 from astrologer.application.horoscope import QUESTIONS, HoroscopeWordingError, build_horoscope
 from astrologer.application.horoscope_render import can_show, render_horoscope
+from astrologer.application.house_lords import build_house_lords
 from astrologer.application.transits import TransitWordingError, build_transits
 from astrologer.application.vargas import VargaWordingError, build_vargas
 from astrologer.application.yogas import YogaWordingError, build_yogas
@@ -94,6 +95,7 @@ def horoscope_document(
         yogas=build_yogas(context.d1, include_panel=False),
         transits=build_transits(context.d1, gochara, instant=instant, include_panel=False),
         answers=answers,
+        house_lords=build_house_lords(context.d1, request.app.state.plain_words_panel),
         as_of=instant,
         can_show=can_show,
     )

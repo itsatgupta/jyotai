@@ -487,7 +487,8 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     # The owner signed off the eight NEXT-GENTLE-LIVE added (NEXT-V141) and the six NEXT-V142
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
-    assert not any(fresh.values())
+    # NEXT-V160 added the house lords' texts (NEW_IN_V160), which wait for his tick.
+    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V160
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
@@ -589,6 +590,9 @@ NEW_IN_V142: dict[str, int] = {"H1": 4, "H2": 1, "H4": 1}
 # section "What the texts say for your chart", the PDF's button and the notice (H1); the section's
 # texts (H4); the PDF (H7).
 NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
+# NEXT-V160: "Your house lords": the web's five lines (H1), the section's fixed texts (H4), one
+# word of the PDF (H7).
+NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -626,7 +630,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
 
     record = tmp_path / "record.json"
     sheet = hindi_review.render(record=record).replace(
-        "- [ ] Approve all 56 texts of H4 as written", "- [x] Approve all 56 texts of H4 as written"
+        "- [ ] Approve all 68 texts of H4 as written", "- [x] Approve all 68 texts of H4 as written"
     )
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["approved"] == ["H4"] and "H1" in outcome["unticked"]
@@ -634,7 +638,7 @@ def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path
     assert data["label"] == "owner-approved, not independently certified"
     h4 = next(part for part in hindi_review.sections() if part.section_id == "H4")
     assert hindi_review.approved_on(h4, data["approvals"]) == "2026-12-23"
-    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 56
+    assert len(data["approvals"]["H4"][0]["text_sha256"]) == 68
     changed = hindi_review.Section("H4", h4.title, (*h4.texts[:-1], ("x", "बदला हुआ")))
     assert hindi_review.approved_on(changed, data["approvals"]) is None
     assert hindi_review.new_texts(changed, data["approvals"]) == (("x", "बदला हुआ"),)

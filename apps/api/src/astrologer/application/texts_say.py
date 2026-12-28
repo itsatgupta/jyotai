@@ -5,7 +5,8 @@ with its label, in two groups:
 
 * **the answer's area**: its reviewed rules and matched timing rules (in their owner-approved plain
   words), the approved readings and significations, the Career timing readings with their periods,
-  every commentary whose situation holds, the area's yoga readings and its divisional chart's;
+  every commentary whose situation holds, the readings of the area's house lords where none of
+  these is one (NEXT-V160), the area's yoga readings and its divisional chart's;
 * **the chart as a whole**: the readings of the other yogas met, and Saturn's and Jupiter's transit
   readings at the answer's date.
 
@@ -23,6 +24,13 @@ from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Final
 from zoneinfo import ZoneInfo
 
+from astrologer.application.domains import DOMAIN_CONFIGS
+from astrologer.application.house_lords import (
+    d1_facts,
+    lord_heading,
+    lord_readings,
+    placement,
+)
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.transits import date_label
 from astrologer.application.yogas import DOMAIN_FAMILIES, NAMES, build_yogas
@@ -47,6 +55,7 @@ from astrologer.composition.texts_say_models import (
 from astrologer.composition.yoga_models import ShownYogaReading
 from astrologer.knowledge.commentary import CommentaryContext, CommentaryLibrary
 from astrologer.knowledge.gentle_wordings import with_gentle
+from astrologer.knowledge.house_lords import active_house_lords
 from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.plain_words_paraphrases import rule_catalogue, statement_sha256
 from astrologer.knowledge.transit_interpretation import active_transit_interpretation
@@ -223,6 +232,32 @@ def _commentary_items(
         )
 
 
+# The new readings and those of other areas say nothing of children, and to show one under that area
+# would misstate its verse (as the owner decided for the held readings, 2026-12-26).
+_NO_HOUSE_LORDS: Final = frozenset({"children"})
+
+
+def _house_lord_items(
+    chart: Chart, domain: str, listed: Collection[str], panel: PlainWordsPanel
+) -> Iterator[TextsSayItem]:
+    """NEXT-V160: the readings of the lords of the area's houses (the houses its answer already
+    reads), each where the section lists no reading of that lord's placement yet."""
+    config = next((c for d, c in DOMAIN_CONFIGS.items() if d.value == domain), None)
+    if config is None or domain in _NO_HOUSE_LORDS:
+        return
+    facts = d1_facts(chart)
+    for lord in config.houses:
+        placed = placement(facts, lord)
+        if placed is None:
+            continue
+        planet, house = placed
+        if set(active_house_lords().at(lord, house).reuses) & set(listed):
+            continue
+        heading = lord_heading(lord, planet, house)
+        for item in lord_readings(facts, lord, panel):
+            yield item.model_copy(update={"heading": heading})
+
+
 def _yoga_item(reading: ShownYogaReading) -> TextsSayItem:
     return TextsSayItem(
         kind="yoga",
@@ -325,9 +360,13 @@ def build_texts_say(
     family_of = {yoga.kind: yoga.family for yoga in yogas.yogas}
     of_area = [r for r in yogas.readings if family_of[r.kind] in families]
     others = [r for r in yogas.readings if family_of[r.kind] not in {*families, *elsewhere}]
-    area = [
+    rules = [
         *_rule_items(answer, panel, as_of.tzinfo or UTC),
         *_provisional_items(answer.provisional_interpretations, panel),
+    ]
+    area = [
+        *rules,
+        *_house_lord_items(chart, domain, {item.reading_id for item in rules}, panel),
         *_commentary_items(panel.commentary, context),
         *(_yoga_item(reading) for reading in of_area),
         *_varga_items(answer),

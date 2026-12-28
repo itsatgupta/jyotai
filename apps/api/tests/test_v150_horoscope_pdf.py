@@ -105,6 +105,7 @@ def test_the_pdf_is_sent_to_the_browser_and_kept_nowhere(client: TestClient, lan
             "Your full Dasha timeline",
             "Yogas in your chart",
             "Current transits",
+            "Your house lords",
             "What the texts say for your chart",
             "Please note",
         ):
@@ -128,8 +129,9 @@ def test_everything_the_brief_names_is_in_it(
         for chart in drawings:
             assert [house.number for house in chart.houses] == list(range(1, 13))
             assert sum(len(house.planets) for house in chart.houses) == 9
-        planets, signs, transits = _blocks(document, TableBlock)
+        planets, signs, transits, lords = _blocks(document, TableBlock)
         assert len(planets.rows) == len(signs.rows) == 10 and len(transits.rows) == 9
+        assert len(lords.rows) == 12  # NEXT-V160: "Your house lords"
         [dasha] = _blocks(document, DashaBlock)
         assert len(dasha.cards) == 9 and all(len(card.rows) == 9 for card in dasha.cards)
         assert sum(card.current for card in dasha.cards) == 1
@@ -170,6 +172,11 @@ def test_the_readings_are_those_the_answers_list(
             for answer in data["answers"]:
                 for group in answer["texts_say"]["groups"]:
                     listed |= {item["reading_id"] for item in group["items"]}
+        # NEXT-V160: and those of the twelve house lords, whichever area they belong to.
+        lords = client.post(
+            "/api/v1/house-lords", json={"birth_input": _body(birth)["birth_input"]}
+        ).json()["lords"]
+        listed |= {reading["reading_id"] for lord in lords for reading in lord["readings"]}
         assert shown == listed
 
 
