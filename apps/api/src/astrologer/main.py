@@ -12,6 +12,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from astrologer.api.analyze import router as analyze_router
 from astrologer.api.charts import router as charts_router
 from astrologer.api.context import router as context_router
+from astrologer.api.dasha import router as dasha_router
 from astrologer.api.explainer import (
     PREVIEW_HEADER,
     PreviewToken,
@@ -140,6 +141,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(astro_view_router)
     app.include_router(charts_router)
     app.include_router(context_router)
+    app.include_router(dasha_router)
     app.include_router(timing_router)
     app.include_router(analyze_router)
     app.include_router(insights_router)

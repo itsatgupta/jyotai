@@ -1,0 +1,29 @@
+/* NEXT-V150: the full Dasha timeline. Colours from the theme tokens only. */
+.dasha-timeline { display: grid; gap: 12px; margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ui-line); min-width: 0; }
+.dasha-timeline > h4 { margin: 0; font-size: 1.15rem; color: var(--ui-text); }
+.dasha-timeline .timeline-note { margin: 0; color: var(--ui-muted); font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+.timeline-mahadashas, .timeline-antardashas { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.timeline-mahadasha { border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); min-width: 0; }
+.timeline-mahadasha.timeline-current { border: 2px solid var(--ui-accent); background: var(--ui-accent-soft); }
+.timeline-mahadasha summary { display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 44px; cursor: pointer; list-style: none; }
+.timeline-mahadasha summary::-webkit-details-marker { display: none; }
+.timeline-mahadasha summary::after { content: "▾"; color: var(--ui-muted); }
+.timeline-mahadasha details[open] > summary::after { content: "▴"; }
+.timeline-name { display: grid; gap: 2px; flex: 1; min-width: 0; }
+.dasha-timeline strong { color: var(--ui-text); font-size: 15px; }
+.timeline-dates { color: var(--ui-muted); font-size: 13px; line-height: 1.45; }
+.timeline-status { flex: none; padding: 2px 9px; border: 1px solid var(--ui-line); border-radius: 999px; color: var(--ui-muted); font-size: 12px; white-space: nowrap; }
+.timeline-status-current { background: var(--ui-accent); border-color: var(--ui-accent); color: var(--ui-accent-ink); font-weight: 700; }
+.timeline-mahadasha details > .timeline-note { padding: 0 14px 10px; }
+.timeline-antardashas { gap: 0; margin: 0 14px 12px; border-top: 1px solid var(--ui-line); }
+.timeline-antardasha { display: grid; grid-template-columns: minmax(84px, 1fr) minmax(0, 2.2fr) auto; align-items: center; gap: 4px 12px; padding: 8px 6px; border-bottom: 1px solid var(--ui-line); min-width: 0; }
+.timeline-antardasha:last-child { border-bottom: 0; }
+.timeline-antardasha strong { font-size: 14px; }
+.timeline-antardasha.timeline-current { background: var(--ui-surface); outline: 2px solid var(--ui-accent); border-radius: 8px; }
+.timeline-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 600px) {
+  .timeline-mahadasha summary { gap: 9px; padding: 10px; }
+  .timeline-antardashas { margin: 0 10px 10px; }
+  .timeline-antardasha { grid-template-columns: minmax(0, 1fr) auto; }
+  .timeline-antardasha .timeline-dates { grid-row: 2; grid-column: 1 / -1; }
+}

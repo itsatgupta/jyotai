@@ -819,3 +819,17 @@ export type TransitsResponse = {
   interpretation_release: string;
   readings: ShownTransitReading[];
 };
+
+// NEXT-V150: the full Dasha timeline (POST /api/v1/dasha/timeline): periods only, no prose.
+export type TimelinePeriod = { lord: string; start: string; end: string; status: "completed" | "current" | "upcoming"; running_at_birth: boolean };
+export type TimelineAntardasha = TimelinePeriod & { before_birth: boolean };
+export type TimelineMahadasha = TimelinePeriod & { antardashas: TimelineAntardasha[]; before_birth?: undefined };
+export type DashaTimelineResponse = {
+  response_version: string;
+  calculation_version: string;
+  birth_instant: string;
+  as_of: string;
+  timezone: string;
+  as_of_in_cycle: boolean;
+  mahadashas: TimelineMahadasha[];
+};

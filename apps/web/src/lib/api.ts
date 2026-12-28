@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
 import { t, tf, withLanguage } from "./i18n";
 
@@ -71,6 +71,9 @@ export const api = {
     post<AstroViewResponse>("/api/v1/astro-view", { ticket }, undefined, previewHeaders()),
   dashboardInsights: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<DashboardInsightsResult>("/api/v1/insights/dashboard", withLanguage({ birth_input, as_of })),
+  // NEXT-V150: the nine Mahadashas with their Antardashas (periods only; the web words them).
+  dashaTimeline: (birth_input: BirthInput, as_of: string) =>
+    post<DashaTimelineResponse>("/api/v1/dasha/timeline", { birth_input, as_of }),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
     post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),

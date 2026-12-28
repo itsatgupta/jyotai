@@ -172,6 +172,20 @@ class VimshottariDashaEngine:
             provenance=_provenance(chart),
         )
 
+    def cycle(self, chart: Chart) -> tuple[MahadashaPeriod, ...]:
+        """NEXT-V150: the nine Mahadashas of the sequence, from the one running at birth.
+
+        The first usually begins before the birth (its elapsed part is what the Moon had already
+        covered of its nakshatra); the nine together are one full cycle of 120 Dasha years.
+        """
+        state = _initial_state(chart)
+        periods: list[MahadashaPeriod] = []
+        for _ in _LORD_SEQUENCE:
+            period = _mahadasha_period(state.lord, state.start)
+            periods.append(period)
+            state = _DashaState(lord=_next_lord(state.lord), start=period.end)
+        return tuple(periods)
+
     def at(self, chart: Chart, instant: datetime) -> DashaChain:
         """Look up the active half-open Mahadasha and Antardasha at ``instant``."""
         birth_instant = chart.birth_input.utc_datetime

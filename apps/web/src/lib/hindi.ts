@@ -639,4 +639,17 @@ export const HINDI: Record<string, string> = {
   "JyotAI does not predict, and will not hint at, the sex of a child.": "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता, और उसका संकेत भी नहीं देता।",
   "If you are in distress, please talk to someone you trust, or call Tele-MANAS on 14416 (free, 24 hours, India). In immediate danger, call 112.": "अगर आप परेशान हैं, तो कृपया किसी भरोसेमंद व्यक्ति से बात करें, या Tele-MANAS को 14416 पर कॉल करें (निःशुल्क, 24 घंटे, भारत)। तुरंत ख़तरे में हों तो 112 पर कॉल करें।",
   "Decisions you make remain your own. Please do not rely on JyotAI alone for anything important.": "आपके निर्णय आपके अपने हैं। कृपया किसी भी महत्वपूर्ण बात के लिए केवल JyotAI पर निर्भर न रहें।",
+  // NEXT-V150: the full Dasha timeline (DRAFT for the owner's sign-off, 2026-12-28).
+  "Your full Dasha timeline": "आपकी पूरी दशा समय-रेखा",
+  "All nine Mahadashas of the Vimshottari sequence, from the one running at your birth. Open one to see its nine Antardashas. Each period ends on the day the next one begins.": "विंशोत्तरी क्रम की सभी नौ महादशाएँ, जन्म के समय चल रही महादशा से आरंभ। किसी महादशा को खोलकर उसकी नौ अंतर्दशाएँ देखें। हर अवधि उसी दिन समाप्त होती है जिस दिन अगली शुरू होती है।",
+  "The Dasha timeline is temporarily unavailable.": "दशा समय-रेखा अभी उपलब्ध नहीं है।",
+  "The chosen date is after the ninth Mahadasha, so none of these periods is current.": "चुनी गई तिथि नौवीं महादशा के बाद की है, इसलिए इनमें से कोई अवधि वर्तमान नहीं है।",
+  "Calculating your Dasha timeline…": "आपकी दशा समय-रेखा की गणना हो रही है…",
+  "Already running at your birth; it began on {date}.": "यह महादशा आपके जन्म के समय चल रही थी; इसका आरंभ {date} को हुआ था।",
+  "Antardashas of the {planet} Mahadasha": "{planet} महादशा की अंतर्दशाएँ",
+  "Before birth": "जन्म से पहले",
+  "Completed": "पूर्ण",
+  "Current": "वर्तमान",
+  "Upcoming": "आगामी",
+  "to": "से",
 };
