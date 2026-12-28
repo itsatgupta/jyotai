@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from before_v11 import hindi_v2, hindi_v6
+from before_v11 import LATER, hindi_v2, hindi_v6
 from fastapi.testclient import TestClient
 
 from astrologer.api import analyze as analyze_api
@@ -468,7 +468,7 @@ def test_every_hindi_draft_has_its_record_and_is_owner_approved_as_written() -> 
     from astrologer.localization.expert_hindi import DRAFTS
 
     corpus = hindi_v2()
-    items = _pack_items()
+    items = [item for item in _pack_items() if item[0] not in LATER]
     assert len(corpus.records) == len(items) == 122
     for item, (item_id, _, english) in zip(corpus.records, items, strict=True):
         assert (item.item_id, item.english, item.draft) == (item_id, english, DRAFTS[english])
@@ -483,6 +483,9 @@ def test_every_hindi_draft_has_its_record_and_is_owner_approved_as_written() -> 
     shown = record.approved_from(corpus)
     assert len(shown) == 122 and all(item.review_pending for item in shown.values())
     drafts = record.build_corpus()
+    drafts = drafts.model_copy(
+        update={"records": tuple(r for r in drafts.records if r.item_id not in LATER)}
+    )
     assert {item.status for item in drafts.records} == {"DRAFT"}
     approval = corpus.records[0].owner_approval
     assert approval is not None
@@ -724,7 +727,9 @@ def test_the_reviewer_s_approval_removes_the_note_and_a_broken_text_is_not_shown
     finally:
         monkeypatch.undo()
         reset()
-    assert len(record.approved_hindi()) == 185 + 27 + 53  # NEXT-GENTLE-LIVE, NEXT-V160
+    assert (
+        len(record.approved_hindi()) == 185 + 27 + 53 + 1
+    )  # NEXT-GENTLE-LIVE, NEXT-V160, NEXT-V170
 
 
 def test_only_the_record_and_the_pack_read_the_drafts() -> None:

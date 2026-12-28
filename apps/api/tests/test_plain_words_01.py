@@ -34,6 +34,7 @@ from astrologer.knowledge.plain_words_paraphrases import (
     paraphrase_violation,
     record_problem,
     rule_catalogue,
+    rules_to_paraphrase,
 )
 from astrologer.knowledge.plain_words_review import (
     WEB_GLOSSARY_NOTE_OWNER,
@@ -164,15 +165,15 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
     kinds = [rule.kind for rule in rules]
     # NEXT-TIMING-FIX: + the three Career timing readings still shown (P2, P5a, P5b), last.
     # NEXT-PANEL-FIX: + P1, P3, P4 and P6, shown again, after them (A44-A47).
-    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (47, 24, 2)
+    assert (len(rules), kinds.count("reviewed"), kinds.count("timing")) == (48, 25, 2)
     assert kinds.count("provisional") == 14
-    assert kinds[40:] == ["timing_reading"] * 7
-    assert [rule.rule_id for rule in rules[43:]] == list(SHOWN_AGAIN)
+    assert kinds[41:] == ["timing_reading"] * 7
+    assert [rule.rule_id for rule in rules[44:]] == list(SHOWN_AGAIN)
     domains: dict[str, int] = {}
     for rule in rules:
         domains[rule.domain] = domains.get(rule.domain, 0) + 1
     assert domains == {
-        "career": 16,
+        "career": 17,  # NEXT-V170: + the 10th lord in the 7th
         "wealth": 12,
         "spirituality": 5,
         "education": 4,
@@ -184,9 +185,13 @@ def test_the_catalogue_has_the_forty_rules_of_the_design_note() -> None:
         "property": 1,
         "marriage": 1,
     }
-    # Withheld (v.72 7th, v.76 8th) and held wording need no paraphrase.
+    # Withheld (v.76 8th) and held wording need no paraphrase, nor does Pandit Shastri's own
+    # reading of the 7th, which is written in plain words (NEXT-V170).
     ids = {rule.rule_id for rule in rules}
-    assert "bphs.d1.house_lord.10.equals_7.v1" not in ids
+    assert "bphs.d1.house_lord.10.equals_7.v1" in ids
+    assert ids - {rule.rule_id for rule in rules_to_paraphrase()} == {
+        "bphs.d1.house_lord.10.equals_7.v1"
+    }
     assert "bphs.d1.house_lord.10.equals_8.v1" not in ids
     assert "provisional.bphs.d1.house_lord.7.equals_7.marriage.v1" not in ids
 
@@ -196,7 +201,7 @@ def test_every_rule_has_one_record_that_binds_and_passes_every_check() -> None:
     # test_plain_words_02.py); every record, approved or a draft, binds to its rule and passes
     # every check.
     corpus = active_paraphrase_corpus()
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     # NEXT-PANEL-FIX-2: P1, P3, P4 and P6 (shown again) have their drafts too (corpus v5), so
     # every rule has one record, in the catalogue's order.
     assert [record.rule_id for record in corpus.records] == [rule.rule_id for rule in rules]
@@ -628,7 +633,7 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
     sheet = REVIEW_DOC.read_text()
     assert sheet == render(active_paraphrase_corpus(), active_glossary())
     corpus = {record.rule_id: record for record in active_paraphrase_corpus().records}
-    for rule in rule_catalogue():
+    for rule in rules_to_paraphrase():
         assert f"`{rule.rule_id}`" in sheet
         record = corpus.get(rule.rule_id)
         draft = " ".join(record.text.split()) if record else "(no draft)"

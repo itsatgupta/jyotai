@@ -22,7 +22,7 @@ from astrologer.knowledge.plain_words_paraphrases import (
     active_paraphrase_corpus,
     paraphrase_violation,
     record_problem,
-    rule_catalogue,
+    rules_to_paraphrase,
 )
 from astrologer.knowledge.plain_words_review import ENGINEERING_NOTES, GLOSSARY_NOTES, apply_review
 from astrologer.main import create_app
@@ -78,7 +78,7 @@ OWNER_ROUND2_ENDINGS = {
 
 
 def _ids(numbers: set[int]) -> set[str]:
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     return {rules[number - 1].rule_id for number in numbers}
 
 
@@ -130,14 +130,14 @@ def test_the_owner_approved_all_40_paraphrases_on_2026_12_03() -> None:
         assert record.owner_approval.approved_on == APPROVED_ON
         assert record.owner_approval.edited is (rule_id in edited)
         assert record.label == OWNER_APPROVED_LABEL == "owner-approved, not independently certified"
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     for record in corpus.records:
         assert record_problem(record, rules) is None, record.rule_id
 
 
 def test_each_owner_edit_is_recorded_word_for_word() -> None:
     records = {record.rule_id: record for record in active_paraphrase_corpus().records}
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     for number in EDITED:
         assert records[rules[number - 1].rule_id].text == _owner_edit(number), number
     # Round 2: the text ticked into the round-2 sheet, i.e. round 1's edit with the fix.
@@ -152,7 +152,7 @@ def test_each_owner_edit_is_recorded_word_for_word() -> None:
 
 
 def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> None:
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     for number, reason in REFUSED.items():
         rule = rules[number - 1]
         edit = _owner_edit(number)
@@ -189,7 +189,7 @@ def test_the_refused_edits_fail_their_check_and_the_proposed_fixes_pass() -> Non
 
 
 def test_the_owner_s_round_2_endings_for_a13_and_a14_fail_so_the_fix_was_used() -> None:
-    rules = rule_catalogue()
+    rules = rules_to_paraphrase()
     for number, ending in OWNER_ROUND2_ENDINGS.items():
         rule = rules[number - 1]
         old, fix = FIXES[number]
@@ -223,7 +223,7 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     assert set(outcome.approved) == _ids(AS_DRAFTED)
     assert set(outcome.edited) == _ids(EDITED)
     assert dict(outcome.refused) == {
-        rule_catalogue()[number - 1].rule_id: reason for number, reason in REFUSED.items()
+        rules_to_paraphrase()[number - 1].rule_id: reason for number, reason in REFUSED.items()
     }
     assert outcome.rejected == outcome.unticked == ()
     assert round1.version == "v2"
@@ -250,7 +250,7 @@ def test_the_two_sheets_reproduce_the_recorded_corpus() -> None:
     round3, _, outcome = apply_review(
         ROUND3_SHEET.read_text(), round2, active_glossary(), date(2026, 12, 12)
     )
-    readings = [rule.rule_id for rule in rule_catalogue() if rule.kind == "timing_reading"]
+    readings = [rule.rule_id for rule in rules_to_paraphrase() if rule.kind == "timing_reading"]
     assert set(outcome.approved) == set(readings) and len(readings) == 7
     assert outcome.edited == outcome.rejected == outcome.refused == outcome.unticked == ()
     assert active.release_id == "jyotish.plain-words.paraphrases@v6"

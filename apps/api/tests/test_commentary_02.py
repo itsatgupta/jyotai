@@ -256,8 +256,9 @@ def test_the_itemised_review_after_launch_moves_each_record_on() -> None:
 
 def test_held_or_paused_placements_are_read_from_the_corpora() -> None:
     held = held_or_paused_placements()
-    # v.72 मद paused, v.76 withheld; the 6th and 12th released again (NEXT-V121).
-    assert held[10] == frozenset({7, 8})
+    # v.76 withheld; the 6th and 12th released again (NEXT-V121), the 7th read by Pandit Shastri
+    # himself (NEXT-V170).
+    assert held[10] == frozenset({8})
     assert held[7] == frozenset({1, 2, 4, 6, 7, 8, 9, 10})  # the eight held Marriage rules
     lords = {s.situation_id: s.lord_of for s in situation_catalogue() if s.type == "synthesis"}
     assert lords == {
@@ -373,9 +374,9 @@ def test_synthetic_charts_with_a_held_or_paused_placement_get_no_synthesis_point
                 if situation.held_out(context):
                     held_out_seen[situation.situation_id] += 1
                     assert situation.situation_id not in chosen
-    # The charts exercise the rule for both areas (the paused Career kendra; Marriage dignity,
-    # kendra, vargottama and Venus as the 7th lord).
-    assert held_out_seen["career.synthesis.lord10_in_kendra"] > 0
+    # The charts exercise the rule (Marriage dignity, kendra, vargottama and Venus as the 7th
+    # lord).  No Career kendra is held since NEXT-V170: the 8th house is not one.
+    assert held_out_seen["career.synthesis.lord10_in_kendra"] == 0
     assert held_out_seen["marriage.synthesis.lord7_in_kendra"] > 0
     assert held_out_seen["marriage.synthesis.lord7_debilitation_sign"] > 0
     assert held_out_seen["marriage.synthesis.lord7_vargottama"] > 0
@@ -383,7 +384,7 @@ def test_synthetic_charts_with_a_held_or_paused_placement_get_no_synthesis_point
     shown = {
         commentary.commentary_id for trace in traces for commentary in trace.view_input.commentaries
     }
-    assert "career.synthesis.lord10_in_kendra" not in shown
+    assert "career.synthesis.lord10_in_kendra" in shown
     assert "marriage.synthesis.lord7_in_kendra" not in shown
 
 

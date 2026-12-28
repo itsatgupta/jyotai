@@ -158,12 +158,15 @@ export type DetailedEvidence = {
 export type ReviewTypeLabel =
   | "Independent reviewer (Pandit Shastri, Acharya)"
   | "Project-owner review (not independently certified)"
-  | "Project interpretive convention, reviewer-approved; no source verse identified";
+  | "Project interpretive convention, reviewer-approved; no source verse identified"
+  | ReviewedLabel;
 
 /** NEXT-THEMES-01: one cited rule's review type, from its existing record. Disclosure only. */
 export type RuleReviewType = {
   rule_id: string;
   review_type: ReviewTypeLabel;
+  /** NEXT-V170: when Pandit Shastri decided a rule by name ("28 Dec 2026"). */
+  reviewed_on?: string;
 };
 
 /** NEXT-PROVISIONAL-01: the full justification of a provisional rule (evidence disclosure). */

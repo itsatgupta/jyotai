@@ -44,8 +44,9 @@ BIRTH = {
 def test_the_67_readings_hindi_is_reviewed_as_drafted() -> None:
     before = {r.item_id: r for r in hindi_v6().records}
     corpus = hindi_expert_texts.load_corpus()
-    changed = [r for r in corpus.records if r != before[r.item_id]]
-    assert len(changed) == 67 and corpus.version == "v7"
+    # NEXT-V170 added one text (item 1.41, record v8).
+    changed = [r for r in corpus.records if r.item_id in before and r != before[r.item_id]]
+    assert len(changed) == 67 and corpus.version == "v8"
     for record in changed:
         assert record.status == "REVIEWER_APPROVED" and record.hindi == record.draft
         assert record.approval is not None and not record.approval.edited

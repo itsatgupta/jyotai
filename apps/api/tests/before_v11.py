@@ -20,6 +20,10 @@ def general_approvals_v4() -> general_approval.GeneralApprovalRegister:
     return register.model_copy(update={"version": "v4", "items": items})
 
 
+# NEXT-V170: Pandit Shastri's own reading of the 10th lord in the 7th house came later.
+LATER = frozenset({"1.41"})
+
+
 def hindi_v6() -> hindi_expert_texts.HindiExpertCorpus:
     """NEXT-V130: the Hindi record of release 1.2.6, the Hindi of the 67 readings owner-approved
     with his confirmation pending."""
@@ -29,6 +33,7 @@ def hindi_v6() -> hindi_expert_texts.HindiExpertCorpus:
         if hindi_expert_texts.is_reading_hindi(item)
         else item
         for item in corpus.records
+        if item.item_id not in LATER
     )
     return corpus.model_copy(update={"version": "v6", "records": records})
 
@@ -79,7 +84,7 @@ def hindi_v2() -> hindi_expert_texts.HindiExpertCorpus:
             }
         )
         for item in corpus.records
-        if item.item_id[0] in "123"
+        if item.item_id[0] in "123" and item.item_id not in LATER
     )
     return corpus.model_copy(update={"version": "v2", "records": records})
 

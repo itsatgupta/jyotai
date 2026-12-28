@@ -132,10 +132,10 @@ def new_readings() -> Mapping[tuple[int, int], HouseLordReading]:
 def reused_rule_ids() -> dict[tuple[int, int], tuple[str, ...]]:
     """The approved readings the app already has, by the one placement each condition names: the
     rules an answer can show and the held rules shown in a gentler wording."""
-    from astrologer.knowledge.admit02_pack_v1 import ACTIVE_PRODUCTION_RELEASE
     from astrologer.knowledge.gentle_wordings import shown_wordings
     from astrologer.knowledge.plain_words_paraphrases import rule_catalogue
     from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
+    from astrologer.knowledge.tenth_lord_in_7_pack_v1 import ACTIVE_PRODUCTION_RELEASE
 
     shown = {rule.rule_id for rule in rule_catalogue()} | set(shown_wordings())
     rules = [

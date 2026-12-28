@@ -143,6 +143,24 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{N4:i} है।",
     ),
     # Sources.
+    # NEXT-V170: the 10th lord in the 7th house, Pandit Shastri's own reading.
+    ("Pandit Shastri's reading", "पंडित शास्त्री की व्याख्या"),
+    (
+        "His decision on the 10th lord in the 7th house",
+        "7वें भाव में 10वें भाव के स्वामी पर उनका निर्णय",
+    ),
+    (
+        "jyotai.reviewer-readings.pandit-shastri.10th-lord.7: His decision on the 10th lord in the "
+        "7th house",
+        "jyotai.reviewer-readings.pandit-shastri.10th-lord.7: 7वें भाव में 10वें भाव के स्वामी पर पंडित "
+        "शास्त्री का निर्णय",
+    ),
+    (
+        "Relayed by JyotAI's owner, who keeps the written confirmation; not a quotation from a "
+        "classical text.",
+        "JyotAI के स्वामी ने यह निर्णय पहुँचाया और लिखित पुष्टि उनके पास है; यह किसी शास्त्रीय ग्रंथ का "
+        "उद्धरण नहीं है।",
+    ),
     ("Phaladeepika Ch. {NUM} v. {NUM}", "फलदीपिका अध्याय {NUM1} श्लोक {NUM2}"),
     (
         "Brihat Parashara Hora Shastra / Brihat Parashara Hora Shastram",

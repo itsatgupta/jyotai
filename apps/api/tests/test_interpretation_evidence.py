@@ -161,7 +161,7 @@ def test_career_match_admits_only_selected_career_rules_and_preserves_provenance
     assert item.rule_id == "bphs.d1.house_lord.10.equals_4.v1"
     assert item.governance_provenance.passage_id
     assert item.governance_provenance.manifest_id == "jyotish.production.cumulative"
-    assert item.governance_provenance.manifest_version == "v12"
+    assert item.governance_provenance.manifest_version == "v13"
     assert item.governance_provenance.interpretation_version == "admit02-v1"
     assert item.resolved_fact_ids == (FACT_ID,)
 
@@ -334,7 +334,6 @@ def test_disabled_composer_uses_only_selected_reviewed_wording() -> None:
     assert answer.corpus_limitation is False
 
 
-@pytest.mark.usefixtures("before_v11_reviewed")
 @pytest.mark.parametrize("placement_house", [4, 5, 6, 9])
 def test_disabled_career_answers_use_plain_reviewed_wording_without_internal_phrases(
     placement_house: int,

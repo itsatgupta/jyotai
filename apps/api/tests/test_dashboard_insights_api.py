@@ -149,10 +149,10 @@ def test_dashboard_endpoint_uses_active_governance_without_release_mutation() ->
 
     assert (release.manifest.manifest_id, release.manifest.manifest_version) == (
         "jyotish.production.cumulative",
-        "v12",
+        "v13",
     )
     assert (release.fact_contract.contract_id, release.fact_contract.contract_version) == (
         "jyotish.d1.structural.rule1",
         "v5",
     )
-    assert len(release.envelopes) == 26  # v12: 25 − 3 superseded + 4 new (NEXT-ADMIT-02)
+    assert len(release.envelopes) == 26  # v12: 25 − 3 + 4 new; v13: the same rules

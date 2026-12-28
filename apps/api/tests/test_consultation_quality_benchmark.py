@@ -88,6 +88,7 @@ RESULTS_V56 = Path(__file__).parent / "fixtures" / "consultation_quality_v56_res
 RESULTS_V57 = Path(__file__).parent / "fixtures" / "consultation_quality_v57_results.json"
 RESULTS_V58 = Path(__file__).parent / "fixtures" / "consultation_quality_v58_results.json"
 RESULTS_V59 = Path(__file__).parent / "fixtures" / "consultation_quality_v59_results.json"
+RESULTS_V60 = Path(__file__).parent / "fixtures" / "consultation_quality_v60_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -121,15 +122,23 @@ def _without_v59(actual: dict[str, Any]) -> None:
     actual.pop("house_lord_journeys")
     actual.pop("house_lord_counts")
     actual.pop("say_once_counts")
+    _without_v60(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v59_api_responses() -> None:
-    # NEXT-V160: the replay points at v59; v58 and earlier stay as historical records
-    # (``test_without_the_house_lords_the_run_reproduces_v58_exactly``).
+def _without_v60(actual: dict[str, Any]) -> None:
+    """The blocks v60 added, taken off a replay of an earlier version: nothing is shown of the
+    10th lord in the 7th house."""
+    assert not any(row["shown"] for row in actual.pop("tenth_lord_journeys"))
+    assert actual.pop("tenth_lord_counts")["readings_shown"] == 0
+
+
+def test_frozen_consultation_journeys_reproduce_v60_api_responses() -> None:
+    # NEXT-V170: the replay points at v60; v59 and earlier stay as historical records
+    # (``test_on_release_v12_the_run_reproduces_v59_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V59.read_text())
+    expected = json.loads(RESULTS_V60.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V59.read_text()
+    assert '"birth_input"' not in RESULTS_V60.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4291,8 +4300,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V57,
         RESULTS_V58,
         RESULTS_V59,
+        RESULTS_V60,
     ],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58", "v59"],
+    ids=[f"v{number}" for number in range(48, 61)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5211,3 +5221,94 @@ def test_v59_changes_v58_only_by_the_house_lords_and_the_line_said_twice() -> No
         assert set(old["readings"]) <= set(new["readings"])
         assert len(new["sections"]) == len(old["sections"]) + 1
         assert [name for name in new["sections"] if name in old["sections"]] == old["sections"]
+
+
+# --- v60 (NEXT-V170): the 10th lord in the 7th house, Pandit Shastri's own reading ---------------
+
+
+def test_on_release_v12_the_run_reproduces_v59_exactly(before_v170: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V59.read_text())
+    _without_v60(actual)
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def _texts_say_ids(runs: str) -> tuple[str, ...]:
+    return tuple(f"TS{number}" for number in runs.split())
+
+
+# Every journey a reader sees changed: each has the 10th lord in the 7th house.  The other rows
+# that differ record only the number and the hash of the natal release.
+V60_CHANGED_ROWS = {
+    "bare_comparison_journeys": _ids("B05-08"),
+    "children_journeys": _ids("K26"),
+    "comparison_journeys": _ids("C01-04"),
+    "consolidate_combined_journeys": _ids("X03"),
+    "consolidate_followup_journeys": _ids("F01"),
+    "consolidate_switch_journeys": _ids("S01-06 S11 S16 S21 S26"),
+    "horoscope_journeys": ("V05-en", "V05-hi"),
+    "house_lord_journeys": ("V05-en", "V05-hi"),
+    "journeys": _ids("J02-04 J06-10 J16 J18-26 J28 J30-34"),
+    "launch_combined_parts_journeys": _ids("X03 X11"),
+    "launch_health_journeys": _ids("H24 H26"),
+    "launch_year_followup_journeys": _ids("Y01-02 Y08 Y11"),
+    "texts_say_journeys": _texts_say_ids(
+        "0327 0331 0335 0339 0343 0348 0350 0368 0370 0388 0390 0408 0410 0428 0430 0447 0449 "
+        "0450 0475 0514 0518 0522 0524 0525 0536 0542 0548 0550"
+    ),
+}
+V60_GAINED = {
+    "bphs.d1.house_lord.10.equals_7.v1": 28,
+    "career.synthesis.lord10_in_kendra": 28,
+    "career.synthesis.lord10_own_sign": 28,
+}
+_RELEASE_KEYS = {"manifest_version", "manifest_content_sha256", "registry_version"}
+
+
+def _without_the_release(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_the_release(v) for k, v in value.items() if k not in _RELEASE_KEYS}
+    if isinstance(value, list):
+        return [_without_the_release(item) for item in value]
+    return value
+
+
+def test_v60_changes_v59_only_by_the_tenth_lord_in_the_seventh() -> None:
+    before = json.loads(RESULTS_V59.read_text())
+    after = json.loads(RESULTS_V60.read_text())
+    assert after["result_version"] == "consultation_quality_v60"
+    assert after["comparison_baseline"] == "consultation_quality_v59"
+    assert set(after) == set(before) | {"tenth_lord_journeys", "tenth_lord_counts"}
+    changed = {
+        key: tuple(
+            new["id"]
+            for old, new in zip(value, after[key], strict=True)
+            if _without_the_release(old) != _without_the_release(new)
+        )
+        for key, value in before.items()
+        if isinstance(value, list)
+    }
+    assert {key: ids for key, ids in changed.items() if ids} == V60_CHANGED_ROWS
+    # The placement's paused wording is gone, and its reading is there.
+    paused = "wording is pending source verification"
+    assert paused in RESULTS_V59.read_text() and paused not in RESULTS_V60.read_text()
+    # "What the texts say": the reading, and the approved commentaries about the 10th lord the
+    # pause held back; none is taken away.
+    gained: Counter[str] = Counter()
+    for old, new in zip(before["texts_say_journeys"], after["texts_say_journeys"], strict=True):
+        for was, now in zip(old["answers"], new["answers"], strict=True):
+            for title, ids in now.items():
+                assert set(was.get(title, [])) <= set(ids)
+                gained.update(set(ids) - set(was.get(title, [])))
+    assert gained == V60_GAINED
+    # The 10th lord in the 8th: still nothing.
+    rows = after["tenth_lord_journeys"]
+    assert {row["in_house"] for row in rows if row["shown"]} == {7}
+    assert {row["in_house"] for row in rows if not row["shown"]} == {8}
+    assert {(item["label"], item["reviewed_on"]) for row in rows for item in row["shown"]} == {
+        ("Reviewed by Pandit Shastri", "28 Dec 2026"),
+        ("पंडित शास्त्री द्वारा समीक्षित", "28 दिसंबर 2026"),
+    }

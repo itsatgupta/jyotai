@@ -594,8 +594,9 @@ NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
 # NEXT-V160, signed off on 2026-12-28 (NEXT-V170 step 0): "Your house lords": the web's five lines
 # (H1), the section's fixed texts (H4), one word of the PDF (H7).
 NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
-# NEXT-V170: none yet.
-NEW_IN_V170: dict[str, int] = {}
+# NEXT-V170, awaiting the owner's tick: the four source lines of the 10th lord in the 7th
+# (H5).
+NEW_IN_V170: dict[str, int] = {"H5": 4}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -722,7 +723,7 @@ def test_the_hindi_review_pack_is_current_and_drafts_every_expert_text() -> None
     pack = (REPO / "docs" / "review" / "hindi-review-pack.md").read_text()
     assert pack == hindi_review_pack.render()
     parts = hindi_review_pack.parts()
-    assert [len(items) for _, _, items in parts] == [40, 47, 35]
+    assert [len(items) for _, _, items in parts] == [41, 47, 35]  # NEXT-V170: + item 1.41
     assert all(text in DRAFTS for _, _, items in parts for _, text in items)
     assert "not drafted yet" not in pack
     # Shown nowhere: no app module reads the drafts (NEXT-HINDI-02: the record is built from them;

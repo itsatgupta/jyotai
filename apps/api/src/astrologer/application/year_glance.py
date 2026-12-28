@@ -18,9 +18,8 @@ Bullets, in order:
 5. the timing status (the matched rule's label, or "no reviewed timing rule applies").
 
 A natal rule whose reviewed wording is withheld (v.76, 10th lord in the 8th) is stated as "a
-reviewed indication exists … its wording is withheld pending further review"; the paused
-7th-house part of v.72 (NEXT-ADMIT-02) as "a reviewed indication exists; wording pending
-source verification".
+reviewed indication exists … its wording is withheld pending further review" (as was, until
+NEXT-V170, the 10th lord in the 7th: "… wording pending source verification").
 
 The precedence orders links for display only.  It is a presentation convention, not a
 strength model: the bullet never calls a link strong, weak, or significant.
@@ -49,11 +48,11 @@ from astrologer.composition.models import (
     SynthesisLink,
     SynthesisSentence,
 )
-from astrologer.knowledge.admit02_pack_v1 import (
+from astrologer.knowledge.fear_sweep import HELD_RULE_CLAUSE, held_rule_ids
+from astrologer.knowledge.tenth_lord_in_7_pack_v1 import (
     WITHHELD_WORDING_CLAUSES,
     WITHHELD_WORDING_RULE_IDS,
 )
-from astrologer.knowledge.fear_sweep import HELD_RULE_CLAUSE, held_rule_ids
 
 GLANCE_VERSION: Final = "year-glance-v1"
 

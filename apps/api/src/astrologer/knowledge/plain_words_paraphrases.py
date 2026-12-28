@@ -108,15 +108,15 @@ def rule_catalogue() -> tuple[CatalogueRule, ...]:
     manifest order, withheld wording excluded), reviewed timing rules, provisional rules whose
     wording is shown, then the Career timing readings whose wording is shown.  A statement the
     children guard would hold is excluded too (the app shows the held notice instead)."""
-    from astrologer.knowledge.admit02_pack_v1 import (
-        ACTIVE_PRODUCTION_RELEASE,
-        WITHHELD_WORDING_RULE_IDS,
-    )
     from astrologer.knowledge.career_timing_readings import (
         ACTIVE_CAREER_TIMING_READINGS,
         HOLD_REASONS,
     )
     from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
+    from astrologer.knowledge.tenth_lord_in_7_pack_v1 import (
+        ACTIVE_PRODUCTION_RELEASE,
+        WITHHELD_WORDING_RULE_IDS,
+    )
     from astrologer.timing_rules.models import ProductionCareerTimingReleaseV2
     from astrologer.timing_rules.registry import get_active_timing_release
 
@@ -501,6 +501,14 @@ def record_problem(record: ParaphraseRecord, catalogue: Iterable[CatalogueRule])
     ):
         return "stale_binding"
     return paraphrase_violation(record.text, rule)
+
+
+def rules_to_paraphrase() -> tuple[CatalogueRule, ...]:
+    """The catalogue without the readings already written in plain words (NEXT-V170: Pandit
+    Shastri's own, ``REVIEWED_INDIVIDUALLY``): they are shown as they are, with no paraphrase."""
+    from astrologer.knowledge.tenth_lord_in_7_pack_v1 import REVIEWED_INDIVIDUALLY
+
+    return tuple(rule for rule in rule_catalogue() if rule.rule_id not in REVIEWED_INDIVIDUALLY)
 
 
 def approved_paraphrases(

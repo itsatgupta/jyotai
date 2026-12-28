@@ -28,6 +28,7 @@ from typing import Any, Final
 
 from astrologer.composition.hindi_guard import hindi_guard_violations
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
+from astrologer.knowledge.admit02_pack_v1 import ACTIVE_PRODUCTION_RELEASE as RELEASE_V12
 from astrologer.knowledge.commentary import active_commentary_corpus
 from astrologer.knowledge.owner_approval import OPEN_FOR_REVIEW, OWNER_APPROVED
 from astrologer.knowledge.plain_words_paraphrases import active_paraphrase_corpus
@@ -57,9 +58,11 @@ def _statements(value: Any, rule: str | None = None) -> Iterator[tuple[str, str]
 def parts() -> tuple[tuple[str, str, tuple[tuple[str, str], ...]], ...]:
     """(part id, title, ((item id, English text), …)) for the three parts of the pack."""
     seen: dict[str, str] = {}
+    # What was added after release v12 comes last, so the items keep their numbers.
     for source in (
-        ACTIVE_PRODUCTION_RELEASE.model_dump(mode="json"),
+        RELEASE_V12.model_dump(mode="json"),
         get_active_timing_release().model_dump(mode="json"),
+        ACTIVE_PRODUCTION_RELEASE.model_dump(mode="json"),
     ):
         for rule, text in _statements(source):
             seen.setdefault(text, rule)

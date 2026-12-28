@@ -756,11 +756,12 @@ def test_every_re_versioned_rule_keeps_its_verbatim_fields() -> None:
 
 
 def test_no_reviewed_text_was_reworded() -> None:
-    # The admitted release is unchanged (v12); no reviewed statement carries a gloss at all.
+    # The admitted release (v13: v12 with Pandit Shastri's own reading, NEXT-V170); no
+    # reviewed statement carries a gloss at all.
     manifest = ACTIVE_PRODUCTION_RELEASE.manifest
     assert (manifest.manifest_id, manifest.manifest_version) == (
         "jyotish.production.cumulative",
-        "v12",
+        "v13",
     )
     for record in ACTIVE_PRODUCTION_RELEASE.registry.interpretations:
         assert CHILD_GLOSS_PUTRA not in record.statement

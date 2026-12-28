@@ -309,9 +309,9 @@ def render(
         "",
         f"Open for your decision: {open_count}.",
         "",
-        "Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wording is "
-        "paused, v.72 मद) and in the 8th (withheld, v.76): the app shows no rule there, so no "
-        "natal commentary; the eight held Marriage placements of the 7th lord (wording held for "
+        "Not drafted, on purpose: the 10th lord in the 7th house (your own reading of 2026-12-28 "
+        "is shown, with no commentary) and in the 8th (withheld, v.76: the app shows no rule "
+        "there); the eight held Marriage placements of the 7th lord (wording held for "
         "your review in the final review pack); a Career kāraka (the app shows none); Marriage "
         "timing (no timing rule exists).",
         "",

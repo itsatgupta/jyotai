@@ -56,8 +56,8 @@ def test_every_placement_has_one_record() -> None:
     assert len(RECORDS) == 144
     assert Counter(record.status for record in RECORDS) == {
         "OWNER_APPROVED_FINAL": 53,
-        "HELD": 52,
-        "REUSED": 39,
+        "HELD": 51,
+        "REUSED": 40,  # NEXT-V170: + the 10th lord in the 7th, Pandit Shastri's own reading
     }
 
 
