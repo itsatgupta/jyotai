@@ -1908,7 +1908,7 @@ Change:
 
 ### I12. Horoscope PDF: while it is made (web)
 
-> Preparing your PDF…
+> Preparing your PDF… This can take up to half a minute.
 
 - [ ] Approve
 - [ ] Change requested

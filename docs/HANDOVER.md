@@ -1675,6 +1675,9 @@ Release 1.5.0. No Anthropic call, $0. No calculation, rule, reading or guard cha
   string of the document runs through the English or the Hindi guards: a reading that fails is left out, any other text that fails stops the
   PDF, and a Hindi one that fails gives the English PDF. A name in a script the fonts
   lack is shown as a dash, with a note.
+- **PDF speed:** Render's free plan gives a small part of a CPU core, so a PDF that takes 0.5 s locally takes many seconds live (first live
+  measure, 2026-12-28: 23 s English, 32 s Hindi). Lines are therefore broken word by word (`_Pdf.lines`), which halved the work; the button says that it
+  can take up to half a minute. Several at once take longer. A paid Render instance is the real cure (also checklist L10).
 - **Legal texts:** `DATA_INVENTORY.md` and `PRIVACY_NOTICE.md` updated; consent version `privacy-notice-draft-2026-12-28`, so each browser agrees once
   more. **For the owner's lawyer:** the PDF, its button and the new sentences of the notice (reviewed text changed).
 - **Owner sign-off open:** the DRAFT texts above in `hindi-texts-review.md` (82) and Part I of `plain-words-review.md`; nothing was applied.
@@ -1682,7 +1685,7 @@ Release 1.5.0. No Anthropic call, $0. No calculation, rule, reading or guard cha
   section. 0 guard violations in either language, 0 held texts shown, 0 sections or PDFs that repeat a sentence, 0 untranslated
   sentences; 16 PDFs (8 synthetic births, two languages) checked string by string.
 - **Known:** in some older answers the body says a sentence in both the overview and the fact panel; that predates this release and is unchanged.
-- **Checks:** backend **3,449 passed**, frontend **437 passed**; Ruff, format, mypy, lint and build clean. Browser, each in English and Hindi:
+- **Checks:** backend **3,450 passed**, frontend **437 passed**; Ruff, format, mypy, lint and build clean. Browser, each in English and Hindi:
   contrast 0 of 9,975 and 0 of 10,134 texts below AA; overflow 0 of 138 in each; timeline, section and PDF at 360, 390, 430 and 1440 px;
   matching 16, yogas 28, transits 40 and divisional charts 90 checks; labels, privacy, launch and consolidate journeys pass.
 - **Screenshots and sample PDFs** (synthetic births): `docs/design/screenshots/next-v150/`.

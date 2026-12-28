@@ -41,6 +41,6 @@ export function HoroscopeDownload({ birth, asOf }: { birth: BirthInput; asOf: st
   return <div className="horoscope-download">
     <button type="button" onClick={() => void download()} aria-disabled={state === "busy"} aria-describedby={noteId}><span aria-hidden="true">⤓</span> {t(DOWNLOAD_LABEL)}</button>
     <p id={noteId}>{t(DOWNLOAD_NOTE)}</p>
-    <p role="status" className="horoscope-download-status">{state === "busy" ? t("Preparing your PDF…") : state === "done" ? t("Your PDF is ready: look in your downloads.") : state === "error" ? error : ""}</p>
+    <p role="status" className="horoscope-download-status">{state === "busy" ? t("Preparing your PDF… This can take up to half a minute.") : state === "done" ? t("Your PDF is ready: look in your downloads.") : state === "error" ? error : ""}</p>
   </div>;
 }

@@ -779,7 +779,10 @@ WEB_V150_TEXTS: Final[tuple[tuple[str, str], ...]] = (
         "Horoscope PDF: note beside the button (web)",
         "Made when you press the button and sent only to your browser; JyotAI keeps no copy.",
     ),
-    ("Horoscope PDF: while it is made (web)", "Preparing your PDF…"),
+    (
+        "Horoscope PDF: while it is made (web)",
+        "Preparing your PDF… This can take up to half a minute.",
+    ),
     ("Horoscope PDF: when it is ready (web)", "Your PDF is ready: look in your downloads."),
     (
         "Privacy notice: why (web, reworded)",

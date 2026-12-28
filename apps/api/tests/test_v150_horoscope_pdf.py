@@ -302,3 +302,24 @@ def test_crowded_houses_stay_inside_their_shape(
             assert len(places) == count == len(set(places))
             assert all(0 < x < 400 and 0 < y < 400 for x, y in places)
     assert render_horoscope(documents[BIRTHS[0][0], "hi"]).startswith(b"%PDF-")
+
+
+def test_lines_break_at_spaces_keep_every_word_and_fit_the_width() -> None:
+    from astrologer.application import horoscope_render as render
+    from astrologer.composition.horoscope_models import HoroscopeDocument
+
+    text = "The text links धन with the 2nd house, and says so in one long sentence. " * 6
+    for language in ("en", "hi"):
+        document = HoroscopeDocument(language=language, title="T", made_by="M", sections=())  # type: ignore[arg-type]
+        pdf = render._Pdf(document)
+        pdf.add_page()
+        pdf.ink(10)
+        for width in (60.0, 182.0):
+            lines = pdf.lines(text, width)
+            assert " ".join(lines) == " ".join(text.split())
+            assert all(pdf.get_string_width(line) <= width for line in lines)
+        # A word longer than a line (a place name, say) is broken, none of it lost.
+        long = "Llanfair" * 30
+        pieces = pdf.lines(long, 60.0)
+        assert "".join(pieces) == long and len(pieces) > 1
+        assert all(pdf.get_string_width(piece) <= 60.0 for piece in pieces)

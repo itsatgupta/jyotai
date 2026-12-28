@@ -656,6 +656,6 @@ export const HINDI: Record<string, string> = {
   "Full wording of the approved readings": "स्वीकृत पाठों के पूरे शब्द",
   "Download my horoscope (PDF)": "मेरी जन्मपत्री डाउनलोड करें (PDF)",
   "Made when you press the button and sent only to your browser; JyotAI keeps no copy.": "बटन दबाने पर बनाई जाती है और केवल आपके ब्राउज़र को भेजी जाती है; JyotAI इसकी कोई प्रति नहीं रखता।",
-  "Preparing your PDF…": "आपकी PDF तैयार हो रही है…",
+  "Preparing your PDF… This can take up to half a minute.": "आपकी PDF तैयार हो रही है… इसमें आधे मिनट तक का समय लग सकता है।",
   "Your PDF is ready: look in your downloads.": "आपकी PDF तैयार है: अपने डाउनलोड में देखें।",
 };
