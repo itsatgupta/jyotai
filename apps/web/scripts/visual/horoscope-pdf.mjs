@@ -17,7 +17,7 @@ async function check(page, width, place, block) {
   await button.scrollIntoViewIfNeeded();
   const box = await button.boundingBox();
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
-  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 30000 }), button.click()]);
+  const [download] = await Promise.all([page.waitForEvent("download", { timeout: 90000 }), button.click()]);
   const file = readFileSync(await download.path());
   await block.getByText(L("Your PDF is ready: look in your downloads.")).waitFor();
   const ok = box.height >= 44 && box.x >= 0 && box.x + box.width <= width && !wide && download.suggestedFilename() === name && file.subarray(0, 5).toString() === "%PDF-";
@@ -25,7 +25,9 @@ async function check(page, width, place, block) {
   console.log(`${ok ? "PASS" : "FAIL"} ${width}px ${LANG} ${place} ${download.suggestedFilename()} ${file.length} bytes`);
   if (out && width === 390) await block.screenshot({ path: `${out}/horoscope-button-${LANG}-${place}.png` });
 }
-await Promise.all([360, 390, 430, 1440].map(async (width) => {
+// WIDTHS=390 for the live site: its free server makes one PDF at a time in good time, not four.
+const widths = (process.env.WIDTHS ?? "360,390,430,1440").split(",").map(Number);
+await Promise.all(widths.map(async (width) => {
   const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: "reduce", acceptDownloads: true });
   await initLanguage(context);
   const page = await context.newPage();
