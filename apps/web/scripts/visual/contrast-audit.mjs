@@ -18,7 +18,7 @@
 // impossible 1.0:1 readings). Text colour = computed colour (fill for SVG text, ::placeholder for
 // empty fields), alpha x ancestor opacity. Disabled controls and aria-hidden decoration are exempt.
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, openReadings } from "./lang.mjs";
 import { PNG } from "pngjs";
 import fs from "node:fs";
 import os from "node:os";
@@ -367,6 +367,7 @@ for (const [vp, viewport] of [["desktop", { width: 1440, height: 900 }], ["mobil
   await wpage.getByRole("switch", { name: L("Show provisional interpretations (beta)") }).check();
   await wpage.locator("#question").fill("When will my wealth grow?");
   await wpage.locator("#question").press("Enter");
+  await openReadings(wpage);
   await wpage.locator(".general-approval-readings .provisional-item").first().waitFor({ timeout: 30000 });
   await openDetails(wpage);
   await wpage.waitForTimeout(300);

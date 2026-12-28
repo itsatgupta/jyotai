@@ -1,6 +1,7 @@
 // NEXT-UI-VIOLET-01. Usage: node scripts/visual/violet.mjs <outDir> [baseUrl]
 // Profile, D1 planet cards, Dasha + transits, a Career answer and a Wealth answer (provisional
 // toggle on) at 1440 and 390 px, light and dark. Synthetic birth only. Needs the API + Vite.
+import { openReadings } from "./lang.mjs";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -73,6 +74,7 @@ for (const [vp, viewport] of Object.entries(viewports)) {
     const toggle = wpage.getByRole("switch", { name: "Show provisional interpretations (beta)" });
     await toggle.check();
     const wealth = await ask(wpage, "When will my wealth grow?");
+    await openReadings(wpage);
     await wpage.locator(".general-approval-readings .provisional-item").first().waitFor({ timeout: 30000 });
     await shoot(wealth, `${out}/wealth-on-${vp}-${theme}.png`);
     await wctx.close();

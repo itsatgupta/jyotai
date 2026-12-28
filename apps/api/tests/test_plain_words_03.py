@@ -138,7 +138,10 @@ def test_the_rendered_sheet_is_current_and_records_parts_b_and_c() -> None:
     # NEXT-HINDI-01 step 0 (owner sign-off, 2026-12-20): all 42 Part G texts approved as written.
     assert part_g.count("### G") == part_g.count("Owner-approved (2026-12-20).") + 5 == 42
     assert part_g.count("Owner-approved (2026-12-25).") == 5  # the framing, in four examples too
-    assert "- [ ]" not in sheet
+    # NEXT-V150: only Part I, that task's texts, waits for the owner.
+    signed_off, part_i = sheet.split("## Part I. ")
+    assert "- [ ]" not in signed_off
+    assert part_i.count("### I") == part_i.count("- [ ] Approve\n") == 58
     assert "project owner approved (2026-12-04)" in sheet
     assert "**Part B** is complete" in sheet and "**Part C** is complete" in sheet
     assert sheet.count("Owner-approved (2026-12-04).") == 24

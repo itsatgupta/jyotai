@@ -3,6 +3,7 @@
 // Synthetic profile P_SEVENTH_IN_12 of benchmark v23 (1970-10-15 06:00 UTC, 0°, 0°): its D1
 // 7th lord is in the twelfth, which matches the one shown provisional Marriage rule (v.56).
 // Needs the API + Vite.
+import { openReadings } from "./lang.mjs";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -46,6 +47,7 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await page.locator("#question").press("Enter");
       await page.locator(".consultation-periods").waitFor({ timeout: 30000 });
       // NEXT-GENERAL-APPROVAL: the readings under general approval show with the toggle off too.
+      await openReadings(page);
       await page.locator(".general-approval-readings").first().waitFor({ timeout: 30000 });
       if (!provisional && await page.locator(".provisional-interpretations").count()) throw new Error("a draft shown with the toggle off");
       await page.waitForTimeout(400);

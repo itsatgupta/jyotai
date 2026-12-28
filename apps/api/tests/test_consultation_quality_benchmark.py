@@ -85,6 +85,7 @@ RESULTS_V54 = Path(__file__).parent / "fixtures" / "consultation_quality_v54_res
 RESULTS_V55 = Path(__file__).parent / "fixtures" / "consultation_quality_v55_results.json"
 RESULTS_V56 = Path(__file__).parent / "fixtures" / "consultation_quality_v56_results.json"
 RESULTS_V57 = Path(__file__).parent / "fixtures" / "consultation_quality_v57_results.json"
+RESULTS_V58 = Path(__file__).parent / "fixtures" / "consultation_quality_v58_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -99,15 +100,25 @@ def _without_gentle(actual: dict[str, Any]) -> None:
     counts = actual.pop("gentle_counts")
     assert counts["gentle_wordings_seen"] == 0 and counts["held_items"] == 42
     assert actual.pop("owner_final_counts")["gentle_wordings_by_label"] == {}
+    _without_v58(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v57_api_responses() -> None:
-    # NEXT-V142: the replay points at v57; v56 and earlier stay as historical records
-    # (``test_with_the_review_awaited_the_run_reproduces_v56_exactly``).
+def _without_v58(actual: dict[str, Any]) -> None:
+    """The blocks v58 added, taken off a replay of an earlier version: no reply has the section
+    (the PDF, a new endpoint, needs it)."""
+    assert actual.pop("texts_say_journeys") == []
+    assert actual.pop("texts_say_counts")["replies_with_the_section"] == 0
+    actual.pop("horoscope_journeys")
+    actual.pop("horoscope_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v58_api_responses() -> None:
+    # NEXT-V150: the replay points at v58; v57 and earlier stay as historical records
+    # (``test_without_what_the_texts_say_the_run_reproduces_v57_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V57.read_text())
+    expected = json.loads(RESULTS_V58.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V57.read_text()
+    assert '"birth_input"' not in RESULTS_V58.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4267,8 +4278,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V55,
         RESULTS_V56,
         RESULTS_V57,
+        RESULTS_V58,
     ],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57"],
+    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4319,6 +4331,13 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "untranslated_texts_in_hindi_replies",
         "texts_awaiting_his_review_english",
         "texts_awaiting_his_review_hindi",
+        "held_readings",
+        "items_without_a_label",
+        "pdfs_not_made",
+        "readings_repeating_a_sentence",
+        "readings_without_a_label",
+        "sections_repeating_a_sentence",
+        "untranslated_strings",
     }
     if results == RESULTS_V56:
         # NEXT-GENTLE-LIVE: the gentler wordings do await him, and a Hindi reply says so.
@@ -5041,6 +5060,7 @@ def test_v56_shows_27_held_readings_in_a_gentler_wording_and_15_nowhere() -> Non
 
 def test_with_the_review_awaited_the_run_reproduces_v56_exactly(before_v142: None) -> None:
     actual = run()
+    _without_v58(actual)
     expected = json.loads(RESULTS_V56.read_text())
     # The count is not blind: before, both languages said that his review was awaited.
     counts = actual.pop("owner_final_counts")
@@ -5083,3 +5103,16 @@ def test_v57_changes_v56_only_by_the_label_of_the_gentler_wordings() -> None:
     assert json.loads(text) == {key: before[key] for key in changed}
     counts = after["owner_final_counts"]["gentle_wordings_by_label"]
     assert set(counts) == set(OWNER_FINAL_LABELS)
+
+
+# --- v58 (NEXT-V150): what the texts say, and the horoscope PDF ----------------------------------
+
+
+def test_without_what_the_texts_say_the_run_reproduces_v57_exactly(before_v150: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V57.read_text())
+    _without_v58(actual)
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
