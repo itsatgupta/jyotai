@@ -187,3 +187,24 @@ def test_saturn_and_jupiter_are_counted_as_transits_now_counts_them(
     }
     items = transit_items(chart, snapshot, "D")
     assert items and {item.heading for item in items} <= expected
+
+
+def test_the_owners_sheet_lists_every_new_english_text() -> None:
+    """Part I of the plain-words sheet: the web's texts occur in the web, every one passes the
+    guards, and none claims an approval it does not have."""
+    from pathlib import Path
+
+    from astrologer.knowledge.plain_words_review import WEB_V150_TEXTS, v150_texts
+
+    web = Path(__file__).resolve().parents[2] / "web" / "src"
+    sources = "\n".join(
+        path.read_text() for path in web.rglob("*.ts*") if ".test." not in path.name
+    )
+    for title, text in WEB_V150_TEXTS:
+        for part in text.split(" · "):
+            assert part in sources, title
+    texts = v150_texts()
+    assert len({title for title, _ in texts}) == len(texts)
+    for title, text in texts:
+        assert fear_sweep_violation(text) is None, title
+        assert child_wording_violation(text) is None, title

@@ -5,7 +5,7 @@ import { labelText } from "../lib/labels";
 
 // NEXT-V150 (owner's brief, 2026-12-28): every approved reading that applies to the chart, at the
 // top of a domain answer, in plain words and with its label. The texts come from the API (its fixed
-// ones DRAFT for the owner: docs/review/plain-words-review.md, Part H); only the heading is the web's.
+// ones DRAFT for the owner: docs/review/plain-words-review.md, Part I); only the heading is the web's.
 const TEXTS_SAY_HEADING = "What the texts say for your chart";
 
 function Item({ item }: { item: TextsSayItem }) {

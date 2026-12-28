@@ -348,8 +348,9 @@ def test_the_walkthrough_follows_the_switch_and_says_each_sentence_once(area: st
         assert not SEX_WORDS.search(paragraph["text"])
     assert block["readings"] == off["vargas"]["readings"]
     # The answer itself does not change with the switch.
-    assert {k: v for k, v in on.items() if k not in ("plain_words", "yogas", "vargas")} == {
-        k: v for k, v in off.items() if k not in ("plain_words", "yogas", "vargas")
+    apart = ("plain_words", "yogas", "vargas", "texts_say")
+    assert {k: v for k, v in on.items() if k not in apart} == {
+        k: v for k, v in off.items() if k not in apart
     }
     # The panel picks no glossary term from the divisional facts (its "vargottama" is the D9's).
     terms = [p["glossary_ids"][0] for p in on["plain_words"]["paragraphs"] if p["topic"] == "term"]

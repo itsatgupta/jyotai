@@ -31,6 +31,7 @@ from astrologer.localization import (
     texts_charts,
     texts_notices,
     texts_panel,
+    texts_pdf,
     texts_replies,
 )
 from astrologer.localization.catalogue import CATALOGUE_VERSION
@@ -194,7 +195,20 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
             "The pieces of the lines built by parsers (Period themes, factor and period lists)",
             _parser_pieces(),
         ),
+        Section("H7", 'The horoscope PDF ("Download my horoscope")', _pdf_texts(web)),
     )
+
+
+def _pdf_texts(web: Path) -> tuple[tuple[str, str], ...]:
+    """NEXT-V150: the PDF's own texts and words; one the web already has with the same Hindi is in
+    H1, and is not listed twice."""
+    known = set(web_texts(web))
+    texts = (
+        *((item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
+        *texts_pdf.WORDS.items(),
+        *texts_pdf.ABBREVIATIONS.values(),
+    )
+    return tuple(pair for pair in texts if pair not in known)
 
 
 Approval = dict[str, object]

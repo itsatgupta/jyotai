@@ -390,7 +390,8 @@ def test_every_domain_answer_gets_the_walkthroughs_terms_and_timing_note(domain:
 
 def _without_walkthroughs(answer: dict[str, Any]) -> dict[str, Any]:
     """The answer without the panel and without the yogas' walkthrough (NEXT-YOGAS-01)."""
-    rest = {k: v for k, v in answer.items() if k != "plain_words"}
+    # NEXT-V150: "What the texts say for your chart" follows the switch too.
+    rest = {k: v for k, v in answer.items() if k not in ("plain_words", "texts_say")}
     if "yogas" in rest:
         rest["yogas"] = {k: v for k, v in rest["yogas"].items() if k != "plain_words"}
     # NEXT-VARGAS-01: the divisional facts' walkthrough follows the same switch; the chart's reading

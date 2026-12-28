@@ -14,7 +14,7 @@ and the transit pack already show, so a held text can never appear, and a DRAFT 
 listed (the beta toggle does not change the section).  Each text passes the owner's fear rule and
 the children guard once more here, and is left out if it fails.  A sentence is said once across
 the section.  When a group is empty it says so.  Fixed texts: DRAFT for the owner
-(``docs/review/plain-words-review.md``, Part H).
+(``docs/review/plain-words-review.md``, Part I).
 """
 
 import logging

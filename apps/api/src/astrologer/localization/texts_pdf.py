@@ -1,5 +1,5 @@
 """NEXT-V150: the fixed texts of "Download my horoscope (PDF)" (Hindi DRAFT for the owner; the
-English ones: docs/review/plain-words-review.md, Part H).  The readings, yoga facts and notes in
+English ones: docs/review/plain-words-review.md, Part I).  The readings, yoga facts and notes in
 the PDF are the app's own existing texts."""
 
 from typing import Final
