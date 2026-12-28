@@ -4,6 +4,7 @@ import json
 import re
 import subprocess
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -86,6 +87,7 @@ RESULTS_V55 = Path(__file__).parent / "fixtures" / "consultation_quality_v55_res
 RESULTS_V56 = Path(__file__).parent / "fixtures" / "consultation_quality_v56_results.json"
 RESULTS_V57 = Path(__file__).parent / "fixtures" / "consultation_quality_v57_results.json"
 RESULTS_V58 = Path(__file__).parent / "fixtures" / "consultation_quality_v58_results.json"
+RESULTS_V59 = Path(__file__).parent / "fixtures" / "consultation_quality_v59_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -110,15 +112,24 @@ def _without_v58(actual: dict[str, Any]) -> None:
     assert actual.pop("texts_say_counts")["replies_with_the_section"] == 0
     actual.pop("horoscope_journeys")
     actual.pop("horoscope_counts")
+    _without_v59(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v58_api_responses() -> None:
-    # NEXT-V150: the replay points at v58; v57 and earlier stay as historical records
-    # (``test_without_what_the_texts_say_the_run_reproduces_v57_exactly``).
+def _without_v59(actual: dict[str, Any]) -> None:
+    """The blocks v59 added, taken off a replay of an earlier version (the chart page's section, a
+    new endpoint, stays)."""
+    actual.pop("house_lord_journeys")
+    actual.pop("house_lord_counts")
+    actual.pop("say_once_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v59_api_responses() -> None:
+    # NEXT-V160: the replay points at v59; v58 and earlier stay as historical records
+    # (``test_without_the_house_lords_the_run_reproduces_v58_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V58.read_text())
+    expected = json.loads(RESULTS_V59.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V58.read_text()
+    assert '"birth_input"' not in RESULTS_V59.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4279,8 +4290,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V56,
         RESULTS_V57,
         RESULTS_V58,
+        RESULTS_V59,
     ],
-    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58"],
+    ids=["v48", "v49", "v50", "v51", "v52", "v53", "v54", "v55", "v56", "v57", "v58", "v59"],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -4338,6 +4350,7 @@ def test_every_zero_count_is_zero(results: Path) -> None:
         "readings_without_a_label",
         "sections_repeating_a_sentence",
         "untranslated_strings",
+        "dignity_lines_said_twice",
     }
     if results == RESULTS_V56:
         # NEXT-GENTLE-LIVE: the gentler wordings do await him, and a Hindi reply says so.
@@ -5116,3 +5129,85 @@ def test_without_what_the_texts_say_the_run_reproduces_v57_exactly(before_v150: 
         actual.pop(key)
         expected.pop(key)
     assert actual == expected
+
+
+# --- v59 (NEXT-V160): the house lords, and each sentence said once --------------------------------
+
+
+def test_without_the_house_lords_the_run_reproduces_v58_exactly(before_v160: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V58.read_text())
+    # The count is not blind: before, the natal section repeated a dignity line.
+    assert actual["say_once_counts"]["dignity_lines_said_twice"] > 0
+    _without_v59(actual)
+    # The PDF keeps its new section (compared with v58's in the next test).
+    for key in ("result_version", "comparison_baseline", "horoscope_journeys", "horoscope_counts"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+V59_CHANGED_ROWS = {
+    "children_domain_journeys": _ids("D01 D08 D14"),
+    "children_journeys": _ids("K22 K24 K27"),
+    "children_parity_journeys": _ids("PQ01 PQ07 PQ11 PQ13 PF01 PF04-09 PV01-22"),
+    "consolidate_combined_journeys": _ids("X06"),
+    "consolidate_followup_journeys": _ids("F03"),
+    "consolidate_switch_journeys": _ids("S02 S07 S11-15 S18 S23 S28"),
+    "devanagari_journeys": _ids("DV07"),
+    "education_journeys": _ids("E01-02 E10 E13"),
+    "hindi_journeys": _ids("HD07"),
+    "journeys": _ids("J12-13"),
+    "launch_health_journeys": _ids("H27"),
+    "launch_year_followup_journeys": _ids("Y04"),
+    "wealth_journeys": _ids("W05-06 W08"),
+}
+
+
+def test_v59_changes_v58_only_by_the_house_lords_and_the_line_said_twice() -> None:
+    before = json.loads(RESULTS_V58.read_text())
+    after = json.loads(RESULTS_V59.read_text())
+    assert after["result_version"] == "consultation_quality_v59"
+    assert after["comparison_baseline"] == "consultation_quality_v58"
+    added = {"house_lord_journeys", "house_lord_counts", "say_once_counts"}
+    assert set(after) == set(before) | added
+    changed = {
+        key: tuple(new["id"] for old, new in zip(value, after[key], strict=True) if old != new)
+        for key, value in before.items()
+        if isinstance(value, list) and value != after[key]
+    }
+    replies = changed.pop("texts_say_journeys")
+    assert len(changed.pop("horoscope_journeys")) == 16
+    assert changed == V59_CHANGED_ROWS
+    # The answers lose sentences, all calculated dignity lines, and gain none.
+    breaks = re.compile(r"(?<=[.!?])\s+")
+    lost: Counter[str] = Counter()
+    for old, new in zip(before["wealth_journeys"], after["wealth_journeys"], strict=True):
+        was, now = (
+            Counter(
+                sentence
+                for answer in row["response"]["answers"]
+                for sentence in breaks.split(answer["answer"])
+            )
+            for row in (old, new)
+        )
+        assert now <= was
+        lost |= was - now
+    assert lost and all(sentence.startswith("Calculated fact (sign") for sentence in lost)
+    # "What the texts say": readings are added, in the area's own part, and none is taken away.
+    assert len(replies) == 64
+    gained = Counter()
+    for old, new in zip(before["texts_say_journeys"], after["texts_say_journeys"], strict=True):
+        for was, now in zip(old["answers"], new["answers"], strict=True):
+            assert was.keys() == now.keys()
+            for title, ids in was.items():
+                assert [item for item in now[title] if item in ids] == ids
+                fresh = [item for item in now[title] if item not in ids]
+                assert not fresh or title.startswith("About ")
+                gained.update("house_lord" in item for item in fresh)
+    assert gained == {True: 64}
+    # The PDF: one more section, and every reading it had.
+    for old, new in zip(before["horoscope_journeys"], after["horoscope_journeys"], strict=True):
+        assert set(old["readings"]) <= set(new["readings"])
+        assert len(new["sections"]) == len(old["sections"]) + 1
+        assert [name for name in new["sections"] if name in old["sections"]] == old["sections"]

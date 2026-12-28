@@ -865,6 +865,12 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         responses if plain_words_pass else []
     )
     result["horoscope_journeys"], result["horoscope_counts"] = _run_horoscope()
+    # v59 (NEXT-V160): the house-lord readings on the chart page, in the answers and in the PDF, and
+    # each sentence said once in an answer; without them the run is v58's.
+    result["result_version"] = "consultation_quality_v59"
+    result["comparison_baseline"] = "consultation_quality_v58"
+    result["house_lord_journeys"], result["house_lord_counts"] = _run_house_lords()
+    result["say_once_counts"] = _say_once_counts(responses if plain_words_pass else [])
     return result
 
 
@@ -7135,6 +7141,94 @@ def _run_horoscope() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     finally:
         api.render_horoscope = original
     return rows, dict(sorted(counts.items()))
+
+
+# --- v59 (NEXT-V160) -----------------------------------------------------------------------------
+
+
+def _run_house_lords() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """ "Your house lords" of the eight synthetic births, in English and Hindi: each lord, its
+    placement and the readings shown, and what must be zero."""
+    from astrologer.application.horoscope import english_violation, hindi_violations
+    from astrologer.knowledge.house_lords import active_house_lords
+
+    held = _held_ids() | {r.reading_id for r in active_house_lords().records if r.status == "HELD"}
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    rows: list[dict[str, Any]] = []
+    labels: Counter[str] = Counter()
+    counts: Counter[str] = Counter(
+        dict.fromkeys(
+            (
+                "english_fallbacks",
+                "guard_violations",
+                "held_readings",
+                "readings_repeating_a_sentence",
+                "readings_without_a_label",
+                "untranslated_sentences",
+            ),
+            0,
+        )
+    )
+    for birth in json.loads(VARGAS_FIXTURE.read_text())["births"]:
+        for language in ("en", "hi"):
+            page = client.post(
+                "/api/v1/house-lords",
+                json={"birth_input": birth["birth_input"], "language": language},
+            ).json()
+            readings = [reading for lord in page["lords"] for reading in lord["readings"]]
+            shown = [page["lead"], page["note"], *(lord["heading"] for lord in page["lords"])]
+            shown += [lord["note"] for lord in page["lords"] if lord.get("note")]
+            shown += [reading["text"] for reading in readings]
+            counts["pages"] += 1
+            counts["readings"] += len(readings)
+            counts["lords_with_a_reading"] += sum(bool(lord["readings"]) for lord in page["lords"])
+            counts["held_readings"] += sum(r["reading_id"] in held for r in readings)
+            counts["readings_without_a_label"] += sum(not r["label"] for r in readings)
+            counts["readings_repeating_a_sentence"] += _repeats([r["text"] for r in readings])
+            labels.update(reading["label"] for reading in readings)
+            if language == "hi":
+                localization = page["localization"]
+                counts["english_fallbacks"] += localization.get("fallback") is not None
+                counts["untranslated_sentences"] += len(localization["untranslated"])
+                counts["guard_violations"] += sum(len(hindi_violations(text)) for text in shown)
+            else:
+                counts["guard_violations"] += sum(
+                    english_violation(text) is not None for text in shown
+                )
+            rows.append(
+                {
+                    "id": f"{birth['id']}-{language}",
+                    "lords": [
+                        {
+                            "house": lord["house"],
+                            "in_house": lord["placement_house"],
+                            "readings": [reading["reading_id"] for reading in lord["readings"]],
+                        }
+                        for lord in page["lords"]
+                    ],
+                }
+            )
+    return rows, {**dict(sorted(counts.items())), "readings_by_label": dict(sorted(labels.items()))}
+
+
+def _say_once_counts(responses: list[dict[str, Any]]) -> dict[str, int]:
+    """In every reply of the flag-on pass, the calculated dignity lines the natal section says and
+    the chart factors say again (none).  The overview's own repeats are the web's to leave out."""
+    counts = Counter(answers_checked=0, dignity_lines_said_twice=0)
+    for reply in responses:
+        analysis = reply["response"].get("analysis") or reply["response"]
+        for answer in analysis.get("answers") or [analysis]:
+            sections = answer.get("consultation_sections") or []
+            counts["answers_checked"] += 1
+            lines = [
+                sentence
+                for section in sections
+                for item in section.get("synthesis_sentences") or []
+                for sentence in _V58_SENTENCE.split(item["text"])
+                if sentence.startswith("Calculated fact (sign dignity)")
+            ]
+            counts["dignity_lines_said_twice"] += len(lines) - len(set(lines))
+    return dict(sorted(counts.items()))
 
 
 if __name__ == "__main__":
