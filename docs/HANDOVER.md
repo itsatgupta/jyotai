@@ -12,14 +12,13 @@ P6 first with the corrected quotes and one question each. See "Timing fix and co
 
 ## Launch status (2026-12-11, after the owner's decisions)
 
-**Ready for owner use; public launch pending L10.** Detail per item: `docs/LAUNCH_CHECKLIST.md`.
+**Ready for owner use and for Pandit Shastri's hands-on test (release 1.7.0); see "Open items" for what each remaining point waits for.** Detail per item: `docs/LAUNCH_CHECKLIST.md`.
 
 - **L3, flags: pass** (10:37 UTC, Render `86dbb8c`). 48 answers without the token, every `model_id` `none` with the
   deterministic panel, 0 views, 0 tickets. `/health/explainer` with the token (GET only, no question sent):
   `astro_view_enabled` false, mode `capped`, cap 0, 0 model calls before and after. Repeat on the public launch
   day, or if a Render setting changes.
-- **L10, cold start: waived by the owner for now** (the app is used mainly by the owner, on Render's free plan).
-  **Before any wider public launch:** Render Starter or a free keep-alive ping, then repeat the timing.
+- **L10, cold start: handled by the keep-alive since NEXT-V170** ("Keep-alive"); it was waived by the owner before. A paid server is optional.
   Measured: the first `GET /health` took **67.1 s** (expected under 3 s), and one after about 20 idle minutes took
   **41.5 s**; the API process started during each request, so the service had stopped while idle.
 - **Item 5, independent chart: accepted by the owner** with its explained differences. The harness verdict stays FAIL
@@ -629,6 +628,24 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 
 ## Open items
 
+**Open after release 1.7.0, and who each waits for (NEXT-V170, 2026-12-28).** The older table below keeps the detail.
+
+| What | Waits for |
+| --- | --- |
+| Tick the 26 new Hindi texts of 1.7.0 (22 of the web, 4 source lines; in use, DRAFT): `docs/review/hindi-texts-review.md`, H1 and H5 | Atul |
+| Set `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel, then redeploy; until then those links are hidden | Atul |
+| Blanks of the legal texts (operator, contacts, retention, under-18 position, liability), then the full notice in the app and a version name without "draft" | Atul, then engineering |
+| Lawyer: a second person's birth details (matching), the horoscope PDF, the links to WhatsApp and email (`docs/legal/DATA_INVENTORY.md`, flags) | The owner's lawyer |
+| Item 4 (the label of item 23), item 9 (the summary of the test-user round), item 5 (an optional synthetic Jagannatha Hora chart) | Atul |
+| Items 7, 31 and L13: the language-model layers and the Astrologer's view stay off; turning them on needs credit, a gate run and a new notice | Atul |
+| A paid Render instance (optional: faster PDFs, no dependence on the keep-alive) | Atul |
+| The wording of the reading of the 10th lord in the 7th: his decision, words written by AI (`docs/review/TESTER-GUIDE.md`) | Pandit Shastri |
+| Item 3: the 10th lord in the 8th (v.76), held; needs a source, then the owner's decision | Pandit Shastri, then Atul |
+| Item 6 (a verse for X18); final review pack questions 3, 10 and 14 (wording for held verses); agenda item 7 (the reworded nīca-bhaṅga clause) | Pandit Shastri |
+| Items 8, 13, 14, 16, 17, 24, 26: timing rules and further rules outside Career, wording of the held 7th-lord rules, a D9 reading. Their other questions were answered on 2026-12-25 | Pandit Shastri (doctrine) |
+| Items 10 and 11: a method for polarity and ranking, and for degrees (conjunction orbs, avasthas, strength) | Pandit Shastri (method), Atul |
+| Items 12 and 32: optional itemised review of rules and commentaries he approved as a whole | Pandit Shastri |
+
 Launch status of every item (blocking / not blocking, owner): `docs/LAUNCH_CHECKLIST.md`.
 Closed in NEXT-LAUNCH-02: **1** (reviewer name "Pandit Shastri", superseding records above).
 Closed in NEXT-LAUNCH-01: **28** (owner decision: a combined question with a children hard-guard
@@ -637,8 +654,8 @@ web now shows follow-up chips after a combined answer).
 
 | # | Item | Owner |
 | --- | --- | --- |
-| 2 | P2–P5 (all REVIEWED as a whole, 2026-12-23). Still asked in the pack: whether v.78's Dasha frame governs v.79 (P2); the printed words of v.89 (P3, P4); his own wording for P5 if he prefers; P5's printed प्राहुज्योतिः. Dasha slot still empty | Reviewer, then engineering |
-| 3 | v.76 user wording (10th lord in 8th; withheld; द्व reading and अल्पायु discrepancy open) and v.72 मद (7th house, paused) | Reviewer (source), Atul (decision) |
+| 2 | **Closed** (NEXT-V170). Career timing readings P2–P5: the five questions were answered on 2026-12-25 (“approved as currently implemented”, `jyotish-method-answers.json`) and the readings reviewed on 2026-12-23. The empty Dasha slot is part of item 8 | — |
+| 3 | v.76 user wording (10th lord in 8th; withheld; द्व reading and अल्पायु discrepancy open). **v.72 (7th house) closed** (NEXT-V170): Pandit Shastri's own reading, relayed by the owner 2026-12-28, is shown as reviewed | Pandit Shastri (source), Atul (decision) |
 | 4 | Item 23 label: verdict wording "Residence away from birthplace / foreign-place comfort indication" vs the shorter label in use | Atul |
 | 5 | CALC-03 details: charts, quantities, reference software, differences (`docs/validation/CALC-03-expert-check.v2.md`). Harness ready: add synthetic reference charts from Jagannatha Hora or similar to `docs/validation/reference/` (`docs/validation/CROSSCHECK.md`). First independent chart run 2026-12-11: not passed, differences explained (`docs/validation/CROSSCHECK-RESULTS.md`); **accepted by the owner** the same day. Optional: a synthetic Jagannatha Hora chart | Atul / reviewer (charts) |
 | 6 | A source verse for X18 (now labelled a project interpretive convention) | Reviewer |
@@ -655,15 +672,15 @@ web now shows follow-up chips after a combined answer).
 | 14 | D9 interpretation for marriage (now shown as calculated facts only: D9 Lagna, D9 7th lord and house, Venus in D9, vargottama): a reviewer-approved method and wording, if any | Reviewer (method), Atul (decision) |
 | 16 | Wealth: decisions on the 9 provisional second-lord rules (v.13/v.18 are shown in a gentler wording, final by the owner, NEXT-V142), the 4 provisional Wealth significations, and the review-pack questions (v.35/v.36; may the Career-tagged धन/लाभ/वृद्धि be tagged Wealth); any wealth timing rule | Reviewer, Atul |
 | 17 | Property: decisions on the provisional 4th-lord rule (v.27, सम्पद्: property or wealth?) and the 8 Property significations; which kārakas (Mars, Jupiter, Venus used; Sun's क्षेत्र medium; v.37 Moon/Mercury); any property timing rule; whether बन्धु/मातृसौख्य need a domain of their own | Reviewer, Atul |
-| 18 | D4 (Chaturthāṁśa): **calculated since NEXT-VARGAS-01** (the edition's v.8) and shown as facts beside Property answers and on the chart page; the reviewer's confirmation of the method, and whether the D4 belongs beside Property (the edition's षोडशवर्गविवेकाध्यायः v.2 names it for fortune, भाग्य), are in `docs/review/varga-review-pack.md` (item 36) | Reviewer (method), engineering |
-| 22 | Children guards: (a) is "children (पुत्र; the text says 'son')" / "children (सुत; the text says 'son')" the right display for पुत्र and सुत (now applied to both, also where सुत names the fifth house; review pack Q7); (b) closed: source verses with a child-sex or childlessness clause are held in the app (vv. 9, 10, 12, 17, 18), in full in the review pack; (c) closed 2026-12-11: the owner's lawyer reviewed the PCPNDT position and raised no concerns | Reviewer (a) |
-| 23 | D7 (Saptāṁśa): **calculated since NEXT-VARGAS-01** (the edition's v.9; the reviewer's Sitting 1 verdict lists "possibly D7") and shown as facts beside Children answers and on the chart page, every children hard guard applying; the method, the edition's two table slips and its example are in the varga pack (item 36) | Reviewer (method), engineering |
+| 18 | **Closed** (NEXT-V170). D4 (Chaturthamsha): calculated and shown as facts; Pandit Shastri approved the method as implemented on 2026-12-25 | — |
+| 22 | **Closed** (NEXT-V170). Children guards: (a) the display of पुत्र and सुत was review-pack question 7, answered 2026-12-25; (b) and (c) were closed before | — |
+| 23 | **Closed** (NEXT-V170). D7 (Saptamsha): calculated and shown as facts, every children guard applying; method approved as implemented on 2026-12-25 | — |
 | 24 | Children: decisions on the provisional 5th-lord rules (v.41 shown with the source verse held; wording, if any, for held vv. 36, 38, 39), the 2 Children and 2 Education significations, which kārakas (Mars's v.3 भूमिपुत्र reading; 5th-house occupants per v.36), whether the Career terms विद्या/बुद्धि may be tagged Education (review pack Q8–Q11); any children timing rule | Reviewer, Atul |
-| 25 | D24 (Chaturviṁśāṁśa): **calculated since NEXT-VARGAS-01** (the edition's vv. 21-22) and shown as facts beside Education answers and on the chart page; the even-sign direction (forward, as the edition's table prints it, or backwards) is in the varga pack (item 36) | Reviewer (method), engineering |
+| 25 | **Closed** (NEXT-V170). D24 (Chaturvimshamsha): calculated and shown as facts; method, the even signs included, approved as implemented on 2026-12-25 | — |
 | 26 | Education: decisions on the provisional 5th-lord Education rules (v.37 shown; v.38, v.41 in a gentler wording, final by the owner, NEXT-V142), Mercury as the learning kāraka (all learning or the named branches only), whether the 1st (ज्ञान), 3rd (उपदेश), 4th or Jupiter belong in Education answers, whether the Career terms विद्या/बुद्धि may be tagged Education; any education timing rule | Reviewer, Atul |
-| 34 | Yogas (NEXT-YOGAS-01): "Yogas in your chart", calculation only. **2026-12-25 (NEXT-V130): Pandit Shastri's questions of method in this row are answered, "approved as currently implemented"; his readings were reviewed on 2026-12-23.** **Open:** (a) Pandit Shastri: the thirteen readings (shown since NEXT-V1-ENABLE-ALL as owner-approved, his review pending) and one question per condition (which relations count; the source of the Dhana and Budhaditya conditions; Ch. 34 v.15; v.26 on the Lagna lord with the 2nd lord; the Moon as a reference for the Mahapurusha and Neecha Bhanga yogas), `docs/review/yoga-review-pack.md`/`.pdf`; (b) closed: Part E, D32-D34 and which yogas show beside which answers, owner-approved 2026-12-20 | Pandit Shastri (a), engineering (records) |
-| 36 | Divisional charts (NEXT-VARGAS-01): the D2, D4, D7 and D24, calculation only. **2026-12-25 (NEXT-V130): Pandit Shastri's questions of method in this row are answered, "approved as currently implemented"; his readings were reviewed on 2026-12-23.** **Open:** (a) Pandit Shastri: the four readings (what the edition names each chart for; shown since NEXT-V1-ENABLE-ALL as owner-approved, his review pending) and six questions (the hora and its cyclical variant; the D4 beside Property; the D7, the edition's two table slips and its example; the D24's even signs; vargottama outside the D9; which points to show), `docs/review/varga-review-pack.md`/`.pdf`; (b) closed: Part G of `docs/review/plain-words-review.md` (42 texts), owner-approved 2026-12-20 | Pandit Shastri (a), engineering (records) |
-| 37 | **2026-12-25 (NEXT-V130): the Hindi of the 67 readings is reviewed.** Hindi (NEXT-HINDI-01, NEXT-HINDI-02): every answer, reply, panel and chart-page text in Hindi on the reader's choice, built from the English by fixed texts (Part H owner-approved 2026-12-23); Devanagari questions route and are answered as their English and Hinglish twins; the Dasha view in Hindi; every guard plus the Hindi guard. **Open:** (a) closed 2026-12-23 (NEXT-V1-SIGNOFF): the last 14 Part H texts approved, 1,528 of 1,528; (b) Pandit Shastri: the Hindi of the 122 expert-held texts, `docs/review/hindi-review-pack.md`/`.pdf` (Approve / Edit / Reject; `hindi_review_pack --apply` records them; 57 guard exceptions listed; shown in Hindi since NEXT-V1-ENABLE-ALL as owner-approved, his review pending; a rejected text returns to English with the note); (c) not done: the readings under general approval in Hindi | Pandit Shastri (b), engineering |
+| 34 | **Closed** (NEXT-V170). Yogas: readings reviewed 2026-12-23, every question of method answered 2026-12-25, all texts owner-approved; cross-check 8 of 8 (`docs/validation/YOGAS-CROSSCHECK.md`) | — |
+| 36 | **Closed** (NEXT-V170). Divisional charts D2, D4, D7, D24: readings reviewed 2026-12-23, every question of method answered 2026-12-25, all texts owner-approved (`docs/validation/VARGAS-CROSSCHECK.md`) | — |
+| 37 | **Closed** (NEXT-V170). Hindi: Pandit Shastri reviewed the expert Hindi on 2026-12-23 to 2026-12-25; the readings are in Hindi too. New Hindi of a release waits for the owner's tick as usual | — |
 | 11 | Candidate methodology items now that degrees are shown (none implemented; each needs a reviewer-approved method and wording): combustion (asta) orbs per graha; conjunction orb / degree-based yuti; avasthas (e.g. bālādi by degree); degree-based strength (deep exaltation/debilitation, shadbala); nakshatra-lord interpretation; pada-based (D9) reading | Reviewer (method), Atul (decision) |
 
 ## Next "In plain words" step (after NEXT-ASTRO-VIEW-01 Part A)
@@ -1660,6 +1677,45 @@ Owner's decision (Atul, 2026-12-23): everything pending is approved. No Anthropi
   matching 16, yogas 28, transits 36 and divisional charts 90 checks; general approval, privacy, launch and consolidate
   journeys all pass.
 
+## Free service, contacts, keep-alive, tester guide (NEXT-V170, 2026-12-28)
+
+Release 1.7.0. No Anthropic call, $0. No calculation or guard changed.
+
+- **10th lord in the 7th house:** Pandit Shastri's decision, relayed by the owner, who keeps the written confirmation: it "gives a profession related to
+  business". `knowledge/tenth_lord_in_7_pack_v1.py`, release `jyotish.production.cumulative@v13`; admission record
+  `docs/admissions/jyotish.career.10th-lord-in-7.admission.v1.md`. The source shown is his reading, not verse 72, which names no profession. **The decision is his; the
+  English and Hindi words were written by AI** and he is asked to confirm them in the tester guide. The 10th lord in the 8th stays held.
+  Since the 7th is no longer paused, his approved commentaries on the 10th lord apply there too.
+- **To change that wording:** edit the statement and its Hindi record, bump the release, regenerate the sheets, freeze a new benchmark.
+- **Free service:** the footer and the About page say that JyotAI is free, with no ads and no payments (`lib/site.ts`, `components/SiteLinks.tsx`).
+- **Contact links, set by the owner on Vercel** (Project Settings, Environment Variables, Production; then redeploy, as they are read at build time):
+
+| Variable | Value | Shows |
+| --- | --- | --- |
+| `CONSULT_WHATSAPP` | number with country code, e.g. `+91 …` | "Personal consultation" (WhatsApp) |
+| `CONSULT_EMAIL` | email address | "Personal consultation" (email) |
+| `OWNER_FEEDBACK_EMAIL` | email address | "Send feedback" |
+
+  An unset or malformed value hides its link. **The values are public:** they are in the page every visitor loads, so use a number and addresses meant
+  for the public. They are never in the repository. The pre-filled messages name the app (feedback: also version, page, language) and never
+  a birth detail, name or question (tested).
+- **Version:** `apps/web/package.json`; the footer, the About page and the feedback email read it. Bump it with each release.
+- **Privacy notice:** new version `privacy-notice-draft-2026-12-28b`, so every browser agrees once more; flagged for the owner's lawyer.
+- **Tester guide:** `docs/review/TESTER-GUIDE.md` (Hindi, then English) and `.pdf`; print again with
+  `uv run python -m astrologer.knowledge.tester_guide --pdf PATH`. A test ties its button names, its sample birth and the reading it shows to the app.
+
+### Keep-alive
+
+`.github/workflows/keep-alive.yml` asks Render's `/health` about every 10 minutes, because the free server stops after 15 minutes without a
+request. No secret, no birth data; the repository is public, so the runs are free. To run it by hand: `gh workflow run keep-alive.yml`. To stop it:
+`gh workflow disable keep-alive.yml`. Its limits:
+
+- **GitHub may start a scheduled run late or skip it** when busy; a gap over 15 minutes lets the server sleep, and the next visitor waits up to a minute.
+- **GitHub switches it off after 60 days without activity in the repository.** Turn it on again under Actions, or with `gh workflow enable keep-alive.yml`.
+- **Render's free plan gives 750 instance hours a month for the whole workspace** (render.com/docs/free, read 2026-12-28). A server that never sleeps uses up to
+  744. **A second free service in the same workspace could use up the rest, and Render then suspends all free services until the next month.** Render emails a
+  warning first. If that happens, disable the workflow or take a paid instance.
+
 ## House lords (NEXT-V160, 2026-12-28)
 
 Release 1.6.0. No Anthropic call, $0. No calculation, rule or guard changed.
@@ -2409,7 +2465,7 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
    apps/api` (compare the short SHA), or a later docs-only commit with an identical tree (`git diff --quiet <render>
    <last apps/api commit> -- apps/api`); Vercel production `githubCommitSha` = `git rev-parse origin/main` (HEAD).
 6. Benchmarks (`apps/api/tests/consultation_quality_benchmark.py`): earlier fixtures stay frozen; each change adds `vN`.
-   Current **v59** (NEXT-V160); v58 and earlier stay frozen. NEXT-V1-RELEASE made **v46**. **v46 is v45 byte for byte** (0 changed journeys: none asks "कब
+   Current **v60** (NEXT-V170); v59 and earlier stay frozen. NEXT-V1-RELEASE made **v46**. **v46 is v45 byte for byte** (0 changed journeys: none asks "कब
    संतान होगी" in that word order) **plus** `children_parity_journeys`
    (`fixtures/consultation_quality_children_parity_v1.json`): every English Children question of the benchmark's fixtures,
    and every children guard, with its Devanagari and Hinglish twins: 96 journeys (PQ questions with an answer, PG guards,
@@ -3130,13 +3186,10 @@ at each shutdown); `explainer_daily_cap_reached` when the cap is hit.
 
 ## Known gaps
 
-Hindi: Part H owner-approved in full (2026-12-23); the 122 expert-held
-texts are shown in Hindi on the owner's approval, Pandit Shastri's review pending; the 50 pack readings, the readings
-under general approval and the Astrologer's view (off) are English; questions about children route
-alike in the three scripts since NEXT-V1-RELEASE.
+Hindi: the Astrologer's view (off) is in English only. Every other text has reviewed or owner-approved Hindi; a release's new
+Hindi waits for the owner's tick.
 
-Kundli matching: the readings of the kootas are shown before the reviewer's itemised verdict; no exception (parihara) is applied; the Gana,
-Vashya, Varna, Graha Maitri and Yoni variants await the reviewer.
+Kundli matching: no exception (parihara) is applied; the variants in use were approved as implemented on 2026-12-25.
 
 No ranking method; promotion unsupported; no income, wealth, property, children or education timing rule; the D2, D4, D7 and D24 are facts with one general reading each (NEXT-V1-ENABLE-ALL). Dasha corpus empty. No
 reviewed signification term is tagged for any domain but Career. D9 is shown as facts only. No strength model (X2: sign

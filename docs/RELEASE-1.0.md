@@ -1,4 +1,27 @@
-# JyotAI 1.0 to 1.6
+# JyotAI 1.0 to 1.7
+
+## Release 1.7.0 (tag `v1.7.0`)
+
+2026-12-28. **A free community service, ready for Pandit Shastri's hands-on test**, in English and Hindi. No calculation or guard changed; no AI model is
+called.
+
+- **10th lord in the 7th house:** Pandit Shastri's own reading, "Reviewed by Pandit Shastri · 28 Dec 2026", in the answers, "What the texts say for your
+  chart", "Your house lords" and the PDF: *"With the lord of your 10th house in the 7th house, your work is connected with business, trade or
+  partnerships. This is Pandit Shastri's reading of the placement. It does not by itself establish a specific profession, promotion, income, or
+  timing."* The decision is his; the words were written by AI, and the tester guide asks him to confirm them. The 10th lord in the 8th stays held.
+- **Free:** the footer and the About page say that JyotAI has no ads and takes no payments, and show the version.
+- **"Personal consultation" and "Send feedback":** open the reader's own WhatsApp or email with a short message and no birth details. Hidden until the owner sets
+  `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel. JyotAI stores nothing.
+- **Privacy notice changed, so every browser is asked to agree once more** (`privacy-notice-draft-2026-12-28b`); flagged for the owner's lawyer.
+- **The free server no longer sleeps** while the keep-alive runs (`HANDOVER.md`, "Keep-alive", with its limits).
+- **Tester guide:** `docs/review/TESTER-GUIDE.md` and `.pdf`.
+- **Owner sign-off recorded** (2026-12-28): the 18 fixed texts of 1.6.0. **Awaiting his tick** (in use): 26 new Hindi texts (H1 22, H5 4).
+- **Changed journeys in the benchmark (v60):** the reading, or the lines that follow from it, and nothing else. 85 replies: main J02-04 J06-10 J16 J18-26 J28
+  J30-34; comparison C01-04; bare comparison B05-08; children K26; consolidate F01, S01-06 S11 S16 S21 S26, X03; launch H24 H26, X03 X11, Y01-02 Y08 Y11;
+  house lords and PDF V05 (both languages); what the texts say TS0327 0331 0335 0339 0343 0348 0350 0368 0370 0388 0390 0408 0410 0428 0430 0447 0449
+  0450 0475 0514 0518 0522 0524 0525 0536 0542 0548 0550. The others differ only in the release's number and hash. 0 guard violations in
+  either language, 0 held texts shown, 0 repeated and 0 untranslated sentences.
+- **To roll back:** `bc96f0c` (tag `v1.6.0`), either side alone.
 
 ## Release 1.6.0 (tag `v1.6.0`)
 
