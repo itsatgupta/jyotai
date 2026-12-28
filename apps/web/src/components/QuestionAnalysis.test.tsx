@@ -246,6 +246,33 @@ describe("QuestionAnalysis Career timing", () => {
     expect(screen.getByText("View governed evidence & methodology")).toBeInTheDocument();
   });
 
+  it("says the placement and the reviewed statement once, each in its own part (NEXT-V160)", () => {
+    const placement = "Your D1 tenth-house lord is placed in the fourth house.";
+    const statement = "With the D1 tenth-house lord in the fourth house, this is contextual evidence for career matters.";
+    const claim = (claim_id: string, kind: "CALCULATED_FACT" | "APPROVED_INTERPRETATION", permitted_wording: string) => ({
+      claim_id, kind, evaluation_status: "MATCH" as const, fact_ids: [], rule_ids: ["bphs.d1.house_lord.10.equals_4.v1"], evidence_item_ids: [],
+      calculation_version: "v2", methodology_version: "v1", source_reference: "source", permitted_wording, timing_reference: null, authorized_precision: null, missing_evidence: [],
+    });
+    const answered = result();
+    answered.answers[0].answer = `${placement} ${statement}`;
+    answered.answers[0].claim_ledger = { ledger_version: "career-claim-ledger-v1", domain: "career", question_shape: "general", requested_question_shape: "general", claims: [claim("fact-1", "CALCULATED_FACT", placement), claim("natal-1", "APPROVED_INTERPRETATION", statement)] };
+    const { container, rerender } = render(<QuestionAnalysis result={answered} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(container.querySelector(".fact-panel")).toHaveTextContent(placement);
+    expect(container.querySelector(".reviewed-panel")).toHaveTextContent(statement);
+    expect(container.querySelector(".direct-answer")).toBeNull();
+    // An Overview that says anything more stays, without what the parts below it say.
+    const more = result();
+    more.answers[0].answer = `${placement} ${statement} One more line.`;
+    more.answers[0].claim_ledger = answered.answers[0].claim_ledger;
+    rerender(<QuestionAnalysis result={more} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(container.querySelector(".direct-answer p")).toHaveTextContent(/^One more line\.$/);
+    // Two reviewed statements that close with the same sentence say it once.
+    const twice = result();
+    twice.answers[0].consultation_sections = [{ kind: "direct", text: "The answer." }, { kind: "natal", text: "पहला कथन। समान समापन। दूसरा कथन। समान समापन।" }];
+    rerender(<QuestionAnalysis result={twice} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(container.querySelector(".consultation-natal p")).toHaveTextContent(/^पहला कथन। समान समापन। दूसरा कथन।$/);
+  });
+
   it("renders application-owned broad timing dates and limitations", () => {
     render(<QuestionAnalysis result={result()} onAnalyze={vi.fn()} loading={false} error="" />);
     expect(screen.getByText("Career Timing Context")).toBeInTheDocument();
