@@ -1,4 +1,34 @@
-# JyotAI 1.0 to 1.5
+# JyotAI 1.0 to 1.6
+
+## Release 1.6.0 (tag `v1.6.0`)
+
+2026-12-28. **"Your house lords": the lord of each house, the house it is in, and what the text says of that placement**, in English and
+Hindi. No calculation, rule or guard changed; no AI model is called.
+
+- **Readings:** the 144 placements (12 lords × 12 houses) of the Brihat Parashara Hora Shastra's chapter on the results of the house lords
+  (भावेशफल, vv. 1–91). 39 placements use the readings JyotAI already had, unchanged; **53 have a new reading**, one short sentence in each
+  language, "Owner-approved, not independently certified" (the owner's sign-off is final for these); **52 are held** under the fear rule or
+  for want of a sound text, and show "No approved reading". Verse, page, whole translation, what is left out and why a placement is held:
+  `docs/review/house-lords-sheet.md`.
+- **Where:** a section on the chart page; the lords of the matching houses in the Career, Wealth, Marriage, Education and Property answers
+  ("What the texts say for your chart"); all twelve in the PDF, which then does not repeat them by area.
+- **Coverage, 100 random synthetic births:** a chart shows 43.4 readings on average (before: 38.8), and 7.9 of the 12 house lords have one
+  (before: 3.4).
+- **Each sentence once:** the overview no longer repeats the fact panel or the reviewed statement, and the reviewed natal section no longer
+  repeats a dignity line that the chart factors say.
+- **Owner sign-off recorded** (2026-12-28): the 82 Hindi texts and the 58 English texts of 1.5.0, as written.
+- **New fixed texts, in use, awaiting the owner's tick:** 18 (the section's lead, note and headings; the About page; one PDF word), with their
+  Hindi in `docs/review/hindi-texts-review.md` (H1 5, H4 12, H7 1).
+- **Changed journeys in the benchmark (v59):**
+  - A dignity line said once instead of twice, nothing else: main J12 J13; children K22 K24 K27, children domain D01 D08 D14; education E01 E02
+    E10 E13; wealth W05 W06 W08; launch H27 Y04; consolidate F03, S02 S07 S11-15 S18 S23 S28, X06; Hindi HD07; Devanagari DV07; Children parity
+    PQ01 PQ07 PQ11 PQ13 PF01 PF04-09 PV01-22.
+  - A house-lord reading added to "What the texts say for your chart", nothing else: 64 of 413 replies (property 36, wealth 22, education 6), one
+    reading each: TS0025 TS0037 TS0082 TS0113-0120 TS0125-0126 TS0137-0146 TS0153-0154 TS0213-0214 TS0273-0274 TS0336 TS0338 TS0356 TS0358 TS0376
+    TS0378 TS0387 TS0391 TS0395 TS0399 TS0403 TS0420 TS0422 TS0440 TS0442 TS0459 TS0461-0462 TS0479 TS0530-0531 TS0577-0578 TS0593-0594 TS0629-0632
+    TS0637-0638 TS0641-0644 (each with its question and readings in `texts_say_journeys` of `consultation_quality_v59_results.json`).
+  - The PDF of all 8 synthetic births, in both languages: the new section.
+- **To roll back:** `7b9c94f`, either side alone. The web of 1.6.0 on the older API says that the house lords are unavailable.
 
 ## Release 1.5.0 (tag `v1.5.0`)
 
