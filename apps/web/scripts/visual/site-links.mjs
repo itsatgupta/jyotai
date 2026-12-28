@@ -2,7 +2,7 @@
 // The footer and the About page's "A free community service" card at 360/390/430 px and 1440 px,
 // light and dark: the free-service line, the version, and the links to WhatsApp and email with no
 // birth detail in them; nothing wider than the page. EXPECT_LINKS=0 checks a build without
-// contacts (no link, no consultation line). Synthetic birth and contacts only. Needs API + Vite.
+// contacts (no link, no consultation line). SERIAL=1 opens one page at a time (the live site). Synthetic birth and contacts only. Needs API + Vite.
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { L, LANG, initLanguage } from "./lang.mjs";
@@ -44,6 +44,8 @@ async function run(width, theme) {
   if (!ok) failures.push(width);
   await ctx.close();
 }
-await Promise.all([[360, "light"], [390, "light"], [390, "dark"], [430, "light"], [1440, "light"]].map(([width, theme]) => run(width, theme)));
+const cases = [[360, "light"], [390, "light"], [390, "dark"], [430, "light"], [1440, "light"]];
+if (process.env.SERIAL === "1") for (const [width, theme] of cases) await run(width, theme);
+else await Promise.all(cases.map(([width, theme]) => run(width, theme)));
 await browser.close();
 process.exit(failures.length ? 1 : 0);

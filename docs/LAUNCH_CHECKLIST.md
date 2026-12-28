@@ -61,7 +61,7 @@ Engineering has nothing left to do that does not wait for one of these. None blo
 | Item | Owner |
 | --- | --- |
 | **L10 done** (NEXT-V170): the keep-alive runs every 10 minutes; a paid server stays optional | — |
-| L3: repeat the flags check on the launch day | Engineering |
+| L3: repeat the flags check on the launch day (last done 2026-12-29 at `8f46096`: 12 live answers, every `model_id` `none`) | Engineering |
 | Show the **full privacy notice** in the app, once the owner supplies the missing details (the blanks listed below) | Atul (details), engineering (app) |
 | At that time, **rename the notice version** so it no longer says "draft" (`CONSENT_VERSION` in `apps/web/src/lib/privacy.ts` and the version line in `docs/legal/PRIVACY_NOTICE.md`, together); every browser is asked to agree once more. (NEXT-MATCHING-01 bumped it to `privacy-notice-draft-2026-12-13` for the second person's data; the "draft" name stays until then) | Engineering |
 | **The owner's lawyer on "Match two charts"** (NEXT-MATCHING-01): a second person's birth details, entered by the reader with a permission tick, handled and deleted like the reader's own, never stored on the server. Flag in `docs/legal/DATA_INVENTORY.md`, "Open points" | Atul (lawyer) |
