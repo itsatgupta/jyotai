@@ -715,6 +715,17 @@
           "03304a6bec376467b711b54644217c94ae1bff653241aa4e83a43391a5f5116f",
           "7c404e2a0431752aabe02fddd7d6f2a449374c7ea2bfc7e03f781342c75cf2e4"
         ]
+      },
+      {
+        "approved_on": "2026-12-28",
+        "texts_sha256": "ca18662efde3c6cc7404e4ad0980a39de565f2f7213cf3b4dff983db52f7e894",
+        "text_sha256": [
+          "f8c2dd279d47a3e215fe622e993a08e7eb269a13a65738a8e5d6b6433c35c6a7",
+          "ecd5070632c0658bed0b5b37f3142398a8bbb738acec172bfb4e001bbd7d1fa8",
+          "f5f482fe5eaf6f48de5d718f4a6ef3d601e8c62046aa2e4c61626df808dc6761",
+          "36bed1393e4dc00b14a4dd0ea0cc7e4d6eb0df12919cf2ff76d70d18f1fe6a3f",
+          "9c18fb5d3d8ce19d2c598c8291190d9c2376b27fcf4c9b57cfcdf098faacde65"
+        ]
       }
     ],
     "H2": [
@@ -1450,6 +1461,24 @@
           "4d1bbd1d099b7a4eda34e4df80dcb8573db5311dbb6be015d6283055421dadf2",
           "f30603c48609bad774c82e4fb0516aab89771ac5a773e6aa6f768e5e725f58fe"
         ]
+      },
+      {
+        "approved_on": "2026-12-28",
+        "texts_sha256": "638a5505b2f537eeb6a24a56b12914ff3abd697169a41f08a64c6eca2a4bc4c2",
+        "text_sha256": [
+          "47311542507f0479f2517e5ddf7772c1739eb88fd77e44df6c85307e8520f39f",
+          "0827301ee464dab5f3abddfe54f5b83960f978514ed74ce4b4c1090d6c4ad51c",
+          "3b31aa596481e443c784eb4b543e3361daf62ec817fe037c5b487702201873e6",
+          "d542317953c4696e018946b4aa25db8fb25792ec65cd34e4c4aaa9be4e7144b5",
+          "7f1458248c450fb4ecffb3e4895cd95661a558e315cd86020880147711b36665",
+          "a768bffaba657d6d8ee6deacc6ba9ac8e0b6803a3aa5844f656ec028eaa0a1e4",
+          "0254db458bf21f8da3610158bae9df1ba98bc8fd25659356d2fbe21bf1576cb9",
+          "f8c2dd279d47a3e215fe622e993a08e7eb269a13a65738a8e5d6b6433c35c6a7",
+          "357111dfa05cf3c93aa26ef71d15d9a7f2b98e5f83c35879347a530981c8ab0e",
+          "a7c820117a16eb080471a77b0435250dcddabcc0aebc883ce8d43f1d985b9189",
+          "d3d9d9bed304fc0db5f15a842bf9524da099e47249ee2d1e652d40e8ae2b2376",
+          "c805270aa6332b92c4344a436fd3a57f8990bc8e49771131fc916385560db95f"
+        ]
       }
     ],
     "H5": [
@@ -1935,6 +1964,13 @@
           "cc7b794e81816277003f05c4ff072ce0b7a50e29cc5944d335c09bb4d750e910",
           "343ce041a61cc79272d2f2860771ed2768f2aa31e4144db40098b9cffd259fe1",
           "f0349a583bec7e216836588856d9b6751b7a79498eb0ce7d9a6e8d6162208aaf"
+        ]
+      },
+      {
+        "approved_on": "2026-12-28",
+        "texts_sha256": "ac89a5224c20d5a715bfc59468f12e4af6893958022b49853bd0902805e38f72",
+        "text_sha256": [
+          "c466c2d20a7d2caf087dde34ee990872bc8275ab8b6e79084f81b66a5af16ba7"
         ]
       }
     ]
