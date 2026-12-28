@@ -838,5 +838,8 @@ export type DashaTimelineResponse = {
 
 // NEXT-V150: "What the texts say for your chart", at the top of a domain answer.
 export type TextsSayItem = { kind: string; reading_id: string; heading?: string | null; text: string; label: string; reviewed_on?: string; periods?: string[] };
+/** NEXT-V160: "Your house lords", POST /api/v1/house-lords. */
+export type HouseLordShown = { house: number; planet: string; placement_house: number; heading: string; readings: TextsSayItem[]; note?: string | null };
+export type HouseLordsResponse = { response_version: string; readings_release: string; lead: string; note: string; lords: HouseLordShown[]; localization?: Localization };
 export type TextsSayGroup = { scope: "area" | "chart"; title: string; note?: string | null; items: TextsSayItem[] };
 export type TextsSay = { response_version: string; lead?: string | null; groups: TextsSayGroup[] };

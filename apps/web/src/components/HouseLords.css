@@ -1,0 +1,11 @@
+/* NEXT-V160: "Your house lords". Colours from the theme tokens only. */
+.house-lords-section { display: grid; gap: 16px; margin-top: clamp(28px, 5vw, 48px); min-width: 0; }
+.house-lords { display: grid; gap: 14px; min-width: 0; padding: clamp(18px, 3vw, 30px); color: var(--ui-text); background: var(--ui-surface); border: 1px solid var(--ui-line); border-radius: 18px; box-shadow: 0 8px 24px var(--ui-card-shadow); }
+.house-lords p { margin: 0; color: var(--ui-text); font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
+.house-lords a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.house-lords-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); align-items: start; gap: 12px; }
+.house-lord { display: grid; gap: 8px; align-content: start; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 14px; min-width: 0; }
+.house-lord h3 { margin: 0; font-size: 1rem; color: var(--ui-text); overflow-wrap: anywhere; }
+.house-lord-reading { display: grid; gap: 6px; justify-items: start; min-width: 0; }
+.house-lord-reading + .house-lord-reading { border-top: 1px solid var(--ui-line); padding-top: 8px; }
+.house-lords .house-lord-none, .house-lords .house-lords-note { color: var(--ui-muted); font-size: 13px; }

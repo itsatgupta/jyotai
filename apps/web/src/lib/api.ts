@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, HouseLordsResponse, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
 import { t, tf, withLanguage } from "./i18n";
 
@@ -89,6 +89,8 @@ export const api = {
   // NEXT-MATCHING-01: "Match two charts". Stateless on the server: nothing is kept; the preview
   // token (if this browser stored one) opens the walkthrough as it does for answers.
   matching: (request: MatchingRequest) => post<MatchingResponse>("/api/v1/matching", withLanguage(request), undefined, previewHeaders()),
+  // NEXT-V160: the lord of each house, where it is, and the approved readings of its place.
+  houseLords: (birth_input: BirthInput) => post<HouseLordsResponse>("/api/v1/house-lords", withLanguage({ birth_input })),
   // NEXT-YOGAS-01: the yogas met in the reader's D1 (the walkthrough where the panel is on).
   yogas: (birth_input: BirthInput) => post<YogasResponse>("/api/v1/yogas", withLanguage({ birth_input }), undefined, previewHeaders()),
   // NEXT-TRANSITS-01: "Transits now" for today (no date) or a chosen date (YYYY-MM-DD).
