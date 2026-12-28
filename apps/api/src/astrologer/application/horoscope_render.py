@@ -9,7 +9,7 @@ letter of the reader's name, so its logger is silenced below errors.
 import logging
 from functools import lru_cache
 from pathlib import Path
-from typing import Final, cast
+from typing import Final
 
 from fontTools.ttLib import TTFont
 from fpdf import FPDF
@@ -144,6 +144,8 @@ class _Pdf(FPDF):
         self.set_author("JyotAI")
         self.set_lang(document.language)
         self.leading = 1.75 if hindi else 1.5
+        # Each word's width in points of size 1, for this PDF only (nothing outlives the request).
+        self._widths: dict[tuple[str, str], float] = {}
 
     def footer(self) -> None:
         self.set_y(-12)
@@ -168,20 +170,49 @@ class _Pdf(FPDF):
         indent: float = 0,
     ) -> None:
         self.ink(size, bold=bold, colour=colour)
-        self.set_x(_MARGIN + indent)
-        self.multi_cell(
-            _WIDTH - 2 * indent,
-            self.line_height(size),
-            text,
-            align="L",
-            new_x=XPos.LMARGIN,
-            new_y=YPos.NEXT,
-        )
+        height = self.line_height(size)
+        for line in self.lines(text, _WIDTH - 2 * indent):
+            self.set_x(_MARGIN + indent)
+            self.cell(_WIDTH - 2 * indent, height, line, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
+
+    def word_width(self, word: str) -> float:
+        """The width of ``word`` in the current font and size."""
+        key = (self.font_style, word)
+        if key not in self._widths:
+            self._widths[key] = self.get_string_width(word) / self.font_size
+        return self._widths[key] * self.font_size
+
+    def lines(self, text: str, width: float) -> list[str]:
+        """``text`` in lines that fit a cell ``width`` wide, broken at its spaces.  fpdf2's own
+        ``multi_cell`` shapes a line again for each of its letters, which took most of the time
+        a PDF needs; here each word is shaped once.  A word too long for a line is broken where
+        it fits."""
+        room = width - 2 * self.c_margin
+        space = self.word_width(" ")
+        lines: list[str] = []
+        for paragraph in text.split("\n"):
+            line, used = "", 0.0
+            for word in paragraph.split():
+                size = self.word_width(word)
+                if line and used + space + size > room:
+                    lines.append(line)
+                    line, used = "", 0.0
+                while size > room:
+                    fits = len(word) - 1
+                    while fits > 1 and self.get_string_width(word[:fits]) > room:
+                        fits -= 1
+                    if fits < 1:
+                        break
+                    lines.append(word[:fits])
+                    word = word[fits:]
+                    size = self.word_width(word)
+                line, used = (f"{line} {word}", used + space + size) if line else (word, size)
+            lines.append(line)
+        return lines
 
     def text_height(self, text: str, size: float, width: float, *, bold: bool = False) -> float:
         self.ink(size, bold=bold)
-        height = self.line_height(size)
-        return cast(float, self.multi_cell(width, height, text, dry_run=True, output="HEIGHT"))
+        return len(self.lines(text, width)) * self.line_height(size)
 
     def room_for(self, height: float) -> None:
         if self.get_y() + height > self.h - _BOTTOM:
@@ -222,14 +253,9 @@ def _birth(pdf: _Pdf, block: BirthBlock) -> None:
         pdf.cell(52, pdf.line_height(10), name)
         pdf.ink(10)
         pdf.set_xy(_MARGIN + 52, top)
-        pdf.multi_cell(
-            _WIDTH - 52,
-            pdf.line_height(10),
-            value,
-            align="L",
-            new_x=XPos.LMARGIN,
-            new_y=YPos.NEXT,
-        )
+        for line in pdf.lines(value, _WIDTH - 52):
+            pdf.set_x(_MARGIN + 52)
+            pdf.cell(_WIDTH - 52, pdf.line_height(10), line, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
     pdf.ln(2)
 
 
