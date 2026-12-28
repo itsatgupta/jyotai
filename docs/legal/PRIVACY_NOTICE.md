@@ -2,7 +2,8 @@
 
 > **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
 > confirmation kept by the owner). **Changed since (NEXT-MATCHING-01, 2026-12-13):** a second person's birth details
-> for "Match two charts" (sections "What we use" to "Who else receives it", and the version); **flagged for the
+> for "Match two charts" (sections "What we use" to "Who else receives it", and the version); and (NEXT-V150, 2026-12-28) "Download my
+> horoscope (PDF)" ("Why we use it", "How long we keep it", "Your choices and rights" and the version); **both flagged for the
 > owner's lawyer** (`docs/legal/DATA_INVENTORY.md`, open points).
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
 > Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
@@ -28,7 +29,7 @@ We do not ask for an account, email address, phone number or payment details.
 ## Why we use it
 
 Only to calculate your birth chart, answer your questions and, when you ask for one, calculate a match between
-two charts (the traditional Ashtakoot points and where Mars is placed; no verdict and no advice). We do not sell your data, and we
+two charts (the traditional Ashtakoot points and where Mars is placed; no verdict and no advice) or make your horoscope as a PDF. We do not sell your data, and we
 do not use it for advertising or profiling.
 
 ## How long we keep it
@@ -40,6 +41,9 @@ do not use it for advertising or profiling.
 - **For a match:** the other person's details stay only in the open "Match two charts" view and are gone when you
   leave that view, close or reload the page, or use "Delete my data". Our server calculates the match and returns
   it; it keeps nothing of it, not even in memory.
+- **Your horoscope PDF:** made only when you press "Download my horoscope (PDF)", from your birth details, and sent
+  only to your own browser. Our server makes it in memory and keeps no copy. The file you save holds your birth details
+  and stays on your device until you delete it; "Delete my data" cannot reach it.
 - **On our server:** we do not store your birth details or questions. Each request is
   calculated and answered, then discarded. To answer follow-up questions, the server keeps an
   open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details
@@ -91,4 +95,4 @@ cookies.
 
 If this notice changes in a way that matters, the app asks for your agreement again.
 
-Version: privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.
+Version: privacy-notice-draft-2026-12-28 (NEXT-V150: the horoscope PDF, made on request and sent only to the reader's own browser; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.

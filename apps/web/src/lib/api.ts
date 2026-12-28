@@ -57,6 +57,12 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal, header
   return response.json() as Promise<T>;
 }
 
+async function postForFile(path: string, body: unknown): Promise<Blob> {
+  const response = await fetch(`${baseUrl}${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (!response.ok) throw await readError(response, path);
+  return response.blob();
+}
+
 export const api = {
   context: (birth_input: AnalyzeRequest["birth_input"], as_of: string) =>
     post<Context>("/api/v1/context/snapshot", { birth_input, as_of }),
@@ -74,6 +80,9 @@ export const api = {
   // NEXT-V150: the nine Mahadashas with their Antardashas (periods only; the web words them).
   dashaTimeline: (birth_input: BirthInput, as_of: string) =>
     post<DashaTimelineResponse>("/api/v1/dasha/timeline", { birth_input, as_of }),
+  // NEXT-V150: "Download my horoscope (PDF)", in the selected language; nothing is kept.
+  horoscopePdf: (birth_input: BirthInput, as_of: string) =>
+    postForFile("/api/v1/horoscope/pdf", withLanguage({ birth_input, as_of })),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
     post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),

@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { PlainWordsExplanation, TextsSay as Section } from "../lib/contracts";
 import { setCurrentLanguage } from "../lib/i18n";
 import { PlainWords } from "./PlainWords";
-import { TEXTS_SAY_HEADING, TextsSay, listedReadings } from "./TextsSay";
+import { listedReadings } from "../lib/textsSay";
+import { TextsSay } from "./TextsSay";
 
 const section: Section = {
   response_version: "texts-say-v1",
@@ -28,7 +29,7 @@ describe("What the texts say for your chart (NEXT-V150)", () => {
 
   it("lists every reading with its label, its reason and its periods", () => {
     render(<TextsSay section={section} first />);
-    expect(screen.getByRole("heading", { name: TEXTS_SAY_HEADING })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "What the texts say for your chart" })).toBeInTheDocument();
     const items = [...document.querySelectorAll<HTMLElement>(".texts-say-item")];
     expect(items).toHaveLength(3);
     for (const item of items) expect(item.querySelector(".provisional-badge")?.textContent).toBeTruthy();

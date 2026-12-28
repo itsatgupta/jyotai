@@ -2,15 +2,17 @@ import { useEffect, useRef, useState } from "react";
 
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
+import { HoroscopeDownload } from "./HoroscopeDownload";
 import { PlainWords } from "./PlainWords";
-import { TextsSay, listedReadings } from "./TextsSay";
+import { TextsSay } from "./TextsSay";
+import { listedReadings } from "../lib/textsSay";
 import { PendingNote } from "./Reading";
 import { labelText } from "../lib/labels";
 import { YogasInAnswer } from "./Yogas";
 import { VargasInAnswer } from "./Vargas";
 import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
-import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
+import type { CareerYearComparison, AnalysisResult, BirthInput, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf, textLanguage } from "../lib/i18n";
 import { HINDI_MONTHS } from "../lib/hindi";
@@ -27,7 +29,7 @@ const templateDomains = new Set(["marriage", "wealth", "property", "children", "
 type ClaimReference = { reference_turn_id: string; claim_ids: string[] };
 type AnalyzeAction = (question: string, displayQuestion?: string, reference?: ClaimReference) => Promise<boolean | void>;
 
-export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyze, loading, error, sessionExpired = false, showProvisional = false, onShowProvisionalChange }: { result: AnalysisResult | null; messages?: ConsultationMessage[]; onNewConsultation?: () => void; onAnalyze: AnalyzeAction; loading: boolean; error: string; sessionExpired?: boolean; showProvisional?: boolean; onShowProvisionalChange?: (value: boolean) => void }) {
+export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyze, loading, error, sessionExpired = false, showProvisional = false, onShowProvisionalChange, horoscope }: { result: AnalysisResult | null; messages?: ConsultationMessage[]; onNewConsultation?: () => void; onAnalyze: AnalyzeAction; loading: boolean; error: string; sessionExpired?: boolean; showProvisional?: boolean; onShowProvisionalChange?: (value: boolean) => void; horoscope?: { birth: BirthInput; asOf: string } }) {
   const [question, setQuestion] = useState("");
   // NEXT-HINDI-01: a suggestion shown in Hindi sends the English question it stands for (routing
   // never depends on the language); the thread shows what the reader saw.
@@ -76,7 +78,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
         <div className="consultation-user"><span>{t("You")}</span><p className="consultation-question">{message.question}</p></div>
         <div className={`consultation-assistant ${message.response.status}`}><span className="eyebrow">JyotishAI</span>
           <PendingNote response={message.response} />
-          {message.response.analysis ? <AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} /> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
+          {message.response.analysis ? <><AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} />{horoscope && message.response.analysis.answers?.some((answer) => answer.texts_say) && <HoroscopeDownload birth={horoscope.birth} asOf={horoscope.asOf} />}</> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
         </div>
       </article>)}</div> : <div className="consultation-empty"><span aria-hidden="true">✦</span><p>{t("Your conversation will appear here. Ask a question to begin.")}</p></div>}
       <form className="question-form consult-card" onSubmit={submit} aria-busy={loading}>

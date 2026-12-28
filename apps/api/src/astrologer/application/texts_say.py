@@ -276,7 +276,7 @@ def transit_items(chart: Chart, snapshot: TransitSnapshot, date: str) -> list[Te
     return _kept(items, transit_children_violation)
 
 
-def _said_once(groups: Sequence[Sequence[TextsSayItem]]) -> list[tuple[TextsSayItem, ...]]:
+def said_once(groups: Sequence[Sequence[TextsSayItem]]) -> list[tuple[TextsSayItem, ...]]:
     """Each reading and each sentence once across the groups.  Every commentary that applies is
     listed here (the panel shows two at most), so a closing sentence two of them share is said
     with the first only, as for the paraphrases; nothing else of an approved text changes."""
@@ -336,7 +336,7 @@ def build_texts_say(
         *(_yoga_item(reading) for reading in others),
         *(transit_items(chart, transits, date) if transits is not None else ()),
     ]
-    area_items, chart_items = _said_once((_kept(area), () if chart_group_shown else _kept(whole)))
+    area_items, chart_items = said_once((_kept(area), () if chart_group_shown else _kept(whole)))
     name = AREA_NAMES.get(domain, domain)
     general = domain == "general"
     none = QUESTION_NONE if general else AREA_NONE.format(area=name)
