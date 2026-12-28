@@ -798,7 +798,7 @@ WEB_V150_TEXTS: Final[tuple[tuple[str, str], ...]] = (
 
 
 def v150_texts() -> list[tuple[str, str]]:
-    """Part I (NEXT-V150, DRAFT): the fixed texts of the Dasha timeline, of "What the texts say
+    """Part I (NEXT-V150): the fixed texts of the Dasha timeline, of "What the texts say
     for your chart" and of the horoscope PDF.  Their readings are approved elsewhere; the PDF's
     disclaimer is the web's own, already approved."""
     from astrologer.application import texts_say
@@ -860,6 +860,9 @@ def render(
     vargas = varga_texts()
     varga_dates = [matching_text_approved_on(t, x, approvals) for t, x in vargas]
     vargas_open = sum(day is None for day in varga_dates)
+    later = v150_texts()
+    later_dates = [matching_text_approved_on(t, x, approvals) for t, x in later]
+    later_open = sum(day is None for day in later_dates)
     lines = [
         '# "In plain words": owner review of paraphrases, glossary and panel texts',
         "",
@@ -992,9 +995,21 @@ def render(
         "texts, in use when a reader chooses हिंदी, are in their own sheet, "
         "`docs/review/hindi-texts-review.md` (by section; a text added later is listed there "
         "as new, with its own tick).",
-        "9. **Part I** (NEXT-V150): the texts of the Dasha timeline, "
-        '"What the texts say for your chart" and the horoscope PDF, in use: tick `Approve` or '
-        "`Change requested` on each one without a date.",
+        (
+            "9. **Part I** (NEXT-V150): the texts of the Dasha timeline, "
+            '"What the texts say for your chart" and the horoscope PDF, in use: '
+            f"{len(later) - later_open} of {len(later)} owner-approved"
+            + (
+                f" ({', '.join(sorted({day for day in later_dates if day}))})"
+                if later_open < len(later)
+                else ""
+            )
+            + (
+                f"; {later_open} await your sign-off: tick `Approve` or `Change requested`."
+                if later_open
+                else ". Nothing to tick."
+            )
+        ),
         "10. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
         "that date, re-renders this sheet and records Parts C to G and I in "
         "`docs/LAUNCH_CHECKLIST.md`.",
@@ -1189,12 +1204,9 @@ def render(
             lines += [f"Owner-approved ({day}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
-    later = v150_texts()
-    later_dates = [matching_text_approved_on(title, text) for title, text in later]
-    waiting = sum(day is None for day in later_dates)
     lines += [
         "## Part I. The Dasha timeline, what the texts say, and the horoscope PDF "
-        f"({len(later)}; NEXT-V150, " + ("DRAFT, " if waiting else "") + "in use)",
+        f"({len(later)}; NEXT-V150, " + ("DRAFT, " if later_open else "") + "in use)",
         "",
         "Written in the engineering session (2026-12-28), without an API call: the full Dasha "
         'timeline, the section "What the texts say for your chart" at the top of each domain '

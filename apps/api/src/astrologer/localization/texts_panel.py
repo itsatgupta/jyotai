@@ -215,7 +215,7 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
 )
 
-# NEXT-V150: "What the texts say for your chart" (``application.texts_say``); DRAFT for the owner.
+# NEXT-V150: "What the texts say for your chart" (``application.texts_say``).
 TEXTS_SAY_TEXTS: Final[tuple[Text, ...]] = (
     (
         "These are the approved readings of the classical texts that apply to your chart, each "
