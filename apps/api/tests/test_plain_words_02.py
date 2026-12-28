@@ -350,7 +350,8 @@ def test_the_live_panel_shows_an_approved_paraphrase_under_its_rule() -> None:
     ]
     assert "plain_words" not in off
     # NEXT-YOGAS-01: the Dhana yogas' walkthrough follows the same switch; set aside with the panel.
-    rest = {k: v for k, v in answer.items() if k != "plain_words"}
+    # NEXT-V150: and "What the texts say for your chart".
+    rest = {k: v for k, v in answer.items() if k not in ("plain_words", "texts_say")}
     if "yogas" in rest:
         assert "plain_words" in rest["yogas"] and "plain_words" not in off["yogas"]
         rest["yogas"] = {k: v for k, v in rest["yogas"].items() if k != "plain_words"}

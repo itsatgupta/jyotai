@@ -326,6 +326,8 @@ export type DetailedComposedAnswer = ComposedAnswer & {
    * with the "In plain words" switch or an approved reading. */
   vargas?: VargaInAnswer;
   rule_review_types?: RuleReviewType[];
+  /** NEXT-V150: absent from an older API and from a guard or one-line reply. */
+  texts_say?: TextsSay | null;
   plain_words?: PlainWordsExplanation;
   /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
    * when a view may come; single-use, exchanged for the view after the answer is shown. */
@@ -819,3 +821,22 @@ export type TransitsResponse = {
   interpretation_release: string;
   readings: ShownTransitReading[];
 };
+
+// NEXT-V150: the full Dasha timeline (POST /api/v1/dasha/timeline): periods only, no prose.
+export type TimelinePeriod = { lord: string; start: string; end: string; status: "completed" | "current" | "upcoming"; running_at_birth: boolean };
+export type TimelineAntardasha = TimelinePeriod & { before_birth: boolean };
+export type TimelineMahadasha = TimelinePeriod & { antardashas: TimelineAntardasha[]; before_birth?: undefined };
+export type DashaTimelineResponse = {
+  response_version: string;
+  calculation_version: string;
+  birth_instant: string;
+  as_of: string;
+  timezone: string;
+  as_of_in_cycle: boolean;
+  mahadashas: TimelineMahadasha[];
+};
+
+// NEXT-V150: "What the texts say for your chart", at the top of a domain answer.
+export type TextsSayItem = { kind: string; reading_id: string; heading?: string | null; text: string; label: string; reviewed_on?: string; periods?: string[] };
+export type TextsSayGroup = { scope: "area" | "chart"; title: string; note?: string | null; items: TextsSayItem[] };
+export type TextsSay = { response_version: string; lead?: string | null; groups: TextsSayGroup[] };

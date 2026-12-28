@@ -26,3 +26,11 @@ export async function textWithoutReadings(scope) {
   for (const part of (await scope.locator("[data-reading], [data-topic=reading], q").allInnerTexts()).sort((a, b) => b.length - a.length)) if (part) text = text.split(part).join(" ");
   return text;
 }
+/** NEXT-V150: the full wording of the readings is folded below "What the texts say for your
+ * chart"; wait for the newest answer's and open every one. */
+export async function openReadings(page) {
+  await page.locator(".full-readings").last().waitFor({ state: "attached", timeout: 30000 });
+  await page.locator(".full-readings").evaluateAll((items) => items.forEach((item) => { item.open = true; }));
+}
+/** NEXT-V150: the first answer's "In plain words" panel is open already; open it if it is not. */
+export const openPanel = (panel) => panel.evaluate((item) => { item.open = true; });

@@ -11,7 +11,7 @@
 // open, and a guard reply). NEXT-YOGAS-01: the chart page waits for "Yogas in your chart".
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, openReadings, openPanel } from "./lang.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const widths = [360, 390, 430];
@@ -132,6 +132,7 @@ for (const width of widths) {
     await toggle.check();
     await page.locator("#question").fill("When will I have children?");
     await page.locator("#question").press("Enter");
+    await openReadings(page);
     await page.locator(".general-approval-readings").first().waitFor({ timeout: 30000 });
     results.push({ tag, ...(await measure(page, "consultation (Children answer, toggle on)")) });
     // NEXT-EDUCATION-01: an Education timing answer in a new consultation (toggle on).
@@ -177,9 +178,9 @@ for (const width of widths) {
       await cpage.locator("#question").press("Enter");
       const answer = cpage.locator(".detailed-answer").nth(before);
       await answer.locator(".plain-words > summary").waitFor({ timeout: 30000 });
-      await answer.locator(".plain-words > summary").click();
-      const shown = await answer.locator(".plain-words-commentary").count();
-      if (shown < 1) results.push({ tag, view: `${area} panel has no commentary`, overflow: true, offenders: [] });
+      await openPanel(answer.locator(".plain-words"));
+      const shown = await answer.locator('.plain-words-commentary, .texts-say-item[data-kind="commentary"]').count(); // NEXT-V150: listed above the panel
+      if (shown < 1) results.push({ tag, view: `${area} answer has no commentary`, overflow: true, offenders: [] });
       results.push({ tag, ...(await measure(cpage, `consultation (${area} answer, panel open, ${shown} commentaries)`)) });
     }
     await cctx.close();

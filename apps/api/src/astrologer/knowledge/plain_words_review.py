@@ -746,6 +746,86 @@ def varga_texts() -> list[tuple[str, str]]:
     return texts
 
 
+# Part I (NEXT-V150): the web's own texts of the Dasha timeline, "What the texts say for your chart"
+# and the horoscope PDF's button (tested to occur in ``apps/web/src``).
+WEB_V150_TEXTS: Final[tuple[tuple[str, str], ...]] = (
+    ("Dasha timeline: heading (web)", "Your full Dasha timeline"),
+    (
+        "Dasha timeline: note (web)",
+        "All nine Mahadashas of the Vimshottari sequence, from the one running at your birth. Open "
+        "one to see its nine Antardashas. Each period ends on the day the next one begins.",
+    ),
+    (
+        "Dasha timeline: the first Mahadasha (web)",
+        "Already running at your birth; it began on {date}.",
+    ),
+    ("Dasha timeline: a period's status (web)", "Completed · Current · Upcoming · Before birth"),
+    (
+        "Dasha timeline: a date after all nine (web)",
+        "The chosen date is after the ninth Mahadasha, so none of these periods is current.",
+    ),
+    ("Dasha timeline: while loading (web)", "Calculating your Dasha timeline…"),
+    (
+        "Dasha timeline: if it cannot be loaded (web)",
+        "The Dasha timeline is temporarily unavailable.",
+    ),
+    ("What the texts say: heading (web)", "What the texts say for your chart"),
+    (
+        "What the texts say: the full wordings below it (web)",
+        "Full wording of the approved readings",
+    ),
+    ("Horoscope PDF: button (web)", "Download my horoscope (PDF)"),
+    (
+        "Horoscope PDF: note beside the button (web)",
+        "Made when you press the button and sent only to your browser; JyotAI keeps no copy.",
+    ),
+    ("Horoscope PDF: while it is made (web)", "Preparing your PDF…"),
+    ("Horoscope PDF: when it is ready (web)", "Your PDF is ready: look in your downloads."),
+    (
+        "Privacy notice: why (web, reworded)",
+        "Only to calculate your chart, answer your questions and, when you ask for one, calculate "
+        "a match or make your horoscope PDF. It is not sold and not used for advertising.",
+    ),
+    (
+        "Privacy notice: how long, the new sentences (web)",
+        "A horoscope PDF is made when you press its button and sent only to your own browser; the "
+        "server keeps no copy. The file you save stays on your device until you delete it.",
+    ),
+)
+
+
+def v150_texts() -> list[tuple[str, str]]:
+    """Part I (NEXT-V150, DRAFT): the fixed texts of the Dasha timeline, of "What the texts say
+    for your chart" and of the horoscope PDF.  Their readings are approved elsewhere; the PDF's
+    disclaimer is the web's own, already approved."""
+    from astrologer.application import texts_say
+    from astrologer.localization import texts_pdf
+
+    said = (
+        ("lead", texts_say.LEAD),
+        ("an area's heading", texts_say.AREA_TITLE),
+        ("why an area's readings are listed", texts_say.AREA_NOTE),
+        ("no reading about the area", texts_say.AREA_NONE),
+        ("the heading for a question of no one area", texts_say.QUESTION_TITLE),
+        ("no reading for such a question", texts_say.QUESTION_NONE),
+        ("the chart's heading", texts_say.CHART_TITLE),
+        ("why the chart's readings are listed", texts_say.CHART_NOTE),
+        ("no reading for the chart as a whole", texts_say.CHART_NONE),
+        ("a later part of the same answer", texts_say.CHART_ABOVE),
+        ("a transit's heading", texts_say.TRANSIT_HEADING),
+        ("the divisional charts' headings", " · ".join(texts_say.VARGA_HEADINGS.values())),
+    )
+    texts = [(f"What the texts say: {title}", text) for title, text in said]
+    known = {text for _, text in WEB_V150_TEXTS}
+    texts += [
+        (f"Horoscope PDF: text {index}", english)
+        for index, english in enumerate(
+            (item[0] for item in texts_pdf.TEXTS if item[0] not in known), 1
+        )
+    ]
+    return [*WEB_V150_TEXTS, *texts]
+
+
 def _cell(text: str) -> str:
     return " ".join(text.split()).replace("|", "\\|")
 
@@ -909,8 +989,11 @@ def render(
         "texts, in use when a reader chooses हिंदी, are in their own sheet, "
         "`docs/review/hindi-texts-review.md` (by section; a text added later is listed there "
         "as new, with its own tick).",
-        "9. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
-        "that date, re-renders this sheet and records Parts C to G in "
+        "9. **Part I** (NEXT-V150): the texts of the Dasha timeline, "
+        '"What the texts say for your chart" and the horoscope PDF, in use: tick `Approve` or '
+        "`Change requested` on each one without a date.",
+        "10. Hand the sheet back with the date of approval. Engineering runs `--apply` with "
+        "that date, re-renders this sheet and records Parts C to G and I in "
         "`docs/LAUNCH_CHECKLIST.md`.",
         "",
         "Every draft below already passed the automated checks: two to four sentences; no "
@@ -1103,6 +1186,27 @@ def render(
             lines += [f"Owner-approved ({day}).", ""]
         else:
             lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
+    later = v150_texts()
+    later_dates = [matching_text_approved_on(title, text) for title, text in later]
+    waiting = sum(day is None for day in later_dates)
+    lines += [
+        "## Part I. The Dasha timeline, what the texts say, and the horoscope PDF "
+        f"({len(later)}; NEXT-V150, " + ("DRAFT, " if waiting else "") + "in use)",
+        "",
+        "Written in the engineering session (2026-12-28), without an API call: the full Dasha "
+        'timeline, the section "What the texts say for your chart" at the top of each domain '
+        'answer, and "Download my horoscope (PDF)" with its lines in the privacy notice. Every '
+        "one passes the existing guards. The readings themselves are not here: only readings "
+        "already approved are listed, in their approved words and with their labels. The Hindi "
+        "of these texts is in `docs/review/hindi-texts-review.md`.",
+        "",
+    ]
+    for index, ((title, text), day) in enumerate(zip(later, later_dates, strict=True), 1):
+        lines += [f"### I{index}. {title}", "", f"> {_cell(text)}", ""]
+        if day is not None:
+            lines += [f"Owner-approved ({day}).", ""]
+        else:
+            lines += ["- [ ] Approve", "- [ ] Change requested", "", "Change:", ""]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -1112,7 +1216,7 @@ _RULE_HEADING: Final = re.compile(r"^### A\d+\. .*?`(?P<rule_id>[^`]+)`", re.M)
 _ENTRY_HEADING: Final = re.compile(r"^### B\d+\. `(?P<entry_id>[^`]+)`", re.M)
 _TICK: Final = re.compile(r"^- \[[xX]\] (?P<choice>.+?)\s*$", re.M)
 _EDIT: Final = re.compile(r"^Edit:[ \t]*(?P<text>.*)$", re.M)
-_TEXT_HEADING: Final = re.compile(r"^### [DEFG]\d+\. (?P<title>.+?)\s*$", re.M)
+_TEXT_HEADING: Final = re.compile(r"^### [DEFGI]\d+\. (?P<title>.+?)\s*$", re.M)
 _CHANGE: Final = re.compile(r"^Change:[ \t]*(?P<text>.*)$", re.M)
 
 
@@ -1136,7 +1240,7 @@ def apply_matching_texts(
     current = dict(
         texts
         if texts is not None
-        else [*matching_texts(), *yoga_texts(), *transit_texts(), *varga_texts()]
+        else [*matching_texts(), *yoga_texts(), *transit_texts(), *varga_texts(), *v150_texts()]
     )
     updated = dict(approvals)
     approved: list[str] = []

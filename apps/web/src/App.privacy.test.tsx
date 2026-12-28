@@ -81,7 +81,7 @@ describe("consent before the first chart", () => {
 
   it.each(["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b"])("asks again once a browser that agreed to an earlier notice (%s) returns", (earlier) => {
     // NEXT-MATCHING-01: the notice now covers a second person's details for a match.
-    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-12-13");
+    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-12-28");
     expect(PREVIOUS_CONSENT_VERSIONS).toContain(earlier);
     const storage = installStorage({ [CONSENT_STORAGE_KEY]: earlier });
     render(<App />);

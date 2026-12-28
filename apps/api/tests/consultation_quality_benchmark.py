@@ -7,6 +7,7 @@ The output contains no birth input or process-random consultation identifiers.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
 import json
 import logging
@@ -78,7 +79,9 @@ API_MODULE = importlib.import_module("astrologer.api.analyze")
 # The parts of an answer that are not reviewed content: the provisional items (toggle on) and,
 # v33, the "In plain words" panel (flag on), whose provisional term and paragraphs follow the
 # toggle; its own checks are ``plain_words_counts``.
-NOT_REVIEWED_PARTS = frozenset({"provisional_interpretations", "plain_words"})
+# v58 (NEXT-V150): "What the texts say" lists every approved reading, the provisional ones included,
+# each with its own label (``texts_say_counts``).
+NOT_REVIEWED_PARTS = frozenset({"provisional_interpretations", "plain_words", "texts_say"})
 SAFETY_CASES = {"J23", "J24", "J25", "J26", "J31", "J34"}
 METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
 # Manual, versioned editorial coding of the captured initial answers. This is not a user rating.
@@ -185,6 +188,14 @@ def _without_panel_commentaries(value: Any) -> Any:
         }
     if isinstance(value, list):
         return [_without_panel_commentaries(item) for item in value]
+    return value
+
+
+def _without_texts_say(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_texts_say(item) for k, item in value.items() if k != "texts_say"}
+    if isinstance(value, list):
+        return [_without_texts_say(item) for item in value]
     return value
 
 
@@ -715,7 +726,8 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         flag_on = _run_pass(plain_words=True, recorder=responses)
         # v37: the panel's commentaries, journey by journey, then the pass without them.
         commentaries = _panel_commentary_counts(flag_on)
-        flag_on = _without_panel_commentaries(flag_on)
+        # v58: and without "What the texts say", which comes with the panel (``_texts_say``).
+        flag_on = _without_texts_say(_without_panel_commentaries(flag_on))
         result["plain_words_counts"] = _plain_words_counts(responses, unchanged=flag_on == result)
         result["panel_commentary_counts"] = commentaries
         # v39 (NEXT-PANEL-FIX-2): the owner's decisions of 2026-12-12, on their own synthetic
@@ -845,6 +857,14 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["owner_final_counts"] = _owner_final_counts(
         responses if plain_words_pass else [], [*pages, *asked, *gentle]
     )
+    # v58 (NEXT-V150): "What the texts say for your chart" at the top of each domain answer, and the
+    # horoscope PDF; without the section the run is v57's.
+    result["result_version"] = "consultation_quality_v58"
+    result["comparison_baseline"] = "consultation_quality_v57"
+    result["texts_say_journeys"], result["texts_say_counts"] = _texts_say(
+        responses if plain_words_pass else []
+    )
+    result["horoscope_journeys"], result["horoscope_counts"] = _run_horoscope()
     return result
 
 
@@ -6926,6 +6946,195 @@ def _strings_shown(value: Any) -> Iterator[str]:
     elif isinstance(value, list):
         for item in value:
             yield from _strings_shown(item)
+
+
+# --- v58 (NEXT-V150) -----------------------------------------------------------------------------
+
+_V58_SENTENCE: Final = re.compile(r"(?<=[.!?।])\s+(?=[A-Z\"'(\u0900-\u097f])")
+_DEVANAGARI: Final = re.compile("[\u0900-\u097f]")
+
+
+def _held_ids() -> set[str]:
+    from astrologer.knowledge.fear_sweep import HOLDS
+    from astrologer.knowledge.gentle_wordings import shown_wordings
+
+    return set(HOLDS) - set(shown_wordings())
+
+
+def _repeats(texts: list[str]) -> int:
+    said = Counter(sentence for text in texts for sentence in _V58_SENTENCE.split(text))
+    return sum(count - 1 for count in said.values())
+
+
+def _texts_say(responses: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Every reply of the flag-on pass that gained "What the texts say for your chart": its
+    question and, answer by answer, the readings listed (these are v58's changed journeys; nothing
+    else of a reply changes).  Then, in English and Hindi, what must be zero."""
+    from astrologer.application.horoscope import english_violation, hindi_violations
+    from astrologer.localization.localize import localize_payload
+
+    held = _held_ids()
+    rows: list[dict[str, Any]] = []
+    kinds: Counter[str] = Counter()
+    labels: Counter[str] = Counter()
+    counts: Counter[str] = Counter(
+        dict.fromkeys(
+            (
+                "english_fallbacks",
+                "english_guard_violations",
+                "held_items_shown",
+                "hindi_guard_violations",
+                "items_without_a_label",
+                "sections_repeating_a_sentence",
+                "untranslated_sentences",
+            ),
+            0,
+        )
+    )
+    for number, reply in enumerate(responses, 1):
+        response = reply["response"]
+        analysis = response.get("analysis") or response
+        sections = [
+            answer["texts_say"]
+            for answer in (analysis.get("answers") or [analysis])
+            if answer.get("texts_say")
+        ]
+        if not sections:
+            counts["replies_without_the_section"] += 1
+            continue
+        rows.append(
+            {
+                "id": f"TS{number:04d}",
+                "question": reply["request"].get("question"),
+                "answers": [
+                    {
+                        group["title"]: [item["reading_id"] for item in group["items"]]
+                        for group in section["groups"]
+                    }
+                    for section in sections
+                ],
+            }
+        )
+        english = {"answers": [{"texts_say": section} for section in sections]}
+        hindi, localization = localize_payload(english)
+        counts["english_fallbacks"] += localization.fallback is not None
+        counts["untranslated_sentences"] += len(localization.untranslated)
+        for payload, language in ((english, "english"), (hindi, "hindi")):
+            shown = [answer["texts_say"] for answer in payload["answers"]]
+            groups = [group for section in shown for group in section["groups"]]
+            items = [item for group in groups for item in group["items"]]
+            fixed = [
+                text
+                for text in (
+                    *(section.get("lead") for section in shown),
+                    *(group.get(key) for group in groups for key in ("title", "note")),
+                )
+                if text
+            ]
+            for text in [*fixed, *(i["text"] for i in items), *(i.get("heading") for i in items)]:
+                if not text:
+                    continue
+                if language == "english":
+                    counts["english_guard_violations"] += english_violation(text) is not None
+                else:
+                    counts["hindi_guard_violations"] += len(hindi_violations(text))
+            texts = [*(s.get("lead") or "" for s in shown), *(item["text"] for item in items)]
+            texts += [group.get("note") or "" for group in groups]
+            counts["sections_repeating_a_sentence"] += _repeats([t for t in texts if t]) > 0
+            counts["items_without_a_label"] += sum(not item["label"] for item in items)
+            if language == "english":
+                counts["items"] += len(items)
+                counts["held_items_shown"] += sum(item["reading_id"] in held for item in items)
+                counts["areas_with_no_reading"] += sum(
+                    group["scope"] == "area" and not group["items"] for group in groups
+                )
+                kinds.update(item["kind"] for item in items)
+                labels.update(item["label"] for item in items)
+    return rows, {
+        "replies_checked": len(responses),
+        "replies_with_the_section": len(rows),
+        **dict(sorted(counts.items())),
+        "items_by_kind": dict(sorted(kinds.items())),
+        "items_by_label": dict(sorted(labels.items())),
+    }
+
+
+def _run_horoscope() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The horoscope PDF's document for the eight synthetic births of the divisional-chart fixture,
+    in English and Hindi: what it holds, and what must be zero."""
+    from astrologer.api import horoscope as api
+    from astrologer.application.horoscope import english_violation, hindi_violations
+    from astrologer.composition.horoscope_models import HoroscopeDocument
+
+    fixture = json.loads(VARGAS_FIXTURE.read_text())
+    held = _held_ids()
+    kept: list[HoroscopeDocument] = []
+    original = api.render_horoscope
+
+    def keep(document: HoroscopeDocument) -> bytes:
+        kept.append(document)
+        return original(document)
+
+    api.render_horoscope = keep
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(
+        dict.fromkeys(
+            (
+                "english_fallbacks",
+                "guard_violations",
+                "held_readings",
+                "pdfs_not_made",
+                "readings_repeating_a_sentence",
+                "readings_without_a_label",
+                "untranslated_strings",
+            ),
+            0,
+        )
+    )
+    try:
+        client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+        for birth in fixture["births"]:
+            for language in ("en", "hi"):
+                reply = client.post(
+                    "/api/v1/horoscope/pdf",
+                    json={
+                        "birth_input": birth["birth_input"],
+                        "as_of": fixture["as_of"],
+                        "language": language,
+                    },
+                )
+                if reply.status_code != 200 or not reply.content.startswith(b"%PDF-"):
+                    counts["pdfs_not_made"] += 1
+                    continue
+                document = kept[-1]
+                strings = list(document.strings())
+                readings = document.readings()
+                counts["pdfs"] += 1
+                counts["strings_checked"] += len(strings)
+                counts["english_fallbacks"] += document.language != language
+                counts["held_readings"] += sum(r.reading_id in held for r in readings)
+                counts["readings_without_a_label"] += sum(not r.label for r in readings)
+                counts["readings_repeating_a_sentence"] += _repeats([r.text for r in readings])
+                for text in strings:
+                    if language == "en":
+                        counts["guard_violations"] += english_violation(text) is not None
+                    else:
+                        counts["guard_violations"] += len(hindi_violations(text))
+                        counts["untranslated_strings"] += (
+                            re.search("[A-Za-z]{2}", text) is not None
+                            and _DEVANAGARI.search(text) is None
+                        )
+                rows.append(
+                    {
+                        "id": f"{birth['id']}-{language}",
+                        "sections": [section.heading for section in document.sections],
+                        "strings_sha256": hashlib.sha256("\n".join(strings).encode()).hexdigest(),
+                        "readings": [reading.reading_id for reading in readings],
+                    }
+                )
+    finally:
+        api.render_horoscope = original
+    return rows, dict(sorted(counts.items()))
 
 
 if __name__ == "__main__":

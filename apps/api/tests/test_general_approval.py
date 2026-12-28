@@ -464,7 +464,7 @@ def _reviewed(answer: dict[str, Any]) -> dict[str, Any]:
     return {
         key: value
         for key, value in answer.items()
-        if key not in {"provisional_interpretations", "plain_words"}
+        if key not in {"provisional_interpretations", "plain_words", "texts_say"}
     }
 
 

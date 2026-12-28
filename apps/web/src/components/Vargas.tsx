@@ -85,11 +85,13 @@ export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: 
 }
 
 /** Beside a Wealth (D2), Property (D4), Children (D7) or Education (D24) answer: the walkthrough of
- * the answer's divisional facts and the chart's reading. */
-export function VargasInAnswer({ result }: { result?: VargaInAnswer | null }) {
-  if (!result || (!result.plain_words && !(result.readings?.length))) return null;
+ * the answer's divisional facts and the chart's reading (unless "What the texts say for your chart"
+ * lists it above, NEXT-V150). */
+export function VargasInAnswer({ result, listed }: { result?: VargaInAnswer | null; listed?: ReadonlySet<string> }) {
+  const readings = (result?.readings ?? []).filter((reading) => !listed?.has(reading.reading_id));
+  if (!result || (!result.plain_words && !readings.length)) return null;
   return <section className="vargas-in-answer" aria-label={`${t(result.name)}: ${t(VARGA_WALKTHROUGH_HEADING)}`} data-varga={result.chart_type}>
-    <Readings readings={result.readings ?? []} className="vargas-readings" itemClassName="vargas-reading" />
+    <Readings readings={readings} className="vargas-readings" itemClassName="vargas-reading" />
     {result.plain_words && <Walkthrough panel={result.plain_words} className="vargas-plain-words vargas-plain-words-answer" />}
   </section>;
 }

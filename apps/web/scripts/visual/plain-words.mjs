@@ -78,7 +78,7 @@ for (const width of widths) {
       await page.locator("#question").fill(question); await page.locator("#question").press("Enter");
       await page.locator(".plain-words").last().waitFor({ timeout: 30000 });
       const panel = page.locator(".plain-words").last();
-      if (open) await panel.locator("summary").click();
+      await panel.evaluate((item, wanted) => { item.open = wanted; }, open); // NEXT-V150: the first is open by default
       await panel.scrollIntoViewIfNeeded();
       results.push({ tag: `${width}px ${theme}`, ...(await measure(page, `${question} panel ${open ? "open" : "closed"}`)) });
       const badge = await page.evaluate(() => {

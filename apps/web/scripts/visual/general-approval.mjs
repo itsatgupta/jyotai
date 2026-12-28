@@ -12,7 +12,7 @@
 // the 12th is held. NEXT-V124: P1 is reviewed too, with its own date; no reading is left under the
 // general approval's label.
 import { chromium } from "playwright";
-import { OWNER_LABEL, L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage } from "./lang.mjs";
+import { OWNER_LABEL, L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage, openReadings, openPanel } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -73,7 +73,8 @@ for (const theme of ["light", "dark"]) {
     await page.locator("#question").fill(question);
     await page.locator("#question").press("Enter");
     const section = page.locator(".general-approval-readings").nth(before);
-    await section.waitFor({ timeout: 30000 });
+    await section.waitFor({ state: "attached", timeout: 30000 });
+    await openReadings(page);
     await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "hidden", "important"); });
     await page.waitForTimeout(400);
     const text = await section.innerText();
@@ -96,19 +97,23 @@ for (const theme of ["light", "dark"]) {
     }
     if (area === "career" || area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
-      await answer.locator(".plain-words > summary").click();
-      const commentaries = answer.locator(".plain-words-commentary");
+      await openPanel(answer.locator(".plain-words"));
+      // NEXT-V150: a commentary listed in "What the texts say for your chart" is not said again in
+      // the panel below it.
+      const commentaries = answer.locator('.texts-say-item[data-kind="commentary"]');
+      const repeated = answer.locator(".plain-words-commentary");
       const count = await commentaries.count();
-      check(count >= 1 && count <= 2, `${area}: ${count} commentaries in the panel`);
-      for (let index = 0; index < count; index += 1) { const text0 = await commentaries.nth(index).innerText(); check([REVIEWED_LABEL, OWNER_LABEL].some((label) => text0.startsWith(label)), `${area}: a commentary without its label`); }
+      check(count >= 1 && count <= 12, `${area}: ${count} commentaries listed`);
+      check(await repeated.count() === 0, `${area}: a commentary said again in the panel`);
+      for (let index = 0; index < count; index += 1) { const text0 = await commentaries.nth(index).innerText(); check([REVIEWED_LABEL, OWNER_LABEL].some((label) => text0.includes(label)), `${area}: a commentary without its label`); }
       const topics = await answer.locator(".plain-words-paragraph").evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-topic")));
-      check(topics.slice(0, 2 + count).join() === ["derivation", "dasha", ...Array(count).fill("commentary")].join(), `${area}: commentaries not after the walkthrough (${topics.join()})`);
+      check(topics.slice(0, 2).join() === "derivation,dasha", `${area}: the panel does not begin with the walkthrough (${topics.join()})`);
       // NEXT-V121: the Career chart's 10th lord is in the 12th; that rule's commentary is released.
-      if (area === "career") check(await answer.locator('.plain-words-commentary[data-commentary="career.natal.lord10_in_12"]').count() === 1, "career: the released 10th-lord-in-12th commentary is not shown");
+      if (area === "career") check(await answer.locator('.texts-say-item[data-reading="career.natal.lord10_in_12"]').count() === 1, "career: the released 10th-lord-in-12th commentary is not shown");
       if (area === "marriage") {
         // NEXT-GENTLE-LIVE: this commentary is held; its gentler wording is shown, with the owner's label.
-        const gentle = answer.locator('.plain-words-commentary[data-commentary="marriage.natal.lord7_in_12"]');
-        check(await gentle.count() === 1 && (await gentle.innerText()).startsWith(OWNER_LABEL), "marriage: the gentler 7th-lord-in-12th commentary without its label");
+        const gentle = answer.locator('.texts-say-item[data-reading="marriage.natal.lord7_in_12"]');
+        check(await gentle.count() === 1 && (await gentle.innerText()).includes(OWNER_LABEL), "marriage: the gentler 7th-lord-in-12th commentary without its label");
         check(!/touched by distance|time spent apart|अलग बिताया/.test(await gentle.innerText()), "marriage: the held wording shown");
       }
       await noOverflow(page, `${area} panel`);
@@ -140,7 +145,8 @@ for (const theme of ["light", "dark"]) {
     if (area === "marriage") {
       const answer = page.locator(".detailed-answer").last();
       const paragraph = answer.locator('.plain-words-paragraph[data-topic="provisional"]');
-      check((await paragraph.first().innerText()).includes(REVIEWED_LABEL), "marriage: the panel paragraph has no label");
+      check(await paragraph.count() === 0 || (await paragraph.first().innerText()).includes(REVIEWED_LABEL), "marriage: the panel paragraph has no label");
+      check((await answer.locator(".texts-say-item .provisional-badge").allTextContents()).every((label) => label.trim()), "marriage: a listed reading has no label");
       await answer.locator(".plain-words").screenshot({ path: `${out}/panel-${theme}.png` });
       await answer.locator(".evidence-details > summary").first().click();
       // NEXT-V122: this chart's three marriage verses name death or poverty: the notice is in their

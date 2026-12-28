@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from "react";
 
 import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
+import { HoroscopeDownload } from "./HoroscopeDownload";
 import { PlainWords } from "./PlainWords";
+import { TextsSay } from "./TextsSay";
+import { listedReadings } from "../lib/textsSay";
 import { PendingNote } from "./Reading";
 import { labelText } from "../lib/labels";
 import { YogasInAnswer } from "./Yogas";
 import { VargasInAnswer } from "./Vargas";
 import { AstrologersViewLoader, GENERAL_APPROVAL_LABEL } from "./AstrologersView";
 import { DASHA_CONTEXT_HEADING, DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "./sectionHeadings";
-import type { CareerYearComparison, AnalysisResult, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
+import type { CareerYearComparison, AnalysisResult, BirthInput, CareerClaimLedger, CareerTimingContext, ConsultationMessage, ConsultationSection, DetailedComposedAnswer, Intent, ProvisionalInterpretation, RuleReviewType, Selection } from "../lib/contracts";
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf, textLanguage } from "../lib/i18n";
 import { HINDI_MONTHS } from "../lib/hindi";
@@ -26,7 +29,7 @@ const templateDomains = new Set(["marriage", "wealth", "property", "children", "
 type ClaimReference = { reference_turn_id: string; claim_ids: string[] };
 type AnalyzeAction = (question: string, displayQuestion?: string, reference?: ClaimReference) => Promise<boolean | void>;
 
-export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyze, loading, error, sessionExpired = false, showProvisional = false, onShowProvisionalChange }: { result: AnalysisResult | null; messages?: ConsultationMessage[]; onNewConsultation?: () => void; onAnalyze: AnalyzeAction; loading: boolean; error: string; sessionExpired?: boolean; showProvisional?: boolean; onShowProvisionalChange?: (value: boolean) => void }) {
+export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyze, loading, error, sessionExpired = false, showProvisional = false, onShowProvisionalChange, horoscope }: { result: AnalysisResult | null; messages?: ConsultationMessage[]; onNewConsultation?: () => void; onAnalyze: AnalyzeAction; loading: boolean; error: string; sessionExpired?: boolean; showProvisional?: boolean; onShowProvisionalChange?: (value: boolean) => void; horoscope?: { birth: BirthInput; asOf: string } }) {
   const [question, setQuestion] = useState("");
   // NEXT-HINDI-01: a suggestion shown in Hindi sends the English question it stands for (routing
   // never depends on the language); the thread shows what the reader saw.
@@ -65,6 +68,8 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   const last = messages?.slice().reverse().find((message) => Boolean(message.response.analysis));
   const latestComparison = messages?.length ? comparisonOf(messages[messages.length - 1]) : null;
   const suggestionGroups: SuggestionGroup[] = latestComparison ? [{ items: comparisonFollowUps(latestComparison) }] : last ? followUpGroups(last) : [];
+  // NEXT-V150: the consultation's first answer opens its "In plain words" panel.
+  const firstAnswered = messages?.findIndex((message) => (message.response.analysis?.answers?.length ?? 0) > 0) ?? -1;
   const explainYear = (question: string, label: string) => { void onAnalyze(question, label); };
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label="Consultation workspace">
@@ -73,7 +78,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
         <div className="consultation-user"><span>{t("You")}</span><p className="consultation-question">{message.question}</p></div>
         <div className={`consultation-assistant ${message.response.status}`}><span className="eyebrow">JyotishAI</span>
           <PendingNote response={message.response} />
-          {message.response.analysis ? <AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} /> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
+          {message.response.analysis ? <><AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} />{horoscope && message.response.analysis.answers?.some((answer) => answer.texts_say) && <HoroscopeDownload birth={horoscope.birth} asOf={horoscope.asOf} />}</> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
         </div>
       </article>)}</div> : <div className="consultation-empty"><span aria-hidden="true">✦</span><p>{t("Your conversation will appear here. Ask a question to begin.")}</p></div>}
       <form className="question-form consult-card" onSubmit={submit} aria-busy={loading}>
@@ -86,7 +91,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
         {error && <div className="question-error" role="alert"><strong>{t(sessionExpired ? "This consultation has ended." : "We couldn’t answer that question right now.")}</strong><span>{error}</span></div>}
       </form>
     </div>
-    {!messages && result && <><PendingNote response={result} /><AnalysisPanels result={result} showProvisional={showProvisional} /></>}
+    {!messages && result && <><PendingNote response={result} /><AnalysisPanels result={result} showProvisional={showProvisional} first /></>}
   </section>;
 }
 
@@ -175,20 +180,20 @@ function followUps(analysis: AnalysisResult, index: number): string[] {
 
 type ExplainYear = (question: string, label: string) => void;
 
-function AnalysisPanels({ result, onExplainYear, loading = false, showProvisional = false }: { result: AnalysisResult; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean }) {
+function AnalysisPanels({ result, onExplainYear, loading = false, showProvisional = false, first = false }: { result: AnalysisResult; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean; first?: boolean }) {
   if (result.routing.status !== "routable") return <article className="notice warning"><strong>{t(result.routing.status === "unsupported" ? "This question is not supported yet." : "A clarification is needed.")}</strong><span>{result.routing.issues.map((issue) => t(titleCase(issue))).join(" · ") || t("Please ask a supported domain question.")}</span></article>;
-  return <div className="analysis-results"><DetailedAnswers answers={result.answers ?? []} selections={result.selections} intents={result.routing.intents} onExplainYear={onExplainYear} loading={loading} showProvisional={showProvisional} /></div>;
+  return <div className="analysis-results"><DetailedAnswers answers={result.answers ?? []} selections={result.selections} intents={result.routing.intents} onExplainYear={onExplainYear} loading={loading} showProvisional={showProvisional} first={first} /></div>;
 }
 
 function QuestionUnderstanding({ intents }: { intents: Intent[] }) {
   return <details className="routing-details"><summary>{t("How JyotishAI understood your question")}</summary><p>{t("Your question is organized into separate supported domains before evidence is selected.")}</p><div className="intent-grid">{intents.map((intent) => <article className="intent-card" key={intent.intent_id}><strong>{tf("{domain} question", { domain: t(titleCase(intent.domain)) })}</strong><dl><dt>{t("Question shape")}</dt><dd>{t(titleCase(intent.shape))}</dd><dt>{t("Requires timing")}</dt><dd>{t(intent.requires_timing ? "Yes" : "No")}</dd></dl></article>)}</div></details>;
 }
 
-function DetailedAnswers({ answers, selections, intents, onExplainYear, loading = false, showProvisional = false }: { answers: DetailedComposedAnswer[]; selections: Selection[]; intents: Intent[]; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean }) {
-  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: answer.career_comparison.ranking_status })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} />) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
+function DetailedAnswers({ answers, selections, intents, onExplainYear, loading = false, showProvisional = false, first = false }: { answers: DetailedComposedAnswer[]; selections: Selection[]; intents: Intent[]; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean; first?: boolean }) {
+  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><TextsSay section={answer.texts_say} first={first && index === 0} /><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first && index === 0} listed={listedReadings(answer.texts_say)} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: answer.career_comparison.ranking_status })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} first={first && index === 0} />) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
 }
 
-function DetailedAnswer({ answer, selection, intents, showProvisional = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean }) {
+function DetailedAnswer({ answer, selection, intents, showProvisional = false, first = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean; first?: boolean }) {
   // NEXT-PROVISIONAL-01: provisional content renders apart from the reviewed answer, always
   // labelled. NEXT-GENERAL-APPROVAL: an item under the reviewer's general approval by default, a
   // draft only while the toggle is on.
@@ -226,7 +231,17 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
   const unsupported = selection && unsupportedDomains.has(selection.question_intent.domain);
   const answerDomain = selection?.question_intent.domain ?? intents[0]?.domain;
   const state = t(!selection || (!selection.selected_matched.length && !selection.relevant_unknown.length && !selection.relevant_unmatched.length) ? "No approved rule" : selection.selected_matched.length ? "MATCH · reviewed evidence" : selection.relevant_unknown.length ? "UNKNOWN · could not evaluate" : "NO_MATCH/FALSE · rule did not match");
+  // NEXT-V150: the approved readings are listed in plain words at the top; their full wordings, as
+  // recorded, are one tap away, and the blocks below do not repeat them.
+  const listed = listedReadings(answer.texts_say);
+  const fullReadings = <>
+    {reviewed.length > 0 && <ApprovedReadings items={reviewed} heading={REVIEWED_HEADING} note={reviewedNote(reviewed)} className="reviewed-readings general-approval-readings" />}
+    {approved.length > 0 && <ApprovedReadings items={approved} heading={GENERAL_APPROVAL_HEADING} note={t(GENERAL_APPROVAL_NOTE)} className="general-approval-readings" />}
+    {ownerApproved.length > 0 && <ApprovedReadings items={ownerApproved} heading={OWNER_APPROVED_HEADING} note={t(OWNER_APPROVED_NOTE)} className="owner-approved-readings general-approval-readings" />}
+  </>;
+  const hasReadings = reviewed.length + approved.length + ownerApproved.length > 0;
   return <article className="detailed-answer">
+    <TextsSay section={answer.texts_say} first={first} />
     {glance && <YearGlance section={glance} year={glanceYear} />}
     {!hideOverview && <section className="direct-answer"><h4>{t("Overview")}</h4>
       {hasPlannedConsultation ? <p>{plannedSections[0].text}</p> : unsupported ? <p>{t("No reviewed interpretation is currently available for this area from the active governed corpus.")}</p> : ledger ? <p>{primaryAnswer || directAnswer}</p> : narrative ? <><p>{narrative.summary}</p><p>{narrative.explanation}</p><p>{narrative.question_relevance}</p>{narrative.follow_up && <p>{narrative.follow_up}</p>}</> : <p>{directAnswer}</p>}
@@ -243,13 +258,11 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false }:
       {answer.timing ? <CareerTiming timing={answer.timing} concise={Boolean(ledger)} /> : hasTiming && <section><h4>{t("Timing")}</h4><p>{timingSentence}</p></section>}
       {ledger && (answer.limitations?.length ?? 0) > 0 && <section className="limitation-panel"><h4>{t("What this does not establish")}</h4><ul>{answer.limitations?.map((item) => <li key={item}>{item}</li>)}</ul></section>}
     </>}
-    {reviewed.length > 0 && <ApprovedReadings items={reviewed} heading={REVIEWED_HEADING} note={reviewedNote(reviewed)} className="reviewed-readings general-approval-readings" />}
-    {approved.length > 0 && <ApprovedReadings items={approved} heading={GENERAL_APPROVAL_HEADING} note={t(GENERAL_APPROVAL_NOTE)} className="general-approval-readings" />}
-    {ownerApproved.length > 0 && <ApprovedReadings items={ownerApproved} heading={OWNER_APPROVED_HEADING} note={t(OWNER_APPROVED_NOTE)} className="owner-approved-readings general-approval-readings" />}
+    {!answer.texts_say ? fullReadings : hasReadings && <details className="full-readings"><summary>{t(FULL_READINGS_HEADING)}</summary>{fullReadings}</details>}
     {drafts.length > 0 && <ProvisionalInterpretations items={drafts} />}
-    <YogasInAnswer result={answer.yogas} />
-    <VargasInAnswer result={answer.vargas} />
-    <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} />
+    <YogasInAnswer result={answer.yogas} listed={listed} />
+    <VargasInAnswer result={answer.vargas} listed={listed} />
+    <PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first} listed={listed} />
     <AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} />
     <details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary>
       <p className="evidence-state-line">{unsupported ? t("No approved rule") : ledger && answer.timing ? tf("Natal {state} · Career timing {status}", { state, status: answer.timing.status }) : state}</p>
@@ -312,6 +325,7 @@ function RuleDiagnostics({ selection }: { selection: Selection }) {
 }
 
 const CHART_DETAILS_HEADING = "Chart details";
+const FULL_READINGS_HEADING = "Full wording of the approved readings";
 const CHART_DETAIL_KINDS = new Set<ConsultationSection["kind"]>(["dasha", "dasha_context"]);
 // Sections whose server sentences are shown one per line (nothing is reworded here).
 const LIST_KINDS = new Set<ConsultationSection["kind"]>(["chart_factors", "periods", "dasha", "d9_factors", "varga_factors"]);

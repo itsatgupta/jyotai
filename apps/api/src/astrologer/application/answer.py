@@ -1,6 +1,7 @@
 """Application orchestration for public, governed Ask JyotAI answers."""
 
 import logging
+from collections.abc import Collection
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -22,6 +23,7 @@ from astrologer.application.career_domain import (
 )
 from astrologer.application.children import child_clean_answer, child_scope_answer
 from astrologer.application.commentary_selection import commentary_context
+from astrologer.application.context import DeterministicAstrologyContext
 from astrologer.application.dasha_context import build_dasha_context, dasha_context_section
 from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
@@ -36,6 +38,7 @@ from astrologer.application.provisional import (
     provisional_signification_items,
 )
 from astrologer.application.review_types import rule_review_types
+from astrologer.application.texts_say import build_texts_say
 from astrologer.application.transits import transit_line
 from astrologer.application.vargas import answer_vargas
 from astrologer.application.yogas import answer_yogas
@@ -216,11 +219,64 @@ class AskJyotAIService:
                 intent.domain.value,
                 str(intent.requires_timing).lower(),
             )
-        answers = tuple(
-            self._answer_one(request, selection, analysis.context.d1, analysis.context.active_dasha)
-            for selection in analysis.selections
+        answers: list[DetailedComposedAnswer] = []
+        for selection in analysis.selections:
+            answer = self._answer_one(
+                request, selection, analysis.context.d1, analysis.context.active_dasha
+            )
+            answers.append(
+                self._with_texts_say(
+                    request,
+                    selection,
+                    answer,
+                    analysis.context,
+                    chart_group_shown=any(a.texts_say is not None for a in answers),
+                    areas={s.question_intent.domain.value for s in analysis.selections},
+                )
+            )
+        return AskJyotAIResult.from_analysis(analysis, tuple(answers))
+
+    def _with_texts_say(
+        self,
+        request: DeterministicAnalysisRequest,
+        selection: EvidenceSelectionResult,
+        answer: DetailedComposedAnswer,
+        context: DeterministicAstrologyContext,
+        *,
+        chart_group_shown: bool,
+        areas: Collection[str],
+    ) -> DetailedComposedAnswer:
+        """NEXT-V150: "What the texts say for your chart" above a domain answer, with the panel's
+        switch.  Never for a guarded part, an out-of-scope or guard reply, or a held answer; an
+        area with no reviewed rule still says that none applies."""
+        panel = self._plain_words_panel
+        intent = selection.question_intent
+        if panel is None or intent.domain is QuestionDomain.HEALTH:
+            return answer
+        question = intent.part if intent.part is not None else request.question
+        if _not_explainable(question, selection, answer) not in {None, "one_line_answer"}:
+            return answer
+        chart = context.d1
+        shows_d9 = any(section.kind == "d9_factors" for section in answer.consultation_sections)
+        section = build_texts_say(
+            answer,
+            chart=chart,
+            domain=intent.domain.value,
+            panel=panel,
+            context=commentary_context(
+                answer,
+                facts=_d1_fact_values(chart),
+                domain=intent.domain.value,
+                include_provisional=False,
+                active_dasha=context.active_dasha,
+                d9_facts=d9_fact_values(chart) if shows_d9 else None,
+            ),
+            transits=context.transit_snapshot,
+            as_of=request.as_of,
+            chart_group_shown=chart_group_shown,
+            other_areas=areas,
         )
-        return AskJyotAIResult.from_analysis(analysis, answers)
+        return answer.model_copy(update={"texts_say": section})
 
     def dasha_timeline(
         self, request: DeterministicAnalysisRequest, through: datetime

@@ -17,6 +17,7 @@ from astrologer.localization import (
     texts_charts,
     texts_notices,
     texts_panel,
+    texts_pdf,
     texts_replies,
 )
 from astrologer.localization.models import CATALOGUE_VERSION
@@ -28,8 +29,9 @@ __all__ = ["CATALOGUE", "CATALOGUE_VERSION"]
 AREAS: Final = (
     ("answers", texts_answers.TEXTS),
     ("replies", texts_replies.TEXTS),
-    ("panel", texts_panel.TEXTS),
+    ("panel", (*texts_panel.TEXTS, *texts_panel.TEXTS_SAY_TEXTS)),
     ("charts", texts_charts.TEXTS),
+    ("pdf", (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
     (
         "notices",
         (

@@ -1,4 +1,29 @@
-# JyotAI 1.0 to 1.4
+# JyotAI 1.0 to 1.5
+
+## Release 1.5.0 (tag `v1.5.0`)
+
+2026-12-28. **The full Dasha timeline, "What the texts say for your chart", and "Download my horoscope (PDF)"**, in English and
+Hindi. No calculation, rule, reading or guard changed; no AI model is called.
+
+- **Dasha timeline (chart page):** the nine Mahadashas from birth with their dates, past ones marked "Completed", the current one highlighted; each
+  opens to its nine Antardashas.
+- **What the texts say for your chart:** at the top of each domain answer, every approved reading that applies (reviewed rules, commentaries,
+  yoga, transit and divisional readings) with its label, or a plain line when none does. The full wordings are folded below it. The "In plain
+  words" panel is open on the first answer of a consultation, and does not repeat a reading listed above it.
+- **PDF:** on the chart page and after each domain answer, in the selected language. Made on request, sent to the reader's browser, never stored;
+  the server log has the language and a count only.
+- **Privacy notice changed, so every browser is asked to agree once more** (`privacy-notice-draft-2026-12-28`).
+- **Awaiting the owner's sign-off (DRAFT, in use):** 82 Hindi texts (`docs/review/hindi-texts-review.md`: H1 20, H4 18, H7 44) and the English texts
+  of Part I in `docs/review/plain-words-review.md`.
+- **Changed journeys in the benchmark (v58):** 413 of the 646 replies checked gain the section and change in nothing else. Each is listed with its
+  question and the readings shown in `texts_say_journeys` of `consultation_quality_v58_results.json`. By journey:
+  - main J02-04 J06-26 J28-34 (their domain answers; the guard and health replies in them are unchanged); comparison C01-04; children K22-27, children
+    domain D01-11 D14-16; marriage M01-10; wealth W01-09; property P01-09; education E01-15
+  - launch H24-27 X01-03 X11 Y01-12; consolidate F01-06 S01-30 X01-06; panel Z01-13
+  - Hindi HD01-17 HD19-21; Devanagari DG36 DM02 DV01-24; Children parity PF01-09 PM03 PQ01-17 PV01-22
+  - matching MG01 MG04 MG05 MG09 MG15; transits TQ13 TQ14 TQ16; divisional charts C01 C02 Q01-16; yogas YQ12-14; calibration CR01-16;
+    gentler wordings GW23-42 (the consultation questions of these sets; their chart pages are unchanged)
+- **To roll back:** `eb20b65`, either side alone. The web of 1.5.0 on the older API shows no section, and says that the timeline and the PDF are unavailable.
 
 ## Release 1.4.2 (tag `v1.4.2`)
 

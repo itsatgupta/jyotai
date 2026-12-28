@@ -1,0 +1,18 @@
+/* NEXT-V150: "What the texts say for your chart". Colours from the theme tokens only. */
+.texts-say { display: grid; gap: 12px; min-width: 0; padding: clamp(14px, 3vw, 22px); border: 1px solid var(--ui-line); border-left: 4px solid var(--ui-accent); border-radius: 14px; background: var(--ui-surface); }
+.detailed-answer .texts-say > h4 { margin: 0; color: var(--ui-text); }
+.texts-say p { margin: 0; color: var(--ui-text); line-height: 1.6; overflow-wrap: anywhere; }
+.texts-say .texts-say-lead, .texts-say .texts-say-note { color: var(--ui-muted); font-size: 13px; }
+.texts-say a { color: var(--ui-accent-text); text-decoration: underline; text-underline-offset: 2px; }
+.texts-say-group { display: grid; gap: 10px; min-width: 0; }
+.texts-say-group > h5, .texts-say-group > summary { margin: 0; font-size: 1rem; font-weight: 700; color: var(--ui-text); }
+.texts-say-group > summary { cursor: pointer; min-height: 28px; }
+details.texts-say-group { border-top: 1px solid var(--ui-line); padding-top: 10px; }
+details.texts-say-group[open] > summary { margin-bottom: 10px; }
+.texts-say ul.texts-say-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; min-width: 0; }
+.texts-say details.texts-say-group > ul.texts-say-list { margin-top: 10px; }
+.texts-say-item { display: grid; gap: 6px; justify-items: start; padding: 12px 14px; border: 1px solid var(--ui-line); border-radius: 12px; background: var(--ui-bg-2); min-width: 0; }
+.texts-say-why { color: var(--ui-text); font-size: 14px; overflow-wrap: anywhere; }
+.texts-say ul.texts-say-periods { margin: 0; padding-left: 1.1rem; color: var(--ui-text); font-size: 13.5px; line-height: 1.55; }
+.full-readings { min-width: 0; }
+.full-readings > summary { cursor: pointer; font-weight: 700; color: var(--ui-text); min-height: 28px; }
