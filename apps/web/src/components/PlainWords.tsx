@@ -38,13 +38,16 @@ function paragraphClass(paragraph: PlainWordsParagraph): string {
  * provisional paragraph its item's badge. NEXT-ASTRO-VIEW-01: the live AI explainer is retired;
  * the panel is always the deterministic one (the AI-written text is the Astrologer's view).
  * NEXT-TIMING-FIX: up to two of the astrologer's commentaries after the walkthrough, word for word,
- * each with its label (fixed texts, no AI at runtime). */
-export function PlainWords({ explanation, showProvisional = false }: { explanation?: PlainWordsExplanation | null; showProvisional?: boolean }) {
+ * each with its label (fixed texts, no AI at runtime).
+ * NEXT-V150: ``open`` on the first answer of a consultation; ``listed``: the readings "What the
+ * texts say for your chart" already shows above, left out here so that nothing is said twice. */
+export function PlainWords({ explanation, showProvisional = false, open = false, listed }: { explanation?: PlainWordsExplanation | null; showProvisional?: boolean; open?: boolean; listed?: ReadonlySet<string> }) {
   if (!explanation) return null;
-  const paragraphs = explanation.paragraphs.filter((paragraph) => showProvisional || !paragraph.provisional || paragraph.general_approval);
+  const above = (paragraph: PlainWordsParagraph) => paragraph.cites.some((cite) => listed?.has(cite.replace(/^(paraphrase|commentary):/, "")));
+  const paragraphs = explanation.paragraphs.filter((paragraph) => !above(paragraph)).filter((paragraph) => showProvisional || !paragraph.provisional || paragraph.general_approval);
   if (!paragraphs.length) return null;
   const glossaryNote = explanation.glossary_owner_approved ? PLAIN_WORDS_GLOSSARY_OWNER_NOTE : explanation.glossary_status === "PROVISIONAL" ? PLAIN_WORDS_GLOSSARY_NOTE : null;
-  return <details className="plain-words" data-explainer={explanation.explainer_version}>
+  return <details className="plain-words" data-explainer={explanation.explainer_version} open={open || undefined}>
     <summary>{t(PLAIN_WORDS_HEADING)}</summary>
     <p className="plain-words-label">{t(PLAIN_WORDS_PANEL_LABEL)}</p>
     {paragraphs.map((paragraph, index) => <p className={paragraphClass(paragraph)} key={`${paragraph.topic}-${index}`} data-topic={paragraph.topic} data-cites={paragraph.cites.join(" ")} data-commentary={paragraph.commentary?.commentary_id}>

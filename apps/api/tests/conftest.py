@@ -169,7 +169,20 @@ def before_v140(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
 
 
 @pytest.fixture
-def before_v142(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v150(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-V150: the app of release 1.4.2, without "What the texts say for your chart" on an
+    answer; the v57 baseline reproduces byte for byte."""
+    from astrologer.application.answer import AskJyotAIService
+
+    monkeypatch.setattr(
+        AskJyotAIService,
+        "_with_texts_say",
+        lambda self, request, selection, answer, context, **_: answer,
+    )
+
+
+@pytest.fixture
+def before_v142(monkeypatch: pytest.MonkeyPatch, before_v150: None) -> Iterator[None]:
     """NEXT-V142: the app of release 1.4.0: the 27 gentler wordings awaiting Pandit Shastri's
     review (record v2) under their earlier label; the v56 baseline reproduces byte for byte."""
     from astrologer.knowledge import gentle_wordings, hindi_expert_texts

@@ -23,7 +23,7 @@ function isYogas(value: unknown): value is YogasResponse {
 /** The yogas of one response: each with its condition, how the chart meets it, the planets and
  * houses involved and its source; the notes; the readings, each with its label;
  * the "In plain words" walkthrough when the API sent one; the sources. No verdict, no ranking. */
-export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse; headingLevel?: 3 | 4 }) {
+export function YogasList({ result, headingLevel = 3, listed }: { result: YogasResponse; headingLevel?: 3 | 4; listed?: ReadonlySet<string> }) {
   const Item = headingLevel === 3 ? "h3" : "h4";
   const sources = new Map(result.sources.map((source) => [source.source_id, source]));
   return <div className="yogas" data-response={result.response_version}>
@@ -37,7 +37,7 @@ export function YogasList({ result, headingLevel = 3 }: { result: YogasResponse;
       <p className="yoga-source"><span className="yoga-label">{t("Source:")}</span> {yoga.source_ids.length ? yoga.source_ids.map((id) => sources.get(id)?.cite ?? id).join("; ") : yoga.source_note}</p>
     </li>)}</ul>}
     {result.notes.map((note) => <p key={note} className="yogas-note">{note}</p>)}
-    <Readings readings={result.readings} className="yogas-readings" />
+    <Readings readings={result.readings.filter((reading) => !listed?.has(reading.reading_id))} className="yogas-readings" />
     {result.plain_words && <details className="yogas-plain-words" data-template={result.plain_words.template_version}>
       <summary>{t(PLAIN_WORDS_HEADING)}</summary>
       <p className="yogas-plain-words-label">{result.plain_words.label}</p>
@@ -75,8 +75,9 @@ export function YogasSection({ birth }: { birth: BirthInput }) {
   </section>;
 }
 
-/** Beside a Career or Wealth answer: that domain's yogas, when one is met. */
-export function YogasInAnswer({ result }: { result?: YogasResponse | null }) {
+/** Beside a Career or Wealth answer: that domain's yogas, when one is met; without the readings
+ * "What the texts say for your chart" lists above (NEXT-V150). */
+export function YogasInAnswer({ result, listed }: { result?: YogasResponse | null; listed?: ReadonlySet<string> }) {
   if (!result || !isYogas(result) || !result.yogas.length) return null;
-  return <section className="yogas-in-answer" aria-label={t(YOGAS_HEADING)}><h4>{t(YOGAS_HEADING)}</h4><YogasList result={result} headingLevel={4} /></section>;
+  return <section className="yogas-in-answer" aria-label={t(YOGAS_HEADING)}><h4>{t(YOGAS_HEADING)}</h4><YogasList result={result} headingLevel={4} listed={listed} /></section>;
 }

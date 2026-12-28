@@ -400,6 +400,11 @@ class PlainWordsPanel:
         return self._approved
 
     @property
+    def commentary(self) -> CommentaryLibrary | None:
+        """The library its commentaries come from (NEXT-V150: the readings section reads it)."""
+        return self._commentary
+
+    @property
     def shows_commentaries(self) -> bool:
         """True when a commentary can appear: the caller then passes ``context``."""
         return self._commentary is not None and self._commentary.active

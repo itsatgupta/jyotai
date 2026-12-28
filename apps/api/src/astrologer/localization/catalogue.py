@@ -28,7 +28,7 @@ __all__ = ["CATALOGUE", "CATALOGUE_VERSION"]
 AREAS: Final = (
     ("answers", texts_answers.TEXTS),
     ("replies", texts_replies.TEXTS),
-    ("panel", texts_panel.TEXTS),
+    ("panel", (*texts_panel.TEXTS, *texts_panel.TEXTS_SAY_TEXTS)),
     ("charts", texts_charts.TEXTS),
     (
         "notices",

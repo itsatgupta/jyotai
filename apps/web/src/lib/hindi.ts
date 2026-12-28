@@ -652,4 +652,6 @@ export const HINDI: Record<string, string> = {
   "Current": "वर्तमान",
   "Upcoming": "आगामी",
   "to": "से",
+  "What the texts say for your chart": "आपकी कुंडली के लिए ग्रंथ क्या कहते हैं",
+  "Full wording of the approved readings": "स्वीकृत पाठों के पूरे शब्द",
 };

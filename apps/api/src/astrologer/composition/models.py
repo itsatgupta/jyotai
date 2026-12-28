@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from astrologer.astrology.dasha_linkage import DashaPairLinkage
 from astrologer.composition.career_claims import CareerClaimLedger
+from astrologer.composition.texts_say_models import TextsSay
 from astrologer.composition.varga_models import VargaInAnswer
 from astrologer.composition.yoga_models import YogasResponse
 from astrologer.questions.models import QuestionIntent, ResolvedTimeRange
@@ -883,3 +884,7 @@ class DetailedComposedAnswer(ComposedAnswer):
     # is worked out (only with the panel) and its reading, with its label.
     # Serialized only when present, so every other response is unchanged.
     vargas: VargaInAnswer | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-V150: "What the texts say for your chart": every approved reading that applies, in plain
+    # words with its label (only with the panel).  Serialized only when present, so every other
+    # response is unchanged.
+    texts_say: TextsSay | None = Field(default=None, exclude_if=lambda value: value is None)

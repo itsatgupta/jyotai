@@ -214,3 +214,63 @@ TEXTS: Final[tuple[Text, ...]] = (
         "की कोई समीक्षित पद्धति अभी स्वीकृत नहीं हुई है।",
     ),
 )
+
+# NEXT-V150: "What the texts say for your chart" (``application.texts_say``); DRAFT for the owner.
+TEXTS_SAY_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        "These are the approved readings of the classical texts that apply to your chart, each "
+        "with its label.",
+        "ये शास्त्रीय ग्रंथों के वे स्वीकृत पाठ हैं जो आपकी कुंडली पर लागू होते हैं, हर एक अपने लेबल के साथ।",
+    ),
+    (
+        "Each one says what a text describes; it is not a prediction.",
+        "हर पाठ बताता है कि ग्रंथ क्या वर्णन करता है; यह भविष्यवाणी नहीं है।",
+    ),
+    ("About {DOM}", "{DOM1} के बारे में"),
+    ("About your question", "आपके प्रश्न के बारे में"),
+    (
+        "They apply because of the placements and periods calculated for your chart.",
+        "ये आपकी कुंडली के लिए गणना की गई स्थितियों और अवधियों के कारण लागू होते हैं।",
+    ),
+    (
+        "No approved reading about {DOM} applies to your chart.",
+        "{DOM1} के बारे में कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं होता।",
+    ),
+    (
+        "No approved reading for this question applies to your chart.",
+        "इस प्रश्न के लिए कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं होता।",
+    ),
+    ("For your chart as a whole", "आपकी पूरी कुंडली के लिए"),
+    (
+        "They come from the yogas in your chart and from the signs Saturn and Jupiter are in on "
+        "{D}, whatever you ask about.",
+        "ये आपकी कुंडली के योगों से और {D1} को शनि और बृहस्पति जिन राशियों में हैं उनसे आते हैं, "
+        "प्रश्न चाहे किसी विषय का हो।",
+    ),
+    (
+        "No approved reading of a yoga in your chart, or of Saturn's or Jupiter's place on {D}, "
+        "applies.",
+        "आपकी कुंडली के किसी योग का, या {D1} को शनि या बृहस्पति की स्थिति का, कोई स्वीकृत पाठ "
+        "लागू नहीं होता।",
+    ),
+    (
+        "The readings for your chart as a whole are listed with the first part of this answer.",
+        "आपकी पूरी कुंडली के पाठ इस उत्तर के पहले भाग के साथ दिए गए हैं।",
+    ),
+    (
+        "On {D}, {P} is in the {N} sign from your Moon.",
+        "{D1} को {P1} आपके चंद्रमा से {N1:i} राशि में है।",
+    ),
+    ("Your Hora chart (D2)", "आपकी होरा कुंडली (D2)"),
+    ("Your Chaturthamsha chart (D4)", "आपकी चतुर्थांश कुंडली (D4)"),
+    ("Your Saptamsha chart (D7)", "आपकी सप्तांश कुंडली (D7)"),
+    ("Your Chaturvimshamsha chart (D24)", "आपकी चतुर्विंशांश कुंडली (D24)"),
+    (
+        "No approved Career rule establishes whether or when a promotion will occur.",
+        "कोई स्वीकृत करियर नियम यह स्थापित नहीं करता कि पदोन्नति होती है या नहीं, और कब।",
+    ),
+    (
+        "Project-owner review (not independently certified)",
+        "परियोजना-संचालक की समीक्षा (स्वतंत्र रूप से प्रमाणित नहीं)",
+    ),
+)
