@@ -871,6 +871,11 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["comparison_baseline"] = "consultation_quality_v58"
     result["house_lord_journeys"], result["house_lord_counts"] = _run_house_lords()
     result["say_once_counts"] = _say_once_counts(responses if plain_words_pass else [])
+    # v60 (NEXT-V170): natal release v13, with Pandit Shastri's own reading of the 10th lord in the
+    # 7th house; on release v12 the run is v59's.
+    result["result_version"] = "consultation_quality_v60"
+    result["comparison_baseline"] = "consultation_quality_v59"
+    result["tenth_lord_journeys"], result["tenth_lord_counts"] = _run_tenth_lord()
     return result
 
 
@@ -1795,10 +1800,14 @@ _DUPLICATE_OCCUPANCY = re.compile(
 )
 _SELF_COUNT = re.compile(r"\b([A-Z][a-z]+) is in the \d+\w\w sign counted from \1's sign")
 _SAME_LORD_LINE = "the same lord as the Mahadasha, stated above."
-_WITHHELD_RULE_PREFIXES = (
-    "bphs.d1.house_lord.10.equals_7.v1@",
-    "bphs.d1.house_lord.10.equals_8.v1@",
-)
+
+
+def _withheld_rule_prefixes() -> tuple[str, ...]:
+    """The rules whose wording the app withholds: the 10th lord in the 8th, and, until v60
+    (NEXT-V170), in the 7th."""
+    from astrologer.application import career_synthesis
+
+    return tuple(f"{rule}@" for rule in sorted(career_synthesis.WITHHELD_WORDING_RULE_IDS))
 
 
 PROVISIONAL_DOMAIN_QUESTIONS = (
@@ -1940,7 +1949,7 @@ def _fixdeg01_counts(
         claims = {c["claim_id"]: c for c in (answer.get("claim_ledger") or {}).get("claims", [])}
         withheld_links += sum(
             any(
-                rule.startswith(_WITHHELD_RULE_PREFIXES)
+                rule.startswith(_withheld_rule_prefixes())
                 for rule in claims.get(link["claim_id"], {}).get("rule_ids", [])
             )
             for link in synthesis.get("links", [])
@@ -7229,6 +7238,97 @@ def _say_once_counts(responses: list[dict[str, Any]]) -> dict[str, int]:
             ]
             counts["dignity_lines_said_twice"] += len(lines) - len(set(lines))
     return dict(sorted(counts.items()))
+
+
+# --- v60 (NEXT-V170) -----------------------------------------------------------------------------
+
+
+# One synthetic birth of the fixtures with the 10th lord in the 7th house and one in the 8th.
+_TENTH_LORD_BIRTHS: Final = ((VARGAS_FIXTURE, "V05", 7), (YOGAS_FIXTURE, "YB07", 8))
+TENTH_LORD_QUESTIONS: Final = (
+    "What does my chart say about my career?",
+    "What does 2027 look like for my career?",
+)
+
+
+def _run_tenth_lord() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The 10th lord in the 7th (Pandit Shastri's own reading) and in the 8th (held), in the
+    answers and among the house lords, in English and Hindi: what shows, and what must be zero."""
+    from astrologer.application.horoscope import english_violation, hindi_violations
+
+    rule = "bphs.d1.house_lord.10.equals_{}.v1"
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(
+        dict.fromkeys(
+            (
+                "english_fallbacks",
+                "guard_violations",
+                "held_readings",
+                "readings_repeating_a_sentence",
+                "readings_without_a_label",
+                "untranslated_sentences",
+            ),
+            0,
+        )
+    )
+    for fixture, birth_id, house in _TENTH_LORD_BIRTHS:
+        births = json.loads(fixture.read_text())["births"]
+        birth = next(item["birth_input"] for item in births if item["id"] == birth_id)
+        for language in ("en", "hi"):
+            page = client.post(
+                "/api/v1/house-lords", json={"birth_input": birth, "language": language}
+            ).json()
+            lord = page["lords"][9]
+            assert lord["placement_house"] == house
+            for question in TENTH_LORD_QUESTIONS:
+                reply = client.post(
+                    "/api/v1/analyze",
+                    json={
+                        "birth_input": birth,
+                        "question": question,
+                        "as_of": "2026-12-28T00:00:00Z",
+                        "language": language,
+                    },
+                ).json()
+                (answer,) = reply["answers"]
+                groups = (answer.get("texts_say") or {}).get("groups", [])
+                items = [item for group in groups for item in group["items"]]
+                shown = [
+                    item
+                    for item in [*items, *lord["readings"]]
+                    if item["reading_id"] == rule.format(house)
+                ]
+                texts = [answer["answer"], *(item["text"] for item in items)]
+                counts["answers"] += 1
+                counts["readings_shown"] += len(shown)
+                counts["held_readings"] += len(shown) if house == 8 else 0
+                counts["readings_without_a_label"] += sum(
+                    not (item["label"] and item.get("reviewed_on")) for item in shown
+                )
+                counts["readings_repeating_a_sentence"] += _repeats([i["text"] for i in items])
+                if language == "hi":
+                    localization = reply["localization"]
+                    counts["english_fallbacks"] += localization.get("fallback") is not None
+                    counts["untranslated_sentences"] += len(localization["untranslated"])
+                    counts["guard_violations"] += sum(len(hindi_violations(t)) for t in texts)
+                else:
+                    counts["guard_violations"] += sum(
+                        english_violation(text) is not None for text in texts
+                    )
+                rows.append(
+                    {
+                        "id": f"{birth_id}-{language}-{TENTH_LORD_QUESTIONS.index(question) + 1}",
+                        "question": question,
+                        "in_house": house,
+                        "answer": answer["answer"],
+                        "shown": [
+                            {key: item.get(key) for key in ("text", "label", "reviewed_on")}
+                            for item in shown
+                        ],
+                    }
+                )
+    return rows, dict(sorted(counts.items()))
 
 
 if __name__ == "__main__":

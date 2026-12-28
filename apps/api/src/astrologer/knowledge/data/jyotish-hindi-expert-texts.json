@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.hindi.expert-texts",
-  "version": "v7",
+  "version": "v8",
   "reviewer": "Pandit Shastri",
   "records": [
     {
@@ -971,6 +971,26 @@
         "approved_on": "2026-12-23",
         "channel": "the owner's written decision, task NEXT-V1-ENABLE-ALL"
       },
+      "hold": null
+    },
+    {
+      "item_id": "1.41",
+      "source_id": "jyotai.reviewer-readings.pandit-shastri.10th-lord.7.interpretation",
+      "english": "With the lord of your 10th house in the 7th house, your work is connected with business, trade or partnerships. This is Pandit Shastri's reading of the placement. It does not by itself establish a specific profession, promotion, income, or timing.",
+      "english_sha256": "c48f29bb4e0b5d337d437a0078f990fe2d5357c64a47317de1ae456a663c4f29",
+      "draft": "आपके 10वें भाव का स्वामी 7वें भाव में है: ऐसे में आपका काम व्यवसाय, व्यापार या साझेदारी से जुड़ा होता है। यह इस स्थिति पर पंडित शास्त्री की व्याख्या है। यह अपने-आप में कोई विशिष्ट पेशा, पदोन्नति, आय या समय स्थापित नहीं करता।",
+      "draft_sha256": "b7fdb50163c9003707520adc8ce3923a26670626b79031f0d982e5f8d49cb21a",
+      "status": "REVIEWER_APPROVED",
+      "hindi": "आपके 10वें भाव का स्वामी 7वें भाव में है: ऐसे में आपका काम व्यवसाय, व्यापार या साझेदारी से जुड़ा होता है। यह इस स्थिति पर पंडित शास्त्री की व्याख्या है। यह अपने-आप में कोई विशिष्ट पेशा, पदोन्नति, आय या समय स्थापित नहीं करता।",
+      "hindi_sha256": "b7fdb50163c9003707520adc8ce3923a26670626b79031f0d982e5f8d49cb21a",
+      "approval": {
+        "reviewer": "Pandit Shastri",
+        "approved_on": "2026-12-28",
+        "channel": "relayed by the project owner (Atul) on 2026-12-28; written confirmation kept by the owner",
+        "edited": false,
+        "notes": "He decided the content (the placement gives a profession related to business); the English and Hindi wording was written from it in the engineering session and is shown as reviewed on the owner's written instruction (task NEXT-V170). He is asked to confirm the wording in docs/review/TESTER-GUIDE.md."
+      },
+      "owner_approval": null,
       "hold": null
     },
     {

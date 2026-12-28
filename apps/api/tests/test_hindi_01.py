@@ -482,13 +482,14 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_GENTLE_LIVE,
         NEW_IN_V142,
         NEW_IN_V150,
+        NEW_IN_V160,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     # The owner signed off the eight NEXT-GENTLE-LIVE added (NEXT-V141) and the six NEXT-V142
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
-    # NEXT-V160 added the house lords' texts (NEW_IN_V160), which wait for his tick.
-    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V160
+    # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
+    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V170
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
@@ -496,9 +497,10 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V142: the label in lower case and the earlier one, the note, two entries of the About
     # page, reworded, and "There are none at the moment." (H1).
     # NEXT-V150: two lines of the privacy notice, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2, "H2": 4, "H4": 1, "H5": 7 + 4}
+    # NEXT-V170: the link under the consent notice, reworded (H1).
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1664
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1681
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -590,9 +592,12 @@ NEW_IN_V142: dict[str, int] = {"H1": 4, "H2": 1, "H4": 1}
 # section "What the texts say for your chart", the PDF's button and the notice (H1); the section's
 # texts (H4); the PDF (H7).
 NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
-# NEXT-V160: "Your house lords": the web's five lines (H1), the section's fixed texts (H4), one
-# word of the PDF (H7).
+# NEXT-V160, signed off on 2026-12-28 (NEXT-V170 step 0): "Your house lords": the web's five lines
+# (H1), the section's fixed texts (H4), one word of the PDF (H7).
 NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
+# NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
+# notice (H1), and the four source lines of the 10th lord in the 7th (H5).
+NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -719,7 +724,7 @@ def test_the_hindi_review_pack_is_current_and_drafts_every_expert_text() -> None
     pack = (REPO / "docs" / "review" / "hindi-review-pack.md").read_text()
     assert pack == hindi_review_pack.render()
     parts = hindi_review_pack.parts()
-    assert [len(items) for _, _, items in parts] == [40, 47, 35]
+    assert [len(items) for _, _, items in parts] == [41, 47, 35]  # NEXT-V170: + item 1.41
     assert all(text in DRAFTS for _, _, items in parts for _, text in items)
     assert "not drafted yet" not in pack
     # Shown nowhere: no app module reads the drafts (NEXT-HINDI-02: the record is built from them;

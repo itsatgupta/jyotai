@@ -505,6 +505,8 @@ ReviewTypeLabel = Literal[
     "Independent reviewer (Pandit Shastri, Acharya)",
     "Project-owner review (not independently certified)",
     "Project interpretive convention, reviewer-approved; no source verse identified",
+    # NEXT-V170: a rule Pandit Shastri decided by name, shown with the date (``reviewed_on``).
+    "Reviewed by Pandit Shastri",
 ]
 
 
@@ -513,6 +515,7 @@ class RuleReviewType(_FrozenModel):
 
     rule_id: str
     review_type: ReviewTypeLabel
+    reviewed_on: str | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 # NEXT-MARRIAGE-01: the badge names the author's own confidence in the reading.

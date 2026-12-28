@@ -94,7 +94,6 @@ from astrologer.composition.plain_words import (
     _STRICT_BANNED,
     _entities,
 )
-from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
 from astrologer.knowledge.fear_sweep import held_rule_ids, is_held
 from astrologer.knowledge.models import ReviewCategory, ReviewRecord, ReviewStatus
 from astrologer.knowledge.owner_approval import (
@@ -106,6 +105,7 @@ from astrologer.knowledge.owner_approval import (
 from astrologer.knowledge.plain_words_paraphrases import _FEAR, rule_catalogue
 from astrologer.knowledge.provisional_pack_v7 import ACTIVE_PROVISIONAL_CORPUS
 from astrologer.knowledge.reviewer_guard import ai_review_violation
+from astrologer.knowledge.tenth_lord_in_7_pack_v1 import WITHHELD_WORDING_RULE_IDS
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -217,10 +217,11 @@ def held_or_paused_placements() -> Mapping[int, frozenset[int]]:
     """For each house lord, the placements whose own natal rule is held or paused, read from the
     corpora (NEXT-COMMENTARY-02, owner decision 2026-12-06: a synthesis point never fires there;
     NEXT-PANEL-FIX, 2026-12-12: nor does a running period of that lord):
-    the reviewed rules whose wording is withheld or paused (the 10th lord in the 8th, v.76; in
-    the 7th, v.72 मद) and the provisional rules whose wording is held (the 7th lord in the 1st,
-    2nd, 4th, 6th, 7th, 8th, 9th and 10th).  NEXT-V11-REVIEWED: and the reviewed rules the
-    owner's fear sweep holds (the 10th lord in the 6th or 12th)."""
+    the reviewed rules whose wording is withheld (the 10th lord in the 8th, v.76; in the 7th too,
+    until Pandit Shastri's decision of 2026-12-28, NEXT-V170) and the provisional rules whose
+    wording is held (the 7th lord in the 1st, 2nd, 4th, 6th, 7th, 8th, 9th and 10th).
+    NEXT-V11-REVIEWED: and the reviewed rules the owner's fear sweep holds (the 10th lord in the
+    6th or 12th)."""
     found: dict[int, set[int]] = {}
     for rule_id in WITHHELD_WORDING_RULE_IDS | held_rule_ids():
         match = _PLACEMENT_RULE_ID.match(rule_id)
@@ -639,8 +640,8 @@ _TENTH_RULES: Final[Mapping[int, str]] = {
 TIMING_V87_RULE: Final = "bphs.timing.vimshottari.career.10th_lord.in_4.md.v1"
 TIMING_V140_RULE: Final = "bphs.timing.vimshottari.career.moon_md.venus_ad.own_or_exaltation.v1"
 MARRIAGE_V56_RULE: Final = "provisional.bphs.d1.house_lord.7.equals_12.marriage.v1"
-# Placements of the 10th lord the app shows no rule for: the 7th (v.72 मद, wording paused) and
-# the 8th (v.76, wording withheld).  No natal commentary is drafted for them.
+# Placements of the 10th lord with no natal commentary: the 7th (the app showed no rule until
+# NEXT-V170, and none has been written since) and the 8th (v.76, wording withheld).
 TENTH_LORD_WITHOUT_RULE: Final = (7, 8)
 
 

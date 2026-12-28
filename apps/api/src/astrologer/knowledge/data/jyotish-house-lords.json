@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.house-lords",
-  "version": "v1",
+  "version": "v2",
   "source_work": "Brihat Parashara Hora Shastra (selected edition, bphs.selected-edition@v1)",
   "chapter": "भावेशफलाध्यायः (the results of the house lords)",
   "drafted_by": "AI agent (Claude Opus 5.6), written in the engineering session of 2026-12-28 from the page images, no API call",
@@ -1957,16 +1957,18 @@
     {
       "lord": 10,
       "house": 7,
-      "status": "HELD",
+      "status": "REUSED",
       "verse": 72,
       "pdf_page": "193",
-      "sanskrit": "धने मदे च सहजे कर्मेशो यदि संस्थितः । मनस्वी गुणवान् वाग्मी सत्यधर्मसमन्वितः ॥ ७२ ॥",
-      "translation": "When the lord of the tenth is in the second, in मद or in the third, the native is high-minded, of good qualities, eloquent, and truthful and dharmic.",
-      "reuses": [],
+      "sanskrit": "",
+      "translation": "",
+      "reuses": [
+        "bphs.d1.house_lord.10.equals_7.v1"
+      ],
       "english": null,
       "hindi": null,
       "left_out": "",
-      "why_held": "The reviewer paused this placement: whether मद in this verse is the seventh house awaits his source check (open item 3). The reading is kind, so it can be shown as soon as that is settled.",
+      "why_held": "",
       "owner_approval": null
     },
     {

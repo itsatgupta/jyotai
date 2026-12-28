@@ -41,10 +41,12 @@ def _labels(rule_ids: list[str]) -> dict[str, str]:
 
 
 def test_natal_rules_carry_the_review_type_of_their_record() -> None:
-    # NEXT-ADMIT-02: every v12 rule now carries the reviewer's record (Sitting 1 items 1–24
+    # NEXT-ADMIT-02: every rule of v12 now carries the reviewer's record (Sitting 1 items 1–24
     # confirmed; the split and paused rules are new records under the same review).
     labels = _labels([e.rule.rule_id for e in ACTIVE_PRODUCTION_RELEASE.envelopes])
     assert len(labels) == 26
+    # NEXT-V170: the one he decided by name since carries his label, with the date.
+    assert labels.pop("bphs.d1.house_lord.10.equals_7.v1") == "Reviewed by Pandit Shastri"
     assert set(labels.values()) == {INDEPENDENT_REVIEW}
     # v11 records are unchanged: only Part 0 was independently reviewed there.
     v11 = {

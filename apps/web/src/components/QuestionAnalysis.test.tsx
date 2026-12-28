@@ -130,12 +130,15 @@ describe("QuestionAnalysis Career timing", () => {
     answered.answers[0].rule_review_types = [
       { rule_id: "bphs.d1.house_lord.10.equals_1.v1", review_type: "Independent reviewer (Pandit Shastri, Acharya)" },
       { rule_id: "bphs.d1.house_lord.10.in_4_or_10.v1", review_type: "Project-owner review (not independently certified)" },
+      { rule_id: "bphs.d1.house_lord.10.equals_7.v1", review_type: "Reviewed by Pandit Shastri", reviewed_on: "28 Dec 2026" },
     ];
     const { unmount } = render(<QuestionAnalysis result={answered} onAnalyze={vi.fn()} loading={false} error="" />);
     const disclosure = document.querySelector(".evidence-details .rule-review-types");
     expect(disclosure).not.toBeNull();
     expect(disclosure).toHaveTextContent("bphs.d1.house_lord.10.equals_1.v1: Independent reviewer (Pandit Shastri, Acharya)");
     expect(disclosure).toHaveTextContent("bphs.d1.house_lord.10.in_4_or_10.v1: Project-owner review (not independently certified)");
+    // NEXT-V170: a rule he decided by name shows the date.
+    expect(disclosure).toHaveTextContent("bphs.d1.house_lord.10.equals_7.v1: Reviewed by Pandit Shastri · 28 Dec 2026");
     for (const section of document.querySelectorAll(".detailed-answer > section")) {
       expect(section).not.toHaveTextContent("Pandit Shastri");
       expect(section).not.toHaveTextContent("Project-owner review");

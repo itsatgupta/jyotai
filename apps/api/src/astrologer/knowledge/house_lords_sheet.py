@@ -100,7 +100,7 @@ def render(corpus: HouseLordCorpus) -> str:
         "",
         f"## 4. The section's fixed texts ({len(HOUSE_LORD_TEXTS)})",
         "",
-        "In use. Their Hindi is also in `hindi-texts-review.md`, where you can tick it.",
+        "In use. Their Hindi is also in `hindi-texts-review.md`.",
         "",
         "| English | Hindi |",
         "|---|---|",

@@ -18,6 +18,8 @@ from before_v11 import (
 from before_v125 import restore as restore_v124_wording
 from before_v126 import restore as restore_v125_evidence
 from before_v130 import restore as restore_v126_methods
+from before_v170 import clear as clear_v170_caches
+from before_v170 import restore as restore_v160_release
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -141,7 +143,18 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v160(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v170(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V170: the app of release 1.6.0: the 10th lord in the 7th house paused (natal release
+    v12); the v59 baseline reproduces byte for byte."""
+    restore_v160_release(monkeypatch)
+    clear_v170_caches()
+    yield
+    monkeypatch.undo()
+    clear_v170_caches()
+
+
+@pytest.fixture
+def before_v160(monkeypatch: pytest.MonkeyPatch, before_v170: None) -> Iterator[None]:
     """NEXT-V160: the app of release 1.5.0: no house-lord readings on an answer, and the natal
     section repeats a dignity line the chart factors say; the v58 baseline reproduces byte for
     byte (but for the PDF, whose new section stays)."""

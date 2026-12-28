@@ -51,7 +51,11 @@ describe("clearLocalData", () => {
 
 describe("notice and disclaimer wording", () => {
   it("states what is used, why, how long and who else receives it", () => {
-    expect(CONSENT_ITEMS.map((item) => item.term)).toEqual(["What is used", "Why", "How long it is kept", "Who else receives it"]);
+    expect(CONSENT_ITEMS.map((item) => item.term)).toEqual(["What is used", "Why", "How long it is kept", "Who else receives it", "What JyotAI does not do", "Links to WhatsApp and email"]);
+    // NEXT-V170: they open on the reader's device; nothing is stored.
+    const links = CONSENT_ITEMS.find((item) => item.term === "Links to WhatsApp and email")?.detail;
+    expect(links).toContain("on your own device");
+    expect(links).toContain("no birth details in it, sends nothing itself and keeps nothing");
     expect(CONSENT_ITEMS.find((item) => item.term === "How long it is kept")?.detail).toContain("deleted after 30 minutes");
   });
 

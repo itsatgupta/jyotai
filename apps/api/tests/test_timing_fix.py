@@ -200,7 +200,7 @@ def test_never_a_synthesis_point_where_the_house_lords_own_rule_is_held() -> Non
     assert held_out["career.synthesis.lord10_in_kendra"] > 0
     assert held_out["marriage.synthesis.lord7_in_kendra"] > 0
     assert held_out["marriage.synthesis.lord7_debilitation_sign"] > 0
-    assert held_or_paused_placements()[10] == {7, 8}
+    assert held_or_paused_placements()[10] == {7, 8}  # the earlier app (NEXT-V170: the 8th)
 
 
 @pytest.mark.parametrize("domain", ["wealth", "property", "children", "education"])

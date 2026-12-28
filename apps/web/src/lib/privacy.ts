@@ -12,8 +12,11 @@ export const CONSENT_STORAGE_KEY = "jyotai-consent";
 // deleted like the reader's own); every browser is asked once more. Flagged for the owner's lawyer.
 // NEXT-V150: bumped for "Download my horoscope (PDF)" (made on request, sent only to the reader's
 // own browser, no copy kept); every browser is asked once more. Flagged for the owner's lawyer.
-export const CONSENT_VERSION = "privacy-notice-draft-2026-12-28";
-export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b", "privacy-notice-draft-2026-12-13"];
+// NEXT-V170: bumped for the links to WhatsApp and email ("Personal consultation", "Send feedback"),
+// which open on the reader's device and store nothing; every browser is asked once more. Flagged
+// for the owner's lawyer.
+export const CONSENT_VERSION = "privacy-notice-draft-2026-12-28b";
+export const PREVIOUS_CONSENT_VERSIONS: readonly string[] = ["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b", "privacy-notice-draft-2026-12-13", "privacy-notice-draft-2026-12-28"];
 export const STORAGE_PREFIX = "jyotai-";
 
 export const CONSENT_AGREE_LABEL = "I agree, continue";
@@ -40,6 +43,9 @@ export const CONSENT_ITEMS: readonly ConsentItem[] = [
   { term: "Why", detail: "Only to calculate your chart, answer your questions and, when you ask for one, calculate a match or make your horoscope PDF. It is not sold and not used for advertising." },
   { term: "How long it is kept", detail: "Your birth details, chart and answers, and the other person's details for a match, stay in this browser tab and are gone when you close or reload it. The server does not store anyone's birth details or questions: it works out each answer or match and returns it. A horoscope PDF is made when you press its button and sent only to your own browser; the server keeps no copy. The file you save stays on your device until you delete it. To answer follow-ups, it keeps an open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”, which also clears the other person's details." },
   { term: "Who else receives it", detail: "The place you type (yours, or the other person's for a match) is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without anyone's birth details or questions." },
+  // NEXT-V170: three points of the full notice (PRIVACY_NOTICE.md) that this short form left out.
+  { term: "What JyotAI does not do", detail: "No AI provider receives your data: the AI writing layer is switched off. JyotAI uses no analytics, tracking or cookies. “Delete my data” cannot remove the logs or place searches that these providers keep under their own policies." },
+  { term: "Links to WhatsApp and email", detail: "“Personal consultation” and “Send feedback”, where they are shown, open WhatsApp or your email app on your own device with a short message, which you can change before you send it. JyotAI puts no birth details in it, sends nothing itself and keeps nothing. What you send goes to JyotAI's owner through WhatsApp or your email provider, under their own terms." },
 ];
 
 type ReadStorage = Pick<Storage, "getItem">;

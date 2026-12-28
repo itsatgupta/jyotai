@@ -34,6 +34,10 @@ describe("About page: what the review labels mean", () => {
     expect(card).toHaveTextContent("They are not reviewed rules, not predictions and not a verdict.");
     expect(card).toHaveTextContent("could frighten someone or that speaks of whether children will come");
     expect(card).toHaveTextContent("for some of these it shows a gentler wording, under the next label");
+    // NEXT-V170: his own reading, and whose words it is in.
+    expect(card).toHaveTextContent("On 28 Dec 2026 he gave a reading of his own for one more placement");
+    expect(card).toHaveTextContent("The reading is his, not the classical text's.");
+    expect(card).toHaveTextContent("Its wording was written with AI from what he decided.");
     // NEXT-V130: the Hindi of the readings is reviewed too.
     expect(card).toHaveTextContent("JyotAI's owner approved the Hindi of its own texts. Pandit Shastri reviewed the Hindi of the others: that of the readings on 25 Dec 2026");
     // NEXT-GENTLE-LIVE: what a gentler wording is, what it can leave out, and who has approved it.

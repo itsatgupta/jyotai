@@ -9,7 +9,7 @@ export function ConsentNotice({ onAgree }: { onAgree: () => void }) {
     <div className="birth-card consent-card">
       <dl className="consent-list">{CONSENT_ITEMS.map((item) => <div key={item.term}><dt>{t(item.term)}</dt><dd>{t(item.detail)}</dd></div>)}</dl>
       <p className="consent-disclaimer">{t(DISCLAIMER_SHORT)}</p>
-      <p className="consent-links"><a href="#about">{t("Read the full privacy notice and disclaimer")}</a></p>
+      <p className="consent-links"><a href="#about">{t("Read more about your data and the disclaimer")}</a></p>
       <button type="button" className="button primary" onClick={onAgree}>{t(CONSENT_AGREE_LABEL)}</button>
     </div>
   </section>;

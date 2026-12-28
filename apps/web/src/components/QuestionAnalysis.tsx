@@ -421,7 +421,7 @@ function FollowUpReply({ reply, sections = [] }: { reply: string | null; section
 // the evidence disclosure, never in the main answer text.
 function RuleReviewTypes({ items }: { items?: RuleReviewType[] }) {
   if (!items?.length) return null;
-  return <section className="rule-review-types"><h5>{t("Review type of each rule")}</h5><ul>{items.map((item) => <li key={item.rule_id}><code>{item.rule_id}</code>: {t(item.review_type)}</li>)}</ul></section>;
+  return <section className="rule-review-types"><h5>{t("Review type of each rule")}</h5><ul>{items.map((item) => <li key={item.rule_id}><code>{item.rule_id}</code>: {labelText(item.review_type, item.reviewed_on)}</li>)}</ul></section>;
 }
 
 const PROVISIONAL_NOTE = "These have not been through expert review yet. They are shown because provisional interpretations (beta) are switched on.";

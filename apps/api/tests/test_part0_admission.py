@@ -88,9 +88,9 @@ def _status(rule_id: str, *facts: Fact) -> EvaluationStatus:
 
 
 def test_v11_adds_exactly_the_three_part0_rules_and_keeps_v10_immutable() -> None:
-    # NEXT-ADMIT-02 supersedes v11 at runtime with v12; v11 itself stays unchanged.
+    # Superseded at runtime by v12 (NEXT-ADMIT-02) and v13 (NEXT-V170); v11 stays unchanged.
     assert RUNTIME_RELEASE is not ACTIVE_PRODUCTION_RELEASE
-    assert RUNTIME_RELEASE.release_version == "v12"
+    assert RUNTIME_RELEASE.release_version == "v13"
     assert ACTIVE_PRODUCTION_RELEASE.release_version == "v11"
     ids = [item.rule.rule_id for item in ACTIVE_PRODUCTION_RELEASE.envelopes]
     assert len(ids) == len(set(ids)) == 25

@@ -70,8 +70,8 @@ V56_BIRTH = _birth("1970-03-24", "10:00:00")
 # The Mahadasha or Antardasha running on the answer's date (2026-12-05) belongs to the 10th or the
 # 7th lord, which sits where its own natal rule is held or paused.
 DASHA_HELD_BIRTHS: Mapping[str, tuple[dict[str, Any], int]] = {
-    "career.dasha.mahadasha_of_lord10": (_birth("1957-10-10", "17:00:00"), 7),
-    "career.dasha.antardasha_of_lord10": (_birth("1954-10-02", "19:00:00"), 7),
+    "career.dasha.mahadasha_of_lord10": (_birth("1957-11-07", "17:00:00"), 8),
+    "career.dasha.antardasha_of_lord10": (_birth("1968-04-09", "15:00:00"), 8),
     "marriage.dasha.mahadasha_of_lord7": (_birth("1977-07-03", "07:00:00"), 1),
     "marriage.dasha.antardasha_of_lord7": (_birth("1966-08-27", "22:00:00"), 4),
 }
@@ -183,7 +183,7 @@ def test_running_period_commentaries_about_a_house_lord_carry_their_house() -> N
         if situation.lord_of == 10:
             assert exclusion == (
                 "the 10th lord in the 7th or 8th house (that placement's own natal rule is held "
-                "or paused)"
+                "or paused)"  # the earlier app (the fixture); since NEXT-V170 only the 8th
             )
         elif situation.lord_of == 7:
             assert exclusion is not None and exclusion.startswith(
@@ -208,10 +208,8 @@ def _context(*, md: str, placed: int) -> CommentaryContext:
     )
 
 
-@pytest.mark.parametrize(("placed", "held"), [(7, True), (8, True), (9, False), (4, False)])
-def test_a_running_period_of_the_10th_lord_is_held_out_in_the_7th_and_8th(
-    placed: int, held: bool
-) -> None:
+@pytest.mark.parametrize(("placed", "held"), [(7, False), (8, True), (9, False), (4, False)])
+def test_a_running_period_of_the_10th_lord_is_held_out_in_the_8th(placed: int, held: bool) -> None:
     situation = SITUATIONS["career.dasha.mahadasha_of_lord10"]
     context = _context(md="saturn", placed=placed)
     assert situation.condition.holds(context)

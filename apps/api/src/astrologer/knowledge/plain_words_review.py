@@ -60,7 +60,7 @@ from astrologer.knowledge.plain_words_paraphrases import (
     ParaphraseRecord,
     active_paraphrase_corpus,
     paraphrase_violation,
-    rule_catalogue,
+    rules_to_paraphrase,
 )
 
 if TYPE_CHECKING:
@@ -844,7 +844,7 @@ def render(
     matching_approvals: dict[str, dict[str, str]] | None = None,
 ) -> str:
     """The review sheet as Markdown."""
-    rules = tuple(catalogue if catalogue is not None else rule_catalogue())
+    rules = tuple(catalogue if catalogue is not None else rules_to_paraphrase())
     records = {record.rule_id: record for record in corpus.records}
     statuses = [record.status for record in corpus.records]
     matching = matching_texts()
@@ -1332,7 +1332,7 @@ def apply_review(
     catalogue: Sequence[CatalogueRule] | None = None,
 ) -> tuple[ParaphraseCorpus, Glossary, Outcome]:
     """The corpus and glossary with the sheet's ticks recorded, and what happened."""
-    rules = {rule.rule_id: rule for rule in (catalogue or rule_catalogue())}
+    rules = {rule.rule_id: rule for rule in (catalogue or rules_to_paraphrase())}
     records = {record.rule_id: record for record in corpus.records}
     approved: list[str] = []
     edited: list[str] = []

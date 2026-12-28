@@ -3,7 +3,9 @@
 > **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
 > confirmation kept by the owner). **Changed since (NEXT-MATCHING-01, 2026-12-13):** a second person's birth details
 > for "Match two charts" (sections "What we use" to "Who else receives it", and the version); and (NEXT-V150, 2026-12-28) "Download my
-> horoscope (PDF)" ("Why we use it", "How long we keep it", "Your choices and rights" and the version); **both flagged for the
+> horoscope (PDF)" ("Why we use it", "How long we keep it", "Your choices and rights" and the version); and (NEXT-V170, 2026-12-28) the links
+> "Personal consultation" and "Send feedback" ("Links to WhatsApp and email" and the version); the app's
+> short form also gained "What JyotAI does not do", three points this notice already made; **all three flagged for the
 > owner's lawyer** (`docs/legal/DATA_INVENTORY.md`, open points).
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
 > Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
@@ -78,6 +80,15 @@ do not use it for advertising or profiling.
 No one else receives your data. We use no analytics, advertising or tracking tools and no
 cookies.
 
+## Links to WhatsApp and email
+
+"Personal consultation" and "Send feedback", where they are shown, open WhatsApp or your email app on your own
+device with a short message, which you can change before you send it. The message names the app; the feedback one
+also gives the app's version, the page and the language. We put no birth details, name or question in it, send
+nothing ourselves and keep nothing. What you send goes to JyotAI's owner through WhatsApp or your email provider,
+under their own terms; the owner then sees your phone number or email address and whatever you wrote. Personal
+consultations are arranged directly and are not part of the app. [How long the owner keeps such messages.]
+
 ## Your choices and rights
 
 - **Consent:** we ask before your first chart. You can withdraw at any time with "Delete my
@@ -95,4 +106,4 @@ cookies.
 
 If this notice changes in a way that matters, the app asks for your agreement again.
 
-Version: privacy-notice-draft-2026-12-28 (NEXT-V150: the horoscope PDF, made on request and sent only to the reader's own browser; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.
+Version: privacy-notice-draft-2026-12-28b (NEXT-V170: the links to WhatsApp and email, which open on the reader's own device and store nothing; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-12-28 (NEXT-V150: the horoscope PDF, made on request and sent only to the reader's own browser; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.

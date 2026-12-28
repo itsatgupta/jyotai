@@ -71,8 +71,7 @@ def _reused(
     answers show them with."""
     items: list[TextsSayItem] = []
     labels = {
-        item.rule_id: item.review_type
-        for item in rule_review_types(rule_ids, ACTIVE_SIGNIFICATION_CORPUS)
+        item.rule_id: item for item in rule_review_types(rule_ids, ACTIVE_SIGNIFICATION_CORPUS)
     }
     for rule in rule_catalogue():
         if rule.rule_id not in rule_ids or rule.rule_id not in labels:
@@ -83,7 +82,8 @@ def _reused(
                 kind="rule",
                 reading_id=rule.rule_id,
                 text=rule.statement if record is None else record.text,
-                label=labels[rule.rule_id],
+                label=labels[rule.rule_id].review_type,
+                reviewed_on=labels[rule.rule_id].reviewed_on,
             )
         )
     domains = {

@@ -44,8 +44,8 @@ from astrologer.composition.models import (
     SynthesisLink,
     SynthesisSentence,
 )
-from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
 from astrologer.knowledge.fear_sweep import held_rule_ids
+from astrologer.knowledge.tenth_lord_in_7_pack_v1 import WITHHELD_WORDING_RULE_IDS
 
 SYNTHESIS_VERSION: Final = "career-synthesis-v1"
 VIMSHOTTARI_METHODOLOGY_ID: Final = "vimshottari-v1"

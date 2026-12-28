@@ -16,14 +16,14 @@ from test_career_answer_wording import _birth
 from test_year_glance import _answer
 
 from astrologer.composition.models import DetailedComposedAnswer
-from astrologer.knowledge.admit02_pack_v1 import WITHHELD_WORDING_RULE_IDS
+from astrologer.knowledge.tenth_lord_in_7_pack_v1 import WITHHELD_WORDING_RULE_IDS
 
 PENDING = (
     "A reviewed indication exists for your 10th lord's placement; its wording is pending "
     "source verification."
 )
 # Synthetic births found by scanning dates at 12:00 UTC, 0°N 0°E.
-TENTH_LORD_IN_7 = _birth("1986-02-12", "12:00:00")  # v.72 7th house (paused); Venus MD
+TENTH_LORD_IN_7 = _birth("1986-02-12", "12:00:00")  # Venus MD
 TENTH_LORD_IN_8 = _birth("1986-01-13", "12:00:00")  # v.76 (withheld)
 RAHU_RAHU = _birth("1990-03-10", "18:00:00")  # Rahu MD and Rahu AD through 2027
 DUPLICATE_OCCUPANCY = re.compile(
@@ -92,7 +92,7 @@ def test_different_lords_keep_the_counted_from_sentence(seventh: DetailedCompose
     )
 
 
-@pytest.mark.parametrize("which", ["seventh", "eighth"])
+@pytest.mark.parametrize("which", ["eighth"])
 def test_paused_or_withheld_direct_line(which: str, request: pytest.FixtureRequest) -> None:
     answer: DetailedComposedAnswer = request.getfixturevalue(which)
     direct = _sections(answer)["direct"]
@@ -101,7 +101,7 @@ def test_paused_or_withheld_direct_line(which: str, request: pytest.FixtureReque
     assert "the reviewed indication about your 10th lord's placement" not in direct
 
 
-@pytest.mark.parametrize("which", ["seventh", "eighth"])
+@pytest.mark.parametrize("which", ["eighth"])
 def test_paused_or_withheld_rules_are_excluded_from_why(
     which: str, request: pytest.FixtureRequest
 ) -> None:

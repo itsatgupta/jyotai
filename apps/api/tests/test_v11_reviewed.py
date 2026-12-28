@@ -190,7 +190,7 @@ def test_the_held_career_rule_says_its_wording_is_withheld() -> None:
 def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
     corpus = hindi_expert_texts.load_corpus()
     status = Counter(r.status for r in corpus.records)
-    assert status == {"REVIEWER_APPROVED": 118 + 67, "HELD": 4}  # NEXT-V130: the 67 readings
+    assert status == {"REVIEWER_APPROVED": 118 + 67 + 1, "HELD": 4}  # NEXT-V130: 67; NEXT-V170: 1
     shown = hindi_expert_texts.approved_hindi()
     for load, _, _ in PACKS.values():
         readings = load().shown()

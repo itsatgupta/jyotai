@@ -77,7 +77,7 @@ for (const [index, question] of [X("How is my career in 2027?", "2027 में 
 
 await page.evaluate(() => { location.hash = "#top"; });
 await shot("3-footer-disclaimer", page.locator(".preview-footer"));
-check("footer shows the disclaimer", (await page.locator(".preview-footer .footer-disclaimer").innerText()).includes(X("does not predict a child's sex", "बच्चे के लिंग की भविष्यवाणी नहीं करता")));
+check("footer shows the disclaimer", (await page.locator(".preview-footer .footer-notes").innerText()).includes(X("does not predict a child's sex", "बच्चे के लिंग की भविष्यवाणी नहीं करता")));
 
 await page.getByRole("link", { name: L("About"), exact: false }).first().click();
 await page.locator(".about-page").waitFor();

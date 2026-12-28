@@ -46,7 +46,7 @@ Write anything else (a verse to cite, a doubt about the condition) on the `Notes
 
 Open for your decision: 0.
 
-Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wording is paused, v.72 मद) and in the 8th (withheld, v.76): the app shows no rule there, so no natal commentary; the eight held Marriage placements of the 7th lord (wording held for your review in the final review pack); a Career kāraka (the app shows none); Marriage timing (no timing rule exists).
+Not drafted, on purpose: the 10th lord in the 7th house (your own reading of 2026-12-28 is shown, with no commentary) and in the 8th (withheld, v.76: the app shows no rule there); the eight held Marriage placements of the 7th lord (wording held for your review in the final review pack); a Career kāraka (the app shows none); Marriage timing (no timing rule exists).
 
 ## Career
 
@@ -228,7 +228,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The running Mahadasha belongs to your 10th lord
 - **Condition (deterministic):** the lord of the Mahadasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_APPROVED** (Pandit Shastri, 2026-12-23): shown in the 'In plain words' panel and, when it is on, the view, labelled 'Reviewed commentary'
 
@@ -240,7 +240,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The running Antardasha belongs to your 10th lord
 - **Condition (deterministic):** the lord of the Antardasha running on the answer's date (as the panel states it) = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** JyotAI lordship principle X18 (a planet's period brings forward the houses it rules and occupies): project interpretive convention, reviewer-approved; no source verse identified (docs/admissions/jyotish.lordship-principle.x18.admission.v2.md)
 - **Status:** **REVIEWER_APPROVED** (Pandit Shastri, 2026-12-23): shown in the 'In plain words' panel and, when it is on, the view, labelled 'Reviewed commentary'
 
@@ -254,7 +254,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord also rules the Lagna
 - **Condition (deterministic):** `jyotish.d1.house.10.lord` = `jyotish.d1.house.1.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle that the Lagna lord stands for the person and that a planet ruling two houses joins their matters (house lordship as the app calculates it); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Status:** **REVIEWER_APPROVED** (Pandit Shastri, 2026-12-23): shown in the 'In plain words' panel and, when it is on, the view, labelled 'Reviewed commentary'
 
@@ -266,7 +266,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord in one of its own signs
 - **Condition (deterministic):** `jyotish.d1.planet.<L>.own_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **⚑ For your specific judgement:** Sign dignity: own sign (svakṣetra). The glossary shows dignity as a calculated fact only, used to judge or weigh nothing; this draft explains what the dignity means in practice (Sitting 1 item 21: dignity is a modifier). Please judge whether it says more than the app should, and whether it reads as praise.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
@@ -280,7 +280,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord in its sign of exaltation
 - **Condition (deterministic):** `jyotish.d1.planet.<L>.exaltation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **⚑ For your specific judgement:** Sign dignity: exaltation (uccha). The glossary shows dignity as a calculated fact only, used to judge or weigh nothing; this draft explains what the dignity means in practice (Sitting 1 item 21: dignity is a modifier). Please judge whether it says more than the app should, and whether it reads as praise.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
@@ -294,7 +294,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord in its sign of debilitation
 - **Condition (deterministic):** `jyotish.d1.planet.<L>.debilitation_sign` = true, where L = `jyotish.d1.house.10.lord`
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Engineering's note:** The glossary says sign dignity is shown as a calculated fact only and used to judge or weigh nothing; approving this commentary lets the view explain what the dignity means in practice, still without judging or weighing (reviewer verdict, Sitting 1 item 21: dignity is a modifier).
 - **⚑ For your specific judgement:** Debilitation (nīca). The draft reads a debilitated planet as qualities that come through effort and adjustment rather than ease, and says that the app does not calculate nīca-bhaṅga. Since 2026-12-20 the app checks one condition of it (Neecha Bhanga Raja yoga), so since 2026-12-25 it shows that clause as 'which this commentary does not take into account'; the rest is word for word. Sitting 1 item 21: dignity is a modifier, never 'debilitated = negative'. Please judge whether this reading and its wording are right.
 - **Source cited:** Parashari principle of sign dignity (svakṣetra own sign, uccha exaltation, nīca debilitation), as the app calculates it (astrology/derived_facts.py, approved conventions); no verse of the selected edition located in this repository yet: the reviewer may supply one
@@ -308,8 +308,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord in a kendra (angular house)
 - **Condition (deterministic):** `jyotish.d1.house.<P>.kendra` = true, where P = `jyotish.d1.house_lord.10.placement_house` (kendra: houses 1, 4, 7, 10)
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
-- **Engineering's note:** Shown only with the 10th lord in the 1st, 4th, 10th houses: never where that placement's own natal rule is held or paused (owner decision, 2026-12-06). It speaks only to the kendra principle.
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **⚑ For your specific judgement:** Kendra. The draft reads the angular houses as places of action and visibility. Since 2026-12-06 it never shows where the lord's own placement rule is held or paused (owner decision; see 'Never shown with'). Please judge the kendra reading, and whether it may stand apart from the placement verse of the house the lord occupies.
 - **Source cited:** Parashari principle of the kendras (angular houses: 1st, 4th, 7th, 10th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Status:** **REVIEWER_APPROVED** (Pandit Shastri, 2026-12-23): shown in the 'In plain words' panel and, when it is on, the view, labelled 'Reviewed commentary'
@@ -322,7 +321,7 @@ Not drafted, on purpose: the 10th lord in the 7th house (the reviewed rule's wor
 
 - **Situation:** The 10th lord in a trikona (trine)
 - **Condition (deterministic):** `jyotish.d1.house.<P>.trikona` = true, where P = `jyotish.d1.house_lord.10.placement_house` (trikona: houses 1, 5, 9)
-- **Never shown with:** the 10th lord in the 7th or 8th house (that placement's own natal rule is held or paused)
+- **Never shown with:** the 10th lord in the 8th house (that placement's own natal rule is held or paused)
 - **Source cited:** Parashari principle of the trikonas (trinal houses: 1st, 5th, 9th), as the app classifies houses (astrology/derived_facts.py); no verse of the selected edition located in this repository yet: the reviewer may supply one
 - **Status:** **REVIEWER_APPROVED** (Pandit Shastri, 2026-12-23): shown in the 'In plain words' panel and, when it is on, the view, labelled 'Reviewed commentary'
 

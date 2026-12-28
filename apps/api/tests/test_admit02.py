@@ -25,6 +25,9 @@ from astrologer.composition.evaluative_guard import EVALUATIVE_LANGUAGE
 from astrologer.evidence import InterpretationEvidenceBuilder
 from astrologer.knowledge import ACTIVE_PRODUCTION_RELEASE
 from astrologer.knowledge.admit02_pack_v1 import (
+    ACTIVE_PRODUCTION_RELEASE as RELEASE_V12,
+)
+from astrologer.knowledge.admit02_pack_v1 import (
     ADMIT02_CHANNEL,
     ADMIT02_NOTE,
     ADMIT02_REVIEWER,
@@ -132,7 +135,7 @@ def _status(rule_id: str, house: int) -> EvaluationStatus:
 
 
 def test_v12_supersedes_v11_and_v11_is_unchanged() -> None:
-    assert ACTIVE_PRODUCTION_RELEASE.release_version == "v12"
+    assert RELEASE_V12.release_version == "v12"
     assert RELEASE_V11.release_version == "v11"
     # The v11 manifest hash recorded in every v19 answer (``manifest_content_sha256``).
     assert (
@@ -140,30 +143,24 @@ def test_v12_supersedes_v11_and_v11_is_unchanged() -> None:
         == "e602fc4f5841ff0b3dbd918da35e1b76a9fe15a73a6b8e96b1925e5e34c31f24"
     )
     rules = ProductionCorpusLoader().load(
-        ACTIVE_PRODUCTION_RELEASE.manifest,
-        ACTIVE_PRODUCTION_RELEASE.envelopes,
-        ACTIVE_PRODUCTION_RELEASE.registry,
-        ACTIVE_PRODUCTION_RELEASE.fact_contract,
+        RELEASE_V12.manifest,
+        RELEASE_V12.envelopes,
+        RELEASE_V12.registry,
+        RELEASE_V12.fact_contract,
     )
     assert len(rules) == 26
     old = {e.rule.rule_id for e in RELEASE_V11.envelopes}
-    new = {e.rule.rule_id for e in ACTIVE_PRODUCTION_RELEASE.envelopes}
+    new = {e.rule.rule_id for e in RELEASE_V12.envelopes}
     assert old - new == REMOVED_FROM_MANIFEST
     assert new - old == {RULE_10_IN_4, RULE_10_IN_10, RULE_IN_2_OR_3, RULE_IN_7}
     # Every v11 record is still in the v12 registry (superseding records only).
-    assert set(RELEASE_V11.registry.interpretations) <= set(
-        ACTIVE_PRODUCTION_RELEASE.registry.interpretations
-    )
-    assert set(RELEASE_V11.registry.passages) <= set(ACTIVE_PRODUCTION_RELEASE.registry.passages)
+    assert set(RELEASE_V11.registry.interpretations) <= set(RELEASE_V12.registry.interpretations)
+    assert set(RELEASE_V11.registry.passages) <= set(RELEASE_V12.registry.passages)
 
 
 def test_every_new_record_names_the_reviewer_channel_and_owner_note() -> None:
     old = {i.interpretation_id for i in RELEASE_V11.registry.interpretations}
-    new = [
-        i
-        for i in ACTIVE_PRODUCTION_RELEASE.registry.interpretations
-        if i.interpretation_id not in old
-    ]
+    new = [i for i in RELEASE_V12.registry.interpretations if i.interpretation_id not in old]
     assert len(new) == 25  # 21 confirmed or changed + 4 split/paused
     records = [i.review for i in new] + [PRODUCTION_CAREER_TIMING_RELEASE_V3.review]
     records += [e.review for e in ACTIVE_SIGNIFICATION_CORPUS.entries if e.rule_version == "v2"]
@@ -435,7 +432,9 @@ def test_dignity_is_a_calculated_modifier_that_never_changes_a_result() -> None:
     assert natal.text.index(STATEMENT_10_IN_6_OR_12) < natal.text.index(DIGNITY_PREFIX)
 
 
-def test_seventh_house_part_of_v72_is_paused() -> None:
+@pytest.mark.usefixtures("before_v170")
+def test_seventh_house_part_of_v72_was_paused_until_release_v13() -> None:
+    # The app of release 1.6.0; today's reading: ``test_v170_tenth_lord_in_7``.
     assert RULE_IN_2_3_OR_7 in REMOVED_FROM_MANIFEST
     assert WITHHELD_WORDING_RULE_IDS == {RULE_IN_8, RULE_IN_7}
     for house in (2, 3):

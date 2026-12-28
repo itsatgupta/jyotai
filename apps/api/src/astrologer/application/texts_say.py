@@ -144,6 +144,7 @@ def _rule_items(
     """The reviewed rules the answer shows and its matched timing rules, each once, in their
     owner-approved plain words (the reviewed statement where there are none)."""
     labels: dict[str, str] = {i.rule_id: i.review_type for i in answer.rule_review_types}
+    dates = {i.rule_id: i.reviewed_on for i in answer.rule_review_types}
     # Two areas can share a statement: the rule the answer cites is preferred.
     by_statement: dict[str, str] = {}
     for rule in rule_catalogue():
@@ -167,6 +168,7 @@ def _rule_items(
             heading=heading,
             text=record.text if record is not None else statement,
             label=labels.get(rule_id, RULES_FALLBACK_LABEL),
+            reviewed_on=dates.get(rule_id),
             periods=() if period is None else (period,),
         )
 
