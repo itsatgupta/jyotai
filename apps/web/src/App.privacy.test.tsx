@@ -79,9 +79,10 @@ describe("consent before the first chart", () => {
     expect(screen.getByRole("button", { name: "I agree, continue" })).toBeInTheDocument();
   });
 
-  it.each(["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b"])("asks again once a browser that agreed to an earlier notice (%s) returns", (earlier) => {
+  it.each(["privacy-notice-draft-2026-11-29", "privacy-notice-draft-2026-11-29b", "privacy-notice-draft-2026-12-28"])("asks again once a browser that agreed to an earlier notice (%s) returns", (earlier) => {
     // NEXT-MATCHING-01: the notice now covers a second person's details for a match.
-    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-12-28");
+    // NEXT-V170: and the links to WhatsApp and email.
+    expect(CONSENT_VERSION).toBe("privacy-notice-draft-2026-12-28b");
     expect(PREVIOUS_CONSENT_VERSIONS).toContain(earlier);
     const storage = installStorage({ [CONSENT_STORAGE_KEY]: earlier });
     render(<App />);

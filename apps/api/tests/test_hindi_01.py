@@ -497,9 +497,10 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V142: the label in lower case and the earlier one, the note, two entries of the About
     # page, reworded, and "There are none at the moment." (H1).
     # NEXT-V150: two lines of the privacy notice, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2, "H2": 4, "H4": 1, "H5": 7 + 4}
+    # NEXT-V170: the link under the consent notice, reworded (H1).
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1682
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1681
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -594,9 +595,9 @@ NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
 # NEXT-V160, signed off on 2026-12-28 (NEXT-V170 step 0): "Your house lords": the web's five lines
 # (H1), the section's fixed texts (H4), one word of the PDF (H7).
 NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
-# NEXT-V170, awaiting the owner's tick: the four source lines of the 10th lord in the 7th
-# (H5).
-NEW_IN_V170: dict[str, int] = {"H5": 4}
+# NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
+# notice (H1), and the four source lines of the 10th lord in the 7th (H5).
+NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

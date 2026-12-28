@@ -1,6 +1,6 @@
 # Data inventory: birth details and questions
 
-**Engineering inventory, 2026-11-29 (NEXT-LAUNCH-02; row 5 updated in NEXT-EXPLAIN-01; row 10 in NEXT-EXPLAIN-02; rows 10 and 10a in NEXT-EXPLAIN-03, 2026-12-02; owner preview flag in NEXT-EXPLAIN-PREVIEW, 2026-12-03; rows 10 and 10a and the flag in NEXT-ASTRO-VIEW-01, 2026-12-05; row 10a flag (b) extended in NEXT-COMMENTARY-01, 2026-12-06: the reviewed commentaries: the Astrologer's view replaces the retired live explainer; row 10a, rows 1 and 4, the flag and "Delete my data" again the same day, owner decision of 2026-12-05: no chart value is sent, and the view loads after the answer; rows 1, 4, 6 and 9, "Delete my data" and the flag in NEXT-MATCHING-01, 2026-12-13: a second person's birth details for "Match two charts"; rows 4, 6 and 12a, "Delete my data" and the flag in NEXT-V150, 2026-12-28: "Download my horoscope (PDF)"). Groundwork for the owner's lawyer under
+**Engineering inventory, 2026-11-29 (NEXT-LAUNCH-02; row 5 updated in NEXT-EXPLAIN-01; row 10 in NEXT-EXPLAIN-02; rows 10 and 10a in NEXT-EXPLAIN-03, 2026-12-02; owner preview flag in NEXT-EXPLAIN-PREVIEW, 2026-12-03; rows 10 and 10a and the flag in NEXT-ASTRO-VIEW-01, 2026-12-05; row 10a flag (b) extended in NEXT-COMMENTARY-01, 2026-12-06: the reviewed commentaries: the Astrologer's view replaces the retired live explainer; row 10a, rows 1 and 4, the flag and "Delete my data" again the same day, owner decision of 2026-12-05: no chart value is sent, and the view loads after the answer; rows 1, 4, 6 and 9, "Delete my data" and the flag in NEXT-MATCHING-01, 2026-12-13: a second person's birth details for "Match two charts"; rows 4, 6 and 12a, "Delete my data" and the flag in NEXT-V150, 2026-12-28: "Download my horoscope (PDF)"; row 12b and the flag in NEXT-V170, 2026-12-28: the links to WhatsApp and email, and the keep-alive). Groundwork for the owner's lawyer under
 India's Digital Personal Data Protection Act 2023; not legal advice.** It lists every place
 JyotAI sends, stores, logs or caches a person's birth details (date, time, place, coordinates,
 timezone, optional name) or question text. Verified from the code on this date; rows marked
@@ -22,6 +22,8 @@ timezone, optional name) or question text. Verified from the code on this date; 
 | 11 | Analytics, telemetry, advertising | Nothing | — | — | — | None installed |
 | 12 | Error responses | A 422 response repeats an invalid field back to the sender's own browser; it is not logged | Sender only | Sender only | Not stored | — |
 | 12a | "Download my horoscope (PDF)" (NEXT-V150) | Made in the API's memory when the reader presses the button (no language model, no provider, no temporary file), sent in the reply and discarded. The file holds the birth details as entered (name and place name included), the charts, the Dasha periods, transits and the approved readings; its metadata names no one | Yes (the file) | No | On the server: that request only. On the reader's device: until they delete the file | Never stored or cached by JyotAI; the file name holds no personal detail (`jyotai-horoscope.pdf`); "Delete my data" cannot reach a saved file, and the notice says so |
+| 12b | "Personal consultation" and "Send feedback" (NEXT-V170) | Nothing in JyotAI: plain links (`https://wa.me/…`, `mailto:…`) that open the reader's own WhatsApp or email app. The pre-filled text names the app; the feedback one adds the app version, a fixed page name and the language. Each link is shown only when its contact is set (`CONSULT_WHATSAPP`, `CONSULT_EMAIL`, `OWNER_FEEDBACK_EMAIL`; the values are public, in the page itself) | No (tested: `apps/web/src/components/SiteLinks.test.tsx`) | No | Not stored by JyotAI. A message the reader sends stays with WhatsApp or the email providers, and with the owner | The reader edits and sends it, or not. "Delete my data" cannot reach a sent message |
+| 12c | Keep-alive (NEXT-V170) | A GitHub Actions job requests the API's `/health` about every 10 minutes; no secret, no user, no birth data | No | No | GitHub's log of the run (a status and a commit id) | `.github/workflows/keep-alive.yml` |
 | 13 | Browser console | `API validation failed` / `API request failed` with route, status and field names only | No | No | Browser session | `lib/api.ts`, tested |
 | 14 | Repository and tests | Synthetic births only; reference charts for the cross-check harness must be marked synthetic (the harness rejects others) | Synthetic only | Synthetic only | Git history | `AGENTS.md`; `validation/crosscheck.py` |
 
@@ -42,6 +44,14 @@ It cannot delete a horoscope PDF the reader has saved (row 12a), nor what third 
 logs and Geoapify). None of those holds birth date, time, name or question text.
 
 ## Open points for the lawyer
+
+- **Flag (NEXT-V170, 2026-12-28): links to WhatsApp and email.** "Personal consultation" and "Send feedback" open the
+  reader's own WhatsApp or email app with a short pre-filled message (no birth detail, name or question). JyotAI sends
+  and stores nothing; pressing the WhatsApp link does open WhatsApp's site with that fixed message in the address. A
+  reader who sends a message gives the owner their phone number or email address and whatever they write, possibly
+  birth details for a consultation. The notice and the in-app form say so, with a new version
+  (`privacy-notice-draft-2026-12-28b`: every browser agrees once more). Please confirm the wording, how long the owner
+  may keep such messages, and whether consultations arranged this way need a notice of their own.
 
 - **Flag (NEXT-V150, 2026-12-28): "Download my horoscope (PDF)".** On request, the API makes a PDF of the reader's own
   chart in memory and sends it to the reader's own browser only; no copy, cache or log of its content is kept, and no

@@ -1,0 +1,30 @@
+# NEXT-V170: keeps the free API server awake (docs/HANDOVER.md, "Keep-alive").
+#
+# Render's free plan stops a server after about 15 minutes without a request; the next visitor then
+# waits up to a minute. This job asks for /health about every 10 minutes. It uses no secret, checks
+# out no code, and sends no user or birth data.
+name: Keep the API awake
+
+on:
+  schedule:
+    # Off the hour, when GitHub's scheduler is busiest.
+    - cron: "3-59/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: keep-alive
+  cancel-in-progress: false
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ask for /health
+        run: |
+          # A sleeping server can take a minute to answer, so allow for one slow reply and retry.
+          curl --fail --silent --show-error --max-time 90 \
+            --retry 2 --retry-delay 15 --retry-all-errors \
+            https://jyotai-api-2x0m.onrender.com/health

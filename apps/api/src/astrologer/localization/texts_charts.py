@@ -158,7 +158,7 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "Relayed by JyotAI's owner, who keeps the written confirmation; not a quotation from a "
         "classical text.",
-        "JyotAI के स्वामी ने यह निर्णय पहुँचाया और लिखित पुष्टि उनके पास है; यह किसी शास्त्रीय ग्रंथ का "
+        "JyotAI के संचालक ने यह निर्णय पहुँचाया और लिखित पुष्टि उनके पास है; यह किसी शास्त्रीय ग्रंथ का "
         "उद्धरण नहीं है।",
     ),
     ("Phaladeepika Ch. {NUM} v. {NUM}", "फलदीपिका अध्याय {NUM1} श्लोक {NUM2}"),
