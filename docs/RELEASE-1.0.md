@@ -1,5 +1,13 @@
 # JyotAI 1.0 to 1.8
 
+## Release 1.8.4 (tag `v1.8.4`)
+
+2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.
+
+- The chart card is in Hindi on a Hindi page: "गणना की गई कुंडली · D1/राशि", and "लग्न" in place of "ASC".
+- The other labels, status words, evidence headings and match lines that were still English on a Hindi page have Hindi now. The PDF had none.
+- English pages are unchanged. Every Hindi text is owner-approved.
+
 ## Release 1.8.3 (tag `v1.8.3`)
 
 2026-12-29. No Anthropic call. Web only.
