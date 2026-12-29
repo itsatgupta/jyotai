@@ -826,7 +826,7 @@ English (as shown): The text says that when the lord of the second house in the 
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: ग्रंथ कहता है कि जब D1 कुंडली में 2रे भाव का स्वामी 1ले भाव में हो, तो व्यक्ति को धनवान् (धनवान्) बताया गया है। यह ग्रंथ का वर्णन है, जैसा उसमें लिखा है।
+स्वीकृत हिंदी: ग्रंथ कहता है कि जब D1 कुंडली में 2रे भाव का स्वामी 1ले भाव में हो, तो व्यक्ति को धनवान् बताया गया है। यह ग्रंथ का वर्णन है, जैसा उसमें लिखा है।
 
 ### 2.28 `provisional.bphs.d1.house_lord.2.equals_10.wealth.v1`
 
@@ -836,7 +836,7 @@ English (as shown): With the second-house lord in the tenth house, the text link
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: 2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को धन (धन) से जोड़ता है। यही ग्रंथ कहता है।
+स्वीकृत हिंदी: 2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को धन से जोड़ता है। यही ग्रंथ कहता है।
 
 ### 2.29 `provisional.bphs.d1.house_lord.2.equals_11.wealth.v1`
 
@@ -856,7 +856,7 @@ English (as shown): This rule says that when the lord of the second house in the
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) बताता है। यही ग्रंथ कहता है।
+स्वीकृत हिंदी: यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ व्यक्ति को धनवान् बताता है। यही ग्रंथ कहता है।
 
 ### 2.31 `provisional.bphs.d1.house_lord.2.equals_5.wealth.v1`
 
@@ -884,7 +884,7 @@ English (as shown): This rule says that when the lord of the second house in the
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) और उद्यमी (उद्यमी) बताता है। यही ग्रंथ कहता है।
+स्वीकृत हिंदी: यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ व्यक्ति को धनवान् और उद्यमी बताता है। यही ग्रंथ कहता है।
 
 ### 2.34 `provisional.bphs.d1.house_lord.4.equals_2.property.v1`
 
@@ -928,7 +928,7 @@ English (as shown): The text links this placement, the fifth-house lord sitting 
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: ग्रंथ इस स्थिति को, जब 5वें भाव का स्वामी 7वें भाव में हो, सब धर्मों का पालन करने (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मानित होने (मानी) से जोड़ता है। यही ग्रंथ कहता है।
+स्वीकृत हिंदी: ग्रंथ इस स्थिति को, जब 5वें भाव का स्वामी 7वें भाव में हो, सब धर्मों का पालन करने (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति और सम्मानित होने (मानी) से जोड़ता है। यही ग्रंथ कहता है।
 
 ### 2.38 `provisional.bphs.d1.house_lord.5.equals_9.children.v1`
 
@@ -972,7 +972,7 @@ English (as shown): The text links the Dasha of the planet that rules your eleve
 
 Status: REVIEWER_APPROVED (Pandit Shastri, 2026-12-23): shown in Hindi answers
 
-स्वीकृत हिंदी: ग्रंथ आपके 11वें भाव के स्वामी ग्रह की दशा को लाभ (लाभ) से जोड़ता है, जिसे यहाँ फ़ायदे या प्राप्तियों के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह उस ग्रह की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन-परिवर्तन, पदोन्नति, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।
+स्वीकृत हिंदी: ग्रंथ आपके 11वें भाव के स्वामी ग्रह की दशा को लाभ से जोड़ता है, जिसे यहाँ फ़ायदे या प्राप्तियों के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह उस ग्रह की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन-परिवर्तन, पदोन्नति, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।
 
 ### 2.42 `provisional.bphs.timing.career.exchange_4_10.4th_lord.md.v1`
 

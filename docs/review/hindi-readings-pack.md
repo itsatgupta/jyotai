@@ -308,7 +308,7 @@ Reviewed by Pandit Shastri, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to
 
 English (as shown): With the D1 fifth-house lord in the seventh house, the text associates the placement with adherence to every dharma (सर्वधर्मसमन्वित), single-minded devotion (भक्ति) and being held in honour (मानी).
 
-हिंदी: D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मान पाने (मानी) से जोड़ता है।
+हिंदी: D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति और सम्मान पाने (मानी) से जोड़ता है।
 
 Reviewed by Pandit Shastri, 2026-12-25 (Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner).
 

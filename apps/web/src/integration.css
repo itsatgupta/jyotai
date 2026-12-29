@@ -212,6 +212,13 @@
   .integrated-app .chart-section { grid-template-columns: 1fr; }
   .integrated-app .consultation-workspace { grid-column: 1 / -1; min-height: calc(100dvh - 48px); }
 }
+/* NEXT-ADFIXES: while an answer is read on a phone, the follow-up box is one line; a tap opens it. */
+@media (max-width: 600px), (max-height: 500px) {
+  .integrated-app .consultation-workspace .question-form.is-compact { padding-block: 6px calc(6px + env(safe-area-inset-bottom)); }
+  .integrated-app .consultation-workspace .question-form.is-compact label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .integrated-app .consultation-workspace .question-form.is-compact textarea { height: 44px; min-height: 44px; overflow: hidden; resize: none; }
+  .integrated-app .consultation-workspace .question-form.is-compact :is(.evidence-questions, .prompt-chips, .question-form-footer) { display: none; }
+}
 @media (max-width: 600px) {
   .integrated-app .consult-section { gap: 16px; }
   .integrated-app .consultation-workspace { min-height: 100dvh; }

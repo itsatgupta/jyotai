@@ -33,6 +33,26 @@ describe("birth profile visible validation", () => {
     expect(submit.mock.calls[0][0]).toMatchObject({ place_name: "Mumbai", timezone: "Asia/Kolkata", latitude: 19.076 });
   });
 
+  it("keeps the advanced details closed when a birthplace is picked, and opens them for a real error", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ results: [{ provider_id: "t1", display_name: "Test Town, Testland", latitude: 1, longitude: 2, timezone: "UTC" }] }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    const { container } = render(<BirthProfile onSubmit={vi.fn()} loading={false} />);
+    const details = container.querySelector<HTMLDetailsElement>(".advanced-details")!;
+    fireEvent.change(screen.getByLabelText(/Place of Birth/), { target: { value: "Test Town" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Test Town, Testland/ }));
+    expect(screen.getByText(/Selected:/)).toBeInTheDocument();
+    expect(details.open).toBe(false);
+    // An error outside the details leaves them closed.
+    fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
+    expect(screen.getByText("Enter your birth date.")).toBeInTheDocument();
+    expect(details.open).toBe(false);
+    // An error inside opens them, and they stay open while it is corrected.
+    fireEvent.change(screen.getByLabelText("Latitude"), { target: { value: "200" } });
+    fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
+    expect(details.open).toBe(true);
+    fireEvent.change(screen.getByLabelText(/^Latitude/), { target: { value: "1" } });
+    expect(details.open).toBe(true);
+  });
+
   it("shows invalid as-of timezone and does not silently use browser time", () => {
     const submit = vi.fn();
     render(<BirthProfile onSubmit={submit} loading={false} />);

@@ -24,10 +24,29 @@ def general_approvals_v4() -> general_approval.GeneralApprovalRegister:
 LATER = frozenset({"1.41"})
 
 
+def hindi_v8() -> hindi_expert_texts.HindiExpertCorpus:
+    """NEXT-ADFIXES: the Hindi record of release 1.9.2, each text as drafted and approved, with the
+    brackets that repeat the word before them."""
+    corpus = hindi_expert_texts.load_corpus()
+    records = tuple(
+        item
+        if item.hindi is None or item.hindi == item.draft or item.approval is None
+        else item.model_copy(
+            update={
+                "hindi": item.draft,
+                "hindi_sha256": item.draft_sha256,
+                "approval": item.approval.model_copy(update={"notes": ""}),
+            }
+        )
+        for item in corpus.records
+    )
+    return corpus.model_copy(update={"version": "v8", "records": records})
+
+
 def hindi_v6() -> hindi_expert_texts.HindiExpertCorpus:
     """NEXT-V130: the Hindi record of release 1.2.6, the Hindi of the 67 readings owner-approved
     with his confirmation pending."""
-    corpus = hindi_expert_texts.load_corpus()
+    corpus = hindi_v8()
     records = tuple(
         item.model_copy(update={"status": OWNER_APPROVED, "approval": None})
         if hindi_expert_texts.is_reading_hindi(item)

@@ -167,11 +167,30 @@ def _without_v65(actual: dict[str, Any]) -> None:
     actual.pop("owner_question_counts")
 
 
+# NEXT-ADFIXES: the Hindi PDFs, whose readings lost the brackets repeating the word before them
+# (``test_adfixes_hindi.py``), by their place in ``horoscope_journeys``: the hash of their text.
+# Nothing else differs from v65, which stays as recorded.
+HINDI_PDFS_SINCE_V65: Final = {
+    1: "3accd8d8d92973a673c6f719f70992e33c6bddaf9e118c5dddd0b68727adeeec",
+    3: "937ed5b1fe1ec9105deded8029aa7e054f5e040caaa6af2f1cd98c15dead001e",
+    5: "c0da5890364b8f8e249be828126eec66c90727c8ce4871fc0adeea7985df1948",
+    7: "a5691c4db17f3b7e9aa708d910191c6311210f7b975fc3aa9b95318710b04335",
+    9: "44b66bc282239660693dfa14358c3de8f1db40ba3e8e1d21ba0f4f65221a0b0f",
+    11: "d142a88d8d53f55685372c5e7347b1d70faf25ee69935136adf487e4316f8292",
+    13: "e99f832ac37452290265389c7a3bdffe64299a4b1e2afbc9784f287addebb4b3",
+    15: "7afc643158fd731d027b3f3e684d74198340b73902f2f67b67fd82fbd60190d0",
+}
+
+
 def test_frozen_consultation_journeys_reproduce_v65_api_responses() -> None:
     # NEXT-V192: the replay points at v65; v64 and earlier stay as historical records
     # (``test_v65_changes_v64_only_by_what_the_owner_asked``).
     actual = run()
     expected = json.loads(RESULTS_V65.read_text())
+    for index, strings_sha256 in HINDI_PDFS_SINCE_V65.items():
+        assert expected["horoscope_journeys"][index]["id"].endswith("hi")
+        assert expected["horoscope_journeys"][index]["strings_sha256"] != strings_sha256
+        expected["horoscope_journeys"][index]["strings_sha256"] = strings_sha256
     assert actual == expected
     assert '"birth_input"' not in RESULTS_V65.read_text()
     assert actual["education_counts"] == {

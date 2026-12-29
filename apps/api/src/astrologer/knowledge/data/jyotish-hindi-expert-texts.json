@@ -1,6 +1,6 @@
 {
   "corpus_id": "jyotish.hindi.expert-texts",
-  "version": "v8",
+  "version": "v9",
   "reviewer": "Pandit Shastri",
   "records": [
     {
@@ -1625,14 +1625,14 @@
       "draft": "ग्रंथ कहता है कि जब D1 कुंडली में 2रे भाव का स्वामी 1ले भाव में हो, तो व्यक्ति को धनवान् (धनवान्) बताया गया है। यह ग्रंथ का वर्णन है, जैसा उसमें लिखा है।",
       "draft_sha256": "27f824ef80e2ee60daf29c899f002479216f00e54b3a1490b0edc15eeba5f67a",
       "status": "REVIEWER_APPROVED",
-      "hindi": "ग्रंथ कहता है कि जब D1 कुंडली में 2रे भाव का स्वामी 1ले भाव में हो, तो व्यक्ति को धनवान् (धनवान्) बताया गया है। यह ग्रंथ का वर्णन है, जैसा उसमें लिखा है।",
-      "hindi_sha256": "27f824ef80e2ee60daf29c899f002479216f00e54b3a1490b0edc15eeba5f67a",
+      "hindi": "ग्रंथ कहता है कि जब D1 कुंडली में 2रे भाव का स्वामी 1ले भाव में हो, तो व्यक्ति को धनवान् बताया गया है। यह ग्रंथ का वर्णन है, जैसा उसमें लिखा है।",
+      "hindi_sha256": "f54513a7a8e3be01ad3188bc756776e07a1f7a2537f63069566d74171e82eed1",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -1649,14 +1649,14 @@
       "draft": "2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को धन (धन) से जोड़ता है। यही ग्रंथ कहता है।",
       "draft_sha256": "0e3fe25aa5abee2362fbd3a14cc3194f2d02e025bb0af012a9f29a2efb63a07f",
       "status": "REVIEWER_APPROVED",
-      "hindi": "2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को धन (धन) से जोड़ता है। यही ग्रंथ कहता है।",
-      "hindi_sha256": "0e3fe25aa5abee2362fbd3a14cc3194f2d02e025bb0af012a9f29a2efb63a07f",
+      "hindi": "2रे भाव का स्वामी 10वें भाव में हो, तो ग्रंथ इस स्थिति को धन से जोड़ता है। यही ग्रंथ कहता है।",
+      "hindi_sha256": "3d30a7f389587c230e4c3d5bb183e5e5fee566624c11e3aa6009e410f14b5c15",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -1697,14 +1697,14 @@
       "draft": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) बताता है। यही ग्रंथ कहता है।",
       "draft_sha256": "726f747fbe4585738e5f47a3df6f9de1e9c719d392e723f7e7744e740da46e2c",
       "status": "REVIEWER_APPROVED",
-      "hindi": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) बताता है। यही ग्रंथ कहता है।",
-      "hindi_sha256": "726f747fbe4585738e5f47a3df6f9de1e9c719d392e723f7e7744e740da46e2c",
+      "hindi": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 2रे भाव में हो, तो ग्रंथ व्यक्ति को धनवान् बताता है। यही ग्रंथ कहता है।",
+      "hindi_sha256": "12ce6baa4f7314596449e7fc42e1f2fee8d056fbba7d3a8eb7a386a035e1f351",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -1774,14 +1774,14 @@
       "draft": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) और उद्यमी (उद्यमी) बताता है। यही ग्रंथ कहता है।",
       "draft_sha256": "4ddb6b3cdf1b1d55f51dac8fef9ebd8c6ab59b7f5926ca39a78d3a856846fd5f",
       "status": "REVIEWER_APPROVED",
-      "hindi": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ व्यक्ति को धनवान् (धनवान्) और उद्यमी (उद्यमी) बताता है। यही ग्रंथ कहता है।",
-      "hindi_sha256": "4ddb6b3cdf1b1d55f51dac8fef9ebd8c6ab59b7f5926ca39a78d3a856846fd5f",
+      "hindi": "यह नियम कहता है कि जब मुख्य कुंडली (D1) में 2रे भाव का स्वामी 9वें भाव में हो, तो ग्रंथ व्यक्ति को धनवान् और उद्यमी बताता है। यही ग्रंथ कहता है।",
+      "hindi_sha256": "5a0d7cb7f4cb45e427be29f62e534ae466c5df89b75c5d8a77c1f4530b5e4b24",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -1870,14 +1870,14 @@
       "draft": "ग्रंथ इस स्थिति को, जब 5वें भाव का स्वामी 7वें भाव में हो, सब धर्मों का पालन करने (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मानित होने (मानी) से जोड़ता है। यही ग्रंथ कहता है।",
       "draft_sha256": "7d7932289061c844f88644e341592718c6fcd7fa9648ff322478a71fbe015703",
       "status": "REVIEWER_APPROVED",
-      "hindi": "ग्रंथ इस स्थिति को, जब 5वें भाव का स्वामी 7वें भाव में हो, सब धर्मों का पालन करने (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मानित होने (मानी) से जोड़ता है। यही ग्रंथ कहता है।",
-      "hindi_sha256": "7d7932289061c844f88644e341592718c6fcd7fa9648ff322478a71fbe015703",
+      "hindi": "ग्रंथ इस स्थिति को, जब 5वें भाव का स्वामी 7वें भाव में हो, सब धर्मों का पालन करने (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति और सम्मानित होने (मानी) से जोड़ता है। यही ग्रंथ कहता है।",
+      "hindi_sha256": "72a7e3c78dbbf190794417fa3c8541c75e40f5b965c8c6718a6f891b60bff538",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -1966,14 +1966,14 @@
       "draft": "ग्रंथ आपके 11वें भाव के स्वामी ग्रह की दशा को लाभ (लाभ) से जोड़ता है, जिसे यहाँ फ़ायदे या प्राप्तियों के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह उस ग्रह की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन-परिवर्तन, पदोन्नति, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
       "draft_sha256": "97a11fa165483fe98359736d6545c638c9c05e5133759e284e2f19b4ba9a7a1f",
       "status": "REVIEWER_APPROVED",
-      "hindi": "ग्रंथ आपके 11वें भाव के स्वामी ग्रह की दशा को लाभ (लाभ) से जोड़ता है, जिसे यहाँ फ़ायदे या प्राप्तियों के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह उस ग्रह की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन-परिवर्तन, पदोन्नति, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
-      "hindi_sha256": "97a11fa165483fe98359736d6545c638c9c05e5133759e284e2f19b4ba9a7a1f",
+      "hindi": "ग्रंथ आपके 11वें भाव के स्वामी ग्रह की दशा को लाभ से जोड़ता है, जिसे यहाँ फ़ायदे या प्राप्तियों के रूप में पढ़ा गया है। इसे उस अवधि की व्यापक पृष्ठभूमि मानें; यह उस ग्रह की स्थिति और पूरी कुंडली पर निर्भर है। यह कोई राशि, वेतन-परिवर्तन, पदोन्नति, या कोई विशिष्ट घटना या तिथि स्थापित नहीं करता।",
+      "hindi_sha256": "3c2cdcae25e6048b7973bc3418bd1f2698986d9ce7926ad15cf01ed8b97b1b26",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-23",
         "channel": "approved as a whole (every item of the six packs); relayed by the project owner (Atul) on 2026-12-23; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
@@ -3867,14 +3867,14 @@
       "draft": "D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मान पाने (मानी) से जोड़ता है।",
       "draft_sha256": "b0fa0758558e6784475f81c6eecca3ad8f1db4c7c4f16b2df3ffaa4fa87c4a3b",
       "status": "REVIEWER_APPROVED",
-      "hindi": "D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति (भक्ति) और सम्मान पाने (मानी) से जोड़ता है।",
-      "hindi_sha256": "b0fa0758558e6784475f81c6eecca3ad8f1db4c7c4f16b2df3ffaa4fa87c4a3b",
+      "hindi": "D1 के 5वें भाव का स्वामी 7वें भाव में हो, तो ग्रंथ इस स्थिति को हर धर्म के पालन (सर्वधर्मसमन्वित), एकनिष्ठ भक्ति और सम्मान पाने (मानी) से जोड़ता है।",
+      "hindi_sha256": "16d6487f94ebfd03cf1b02b6f30f279c123cbd53410a27ab3e649b67f40947a2",
       "approval": {
         "reviewer": "Pandit Shastri",
         "approved_on": "2026-12-25",
         "channel": "Pandit Shastri's go-ahead by WhatsApp to the project owner, relayed by the owner (Atul) on 2026-12-25; written confirmation kept by the owner",
         "edited": false,
-        "notes": ""
+        "notes": "2026-12-29, the owner's instruction (NEXT-ADFIXES): a bracket repeating the word before it removed; nothing else changed (the draft is the text as approved)"
       },
       "owner_approval": {
         "approved_by": "Project owner (Atul)",
