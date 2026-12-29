@@ -77,3 +77,11 @@ describe.each(Object.entries(themes))("%s theme", (_theme, vars) => {
     for (const bg of surfaces) expect(ratio(resolve(vars["--ui-focus"], vars), resolve(vars[bg], vars))).toBeGreaterThanOrEqual(3);
   });
 });
+
+// NEXT-V181: the wordmark is large text (AA: 3:1) on the header's grounds.
+describe("the wordmark's gold", () => {
+  it.each(["light", "dark"] as const)("meets AA as large text in the %s theme", (theme) => {
+    const vars = themes[theme];
+    for (const gold of ["--ui-wordmark-from", "--ui-wordmark-to"]) for (const ground of surfaces) expect(ratio(resolve(vars[gold], vars), resolve(vars[ground], vars))).toBeGreaterThanOrEqual(3);
+  });
+});

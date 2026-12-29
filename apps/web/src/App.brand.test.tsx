@@ -1,0 +1,54 @@
+import { readFileSync } from "node:fs";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import App from "./App";
+import { setCurrentLanguage } from "./lib/i18n";
+import { installStorage } from "./test/storage";
+import { WORDMARK_BOX, WORDMARK_RATIO } from "./lib/wordmark";
+
+// NEXT-V181: the name is the first thing seen, and the home page speaks plainly.
+beforeEach(() => { installStorage(); window.location.hash = ""; });
+afterEach(() => { cleanup(); setCurrentLanguage("en"); window.location.hash = ""; });
+
+describe("the brand and the home page", () => {
+  it("shows the wordmark in the header, the large name above the tagline and the plain sentences", () => {
+    render(<App />);
+    expect(document.querySelector(".preview-brand svg")).not.toBeNull();
+    expect(document.querySelector(".preview-brand img")).toBeNull();
+    const name = document.querySelector(".hero-name") as HTMLElement;
+    expect(name).toHaveTextContent("AstroAtul");
+    expect(name.compareDocumentPosition(screen.getByRole("heading", { level: 1 })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Free Vedic birth chart, Dasha periods and readings, in English and Hindi, explained in simple words.")).toBeInTheDocument();
+    expect(screen.getByText("Calculated from your birth details; readings come from approved classical texts.")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/luminous home|PERSONAL ATLAS|WELCOME|Lahiri/);
+    expect(document.title).toBe("AstroAtul · Free Vedic birth chart");
+  });
+
+  it("does the same in Hindi", () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole("button", { name: /हिंदी|हिन्दी/ }));
+    expect(document.querySelector(".hero-name")).toHaveTextContent("एस्ट्रोअतुल");
+    expect(screen.getByText(/^निःशुल्क वैदिक जन्म कुंडली, दशा-अवधियाँ/)).toBeInTheDocument();
+    expect(screen.getByText(/^गणना आपके जन्म-विवरण से होती है/)).toBeInTheDocument();
+    expect(document.title).toBe("AstroAtul · निःशुल्क वैदिक जन्म कुंडली");
+  });
+
+  it("keeps the method on the About page, under the wordmark", async () => {
+    window.location.hash = "#about";
+    render(<App />);
+    expect(await screen.findByRole("heading", { name: "About, privacy and disclaimer" })).toBeInTheDocument();
+    expect(document.querySelector(".about-wordmark")).not.toBeNull();
+    const about = document.querySelector(".about-page") as HTMLElement;
+    for (const word of [/Vedic/, /sidereal/i, /Lahiri/, /whole[- ]sign/i, /Vimshottari/]) expect(about).toHaveTextContent(word);
+    expect(document.title).toBe("AstroAtul · About");
+  });
+
+  it("gives 20 px of letters in 28 px of box, and a share image with the name", () => {
+    expect((28 * 168) / WORDMARK_BOX.height).toBeGreaterThanOrEqual(20);
+    expect(WORDMARK_RATIO).toBeGreaterThan(8);
+    const html = readFileSync("index.html", "utf8");
+    expect(html).toContain("<title>AstroAtul · ");
+    expect(html).toMatch(/og:image" content="https:\/\/[^"]+\/brand\/astroatul-share\.jpg"/);
+    for (const file of ["astroatul-share.jpg", "astroatul-wordmark-on-dark.svg", "astroatul-wordmark-on-light.svg"]) expect(readFileSync(`public/brand/${file}`).length).toBeGreaterThan(300);
+  });
+});

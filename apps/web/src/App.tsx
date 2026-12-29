@@ -16,11 +16,13 @@ import type { Language } from "./lib/i18n";
 import { PreviewBadge } from "./components/PreviewBadge";
 import { About } from "./components/About";
 import { ConsultationNote, SiteLinks } from "./components/SiteLinks";
-import { APP_VERSION, FREE_SERVICE, TAGLINE } from "./lib/site";
+import { APP_VERSION, FREE_SERVICE, HOW_IT_IS_MADE, TAGLINE, WHAT_IT_OFFERS } from "./lib/site";
+import type { PageName } from "./lib/site";
 import type { DeleteOutcome } from "./components/About";
 import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { HoroscopeDownload } from "./components/HoroscopeDownload";
+import { Wordmark } from "./components/Wordmark";
 import { MatchCharts } from "./components/MatchCharts";
 import { Consultation } from "./components/Consultation";
 import { TransitsSection } from "./components/Transits";
@@ -101,10 +103,13 @@ export default function App() {
   function newConsultation() { consultationGeneration.current += 1; setMessages([]); setConsultationId(null); setAnalysis(null); setQuestionError(""); setSessionExpired(false); }
   const profileName = context?.birth_input.display_name?.trim() || t("Your profile");
   const showMatch = matchView && Boolean(context) && !aboutView;
+  const page: PageName = aboutView ? "About" : showMatch ? "Match two charts" : consultationView && context ? "Consultation" : context ? "Your chart" : "Welcome";
+  // NEXT-V181: the tab's title starts with the app's name on every page.
+  useEffect(() => { document.title = `AstroAtul · ${t(page === "Welcome" ? "Free Vedic birth chart" : page)}`; }, [page, language]);
   return <main className="preview-app integrated-app" data-preview-theme={theme} data-consultation-view={consultationView && Boolean(context) && !aboutView && !showMatch} data-about-view={aboutView} data-match-view={showMatch}>
     <a className="preview-skip" href="#birth-profile">{t("Skip to birth details")}</a>
     <aside className="preview-sidebar" aria-label={t("Main navigation")}>
-      <a className="preview-brand" href="#top" aria-label={t("AstroAtul home")}><img className="brand-logo" src="/brand/logo-wide-small.webp" width={480} height={143} alt="" /></a>
+      <a className="preview-brand" href="#top" aria-label={t("AstroAtul home")}><Wordmark className="brand-wordmark" decorative /></a>
       <div className="sidebar-caption">{t("YOUR SPACE")}</div>
       <nav className="sidebar-nav" aria-label={t("Dashboard sections")}>
         <a href="#top" onClick={() => { setConsultationView(false); setAboutView(false); setMatchView(false); }}><span aria-hidden="true">◈</span> {t("Overview")}</a>
@@ -113,16 +118,16 @@ export default function App() {
         <a href="#about" className={aboutView ? "nav-selected" : undefined} aria-current={aboutView ? "page" : undefined} onClick={() => { setConsultationView(false); setAboutView(true); }}><span aria-hidden="true">ⓘ</span> {t("About")}</a>
       </nav>
       <div className="sidebar-divider" />
-      <p className="sidebar-note">{t("Vedic · sidereal · Lahiri · Vimshottari. Chart facts are calculated; interpretations use reviewed evidence.")}</p>
+      <p className="sidebar-note">{t(HOW_IT_IS_MADE)}</p>
       {context && <div className="sidebar-bottom"><div className="sidebar-avatar">{profileName.charAt(0).toUpperCase()}</div><div><strong>{profileName}</strong><span>{t("Private birth profile")}</span></div></div>}
     </aside>
     <div className="preview-main" id="top">
-      <header className="preview-topbar"><div className="topbar-trail">{t("PERSONAL ATLAS")} <span>/</span> {t(aboutView ? "ABOUT" : showMatch ? "MATCH TWO CHARTS" : consultationView && context ? "CONSULTATION" : context ? "YOUR CHART" : "WELCOME")}</div><div className="topbar-actions"><div className="language-switch" role="group" aria-label="Language / भाषा"><button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button><button type="button" lang="hi" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>हिंदी</button></div><span className="demo-pill"><span /> {t(context ? "CALCULATED CHART" : "CREATE YOUR CHART")}</span><button type="button" className="theme-button" aria-label={t(theme === "light" ? "Switch to dark theme" : "Switch to light theme")} aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}><span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{t(theme === "light" ? "Dark" : "Light")}</span></button></div></header>
+      <header className="preview-topbar"><div className="topbar-trail">{page !== "Welcome" && t(page)}</div><div className="topbar-actions"><div className="language-switch" role="group" aria-label="Language / भाषा"><button type="button" lang="en" aria-pressed={language === "en"} onClick={() => setLanguage("en")}>English</button><button type="button" lang="hi" aria-pressed={language === "hi"} onClick={() => setLanguage("hi")}>हिंदी</button></div><span className="demo-pill"><span /> {t(context ? "CALCULATED CHART" : "CREATE YOUR CHART")}</span><button type="button" className="theme-button" aria-label={t(theme === "light" ? "Switch to dark theme" : "Switch to light theme")} aria-pressed={theme === "dark"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}><span aria-hidden="true">{theme === "light" ? "☾" : "☀"}</span><span>{t(theme === "light" ? "Dark" : "Light")}</span></button></div></header>
       <div className="preview-content">
         {aboutView && <About onDelete={deleteMyData} />}
         {showMatch && birth && <MatchCharts key={`match:${profileKey}:${deletions}:${language}`} birth={birth} profileName={profileName} />}
         <div className="app-views" hidden={aboutView || showMatch}>
-        <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t("A luminous home for the geometry of your chart, the rhythm of planetary periods, and questions worth exploring with care.")}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div></section>
+        <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><p className="hero-name">{t("AstroAtul")}</p><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t(WHAT_IT_OFFERS)}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div></section>
         {error && !questionError && <div className="notice error" role="alert"><strong>{t("We couldn’t create your chart.")}</strong><span>{error}</span></div>}
         {!context && !consented && <ConsentNotice onAgree={agree} />}
         {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
@@ -130,7 +135,7 @@ export default function App() {
           {!(consultationView && context) && <Consultation id="personal-consultation" />}
         </div>
         {previewActive && <PreviewBadge />}
-        <footer className="preview-footer"><span>✦ AstroAtul <small className="app-version">{APP_VERSION}</small></span><p>{t("Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations")}</p><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={aboutView ? "About" : showMatch ? "Match two charts" : consultationView && context ? "Consultation" : context ? "Your chart" : "Welcome"} /></nav></footer>
+        <footer className="preview-footer"><span>✦ AstroAtul <small className="app-version">{APP_VERSION}</small></span><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={page} /></nav></footer>
       </div>
     </div>
   </main>;

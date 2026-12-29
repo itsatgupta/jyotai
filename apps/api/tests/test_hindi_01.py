@@ -488,6 +488,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V160,
         NEW_IN_V170,
         NEW_IN_V180,
+        NEW_IN_V181,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -506,9 +507,11 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # page, reworded, and "There are none at the moment." (H1).
     # NEXT-V150: two lines of the privacy notice, reworded (H1).
     # NEXT-V170: the link under the consent notice, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7, "H2": 4, "H4": 1, "H5": 7 + 4}
+    # NEXT-V181: the hero's old sentence, the sidebar's and the footer's lines on the method, and
+    # the capitals of the breadcrumb (H1).
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1801
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1795
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -605,13 +608,18 @@ NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
 # NEXT-V160, signed off on 2026-12-28 (NEXT-V170 step 0): "Your house lords": the web's five lines
 # (H1), the section's fixed texts (H4), one word of the PDF (H7).
 NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
-# NEXT-V170, signed off on 2026-12-29 (NEXT-V180 step 0): the web's texts of the free
-# service, its links and the notice (H1), and the four source lines of the 10th lord in the 7th (H5).
+# NEXT-V170, signed off on 2026-12-29 (NEXT-V180 step 0): the web's texts of the
+# free service, its links and the notice (H1), and the four source lines of the 10th lord in the
+# 7th (H5).
 NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
 # NEXT-V180, signed off on 2026-12-29 (NEXT-V181 step 0; docs/review/in-short-sheet.md).
 NEW_IN_V180: dict[str, int] = {"H1": 8, "H8": 93}
-# "Contents" and "Email" in the PDF: in use, not on the sheet the owner approved.
-WAITING: dict[str, int] = {"H7": 2}
+# NEXT-V181: the name in Hindi, the hero's and the sidebar's sentence, approved in its brief
+# (Atul, 2026-12-29).
+NEW_IN_V181: dict[str, int] = {"H1": 3}
+# "Contents" and "Email" in the PDF: in use, not on the sheet the owner approved; and the tab's
+# "Free Vedic birth chart" (NEXT-V181).
+WAITING: dict[str, int] = {"H1": 1, "H7": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

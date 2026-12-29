@@ -132,6 +132,9 @@
   --ui-accent-soft: color-mix(in srgb, var(--amber-400) 16%, var(--ui-surface));
   --ui-secondary: var(--turquoise-700);
   --ui-focus: var(--saffron-600);
+  /* The wordmark's gold, top to bottom (NEXT-V181): 3:1 or more on the header's ground. */
+  --ui-wordmark-from: var(--amber-600);
+  --ui-wordmark-to: var(--amber-700);
   --ui-chart-line: var(--parchment-500);
   --ui-chart-fill: var(--parchment-0);
   --ui-card-tint: color-mix(in srgb, var(--amber-300) 6%, transparent);
@@ -199,6 +202,8 @@
   --ui-accent-soft: color-mix(in srgb, var(--amber-400) 14%, var(--ui-surface));
   --ui-secondary: var(--turquoise-300);
   --ui-focus: var(--amber-300);
+  --ui-wordmark-from: var(--amber-200);
+  --ui-wordmark-to: var(--amber-400);
   --ui-chart-line: var(--parchment-400);
   --ui-chart-fill: var(--indigo-850);
   --ui-card-tint: color-mix(in srgb, var(--amber-300) 4%, transparent);
