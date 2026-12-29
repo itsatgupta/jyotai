@@ -1,5 +1,14 @@
 # JyotAI 1.0 to 1.8
 
+## Release 1.8.3 (tag `v1.8.3`)
+
+2026-12-29. No Anthropic call. Web only.
+
+- "What you get" on the home page: what the app gives, in short lines, in English and Hindi.
+- A new chart opens at its results. The chart page's blocks take the full width again: no blank halves, no cut planet cards, titles under their labels.
+- The zodiac wheel stands still, without controls, for readers who ask for reduced motion, and pauses when it is not seen.
+- Every Hindi text is owner-approved.
+
 ## Release 1.8.2 (tag `v1.8.2`)
 
 2026-12-29. No Anthropic call. Web only.
