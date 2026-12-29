@@ -9,7 +9,7 @@ import { makeProfile } from "./profile.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const out = process.argv[3];
-const name = LANG === "hi" ? "jyotai-horoscope-hindi.pdf" : "jyotai-horoscope.pdf";
+const name = LANG === "hi" ? "astroatul-horoscope-hindi.pdf" : "astroatul-horoscope.pdf";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 let failed = 0;
 async function check(page, width, place, block) {
@@ -36,7 +36,7 @@ await Promise.all(widths.map(async (width) => {
   await check(page, width, "chart", page.locator("#dashboard > .horoscope-download"));
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   await page.locator("#question").fill("What does my chart say about career?");
-  await page.getByRole("button", { name: L("Ask JyotishAI") }).click();
+  await page.getByRole("button", { name: L("Ask AstroAtul") }).click();
   const turn = page.locator('.consultation-turn[data-turn="1"]');
   await turn.waitFor({ timeout: 60000 });
   await check(page, width, "answer", turn.locator(".horoscope-download"));

@@ -36,20 +36,24 @@ pending and how to roll back are in `docs/RELEASE-1.0.md`; it changes no blockin
 | Item 9, test users | **Done on the owner's word** (2026-12-11) | The feedback summary below is for the owner to fill in |
 | L6 / item 22c, legal and privacy review | **Done** (owner's statement, 2026-12-11): the owner's lawyer raised no concerns | Not blocking: the differences and blanks listed under "Legal texts and the app" |
 
-### Open after release 1.7.0, and who each waits for (NEXT-V170, 2026-12-28)
+**Pandit Shastri's hands-on test of release 1.7.0: passed** (NEXT-V180 step 0; relayed by the owner on 2026-12-29, who keeps the written confirmation).
+As relayed: signs, houses, degrees, nakshatras, Mahadasha and Antardasha dates, yogas, transits and matching points agree with his
+software; the readings are correct by the texts; the tone is calm; the Hindi is natural and correct; the PDF is easy to read. It is his hands-on check, not a numerical certification: CALC-02 stays NO-GO, and no rule changes its review status by it.
 
-Engineering has nothing left to do that does not wait for one of these. None blocks Pandit Shastri's hands-on test.
+### Open after release 1.8.0, and who each waits for (NEXT-V170, 2026-12-28; updated 2026-12-29)
+
+Engineering has nothing left to do that does not wait for one of these. **Closed on 2026-12-29:** the hands-on test, and the 26 Hindi texts of 1.7.0 (H1, H5), owner-approved.
 
 | What | Waits for |
 | --- | --- |
-| Tick the 26 new Hindi texts of 1.7.0 (22 of the web, 4 source lines; in use, DRAFT): `docs/review/hindi-texts-review.md`, H1 and H5 | Atul |
-| Set `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel, then redeploy; until then those links are hidden | Atul |
+| Sign off the new texts of 1.8.0: `docs/review/in-short-sheet.md`, Parts A, B and C | Atul |
+| Set `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel, then redeploy, and the first two on Render for the PDF; until then "Personal consultation" says that contact details are not available yet | Atul |
 | Blanks of the legal texts (operator, contacts, retention, under-18 position, liability), then the full notice in the app and a version name without "draft" | Atul, then engineering |
 | Lawyer: a second person's birth details (matching), the horoscope PDF, the links to WhatsApp and email (`docs/legal/DATA_INVENTORY.md`, flags) | The owner's lawyer |
 | Item 4 (the label of item 23), item 9 (the summary of the test-user round), item 5 (an optional synthetic Jagannatha Hora chart) | Atul |
 | Items 7, 31 and L13: the language-model layers and the Astrologer's view stay off; turning them on needs credit, a gate run and a new notice | Atul |
 | A paid Render instance (optional: faster PDFs, no dependence on the keep-alive) | Atul |
-| The wording of the reading of the 10th lord in the 7th: his decision, words written by AI (`docs/review/TESTER-GUIDE.md`) | Pandit Shastri |
+| The words of his reading of the 10th lord in the 7th: the tester guide asks him about them on their own line, and what was relayed of his test does not name them | Pandit Shastri (a yes is enough) |
 | Item 3: the 10th lord in the 8th (v.76), held; needs a source, then the owner's decision | Pandit Shastri, then Atul |
 | Item 6 (a verse for X18); final review pack questions 3, 10 and 14 (wording for held verses); agenda item 7 (the reworded nīca-bhaṅga clause) | Pandit Shastri |
 | Items 8, 13, 14, 16, 17, 24, 26: timing rules and further rules outside Career, wording of the held 7th-lord rules, a D9 reading. Their other questions were answered on 2026-12-25 | Pandit Shastri (doctrine) |

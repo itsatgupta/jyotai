@@ -701,10 +701,10 @@ function marriageResult(): AnalysisResult {
     selections: [],
     answers: [{
       ...baseAnswer,
-      answer: "No reviewed timing rule exists for marriage, so JyotAI gives no date for a marriage.",
+      answer: "No reviewed timing rule exists for marriage, so AstroAtul gives no date for a marriage.",
       corpus_limitation: true,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for marriage, so JyotAI gives no date for a marriage. In 2038, the Mahadasha and Antardasha periods of your 7th lord, Mercury, and of Venus are listed below with their reviewed Period themes."]),
+        marriageSection("direct", ["No reviewed timing rule exists for marriage, so AstroAtul gives no date for a marriage. In 2038, the Mahadasha and Antardasha periods of your 7th lord, Mercury, and of Venus are listed below with their reviewed Period themes."]),
         marriageSection("periods", ["Venus Antardasha in the Saturn Mahadasha: 6 Jan 2038 to 8 Mar 2041."]),
         marriageSection("period_themes", ["Venus Antardasha (secondary): reviewed themes — Venus: adviser or counsellor.", "These are the reviewed themes associated with this period; actual results depend on the full chart and other active factors."]),
         marriageSection("chart_factors", ["Your 7th lord is Mercury, placed in the 9th house.", "Calculated fact (sign dignity, shown as a modifier only): Venus is in none of its own, exaltation or debilitation signs."]),
@@ -720,7 +720,7 @@ function marriageResult(): AnalysisResult {
 describe("QuestionAnalysis marriage answers (NEXT-MARRIAGE-01)", () => {
   it("renders the marriage sections in the consultation layout, one line per calculated fact", () => {
     render(<QuestionAnalysis result={marriageResult()} onAnalyze={vi.fn()} loading={false} error="" showProvisional={false} onShowProvisionalChange={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "Overview" }).parentElement).toHaveTextContent("JyotAI gives no date for a marriage");
+    expect(screen.getByRole("heading", { name: "Overview" }).parentElement).toHaveTextContent("AstroAtul gives no date for a marriage");
     const periods = screen.getByRole("heading", { name: "Periods of your 7th lord and Venus" }).parentElement!;
     expect(within(periods).getAllByRole("listitem").map((item) => item.textContent)).toEqual(["Venus Antardasha in the Saturn Mahadasha: 6 Jan 2038 to 8 Mar 2041."]);
     expect(within(screen.getByRole("heading", { name: "Calculated marriage factors" }).parentElement!).getAllByRole("listitem")).toHaveLength(2);
@@ -798,13 +798,13 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(within(section).getByRole("link", { name: "What the review labels mean" })).toHaveAttribute("href", "#about-review-labels");
     expect(screen.getByRole("region", { name: REVIEWED_HEADING })).not.toHaveTextContent(gentle.statement);
     expect(screen.queryByRole("region", { name: "Provisional interpretations" })).toBeNull();
-    expect(screen.getByText("Readings approved by JyotAI's owner: full justification")).toBeInTheDocument();
+    expect(screen.getByText("Readings approved by AstroAtul's owner: full justification")).toBeInTheDocument();
     expect(document.querySelector(".provisional-justifications")).not.toHaveTextContent("Draft translation");
     english.unmount();
     setCurrentLanguage("hi");
     try {
       render(<QuestionAnalysis result={approvedResult([gentle])} onAnalyze={vi.fn()} loading={false} error="" />);
-      expect(screen.getByRole("region", { name: "JyotAI के संचालक द्वारा स्वीकृत पाठ" })).toHaveTextContent("ये स्वतंत्र रूप से प्रमाणित नहीं हैं");
+      expect(screen.getByRole("region", { name: "एस्ट्रोअतुल के संचालक द्वारा स्वीकृत पाठ" })).toHaveTextContent("ये स्वतंत्र रूप से प्रमाणित नहीं हैं");
     } finally {
       setCurrentLanguage("en");
     }
@@ -820,7 +820,7 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     english.unmount();
     setCurrentLanguage("hi");
     try {
-      const author = "मसौदा: AI एजेंट; अपनाया: JyotAI के संचालक (11 दिसंबर 2026)";
+      const author = "मसौदा: AI एजेंट; अपनाया: एस्ट्रोअतुल के संचालक (11 दिसंबर 2026)";
       render(<QuestionAnalysis result={approvedResult([reviewed(author)])} onAnalyze={vi.fn()} loading={false} error="" />);
       expect(headings()).toContain("अनुवाद");
       expect(headings()).not.toContain("मसौदा अनुवाद");
@@ -905,10 +905,10 @@ function marriage02Result(): AnalysisResult {
     answers: [{
       ...answer,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for marriage, so JyotAI gives no date for a marriage. In 2038, the Mahadasha and Antardasha periods of your 7th lord, Mercury, and of Venus are listed below."]),
+        marriageSection("direct", ["No reviewed timing rule exists for marriage, so AstroAtul gives no date for a marriage. In 2038, the Mahadasha and Antardasha periods of your 7th lord, Mercury, and of Venus are listed below."]),
         marriageSection("periods", ["Venus Antardasha in the Saturn Mahadasha: 6 Jan 2038 to 8 Mar 2041."]),
-        marriageSection("period_themes", ["Venus Antardasha (secondary).", "JyotAI has no reviewed marriage meanings for these periods yet."]),
-        marriageSection("d9_factors", ["Your D9 Lagna is Aries.", "Your D9 7th house is Libra; its lord is Venus.", "Venus, your D9 7th lord, is in Sagittarius, in the 9th house of your D9 chart.", "These are calculated D9 (Navamsa) positions; no reviewed interpretation of the D9 chart for marriage exists yet, so JyotAI reads no meaning into them."]),
+        marriageSection("period_themes", ["Venus Antardasha (secondary).", "AstroAtul has no reviewed marriage meanings for these periods yet."]),
+        marriageSection("d9_factors", ["Your D9 Lagna is Aries.", "Your D9 7th house is Libra; its lord is Venus.", "Venus, your D9 7th lord, is in Sagittarius, in the 9th house of your D9 chart.", "These are calculated D9 (Navamsa) positions; no reviewed interpretation of the D9 chart for marriage exists yet, so AstroAtul reads no meaning into them."]),
         marriageSection("limit", ["These are calculated periods; they do not predict whether or when a marriage will happen."]),
       ],
       provisional_interpretations: [heldItem, significationItem],
@@ -922,7 +922,7 @@ describe("QuestionAnalysis marriage answers (NEXT-MARRIAGE-02)", () => {
     const d9 = screen.getByRole("heading", { name: "Calculated D9 (Navamsa) factors" }).parentElement!;
     expect(within(d9).getAllByRole("listitem")).toHaveLength(4);
     const themes = screen.getByRole("heading", { name: "Period themes" }).parentElement!;
-    expect(themes).toHaveTextContent("JyotAI has no reviewed marriage meanings for these periods yet.");
+    expect(themes).toHaveTextContent("AstroAtul has no reviewed marriage meanings for these periods yet.");
     expect(themes).not.toHaveTextContent("adviser or counsellor");
     expect(screen.queryByText(significationItem.statement)).toBeNull();
   });
@@ -953,12 +953,12 @@ function wealthResult(): AnalysisResult {
     selections: [],
     answers: [{
       ...baseAnswer,
-      answer: "No reviewed timing rule exists for wealth, so JyotAI gives no date or period for wealth.",
+      answer: "No reviewed timing rule exists for wealth, so AstroAtul gives no date or period for wealth.",
       corpus_limitation: true,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for wealth, so JyotAI gives no date or period for wealth. In the next 20 years (1 Jan 2026 to 1 Jan 2046), the Mahadasha and Antardasha periods of your 2nd lord, Mars, of your 11th lord, Saturn, and of Jupiter are listed below."]),
+        marriageSection("direct", ["No reviewed timing rule exists for wealth, so AstroAtul gives no date or period for wealth. In the next 20 years (1 Jan 2026 to 1 Jan 2046), the Mahadasha and Antardasha periods of your 2nd lord, Mars, of your 11th lord, Saturn, and of Jupiter are listed below."]),
         marriageSection("periods", ["Jupiter Mahadasha: 18 Mar 2015 to 18 Mar 2031.", "Saturn (your 11th lord) Mahadasha: 18 Mar 2031 to 17 Mar 2050 (continues past the window)."]),
-        marriageSection("period_themes", ["Jupiter Mahadasha.", "Saturn (your 11th lord) Mahadasha.", "JyotAI has no reviewed wealth meanings for these periods yet."]),
+        marriageSection("period_themes", ["Jupiter Mahadasha.", "Saturn (your 11th lord) Mahadasha.", "AstroAtul has no reviewed wealth meanings for these periods yet."]),
         marriageSection("chart_factors", ["Your 2nd lord is Mars, placed in the 5th house.", "Calculated fact (sign dignity): your 2nd lord, Mars, is in its debilitation sign.", "Jupiter is placed in the 4th house."]),
         marriageSection("timing_status", ["Timing rules for wealth: none reviewed yet. The periods above are calculated facts and are not read as a time of financial gain."]),
         marriageSection("limit", ["Nothing here predicts income, an amount of money or a financial outcome."]),
@@ -976,7 +976,7 @@ describe("QuestionAnalysis wealth answers (NEXT-WEALTH-01)", () => {
     expect(within(screen.getByRole("heading", { name: "Calculated wealth factors" }).parentElement!).getAllByRole("listitem")).toHaveLength(3);
     expect(screen.queryByRole("heading", { name: "Calculated marriage factors" })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Periods of your 7th lord and Venus" })).toBeNull();
-    expect(screen.getByRole("heading", { name: "Period themes" }).parentElement).toHaveTextContent("JyotAI has no reviewed wealth meanings for these periods yet.");
+    expect(screen.getByRole("heading", { name: "Period themes" }).parentElement).toHaveTextContent("AstroAtul has no reviewed wealth meanings for these periods yet.");
     expect(screen.queryByText(wealthRuleItem.statement)).toBeNull();
   });
 
@@ -1018,7 +1018,7 @@ describe("QuestionAnalysis held source verse (NEXT-CHILDREN-GUARD-01)", () => {
 
   it("shows the notices the API sends in Hindi as Hindi inside the English evidence (NEXT-V123)", () => {
     const notice = "मूल श्लोक विशेषज्ञ समीक्षा के लिए रोका गया है; पूरा श्लोक अंतिम समीक्षा संग्रह में है।";
-    const reason = "श्लोक के अन्य अंश ऐसे हैं जिन्हें JyotAI नहीं दिखाता; केवल ऊपर वाला अंश दिखाया गया है, और पूरा अनुवाद विशेषज्ञ समीक्षा के लिए रखा गया है।";
+    const reason = "श्लोक के अन्य अंश ऐसे हैं जिन्हें एस्ट्रोअतुल नहीं दिखाता; केवल ऊपर वाला अंश दिखाया गया है, और पूरा अनुवाद विशेषज्ञ समीक्षा के लिए रखा गया है।";
     const result = wealthResult();
     result.answers[0] = { ...result.answers[0], provisional_interpretations: [{ ...heldVerseItem, justification: { ...heldVerseItem.justification, original_text: notice, held_reason: reason } }] };
     setCurrentLanguage("hi");
@@ -1051,12 +1051,12 @@ function propertyResult(): AnalysisResult {
     selections: [],
     answers: [{
       ...baseAnswer,
-      answer: "No reviewed timing rule exists for property, so JyotAI gives no date or period for property.",
+      answer: "No reviewed timing rule exists for property, so AstroAtul gives no date or period for property.",
       corpus_limitation: true,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for property, so JyotAI gives no date or period for property."]),
+        marriageSection("direct", ["No reviewed timing rule exists for property, so AstroAtul gives no date or period for property."]),
         marriageSection("periods", ["Jupiter Mahadasha: 18 Mar 2015 to 18 Mar 2031.", "Mars Antardasha in the Jupiter Mahadasha: 16 Nov 2027 to 22 Oct 2028."]),
-        marriageSection("period_themes", ["Jupiter Mahadasha (primary).", "Mars Antardasha (secondary).", "JyotAI has no reviewed property meanings for these periods yet."]),
+        marriageSection("period_themes", ["Jupiter Mahadasha (primary).", "Mars Antardasha (secondary).", "AstroAtul has no reviewed property meanings for these periods yet."]),
         marriageSection("chart_factors", ["Your 4th lord is Mercury, placed in the 9th house.", "Mars is placed in the 5th house."]),
         marriageSection("timing_status", ["Timing rules for property: none reviewed yet."]),
         marriageSection("limit", ["These are calculated periods and chart facts; they do not predict a purchase, a sale, a price or a legal outcome."]),
@@ -1084,12 +1084,12 @@ function childrenResult(): AnalysisResult {
     selections: [],
     answers: [{
       ...baseAnswer,
-      answer: "No reviewed timing rule exists for children, so JyotAI gives no date or period for children.",
+      answer: "No reviewed timing rule exists for children, so AstroAtul gives no date or period for children.",
       corpus_limitation: false,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for children, so JyotAI gives no date or period for children."]),
+        marriageSection("direct", ["No reviewed timing rule exists for children, so AstroAtul gives no date or period for children."]),
         marriageSection("periods", ["Moon (your 5th lord) Antardasha in the Mercury Mahadasha: 21 Aug 2026 to 20 Jan 2028.", "Jupiter Antardasha in the Mercury Mahadasha: 6 Aug 2031 to 11 Nov 2033."]),
-        marriageSection("period_themes", ["Moon (your 5th lord) Antardasha (secondary).", "Jupiter Antardasha (secondary).", "JyotAI has no reviewed children meanings for these periods yet."]),
+        marriageSection("period_themes", ["Moon (your 5th lord) Antardasha (secondary).", "Jupiter Antardasha (secondary).", "AstroAtul has no reviewed children meanings for these periods yet."]),
         marriageSection("chart_factors", ["Your 5th lord is Moon, placed in the 11th house.", "Jupiter is placed in the 9th house."]),
         marriageSection("timing_status", ["Timing rules for children: none reviewed yet."]),
         marriageSection("limit", ["These are calculated periods and chart facts; they do not predict whether or when children will come, how many, or any medical matter."]),
@@ -1118,13 +1118,13 @@ function domainResult(domain: string, withPeriods = true): AnalysisResult {
     selections: [],
     answers: [{
       ...baseAnswer,
-      answer: "No reviewed timing rule exists for education, so JyotAI gives no date for any education event.",
+      answer: "No reviewed timing rule exists for education, so AstroAtul gives no date for any education event.",
       corpus_limitation: false,
       consultation_sections: [
-        marriageSection("direct", ["No reviewed timing rule exists for education, so JyotAI gives no date for any education event."]),
+        marriageSection("direct", ["No reviewed timing rule exists for education, so AstroAtul gives no date for any education event."]),
         ...(withPeriods ? [
           marriageSection("periods", ["Mercury Mahadasha: 11 Apr 2024 to 11 Apr 2041 (continues past the window).", "Venus (your 5th lord) Antardasha in the Mercury Mahadasha: 5 Sep 2027 to 6 Jul 2030 (continues past the window)."]),
-          marriageSection("period_themes", ["Mercury Mahadasha (primary).", "Venus (your 5th lord) Antardasha (secondary).", "JyotAI has no reviewed education meanings for these periods yet."]),
+          marriageSection("period_themes", ["Mercury Mahadasha (primary).", "Venus (your 5th lord) Antardasha (secondary).", "AstroAtul has no reviewed education meanings for these periods yet."]),
         ] : []),
         marriageSection("chart_factors", ["Your 5th lord is Venus, placed in the 9th house.", "Mercury is placed in the 9th house."]),
         ...(withPeriods ? [marriageSection("timing_status", ["Timing rules for education: none reviewed yet."])] : []),
@@ -1181,7 +1181,7 @@ describe("QuestionAnalysis education answers (NEXT-EDUCATION-01)", () => {
 
 // NEXT-LAUNCH-01 (open item 28): a combined answer offers follow-ups for each answered part.
 function combinedResult(answeredDomains: string[]): AnalysisResult {
-  const guardLine = { ...baseAnswer, answer: "Admission questions are out of scope for JyotAI.", corpus_limitation: false, consultation_sections: [marriageSection("direct", ["Admission questions are out of scope for JyotAI."])] };
+  const guardLine = { ...baseAnswer, answer: "Admission questions are out of scope for AstroAtul.", corpus_limitation: false, consultation_sections: [marriageSection("direct", ["Admission questions are out of scope for AstroAtul."])] };
   const answered = answeredDomains.map((domain) => domainResult(domain));
   return {
     context: {} as AnalysisResult["context"],

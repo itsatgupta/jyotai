@@ -20,6 +20,7 @@ from astrologer.application.plain_words_panel import (
     TIMING_NOTES,
     PlainWordsPanel,
 )
+from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.models import PlainWordsExplanation, PlainWordsParagraph
 from astrologer.knowledge.glossary import Glossary, active_glossary
@@ -653,7 +654,7 @@ def test_the_review_sheet_lists_every_rule_side_by_side_and_every_glossary_entry
 
 
 def test_the_web_panel_texts_match_the_review_sheet() -> None:
-    web = (REPO / "apps/web/src/components/PlainWords.tsx").read_text()
+    web = as_approved((REPO / "apps/web/src/components/PlainWords.tsx").read_text())
     for text in (WEB_PANEL_LABEL, WEB_GLOSSARY_NOTE_PROVISIONAL, WEB_GLOSSARY_NOTE_OWNER):
         assert f'"{text}"' in web
 

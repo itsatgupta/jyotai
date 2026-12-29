@@ -8,7 +8,7 @@ import { currentLanguage, t } from "../lib/i18n";
 // in the selected language, and handed to this browser as a file; no copy is kept anywhere, and the
 // object URL that carries it to the download is released at once.
 export const DOWNLOAD_LABEL = "Download my horoscope (PDF)";
-export const DOWNLOAD_NOTE = "Made when you press the button and sent only to your browser; JyotAI keeps no copy.";
+export const DOWNLOAD_NOTE = "Made when you press the button and sent only to your browser; AstroAtul keeps no copy.";
 
 function save(file: Blob, name: string) {
   const url = URL.createObjectURL(file);
@@ -31,7 +31,7 @@ export function HoroscopeDownload({ birth, asOf }: { birth: BirthInput; asOf: st
     busy.current = true;
     setState("busy");
     try {
-      save(await api.horoscopePdf(birth, asOf), currentLanguage() === "hi" ? "jyotai-horoscope-hindi.pdf" : "jyotai-horoscope.pdf");
+      save(await api.horoscopePdf(birth, asOf), currentLanguage() === "hi" ? "astroatul-horoscope-hindi.pdf" : "astroatul-horoscope.pdf");
       setState("done");
     } catch (reason) {
       setError(reason instanceof ApiError ? reason.message : t("The service is temporarily unavailable. Please try again."));

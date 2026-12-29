@@ -28,6 +28,7 @@ from astrologer.application.dasha_timeline import TimelineInstantError, build_da
 from astrologer.application.horoscope import QUESTIONS, HoroscopeWordingError, build_horoscope
 from astrologer.application.horoscope_render import can_show, render_horoscope
 from astrologer.application.house_lords import build_house_lords
+from astrologer.application.personal_consultation import consultation_page
 from astrologer.application.transits import TransitWordingError, build_transits
 from astrologer.application.vargas import VargaWordingError, build_vargas
 from astrologer.application.yogas import YogaWordingError, build_yogas
@@ -35,6 +36,7 @@ from astrologer.astrology.dasha import VimshottariDashaEngine
 from astrologer.astrology.gochara import GocharaEngine
 from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
 from astrologer.birth.models import BirthInput
+from astrologer.common.config import Settings
 from astrologer.composition import AnswerCompositionError, DeterministicAnswerComposer
 from astrologer.composition.horoscope_models import HoroscopeDocument
 from astrologer.evidence import InterpretationEvidenceBuilder, InterpretationEvidenceBuildError
@@ -58,6 +60,7 @@ def horoscope_document(
     body: HoroscopeRequest, request: Request, engine: VimshottariDashaEngine
 ) -> HoroscopeDocument:
     """Everything the PDF says, from the services the app's own pages use."""
+    settings: Settings = request.app.state.settings
     provider = SwissEphemerisProvider()
     contexts = DeterministicAstrologyContextService(provider, dasha_engine=engine)
     context = contexts.build(
@@ -98,6 +101,7 @@ def horoscope_document(
         house_lords=build_house_lords(context.d1, request.app.state.plain_words_panel),
         as_of=instant,
         can_show=can_show,
+        consultation=consultation_page(settings.consult_whatsapp, settings.consult_email),
     )
 
 
@@ -136,7 +140,7 @@ def horoscope_pdf(
         content,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="jyotai-horoscope{suffix}.pdf"',
+            "Content-Disposition": f'attachment; filename="astroatul-horoscope{suffix}.pdf"',
             "Cache-Control": "no-store",
         },
     )

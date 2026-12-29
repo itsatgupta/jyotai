@@ -25,10 +25,12 @@ from datetime import date
 from pathlib import Path
 from typing import Final
 
+from astrologer.common.brand import APP_NAME, APP_NAME_HINDI, shown
 from astrologer.localization import (
     special,
     texts_answers,
     texts_charts,
+    texts_in_short,
     texts_notices,
     texts_panel,
     texts_pdf,
@@ -36,10 +38,13 @@ from astrologer.localization import (
 )
 from astrologer.localization.catalogue import CATALOGUE_VERSION
 from astrologer.localization.patterns import Text
+from astrologer.localization.terms import TOPICS
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-texts.json"
 WEB_HINDI: Final = Path(__file__).resolve().parents[5] / "apps" / "web" / "src" / "lib" / "hindi.ts"
 LABEL: Final = "owner-approved, not independently certified"
+# The web's own texts called the app by either name.
+FORMER_NAMES: Final = ("JyotAI", "JyotishAI")
 # Lines the Hindi guard allows by name although they hold one of its words, which the owner signs
 # off apart from their wording: (section, English, the guard word, why it is allowed).  The fixed
 # safety lines (child sex, health, distress ...) name what they decline and are not listed here.
@@ -198,15 +203,24 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
             _parser_pieces(),
         ),
         Section("H7", 'The horoscope PDF ("Download my horoscope")', _pdf_texts(web)),
+        Section(
+            "H8",
+            'The "In short" summaries (their English and how they are made: '
+            "`docs/review/in-short-sheet.md`)",
+            (*pairs(texts_in_short.TEXTS), *TOPICS.items()),
+        ),
     )
 
 
 def _pdf_texts(web: Path) -> tuple[tuple[str, str], ...]:
     """NEXT-V150: the PDF's own texts and words; one the web already has with the same Hindi is in
     H1, and is not listed twice."""
-    known = set(web_texts(web))
+    known = {_renamed(pair, FORMER_NAMES[0]) for pair in web_texts(web)}
     texts = (
-        *((item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
+        *(
+            (item[0], item[1])
+            for item in (*texts_pdf.TEXTS, *texts_pdf.V180_TEXTS, *texts_pdf.DISCLAIMER_TEXTS)
+        ),
         *texts_pdf.WORDS.items(),
         *texts_pdf.ABBREVIATIONS.values(),
     )
@@ -264,26 +278,41 @@ def _approved_dates(section: Section, given: dict[str, list[Approval]]) -> dict[
     return found
 
 
+def _covered(pair: tuple[str, str], dates: dict[str, str]) -> str | None:
+    """The date ``pair`` was approved.  NEXT-V180 (owner decision, 2026-12-29): the app's new name
+    in place of a former one is a name-only change, which the approval of the text covers."""
+    for former in ("", *FORMER_NAMES):
+        found = dates.get(pair_sha256(_renamed(pair, former) if former else pair))
+        if found is not None:
+            return found
+    return None
+
+
+def _renamed(pair: tuple[str, str], former: str) -> tuple[str, str]:
+    english, hindi = pair
+    return english.replace(APP_NAME, former), hindi.replace(APP_NAME_HINDI, former)
+
+
 def new_texts(
     section: Section, given: dict[str, list[Approval]] | None = None
 ) -> tuple[tuple[str, str], ...]:
     """The texts of ``section`` no approval covers (DRAFT, in use)."""
     dates = _approved_dates(section, approvals() if given is None else given)
-    return tuple(pair for pair in section.texts if pair_sha256(pair) not in dates)
+    return tuple(pair for pair in section.texts if _covered(pair, dates) is None)
 
 
 def approved_on(section: Section, given: dict[str, list[Approval]] | None = None) -> str | None:
     """The date (or dates, comma-separated) the section's texts were approved, when every one of
     them is; None while any text is DRAFT."""
     dates = _approved_dates(section, approvals() if given is None else given)
-    shas = [pair_sha256(pair) for pair in section.texts]
-    if not shas or any(sha not in dates for sha in shas):
-        return None
-    return ", ".join(sorted({dates[sha] for sha in shas}))
+    given_on = [_covered(pair, dates) for pair in section.texts]
+    days = {day for day in given_on if day is not None}
+    return ", ".join(sorted(days)) if given_on and None not in given_on else None
 
 
-def _cell(text: str) -> str:
-    return text.replace("|", "\\|").replace("\n", " ")
+def _cell(text: str, *, hindi: bool = False) -> str:
+    """A text as readers see it (``common.brand``): the approvals keep it under the former name."""
+    return shown(text, hindi=hindi).replace("|", "\\|").replace("\n", " ")
 
 
 def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
@@ -342,7 +371,7 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
             "",
             "| English | Hindi |",
             "| --- | --- |",
-            *(f"| {_cell(en)} | {_cell(hi)} |" for en, hi in (earlier or part.texts)),
+            *(f"| {_cell(en)} | {_cell(hi, hindi=True)} |" for en, hi in (earlier or part.texts)),
             "",
         ]
         if earlier and fresh:
@@ -351,7 +380,7 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
                 "",
                 "| English | Hindi |",
                 "| --- | --- |",
-                *(f"| {_cell(en)} | {_cell(hi)} |" for en, hi in fresh),
+                *(f"| {_cell(en)} | {_cell(hi, hindi=True)} |" for en, hi in fresh),
                 "",
                 f"- [ ] Approve the {len(fresh)} new texts of {part.section_id} as written",
                 "- [ ] Change requested",

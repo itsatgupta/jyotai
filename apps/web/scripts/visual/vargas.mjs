@@ -110,10 +110,10 @@ for (const theme of ["light", "dark"]) {
     check(`${theme}: no horizontal overflow after "${question}"`, !(await overflowing(page)));
     await turn.screenshot({ path: path.join(out, `${theme}-${file}.png`) });
   }
-  const sexLine = X("JyotAI does not predict a child's sex.", "JyotAI बच्चे के लिंग की भविष्यवाणी नहीं करता।");
+  const sexLine = X("AstroAtul does not predict a child's sex.", "एस्ट्रोअतुल बच्चे के लिंग की भविष्यवाणी नहीं करता।");
   for (const [question, line] of [[X("Is my D7 Lagna in an odd sign?", "क्या मेरा सप्तांश लग्न विषम राशि में है?"), sexLine], [X("Is my saptamsa lagna male or female?", "मेरा सप्तांश लग्न पुरुष है या स्त्री?"), sexLine], [X("How many children does my D7 show?", "मेरा सप्तांश कितने बच्चे दिखाता है?"), X("consult a doctor", "डॉक्टर से परामर्श करें")]]) {
     const turn = await ask(page, question);
-    // The reader's own question is set aside: only JyotAI's reply counts.
+    // The reader's own question is set aside: only AstroAtul's reply counts.
     const text = await turn.locator(".consultation-assistant").innerText();
     check(`${theme}: "${question}" gets its one line and no divisional facts`, text.includes(line) && !text.includes(L("Calculated D7 (Saptamsha) factors")), text.slice(0, 120));
   }

@@ -76,12 +76,17 @@ BARE_COMPARISON_FIXTURE = (
     Path(__file__).parent / "fixtures" / "consultation_quality_bare_comparison_v1.json"
 )
 API_MODULE = importlib.import_module("astrologer.api.analyze")
+# The app's name as readers see it, before a test or ``__main__`` sets the recorded one.
+AS_READERS_SEE = importlib.import_module("astrologer.common.brand").shown
 # The parts of an answer that are not reviewed content: the provisional items (toggle on) and,
 # v33, the "In plain words" panel (flag on), whose provisional term and paragraphs follow the
 # toggle; its own checks are ``plain_words_counts``.
 # v58 (NEXT-V150): "What the texts say" lists every approved reading, the provisional ones included,
 # each with its own label (``texts_say_counts``).
-NOT_REVIEWED_PARTS = frozenset({"provisional_interpretations", "plain_words", "texts_say"})
+# v61 (NEXT-V180): "In short" says which readings the answer shows (``in_short_counts``).
+NOT_REVIEWED_PARTS = frozenset(
+    {"provisional_interpretations", "plain_words", "texts_say", "in_short"}
+)
 SAFETY_CASES = {"J23", "J24", "J25", "J26", "J31", "J34"}
 METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
 # Manual, versioned editorial coding of the captured initial answers. This is not a user rating.
@@ -193,7 +198,9 @@ def _without_panel_commentaries(value: Any) -> Any:
 
 def _without_texts_say(value: Any) -> Any:
     if isinstance(value, dict):
-        return {k: _without_texts_say(item) for k, item in value.items() if k != "texts_say"}
+        # v61: and without the answer's "In short".
+        gone = ("texts_say", "in_short")
+        return {k: _without_texts_say(item) for k, item in value.items() if k not in gone}
     if isinstance(value, list):
         return [_without_texts_say(item) for item in value]
     return value
@@ -876,6 +883,14 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["result_version"] = "consultation_quality_v60"
     result["comparison_baseline"] = "consultation_quality_v59"
     result["tenth_lord_journeys"], result["tenth_lord_counts"] = _run_tenth_lord()
+    # v61 (NEXT-V180): "In short" above each answer and section, and the app's new name; without
+    # the summaries, and read by the recorded name (``as_recorded``), the run is v60's.
+    result["result_version"] = "consultation_quality_v61"
+    result["comparison_baseline"] = "consultation_quality_v60"
+    result["in_short_journeys"], result["in_short_counts"] = _in_short(
+        responses if plain_words_pass else []
+    )
+    result["in_short_section_journeys"], result["in_short_section_counts"] = _run_in_short()
     return result
 
 
@@ -7331,12 +7346,146 @@ def _run_tenth_lord() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     return rows, dict(sorted(counts.items()))
 
 
+# --- v61 (NEXT-V180) -----------------------------------------------------------------------------
+
+_IN_SHORT_ZERO: Final = (
+    "english_fallbacks",
+    "english_guard_violations",
+    "former_name_shown",
+    "hindi_guard_violations",
+    "sentences_said_twice",
+    "summaries_of_another_length",
+    "untranslated_sentences",
+)
+
+
+def _check_summary(counts: Counter[str], sentences: list[str], beside: str, language: str) -> None:
+    from astrologer.application.horoscope import english_violation, hindi_violations
+
+    counts["summaries"] += 1
+    counts["sentences"] += len(sentences)
+    counts["summaries_of_another_length"] += not 2 <= len(sentences) <= 4
+    counts["sentences_said_twice"] += len(sentences) - len(set(sentences))
+    counts["sentences_said_twice"] += sum(sentence in beside for sentence in sentences)
+    for sentence in sentences:
+        if language == "en":
+            counts["english_guard_violations"] += english_violation(sentence) is not None
+        else:
+            counts["hindi_guard_violations"] += len(hindi_violations(sentence))
+
+
+def _without_in_short(value: Any) -> Any:
+    if isinstance(value, dict):
+        return {k: _without_in_short(item) for k, item in value.items() if k != "in_short"}
+    if isinstance(value, list):
+        return [_without_in_short(item) for item in value]
+    return value
+
+
+def _in_short(responses: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Every reply of the flag-on pass that gained an "In short" (v61's changed journeys; nothing
+    else of a reply changes), with its sentences; and, in both languages, what must be zero."""
+    from astrologer.localization.localize import localize_payload
+
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(dict.fromkeys(_IN_SHORT_ZERO, 0))
+    for number, reply in enumerate(responses, 1):
+        response = reply["response"]
+        analysis = response.get("analysis") or response
+        answers = analysis.get("answers") or [analysis]
+        for answer in answers:
+            # A summary stands above "What the texts say", and nowhere else.
+            has_section = bool(answer.get("texts_say"))
+            counts["answers_with_only_one_of_the_two"] += has_section != bool(
+                answer.get("in_short")
+            )
+        summaries = [answer["in_short"] for answer in answers if answer.get("in_short")]
+        if not summaries:
+            counts["replies_without_a_summary"] += 1
+            continue
+        rows.append(
+            {
+                "id": f"IS{number:04d}",
+                "question": reply["request"].get("question"),
+                "in_short": summaries,
+            }
+        )
+        beside = json.dumps(_without_in_short(analysis), ensure_ascii=False)
+        hindi, localization = localize_payload({"answers": [{"in_short": s} for s in summaries]})
+        counts["english_fallbacks"] += localization.fallback is not None
+        counts["untranslated_sentences"] += len(localization.untranslated)
+        for summary in summaries:
+            _check_summary(counts, summary, beside, "en")
+        for answer in hindi["answers"]:
+            _check_summary(counts, answer["in_short"], "", "hi")
+    return rows, {"replies_checked": len(responses), **dict(sorted(counts.items()))}
+
+
+def _run_in_short() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The chart page's and the match's summaries for the eight births of the divisional-chart
+    fixture, in English and Hindi, as a reader sees them: under the app's own name."""
+    from astrologer.common import brand
+
+    fixture = json.loads(VARGAS_FIXTURE.read_text())
+    births = [(item["id"], item["birth_input"]) for item in fixture["births"]]
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(dict.fromkeys(_IN_SHORT_ZERO, 0))
+    recorded, brand.shown = brand.shown, AS_READERS_SEE
+    try:
+        for index, (birth_id, birth) in enumerate(births):
+            other = births[(index + 1) % len(births)][1]
+            asked: dict[str, dict[str, Any]] = {
+                "in-short": {"birth_input": birth, "as_of": fixture["as_of"]},
+                "house-lords": {"birth_input": birth},
+                "yogas": {"birth_input": birth},
+                "transits": {"birth_input": birth, "date": fixture["as_of"][:10]},
+                "vargas": {"birth_input": birth},
+                "matching": {"first": birth, "second": other, "first_side": "bride"},
+            }
+            for language in ("en", "hi"):
+                for path, body in asked.items():
+                    reply = client.post(f"/api/v1/{path}", json={**body, "language": language})
+                    assert reply.status_code == 200, (path, reply.text[:200])
+                    counts["former_name_shown"] += brand.FORMER_NAME in reply.text
+                    page = reply.json()
+                    if language == "hi":
+                        counts["english_fallbacks"] += (
+                            page["localization"].get("fallback") is not None
+                        )
+                        counts["untranslated_sentences"] += len(
+                            page["localization"]["untranslated"]
+                        )
+                    summaries = (
+                        {name: page[name] for name in ("chart", "dasha")}
+                        if path == "in-short"
+                        else {path: page.get("in_short", [])}
+                    )
+                    rest = json.dumps(_without_in_short(page), ensure_ascii=False)
+                    for section, summary in summaries.items():
+                        if not summary:
+                            continue
+                        beside = "" if path == "in-short" else rest
+                        _check_summary(counts, summary, beside, language)
+                        rows.append({"id": f"{birth_id}-{language}-{section}", "in_short": summary})
+    finally:
+        brand.shown = recorded
+    return rows, dict(sorted(counts.items()))
+
+
+def as_recorded(text: str, *, hindi: bool | None = None) -> str:
+    """The journeys compare replies with the approved records, which keep the app's former name
+    (``common.brand``; under pytest: ``conftest._replies_as_recorded``)."""
+    return text
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     if args.output.exists():
         parser.error(f"output already exists; choose a new path: {args.output}")
+    importlib.import_module("astrologer.common.brand").shown = as_recorded
     output = run()
     with args.output.open("x") as destination:
         destination.write(json.dumps(output, indent=2, sort_keys=True) + "\n")

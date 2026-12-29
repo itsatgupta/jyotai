@@ -24,6 +24,7 @@ from astrologer.api.explainer import view_router as astro_view_router
 from astrologer.api.health import router as health_router
 from astrologer.api.horoscope import router as horoscope_router
 from astrologer.api.house_lords import router as house_lords_router
+from astrologer.api.in_short import router as in_short_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
 from astrologer.api.matching import router as matching_router
@@ -33,6 +34,7 @@ from astrologer.api.vargas import router as vargas_router
 from astrologer.api.yogas import router as yogas_router
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.astrology.dasha import VimshottariDashaEngine
+from astrologer.common.brand import BrandMiddleware
 from astrologer.common.config import Settings
 from astrologer.common.logging import configure_application_logging, content_free_traceback
 from astrologer.composition.explainer_usage import ExplainerUsage
@@ -129,6 +131,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         startup_logger.warning("astro_view_enabled_without_panel view=preview_only")
     # One Vimshottari engine for the whole app; see astrologer.api.dependencies.
     app.state.dasha_engine = VimshottariDashaEngine()
+    # NEXT-V180: the app's name as readers see it, in every response.
+    app.add_middleware(BrandMiddleware)
     app.add_middleware(ContentFreeErrorMiddleware)
     if application_settings.cors_allowed_origins:
         app.add_middleware(
@@ -148,6 +152,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analyze_router)
     app.include_router(horoscope_router)
     app.include_router(house_lords_router)
+    app.include_router(in_short_router)
     app.include_router(insights_router)
     app.include_router(locations_router)
     app.include_router(matching_router)

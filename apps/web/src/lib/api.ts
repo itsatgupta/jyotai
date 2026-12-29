@@ -1,4 +1,4 @@
-import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, HouseLordsResponse, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
+import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, HouseLordsResponse, InShortResponse, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
 import { t, tf, withLanguage } from "./i18n";
 
@@ -80,6 +80,9 @@ export const api = {
   // NEXT-V150: the nine Mahadashas with their Antardashas (periods only; the web words them).
   dashaTimeline: (birth_input: BirthInput, as_of: string) =>
     post<DashaTimelineResponse>("/api/v1/dasha/timeline", { birth_input, as_of }),
+  // NEXT-V180: "In short" for the birth chart and the Dasha timeline (the other sections carry theirs).
+  inShort: (birth_input: BirthInput, as_of: string) =>
+    post<InShortResponse>("/api/v1/in-short", withLanguage({ birth_input, as_of })),
   // NEXT-V150: "Download my horoscope (PDF)", in the selected language; nothing is kept.
   horoscopePdf: (birth_input: BirthInput, as_of: string) =>
     postForFile("/api/v1/horoscope/pdf", withLanguage({ birth_input, as_of })),

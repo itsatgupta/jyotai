@@ -89,6 +89,7 @@ RESULTS_V57 = Path(__file__).parent / "fixtures" / "consultation_quality_v57_res
 RESULTS_V58 = Path(__file__).parent / "fixtures" / "consultation_quality_v58_results.json"
 RESULTS_V59 = Path(__file__).parent / "fixtures" / "consultation_quality_v59_results.json"
 RESULTS_V60 = Path(__file__).parent / "fixtures" / "consultation_quality_v60_results.json"
+RESULTS_V61 = Path(__file__).parent / "fixtures" / "consultation_quality_v61_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -130,15 +131,24 @@ def _without_v60(actual: dict[str, Any]) -> None:
     10th lord in the 7th house."""
     assert not any(row["shown"] for row in actual.pop("tenth_lord_journeys"))
     assert actual.pop("tenth_lord_counts")["readings_shown"] == 0
+    _without_v61(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v60_api_responses() -> None:
-    # NEXT-V170: the replay points at v60; v59 and earlier stay as historical records
-    # (``test_on_release_v12_the_run_reproduces_v59_exactly``).
+def _without_v61(actual: dict[str, Any]) -> None:
+    """The blocks v61 added, taken off a replay of an earlier version, which has no summary."""
+    assert actual.pop("in_short_journeys") == []
+    assert "summaries" not in actual.pop("in_short_counts")
+    assert actual.pop("in_short_section_journeys") == []
+    assert "summaries" not in actual.pop("in_short_section_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v61_api_responses() -> None:
+    # NEXT-V180: the replay points at v61; v60 and earlier stay as historical records
+    # (``test_without_the_summaries_the_run_reproduces_v60_exactly``).
     actual = run()
-    expected = json.loads(RESULTS_V60.read_text())
+    expected = json.loads(RESULTS_V61.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V60.read_text()
+    assert '"birth_input"' not in RESULTS_V61.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4301,8 +4311,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V58,
         RESULTS_V59,
         RESULTS_V60,
+        RESULTS_V61,
     ],
-    ids=[f"v{number}" for number in range(48, 61)],
+    ids=[f"v{number}" for number in range(48, 62)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5312,3 +5323,72 @@ def test_v60_changes_v59_only_by_the_tenth_lord_in_the_seventh() -> None:
         ("Reviewed by Pandit Shastri", "28 Dec 2026"),
         ("पंडित शास्त्री द्वारा समीक्षित", "28 दिसंबर 2026"),
     }
+
+
+# --- v61 (NEXT-V180): "In short", the PDF's new frame and the app's new name ---------------------
+
+
+def test_without_the_summaries_the_run_reproduces_v60_exactly(before_v180: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V60.read_text())
+    _without_v61(actual)
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+# The only counts of v60 that moved: more strings are checked, since each answer has a summary.
+V61_MORE_CHECKED = {
+    "calibration_counts": {"english_strings_checked", "hindi_strings_checked"},
+    "children_parity_counts": {"english_strings_checked", "hindi_strings_checked"},
+    "devanagari_counts": {"english_strings_checked", "hindi_strings_checked"},
+    "hindi_counts": {"english_strings_checked", "hindi_strings_checked"},
+    "hindi_notice_counts": {"hindi_texts_with_bhi"},
+    "horoscope_counts": {"strings_checked"},
+}
+IN_SHORT_ZERO = (
+    "english_fallbacks",
+    "english_guard_violations",
+    "former_name_shown",
+    "hindi_guard_violations",
+    "sentences_said_twice",
+    "summaries_of_another_length",
+    "untranslated_sentences",
+)
+
+
+def test_v61_changes_v60_only_by_the_summaries_and_the_pdfs_frame() -> None:
+    before = json.loads(RESULTS_V60.read_text())
+    after = json.loads(RESULTS_V61.read_text())
+    assert after["result_version"] == "consultation_quality_v61"
+    assert after["comparison_baseline"] == "consultation_quality_v60"
+    new = {"in_short_journeys", "in_short_section_journeys"}
+    assert set(after) == set(before) | new | {"in_short_counts", "in_short_section_counts"}
+    changed = {key for key, value in before.items() if after[key] != value}
+    assert changed == {
+        *V61_MORE_CHECKED,
+        "horoscope_journeys",
+        "result_version",
+        "comparison_baseline",
+    }
+    for key, moved in V61_MORE_CHECKED.items():
+        assert {k for k, v in after[key].items() if before[key].get(k) != v} == moved
+    # Each PDF: other strings (the summaries, the cover, the last page), the same sections and
+    # readings.
+    for old, now in zip(before["horoscope_journeys"], after["horoscope_journeys"], strict=True):
+        assert {key for key in now if old[key] != now[key]} == {"strings_sha256"}
+
+
+def test_v61_lists_every_changed_journey_and_every_summary_is_safe() -> None:
+    after = json.loads(RESULTS_V61.read_text())
+    counts, sections = after["in_short_counts"], after["in_short_section_counts"]
+    for key in IN_SHORT_ZERO:
+        assert counts[key] == 0 and sections[key] == 0, key
+    # Exactly the replies that carry "What the texts say" have a summary above it.
+    assert counts["answers_with_only_one_of_the_two"] == 0
+    numbers = [row["id"][2:] for row in after["in_short_journeys"]]
+    assert numbers == [row["id"][2:] for row in after["texts_say_journeys"]]
+    assert len(numbers) == 413 and counts["replies_checked"] == 646
+    # Eight births, two languages, seven sections.
+    assert len(after["in_short_section_journeys"]) == 112 == sections["summaries"]

@@ -97,7 +97,7 @@ describe("deterministic In plain words panel (NEXT-PLAINWORDS-01)", () => {
   it("says no AI wrote it and keeps the glossary note while the glossary is not owner-approved", () => {
     render(<PlainWords explanation={panel} />);
     const details = document.querySelector("details.plain-words");
-    expect(PLAIN_WORDS_PANEL_LABEL).toBe("Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is the source of truth.");
+    expect(PLAIN_WORDS_PANEL_LABEL).toBe("Prepared by AstroAtul from the answer above with fixed texts, without AI; the evidence is the source of truth.");
     expect(details).toHaveTextContent(PLAIN_WORDS_PANEL_LABEL);
     expect(details).not.toHaveTextContent("Explained by AI");
     expect(details).toHaveTextContent(PLAIN_WORDS_GLOSSARY_NOTE);

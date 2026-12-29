@@ -13,7 +13,7 @@ const out = process.argv[3];
 if (out) mkdirSync(out, { recursive: true });
 const expected = process.env.EXPECT_LINKS === "0" ? "" : "consult-whatsapp,consult-email,feedback";
 const version = `v${JSON.parse(readFileSync(new URL("../../package.json", import.meta.url))).version}`;
-const free = L("JyotAI is a free community service. It has no ads and takes no payments.");
+const free = L("AstroAtul is a free community service. It has no ads and takes no payments.");
 const note = L("Personal consultations are arranged directly and are not part of the app.");
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
 const failures = [];

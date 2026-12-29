@@ -8,7 +8,7 @@ import { labelText } from "../lib/labels";
 export const PLAIN_WORDS_HEADING = "In plain words";
 // NEXT-PLAINWORDS-01: the deterministic panel's label and glossary notes (owner sign-off:
 // docs/review/plain-words-review.md, Part C; a backend test keeps the sheet's copy equal).
-export const PLAIN_WORDS_PANEL_LABEL = "Prepared by JyotAI from the answer above with fixed texts, without AI; the evidence is the source of truth.";
+export const PLAIN_WORDS_PANEL_LABEL = "Prepared by AstroAtul from the answer above with fixed texts, without AI; the evidence is the source of truth.";
 export const PLAIN_WORDS_GLOSSARY_NOTE = "Term explanations come from a provisional glossary, pending owner and expert review.";
 // NEXT-V125: the label on the panel's plain words, explained on the About page.
 export const PLAIN_WORDS_GLOSSARY_OWNER_NOTE = "Term explanations are owner-approved, not independently certified.";

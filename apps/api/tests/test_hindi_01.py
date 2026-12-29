@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from astrologer.api import analyze as analyze_api
 from astrologer.application.consultation import ConsultationStore
+from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.hindi_guard import ALLOWED_LINES, HINDI_GUARDS, hindi_guard_violations
 from astrologer.localization import localize as L
@@ -409,9 +410,9 @@ REPO = Path(__file__).resolve().parents[3]
 WEB_HINDI = REPO / "apps" / "web" / "src" / "lib" / "hindi.ts"
 # The web's fixed texts that must name what they decline, with the guards each may use.
 WEB_ALLOWED: dict[str, set[str]] = {
-    "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or "
+    "Astrology is interpretive, not scientific certainty. AstroAtul gives no medical, legal or "
     "financial advice and does not predict a child's sex.": {"health"},
-    "JyotAI does not give medical, mental-health, legal, financial or investment advice. For "
+    "AstroAtul does not give medical, mental-health, legal, financial or investment advice. For "
     "health questions please consult a doctor; for legal or money decisions, a qualified "
     "professional.": {"health", "fear_sweep"},
     "Health": {"fear_sweep"},
@@ -457,13 +458,15 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
     assert sheet == hindi_review.render()
     parts = hindi_review.sections()
-    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]
+    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == sum(
-        entry.area != "pdf" for entry in CATALOGUE
+        entry.area not in {"pdf", "in_short"} for entry in CATALOGUE
     )
     # NEXT-V150: H7 lists the PDF's own texts, but for those the web already has (H1).
     pdf = {(item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)}
-    assert pdf <= {*parts[0].texts, *parts[6].texts}
+    assert pdf <= {
+        (as_approved(en), as_approved(hi)) for en, hi in (*parts[0].texts, *parts[6].texts)
+    }
     assert len(parts[0].texts) == len(_web_hindi())
     # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23);
     # NEXT-V1-RELEASE step 0: the 40 that task added, with the allowed line "क्या चाहिए";
@@ -483,13 +486,16 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V142,
         NEW_IN_V150,
         NEW_IN_V160,
+        NEW_IN_V170,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     # The owner signed off the eight NEXT-GENTLE-LIVE added (NEXT-V141) and the six NEXT-V142
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
     # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
-    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V170
+    # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0).
+    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V180
+    # NEXT-V180: the seven texts of the old hero and sidebar (H1).
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
@@ -498,9 +504,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # page, reworded, and "There are none at the moment." (H1).
     # NEXT-V150: two lines of the privacy notice, reworded (H1).
     # NEXT-V170: the link under the consent notice, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1, "H2": 4, "H4": 1, "H5": 7 + 4}
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1681
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1700
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -515,7 +521,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         )
         if part.section_id in NEW_IN_V125 | NEW_IN_V130:
             assert given[part.section_id][-1]["approved_on"] == (
-                "2026-12-28"
+                "2026-12-29"
+                if part.section_id in NEW_IN_V170
+                else "2026-12-28"
                 if part.section_id in NEW_IN_V150
                 else "2026-12-26"
                 if part.section_id in NEW_IN_GENTLE_LIVE | NEW_IN_V142
@@ -598,6 +606,8 @@ NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
 # NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
 # notice (H1), and the four source lines of the 10th lord in the 7th (H5).
 NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
+# NEXT-V180, awaiting the owner's tick (docs/review/in-short-sheet.md too).
+NEW_IN_V180: dict[str, int] = {"H1": 8, "H7": 2, "H8": 93}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -677,15 +687,15 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert hindi_review.approved_on(h3, given) is None
     sheet = hindi_review.render(record=record)
     fresh = len(already) + 1
-    assert f"340 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
+    assert f"344 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
     tick = f"Approve the {fresh} new texts of H5"
     assert f"- [ ] {tick}" in sheet
     ticked = sheet.replace(f"- [ ] {tick}", f"- [x] {tick}")
     outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
     assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
-    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2027-01-05"
-    assert len(given["H5"]) == 5 and len(given["H5"][4]["text_sha256"]) == fresh
+    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2026-12-29, 2027-01-05"
+    assert len(given["H5"]) == 6 and len(given["H5"][5]["text_sha256"]) == fresh
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:
@@ -700,7 +710,7 @@ def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> Non
     sheet = sheet[:h6] + ticked + sheet[h7:]
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["change_requested"] == ["H6"]
-    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:

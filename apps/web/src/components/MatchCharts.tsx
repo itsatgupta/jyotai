@@ -1,3 +1,4 @@
+import { InShort } from "./InShort";
 import { useState } from "react";
 
 import "./MatchCharts.css";
@@ -16,7 +17,7 @@ import { MATCH_PERMISSION_LABEL } from "../lib/privacy";
 // "Delete my data" clears them. No verdict, advice, ranking, dosha or remedy is ever shown: every text
 // comes from the API, which guards it.
 export const MATCH_HEADING = "Match two charts";
-export const MATCH_INTRO = "Ashtakoot Guna Milan: eight kootas read from the two Moons with published tables, 36 points in all. This is calculation only: JyotAI gives no verdict on a match and no advice about marriage.";
+export const MATCH_INTRO = "Ashtakoot Guna Milan: eight kootas read from the two Moons with published tables, 36 points in all. This is calculation only: AstroAtul gives no verdict on a match and no advice about marriage.";
 export const MATCH_SIDE_LEGEND = "The traditional tables read one chart on the bride's side and one on the groom's side. Read your chart on:";
 const MATCH_SIDE_LABELS: Record<MatchSide, string> = { bride: "the bride's side", groom: "the groom's side" };
 export const MATCH_QUESTION_LABEL = "Ask about this match (optional)";
@@ -84,6 +85,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
   const [first, second] = result.people;
   return <article className="match-result" aria-labelledby="match-result-heading">
     <h2 id="match-result-heading">{t("Ashtakoot points")}</h2>
+    <InShort sentences={result.in_short} section="matching" />
     <PendingNote response={result} />
     <p className="match-note">{tf("Your chart is read on {first}, the other chart on {second}.", { first: sideOf(first.side), second: sideOf(second.side) })}</p>
     <table className="match-table">

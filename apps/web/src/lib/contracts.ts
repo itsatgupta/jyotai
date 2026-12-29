@@ -331,6 +331,7 @@ export type DetailedComposedAnswer = ComposedAnswer & {
   rule_review_types?: RuleReviewType[];
   /** NEXT-V150: absent from an older API and from a guard or one-line reply. */
   texts_say?: TextsSay | null;
+  in_short?: string[];
   plain_words?: PlainWordsExplanation;
   /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
    * when a view may come; single-use, exchanged for the view after the answer is shown. */
@@ -666,6 +667,7 @@ export type MatchingReply = { kind: "child" | "health" | "advice" | "mars" | "ra
 export type ShownReading = { reading_id: string; koota?: KootaId | null; text: string; label: string; reviewed_on?: string; sources: string[] };
 export type MatchingResponse = {
   localization?: Localization;
+  in_short?: string[];
   response_version: string;
   calculation_version: string;
   methodology: Record<string, string>;
@@ -710,6 +712,7 @@ export type YogaSource = { source_id: string; work: string; locator: string; quo
 
 export type YogasResponse = {
   localization?: Localization;
+  in_short?: string[];
   response_version: string;
   calculation_version: string;
   domain?: "career" | "wealth" | null;
@@ -759,6 +762,7 @@ export type VargaChartShown = {
 
 export type VargasResponse = {
   localization?: Localization;
+  in_short?: string[];
   response_version: string;
   calculation_version: string;
   lead: string;
@@ -808,6 +812,7 @@ export type ShownTransitReading = { reading_id: string; body: string; house_from
 
 export type TransitsResponse = {
   localization?: Localization;
+  in_short?: string[];
   response_version: string;
   calculation_version: string;
   instant_utc: string;
@@ -843,6 +848,8 @@ export type DashaTimelineResponse = {
 export type TextsSayItem = { kind: string; reading_id: string; heading?: string | null; text: string; label: string; reviewed_on?: string; periods?: string[] };
 /** NEXT-V160: "Your house lords", POST /api/v1/house-lords. */
 export type HouseLordShown = { house: number; planet: string; placement_house: number; heading: string; readings: TextsSayItem[]; note?: string | null };
-export type HouseLordsResponse = { response_version: string; readings_release: string; lead: string; note: string; lords: HouseLordShown[]; localization?: Localization };
+export type HouseLordsResponse = { in_short?: string[]; response_version: string; readings_release: string; lead: string; note: string; lords: HouseLordShown[]; localization?: Localization };
 export type TextsSayGroup = { scope: "area" | "chart"; title: string; note?: string | null; items: TextsSayItem[] };
 export type TextsSay = { response_version: string; lead?: string | null; groups: TextsSayGroup[] };
+// NEXT-V180: "In short" for the birth chart and the Dasha timeline.
+export type InShortResponse = { chart: string[]; dasha: string[]; localization?: Localization };

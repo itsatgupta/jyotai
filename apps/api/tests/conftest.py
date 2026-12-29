@@ -45,6 +45,44 @@ def _no_keys_or_switches_from_the_shell(monkeypatch: pytest.MonkeyPatch) -> Iter
     yield
 
 
+# NEXT-V180: these modules (and the benchmark's replays) compare replies with the approved records
+# word for word; the records keep the app's former name, so they read the replies as recorded.
+# ``test_v180_brand.py`` proves that a reader gets the same reply with only the name changed.
+_READ_AS_RECORDED = frozenset(
+    {
+        "test_analyze_api",
+        "test_astro_view_01",
+        "test_children_guard_01",
+        "test_commentary_01",
+        "test_consultation_quality_benchmark",
+        "test_general_approval",
+        "test_hindi_01",
+        "test_hindi_02",
+        "test_launch_01",
+        "test_marriage",
+        "test_matching_01",
+        "test_next_matching_step0",
+        "test_next_yogas_step0",
+        "test_plain_words_01",
+        "test_timing_fix",
+        "test_transits_01",
+        "test_v123",
+        "test_v126",
+        "test_v140",
+        "test_v150_texts_say",
+        "test_vargas_01",
+    }
+)
+
+
+@pytest.fixture(autouse=True)
+def _replies_as_recorded(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    if request.module.__name__.rpartition(".")[2] in _READ_AS_RECORDED:
+        from astrologer.common import brand
+
+        monkeypatch.setattr(brand, "shown", lambda text, *, hindi=None: text)
+
+
 @pytest.fixture
 def no_general_approval(monkeypatch: pytest.MonkeyPatch, before_v140: None) -> None:
     """NEXT-GENERAL-APPROVAL: answers built as if the reviewer had approved none of the review
@@ -143,7 +181,26 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v170(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v180(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-V180: the app of release 1.7.0: no "In short", and the horoscope PDF without its cover,
+    contents and last page; the v60 baseline reproduces byte for byte."""
+    from astrologer.api import horoscope as api
+    from astrologer.application import horoscope, in_short
+    from astrologer.composition import horoscope_models
+
+    def none(section: str, sentences: object) -> tuple[str, ...]:
+        return ()
+
+    monkeypatch.setattr(in_short, "finished", none)
+    monkeypatch.setattr(horoscope, "fixed_in_short", none)
+    monkeypatch.setattr(horoscope, "_cover", lambda *_: None)
+    monkeypatch.setattr(api, "consultation_page", lambda *_: None)
+    frame = horoscope_models._NOT_SHOWN | {"contents", "in_short"}
+    monkeypatch.setattr(horoscope_models, "_NOT_SHOWN", frame)
+
+
+@pytest.fixture
+def before_v170(monkeypatch: pytest.MonkeyPatch, before_v180: None) -> Iterator[None]:
     """NEXT-V170: the app of release 1.6.0: the 10th lord in the 7th house paused (natal release
     v12); the v59 baseline reproduces byte for byte."""
     restore_v160_release(monkeypatch)

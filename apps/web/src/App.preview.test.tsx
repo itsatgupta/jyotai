@@ -23,7 +23,7 @@ function stubFetch() {
     calls.push({ url, init });
     const body = (value: unknown) => Promise.resolve({ ok: true, status: 200, json: async () => value } as Response);
     if (url.includes("consultation/forget")) return body({ status: "deleted" });
-    if (url.includes("consultation")) { consultations += 1; return body({ state: { consultation_id: `synthetic-consultation-${consultations}`, turn_id: crypto.randomUUID() }, analysis: null, reply: "Health, illness, longevity and medical questions are out of scope for JyotAI; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [] }); }
+    if (url.includes("consultation")) { consultations += 1; return body({ state: { consultation_id: `synthetic-consultation-${consultations}`, turn_id: crypto.randomUUID() }, analysis: null, reply: "Health, illness, longevity and medical questions are out of scope for AstroAtul; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [] }); }
     if (url.includes("locations")) return body({ results: [suggestion] });
     if (url.includes("insights/dashboard")) return body({ insights: [] });
     return body(context);
@@ -39,10 +39,10 @@ async function createChartAndAsk() {
   await screen.findByRole("option");
   fireEvent.click(screen.getByText("Gurugram, Haryana, India"));
   fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
-  await screen.findByRole("heading", { name: "Atul’s Vedic profile" });
+  await screen.findByRole("heading", { name: "Asha’s Vedic profile" });
   fireEvent.change(screen.getByLabelText("Your astrology question"), { target: { value: "How is my health?" } });
-  fireEvent.click(screen.getByRole("button", { name: "Ask JyotishAI" }));
-  await waitFor(() => expect(screen.getAllByText(/out of scope for JyotAI/).length).toBeGreaterThan(0));
+  fireEvent.click(screen.getByRole("button", { name: "Ask AstroAtul" }));
+  await waitFor(() => expect(screen.getAllByText(/out of scope for AstroAtul/).length).toBeGreaterThan(0));
 }
 
 function sentHeaders() {

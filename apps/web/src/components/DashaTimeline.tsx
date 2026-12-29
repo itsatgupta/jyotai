@@ -1,3 +1,4 @@
+import { InShort } from "./InShort";
 import { useEffect, useState } from "react";
 
 import "./DashaTimeline.css";
@@ -55,7 +56,7 @@ export function DashaTimelineList({ result }: { result: DashaTimelineResponse })
 }
 
 /** Fetched once per profile, inside the Dasha section. */
-export function DashaTimeline({ birth, asOf }: { birth: BirthInput; asOf: string }) {
+export function DashaTimeline({ birth, asOf, inShort }: { birth: BirthInput; asOf: string; inShort?: string[] }) {
   const [result, setResult] = useState<DashaTimelineResponse | "error" | null>(null);
   useEffect(() => {
     let active = true;
@@ -65,6 +66,7 @@ export function DashaTimeline({ birth, asOf }: { birth: BirthInput; asOf: string
   }, [birth, asOf]);
   return <section className="dasha-timeline" id="dasha-timeline" aria-labelledby="dasha-timeline-heading">
     <h4 id="dasha-timeline-heading">{t(TIMELINE_HEADING)}</h4>
+    <InShort sentences={inShort} section="dasha" />
     {result === "error" ? <p className="section-status" role="status">{t(TIMELINE_UNAVAILABLE)}</p> : result ? <DashaTimelineList result={result} /> : <p className="section-status">{t("Calculating your Dasha timeline…")}</p>}
   </section>;
 }

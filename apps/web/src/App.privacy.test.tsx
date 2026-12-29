@@ -13,7 +13,7 @@ let calls: Call[] = [];
 let forgetFails = false;
 
 function reply(id: string) {
-  return { state: { consultation_id: id, turn_id: crypto.randomUUID() }, analysis: null, reply: "Health, illness, longevity and medical questions are out of scope for JyotAI; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [] };
+  return { state: { consultation_id: id, turn_id: crypto.randomUUID() }, analysis: null, reply: "Health, illness, longevity and medical questions are out of scope for AstroAtul; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [] };
 }
 
 function stubFetch() {
@@ -42,13 +42,13 @@ async function createChart() {
   await screen.findByRole("option");
   fireEvent.click(screen.getByText("Gurugram, Haryana, India"));
   fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
-  await screen.findByRole("heading", { name: "Atul’s Vedic profile" });
+  await screen.findByRole("heading", { name: "Asha’s Vedic profile" });
 }
 
 async function ask(question: string) {
   fireEvent.change(screen.getByLabelText("Your astrology question"), { target: { value: question } });
-  fireEvent.click(screen.getByRole("button", { name: "Ask JyotishAI" }));
-  await waitFor(() => expect(screen.getAllByText(/out of scope for JyotAI/).length).toBeGreaterThan(0));
+  fireEvent.click(screen.getByRole("button", { name: "Ask AstroAtul" }));
+  await waitFor(() => expect(screen.getAllByText(/out of scope for AstroAtul/).length).toBeGreaterThan(0));
 }
 
 describe("consent before the first chart", () => {
@@ -57,7 +57,7 @@ describe("consent before the first chart", () => {
   it("shows the notice first, sends nothing, and shows the form only after agreeing", () => {
     const storage = installStorage();
     render(<App />);
-    const notice = screen.getByRole("region", { name: "How JyotAI uses your details" });
+    const notice = screen.getByRole("region", { name: "How AstroAtul uses your details" });
     for (const term of ["What is used", "Why", "How long it is kept", "Who else receives it"]) expect(within(notice).getByText(term)).toBeInTheDocument();
     expect(within(notice).getByText(/deleted after 30 minutes/)).toBeInTheDocument();
     expect(within(notice).getByText(/sent to Geoapify/)).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("consent before the first chart", () => {
 
     expect(storage.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);
     expect(screen.getByLabelText("Date of Birth")).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "How JyotAI uses your details" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "How AstroAtul uses your details" })).not.toBeInTheDocument();
   });
 
   it("asks again when the notice version changed", () => {
@@ -122,7 +122,7 @@ describe("disclaimer in the footer and on the About page", () => {
     expect(within(about).getByRole("heading", { name: "Disclaimer" })).toBeInTheDocument();
     expect(within(about).getByText(/interpretive tradition, not a science/)).toBeInTheDocument();
     expect(within(about).getByText(/does not give medical, mental-health, legal, financial or investment advice/)).toBeInTheDocument();
-    expect(within(about).getByText("JyotAI does not predict, and will not hint at, the sex of a child.")).toBeInTheDocument();
+    expect(within(about).getByText("AstroAtul does not predict, and will not hint at, the sex of a child.")).toBeInTheDocument();
     expect(within(about).getByText(/Tele-MANAS on 14416/)).toBeInTheDocument();
     expect(within(about).getByRole("heading", { name: "Your data" })).toBeInTheDocument();
     expect(within(about).queryByText(/draft|pending legal review/i)).not.toBeInTheDocument();
@@ -165,7 +165,7 @@ describe("Delete my data", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Yes, delete my data" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent("Your data has been deleted. This browser holds no JyotAI data, and the server has deleted this browser's consultation context.");
+    expect(await screen.findByRole("status")).toHaveTextContent("Your data has been deleted. This browser holds no AstroAtul data, and the server has deleted this browser's consultation context.");
     expect(forgetCalls()).toHaveLength(1);
     const [forget] = forgetCalls();
     expect(forget.init?.method).toBe("POST");
@@ -174,10 +174,10 @@ describe("Delete my data", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "light");
 
     goTo("#top");
-    expect(screen.queryByRole("heading", { name: "Atul’s Vedic profile" })).not.toBeInTheDocument();
-    expect(screen.queryByText(/out of scope for JyotAI/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Asha’s Vedic profile" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/out of scope for AstroAtul/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "I agree, continue" })).toBeInTheDocument();
-    expect(screen.queryByText("Atul")).not.toBeInTheDocument();
+    expect(screen.queryByText("Asha")).not.toBeInTheDocument();
   });
 
   it("still clears the browser when the server cannot be reached, and says so", async () => {
@@ -200,7 +200,7 @@ describe("Delete my data", () => {
     expect(forgetCalls()).toHaveLength(0);
     expect(storage.get(CONSENT_STORAGE_KEY)).toBe(CONSENT_VERSION);
     goTo("#top");
-    expect(screen.getByRole("heading", { name: "Atul’s Vedic profile" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Asha’s Vedic profile" })).toBeInTheDocument();
   });
 
   it("makes no server call when this page started no consultation", async () => {

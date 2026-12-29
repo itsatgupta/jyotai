@@ -26,6 +26,7 @@ from datetime import date
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Final, Literal
 
+from astrologer.application.in_short import yogas_in_short
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.derived_facts import DEBILITATION_SIGNS, EXALTATION_SIGNS, SIGN_RULERS
 from astrologer.astrology.ephemeris import CelestialBody
@@ -671,6 +672,8 @@ def build_yogas(
     )
     return YogasResponse(
         domain=domain,
+        # Beside an answer, the answer has its own summary.
+        in_short=yogas_in_short([yoga.name for yoga in shown], readings) if domain is None else (),
         lead=lead,
         yogas=shown,
         notes=notes,

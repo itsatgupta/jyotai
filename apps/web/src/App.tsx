@@ -16,13 +16,13 @@ import type { Language } from "./lib/i18n";
 import { PreviewBadge } from "./components/PreviewBadge";
 import { About } from "./components/About";
 import { ConsultationNote, SiteLinks } from "./components/SiteLinks";
-import { APP_VERSION, FREE_SERVICE } from "./lib/site";
+import { APP_VERSION, FREE_SERVICE, TAGLINE } from "./lib/site";
 import type { DeleteOutcome } from "./components/About";
 import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { HoroscopeDownload } from "./components/HoroscopeDownload";
 import { MatchCharts } from "./components/MatchCharts";
-import { OrbitArtwork } from "./components/OrbitArtwork";
+import { Consultation } from "./components/Consultation";
 import { TransitsSection } from "./components/Transits";
 import { HouseLordsSection } from "./components/HouseLords";
 import { YogasSection } from "./components/Yogas";
@@ -104,7 +104,7 @@ export default function App() {
   return <main className="preview-app integrated-app" data-preview-theme={theme} data-consultation-view={consultationView && Boolean(context) && !aboutView && !showMatch} data-about-view={aboutView} data-match-view={showMatch}>
     <a className="preview-skip" href="#birth-profile">{t("Skip to birth details")}</a>
     <aside className="preview-sidebar" aria-label={t("Main navigation")}>
-      <a className="preview-brand" href="#top" aria-label={t("JyotishAI home")}><span className="brand-sigil" aria-hidden="true">✦</span><span>Jyotish<span>AI</span><small>{t("CELESTIAL ATLAS")}</small></span></a>
+      <a className="preview-brand" href="#top" aria-label={t("AstroAtul home")}><img className="brand-logo" src="/brand/logo-wide-small.webp" width={480} height={143} alt="" /></a>
       <div className="sidebar-caption">{t("YOUR SPACE")}</div>
       <nav className="sidebar-nav" aria-label={t("Dashboard sections")}>
         <a href="#top" onClick={() => { setConsultationView(false); setAboutView(false); setMatchView(false); }}><span aria-hidden="true">◈</span> {t("Overview")}</a>
@@ -122,14 +122,15 @@ export default function App() {
         {aboutView && <About onDelete={deleteMyData} />}
         {showMatch && birth && <MatchCharts key={`match:${profileKey}:${deletions}:${language}`} birth={birth} profileName={profileName} />}
         <div className="app-views" hidden={aboutView || showMatch}>
-        <section className="preview-hero" aria-labelledby="hero-heading"><div className="hero-stars" aria-hidden="true"/><div className="hero-copy"><div className="hero-kicker"><span className="kicker-star">✦</span> {t("THE ART OF SEEING CLEARLY")}</div><h1 id="hero-heading">{t("A universe,")}<br/><em>{t("uniquely yours.")}</em></h1><p>{t("A luminous home for the geometry of your chart, the rhythm of planetary periods, and questions worth exploring with care.")}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div><div className="hero-art"><OrbitArtwork/><div className="orbit-caption">{t("ZODIAC ARTWORK · DECORATIVE ONLY")}</div></div><div className="hero-corner">✦ <span>{t("AS ABOVE")}<br/>{t("SO BELOW")}</span></div></section>
+        <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t("A luminous home for the geometry of your chart, the rhythm of planetary periods, and questions worth exploring with care.")}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div></section>
         {error && !questionError && <div className="notice error" role="alert"><strong>{t("We couldn’t create your chart.")}</strong><span>{error}</span></div>}
         {!context && !consented && <ConsentNotice onAgree={agree} />}
         {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
-        {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>{t("Edit birth details")}</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}:${language}`} context={context} active={workspaceTab} onActiveChange={setWorkspaceTab} /><HoroscopeDownload key={`download:${profileKey}:${language}`} birth={birth} asOf={asOf} /><HouseLordsSection key={`house-lords:${profileKey}:${deletions}:${language}`} birth={birth} /><YogasSection key={`yogas:${profileKey}:${deletions}:${language}`} birth={birth} /><TransitsSection key={`transits:${profileKey}:${deletions}:${language}`} birth={birth} /><GovernedInsights key={`insights:${profileKey}:${language}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} horoscope={{ birth, asOf }} /></div>}
+        {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>{t("Edit birth details")}</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}:${language}`} context={context} asOf={asOf} active={workspaceTab} onActiveChange={setWorkspaceTab} /><HoroscopeDownload key={`download:${profileKey}:${language}`} birth={birth} asOf={asOf} /><HouseLordsSection key={`house-lords:${profileKey}:${deletions}:${language}`} birth={birth} /><YogasSection key={`yogas:${profileKey}:${deletions}:${language}`} birth={birth} /><TransitsSection key={`transits:${profileKey}:${deletions}:${language}`} birth={birth} /><GovernedInsights key={`insights:${profileKey}:${language}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} horoscope={{ birth, asOf }} /></div>}
+          {!(consultationView && context) && <Consultation id="personal-consultation" />}
         </div>
         {previewActive && <PreviewBadge />}
-        <footer className="preview-footer"><span>✦ JyotishAI <small className="app-version">{APP_VERSION}</small></span><p>{t("Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations")}</p><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={aboutView ? "About" : showMatch ? "Match two charts" : consultationView && context ? "Consultation" : context ? "Your chart" : "Welcome"} /></nav></footer>
+        <footer className="preview-footer"><span>✦ AstroAtul <small className="app-version">{APP_VERSION}</small></span><p>{t("Sidereal Vedic methodology · Lahiri ayanamsa · deterministic calculations")}</p><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={aboutView ? "About" : showMatch ? "Match two charts" : consultationView && context ? "Consultation" : context ? "Your chart" : "Welcome"} /></nav></footer>
       </div>
     </div>
   </main>;

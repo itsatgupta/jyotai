@@ -5,7 +5,7 @@ import { t } from "../lib/i18n";
 // browser and notice version. Nothing is sent anywhere until the person agrees.
 export function ConsentNotice({ onAgree }: { onAgree: () => void }) {
   return <section className="birth-section consent-section" id="birth-profile" aria-labelledby="consent-heading">
-    <div className="section-intro"><span className="eyebrow">{t("Before your first chart")}</span><h2 id="consent-heading">{t("How JyotAI uses your details")}</h2><p>{t("Please read this short notice. Your chart is calculated only after you agree.")}</p></div>
+    <div className="section-intro"><span className="eyebrow">{t("Before your first chart")}</span><h2 id="consent-heading">{t("How AstroAtul uses your details")}</h2><p>{t("Please read this short notice. Your chart is calculated only after you agree.")}</p></div>
     <div className="birth-card consent-card">
       <dl className="consent-list">{CONSENT_ITEMS.map((item) => <div key={item.term}><dt>{t(item.term)}</dt><dd>{t(item.detail)}</dd></div>)}</dl>
       <p className="consent-disclaimer">{t(DISCLAIMER_SHORT)}</p>

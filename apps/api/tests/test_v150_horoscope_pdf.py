@@ -15,6 +15,7 @@ from astrologer.api import horoscope as api
 from astrologer.application import horoscope as content
 from astrologer.application.horoscope import english_violation, hindi_violations
 from astrologer.application.horoscope_render import can_show, render_horoscope
+from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.horoscope_models import (
     ChartsBlock,
@@ -92,7 +93,7 @@ def test_the_pdf_is_sent_to_the_browser_and_kept_nowhere(client: TestClient, lan
     assert reply.status_code == 200
     assert reply.headers["content-type"] == "application/pdf"
     assert reply.headers["cache-control"] == "no-store"
-    name = "jyotai-horoscope-hindi.pdf" if language == "hi" else "jyotai-horoscope.pdf"
+    name = "astroatul-horoscope-hindi.pdf" if language == "hi" else "astroatul-horoscope.pdf"
     assert reply.headers["content-disposition"] == f'attachment; filename="{name}"'
     reader = PdfReader(io.BytesIO(reply.content))
     text = "\n".join(page.extract_text() for page in reader.pages)
@@ -110,7 +111,7 @@ def test_the_pdf_is_sent_to_the_browser_and_kept_nowhere(client: TestClient, lan
             "Please note",
         ):
             assert heading in text, heading
-        assert text.count("Calculated by JyotAI; no AI is used") == len(reader.pages) + 1
+        assert text.count("Calculated by AstroAtul; no AI is used") == len(reader.pages)
     else:
         assert re.search("[\u0900-\u097f]", text)
     assert "New Delhi" not in str(reader.metadata) and "1990" not in str(reader.metadata.title)
@@ -219,7 +220,9 @@ def test_the_hindi_pdf_is_all_hindi(
 def test_the_disclaimer_is_in_it(documents: dict[tuple[str, str], HoroscopeDocument]) -> None:
     for (_, language), document in documents.items():
         texts = set(document.strings())
-        assert set(DISCLAIMER_LINES if language == "en" else DISCLAIMER_LINES.values()) <= texts
+        assert set(DISCLAIMER_LINES if language == "en" else DISCLAIMER_LINES.values()) <= {
+            as_approved(text) for text in texts
+        }
 
 
 def test_a_reading_that_fails_a_guard_is_left_out(
@@ -256,7 +259,7 @@ def test_a_hindi_text_that_fails_its_guard_gives_the_english_pdf(
     monkeypatch.setattr(content, "hindi_violations", lambda text: ["hindi_fear:x"])
     reply = client.post("/api/v1/horoscope/pdf", json=_body(language="hi"))
     assert reply.status_code == 200
-    assert 'filename="jyotai-horoscope.pdf"' in reply.headers["content-disposition"]
+    assert 'filename="astroatul-horoscope.pdf"' in reply.headers["content-disposition"]
 
 
 @pytest.mark.parametrize("name", ["Zyxwv Synthetic", "कल्पित नाम", "தமிழ் பெயர்", "Emoji 🪐"])
@@ -272,7 +275,7 @@ def test_no_birth_detail_reaches_a_log(
     logged = caplog.text + " ".join(str(record.args) for record in caplog.records)
     for private in ("1990", "10:30", "28.6139", "77.209", "Synthetic-Place-Q", "Kolkata", name):
         assert private not in logged, private
-    text = PdfReader(io.BytesIO(reply.content)).pages[0].extract_text()
+    text = PdfReader(io.BytesIO(reply.content)).pages[2].extract_text()
     assert ("letters this PDF cannot show" in text) is (not can_show(name))
 
 

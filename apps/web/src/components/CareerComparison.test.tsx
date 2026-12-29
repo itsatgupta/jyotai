@@ -21,7 +21,7 @@ function column(year: number, applies: boolean): CareerYearColumn {
 
 const comparison: CareerYearComparison = {
   view_version: "comparison-view-v1", comparison_mode: "SIDE_BY_SIDE", ranking_status: "unsupported", unit: "calendar_year", years: [2027, 2028],
-  direct: [sentence("I can't rank 2027 against 2028 for your career: JyotishAI has no reviewed method for ranking periods."), sentence("A reviewed timing indication applies in 2027 and none applies in 2028.")],
+  direct: [sentence("I can't rank 2027 against 2028 for your career: AstroAtul has no reviewed method for ranking periods."), sentence("A reviewed timing indication applies in 2027 and none applies in 2028.")],
   differences: [sentence("In 2027 your calculated Vimshottari periods are the Moon Mahadasha.", "fact"), sentence("In 2028, no reviewed timing indication applies."), sentence(ABSENCE)],
   natal_shared: [sentence("Your 10th lord is Venus, in your 10th house.", "fact")],
   columns: [column(2027, true), column(2028, false)],

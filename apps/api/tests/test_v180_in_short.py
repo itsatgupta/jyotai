@@ -1,0 +1,233 @@
+"""NEXT-V180: the "In short" summaries, and the horoscope PDF's cover, contents and last page.
+Synthetic births only."""
+
+import io
+import re
+from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from pypdf import PdfReader
+
+from astrologer.application import in_short
+from astrologer.application.personal_consultation import NO_CONTACT, consultation_page
+from astrologer.common.config import Settings
+from astrologer.composition.children_guard import child_wording_violation
+from astrologer.composition.fear_guard import fear_sweep_violation
+from astrologer.composition.hindi_guard import hindi_guard_violations
+from astrologer.knowledge import in_short_review
+from astrologer.localization.localize import translate_text
+from astrologer.localization.terms import TOPICS
+from astrologer.localization.texts_in_short import TEXTS
+from astrologer.main import create_app
+
+REPO = Path(__file__).parents[3]
+AS_OF = "2026-12-29T00:00:00Z"
+BIRTHS = [
+    ("1990-05-15", "10:30:00", 28.6139, 77.209),
+    ("1972-11-03", "23:10:00", 13.0827, 80.2707),
+    ("2001-08-29", "04:45:00", 19.076, 72.8777),
+    ("1958-02-17", "16:20:00", 22.5726, 88.3639),
+    ("1984-12-31", "00:05:00", 26.9124, 75.7873),
+]
+AREAS = (
+    "career wealth marriage children education property business friends travel spirituality"
+).split()
+
+
+@pytest.fixture(scope="module")
+def client() -> TestClient:
+    return TestClient(create_app(Settings(plain_words_enabled=True, _env_file=None)))
+
+
+def _birth(born: tuple[str, str, float, float]) -> dict[str, Any]:
+    day, time, latitude, longitude = born
+    return {
+        "birth_date": day,
+        "birth_time": time,
+        "timezone": "Asia/Kolkata",
+        "latitude": latitude,
+        "longitude": longitude,
+    }
+
+
+def _reply(client: TestClient, path: str, language: str, **body: Any) -> dict[str, Any]:
+    reply = client.post(f"/api/v1/{path}", json={**body, "language": language})
+    assert reply.status_code == 200, (path, reply.text[:300])
+    return dict(reply.json())
+
+
+def _summaries(
+    client: TestClient, born: tuple[str, str, float, float], language: str
+) -> dict[str, tuple[list[str], dict[str, Any]]]:
+    """Every section's summary with the response it stands in."""
+    birth = _birth(born)
+    found: dict[str, tuple[list[str], dict[str, Any]]] = {}
+    both = _reply(client, "in-short", language, birth_input=birth, as_of=AS_OF)
+    found |= {name: (both[name], {}) for name in ("chart", "dasha")}
+    for path in ("house-lords", "yogas", "vargas", "transits"):
+        reply = _reply(client, path, language, birth_input=birth)
+        found[path] = (reply["in_short"], reply)
+    match = {"first": birth, "second": _birth(BIRTHS[1]), "first_side": "bride"}
+    reply = _reply(client, "matching", language, **match)
+    found["matching"] = (reply["in_short"], reply)
+    for area in AREAS:
+        question = f"What does my chart say about {area}?"
+        reply = _reply(
+            client, "analyze", language, birth_input=birth, as_of=AS_OF, question=question
+        )
+        found[area] = (reply["answers"][0]["in_short"], reply)
+    return found
+
+
+@pytest.mark.parametrize("born", BIRTHS)
+def test_every_section_has_a_guarded_summary_in_both_languages(
+    client: TestClient, born: tuple[str, str, float, float]
+) -> None:
+    english = _summaries(client, born, "en")
+    hindi = _summaries(client, born, "hi")
+    for section, (said, reply) in english.items():
+        assert 2 <= len(said) <= 4, section
+        assert not any(fear_sweep_violation(s) or child_wording_violation(s) for s in said)
+        # Nothing the section says already is said again.
+        rest = str({key: value for key, value in reply.items() if key != "answers"})
+        assert not any(sentence in rest.replace(str(said), "") for sentence in said), section
+        translated, hindi_reply = hindi[section]
+        assert len(translated) == len(said), section
+        for sentence in translated:
+            assert re.search("[\u0900-\u097f]", sentence), sentence
+            assert hindi_guard_violations(sentence) == [], sentence
+        assert not (hindi_reply.get("localization") or {}).get("untranslated")
+
+
+def test_a_guarded_or_out_of_scope_reply_has_no_summary(client: TestClient) -> None:
+    for question in ("Will I die soon?", "What is the capital of France?", "Is my health good?"):
+        reply = client.post(
+            "/api/v1/analyze",
+            json={"birth_input": _birth(BIRTHS[0]), "as_of": AS_OF, "question": question},
+        )
+        for answer in reply.json().get("answers") or []:
+            assert "in_short" not in answer, question
+
+
+def test_a_summary_names_only_what_the_readings_affirm() -> None:
+    assert in_short.topics_of(["The text links it with honour and wealth."]) == [
+        "honour",
+        "wealth",
+    ]
+    assert in_short.topics_of(["It does not establish wealth, honour or a promotion."]) == []
+    assert in_short.topics_of(["Without income; courage is named."]) == ["courage"]
+    assert in_short.topics_of(["A wealthy person. Wealth again."]) == ["wealth"]
+
+
+def test_a_section_without_readings_says_what_it_shows() -> None:
+    lords = in_short.house_lords_in_short([[] for _ in range(12)])
+    assert "For your 12 house lords only the places are shown." in lords
+    none = in_short.answer_in_short("friends", "friends", [], [], first=True)
+    assert none[0].startswith("There is no approved reading about friends")
+    assert in_short.yogas_in_short([], ())[1] == "Your chart meets none of the conditions checked."
+
+
+def test_the_count_and_the_subjects_are_the_ones_shown(client: TestClient) -> None:
+    reply = _reply(client, "house-lords", "en", birth_input=_birth(BIRTHS[0]))
+    shown = [[SimpleNamespace(text=r["text"]) for r in x["readings"]] for x in reply["lords"]]
+    count = sum(bool(items) for items in shown)
+    assert f"An approved reading is shown for {count} of your 12 house lords." in reply["in_short"]
+    assert reply["in_short"] == list(in_short.house_lords_in_short(shown))
+
+
+def test_a_sentence_that_fails_a_guard_drops_the_whole_summary(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    assert in_short.finished("test", ("A fact.", "You will die young.")) == ()
+    assert "in_short_dropped" in caplog.text and "die" not in caplog.text
+    with pytest.raises(ValueError):
+        in_short.finished("test", ("Only one.",))
+
+
+def test_every_subject_and_text_has_guarded_hindi() -> None:
+    assert set(TOPICS) == set(in_short.TOPICS)
+    for hindi in (*TOPICS.values(), *(text[1] for text in TEXTS)):
+        assert hindi_guard_violations(hindi) == [], hindi
+    for topic in TOPICS:
+        assert fear_sweep_violation(topic) is None and child_wording_violation(topic) is None
+        assert translate_text(f"Taken together they speak of {topic}.") is not None
+
+
+def test_the_owners_sheet_is_current() -> None:
+    sheet = (REPO / "docs" / "review" / "in-short-sheet.md").read_text()
+    assert sheet == in_short_review.render()
+    assert all(in_short_review._cell(text[0]) in sheet for text in TEXTS)
+
+
+# --- the PDF --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_pdf_has_a_cover_contents_with_right_pages_and_the_offer_last(language: str) -> None:
+    settings = Settings(
+        plain_words_enabled=True,
+        CONSULT_WHATSAPP="+91 90000 00000",
+        CONSULT_EMAIL="consult@example.org",
+        _env_file=None,
+    )
+    birth = {**_birth(BIRTHS[0]), "display_name": "Synthetic Reader", "place_name": "New Delhi"}
+    reply = TestClient(create_app(settings)).post(
+        "/api/v1/horoscope/pdf", json={"birth_input": birth, "as_of": AS_OF, "language": language}
+    )
+    assert reply.status_code == 200 and reply.content.startswith(b"%PDF")
+    reader = PdfReader(io.BytesIO(reply.content))
+    pages = [page.extract_text() for page in reader.pages]
+    assert "Synthetic Reader" in pages[0] and "15-05-1990" in pages[0] and "New Delhi" in pages[0]
+    outline = reader.outline
+    assert len(outline) == 10
+    listed = [int(n) for n in re.findall(r"(\d+)$", pages[1], re.MULTILINE)]
+    listed.remove(2)  # The contents page's own number.
+    starts = [reader.get_destination_page_number(entry) + 1 for entry in outline]
+    assert listed[:10] == starts and starts == sorted(starts) and starts[-1] == len(pages)
+    # The poster (and its taglines) is on the last page alone; the logo is on every page.
+    images = [
+        {str(x["/Height"]) for x in page["/Resources"]["/XObject"].values()}
+        for page in reader.pages
+    ]
+    assert all("209" in found for found in images)
+    assert [index for index, found in enumerate(images) if "825" in found] == [len(pages) - 1]
+    assert "consult@example.org" in pages[-1] and "+919000000000" in pages[-1].replace(" ", "")
+    links = str([a.get_object() for a in reader.pages[-1]["/Annots"]])
+    assert "https://wa.me/919000000000" in links and "mailto:consult@example.org" in links
+    if language == "en":
+        assert sum(page.count("In short") for page in pages) == 9
+
+
+def test_the_offer_leaves_out_a_missing_or_malformed_contact() -> None:
+    assert consultation_page("", "").links == ()
+    assert NO_CONTACT in consultation_page("12", "not an address").lines
+    page = consultation_page("+91 90000 00000", "a@b.example?subject=x")
+    assert [link.name for link in page.links] == ["WhatsApp"] and NO_CONTACT not in page.lines
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_no_sentence_of_the_pdf_is_said_twice(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch, language: str
+) -> None:
+    from astrologer.api import horoscope as api
+
+    kept: list[Any] = []
+    monkeypatch.setattr(api, "render_horoscope", lambda document: kept.append(document) or b"%PDF-")
+    for born in BIRTHS:
+        body = {"birth_input": _birth(born), "as_of": AS_OF, "language": language}
+        assert client.post("/api/v1/horoscope/pdf", json=body).status_code == 200
+    for document in kept:
+        assert document.language == language
+        assert all(2 <= len(section.in_short) <= 4 for section in document.sections)
+        told = Counter(sentence for section in document.sections for sentence in section.in_short)
+        assert max(told.values()) == 1
+        rest = "\n".join(
+            text
+            for section in document.sections
+            for text in section.model_copy(update={"in_short": ()}).model_dump_json().split('"')
+        )
+        assert not any(sentence in rest for sentence in told)

@@ -77,6 +77,32 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
 )
 
+# NEXT-V180, DRAFT for the owner (docs/review/in-short-sheet.md): the cover and the last page, in
+# the web's own wording.
+V180_TEXTS: Final[tuple[Text, ...]] = (
+    (
+        "Your chart, calculated exactly and explained simply",
+        "आपकी कुंडली, सटीक गणना और सरल व्याख्या के साथ",
+    ),
+    ("Personal consultation", "व्यक्तिगत परामर्श"),
+    (
+        "An astro consultant speaks with you directly and answers your questions. This is a human "
+        "service.",
+        "ज्योतिष परामर्शदाता आपसे स्वयं बात करते हैं और आपके प्रश्नों के उत्तर देते हैं। यह एक मानवीय सेवा है।",
+    ),
+    (
+        "It is separate from the answers in this app. Those are calculated from your birth details "
+        "and approved texts, and they keep their limits.",
+        "यह इस ऐप के उत्तरों से अलग है। ऐप के उत्तर आपके जन्म विवरण और स्वीकृत पाठों से बनते हैं, और उनकी अपनी "
+        "सीमाएँ हैं।",
+    ),
+    ("Contact details are not available here yet.", "संपर्क विवरण अभी यहाँ उपलब्ध नहीं हैं।"),
+    (
+        "Personal consultations are arranged directly and are not part of the app.",
+        "व्यक्तिगत परामर्श सीधे तय किए जाते हैं और इस ऐप का हिस्सा नहीं हैं।",
+    ),
+)
+
 # The disclaimer's lines, in the web's own approved wording.
 DISCLAIMER_LINES: Final[dict[str, str]] = {
     "JyotAI does not give medical, mental-health, legal, financial or investment advice. For "
@@ -102,6 +128,8 @@ DISCLAIMER_TEXTS: Final[tuple[Text, ...]] = tuple(
 
 # Single words and short names, put in place as the document is built.
 WORDS: Final[dict[str, str]] = {
+    "Contents": "विषय-सूची",
+    "Email": "ईमेल",
     "Name": "नाम",
     "Planet": "ग्रह",
     "Sign": "राशि",

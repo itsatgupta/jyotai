@@ -1,4 +1,4 @@
-// NEXT-V170 (owner's brief, 2026-12-28): JyotAI is a free community service. The app version, and
+// NEXT-V170 (owner's brief, 2026-12-28): AstroAtul is a free community service. The app version, and
 // the owner's contact links. The contacts come from the build's environment (vite.config.ts names
 // the only three variables read); a missing or malformed one hides its link. Every link opens the
 // reader's own WhatsApp or email app with a short message they can change before sending: the app
@@ -15,9 +15,13 @@ export type PageName = "Welcome" | "Your chart" | "Consultation" | "Match two ch
 /** "v1.7.0": package.json's version. */
 export const APP_VERSION = `v${__APP_VERSION__}`;
 
-export const FREE_SERVICE = "JyotAI is a free community service. It has no ads and takes no payments.";
+export const FREE_SERVICE = "AstroAtul is a free community service. It has no ads and takes no payments.";
 export const CONSULTATION_NOTE = "Personal consultations are arranged directly and are not part of the app.";
-const CONSULTATION_MESSAGE = "Hello, I found this contact in the JyotAI app. I would like to know about a personal consultation.";
+export const TAGLINE = "Your chart, calculated exactly and explained simply";
+export const CONSULTATION_OFFER = "An astro consultant speaks with you directly and answers your questions. This is a human service.";
+export const CONSULTATION_APART = "It is separate from the answers in this app. Those are calculated from your birth details and approved texts, and they keep their limits.";
+export const CONSULTATION_NO_CONTACT = "Contact details are not available here yet.";
+const CONSULTATION_MESSAGE = "Hello, I found this contact in the AstroAtul app. I would like to know about a personal consultation.";
 const FEEDBACK_HINT = "Please do not include birth details.";
 
 const EMAIL = /^[^\s@<>?&"',;:]+@[^\s@<>?&"',;:]+\.[^\s@<>?&"',;:]+$/;
@@ -45,15 +49,15 @@ export function consultationLinks(contacts: SiteContacts): SiteLink[] {
   const message = t(CONSULTATION_MESSAGE);
   const links: SiteLink[] = [];
   if (number) links.push({ id: "consult-whatsapp", label: t(address ? "Personal consultation (WhatsApp)" : "Personal consultation"), href: `https://wa.me/${number}?text=${encodeURIComponent(message)}` });
-  if (address) links.push({ id: "consult-email", label: t(number ? "Personal consultation (email)" : "Personal consultation"), href: mailto(address, t("JyotAI: personal consultation"), message) });
+  if (address) links.push({ id: "consult-email", label: t(number ? "Personal consultation (email)" : "Personal consultation"), href: mailto(address, t("AstroAtul: personal consultation"), message) });
   return links;
 }
 
 export function feedbackLink(contacts: SiteContacts, page: PageName, language: Language): string | null {
   const address = email(contacts.feedbackEmail);
   if (!address) return null;
-  const lines = [`JyotAI ${APP_VERSION}`, tf("Page: {page}", { page: t(page) }), tf("Language: {language}", { language: language === "hi" ? "हिंदी" : "English" }), t(FEEDBACK_HINT), "", t("My feedback:"), ""];
-  return mailto(address, tf("JyotAI feedback ({version})", { version: APP_VERSION }), lines.join("\r\n"));
+  const lines = [`AstroAtul ${APP_VERSION}`, tf("Page: {page}", { page: t(page) }), tf("Language: {language}", { language: language === "hi" ? "हिंदी" : "English" }), t(FEEDBACK_HINT), "", t("My feedback:"), ""];
+  return mailto(address, tf("AstroAtul feedback ({version})", { version: APP_VERSION }), lines.join("\r\n"));
 }
 
 /** The contacts of this build. */

@@ -5,6 +5,7 @@ import { api } from "../lib/api";
 import type { BirthInput, HouseLordsResponse } from "../lib/contracts";
 import { t, textLanguage } from "../lib/i18n";
 import { labelText } from "../lib/labels";
+import { InShort } from "./InShort";
 import { PendingNote } from "./Reading";
 
 // NEXT-V160 (owner's brief, 2026-12-28): the lord of each house, the house it is in and what the
@@ -19,6 +20,7 @@ function isHouseLords(value: unknown): value is HouseLordsResponse {
 export function HouseLordsList({ result }: { result: HouseLordsResponse }) {
   return <div className="house-lords" data-response={result.response_version} data-release={result.readings_release}>
     <PendingNote response={result} />
+    <InShort sentences={result.in_short} section="house-lords" />
     <p className="house-lords-lead">{result.lead} <a href="#about-review-labels">{t("What the review labels mean")}</a></p>
     <ol className="house-lords-list">{result.lords.map((lord) => <li key={lord.house} className="house-lord" data-house={lord.house} data-placement={lord.placement_house}>
       <h3>{lord.heading}</h3>

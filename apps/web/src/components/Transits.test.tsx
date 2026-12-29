@@ -25,8 +25,8 @@ export const transits: TransitsResponse = {
     planet("jupiter", "Jupiter", "Leo", 5, 10, { retrograde: true, moon_line: "Jupiter is moving through the 10th sign from your Moon, from 31 Oct 2026 to 25 Jan 2027." }),
   ],
   planets: [planet("sun", "The Sun", "Sagittarius", 9, 2), planet("rahu", "Rahu", "Capricorn", 10, 3, { retrograde: true })],
-  notes: ["JyotAI shows where the planets are moving as calculated facts. It gives no verdict or advice on any transit, and the order of the planets says nothing about any of them."],
-  plain_words: { template_version: "transits-panel-v1", label: "Prepared by JyotAI from the transits above with fixed texts, without AI; the calculated facts are the source of truth.", model_id: "none", paragraphs: [
+  notes: ["AstroAtul shows where the planets are moving as calculated facts. It gives no verdict or advice on any transit, and the order of the planets says nothing about any of them."],
+  plain_words: { template_version: "transits-panel-v1", label: "Prepared by AstroAtul from the transits above with fixed texts, without AI; the calculated facts are the source of truth.", model_id: "none", paragraphs: [
     { topic: "basis", text: "Your Lagna is Aries and your Moon is in Scorpio in your birth chart." },
     { topic: "sign", heading: "Pisces: Saturn", text: "Counting from Aries as the 1st, Pisces is the 12th; counting from Scorpio as the 1st, it is the 5th." },
   ] },

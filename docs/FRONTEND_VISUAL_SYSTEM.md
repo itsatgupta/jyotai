@@ -227,6 +227,12 @@ build && npx vite preview`, which keeps the `/api` proxy): the dev server orders
 and several dev servers sharing one `node_modules/.vite` cache break each other. A person's
 review on a real device (below) remains the acceptance step.
 
+### Brand (NEXT-V180)
+
+The logo and poster are in `apps/web/public/brand/`; `src/brand.css` places them. The hero is dark in both themes (`--brand-night`) with the poster's
+artwork behind it. `--amber-200` to `--amber-600` carry the brand's gold. The whole poster, with its taglines, is used only in `components/Consultation.tsx`
+(tested). `scripts/visual/brand.mjs` checks the logo, the hero, the consultation section and each "In short" on phone and desktop, light and dark.
+
 ### Phone widths: no horizontal overflow (NEXT-CHILDREN-01, open item 21)
 
 `node scripts/visual/overflow.mjs [baseUrl]` (API + Vite) checks the landing page, every

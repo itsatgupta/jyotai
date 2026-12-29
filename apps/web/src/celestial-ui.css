@@ -1,4 +1,4 @@
-/* JyotishAI visual tokens. Every decorated surface has a theme-specific text pair. */
+/* AstroAtul visual tokens. Every decorated surface has a theme-specific text pair. */
 :root {
   --color-bg: var(--parchment-50);
   --color-surface: var(--parchment-0);

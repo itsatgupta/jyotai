@@ -101,6 +101,35 @@ DOMAINS: Final[dict[str, str]] = {
     "health": "स्वास्थ्य",
 }
 
+# NEXT-V180: the subjects an "In short" summary may name (``application.in_short``; DRAFT).
+TOPICS: Final[dict[str, str]] = {
+    "work": "काम",
+    "wealth": "धन",
+    "gains": "लाभ",
+    "honour": "मान-सम्मान",
+    "authority": "अधिकार",
+    "learning": "विद्या",
+    "intelligence": "बुद्धि",
+    "happiness": "सुख",
+    "courage": "साहस",
+    "virtue": "सदाचार",
+    "devotion": "भक्ति",
+    "dharma": "धर्म",
+    "patience": "धैर्य",
+    "speech": "वाणी",
+    "the arts": "कला",
+    "marriage": "विवाह",
+    "partnership": "साझेदारी",
+    "children": "संतान",
+    "family": "परिवार",
+    "friendship": "मित्रता",
+    "home": "घर",
+    "land": "भूमि",
+    "business": "व्यापार",
+    "travel": "यात्रा",
+    "fortune": "भाग्य",
+}
+
 ORDINAL_WORDS: Final[dict[str, int]] = {
     "first": 1,
     "second": 2,

@@ -78,6 +78,10 @@ class Settings(BaseSettings):
     # paraphrases, no language model) under every domain answer, for everyone.  Off by
     # default; with it off, only a request carrying the preview token gets the panel.
     plain_words_enabled: bool = Field(default=False, validation_alias="PLAIN_WORDS_ENABLED")
+    # NEXT-V180: the contacts on the horoscope PDF's last page, the same as the web build's; a
+    # missing or malformed one is left out (``application.personal_consultation``).
+    consult_whatsapp: str = Field(default="", validation_alias="CONSULT_WHATSAPP")
+    consult_email: str = Field(default="", validation_alias="CONSULT_EMAIL")
     llm_base_url: str = Field(default="http://localhost:1234/v1", validation_alias="LLM_BASE_URL")
     llm_model: str = Field(default="qwen", validation_alias="LLM_MODEL")
     llm_api_key: str | None = Field(default=None, validation_alias="LLM_API_KEY")

@@ -1,5 +1,5 @@
 /*
- * JyotAI design tokens: the only file allowed to contain colour literals
+ * AstroAtul design tokens: the only file allowed to contain colour literals
  * (guarded by src/theme/tokens.test.ts).
  *
  * Palette intent (NEXT-UI-AMBER, NEXT-UI-VIOLET-01): saffron / amber / gold is
@@ -27,14 +27,17 @@
   --indigo-100: #e2e4f0;
   --indigo-50: #f1f2f8;
 
-  /* Amber / gold: primary accent, brass, diya light */
+  /* The poster's dark ground, behind the hero in both themes (NEXT-V180) */
+  --brand-night: #2a1a10;
+
+  /* Amber / gold: primary accent, the gold of the owner's logo and poster (NEXT-V180) */
   --amber-50: #fff8e6;
   --amber-100: #fdedc7;
-  --amber-200: #f9dc98;
-  --amber-300: #f4c566;
-  --amber-400: #eeae3d;
-  --amber-500: #d9941f;
-  --amber-600: #b87714;
+  --amber-200: #f6dd9f;
+  --amber-300: #ecc772;
+  --amber-400: #dfab45;
+  --amber-500: #c98f2b;
+  --amber-600: #a87520;
   --amber-700: #8f5a10;
   --amber-800: #6a420f;
   --amber-900: #44290a;

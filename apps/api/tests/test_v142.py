@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from astrologer.common.brand import as_approved
 from astrologer.composition.hindi_guard import hindi_guard_violations
 from astrologer.knowledge import gentle_wordings as g
 from astrologer.knowledge.owner_approval import (
@@ -58,7 +59,7 @@ def test_the_label_is_the_owners_in_both_languages() -> None:
     assert OWNER_FINAL_LABEL == "Owner-approved, not independently certified"
     label = translate_text(OWNER_FINAL_LABEL)
     assert label is not None and label[0] == HINDI_LABEL
-    web = (REPO / "apps/web/src/lib/hindi.ts").read_text("utf-8")
+    web = as_approved((REPO / "apps/web/src/lib/hindi.ts").read_text("utf-8"))
     assert f'"{OWNER_FINAL_LABEL}": "{HINDI_LABEL}"' in web
     note = translate_text(g.RULE_NOTES[OWNER_FINAL])
     assert note is not None and not hindi_guard_violations(note[0])

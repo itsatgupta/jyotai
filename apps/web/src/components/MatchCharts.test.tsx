@@ -25,14 +25,14 @@ export const matching: MatchingResponse = {
   total_line: "Total: 16.5 of 36 points.",
   total_note: "Traditional tables differ slightly between sources, so other software may show a point or so either way.",
   notes: [
-    "These are calculated points from the traditional tables. JyotAI gives no verdict on a match and no advice about marriage.",
-    "Each number is the table's, as published; JyotAI applies none of the exceptions some texts give for single kootas.",
+    "These are calculated points from the traditional tables. AstroAtul gives no verdict on a match and no advice about marriage.",
+    "Each number is the table's, as published; AstroAtul applies none of the exceptions some texts give for single kootas.",
     "Mars placement, as calculated facts: Mars's house counted from the Lagna, the Moon and Venus in each chart.",
     "What each koota and the total are traditionally read to mean is with the expert reviewer, Pandit Shastri, and is not shown until he approves it.",
   ],
   exceptions_applied: false,
   sources: [{ source_id: "s", title: "Gana Koota Analysis (OnlineJyotish)", url: "https://example.org/gana", accessed_on: "2026-12-13", cites: "A verse numbered 29.", note: "As printed." }],
-  plain_words: { template_version: "matching-panel-v1", label: "Prepared by JyotAI from the match above with fixed texts, without AI; the table is the source of truth.", model_id: "none", paragraphs: [{ topic: "koota", koota: "nadi", text: "Nadi: each nakshatra belongs to one of three nadis." }] },
+  plain_words: { template_version: "matching-panel-v1", label: "Prepared by AstroAtul from the match above with fixed texts, without AI; the table is the source of truth.", model_id: "none", paragraphs: [{ topic: "koota", koota: "nadi", text: "Nadi: each nakshatra belongs to one of three nadis." }] },
   interpretation_release: "jyotish.matching.interpretation@v1",
   readings: [],
 };
@@ -46,7 +46,7 @@ function stubFetch() {
     const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {};
     calls.push({ url, body });
     const payload = url.includes("locations") ? { results: [suggestion] }
-      : url.includes("matching") ? (body.question ? { ...matching, reply: { kind: "advice", text: "JyotAI does not advise whether to marry and gives no verdict on a match." } } : matching)
+      : url.includes("matching") ? (body.question ? { ...matching, reply: { kind: "advice", text: "AstroAtul does not advise whether to marry and gives no verdict on a match." } } : matching)
       : url.includes("insights/dashboard") ? { insights: [], evidence: [] } : context;
     return Promise.resolve({ ok: true, json: async () => payload });
   }));
@@ -115,7 +115,7 @@ describe("Match two charts", () => {
     fireEvent.change(screen.getByLabelText(MATCH_QUESTION_LABEL), { target: { value: "Should I marry her?" } });
     fireEvent.click(screen.getByRole("button", { name: "Ask" }));
     const status = await screen.findByRole("status");
-    expect(status).toHaveTextContent("Should I marry her? JyotAI does not advise whether to marry");
+    expect(status).toHaveTextContent("Should I marry her? AstroAtul does not advise whether to marry");
     const asked = calls.filter((item) => item.url.includes("/api/v1/matching")).at(-1);
     expect(asked?.body).toMatchObject({ question: "Should I marry her?", first_side: "bride" });
   });
@@ -134,7 +134,7 @@ describe("Match two charts in the app", () => {
     await screen.findByRole("option");
     fireEvent.click(screen.getByText("Gurugram, Haryana, India"));
     fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" }));
-    await screen.findByRole("heading", { name: "Atul’s Vedic profile" });
+    await screen.findByRole("heading", { name: "Asha’s Vedic profile" });
     const entry = screen.getByRole("link", { name: /Match two charts/ });
     expect(entry).toHaveAttribute("href", "#match-charts");
     fireEvent.click(entry);

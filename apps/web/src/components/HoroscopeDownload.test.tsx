@@ -16,7 +16,7 @@ describe("Download my horoscope (NEXT-V150)", () => {
   });
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); setCurrentLanguage("en"); });
 
-  it.each([["en", "jyotai-horoscope.pdf"], ["hi", "jyotai-horoscope-hindi.pdf"]] as const)("asks for the PDF only when pressed, in the selected language (%s)", async (language, name) => {
+  it.each([["en", "astroatul-horoscope.pdf"], ["hi", "astroatul-horoscope-hindi.pdf"]] as const)("asks for the PDF only when pressed, in the selected language (%s)", async (language, name) => {
     const request = vi.fn().mockResolvedValue({ ok: true, blob: async () => new Blob(["%PDF-"], { type: "application/pdf" }) });
     vi.stubGlobal("fetch", request);
     setCurrentLanguage(language);

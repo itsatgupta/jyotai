@@ -39,11 +39,11 @@ describe("About page: what the review labels mean", () => {
     expect(card).toHaveTextContent("The reading is his, not the classical text's.");
     expect(card).toHaveTextContent("Its wording was written with AI from what he decided.");
     // NEXT-V130: the Hindi of the readings is reviewed too.
-    expect(card).toHaveTextContent("JyotAI's owner approved the Hindi of its own texts. Pandit Shastri reviewed the Hindi of the others: that of the readings on 25 Dec 2026");
+    expect(card).toHaveTextContent("AstroAtul's owner approved the Hindi of its own texts. Pandit Shastri reviewed the Hindi of the others: that of the readings on 25 Dec 2026");
     // NEXT-GENTLE-LIVE: what a gentler wording is, what it can leave out, and who has approved it.
     expect(card).toHaveTextContent("The gentler wordings are the exception");
     expect(card).toHaveTextContent("can leave out part of what the verse says");
-    expect(card).toHaveTextContent("JyotAI's owner approved them in English and Hindi on 26 Dec 2026");
+    expect(card).toHaveTextContent("AstroAtul's owner approved them in English and Hindi on 26 Dec 2026");
     expect(card).toHaveTextContent("he has not reviewed these wordings one by one, and no such review is planned");
     expect(card).toHaveTextContent("no independent expert has certified it");
     expect(card).toHaveTextContent("it is not a prediction");

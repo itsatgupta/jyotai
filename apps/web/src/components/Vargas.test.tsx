@@ -18,16 +18,16 @@ export const vargas: VargasResponse = {
   charts: [
     { chart_type: "d2", name: "D2 (Hora)", method: "The D2 (Hora) halves each sign.", source_ids: ["bphs.hi.shodashavarga.v4-5"], lagna: point("lagna", "aries", "10°53′", 1, 2, "leo", 1, false, "sun"), planets: [point("sun", "capricorn", "07°13′", 1, 2, "cancer", 12, false, "moon")], houses: houses(4), readings: [] },
     { chart_type: "d7", name: "D7 (Saptamsha)", method: method7, source_ids: ["bphs.hi.shodashavarga.v9"], lagna: point("lagna", "aries", "10°53′43″", 3, 7, "gemini", 1), planets: [point("sun", "capricorn", "07°13′53″", 2, 7, "leo", 3), point("jupiter", "gemini", "09°00′03″", 3, 7, "leo", 3)], houses: houses(2), readings: [],
-      plain_words: { template_version: "vargas-panel-v1", label: "Prepared by JyotAI from the positions above with fixed texts, without AI; the calculated positions are the source of truth.", model_id: "none", chart_type: "d7", paragraphs: [
+      plain_words: { template_version: "vargas-panel-v1", label: "Prepared by AstroAtul from the positions above with fixed texts, without AI; the calculated positions are the source of truth.", model_id: "none", chart_type: "d7", paragraphs: [
         { topic: "method", text: method7 },
         { topic: "point", body: "lagna", text: "Your Lagna is at 10°53′43″ in Aries, an odd sign, in the 3rd part (08°34′17″ to 12°51′25″). Counting from the sign itself, Aries, the 3rd sign is Gemini, so your D7 Lagna is Gemini." },
-        { topic: "pending", text: "What the D7 is read to mean awaits Pandit Shastri's review, so JyotAI shows no reading of it." },
+        { topic: "pending", text: "What the D7 is read to mean awaits Pandit Shastri's review, so AstroAtul shows no reading of it." },
       ] } },
   ],
-  notes: ["These are calculated positions: JyotAI gives no verdict on a divisional chart and reads no meaning into it.", "The D7 is shown as positions only: JyotAI does not read from it a child's sex, a count of children or whether children are to come."],
+  notes: ["These are calculated positions: AstroAtul gives no verdict on a divisional chart and reads no meaning into it.", "The D7 is shown as positions only: AstroAtul does not read from it a child's sex, a count of children or whether children are to come."],
   sources: [
-    { source_id: "bphs.hi.shodashavarga.v4-5", work: "Brihat Parashara Hora Shastra, the Hindi edition JyotAI uses", locator: "षोडशवर्गाध्यायः, verses 4-5", quote: "सूर्येन्दोर्विषमे राशौ समे तद्विपरीतकम्॥४॥", cite: "BPHS (the Hindi edition JyotAI uses), षोडशवर्गाध्यायः vv. 4-5, PDF p. 45" },
-    { source_id: "bphs.hi.shodashavarga.v9", work: "Brihat Parashara Hora Shastra, the Hindi edition JyotAI uses", locator: "षोडशवर्गाध्यायः, verse 9", quote: "सप्तमांशास्त्वोजगृहे गणनीया निजेशतः।", cite: "BPHS (the Hindi edition JyotAI uses), षोडशवर्गाध्यायः v.9, PDF p. 47" },
+    { source_id: "bphs.hi.shodashavarga.v4-5", work: "Brihat Parashara Hora Shastra, the Hindi edition AstroAtul uses", locator: "षोडशवर्गाध्यायः, verses 4-5", quote: "सूर्येन्दोर्विषमे राशौ समे तद्विपरीतकम्॥४॥", cite: "BPHS (the Hindi edition एस्ट्रोअतुल uses), षोडशवर्गाध्यायः vv. 4-5, PDF p. 45" },
+    { source_id: "bphs.hi.shodashavarga.v9", work: "Brihat Parashara Hora Shastra, the Hindi edition AstroAtul uses", locator: "षोडशवर्गाध्यायः, verse 9", quote: "सप्तमांशास्त्वोजगृहे गणनीया निजेशतः।", cite: "BPHS (the Hindi edition एस्ट्रोअतुल uses), षोडशवर्गाध्यायः v.9, PDF p. 47" },
   ],
   interpretation_release: "jyotish.varga.interpretation@v1",
 };

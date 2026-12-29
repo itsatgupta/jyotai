@@ -90,6 +90,8 @@ class YogasResponse(BaseModel):
     response_version: Literal["yogas-response-v1"] = YOGAS_RESPONSE_VERSION
     calculation_version: Literal["yogas-v2"] = YOGAS_VERSION
     domain: Literal["career", "wealth"] | None = None
+    # NEXT-V180: "In short", two to four plain sentences above the section.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     lead: str
     yogas: tuple[YogaShown, ...]
     notes: tuple[str, ...]

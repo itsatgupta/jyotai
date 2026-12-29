@@ -56,6 +56,6 @@ describe("HouseLords (NEXT-V160)", () => {
     vi.spyOn(api, "houseLords").mockResolvedValue(response());
     render(<HouseLordsSection birth={{} as BirthInput} />);
     expect(screen.getByRole("heading", { name: "आपके भावों के स्वामी" })).toBeInTheDocument();
-    expect(await screen.findByText("JyotAI के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं")).toBeInTheDocument();
+    expect(await screen.findByText("एस्ट्रोअतुल के संचालक द्वारा अनुमोदित, स्वतंत्र रूप से प्रमाणित नहीं")).toBeInTheDocument();
   });
 });
