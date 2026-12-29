@@ -38,7 +38,7 @@ from astrologer.localization import (
 )
 from astrologer.localization.catalogue import CATALOGUE_VERSION
 from astrologer.localization.patterns import Text
-from astrologer.localization.terms import TOPICS
+from astrologer.localization.terms import KOOTA_GROUPS, KOOTAS, TOPICS
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-texts.json"
 WEB_HINDI: Final = Path(__file__).resolve().parents[5] / "apps" / "web" / "src" / "lib" / "hindi.ts"
@@ -156,6 +156,9 @@ def _parser_pieces() -> tuple[tuple[str, str], ...]:
         *special._LABELS.items(),
         *added,
         *composed,
+        # NEXT-V184: the names in the match tables.
+        *KOOTA_GROUPS.items(),
+        *KOOTAS.items(),
     )
 
 
@@ -385,7 +388,8 @@ def render(web: Path = WEB_HINDI, record: Path = RECORD) -> str:
         "राशि, नक्षत्र); numbers and dates with Western digits (3 जून 2027, 10वाँ भाव).",
         "- An English template's values are slots: `{P}` planet, `{S}` sign, `{N}` ordinal "
         "(`{N1:e}` the oblique form, 10वें), `{D}` date, `{Y}` year, `{DEG}` degrees, "
-        "`{NUM}` number, `{DOM}` the answer's area, `{T}` a nested sentence, `{X}` an "
+        "`{NUM}` number, `{G}` and `{K}` a group and a koota of the match tables, `{TZ}` a time "
+        "zone, `{DOM}` the answer's area, `{T}` a nested sentence, `{X}` an "
         "expert-held English text (kept word for word), `{Q}` a quotation or name.",
         "- Every Hindi text passes the Hindi wording guard (fear, fatalism, ranking, judgement, "
         "certainty, a child's sex, childlessness, health, dosha, remedies); only the fixed replies "

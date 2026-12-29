@@ -708,16 +708,16 @@ TEXTS: Final[tuple[Text, ...]] = (
         "वे आम तौर पर राशियों में पीछे की ओर चलते हैं।",
     ),
     (
-        "Dates are given in your birthplace's time zone ({Q}); near midnight, the date elsewhere "
+        "Dates are given in your birthplace's time zone ({TZ}); near midnight, the date elsewhere "
         "can differ by a day.",
-        "तिथियाँ आपके जन्मस्थान के समय-क्षेत्र ({Q1}) में दी गई हैं; आधी रात के आसपास, दूसरी जगह "
+        "तिथियाँ आपके जन्मस्थान के समय-क्षेत्र ({TZ1}) में दी गई हैं; आधी रात के आसपास, दूसरी जगह "
         "की तिथि एक दिन अलग हो सकती है।",
     ),
     (
         "Each date comes from the ephemeris: JyotAI finds the moment a planet crossed into its "
-        "present sign and the moment it crosses out, to the second, and gives the date in {Q}.",
+        "present sign and the moment it crosses out, to the second, and gives the date in {TZ}.",
         "हर तिथि एफ़ेमेरिस से आती है: JyotAI वह क्षण निकालता है जब ग्रह अपनी वर्तमान राशि में "
-        "आया और वह क्षण जब वह उससे निकलता है, सेकंड तक, और तिथि {Q1} में देता है।",
+        "आया और वह क्षण जब वह उससे निकलता है, सेकंड तक, और तिथि {TZ1} में देता है।",
     ),
     (
         "Your Lagna is {S} and your {P} is in {S} in your birth chart.",
@@ -888,8 +888,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "इसलिए {PL1} लग्न से आपके {N1:e} भाव में और आपके {P1} से {N2:i} राशि में हैं।",
     ),
     (
-        "{Q} Koota Analysis (OnlineJyotish)",
-        "{Q1} कूट विश्लेषण (OnlineJyotish)",
+        "{K} Koota Analysis (OnlineJyotish)",
+        "{K1} कूट विश्लेषण (OnlineJyotish)",
     ),
     (
         "Nakshatra ganas and the bride-by-groom grid, as printed.",
@@ -936,8 +936,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "पृष्ठ पर पूरी {NUM1}×{NUM2} सारणी नहीं छपी है।",
     ),
     (
-        "{Q} Koota (Saravali, the Maitreya software's tables)",
-        "{Q1} कूट (सारावली, मैत्रेय सॉफ़्टवेयर की सारणियाँ)",
+        "{K} Koota (Saravali, the Maitreya software's tables)",
+        "{K1} कूट (सारावली, मैत्रेय सॉफ़्टवेयर की सारणियाँ)",
     ),
     (
         "Same rule as the first source: {NUM} points for each direction whose remainder is not "
@@ -1327,8 +1327,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{P1} से {NL1:i} राशियाँ उसके केंद्र हैं, इसलिए {P2} {P3} से केंद्र में है, यही गजकेसरी योग की शर्त है।",
     ),
     (
-        "Its own or exaltation sign in a kendra is the condition of {Q} yoga.",
-        "केंद्र में अपनी स्वराशि या उच्च राशि होना {Q1} योग की शर्त है।",
+        "Its own or exaltation sign in a kendra is the condition of {YL}.",
+        "केंद्र में अपनी स्वराशि या उच्च राशि होना {YL1} की शर्त है।",
     ),
     (
         "As of {D}, {P} is moving through {S}: your {N} house from the Lagna and the {N} sign "
@@ -1383,8 +1383,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "राजयोग ({PL1}) के लिए इस शर्त का हर चरण ऊपर पहले ही दिया गया है।",
     ),
     (
-        "Every step this condition needs for {Q} ({PL}) is already given above.",
-        "{Q1} ({PL1}) के लिए इस शर्त का हर चरण ऊपर पहले ही दिया गया है।",
+        "Every step this condition needs for {YL} ({PL}) is already given above.",
+        "{YL1} ({PL1}) के लिए इस शर्त का हर चरण ऊपर पहले ही दिया गया है।",
     ),
     (
         'JyotAI gives no verdict about {P} for marriage; "Match two charts" shows where {P} is '
@@ -1414,18 +1414,18 @@ TEXTS: Final[tuple[Text, ...]] = (
         "के निर्णय आपके अपने हैं।",
     ),
     (
-        "The bride's-side {P}, at {DEG} in {S}, is {Q} ({Q}); the groom's-side {P}, at {DEG} in "
-        "{S}, is {Q} ({Q}).",
-        "वधू-पक्ष का {P1}, {S1} में {DEG1} पर, {Q1} ({Q2}) है; वर-पक्ष का {P2}, {S2} में {DEG2} "
-        "पर, {Q3} ({Q4}) है।",
+        "The bride's-side {P}, at {DEG} in {S}, is {G} ({G}); the groom's-side {P}, at {DEG} in "
+        "{S}, is {G} ({G}).",
+        "वधू-पक्ष का {P1}, {S1} में {DEG1} पर, {G1} ({G2}) है; वर-पक्ष का {P2}, {S2} में {DEG2} "
+        "पर, {G3} ({G4}) है।",
     ),
     (
-        "The table's cell for a bride's-side {Q} and a groom's-side {Q} gives {NUM} of {NUM}.",
-        "वधू-पक्ष {Q1} और वर-पक्ष {Q2} के लिए सारणी का खाना {NUM2} में से {NUM1} देता है।",
+        "The table's cell for a bride's-side {G} and a groom's-side {G} gives {NUM} of {NUM}.",
+        "वधू-पक्ष {G1} और वर-पक्ष {G2} के लिए सारणी का खाना {NUM2} में से {NUM1} देता है।",
     ),
     (
-        "The bride's-side {P} is in {S}, a {Q} sign; the groom's-side {P} is in {S}, a {Q} sign.",
-        "वधू-पक्ष का {P1} {S1} में है, जो {Q1} राशि है; वर-पक्ष का {P2} {S2} में है, जो {Q2} राशि है।",
+        "The bride's-side {P} is in {S}, a {G} sign; the groom's-side {P} is in {S}, a {G} sign.",
+        "वधू-पक्ष का {P1} {S1} में है, जो {G1} राशि है; वर-पक्ष का {P2} {S2} में है, जो {G2} राशि है।",
     ),
     (
         "Your {P} is at {DEG} in {S}, in the nakshatra {NAK}; the other chart's {P} is at {DEG} "
@@ -1442,17 +1442,17 @@ TEXTS: Final[tuple[Text, ...]] = (
         "है, जो {NUM5} शेष छोड़ता है।",
     ),
     (
-        "The bride's-side {P}'s nakshatra, {NAK}, has the {Q}; the groom's-side {P}'s, {NAK}, "
-        "has the {Q}.",
-        "वधू-पक्ष के {P1} का नक्षत्र, {NAK1}, {Q1} है; वर-पक्ष के {P2} का, {NAK2}, {Q2} है।",
+        "The bride's-side {P}'s nakshatra, {NAK}, has the {G}; the groom's-side {P}'s, {NAK}, "
+        "has the {G}.",
+        "वधू-पक्ष के {P1} का नक्षत्र, {NAK1}, {G1} है; वर-पक्ष के {P2} का, {NAK2}, {G2} है।",
     ),
     (
-        "{NAK}, the bride's-side {P}'s nakshatra, is {Q}; {NAK}, the groom's-side {P}'s, is {Q}.",
-        "वधू-पक्ष के {P1} का नक्षत्र {NAK1} {Q1} है; वर-पक्ष के {P2} का, {NAK2}, {Q2} है।",
+        "{NAK}, the bride's-side {P}'s nakshatra, is {G}; {NAK}, the groom's-side {P}'s, is {G}.",
+        "वधू-पक्ष के {P1} का नक्षत्र {NAK1} {G1} है; वर-पक्ष के {P2} का, {NAK2}, {G2} है।",
     ),
     (
-        "{NAK} is {Q} and {NAK} is {Q}.",
-        "{NAK1} {Q1} है और {NAK2} {Q2} है।",
+        "{NAK} is {G} and {NAK} is {G}.",
+        "{NAK1} {G1} है और {NAK2} {G2} है।",
     ),
     (
         "The verse names the lords of the halves ({P} and {P}); the D2 chart draws {P}'s hora as "
@@ -1582,5 +1582,58 @@ TEXTS: Final[tuple[Text, ...]] = (
         "It is in {S}, its own sign and its exaltation sign, which is your {N} house; the {NL} "
         "houses are the kendras from the Lagna.",
         "यह {S1} में, अपनी स्वराशि और उच्च राशि में है, जो आपका {N1} भाव है; {NL1} भाव लग्न से केंद्र हैं।",
+    ),
+    # NEXT-V184: the total, what a table's page cites, and the verses' places, English until then.
+    ("Total: {NUM} of {NUM} points.", "कुल: {NUM2} में से {NUM1} अंक।"),
+    ("No classical text named.", "किसी शास्त्रीय ग्रंथ का नाम नहीं दिया गया है।"),
+    (
+        "The Maitreya software's implementation; no classical text named.",
+        "मैत्रेय सॉफ़्टवेयर का अपना रूप; किसी शास्त्रीय ग्रंथ का नाम नहीं दिया गया है।",
+    ),
+    (
+        "A Sanskrit verse numbered {NUM} ({Q}); no text named on the page.",
+        "संस्कृत श्लोक, संख्या {NUM1} ({Q1}); पृष्ठ पर किसी ग्रंथ का नाम नहीं है।",
+    ),
+    (
+        "A Sanskrit verse numbered {NUM} naming the {NUM}/{NUM}, {NUM}/{NUM} and {NUM}/{NUM} "
+        "positions; no text named for it on the page.",
+        "संस्कृत श्लोक, संख्या {NUM1}, जो {NUM2}/{NUM3}, {NUM4}/{NUM5} और {NUM6}/{NUM7} स्थितियाँ "
+        "बताता है; पृष्ठ पर इसके लिए किसी ग्रंथ का नाम नहीं है।",
+    ),
+    (
+        "Sanskrit verses numbered {NUM} and {NUM} on natural planetary relationships ({Q}); no "
+        "text named on the page.",
+        "ग्रहों के नैसर्गिक संबंधों पर संस्कृत श्लोक, संख्या {NUM1} और {NUM2} ({Q1}); पृष्ठ पर किसी "
+        "ग्रंथ का नाम नहीं है।",
+    ),
+    (
+        "A Sanskrit verse numbered {NUM}; the page names Muhurta Chintamani for it ({Q}).",
+        "संस्कृत श्लोक, संख्या {NUM1}; पृष्ठ इसके लिए मुहूर्त चिंतामणि का नाम देता है ({Q1})।",
+    ),
+    (
+        "Verses numbered {NUM} and {NUM}; the page names Muhurta Chintamani for verse {NUM} ({Q}).",
+        "श्लोक, संख्या {NUM1} और {NUM2}; पृष्ठ श्लोक {NUM3} के लिए मुहूर्त चिंतामणि का नाम देता है ({Q1})।",
+    ),
+    (
+        "{Q}, verse {NUM}; PDF p. {NUM} (printed p. {NUM})",
+        "{Q1}, श्लोक {NUM1}; PDF पृ. {NUM2} (मुद्रित पृ. {NUM3})",
+    ),
+    (
+        "{Q}, verses {NUM}-{NUM}; PDF p. {NUM} (printed p. {NUM})",
+        "{Q1}, श्लोक {NUM1}-{NUM2}; PDF पृ. {NUM3} (मुद्रित पृ. {NUM4})",
+    ),
+    (
+        "{Q}, verses {NUM}-{NUM}; PDF pp. {NUM}-{NUM} (printed pp. {NUM}-{NUM})",
+        "{Q1}, श्लोक {NUM1}-{NUM2}; PDF पृ. {NUM3}-{NUM4} (मुद्रित पृ. {NUM5}-{NUM6})",
+    ),
+    (
+        "Ch. {NUM}, verses {NUM}-{NUM} (Ruchaka), {NUM}-{NUM} (Bhadra), {NUM}-{NUM} (Hamsa), "
+        "{NUM}-{NUM} (Malavya), {NUM}-{NUM} (Sasa)",
+        "अध्याय {NUM1}, श्लोक {NUM2}-{NUM3} (रुचक), {NUM4}-{NUM5} (भद्र), {NUM6}-{NUM7} (हंस), "
+        "{NUM8}-{NUM9} (मालव्य), {NUM10}-{NUM11} (शश)",
+    ),
+    (
+        "Chapter {NUM} (Maharajayogas), sloka {NUM} (nicabhangarajayogah)",
+        "अध्याय {NUM1} (महाराजयोग), श्लोक {NUM2} (नीचभंगराजयोगः)",
     ),
 )

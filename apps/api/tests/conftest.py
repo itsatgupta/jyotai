@@ -20,6 +20,7 @@ from before_v126 import restore as restore_v125_evidence
 from before_v130 import restore as restore_v126_methods
 from before_v170 import clear as clear_v170_caches
 from before_v170 import restore as restore_v160_release
+from before_v184 import restore as restore_v183_hindi
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -181,7 +182,17 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v180(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_v184(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V184: the Hindi replies of release 1.8.3; the v62 baseline reproduces byte for byte."""
+    restore_v183_hindi(monkeypatch)
+    clear_v170_caches()
+    yield
+    monkeypatch.undo()
+    clear_v170_caches()
+
+
+@pytest.fixture
+def before_v180(monkeypatch: pytest.MonkeyPatch, before_v184: None) -> None:
     """NEXT-V180: the app of release 1.7.0: no "In short", and the horoscope PDF without its cover,
     contents and last page; the v60 baseline reproduces byte for byte."""
     from astrologer.api import horoscope as api
