@@ -177,6 +177,7 @@ def test_business_and_profits_route_to_business_and_wealth_as_separate_domains()
     ]
     assert {domain.value for domain in QuestionDomain} == {
         "general",
+        "family",
         "career",
         "business",
         "education",

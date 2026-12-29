@@ -458,9 +458,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
     assert sheet == hindi_review.render()
     parts = hindi_review.sections()
-    assert [part.section_id for part in parts] == [f"H{number}" for number in range(1, 10)]
+    assert [part.section_id for part in parts] == [f"H{number}" for number in range(1, 11)]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == sum(
-        entry.area not in {"pdf", "in_short", "voice"} for entry in CATALOGUE
+        entry.area not in {"pdf", "in_short", "voice", "evidence"} for entry in CATALOGUE
     )
     # NEXT-V150: H7 lists the PDF's own texts, but for those the web already has (H1).
     pdf = {(item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)}
@@ -493,6 +493,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V183,
         NEW_IN_V184,
         NEW_IN_V190,
+        NEW_IN_V192,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -515,9 +516,18 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # the capitals of the breadcrumb (H1).
     # NEXT-V184: the eight status lines with "MATCH" or "UNKNOWN" in the Hindi (H1), and the twelve
     # lines whose names were quotations (H5).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8, "H2": 4, "H4": 1, "H5": 7 + 4 + 12}
+    # NEXT-V192: technical lines worded plainly (H1, H2), suggested questions quoted in
+    # English (H3) and voice lines replaced (H9).
+    gone = {
+        "H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8 + 19,
+        "H2": 4 + 2,
+        "H3": 14,
+        "H4": 1,
+        "H5": 7 + 4 + 12,
+        "H9": 7,
+    }
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1985
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2387
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -525,15 +535,15 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
             assert approved_on is None  # not signed off as a whole until its new texts are
         assert fresh[part.section_id] or approved_on == (
             ", ".join(sorted({str(batch["approved_on"]) for batch in given[part.section_id]}))
-            if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184
+            if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184 | NEW_IN_V192
             else "2026-12-23, 2026-12-24"
             if part.section_id in NEW_IN_V11_REVIEWED
             else "2026-12-23"
         )
-        if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184:
+        if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184 | NEW_IN_V192:
             assert given[part.section_id][-1]["approved_on"] == (
                 "2026-12-29"
-                if part.section_id in NEW_IN_V170 | NEW_IN_V184
+                if part.section_id in NEW_IN_V170 | NEW_IN_V184 | NEW_IN_V192
                 else "2026-12-28"
                 if part.section_id in NEW_IN_V150
                 else "2026-12-26"
@@ -551,7 +561,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
-    assert sheet.count("Owner-approved (2026-12-23).") == 2
+    assert sheet.count("Owner-approved (2026-12-23).") == 1
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
     review = REPO / "docs" / "review"
     owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
@@ -635,9 +645,14 @@ NEW_IN_V184: dict[str, int] = {"H1": 56, "H5": 25, "H6": 43}
 # NEXT-VOICE: the sentences of the samples the owner approved (Atul, 2026-12-29;
 # docs/review/astrologer-voice-samples.md).
 NEW_IN_V190: dict[str, int] = {"H9": 65}
-# NEXT-VOICE: in use and waiting for the owner's sign-off: the sentences the samples did not show
-# (other houses, signs and areas; H9) and the web's lines around an answer (H1).
-WAITING: dict[str, int] = {"H1": 6, "H9": 230}
+# NEXT-V192, signed off in its brief (Atul, 2026-12-29): the sentences of the voice the samples
+# did not show (H9) and the web's six lines around an answer (H1), both of NEXT-VOICE; the plain
+# wording in place of technical lines (H1, H2) and the suggested questions in Hindi (H3), the
+# answers on family, "X or Y", the running Dasha and a year (H9), and the evidence under a reading
+# in Hindi (H10).
+NEW_IN_V192: dict[str, int] = {"H1": 29, "H2": 3, "H3": 29, "H9": 251, "H10": 132}
+# No Hindi text waits for the owner.
+WAITING: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -732,7 +747,7 @@ def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> Non
     sheet = sheet[:h6] + ticked + sheet[h7:]
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["change_requested"] == ["H6"]
-    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8", "H9"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8", "H9", "H10"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:

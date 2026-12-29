@@ -21,6 +21,7 @@ from before_v130 import restore as restore_v126_methods
 from before_v170 import clear as clear_v170_caches
 from before_v170 import restore as restore_v160_release
 from before_v184 import restore as restore_v183_hindi
+from before_v192 import restore as restore_v190
 
 _FROM_THE_SHELL = (
     "ANTHROPIC_API_KEY",
@@ -182,7 +183,17 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v190(monkeypatch: pytest.MonkeyPatch) -> None:
+def before_v192(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    """NEXT-V192: release 1.9.0's questions, plain lines and Hindi evidence (``before_v192.py``)."""
+    restore_v190(monkeypatch)
+    clear_v170_caches()
+    yield
+    monkeypatch.undo()
+    clear_v170_caches()
+
+
+@pytest.fixture
+def before_v190(monkeypatch: pytest.MonkeyPatch, before_v192: None) -> None:
     """NEXT-VOICE: the app of release 1.8.5, whose answers have no voice; the v63 baseline
     reproduces byte for byte."""
     from astrologer.application.answer import AskJyotAIService

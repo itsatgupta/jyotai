@@ -7,7 +7,7 @@ import { t } from "../lib/i18n";
 import { DomainIllustration } from "./VisualOrnaments";
 
 const domains: DashboardDomain[] = ["career", "wealth", "education", "business", "children", "spirituality", "travel", "friends"];
-const noMatch = "No reviewed interpretation is currently available for this area from the active governed corpus.";
+const noMatch = "No approved reading is available for this area yet.";
 const unknown = "Available chart facts are not sufficient to evaluate the reviewed rules for this area.";
 const noRule = "No approved production rule is available for this area. No interpretation is shown.";
 
@@ -22,15 +22,15 @@ export function GovernedInsights({ birth, asOf }: { birth: BirthInput; asOf: str
     api.dashboardInsights(birth, asOf).then((response) => {
       if (active) setResult(response);
     }).catch((reason: unknown) => {
-      if (active) setError(reason instanceof Error ? reason.message : t("Governed insights are temporarily unavailable."));
+      if (active) setError(reason instanceof Error ? reason.message : t("The approved readings are temporarily unavailable."));
     });
     return () => { active = false; };
   }, [birth, asOf]);
 
   return <section className="insights-section" aria-labelledby="insights-heading">
-    <div className="workspace-title"><span className="eyebrow">{t("Governed insights")}</span><h2 id="insights-heading">{t("Reviewed chart context")}</h2><p>{t("Each area uses the active reviewed corpus. These cards do not evaluate astrology rules in your browser.")}</p></div>
-    {!result && !error && <p className="section-status" role="status">{t("Loading governed insights…")}</p>}
-    {error && <div className="section-status error" role="alert"><strong>{t("Governed insights are unavailable right now.")}</strong><span>{error}</span></div>}
+    <div className="workspace-title"><span className="eyebrow">{t("Approved readings")}</span><h2 id="insights-heading">{t("Reviewed chart context")}</h2><p>{t("Each area shows the readings approved so far.")}</p></div>
+    {!result && !error && <p className="section-status" role="status">{t("Loading the approved readings…")}</p>}
+    {error && <div className="section-status error" role="alert"><strong>{t("The approved readings are unavailable right now.")}</strong><span>{error}</span></div>}
     {result && <div className="insight-grid">{domains.map((domain) => <InsightCard key={domain} domain={domain} insight={result.insights.find((item) => item.domain === domain)} />)}</div>}
   </section>;
 }
@@ -44,7 +44,7 @@ function InsightCard({ domain, insight }: { domain: DashboardDomain; insight?: D
     {state === "unknown" && <p>{t(unknown)}</p>}
     {state === "no-match" && <p>{t(noMatch)}</p>}
     {state === "no-rule" && <p>{t(noRule)}</p>}
-    {state === "unavailable" && <p>{t("No governed insight was supplied for this area.")}</p>}
-    {insight && evidenceCount > 0 && <details className="insight-methodology"><summary>{t("View governed evidence & methodology")}</summary><p>{t("Contract states:")} {insight.matched_count} {t("MATCH")}, {insight.unmatched_count} {t("NO_MATCH/FALSE")}, {insight.unknown_count} {t("UNKNOWN")}. {t("UNKNOWN means unevaluated and does not imply an adverse result.")}</p></details>}
+    {state === "unavailable" && <p>{t("There is no approved reading for this area.")}</p>}
+    {insight && evidenceCount > 0 && <details className="insight-methodology"><summary>{t("View the sources and method")}</summary><p>{t("Contract states:")} {insight.matched_count} {t("MATCH")}, {insight.unmatched_count} {t("NO_MATCH/FALSE")}, {insight.unknown_count} {t("UNKNOWN")}. {t("UNKNOWN means unevaluated and does not imply an adverse result.")}</p></details>}
   </article>;
 }

@@ -194,7 +194,7 @@ def test_router_and_disabled_composer_handle_friends_without_provider_or_timing(
     assert answer.corpus_limitation is False
     assert answer.timing_answered is False
     assert answer.provider_id == "deterministic-governed-composer"
-    assert answer.answer.endswith("Timing is not established by the current governed evidence.")
+    assert answer.answer.endswith("No approved timing rule applies to this answer.")
 
 
 def test_disabled_composer_returns_friends_corpus_limit_without_match() -> None:

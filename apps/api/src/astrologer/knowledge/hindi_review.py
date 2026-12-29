@@ -30,6 +30,7 @@ from astrologer.localization import (
     special,
     texts_answers,
     texts_charts,
+    texts_evidence,
     texts_in_short,
     texts_notices,
     texts_panel,
@@ -80,7 +81,7 @@ def web_texts(path: Path = WEB_HINDI) -> tuple[tuple[str, str], ...]:
 
 
 def _parser_pieces() -> tuple[tuple[str, str], ...]:
-    """The fixed Hindi a parser fills (``localization.special``); the glosses stay in English."""
+    """The fixed Hindi a parser fills (``localization.special``); the glosses are in H10."""
     frames = (
         (
             "{P} Mahadasha (primary) ({PERIOD}): reviewed themes — {P}: {gloss}; {label}: "
@@ -219,6 +220,15 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
             "`docs/review/astrologer-voice-samples.md`)",
             # A theme H8 lists with the same Hindi is not listed twice.
             (*pairs(texts_voice.TEXTS), *(t for t in THEMES.items() if t not in TOPICS.items())),
+        ),
+        Section(
+            "H10",
+            "The evidence under a reading (conventions, notes, reasoning, themes, page references)",
+            (
+                *pairs(texts_evidence.TEXTS),
+                *texts_evidence.TERMS.items(),
+                *texts_evidence.REFERENCE_WORDS,
+            ),
         ),
     )
 

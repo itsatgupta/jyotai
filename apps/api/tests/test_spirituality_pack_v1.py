@@ -240,7 +240,7 @@ def test_router_and_disabled_composer_handle_spirituality_without_provider_or_ti
     assert answer.corpus_limitation is False
     assert answer.timing_answered is False
     assert answer.provider_id == "deterministic-governed-composer"
-    assert answer.answer.endswith("Timing is not established by the current governed evidence.")
+    assert answer.answer.endswith("No approved timing rule applies to this answer.")
     assert "religious identity, moral standing, timing, or certainty." in answer.answer
 
 

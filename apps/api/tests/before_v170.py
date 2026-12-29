@@ -62,7 +62,7 @@ def _modules() -> list[ModuleType]:
     return [
         module
         for name, module in list(sys.modules.items())
-        if name.startswith(("astrologer", "consultation_quality_benchmark"))
+        if name.startswith(("astrologer", "consultation_quality_benchmark", "release_190_"))
     ]
 
 

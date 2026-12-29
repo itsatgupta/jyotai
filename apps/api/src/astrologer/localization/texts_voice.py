@@ -51,13 +51,14 @@ class Meaning:
 
 # --- the names of planets and houses in everyday words (the owner's choices 1 and 2) --------------
 
+# NEXT-V192 (owner): one gloss for each planet, the same in every answer.
 PLANET_WORDS: Final[dict[str, tuple[str, str]]] = {
     "sun": ("authority", "अधिकार"),
-    "moon": ("a governing role", "संचालन की भूमिका"),
+    "moon": ("the mind and feelings", "मन और भावनाओं"),
     "mars": ("courage and leadership", "साहस और नेतृत्व"),
     "mercury": ("learning and speech", "विद्या और वाणी"),
     "jupiter": ("knowledge and counsel", "ज्ञान और परामर्श"),
-    "venus": ("wise counsel", "परामर्श"),
+    "venus": ("love, beauty and partnership", "प्रेम, सौंदर्य और साझेदारी"),
     "saturn": ("patience and steady effort", "धैर्य और निरंतर परिश्रम"),
 }
 # The 4th, 6th, 8th and 12th are named by number only.
@@ -120,6 +121,18 @@ SITS_SAME: Final = Said(
     "{P1} इसी भाव में, अपनी ही राशि में बैठा है।",
 )
 SAME_RULER: Final = Said("It has the same ruler.", "इसका स्वामी भी वही ग्रह है।")
+# NEXT-V192: a fact is given once; a planet or house the answer has placed already is pointed to.
+RULER_ABOVE: Final = Said(
+    "Its ruler is {P}, described above.", "इसका स्वामी {P1} है, जिसकी बात ऊपर हो चुकी है।"
+)
+SITS_ABOVE: Final = Said(
+    "{P} sits in your {N} house, described above.",
+    "{P1} आपके {N1:e} भाव में बैठा है, जिसकी बात ऊपर हो चुकी है।",
+)
+HOUSE_ABOVE: Final = Said(
+    "The next place is your {N} house, named above.",
+    "अगला स्थान आपका {N1} भाव है, जिसका नाम ऊपर आ चुका है।",
+)
 HOUSE_MARRIAGE: Final = Said(
     "Your 7th house, the house of marriage, falls in {S}.",
     "आपका 7वाँ भाव, यानी विवाह का भाव, {S1} राशि में है।",
@@ -132,25 +145,49 @@ HOUSE_PROPERTY: Final = Said(
     "Your 4th house, which the text names for home and land, falls in {S}.",
     "आपका 4था भाव, जिसे ग्रंथ घर और भूमि का भाव कहता है, {S1} राशि में है।",
 )
-VENUS_SPOUSE: Final = Said(
-    "Venus, the planet the text names for the spouse, sits in {S}, your {N} house.",
-    "शुक्र, जिसे ग्रंथ जीवनसाथी के विषय का ग्रह कहता है, {S1} राशि में, आपके {N1:e} भाव में है।",
+HOUSE_HOME: Final = Said(
+    "Your 4th house, the house of home, falls in {S}.",
+    "आपका 4था भाव, यानी घर का भाव, {S1} राशि में है।",
 )
-JUPITER_CHILDREN: Final = Said(
-    "Jupiter, the planet of knowledge, is also the planet the text names for children. "
-    "It sits in {S}, your {N} house.",
-    "बृहस्पति ज्ञान का ग्रह है, और ग्रंथ इसे संतान के विषय का ग्रह भी बताता है। "
-    "यह {S1} राशि में, आपके {N1:e} भाव में है।",
+HOUSE_FAMILY: Final = Said(
+    "Your 2nd house, the house of family and wealth, falls in {S}.",
+    "आपका 2रा भाव, यानी कुटुंब और धन का भाव, {S1} राशि में है।",
 )
-MARS_LAND: Final = Said(
-    "Mars, the planet the text names for land, sits in {S}, your {N} house.",
-    "मंगल, जिसे ग्रंथ भूमि के विषय का ग्रह कहता है, {S1} राशि में, आपके {N1:e} भाव में है।",
-)
-MERCURY_LEARNING: Final = Said(
-    "Mercury, the planet of learning and speech, sits in {S}, your {N} house.",
-    "बुध, विद्या और वाणी का ग्रह, {S1} राशि में, आपके {N1:e} भाव में है।",
-)
+PLANET_IS: Final[dict[str, Said]] = {
+    planet: Said(
+        f"{the(planet)[0].upper()}{the(planet)[1:]} is the planet of {en}.",
+        f"{_HINDI_PLANETS[planet]} {hi} का ग्रह है।",
+    )
+    for planet, (en, hi) in PLANET_WORDS.items()
+}
 
+
+def _also(area: tuple[str, str], planet: str) -> Said:
+    """The planet the text reads for an area besides the house's ruler, with its one gloss."""
+    en, hi = PLANET_WORDS[planet]
+    return Said(
+        f"For {area[0]}, the text also looks at {the(planet)}, the planet of {en}.",
+        f"{area[1]} के लिए ग्रंथ {_HINDI_PLANETS[planet]} को भी देखता है, जो {hi} का ग्रह है।",
+    )
+
+
+def _itself(area: tuple[str, str], planet: str) -> Said:
+    """The same planet when the answer has placed it already."""
+    return Said(
+        f"For {area[0]}, the text looks at {the(planet)} itself as well.",
+        f"{area[1]} के लिए ग्रंथ {_HINDI_PLANETS[planet]} को भी देखता है।",
+    )
+
+
+_MARRIAGE_AREA: Final = ("marriage", "विवाह")
+_CHILDREN_AREA: Final = ("children", "संतान")
+_LAND_AREA: Final = ("land", "भूमि")
+VENUS_SPOUSE: Final = _also(_MARRIAGE_AREA, "venus")
+VENUS_ITSELF: Final = _itself(_MARRIAGE_AREA, "venus")
+JUPITER_CHILDREN: Final = _also(_CHILDREN_AREA, "jupiter")
+JUPITER_ITSELF: Final = _itself(_CHILDREN_AREA, "jupiter")
+MARS_LAND: Final = _also(_LAND_AREA, "mars")
+MARS_ITSELF: Final = _itself(_LAND_AREA, "mars")
 WHERE_FROM: Final = Said("Here is where that comes from.", "यह बात कहाँ से आती है?")
 AT_HOME: Final = Said(
     "Astrologers call this a planet at home.", "ज्योतिषी इसे अपने घर में बैठा ग्रह कहते हैं।"
@@ -223,23 +260,19 @@ THEMES: Final = Said(
     "For your chart, the approved themes of {P} include {TH}.",
     "आपकी कुंडली में {P1} के स्वीकृत विषयों में {TH1} आते हैं।",
 )
-THEMES_NOT_EVENTS: Final = Said(
-    "These are themes, not dated events.", "ये विषय हैं, किसी घटना की तिथि नहीं।"
-)
-CAREER_NO_THEMES: Final = Said(
-    "No approved theme goes with these periods for you, so only the dates are shown.",
-    "आपके लिए इन अवधियों का कोई स्वीकृत विषय नहीं है, इसलिए यहाँ केवल तिथियाँ हैं।",
+# NEXT-V192 (owner): the one line of an answer that says it dates no event.
+NO_DATED: Final = Said(
+    "These are calculated periods, not dated predictions.",
+    "ये गणना से मिली अवधियाँ हैं, तिथि वाली भविष्यवाणियाँ नहीं।",
 )
 CAREER_LORD_RUNS: Final = Said(
-    "{P} also rules your house of career, so work is read as staying in the foreground while its "
+    "Because {P} rules the career house, work is read as staying in the foreground while its "
     "period runs.",
-    "{P1} आपके करियर भाव का स्वामी भी है, इसलिए इसकी अवधि में काम को सामने रहने वाला विषय माना जाता है।",
+    "{P1} करियर के भाव का स्वामी है, इसलिए इसकी अवधि में काम को सामने रहने वाला विषय माना जाता है।",
 )
 TIMING_RULE: Final = Said(
-    "An approved timing rule links the time from {D} to {D} with career. It is background, not a "
-    "dated event.",
-    "एक स्वीकृत समय-नियम {D1} से {D2} तक के समय को करियर से जोड़ता "
-    "है। यह पृष्ठभूमि है, किसी घटना की तिथि नहीं।",
+    "An approved timing rule links the time from {D} to {D} with career, as background.",
+    "एक स्वीकृत समय-नियम {D1} से {D2} तक के समय को करियर से जोड़ता है, पृष्ठभूमि के रूप में।",
 )
 TIMING_READINGS: Final = Said(
     "Approved readings also name periods of your chart as background for work, and their dates are "
@@ -247,57 +280,10 @@ TIMING_READINGS: Final = Said(
     "स्वीकृत पाठ आपकी कुंडली की कुछ अवधियों को काम की पृष्ठभूमि भी "
     "बताते हैं, और उनकी तिथियाँ नीचे उनके साथ दी गई हैं।",
 )
-NO_LINK: Final[dict[str, Said]] = {
-    "general": Said(
-        "These are calculated dates, not dated events.",
-        "ये गणना से मिली तिथियाँ हैं, किसी घटना की तिथियाँ नहीं।",
-    ),
-    "marriage": Said(
-        "No approved rule links these dates with marriage, so this answer gives no date for it.",
-        "कोई स्वीकृत नियम इन तिथियों को विवाह से नहीं जोड़ता, इसलिए यहाँ विवाह की कोई तिथि नहीं है।",
-    ),
-    "wealth": Said(
-        "No approved rule reads these dates as a time of gain.",
-        "कोई स्वीकृत नियम इन तिथियों को लाभ का समय नहीं बताता।",
-    ),
-    "property": Said(
-        "No approved rule links these dates with a home or land.",
-        "कोई स्वीकृत नियम इन तिथियों को घर या भूमि से नहीं जोड़ता।",
-    ),
-    "children": Said(
-        "No approved rule links these dates with children.",
-        "कोई स्वीकृत नियम इन तिथियों को संतान से नहीं जोड़ता।",
-    ),
-    "education": Said(
-        "No approved rule links these dates with an exam or a course.",
-        "कोई स्वीकृत नियम इन तिथियों को किसी परीक्षा या पाठ्यक्रम से नहीं जोड़ता।",
-    ),
-    "business": Said(
-        "No approved rule links these dates with business.",
-        "कोई स्वीकृत नियम इन तिथियों को व्यवसाय से नहीं जोड़ता।",
-    ),
-    "travel": Said(
-        "No approved rule links these dates with a journey or a move.",
-        "कोई स्वीकृत नियम इन तिथियों को किसी यात्रा या स्थान बदलने से नहीं जोड़ता।",
-    ),
-    "friends": Said(
-        "No approved rule links these dates with friendship.",
-        "कोई स्वीकृत नियम इन तिथियों को मित्रता से नहीं जोड़ता।",
-    ),
-    "spirituality": Said(
-        "No approved rule links these dates with your spiritual life.",
-        "कोई स्वीकृत नियम इन तिथियों को आपके आध्यात्मिक जीवन से नहीं जोड़ता।",
-    ),
-}
-WEALTH_LORD_RUNS: Final = Said(
-    "{P} rules your house of wealth, but no approved rule reads these dates as a time of gain.",
-    "{P1} आपके धन भाव का स्वामी है, पर कोई स्वीकृत नियम इन तिथियों को लाभ का समय नहीं बताता।",
-)
 PARTNER_RUNS: Final = Said(
     "The approved reading of the {P} period says that partnership asks for attention while it "
-    "runs. It fixes no event and no date.",
-    "{P1} की अवधि का स्वीकृत पाठ कहता है कि इस समय साझेदारी का विषय ध्यान माँगता है। "
-    "यह किसी घटना या तिथि को नहीं बताता।",
+    "runs.",
+    "{P1} की अवधि का स्वीकृत पाठ कहता है कि इस समय साझेदारी का विषय ध्यान माँगता है।",
 )
 
 # --- the closing ----------------------------------------------------------------------------------
@@ -612,8 +598,8 @@ CAREER_HELD_STEP: Final = Said(
 # --- marriage -------------------------------------------------------------------------------------
 
 VENUS_LEADS: Final = Said(
-    "This comes from Venus, the planet that stands for the spouse.",
-    "यह बात शुक्र से आती है, जो जीवनसाथी के विषय का ग्रह है।",
+    "This comes from Venus, the planet of love, beauty and partnership.",
+    "यह बात शुक्र से आती है, जो प्रेम, सौंदर्य और साझेदारी का ग्रह है।",
 )
 NOT_AN_OUTCOME: Final = Said(
     "It describes a capacity, not an outcome.", "यह क्षमता बताता है, कोई परिणाम नहीं।"
@@ -1021,10 +1007,6 @@ PROPERTY_DAY: Final = Said(
     "Day to day, take this as a description, not as advice to buy or to sell.",
     "रोज़ के जीवन में इसे एक वर्णन समझिए, ख़रीदने या बेचने की सलाह नहीं।",
 )
-PROPERTY_LIMIT: Final = Said(
-    "It does not say whether or when you own a home.",
-    "यह नहीं बताता कि आपका अपना घर बनता है या नहीं, या कब।",
-)
 PROPERTY_STEP: Final = Said(
     "One small step: write down the three things you need most from a home. For a purchase, speak "
     "to a qualified property or financial adviser.",
@@ -1132,13 +1114,12 @@ CHILDREN_STEP: Final[tuple[Said, Said]] = (
 
 @dataclass(frozen=True)
 class Area:
-    """An area whose approved rules look at the lords of ``houses``; ``home``: the house the
-    answer describes when none of them applies."""
+    """An area read from ``houses``, its natural houses (NEXT-V192, owner: business from the 7th
+    and 10th, life abroad from the 9th and 12th), and from any approved rule that applies."""
 
     readings: dict[str, tuple[int, Said, Said]]  # id: (the lord's house, first line, text)
-    home: int
+    houses: tuple[int, ...]
     none: Said
-    rules: Said
     day: Said
     step: Said
 
@@ -1158,18 +1139,10 @@ AREAS: Final[dict[str, Area]] = {
                 ),
             )
         },
-        6,
+        (7, 10),
         Said(
-            "No approved reading about business applies to your chart, so this answer shows what "
-            "is calculated.",
-            "व्यवसाय का कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं है, इसलिए "
-            "यह उत्तर वही दिखाता है जो गणना से मिला है।",
-        ),
-        Said(
-            "The one approved rule on this subject looks at the ruler of your 6th house, and it "
-            "asks for another place than this.",
-            "इस विषय का एकमात्र स्वीकृत नियम आपके 6ठे भाव के स्वामी को "
-            "देखता है, और वह इससे अलग स्थिति माँगता है।",
+            "For business, your chart is read from the 7th house and the 10th.",
+            "व्यवसाय के लिए आपकी कुंडली को 7वें और 10वें भाव से पढ़ा जाता है।",
         ),
         Said(
             "Day to day, take this as background, not as advice to start or to stop a business.",
@@ -1197,18 +1170,10 @@ AREAS: Final[dict[str, Area]] = {
                 ),
             )
         },
-        6,
+        (9, 12),
         Said(
-            "No approved reading about living away from your birthplace applies to your chart, so "
-            "this answer shows what is calculated.",
-            "जन्मस्थान से दूर रहने का कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं है, "
-            "इसलिए यह उत्तर वही दिखाता है जो गणना से मिला है।",
-        ),
-        Said(
-            "The one approved rule on this subject looks at the ruler of your 6th house, and it "
-            "asks for another place than this.",
-            "इस विषय का एकमात्र स्वीकृत नियम आपके 6ठे भाव के स्वामी को "
-            "देखता है, और वह इससे अलग स्थिति माँगता है।",
+            "For travel and life abroad, your chart is read from the 9th house and the 12th.",
+            "यात्रा और विदेश में जीवन के लिए आपकी कुंडली को 9वें और 12वें भाव से पढ़ा जाता है।",
         ),
         Said(
             "Day to day, take this as background. It names no journey, visa or country.",
@@ -1233,18 +1198,10 @@ AREAS: Final[dict[str, Area]] = {
                 ),
             )
         },
-        10,
+        (11,),
         Said(
-            "No approved reading about friends applies to your chart, so this answer shows what is "
-            "calculated.",
-            "मित्रों का कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं है, इसलिए "
-            "यह उत्तर वही दिखाता है जो गणना से मिला है।",
-        ),
-        Said(
-            "The one approved rule on this subject looks at the ruler of your 10th house, and it "
-            "asks for another place than this.",
-            "इस विषय का एकमात्र स्वीकृत नियम आपके 10वें भाव के स्वामी को "
-            "देखता है, और वह इससे अलग स्थिति माँगता है।",
+            "For friendship, your chart is read from the 11th house.",
+            "मित्रता के लिए आपकी कुंडली को 11वें भाव से पढ़ा जाता है।",
         ),
         Said(
             "Day to day, take this as background. It does not count your friends or judge them.",
@@ -1305,18 +1262,10 @@ AREAS: Final[dict[str, Area]] = {
                 PLACES["provisional.bphs.d1.house_lord.5.equals_7.spirituality.v1"],
             ),
         },
-        9,
+        (9,),
         Said(
-            "No approved reading about spiritual life applies to your chart, so this answer shows "
-            "what is calculated.",
-            "आध्यात्मिक जीवन का कोई स्वीकृत पाठ आपकी कुंडली पर लागू नहीं है, "
-            "इसलिए यह उत्तर वही दिखाता है जो गणना से मिला है।",
-        ),
-        Said(
-            "The approved rules on this subject look at the rulers of your 5th, 10th and 11th "
-            "houses, and none of them applies here.",
-            "इस विषय के स्वीकृत नियम आपके 5वें, 10वें और 11वें भाव के स्वामियों "
-            "को देखते हैं, और उनमें से कोई यहाँ लागू नहीं है।",
+            "For spiritual life, your chart is read from the 9th house.",
+            "आध्यात्मिक जीवन के लिए आपकी कुंडली को 9वें भाव से पढ़ा जाता है।",
         ),
         Said(
             "Day to day, take this as something to reflect on. It does not measure anyone's faith.",
@@ -1328,6 +1277,90 @@ AREAS: Final[dict[str, Area]] = {
         ),
     ),
 }
+
+# NEXT-V192: the approved rule of an area, beside its natural houses.
+RULE_PLACE: Final = Said(
+    "An approved reading also applies, because the ruler of your {N} house is in your {N} house.",
+    "एक स्वीकृत पाठ भी लागू होता है, क्योंकि आपके {N1:e} भाव का स्वामी आपके {N2:e} भाव में है।",
+)
+
+# --- "X or Y", answered as one question (NEXT-V192) -----------------------------------------------
+
+BUSINESS_OR_JOB: Final = Said(
+    "Your chart does not choose between business and a job. It is read from the 7th house for "
+    "business and from the 10th for a job.",
+    "आपकी कुंडली व्यवसाय और नौकरी में से किसी एक को नहीं चुनती। "
+    "इसे व्यवसाय के लिए 7वें भाव से और नौकरी के लिए 10वें भाव से पढ़ा जाता है।",
+)
+WORK_OR_STUDY_ABROAD: Final = Said(
+    "Your chart does not say whether it would be work or study that takes you abroad. For life "
+    "abroad it is read from the 9th house and the 12th.",
+    "आपकी कुंडली यह नहीं बताती कि विदेश जाने का कारण काम है या पढ़ाई। "
+    "विदेश में जीवन के लिए इसे 9वें और 12वें भाव से पढ़ा जाता है।",
+)
+EITHER: Final = Said(
+    "Your chart does not choose between {DOM} and {DOM}, so here is what it shows for each.",
+    "आपकी कुंडली {DOM1} और {DOM2} में से किसी एक को नहीं चुनती, इसलिए यहाँ वही है जो वह दोनों के "
+    "लिए दिखाती है।",
+)
+EITHER_DAY: Final = Said(
+    "Day to day, take this as background for your own choice, not as advice for one side.",
+    "रोज़ के जीवन में इसे अपने चुनाव की पृष्ठभूमि समझिए, किसी एक पक्ष की सलाह नहीं।",
+)
+EITHER_STEP: Final = Said(
+    "One small step: write down what each path would ask of you in an ordinary week.",
+    "एक छोटा कदम: लिखिए कि एक साधारण सप्ताह में हर रास्ता आपसे क्या माँगेगा।",
+)
+
+# --- family (NEXT-V192) ---------------------------------------------------------------------------
+
+FAMILY_LEAD: Final = Said(
+    "Your chart describes the places that stand for home and family. It judges no one in them.",
+    "आपकी कुंडली घर और परिवार से जुड़े स्थानों का वर्णन करती है। यह किसी व्यक्ति पर निर्णय नहीं देती।",
+)
+FAMILY_DAY: Final = Said(
+    "Day to day, take this as something to talk about at home, not as a measure of any "
+    "relationship.",
+    "रोज़ के जीवन में इसे घर में बातचीत का विषय समझिए, किसी संबंध का माप नहीं।",
+)
+FAMILY_STEP: Final = Said(
+    "One small step: sit with one person in your family this week, or call them, and listen.",
+    "एक छोटा कदम: इस सप्ताह परिवार के किसी एक व्यक्ति के साथ बैठिए, या उन्हें फ़ोन कीजिए, और उनकी बात सुनिए।",
+)
+
+# --- the Dasha running now, and a year as a whole (NEXT-V192) -------------------------------------
+
+DASHA_LEAD: Final = Said(
+    "Your {P} Mahadasha (the main period) is running now, with your {P} Antardasha (the "
+    "sub-period) inside it.",
+    "अभी आपकी {P1} महादशा (मुख्य अवधि) चल रही है, और उसके भीतर {P2} अंतर्दशा (उप-अवधि)।",
+)
+DASHA_ENDS: Final = Said(
+    "The main period runs until {D}, and the sub-period until {D}.",
+    "मुख्य अवधि {D1} तक है, और उप-अवधि {D2} तक।",
+)
+DASHA_TIMELINE: Final = Said(
+    "The Dasha timeline on your chart page lists every period with its dates.",
+    "आपके कुंडली पृष्ठ की दशा समयरेखा में हर अवधि अपनी तिथियों के साथ दी गई है।",
+)
+DASHA_DAY: Final = Said(
+    "Day to day, take a period as the background of your days, not as a verdict on them.",
+    "रोज़ के जीवन में किसी अवधि को अपने दिनों की पृष्ठभूमि समझिए, उन पर कोई निर्णय नहीं।",
+)
+DASHA_STEP: Final = Said(
+    "One small step: choose the one part of life you want to look at in this period, and ask about "
+    "it here.",
+    "एक छोटा कदम: इस अवधि में जीवन के जिस पक्ष को आप देखना चाहते हैं, उसे चुनिए और उसके बारे में यहाँ पूछिए।",
+)
+PERIOD_LEAD: Final = Said(
+    "Here are the periods that run through the time you asked about, and the planets behind them.",
+    "जिस समय के बारे में आपने पूछा, उसमें चलने वाली अवधियाँ और उनके ग्रह ये हैं।",
+)
+PERIOD_NO_DATES: Final = Said(
+    "The periods of that time are outside what this app calculates, so here is your chart at a "
+    "glance.",
+    "उस समय की अवधियाँ इस ऐप की गणना की सीमा से बाहर हैं, इसलिए यहाँ आपकी कुंडली की एक झलक है।",
+)
 
 # --- a question about the whole chart, and one about strengths ------------------------------------
 
@@ -1384,7 +1417,7 @@ def _collect(value: object) -> list[Said]:
     if isinstance(value, Meaning):
         return _collect([value.lead, value.text, value.day, value.step])
     if isinstance(value, Area):
-        return _collect([value.none, value.rules, value.day, value.step, *value.readings.values()])
+        return _collect([value.none, value.day, value.step, *value.readings.values()])
     if isinstance(value, dict):
         return _collect(list(value.values()))
     if isinstance(value, list | tuple):

@@ -249,8 +249,7 @@ def test_disabled_composer_renders_children_wording_and_timing_limit() -> None:
         "With the D1 fifth-house lord in the eleventh house, this is contextual natal evidence "
         "related to children/progeny. The selected BPHS passage also associates the placement "
         "with scholarship, authorship, skill, and wealth. It does not guarantee children, "
-        "establish their number, or provide timing. Timing is not established by the current "
-        "governed evidence."
+        "establish their number, or provide timing. No approved timing rule applies to this answer."
     )
 
 

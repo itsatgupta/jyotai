@@ -490,16 +490,11 @@ def test_detailed_answer_distinguishes_no_match_unknown_and_timing() -> None:
     timed_answer = DetailedAnswerBuilder().build(timed)
 
     assert no_match_answer.corpus_limitation is True
-    assert (
-        no_match_answer.answer
-        == "No reviewed interpretation is currently available for this area from the active governed corpus."
-    )
+    assert no_match_answer.answer == "No approved reading is available for this area yet."
     assert unknown_answer.limitations == (
         "Some reviewed rules for this area could not be evaluated because the required chart facts were not available.",
     )
-    assert timed_answer.answer.endswith(
-        "Timing is not established by the current governed evidence."
-    )
+    assert timed_answer.answer.endswith("No approved timing rule applies to this answer.")
 
 
 def test_timing_question_returns_only_deterministic_static_context_and_limitation() -> None:
@@ -525,7 +520,7 @@ def test_timing_question_returns_only_deterministic_static_context_and_limitatio
     )
     assert matched.reviewed_statement in answer.answer
     assert "Static contextual explanation." not in answer.answer
-    assert answer.answer.endswith("Timing is not established by the current governed evidence.")
+    assert answer.answer.endswith("No approved timing rule applies to this answer.")
     assert answer.timing_answered is False
 
 

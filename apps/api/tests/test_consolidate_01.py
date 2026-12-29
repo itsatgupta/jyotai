@@ -205,7 +205,7 @@ def test_after_a_several_domain_answer_a_question_naming_one_domain_is_answered(
     assert _domains(married) == [QuestionDomain.MARRIAGE]
 
 
-def test_a_button_with_a_turn_reference_is_never_treated_as_a_new_question(
+def test_a_named_area_with_a_turn_reference_is_answered(  # NEXT-V192: never a technical line
     service: ConsultationService,
 ) -> None:
     opened = service.respond(_request("How is my career in 2027?"))
@@ -216,7 +216,7 @@ def test_a_button_with_a_turn_reference_is_never_treated_as_a_new_question(
             reference_turn_id=opened.state.turn_id,
         )
     )
-    assert reply.analysis is None
+    assert _domains(reply) == [QuestionDomain.MARRIAGE]
 
 
 def test_a_guard_question_after_a_switch_still_gets_its_one_line(

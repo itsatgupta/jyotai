@@ -2,8 +2,8 @@
 
 * A Period themes line ("Saturn Mahadasha (primary) (throughout 2027): reviewed themes — Saturn:
   service; houses it rules and occupies: 9th house (fortune, dharma); …"): its frame is
-  translated; the signification glosses are admitted terms (reviewer glosses) and stay in
-  English, reported as expert-held until Pandit Shastri approves their Hindi versions.
+  translated, and so are the signification glosses it lists (NEXT-V192, owner-approved); a gloss
+  with no Hindi stays in English, reported as expert-held.
 * The glance's "Period themes: Saturn: 9th, 10th houses · Jupiter: 11th house." line.
 """
 
@@ -11,6 +11,7 @@ import re
 from typing import Final
 
 from astrologer.localization.terms import MONTHS, PLANETS, OrdinalForm, hindi_list, ordinal
+from astrologer.localization.texts_evidence import terms_hindi
 
 _PLANET = "|".join(PLANETS)
 _THEMES: Final = re.compile(
@@ -79,7 +80,7 @@ def _period(text: str) -> str | None:
 
 
 def period_themes(text: str) -> tuple[str, tuple[str, ...]] | None:
-    """The Hindi frame of a Period themes line, the glosses kept; None if it is not one."""
+    """The Hindi of a Period themes line and its glosses; None if it is not one."""
     found = _THEMES.fullmatch(text)
     if found is None:
         return None
@@ -87,8 +88,15 @@ def period_themes(text: str) -> tuple[str, tuple[str, ...]] | None:
     if period is None:
         return None
     parts = _split_top(found.group("rest"))
-    glosses = [parts[0]]
-    rendered = [parts[0]]
+    glosses: list[str] = []
+
+    def gloss(text: str) -> str:
+        said = terms_hindi(text)
+        if said is None:
+            glosses.append(text)
+        return said or text
+
+    rendered = [gloss(parts[0])]
     label: str | None = None
     for part in parts[1:]:
         if ": " in part and part.split(": ", 1)[0] in _LABELS:
@@ -96,16 +104,15 @@ def period_themes(text: str) -> tuple[str, tuple[str, ...]] | None:
             house = _HOUSE.fullmatch(part)
             if house is None:
                 return None
-            glosses.append(house.group("gloss"))
             rendered.append(
-                f"{_LABELS[label]}: {ordinal(int(house.group('n')))} भाव ({house.group('gloss')})"
+                f"{_LABELS[label]}: {ordinal(int(house.group('n')))} भाव "
+                f"({gloss(house.group('gloss'))})"
             )
             continue
         house = _HOUSE.fullmatch(part)
         if house is None or label is None:
             return None
-        glosses.append(house.group("gloss"))
-        rendered.append(f"{ordinal(int(house.group('n')))} भाव ({house.group('gloss')})")
+        rendered.append(f"{ordinal(int(house.group('n')))} भाव ({gloss(house.group('gloss'))})")
     hindi = (
         f"{PLANETS[found.group('planet')]} {_KIND[found.group('kind')]} "
         f"({_ROLE[found.group('role')]})"

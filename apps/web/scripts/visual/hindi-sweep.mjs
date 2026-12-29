@@ -17,13 +17,12 @@ const executablePath = process.env.CHROME_PATH ?? path.join(os.homedir(), "Libra
 const browser = await chromium.launch({ executablePath });
 const found = new Map();
 // Names, codes and keys that stay in Latin letters.
-const ALLOWED = /\b(D\d+|PDF|AI|ID|IP|UTC|IANA|BPHS|OCR|DRAFT|AstroAtul|WhatsApp|Geoapify|Vercel|Render|Tele-MANAS|Enter|Shift|Home|Hz|Asia\/Kolkata|OnlineJyotish|aaps\.space|archive\.org|wisdomlib|ParasharaHoraSastra|Test Location|Language)\b|\(true\)/g;
+const ALLOWED = /\b(D\d+|PDF|AI|ID|IP|UTC|IANA|BPHS|OCR|DRAFT|AstroAtul|WhatsApp|Geoapify|Vercel|Render|Tele-MANAS|Enter|Shift|Home|Hz|Asia\/Kolkata|OnlineJyotish|aaps\.space|archive\.org|wisdomlib|ParasharaHoraSastra|Test Location|Language|career-timing-status)\b|\(true\)/g;
 // Rule, fact and release ids: no spaces, with a dot, colon, underscore, "@" or digit in them.
 const IDS = /[\w./:@+-]*[._:@\d][\w./:@+-]*/g;
-// What is not the app's own wording: the reader's question; sources, quotations and evidence marked
-// as English or Sanskrit; source citations; expert texts with no Hindi yet (the Period themes'
-// glosses, which the answer's note names).
-const KEPT = [".consultation-question", ".match-reply > strong", "[lang=en]", "[lang=sa]", ".claim-list > p", ".reply-evidence > p", ".evidence-item dd", ".rule-diagnostics", ".comparison-provenance", ".consultation-period_themes", ".yogas-sources", ".routing-details"];
+// What is not the app's own wording: the reader's question; Sanskrit; source citations. NEXT-V192:
+// the evidence of a reading and the themes of a period are in Hindi, so they are checked too.
+const KEPT = [".consultation-question", ".language-switch", ".match-reply > strong", "[lang=sa]", ".claim-list > p", ".reply-evidence > p", ".rule-diagnostics", ".comparison-provenance", ".yogas-sources", ".routing-details"];
 const residue = (text) => (text.replace(ALLOWED, " ").replace(IDS, " ").match(/[A-Za-z]{2,}/g) ?? []).join(" ");
 
 async function sweep(page, view) {
@@ -63,8 +62,9 @@ const QUESTIONS = [
   ["How is my career in 2027?", "What are my Dasha periods in 2027?", "Why?", "What about 2028?", "Compare 2027 and 2028 for my career"],
   ["What does my chart say about marriage?", "How will my marriage be in 2027?"],
   ["How is my wealth?", "Will I be rich in 2027?"], ["Tell me about property", "Will I buy a house in 2027?"],
-  ["When will I have children?"], ["How will my studies go in 2027?"],
+  ["When will I have children?"], ["How will my studies go in 2027?", "Which Dasha applies?", "Will I pass my exams?"],
   ["Business"], ["Spirituality"], ["Travel"], ["Friends"], ["How is my health?"], ["Am I in Sade Sati?"], ["Am I Manglik?"], ["hello"], ["Which year is best for my career?"],
+  ["How is my relationship with my family?"], ["Should I do business or a job?", "Will I work or study abroad?", "Which Dasha am I in now?", "How will next year be for me?", "Why?", "What are my lucky numbers?"],
 ];
 async function openPages() {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "no-preference" });

@@ -66,9 +66,9 @@ _DOMAIN_LIMITATIONS = {
 # Display name of a domain in the answer's summary line.  NEXT-ADMIT-02, Sitting 1 item 23:
 # the Travel rule is labelled "Residence away from birthplace" (routing still uses "travel").
 _DOMAIN_LABELS = {"travel": "Residence away from birthplace"}
-_NO_MATCH = "No reviewed interpretation is currently available for this area from the active governed corpus."
+_NO_MATCH = "No approved reading is available for this area yet."
 _UNKNOWN = "Some reviewed rules for this area could not be evaluated because the required chart facts were not available."
-_TIMING = "Timing is not established by the current governed evidence."
+_TIMING = "No approved timing rule applies to this answer."
 # NEXT-CLEANUP-01: outside Career (whose answer is rebuilt by ``answer_career``) a timing
 # question gets this factual line instead of a second non-prediction sentence; the domain
 # limitation stays the answer's one template non-prediction sentence, at the end.

@@ -1,12 +1,12 @@
 # एस्ट्रोअतुल: परीक्षण मार्गदर्शिका
 
-पंडित शास्त्री जी के लिए · संस्करण 1.7.0 · English version: second half
+पंडित शास्त्री जी के लिए · संस्करण 1.9.2 · English version: second half
 
 एस्ट्रोअतुल एक निःशुल्क सामुदायिक सेवा है। कृपया इसे अपने ढंग से चलाकर देखें और बताएँ कि क्या सही है और क्या बदलना चाहिए।
 
 ## 1. ऐप खोलें और हिंदी चुनें
 
-- फ़ोन या कंप्यूटर के ब्राउज़र में यह पता खोलें: **https://jyotai.vercel.app**
+- फ़ोन या कंप्यूटर के ब्राउज़र में यह पता खोलें: **https://astroatul.com**
 - सबसे ऊपर **हिंदी** दबाएँ।
 - छोटी सूचना पढ़ें और **मैं सहमत हूँ, आगे बढ़ें** दबाएँ।
 
@@ -35,7 +35,7 @@
 - संतान: मेरी संतान के बारे में कुंडली क्या कहती है?
 - शिक्षा: मेरी पढ़ाई कैसी रहेगी?
 
-हर उत्तर में **आपकी कुंडली के लिए ग्रंथ क्या कहते हैं** ज़रूर पढ़ें। हर पाठ के साथ लिखा है कि उसे किसने देखा है।
+पहले उत्तर आता है। उसके नीचे **इस उत्तर के पीछे के पाठ और तथ्य देखें** दबाएँ और **आपकी कुंडली के लिए ग्रंथ क्या कहते हैं** ज़रूर पढ़ें। हर पाठ के साथ लिखा है कि उसे किसने देखा है।
 
 ## 5. मिलान और PDF
 
@@ -85,13 +85,13 @@ ________________________________________________________________
 
 # AstroAtul: tester guide
 
-For Pandit Shastri · version 1.7.0
+For Pandit Shastri · version 1.9.2
 
 AstroAtul is a free community service. Please use it in your own way, and tell us what is right and what should change.
 
 ## 1. Open the app and choose the language
 
-- In the browser of a phone or computer, open **https://jyotai.vercel.app**
+- In the browser of a phone or computer, open **https://astroatul.com**
 - At the top, press **हिंदी** for Hindi or **English** for English.
 - Read the short notice and press **I agree, continue**.
 
@@ -120,7 +120,7 @@ Open **Consultation**, type a question and press **Ask AstroAtul**. For example:
 - Children: What does my chart say about children?
 - Education: How will my education be?
 
-In each answer, please read **What the texts say for your chart**. Beside every reading it says who has reviewed it.
+The answer comes first. Under it, press **See the readings and facts behind this answer** and please read **What the texts say for your chart**. Beside every reading it says who has reviewed it.
 
 ## 5. Matching and the PDF
 

@@ -25,28 +25,29 @@ export function setCurrentLanguage(language: Language): void { current = languag
 export function currentLanguage(): Language { return current; }
 
 /** The Hindi of one of the web's own texts when the page is in Hindi; the text itself otherwise
- * (or when the dictionary lacks it: a test keeps every text the web shows in the dictionary). */
-export function t(text: string): string {
-  return current === "hi" ? HINDI[text] ?? text : text;
+ * (or when the dictionary lacks it: a test keeps every text the web shows in the dictionary).
+ * NEXT-V192: ``language`` is given for the labels under an answer, which follow the answer. */
+export function t(text: string, language: Language = current): string {
+  return language === "hi" ? HINDI[text] ?? text : text;
 }
 
-/** The language an API text is in when it differs from the page's ("en" on a Hindi page; a text may
- * quote a few words of the other script), else undefined. */
-export function textLanguage(text: string): "en" | undefined {
-  if (current !== "hi") return undefined;
+/** The language a text is in when it differs from the page's ("en" on a Hindi page, "hi" on an
+ * English one; a text may quote a few words of the other script), else undefined. */
+export function textLanguage(text: string): Language | undefined {
   const latin = text.match(/[A-Za-z]/g)?.length ?? 0;
   const devanagari = text.match(/[\u0900-\u097F]/g)?.length ?? 0;
-  return latin > devanagari ? "en" : undefined;
+  if (current === "hi") return latin > devanagari ? "en" : undefined;
+  return devanagari > latin ? "hi" : undefined;
 }
 
 /** ``t`` for a text with named values: "{name}’s Vedic profile" and {name: "Asha"}. */
-export function tf(template: string, values: Record<string, string | number>): string {
-  return t(template).replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
+export function tf(template: string, values: Record<string, string | number>, language: Language = current): string {
+  return t(template, language).replace(/\{(\w+)\}/g, (whole, key: string) => (key in values ? String(values[key]) : whole));
 }
 
 /** A request body with language "hi" when the page is in Hindi; unchanged in English. */
-export function withLanguage<T extends object>(body: T): T | (T & { language: "hi" }) {
-  return current === "hi" ? { ...body, language: "hi" as const } : body;
+export function withLanguage<T extends object>(body: T, language: Language = current): T | (T & { language: "hi" }) {
+  return language === "hi" ? { ...body, language: "hi" as const } : body;
 }
 
 const titleCase = (value: string) => value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());

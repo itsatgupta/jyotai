@@ -40,6 +40,7 @@ AREAS = (
     "spirituality",
     "travel",
     "friends",
+    "family",
 )
 GUARDS = (
     fear_sweep_violation,
@@ -161,7 +162,7 @@ def test_career_reads_as_the_owner_approved_it(client: TestClient) -> None:
         "Your 10th house, the house of career, falls in Capricorn.",
         "Your Moon Mahadasha (the main period) runs until 13 Jul 2028.",
         "your Venus Antardasha (the sub-period) runs until 12 Jan 2028.",
-        "These are themes, not dated events.",
+        "These are calculated periods, not dated predictions.",
         "One small step:",
         "you can ask for a personal consultation",
     ):
@@ -227,7 +228,8 @@ def test_the_period_dates_are_the_timelines(client: TestClient) -> None:
     timing = text_of(voice, "timing")
     for date in re.findall(r"until (\d+ \w+ \d{4})", " ".join(timeline[:2])):
         assert date in timing
-    assert "No approved rule links these dates with marriage" in timing
+    # NEXT-V192: one line says that nothing is dated.
+    assert timing.count("These are calculated periods, not dated predictions.") == 1
 
 
 def test_the_time_a_question_names_is_the_time_given(client: TestClient) -> None:

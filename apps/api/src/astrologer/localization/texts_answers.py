@@ -854,9 +854,14 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{P1} महादशा के समीक्षित समय-संकेत की अवधि {Y1} के {MD1}–{MD2} तक है।",
     ),
     (
-        "No reviewed Career timing window is currently established from the active governed "
-        "timing corpus.",
-        "सक्रिय नियंत्रित समय-संग्रह से अभी कोई समीक्षित करियर समय-अवधि स्थापित नहीं है।",
+        "The approved timing rules for career look ahead only, so none was applied to the period "
+        "you asked about.",
+        "करियर के स्वीकृत समय-नियम केवल आगे का समय देखते हैं, इसलिए आपकी पूछी अवधि पर कोई नियम "
+        "लागू नहीं किया गया।",
+    ),
+    (
+        "No approved timing rule for career applies to this period.",
+        "इस अवधि पर करियर का कोई स्वीकृत समय-नियम लागू नहीं होता।",
     ),
     (
         "No reviewed timing rule matches your chart for this period, so the answer gives no date "
@@ -2131,8 +2136,8 @@ TEXTS: Final[tuple[Text, ...]] = (
         "{D4}) भी, आपके {N3:e} भाव का स्वामी भी है और उसमें स्थित भी है।",
     ),
     (
-        "Timing is not established by the current governed evidence.",
-        "वर्तमान नियंत्रित साक्ष्य से समय स्थापित नहीं होता।",
+        "No approved timing rule applies to this answer.",
+        "इस उत्तर पर कोई स्वीकृत समय-नियम लागू नहीं होता।",
     ),
     (
         "No reviewed timing rule is available for this area.",

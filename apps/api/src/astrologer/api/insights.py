@@ -43,7 +43,7 @@ async def dashboard_insights(
     except (AnswerCompositionError, InterpretationEvidenceBuildError):
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Governed dashboard insights are temporarily unavailable.",
+            detail="The approved readings are temporarily unavailable.",
         ) from None
     except (SwissEphemerisCalculationError, RuntimeError, ValueError):
         raise HTTPException(

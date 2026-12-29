@@ -57,9 +57,10 @@ from astrologer.timing_rules.registry import get_active_timing_release
 
 ASK_TIMING_HORIZON: Final = timedelta(days=365.25 * 40)
 CAREER_YEAR_QUESTION: Final = "How is my career in {year}?"
-_NO_MATCH_MESSAGE: Final = (
-    "No reviewed Career timing window is currently established from the active governed "
-    "timing corpus."
+_NO_MATCH_MESSAGE: Final = "No approved timing rule for career applies to this period."
+_PAST_MESSAGE: Final = (
+    "The approved timing rules for career look ahead only, so none was applied to the period you "
+    "asked about."
 )
 _UNKNOWN_MESSAGE: Final = (
     "Available chart facts were not sufficient to evaluate the reviewed Career timing rule."
@@ -163,10 +164,7 @@ def career_timing(run: DomainRun, answer: DetailedComposedAnswer) -> DetailedCom
                     else None,
                     timing_release_id=release.release_id,
                     timing_release_version=release.release_version,
-                    message=(
-                        "The requested period is outside the supported forward Career timing "
-                        "horizon; no timing rule was evaluated for it."
-                    ),
+                    message=_PAST_MESSAGE,
                 )
             }
         )

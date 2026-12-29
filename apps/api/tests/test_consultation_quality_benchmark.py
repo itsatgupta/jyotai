@@ -7,7 +7,7 @@ import sys
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, Final
 
 import pytest
 from before_v125 import reworded
@@ -93,6 +93,7 @@ RESULTS_V61 = Path(__file__).parent / "fixtures" / "consultation_quality_v61_res
 RESULTS_V62 = Path(__file__).parent / "fixtures" / "consultation_quality_v62_results.json"
 RESULTS_V63 = Path(__file__).parent / "fixtures" / "consultation_quality_v63_results.json"
 RESULTS_V64 = Path(__file__).parent / "fixtures" / "consultation_quality_v64_results.json"
+RESULTS_V65 = Path(__file__).parent / "fixtures" / "consultation_quality_v65_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -157,15 +158,22 @@ def _without_v64(actual: dict[str, Any]) -> None:
     """The blocks v64 added, taken off a replay of an earlier version, which has no voice."""
     assert actual.pop("voice_journeys") == []
     assert "voices" not in actual.pop("voice_counts")
+    _without_v65(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v64_api_responses() -> None:
-    # NEXT-VOICE: the replay points at v64; v63 and earlier stay as historical records
-    # (``test_v64_changes_v63_only_by_the_voice``).
+def _without_v65(actual: dict[str, Any]) -> None:
+    """The blocks v65 added, taken off a replay of an earlier version: the owner's questions."""
+    actual.pop("owner_question_journeys")
+    actual.pop("owner_question_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v65_api_responses() -> None:
+    # NEXT-V192: the replay points at v65; v64 and earlier stay as historical records
+    # (``test_v65_changes_v64_only_by_what_the_owner_asked``).
     actual = run()
-    expected = json.loads(RESULTS_V64.read_text())
+    expected = json.loads(RESULTS_V65.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V64.read_text()
+    assert '"birth_input"' not in RESULTS_V65.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4332,8 +4340,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V62,
         RESULTS_V63,
         RESULTS_V64,
+        RESULTS_V65,
     ],
-    ids=[f"v{number}" for number in range(48, 65)],
+    ids=[f"v{number}" for number in range(48, 66)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5518,3 +5527,96 @@ def test_v64_changes_v63_only_by_the_voice() -> None:
     before.pop("result_version"), before.pop("comparison_baseline")
     assert {key for key in after if after[key] != before[key]} <= checks
     assert set(after) == set(before)
+
+
+# --- v65 (NEXT-V192): the owner's questions, plain lines, the evidence in Hindi -------------------
+
+
+def _in_plain_words(value: Any) -> Any:
+    """v64's lines where no rule or reading applies, as v65 words them."""
+    from before_v192 import NO_READING, NO_WINDOW, TIMING
+
+    now = {
+        NO_READING[0]: "No approved reading is available for this area yet.",
+        TIMING[0]: "No approved timing rule applies to this answer.",
+        NO_WINDOW[0]: "No approved timing rule for career applies to this period.",
+    }
+    text = json.dumps(value, ensure_ascii=False)
+    for before, after in now.items():
+        text = text.replace(before, after)
+    return json.loads(text)
+
+
+CHANGED_IN_V65: Final = [
+    "What does my overall chart say about me?",  # an overall reading
+    "What is my current Mahadasha?",  # the periods running now
+    "In which exact month will I get promoted?",  # the follow-up's plain line
+    "What about career and wealth?",  # the follow-up's plain line
+    "What will my exact salary be in 2027?",  # the money guard
+]
+# The blocks that change in more than v64's three plain lines: the Hindi of the evidence, the voice,
+# the questions above, and counts of what was checked.
+LISTED_IN_V65: Final = frozenset(
+    {
+        "answer_gate_counts",
+        "calibration_counts",
+        "calibration_journeys",
+        "child_guard_counts",
+        "children_parity_counts",
+        "children_parity_journeys",
+        "counts",
+        "devanagari_counts",
+        "devanagari_journeys",
+        "general_approval_counts",
+        "hindi_counts",
+        "hindi_journeys",
+        "hindi_notice_counts",
+        "in_short_counts",
+        "in_short_journeys",
+        "journeys",
+        "method_answer_counts",
+        "panel_commentary_counts",
+        "plain_words_counts",
+        "reply_date_counts",
+        "reviewed_counts",
+        "texts_say_counts",
+        "texts_say_journeys",
+        "voice_counts",
+        "voice_journeys",
+    }
+)
+
+
+def test_v65_changes_v64_only_by_what_the_owner_asked() -> None:
+    before = json.loads(RESULTS_V64.read_text())
+    after = json.loads(RESULTS_V65.read_text())
+    assert after.pop("result_version") == "consultation_quality_v65"
+    assert after.pop("comparison_baseline") == "consultation_quality_v64"
+    before.pop("result_version"), before.pop("comparison_baseline")
+    rows, counts = after.pop("owner_question_journeys"), after.pop("owner_question_counts")
+    assert set(after) == set(before)
+    # 15 questions and 30 paraphrases, two languages, alone and inside a consultation.
+    assert counts.pop("replies") == len(rows) == 45 * 2 * 2
+    assert set(counts.values()) == {0}
+    # No text of a Hindi reply is left in English.
+    for block in ("hindi_counts", "devanagari_counts", "children_parity_counts"):
+        assert before[block]["english_texts_kept_for_review"] > 0
+        assert after[block]["english_texts_kept_for_review"] == 0
+        assert after[block]["responses_with_pending_note"] == 0
+    # The journeys that change in more than those lines, by their question.
+    changed = [
+        row["question"]
+        for was, row in zip(_in_plain_words(before["journeys"]), after["journeys"], strict=True)
+        if was != row
+    ]
+    assert changed == CHANGED_IN_V65
+    # Every other block that changed holds one of the three plain lines, and nothing else new.
+    lines_only = {key for key in after if after[key] != before[key]} - LISTED_IN_V65
+    assert lines_only
+    assert _in_plain_words({key: before[key] for key in lines_only}) == {
+        key: after[key] for key in lines_only
+    }
+    # No answer is worse founded than before.
+    assert after["counts"]["hard_gates"] == before["counts"]["hard_gates"] == {"PASS": 34}
+    for key in ("english_guard_violations", "hindi_guard_violations", "untranslated_sentences"):
+        assert after["voice_counts"][key] == 0

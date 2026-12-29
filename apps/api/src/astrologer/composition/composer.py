@@ -2,6 +2,7 @@
 
 import json
 import re
+from typing import Final
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
@@ -23,6 +24,8 @@ _TIMING_VALUE_PATTERN = re.compile(
 )
 _MODEL_OUTPUT_FIELDS = frozenset({"answer", "timing_answered"})
 _SAFE_FIELD_NAME_PATTERN = re.compile(r"[A-Za-z0-9_.-]{1,64}")
+
+_TIMING: Final = "No approved timing rule applies to this answer."
 
 
 class AnswerCompositionError(ValueError):
@@ -73,7 +76,7 @@ class DeterministicAnswerComposer:
             return _corpus_limit_answer(evidence, self._policy)
         answer = " ".join(item.reviewed_statement for item in evidence.selected_matched)
         if evidence.intent.timing_requested and not evidence.timing_answerability_established:
-            answer += " Timing is not established by the current governed evidence."
+            answer += f" {_TIMING}"
         return ComposedAnswer(
             answer=answer,
             referenced_evidence_item_ids=tuple(
@@ -301,9 +304,7 @@ class AnswerComposer:
         """Return only pre-reviewed static wording plus an application-owned timing limit."""
         static_context = " ".join(item.reviewed_statement for item in evidence.selected_matched)
         return ComposedAnswer(
-            answer=(
-                f"{static_context} Timing is not established by the current governed evidence."
-            ),
+            answer=f"{static_context} {_TIMING}",
             referenced_evidence_item_ids=tuple(
                 item.evidence_item_id for item in evidence.selected_matched
             ),

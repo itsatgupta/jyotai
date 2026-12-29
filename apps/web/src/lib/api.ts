@@ -1,6 +1,6 @@
 import type { AnalysisResult, AnalyzeRequest, AstroViewResponse, BirthInput, ConsultationResponse, Context, DashaTimelineResponse, DashboardInsightsResult, HouseLordsResponse, InShortResponse, LocationSuggestion, MatchingRequest, MatchingResponse, TransitsResponse, VargasResponse, YogasResponse } from "./contracts";
 import { previewHeaders } from "./preview";
-import { t, tf, withLanguage } from "./i18n";
+import { t, tf, withLanguage, type Language } from "./i18n";
 
 const baseUrl = import.meta.env.VITE_API_BASE_URL ?? "";
 
@@ -30,7 +30,7 @@ function errorMessage(payload: unknown, status: number, path: string): string {
     }))] });
     return [...new Set(fields)].join(" ") || t("Check the entered details and try again.");
   }
-  if (status === 409 && typeof detail === "string") return detail;
+  if (status === 409 && typeof detail === "string") return t(detail);
   console.warn("API request failed", { route, status });
   return t(status >= 500 ? "The service is temporarily unavailable. Please try again." : "Please check your details and try again.");
 }
@@ -84,8 +84,8 @@ export const api = {
   inShort: (birth_input: BirthInput, as_of: string) =>
     post<InShortResponse>("/api/v1/in-short", withLanguage({ birth_input, as_of })),
   // NEXT-V150: "Download my horoscope (PDF)", in the selected language; nothing is kept.
-  horoscopePdf: (birth_input: BirthInput, as_of: string) =>
-    postForFile("/api/v1/horoscope/pdf", withLanguage({ birth_input, as_of })),
+  horoscopePdf: (birth_input: BirthInput, as_of: string, language?: Language) =>
+    postForFile("/api/v1/horoscope/pdf", withLanguage({ birth_input, as_of }, language)),
   // NEXT-LAUNCH-02: the place query travels in the body, never in a URL or request log.
   locations: (query: string, signal?: AbortSignal) =>
     post<{ results: LocationSuggestion[] }>("/api/v1/locations/search", { q: query }, signal),

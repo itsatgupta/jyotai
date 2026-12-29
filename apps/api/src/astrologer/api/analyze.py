@@ -149,7 +149,7 @@ def analyze(
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Governed answer composition is temporarily unavailable.",
+            detail="The answer is temporarily unavailable. Please try again.",
         ) from error
     except InterpretationEvidenceBuildError as error:
         logger.warning(
@@ -160,7 +160,7 @@ def analyze(
         )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Governed answer composition is temporarily unavailable.",
+            detail="The answer is temporarily unavailable. Please try again.",
         ) from error
     except (SwissEphemerisCalculationError, RuntimeError, ValueError) as error:
         raise HTTPException(
@@ -196,7 +196,7 @@ def consultation(
     except (LanguageModelTransportError, AnswerCompositionError) as error:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Governed answer composition is temporarily unavailable.",
+            detail="The answer is temporarily unavailable. Please try again.",
         ) from error
     except (
         SwissEphemerisCalculationError,

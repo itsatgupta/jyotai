@@ -33,6 +33,7 @@ from astrologer.knowledge.gentle_wordings import RULE_NOTES
 from astrologer.knowledge.hindi_expert_texts import approved_hindi
 from astrologer.knowledge.hindi_review import sections
 from astrologer.localization.localize import localize_payload
+from astrologer.localization.texts_evidence import EVIDENCE_TEXTS
 from astrologer.localization.texts_notices import EVIDENCE_NOTICES
 from astrologer.main import create_app
 
@@ -205,8 +206,15 @@ def test_the_evidence_of_a_hindi_answer_has_its_notices_in_hindi(
     for before, after in pairs:
         for name in NOTICE_FIELDS:
             text = before["justification"][name]
-            # A notice in Hindi, every other text of the evidence as it is.
-            assert after["justification"][name] == EVIDENCE_NOTICES.get(text, text)
+            # NEXT-V192: a notice, a note and the reasoning in Hindi; a source verse as printed.
+            said = EVIDENCE_NOTICES.get(text) or EVIDENCE_TEXTS.get(text)
+            if said is not None:
+                assert after["justification"][name] == said
+            elif name == "original_text":
+                assert after["justification"][name] == text
             notices += text in EVIDENCE_NOTICES
-        assert after["justification"]["conventions"] == before["justification"]["conventions"]
+        assert after["justification"]["conventions"] == [
+            EVIDENCE_TEXTS[text] for text in before["justification"]["conventions"]
+        ]
+    assert block["english_pending_review"] == [] and block["pending_note"] is None
     assert notices or area == "career"

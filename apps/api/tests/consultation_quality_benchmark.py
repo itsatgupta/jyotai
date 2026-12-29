@@ -905,6 +905,12 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["result_version"] = "consultation_quality_v64"
     result["comparison_baseline"] = "consultation_quality_v63"
     result["voice_journeys"], result["voice_counts"] = _voice(responses if plain_words_pass else [])
+    # v65 (NEXT-V192): the owner's questions (family, "X or Y", the running Dasha, a year), one
+    # plain line where none applies, and the evidence in Hindi; with release 1.9.0's questions and
+    # wording, and no voice, the run is v63's.
+    result["result_version"] = "consultation_quality_v65"
+    result["comparison_baseline"] = "consultation_quality_v64"
+    result["owner_question_journeys"], result["owner_question_counts"] = _run_owner_questions()
     return result
 
 
@@ -7568,6 +7574,85 @@ def _voice(responses: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[
             for paragraph in answer["voice"]["paragraphs"]:
                 counts["hindi_guard_violations"] += len(hindi_guard_violations(paragraph["text"]))
     return rows, {"replies_checked": len(responses), **dict(sorted(counts.items()))}
+
+
+# --- v65 (NEXT-V192) -----------------------------------------------------------------------------
+
+
+def _run_owner_questions() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The fifteen questions the owner asked and their thirty paraphrases, in both reply languages,
+    alone and after a Property answer: what comes first, the questions offered next, and what must
+    be zero."""
+    from owner_questions import CASES, COMPARISON, INTERNAL, NO_DATE, sentences
+
+    API_MODULE.consultation_store = ConsultationStore()
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    birth = {
+        "birth_date": "1991-08-20",
+        "birth_time": "22:00:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 28.6139,
+        "longitude": 77.209,
+    }
+    zero = (
+        "answers_with_a_sentence_twice",
+        "answers_with_comparison_wording",
+        "answers_with_more_than_one_no_date_line",
+        "cases_without_three_questions_next",
+        "replies_with_internal_words",
+        "replies_with_more_than_one_answer",
+        "untranslated_sentences",
+    )
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(dict.fromkeys(zero, 0))
+    for number, (topic, want, question) in enumerate(CASES, 1):
+        for language in ("en", "hi"):
+            for inside in (False, True):
+                body: dict[str, Any] = {
+                    "birth_input": birth,
+                    "as_of": "2026-12-29T06:30:00Z",
+                    "language": language,
+                }
+                if inside:
+                    first = {**body, "question": "What does my chart say about property?"}
+                    _, opened = _post(client, first)
+                    assert opened is not None
+                    body["consultation_id"] = opened["state"]["consultation_id"]
+                _, reply = _post(client, {**body, "question": question})
+                assert reply is not None, question
+                answers = (reply.get("analysis") or {}).get("answers") or []
+                voices = [answer["voice"] for answer in answers if answer.get("voice")]
+                texts = [" ".join(p["text"] for p in voice["paragraphs"]) for voice in voices]
+                said = " ".join(texts) or reply.get("reply") or ""
+                offered = [f["question"] for voice in voices for f in voice["follow_ups"]] or [
+                    choice["question"] for choice in reply.get("choices") or ()
+                ]
+                counts["replies"] += 1
+                counts["replies_with_internal_words"] += bool(INTERNAL.search(said))
+                counts["replies_with_more_than_one_answer"] += len(answers) > 1
+                counts["answers_with_comparison_wording"] += any(x in said for x in COMPARISON)
+                parts = sentences(said)
+                counts["answers_with_a_sentence_twice"] += len(parts) != len(set(parts))
+                counts["answers_with_more_than_one_no_date_line"] += (
+                    max(sum(said.count(line) for line in lines) for lines in NO_DATE) > 1
+                )
+                # Distress has the helplines and nothing to tap beside them.
+                counts["cases_without_three_questions_next"] += (
+                    len(offered) != 3 and want != "distress"
+                )
+                counts["untranslated_sentences"] += len(
+                    (reply.get("localization") or {}).get("untranslated") or ()
+                )
+                rows.append(
+                    {
+                        "id": f"OQ{number:02d}-{language}-{'inside' if inside else 'fresh'}",
+                        "topic": topic,
+                        "question": question,
+                        "says": texts or [said],
+                        "offers": offered,
+                    }
+                )
+    return rows, dict(sorted(counts.items()))
 
 
 # --- v62 (NEXT-V181) -----------------------------------------------------------------------------
