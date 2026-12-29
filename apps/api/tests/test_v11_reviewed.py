@@ -8,6 +8,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
+from test_adfixes_hindi import without_repeats
 
 from astrologer.application.matching import active_matching_interpretation
 from astrologer.composition.fear_guard import fear_sweep_violation, transit_children_violation
@@ -195,12 +196,12 @@ def test_every_shown_reading_has_its_hindi_and_the_pack_lists_it() -> None:
     for load, _, _ in PACKS.values():
         readings = load().shown()
         for reading in readings.values() if isinstance(readings, dict) else readings:
-            assert shown[reading.text].hindi == READING_DRAFTS[reading.reading_id]
+            assert shown[reading.text].hindi == without_repeats(READING_DRAFTS[reading.reading_id])
     pack = (REPO / "docs/review/hindi-readings-pack.md").read_text()
     assert pack == render_open()
     assert "- [ ]" not in pack and pack.count("Reviewed by Pandit Shastri, 2026-12-25") == 67
     for item_id, text in READING_DRAFTS.items():
-        assert text in pack
+        assert without_repeats(text) in pack  # NEXT-ADFIXES: as shown
         assert not is_held(item_id)  # no Hindi is drafted for a held reading
 
 

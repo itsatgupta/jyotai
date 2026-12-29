@@ -34,6 +34,17 @@ type AnalyzeAction = (question: string, displayQuestion?: string, reference?: Cl
 
 export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyze, loading, error, sessionExpired = false, showProvisional = false, onShowProvisionalChange, horoscope }: { result: AnalysisResult | null; messages?: ConsultationMessage[]; onNewConsultation?: () => void; onAnalyze: AnalyzeAction; loading: boolean; error: string; sessionExpired?: boolean; showProvisional?: boolean; onShowProvisionalChange?: (value: boolean) => void; horoscope?: { birth: BirthInput; asOf: string } }) {
   const [question, setQuestion] = useState("");
+  // NEXT-ADFIXES: on a phone the follow-up box is one line while an answer is read, and opens at a
+  // tap (integration.css). State, not :focus-within: iOS does not focus a tapped button.
+  const [composing, setComposing] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (!composing) return;
+    const leave = (event: Event) => { if (event.target instanceof Node && !formRef.current?.contains(event.target)) setComposing(false); };
+    document.addEventListener("pointerdown", leave);
+    document.addEventListener("focusin", leave);
+    return () => { document.removeEventListener("pointerdown", leave); document.removeEventListener("focusin", leave); };
+  }, [composing]);
   // NEXT-HINDI-01: a suggestion shown in Hindi sends the English question it stands for (routing
   // never depends on the language); the thread shows what the reader saw.
   const chipQuestions = useRef(new Map<string, string>());
@@ -60,7 +71,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
     const asked = question.trim();
     const english = chipQuestions.current.get(asked);
     const accepted = await (english && english !== asked ? onAnalyze(english, asked) : onAnalyze(asked));
-    if (accepted !== false) setQuestion("");
+    if (accepted !== false) { setQuestion(""); setComposing(false); }
   }
   function onQuestionKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -77,6 +88,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   const suggestions = suggestionGroups.map((group) => group.items.length > 0 && <div className="prompt-chips" key={group.part ?? "follow-ups"} aria-label={group.part ? tf("Suggested follow-ups for “{part}”", { part: group.part }) : t("Suggested follow-ups")}>{group.items.map((suggestion) => <button type="button" key={suggestion} onClick={() => setQuestion(offer(suggestion))}>{suggestionLabel(suggestion)}</button>)}</div>);
   // NEXT-VOICE: beside an answer in the astrologer's voice, the questions about its evidence fold away.
   const voiced = last?.response.analysis?.answers?.some((answer) => answer.voice) ?? false;
+  const compact = Boolean(messages?.length) && !composing && !loading && !error && !sessionExpired;
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label={t("Consultation workspace")}>
       <div className="consultation-toolbar"><div><h2 id="ask-heading">{t("Consultation")}</h2><span>{t(sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation")}</span></div>{onShowProvisionalChange && <div className="provisional-switch"><label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} aria-describedby={DRAFT_ITEMS_AVAILABLE ? undefined : "provisional-hint"} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{t(PROVISIONAL_TOGGLE_LABEL)}</span></label>{!DRAFT_ITEMS_AVAILABLE && <span className="provisional-hint" id="provisional-hint">{t(NO_DRAFTS_HINT)}</span>}</div>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>{t("New Consultation")}</button>}</div>
@@ -87,9 +99,9 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
           {message.response.analysis ? <><AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} language={answerLanguage(message.response)} />{horoscope && message.response.analysis.answers?.some((answer) => answer.texts_say) && <HoroscopeDownload birth={horoscope.birth} asOf={horoscope.asOf} language={answerLanguage(message.response)} />}{index === messages.length - 1 && !sessionExpired && <AskNextChips questions={askNext(message.response.analysis)} onAsk={explainYear} disabled={loading} language={answerLanguage(message.response)} />}</> : <div className="consultation-reply">{message.response.status === "clarification" && !offersQuestions(message.response) && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
         </div>
       </article>)}</div> : <div className="consultation-empty"><span aria-hidden="true">✦</span><p>{t("Your conversation will appear here. Ask a question to begin.")}</p></div>}
-      <form className="question-form consult-card" onSubmit={submit} aria-busy={loading}>
+      <form className={`question-form consult-card${compact ? " is-compact" : ""}`} ref={formRef} onSubmit={submit} onFocus={() => setComposing(true)} onClick={() => setComposing(true)} aria-busy={loading}>
         <label htmlFor="question">{t(messages?.length ? "Ask a follow-up" : "Your astrology question")}</label>
-        <textarea id="question" value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown} placeholder={t(messages?.length ? "Ask a follow-up…" : "What would you like to ask about your chart?")} rows={2} readOnly={loading} disabled={sessionExpired} enterKeyHint="send" />
+        <textarea id="question" value={question} onChange={(event) => { setQuestion(event.target.value); setComposing(true); }} onKeyDown={onQuestionKeyDown} placeholder={t(messages?.length ? "Ask a follow-up…" : "What would you like to ask about your chart?")} rows={2} readOnly={loading} disabled={sessionExpired} enterKeyHint="send" />
         {!messages?.length && <div className="prompt-chips" aria-label={t("Question prompts")}>{prompts.map((prompt) => <button type="button" key={prompt} onClick={() => setQuestion(offer(`What does my chart say about ${prompt.toLowerCase()}?`, tf("What does my chart say about {area}?", { area: t(prompt.toLowerCase()) })))}>{t(prompt)}</button>)}<button type="button" onClick={() => setQuestion(offer("When is a career-related period indicated?"))}>{t("Career timing")}</button></div>}
         {!sessionExpired && (voiced && suggestionGroups.some((group) => group.items.length > 0) ? <details className="evidence-questions"><summary>{t("Ask about the evidence")}</summary>{suggestions}</details> : suggestions)}
         <div className="question-form-footer"><span>{t(sessionExpired ? "This session ended. Start a new consultation to continue." : "Enter to send · Shift+Enter for a new line")}</span><button className="button primary" disabled={loading || sessionExpired || !question.trim()}>{t(loading ? "Reviewing evidence…" : "Ask AstroAtul")}</button></div>
@@ -263,6 +275,11 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false, f
   // NEXT-V150: the approved readings are listed in plain words at the top; their full wordings, as
   // recorded, are one tap away, and the blocks below do not repeat them.
   const listed = listedReadings(answer.texts_say);
+  // NEXT-ADFIXES: the "no approved reading" line speaks of the area's own rules only. An area with
+  // none (family) can still have readings that apply (its house lords), listed just above.
+  const readingsAbove = answer.texts_say?.groups?.some((group) => group.scope === "area" && group.items.length > 0) ?? false;
+  const noReadingLine = !hasPlannedConsultation && (unsupported || (Boolean(answer.corpus_limitation) && !ledger && !narrative));
+  const onlyReadingsAbove = noReadingLine && readingsAbove;
   const fullReadings = <>
     {reviewed.length > 0 && <ApprovedReadings items={reviewed} heading={REVIEWED_HEADING} note={reviewedNote(reviewed)} className="reviewed-readings general-approval-readings" />}
     {approved.length > 0 && <ApprovedReadings items={approved} heading={GENERAL_APPROVAL_HEADING} note={t(GENERAL_APPROVAL_NOTE)} className="general-approval-readings" />}
@@ -274,8 +291,8 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false, f
     <TextsSay section={answer.texts_say} first={first} />
     {glance && <YearGlance section={glance} year={glanceYear} />}
     {!hideOverview && <section className="direct-answer"><h4>{t("Overview")}</h4>
-      {hasPlannedConsultation ? <p>{plannedSections[0].text}</p> : unsupported ? <p>{t("No approved reading is available for this area yet.")}</p> : ledger ? <p>{primaryAnswer}</p> : narrative ? <><p>{narrative.summary}</p><p>{narrative.explanation}</p><p>{narrative.question_relevance}</p>{narrative.follow_up && <p>{narrative.follow_up}</p>}</> : <p>{directAnswer}</p>}
-      {answer.corpus_limitation && !ledger && <p className="muted">{t("This answer uses the readings approved so far.")}</p>}
+      {onlyReadingsAbove ? null : hasPlannedConsultation ? <p>{plannedSections[0].text}</p> : unsupported ? <p>{t("No approved reading is available for this area yet.")}</p> : ledger ? <p>{primaryAnswer}</p> : narrative ? <><p>{narrative.summary}</p><p>{narrative.explanation}</p><p>{narrative.question_relevance}</p>{narrative.follow_up && <p>{narrative.follow_up}</p>}</> : <p>{directAnswer}</p>}
+      {(onlyReadingsAbove || (answer.corpus_limitation && !ledger)) && <p className="muted">{t("This answer uses the readings approved so far.")}</p>}
     </section>}
     {hasPlannedConsultation && visibleSections.map((section) => <ConsultationBlock key={section.kind} section={section} domain={answerDomain} />)}
     {hasPlannedConsultation && chartDetails.length > 0 && <details className="chart-details"><summary>{t(CHART_DETAILS_HEADING)}</summary>{chartDetails.map((section) => <ConsultationBlock key={section.kind} section={section} domain={answerDomain} />)}</details>}

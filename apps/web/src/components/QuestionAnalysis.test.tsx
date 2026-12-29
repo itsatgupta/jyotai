@@ -422,6 +422,44 @@ describe("QuestionAnalysis Career timing", () => {
     expect(screen.queryByText("Career Timing Context")).not.toBeInTheDocument();
   });
 
+  it.each([["family", true], ["family", false], ["marriage", true]])("says no reading is available for %s only when none is listed above (listed: %s)", (domain, listed) => {
+    const answered = result();
+    answered.routing.intents[0].domain = domain;
+    answered.selections = [{ question_intent: answered.routing.intents[0], selected_matched: [], relevant_unmatched: [], relevant_unknown: [], excluded: [], capability_summary: { timing_requested: false, timing_answerability_established: false, has_matched_evidence: false } }];
+    const items = listed ? [{ reading_id: "house-lord:4.7", kind: "house_lord", text: "An approved reading.", label: "Owner-approved, not independently certified" }] : [];
+    answered.answers = [{ ...baseAnswer, answer: "No approved reading is available for this area yet.", corpus_limitation: true, texts_say: { response_version: "texts-say-v1", groups: [{ scope: "area", title: `About ${domain}`, items }] } } as unknown as AnalysisResult["answers"][number]];
+    render(<QuestionAnalysis result={answered} onAnalyze={vi.fn()} loading={false} error="" />);
+    expect(screen.queryAllByText("An approved reading.")).toHaveLength(listed ? 1 : 0);
+    expect(screen.queryAllByText("No approved reading is available for this area yet.")).toHaveLength(listed ? 0 : 1);
+    expect(screen.getByText("This answer uses the readings approved so far.")).toBeInTheDocument();
+  });
+
+  it("keeps the follow-up box compact while an answer is read, and opens it at a tap", () => {
+    const answered = result();
+    const messages = [{ question: "Career?", response: { status: "answered", analysis: answered, reply: null, state: { consultation_id: "c", turn_id: "t" } } }] as unknown as ConsultationMessage[];
+    const props = { result: null, onAnalyze: vi.fn(), loading: false, error: "" };
+    const { container, rerender } = render(<QuestionAnalysis {...props} messages={[]} />);
+    const form = container.querySelector(".question-form")!;
+    expect(form).not.toHaveClass("is-compact");
+    rerender(<QuestionAnalysis {...props} messages={messages} />);
+    expect(form).toHaveClass("is-compact");
+    const box = screen.getByLabelText("Ask a follow-up");
+    fireEvent.click(box);
+    expect(form).not.toHaveClass("is-compact");
+    // A tap inside the box keeps it open; a tap on the answer makes it compact, with the words kept.
+    fireEvent.change(box, { target: { value: "And next year?" } });
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Ask AstroAtul" }));
+    expect(form).not.toHaveClass("is-compact");
+    fireEvent.pointerDown(container.querySelector(".consultation-turn")!);
+    expect(form).toHaveClass("is-compact");
+    expect(box).toHaveValue("And next year?");
+    // What happens to a question sent is never hidden.
+    rerender(<QuestionAnalysis {...props} messages={messages} loading />);
+    expect(form).not.toHaveClass("is-compact");
+    rerender(<QuestionAnalysis {...props} messages={messages} error="Failed" />);
+    expect(form).not.toHaveClass("is-compact");
+  });
+
   it("shows supplied source references and a loading state", () => {
     const answered = result();
     answered.answers[0].evidence = [{ placement_explanation: "Supplied placement", reviewed_statement: "Reviewed statement", question_framing: "Supplied framing", source_work: "BPHS", source_section: "Section 1", source_reference: "Verse 12", chart_scope: "D1/Rashi", posture: "static/contextual", domain: "career" }];
