@@ -1,5 +1,5 @@
 import { currentLanguage, t } from "../lib/i18n";
-import { APP_VERSION, CONSULTATION_NOTE, FREE_SERVICE, consultationLinks, feedbackLink, siteContacts } from "../lib/site";
+import { APP_VERSION, CONSULTATION_NOTE, FREE_SERVICE, SITE_NAME, SITE_URL, consultationLinks, feedbackLink, siteContacts } from "../lib/site";
 import type { PageName } from "../lib/site";
 
 /** "Personal consultation" and "Send feedback": each shown only when its contact is set. They open
@@ -25,6 +25,6 @@ export function ServiceCard() {
     <p>{t(FREE_SERVICE)}</p>
     <ConsultationNote />
     <p className="service-links"><SiteLinks page="About" /></p>
-    <p className="app-version">{t("Version")} {APP_VERSION}</p>
+    <p className="app-version">{t("Version")} {APP_VERSION} · <a href={SITE_URL}>{SITE_NAME}</a></p>
   </article>;
 }

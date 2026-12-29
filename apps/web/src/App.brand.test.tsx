@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import App from "./App";
 import { setCurrentLanguage } from "./lib/i18n";
+import { SITE_URL } from "./lib/site";
 import { installStorage } from "./test/storage";
 import { WORDMARK_BOX, WORDMARK_RATIO } from "./lib/wordmark";
 
@@ -76,7 +77,12 @@ describe("the brand and the home page", () => {
     expect(WORDMARK_RATIO).toBeGreaterThan(8);
     const html = readFileSync("index.html", "utf8");
     expect(html).toContain("<title>AstroAtul · ");
-    expect(html).toMatch(/og:image" content="https:\/\/[^"]+\/brand\/astroatul-share\.jpg"/);
+    // NEXT-DOMAIN: one address, wherever the app is served from; its own files stay relative.
+    expect(html).toContain(`<link rel="canonical" href="${SITE_URL}/" />`);
+    expect(html).toContain(`<meta property="og:url" content="${SITE_URL}/" />`);
+    for (const name of ['property="og:image"', 'name="twitter:image"']) expect(html).toContain(`<meta ${name} content="${SITE_URL}/brand/astroatul-share.jpg" />`);
+    expect(html).not.toContain("vercel.app");
+    expect(html.match(/(?:src|href)="(?!\/)[^"]*"/g)).toEqual([`href="${SITE_URL}/"`]);
     for (const file of ["astroatul-share.jpg", "astroatul-wordmark-on-dark.svg", "astroatul-wordmark-on-light.svg"]) expect(readFileSync(`public/brand/${file}`).length).toBeGreaterThan(300);
   });
 });
