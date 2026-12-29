@@ -1,4 +1,5 @@
 import "./Vargas.css";
+import { quoteText } from "../lib/labels";
 import { InShort } from "./InShort";
 import { NorthIndianChart } from "./NorthIndianChart";
 import { LabelledText, PendingNote, Readings } from "./Reading";
@@ -80,7 +81,7 @@ export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: 
         {result.notes.map((note) => <p key={note} className="vargas-note">{note}</p>)}
         <Readings readings={shown.readings} className="vargas-readings" itemClassName="vargas-reading" />
         {shown.plain_words && <Walkthrough panel={shown.plain_words} className="vargas-plain-words" />}
-        {sources.length > 0 && <details className="vargas-sources"><summary>{t("The verse")}</summary><ul>{sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}: <q lang="sa">{source.quote}</q>{source.note && <> {source.note}</>}</li>)}</ul></details>}
+        {sources.length > 0 && <details className="vargas-sources"><summary>{t("The verse")}</summary><ul>{sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}: <q lang="sa">{quoteText(source.quote)}</q>{source.note && <> {source.note}</>}</li>)}</ul></details>}
       </div>
     </div>
   </div>;

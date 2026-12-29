@@ -144,7 +144,7 @@ export default function App() {
           {!(consultationView && context) && <Consultation id="personal-consultation" />}
         </div>
         {previewActive && <PreviewBadge />}
-        <footer className="preview-footer"><span>✦ AstroAtul <small className="app-version">{APP_VERSION}</small></span><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={page} /></nav></footer>
+        <footer className="preview-footer"><span>✦ {t("AstroAtul")} <small className="app-version">{APP_VERSION}</small></span><div className="footer-notes"><p className="footer-disclaimer">{t(FREE_SERVICE)}</p><ConsultationNote className="footer-disclaimer" /><p className="footer-disclaimer">{t(DISCLAIMER_SHORT)}</p></div><nav className="footer-links" aria-label={t("About and privacy")}><a href="#about" onClick={() => setAboutView(true)}>{t("About, privacy and disclaimer")}</a><a href="#about-your-data" onClick={() => setAboutView(true)}>{t(DELETE_LABEL)}</a><SiteLinks page={page} /></nav></footer>
       </div>
     </div>
   </main>;

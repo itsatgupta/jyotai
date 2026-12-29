@@ -114,6 +114,11 @@ EXPERT_KEYS: Final[frozenset[str]] = frozenset(
 EXPERT_TOPICS: Final[frozenset[str]] = frozenset({"rule", "provisional", "commentary", "reading"})
 
 _PROSE: Final = re.compile(r"[A-Za-z]{2,}[,;:]?\s+[A-Za-z]{2,}")
+# NEXT-V184: fields that hold a line even without two words in a row ("Total: 14 of 36 points.").
+# A matching table's ``cites`` is a line too (a string); a panel paragraph's is a list of ids.
+_TERSE_KEYS: Final[frozenset[str]] = frozenset({"total_line", "locator"})
+_LINE_OR_IDS: Final[frozenset[str]] = frozenset({"cites"})
+_WORD: Final = re.compile(r"[A-Za-z]{2}")
 _SENTENCE: Final = re.compile(r"(?<=[.!?])\s+(?=[A-Z\"'(])")
 _LATIN_RUN: Final = re.compile(r"[A-Za-z]")
 
@@ -295,8 +300,8 @@ def hindi_date(value: str) -> str | None:
     return f"{found.group('day')} {MONTHS[found.group('month')]} {found.group('year')}"
 
 
-def _localize_string(value: str, ctx: _Context, allow_any_expert: bool) -> str:
-    if not _PROSE.search(value):
+def _localize_string(value: str, ctx: _Context, allow_any_expert: bool, key: str = "") -> str:
+    if not _PROSE.search(value) and not (key in _TERSE_KEYS and _WORD.search(value)):
         return hindi_date(value) or value
     if value in ctx.expert or value in admitted_texts():
         return _expert(value, ctx)
@@ -329,7 +334,7 @@ def _localize_string(value: str, ctx: _Context, allow_any_expert: bool) -> str:
 
 def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = False) -> Any:
     if isinstance(value, str):
-        return _localize_string(value, ctx, allow_any_expert)
+        return _localize_string(value, ctx, allow_any_expert, key)
     if isinstance(value, list):
         return [_walk(item, ctx, key, allow_any_expert) for item in value]
     if not isinstance(value, dict):
@@ -338,7 +343,7 @@ def _walk(value: Any, ctx: _Context, key: str = "", allow_any_expert: bool = Fal
     expert_paragraph = value.get("topic") in EXPERT_TOPICS
     result: dict[str, Any] = {}
     for name, item in value.items():
-        if _skip(name):
+        if _skip(name) and not (name in _LINE_OR_IDS and isinstance(item, str)):
             result[name] = item
         elif (
             name in EXPERT_KEYS

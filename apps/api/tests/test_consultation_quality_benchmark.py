@@ -91,6 +91,7 @@ RESULTS_V59 = Path(__file__).parent / "fixtures" / "consultation_quality_v59_res
 RESULTS_V60 = Path(__file__).parent / "fixtures" / "consultation_quality_v60_results.json"
 RESULTS_V61 = Path(__file__).parent / "fixtures" / "consultation_quality_v61_results.json"
 RESULTS_V62 = Path(__file__).parent / "fixtures" / "consultation_quality_v62_results.json"
+RESULTS_V63 = Path(__file__).parent / "fixtures" / "consultation_quality_v63_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -150,13 +151,13 @@ def _without_v62(actual: dict[str, Any]) -> None:
     actual.pop("pdf_layout_counts")
 
 
-def test_frozen_consultation_journeys_reproduce_v62_api_responses() -> None:
-    # NEXT-V181: the replay points at v62; v61 and earlier stay as historical records
-    # (``test_v62_changes_v61_only_by_the_pdfs_pages``).
+def test_frozen_consultation_journeys_reproduce_v63_api_responses() -> None:
+    # NEXT-V184: the replay points at v63; v62 and earlier stay as historical records
+    # (``test_v63_changes_v62_only_by_the_hindi_lines_checked``).
     actual = run()
-    expected = json.loads(RESULTS_V62.read_text())
+    expected = json.loads(RESULTS_V63.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V62.read_text()
+    assert '"birth_input"' not in RESULTS_V63.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4321,8 +4322,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V60,
         RESULTS_V61,
         RESULTS_V62,
+        RESULTS_V63,
     ],
-    ids=[f"v{number}" for number in range(48, 63)],
+    ids=[f"v{number}" for number in range(48, 64)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5427,3 +5429,36 @@ def test_v62_changes_v61_only_by_the_pdfs_pages() -> None:
         "pdfs_over_14_pages": 2,
         "sections_missing": 0,
     }
+
+
+# --- v63 (NEXT-V184): the lines of a Hindi reply that were still English --------------------------
+
+
+def test_with_the_old_hindi_lines_the_run_reproduces_v62_exactly(before_v184: None) -> None:
+    actual = run()
+    expected = json.loads(RESULTS_V62.read_text())
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def test_v63_changes_v62_only_by_the_hindi_lines_checked() -> None:
+    before = json.loads(RESULTS_V62.read_text())
+    after = json.loads(RESULTS_V63.read_text())
+    assert after.pop("result_version") == "consultation_quality_v63"
+    assert after.pop("comparison_baseline") == "consultation_quality_v62"
+    # No journey changes. Lines that were English in a Hindi reply are now checked as Hindi.
+    more = {
+        "calibration_counts": 3,
+        "children_parity_counts": 4,
+        "devanagari_counts": 14,
+        "hindi_counts": 8,
+    }
+    for block, lines in more.items():
+        assert after[block].pop("hindi_strings_checked") - lines == before[block].pop(
+            "hindi_strings_checked"
+        )
+    for key in ("result_version", "comparison_baseline"):
+        before.pop(key)
+    assert after == before

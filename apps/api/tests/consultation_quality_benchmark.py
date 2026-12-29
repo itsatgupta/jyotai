@@ -895,6 +895,10 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     result["result_version"] = "consultation_quality_v62"
     result["comparison_baseline"] = "consultation_quality_v61"
     result["pdf_layout_journeys"], result["pdf_layout_counts"] = _run_pdf_layout()
+    # v63 (NEXT-V184): lines of a Hindi reply that were English (a verse's place, a total, what a
+    # table cites) are Hindi and checked; with the old wording the run is v62's.
+    result["result_version"] = "consultation_quality_v63"
+    result["comparison_baseline"] = "consultation_quality_v62"
     return result
 
 

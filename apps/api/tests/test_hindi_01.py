@@ -18,6 +18,7 @@ from astrologer.application.consultation import ConsultationStore
 from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.hindi_guard import ALLOWED_LINES, HINDI_GUARDS, hindi_guard_violations
+from astrologer.knowledge import hindi_review  # noqa: F401 - binds the name before a fixture
 from astrologer.localization import localize as L
 from astrologer.localization import texts_pdf
 from astrologer.localization.catalogue import CATALOGUE, CATALOGUE_VERSION
@@ -453,7 +454,6 @@ def test_the_web_and_the_api_word_the_shared_lines_alike() -> None:
 
 
 def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
-    from astrologer.knowledge import hindi_review
 
     sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
     assert sheet == hindi_review.render()
@@ -491,6 +491,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V181,
         NEW_IN_V182,
         NEW_IN_V183,
+        NEW_IN_V184,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -511,9 +512,11 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V170: the link under the consent notice, reworded (H1).
     # NEXT-V181: the hero's old sentence, the sidebar's and the footer's lines on the method, and
     # the capitals of the breadcrumb (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9, "H2": 4, "H4": 1, "H5": 7 + 4}
+    # NEXT-V184: the eight status lines with "MATCH" or "UNKNOWN" in the Hindi (H1), and the twelve
+    # lines whose names were quotations (H5).
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8, "H2": 4, "H4": 1, "H5": 7 + 4 + 12}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1816
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1920
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -521,15 +524,15 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
             assert approved_on is None  # not signed off as a whole until its new texts are
         assert fresh[part.section_id] or approved_on == (
             ", ".join(sorted({str(batch["approved_on"]) for batch in given[part.section_id]}))
-            if part.section_id in NEW_IN_V125 | NEW_IN_V130
+            if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184
             else "2026-12-23, 2026-12-24"
             if part.section_id in NEW_IN_V11_REVIEWED
             else "2026-12-23"
         )
-        if part.section_id in NEW_IN_V125 | NEW_IN_V130:
+        if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184:
             assert given[part.section_id][-1]["approved_on"] == (
                 "2026-12-29"
-                if part.section_id in NEW_IN_V170
+                if part.section_id in NEW_IN_V170 | NEW_IN_V184
                 else "2026-12-28"
                 if part.section_id in NEW_IN_V150
                 else "2026-12-26"
@@ -547,7 +550,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     ((pair, word, _),) = hindi_review._allowed_in(parts[2])
     assert word == "चाहिए" and pair[1].endswith("क्या चाहिए।")
     assert hindi_review.allowed_lines() == {hindi_review.pair_sha256(pair): "2026-12-23"}
-    assert sheet.count("Owner-approved (2026-12-23).") == 3
+    assert sheet.count("Owner-approved (2026-12-23).") == 2
     assert "Part H" in (REPO / "docs" / "review" / "plain-words-review.md").read_text()
     review = REPO / "docs" / "review"
     owner = (review / "hindi-texts-review.owner-2026-12-23.md").read_text()
@@ -624,14 +627,16 @@ NEW_IN_V181: dict[str, int] = {"H1": 3}
 NEW_IN_V182: dict[str, int] = {"H1": 12, "H7": 2}
 # NEXT-V183: "What you get" on the home page, approved in its brief (Atul, 2026-12-29).
 NEW_IN_V183: dict[str, int] = {"H1": 7}
+# NEXT-V184: the chart marks, status words and evidence headings of the web (H1), the match tables',
+# yogas' and transits' lines (H5), the names of the groups and kootas (H6), approved in its brief
+# (Atul, 2026-12-29).
+NEW_IN_V184: dict[str, int] = {"H1": 56, "H5": 25, "H6": 43}
 # No text waits for the owner's sign-off.
 WAITING: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
     from datetime import date
-
-    from astrologer.knowledge import hindi_review
 
     record = tmp_path / "record.json"
     tick = "Approve the allowed line with “चाहिए”"
@@ -659,8 +664,6 @@ def CATALOGUE_SECTIONS(parts: Any) -> Any:  # noqa: N802 - the catalogue's four 
 def test_applying_the_hindi_sheet_binds_each_section_to_its_texts(tmp_path: Path) -> None:
     from datetime import date
 
-    from astrologer.knowledge import hindi_review
-
     record = tmp_path / "record.json"
     sheet = hindi_review.render(record=record).replace(
         "- [ ] Approve all 68 texts of H4 as written", "- [x] Approve all 68 texts of H4 as written"
@@ -685,8 +688,6 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     listed in its section as new (DRAFT, in use) with its own tick, and the rest stay approved."""
     from datetime import date
 
-    from astrologer.knowledge import hindi_review
-
     record = tmp_path / "record.json"
     record.write_text(hindi_review.RECORD.read_text())
     real = hindi_review.sections
@@ -705,7 +706,7 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert hindi_review.approved_on(h3, given) is None
     sheet = hindi_review.render(record=record)
     fresh = len(already) + 1
-    assert f"344 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
+    assert f"357 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
     tick = f"Approve the {fresh} new texts of H5"
     assert f"- [ ] {tick}" in sheet
     ticked = sheet.replace(f"- [ ] {tick}", f"- [x] {tick}")
@@ -713,13 +714,11 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
     assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2026-12-29, 2027-01-05"
-    assert len(given["H5"]) == 6 and len(given["H5"][5]["text_sha256"]) == fresh
+    assert len(given["H5"]) == 7 and len(given["H5"][6]["text_sha256"]) == fresh
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:
     from datetime import date
-
-    from astrologer.knowledge import hindi_review
 
     record = tmp_path / "record.json"
     sheet = hindi_review.render(record=record)

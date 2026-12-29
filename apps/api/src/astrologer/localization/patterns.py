@@ -11,7 +11,9 @@ ordinal word ("tenth"), ``{WL}`` a list of ordinal words, ``{D}`` a date ("9 Mar
 number, ``{NAK}`` a nakshatra, ``{DOM}`` an answer's area, ``{T}`` nested text (localized in
 turn), ``{TL}`` a list of nested texts separated by "; " (the last may start "and "),
 ``{TP}`` a list of an "In short" summary's subjects (``{TM}``: when more follow), ``{YL}`` a list
-of yoga names, ``{VL}`` a list of signs each with its divisional chart ("Leo in the D9"),
+of yoga names, ``{G}`` a group of a match table ("Vaishya", "serpent"), ``{K}`` a koota's name,
+``{TZ}`` a time zone ("Asia/Kolkata"), ``{VL}`` a list of signs each with its divisional chart
+("Leo in the D9"),
 ``{X}`` an expert-held English text (an admitted rule text, paraphrase, commentary or
 quotation: kept verbatim and reported, never translated here), ``{Q}`` verbatim text that is
 not the app's own (the user's question; a name).
@@ -26,6 +28,8 @@ from typing import Final
 
 from astrologer.localization.terms import (
     DOMAINS,
+    KOOTA_GROUPS,
+    KOOTAS,
     MONTHS,
     NAKSHATRAS,
     ORDINAL_WORDS,
@@ -51,6 +55,8 @@ _LIST_SEP = r"(?:,? and |, |,? or )"
 _DOMAIN = "|".join(sorted(DOMAINS, key=len, reverse=True))
 _TOPIC = "|".join(TOPICS)
 _YOGA = r"(?:[A-Z][a-z]+ )+yoga"
+_GROUP = "|".join(KOOTA_GROUPS)
+_KOOTA = "|".join(KOOTAS)
 _IN_VARGA = rf"(?:{_SIGN}) in the D\d+"
 
 SLOT_PATTERNS: Final[dict[str, str]] = {
@@ -60,6 +66,9 @@ SLOT_PATTERNS: Final[dict[str, str]] = {
     "TM": rf"(?P<@@>(?:{_TOPIC})(?:{_LIST_SEP}(?:{_TOPIC}))*)",
     "YL": rf"(?P<@@>{_YOGA}(?:{_LIST_SEP}{_YOGA})*)",
     "VL": rf"(?P<@@>{_IN_VARGA}(?:{_LIST_SEP}{_IN_VARGA})*)",
+    "G": rf"(?P<@@>{_GROUP})",
+    "K": rf"(?P<@@>{_KOOTA})",
+    "TZ": r"(?P<@@>[A-Za-z][\w+-]*(?:/[\w+-]+)*)",
     "S": rf"(?P<@@>{_SIGN})",
     # An ordinal may name two houses ("your 2nd and 11th lord"); a full match decides.
     "N": rf"(?P<@@>{_ORD}(?: and {_ORD})?)",
@@ -165,6 +174,10 @@ def render_slot(
         return hindi_list([f"{chart} में {SIGNS[sign]}" for sign, chart in places])
     if kind == "S":
         return SIGNS[value]
+    if kind == "G":
+        return KOOTA_GROUPS[value]
+    if kind == "K":
+        return KOOTAS[value]
     if kind == "NAK":
         return NAKSHATRAS[value]
     if kind == "W":
@@ -181,7 +194,7 @@ def render_slot(
     if kind == "MD":
         month, day = value.split(" ")
         return f"{day} {MONTHS[month[:3]]}"
-    if kind in ("Y", "DEG", "NUM", "Q"):
+    if kind in ("Y", "DEG", "NUM", "TZ", "Q"):
         return value
     if kind == "DOM":
         return DOMAINS[value.lower()]
