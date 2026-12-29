@@ -458,9 +458,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
     assert sheet == hindi_review.render()
     parts = hindi_review.sections()
-    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"]
+    assert [part.section_id for part in parts] == [f"H{number}" for number in range(1, 10)]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == sum(
-        entry.area not in {"pdf", "in_short"} for entry in CATALOGUE
+        entry.area not in {"pdf", "in_short", "voice"} for entry in CATALOGUE
     )
     # NEXT-V150: H7 lists the PDF's own texts, but for those the web already has (H1).
     pdf = {(item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)}
@@ -492,6 +492,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V182,
         NEW_IN_V183,
         NEW_IN_V184,
+        NEW_IN_V190,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -516,7 +517,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # lines whose names were quotations (H5).
     gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8, "H2": 4, "H4": 1, "H5": 7 + 4 + 12}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1920
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1985
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -631,8 +632,12 @@ NEW_IN_V183: dict[str, int] = {"H1": 7}
 # yogas' and transits' lines (H5), the names of the groups and kootas (H6), approved in its brief
 # (Atul, 2026-12-29).
 NEW_IN_V184: dict[str, int] = {"H1": 56, "H5": 25, "H6": 43}
-# No text waits for the owner's sign-off.
-WAITING: dict[str, int] = {}
+# NEXT-VOICE: the sentences of the samples the owner approved (Atul, 2026-12-29;
+# docs/review/astrologer-voice-samples.md).
+NEW_IN_V190: dict[str, int] = {"H9": 65}
+# NEXT-VOICE: in use and waiting for the owner's sign-off: the sentences the samples did not show
+# (other houses, signs and areas; H9) and the web's lines around an answer (H1).
+WAITING: dict[str, int] = {"H1": 6, "H9": 230}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -727,7 +732,7 @@ def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> Non
     sheet = sheet[:h6] + ticked + sheet[h7:]
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["change_requested"] == ["H6"]
-    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8", "H9"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:

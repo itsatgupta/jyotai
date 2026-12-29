@@ -182,7 +182,18 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v184(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v190(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-VOICE: the app of release 1.8.5, whose answers have no voice; the v63 baseline
+    reproduces byte for byte."""
+    from astrologer.application.answer import AskJyotAIService
+
+    monkeypatch.setattr(
+        AskJyotAIService, "_with_voice", lambda self, request, analysis, answers: answers
+    )
+
+
+@pytest.fixture
+def before_v184(monkeypatch: pytest.MonkeyPatch, before_v190: None) -> Iterator[None]:
     """NEXT-V184: the Hindi replies of release 1.8.3; the v62 baseline reproduces byte for byte."""
     restore_v183_hindi(monkeypatch)
     clear_v170_caches()

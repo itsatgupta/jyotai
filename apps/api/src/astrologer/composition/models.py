@@ -13,6 +13,7 @@ from astrologer.astrology.dasha_linkage import DashaPairLinkage
 from astrologer.composition.career_claims import CareerClaimLedger
 from astrologer.composition.texts_say_models import TextsSay
 from astrologer.composition.varga_models import VargaInAnswer
+from astrologer.composition.voice_models import Voice
 from astrologer.composition.yoga_models import YogasResponse
 from astrologer.questions.models import QuestionIntent, ResolvedTimeRange
 
@@ -893,3 +894,7 @@ class DetailedComposedAnswer(ComposedAnswer):
     # NEXT-V180: "In short", two to four plain sentences above a domain answer.
     in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     texts_say: TextsSay | None = Field(default=None, exclude_if=lambda value: value is None)
+    # NEXT-VOICE: the answer as a calm senior astrologer would say it, put together from the facts
+    # and approved readings above, with up to three questions to ask next (only with the panel's
+    # switch).  Serialized only when present, so every other response is unchanged.
+    voice: Voice | None = Field(default=None, exclude_if=lambda value: value is None)

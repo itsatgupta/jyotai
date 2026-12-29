@@ -42,6 +42,15 @@ from astrologer.application.review_types import rule_review_types
 from astrologer.application.texts_say import AREA_NAMES, area_lords, build_texts_say
 from astrologer.application.transits import transit_line
 from astrologer.application.vargas import answer_vargas
+from astrologer.application.voice import (
+    Asked,
+    answer_voice,
+    distress_voice,
+    follow_ups,
+    health_voice,
+    reply_voice,
+    strengths_voice,
+)
 from astrologer.application.yogas import answer_yogas
 from astrologer.astrology.chart import Chart
 from astrologer.astrology.dasha import DashaChain, DashaTimeline
@@ -103,6 +112,7 @@ from astrologer.questions.health_scope import HealthQuestionScope, health_questi
 from astrologer.questions.models import (
     CareerQuestionFocus,
     QuestionDomain,
+    QuestionIntent,
     TimeRangeKind,
 )
 from astrologer.questions.transit_scope import transit_question
@@ -235,7 +245,76 @@ class AskJyotAIService:
                     areas={s.question_intent.domain.value for s in analysis.selections},
                 )
             )
-        return AskJyotAIResult.from_analysis(analysis, tuple(answers))
+        return AskJyotAIResult.from_analysis(
+            analysis, self._with_voice(request, analysis, tuple(answers))
+        )
+
+    def _with_voice(
+        self,
+        request: DeterministicAnalysisRequest,
+        analysis: DeterministicAnalysisResult,
+        answers: tuple[DetailedComposedAnswer, ...],
+    ) -> tuple[DetailedComposedAnswer, ...]:
+        """NEXT-VOICE: each answer in the astrologer's voice, with the panel's switch; the
+        questions to ask next close the reply."""
+        if self._plain_words_panel is None:
+            return answers
+        context, intents = analysis.context, [s.question_intent for s in analysis.selections]
+        voiced: list[DetailedComposedAnswer] = []
+        periods_given = False
+        distress = False
+        for index, (intent, answer) in enumerate(zip(intents, answers, strict=True)):
+            question = intent.part if intent.part is not None else request.question
+            last = index == len(answers) - 1
+            voice = None
+            health = health_question_scope(question)
+            if health is HealthQuestionScope.DISTRESS:
+                voice, distress = distress_voice(answer), True
+            elif health is not None and child_question_scope(question) is None:
+                voice = health_voice()
+            elif (
+                answer.claim_ledger is not None
+                and answer.claim_ledger.requested_question_shape is CareerQuestionFocus.STRENGTHS
+            ):
+                voice = strengths_voice(last=last)
+            elif answer.texts_say is not None:
+                asked = self._asked(request, intent, context.d1)
+                voice = answer_voice(
+                    answer,
+                    intent=intent,
+                    chart=context.d1,
+                    dasha=context.active_dasha,
+                    asked=asked,
+                    zone=request.as_of.tzinfo,
+                    said_above=periods_given,
+                    last=last,
+                )
+                periods_given = periods_given or (voice is not None and asked is None)
+            elif _is_fixed_reply(answer):
+                voice = reply_voice(
+                    answer, transit=transit_question(question) is not None, last=last
+                )
+            voiced.append(answer.model_copy(update={"voice": voice}))
+        # Nothing is offered beside a reply to someone in distress.
+        if not distress and voiced and (closing := voiced[-1].voice) is not None:
+            asks = follow_ups(intents, request.question, request.as_of.year)
+            voiced[-1] = voiced[-1].model_copy(
+                update={"voice": closing.model_copy(update={"follow_ups": asks})}
+            )
+        return tuple(voiced)
+
+    def _asked(
+        self, request: DeterministicAnalysisRequest, intent: QuestionIntent, chart: Chart
+    ) -> Asked | None:
+        """The time the question names, with the calculated periods around it."""
+        if intent.time_range is None:
+            return None
+        interval = calendar_interval(intent.time_range, request.as_of)
+        start = max(interval.start, chart.birth_input.utc_datetime)
+        if interval.end <= start or interval.end - start > ASK_TIMING_HORIZON:
+            return None
+        timeline = self._analysis_service.dasha_engine.calculate(chart, interval.end)
+        return Asked(start, interval.end, timeline.mahadashas)
 
     def _with_texts_say(
         self,
@@ -657,6 +736,15 @@ class AskJyotAIService:
     def _domain_significations(self, domain: JyotishDomain) -> SignificationCorpus:
         """The reviewed signification terms tagged for ``domain`` (NEXT-MARRIAGE-02)."""
         return domain_view(self._signification_corpus, domain, self._signification_tags)
+
+
+def _is_fixed_reply(answer: DetailedComposedAnswer) -> bool:
+    """A guard, out-of-scope or transit line: one direct section and nothing else."""
+    return (
+        not answer.evidence
+        and len(answer.consultation_sections) == 1
+        and not any(notice in answer.answer for notice in (CHILD_HELD_NOTICE, SOURCE_HELD_NOTICE))
+    )
 
 
 def _not_explainable(

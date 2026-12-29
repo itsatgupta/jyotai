@@ -7,7 +7,12 @@ export const LANG = process.env.AUDIT_LANG === "hi" ? "hi" : "en";
 /** The label as shown in the checked language. */
 export const L = (english) => (LANG === "hi" ? HINDI[english] ?? english : english);
 /** Start this browser context in the checked language. */
-export const initLanguage = (ctx) => ctx.addInitScript((language) => { if (language === "hi") localStorage.setItem("jyotai-language", "hi"); }, LANG);
+export async function initLanguage(ctx, { behind = true } = {}) {
+  await ctx.addInitScript((language) => { if (language === "hi") localStorage.setItem("jyotai-language", "hi"); }, LANG);
+  // NEXT-VOICE: the readings and facts fold away behind an answer's voice; the older checks look at
+  // them, so they are opened as they arrive.
+  if (behind) await ctx.addInitScript(() => new MutationObserver(() => document.querySelectorAll(".voice-behind:not([data-seen]), .evidence-questions:not([data-seen])").forEach((item) => { item.dataset.seen = "1"; item.open = true; })).observe(document, { childList: true, subtree: true }));
+}
 
 // NEXT-V11-REVIEWED: a reading Pandit Shastri approved carries this label and the date, everywhere.
 export const REVIEWED_LABEL = L("Reviewed by Pandit Shastri");

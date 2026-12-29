@@ -1,4 +1,16 @@
-# JyotAI 1.0 to 1.8
+# JyotAI 1.0 to 1.9
+
+## Release 1.9.0 (tag `v1.9.0`)
+
+2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed, and no new prediction.
+
+- **Answers read as an astrologer would explain them**, in English and Hindi: a direct first line, what in the chart it comes from in everyday words, what it
+  means day to day, the current Mahadasha and Antardasha with their dates, one small step, and the offer of a personal consultation. Built by fixed rules from
+  the calculated chart and the approved readings; no language model.
+- **The readings, facts and evidence are one tap away**, unchanged, under "See the readings and facts behind this answer".
+- **Three questions to ask next** under the latest answer; a tap asks at once. A question that names no part of life gets three to choose from.
+- **Health** goes to a doctor, Tele-MANAS 14416 and 112, with no chart, no timing and no offer. The distress reply is word for word as it was.
+- The voice and its samples are owner-approved, not independently certified. The sentences the samples did not show are in use and wait for the owner's check.
 
 ## Release 1.8.5 (tag `v1.8.5`)
 

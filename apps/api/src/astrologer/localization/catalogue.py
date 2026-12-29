@@ -20,6 +20,7 @@ from astrologer.localization import (
     texts_panel,
     texts_pdf,
     texts_replies,
+    texts_voice,
 )
 from astrologer.localization.models import CATALOGUE_VERSION
 from astrologer.localization.patterns import Entry, compile_entry
@@ -36,6 +37,7 @@ AREAS: Final = (
     ),
     ("charts", texts_charts.TEXTS),
     ("in_short", texts_in_short.TEXTS),
+    ("voice", texts_voice.TEXTS),
     ("pdf", (*texts_pdf.TEXTS, *texts_pdf.V180_TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
     (
         "notices",

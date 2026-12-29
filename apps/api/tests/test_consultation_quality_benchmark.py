@@ -92,6 +92,7 @@ RESULTS_V60 = Path(__file__).parent / "fixtures" / "consultation_quality_v60_res
 RESULTS_V61 = Path(__file__).parent / "fixtures" / "consultation_quality_v61_results.json"
 RESULTS_V62 = Path(__file__).parent / "fixtures" / "consultation_quality_v62_results.json"
 RESULTS_V63 = Path(__file__).parent / "fixtures" / "consultation_quality_v63_results.json"
+RESULTS_V64 = Path(__file__).parent / "fixtures" / "consultation_quality_v64_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -149,15 +150,22 @@ def _without_v62(actual: dict[str, Any]) -> None:
     """The blocks v62 added, taken off a replay of an earlier version: the PDF's pages."""
     actual.pop("pdf_layout_journeys")
     actual.pop("pdf_layout_counts")
+    _without_v64(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v63_api_responses() -> None:
-    # NEXT-V184: the replay points at v63; v62 and earlier stay as historical records
-    # (``test_v63_changes_v62_only_by_the_hindi_lines_checked``).
+def _without_v64(actual: dict[str, Any]) -> None:
+    """The blocks v64 added, taken off a replay of an earlier version, which has no voice."""
+    assert actual.pop("voice_journeys") == []
+    assert "voices" not in actual.pop("voice_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v64_api_responses() -> None:
+    # NEXT-VOICE: the replay points at v64; v63 and earlier stay as historical records
+    # (``test_v64_changes_v63_only_by_the_voice``).
     actual = run()
-    expected = json.loads(RESULTS_V63.read_text())
+    expected = json.loads(RESULTS_V64.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V63.read_text()
+    assert '"birth_input"' not in RESULTS_V64.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4323,8 +4331,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V61,
         RESULTS_V62,
         RESULTS_V63,
+        RESULTS_V64,
     ],
-    ids=[f"v{number}" for number in range(48, 64)],
+    ids=[f"v{number}" for number in range(48, 65)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5436,6 +5445,7 @@ def test_v62_changes_v61_only_by_the_pdfs_pages() -> None:
 
 def test_with_the_old_hindi_lines_the_run_reproduces_v62_exactly(before_v184: None) -> None:
     actual = run()
+    _without_v64(actual)
     expected = json.loads(RESULTS_V62.read_text())
     for key in ("result_version", "comparison_baseline"):
         actual.pop(key)
@@ -5462,3 +5472,49 @@ def test_v63_changes_v62_only_by_the_hindi_lines_checked() -> None:
     for key in ("result_version", "comparison_baseline"):
         before.pop(key)
     assert after == before
+
+
+# --- v64 (NEXT-VOICE): each answer in the astrologer's voice --------------------------------------
+
+
+def test_without_the_voice_the_run_reproduces_v63_exactly(before_v190: None) -> None:
+    actual = run()
+    _without_v64(actual)
+    expected = json.loads(RESULTS_V63.read_text())
+    for key in ("result_version", "comparison_baseline"):
+        actual.pop(key)
+        expected.pop(key)
+    assert actual == expected
+
+
+def test_v64_changes_v63_only_by_the_voice() -> None:
+    before = json.loads(RESULTS_V63.read_text())
+    after = json.loads(RESULTS_V64.read_text())
+    assert after.pop("result_version") == "consultation_quality_v64"
+    assert after.pop("comparison_baseline") == "consultation_quality_v63"
+    rows, counts = after.pop("voice_journeys"), after.pop("voice_counts")
+    # Every answer has a voice but the one journey whose service is built without the panel.
+    assert counts["answers_without_a_voice"] == 1
+    for zero in (
+        "english_fallbacks",
+        "english_guard_violations",
+        "hindi_guard_violations",
+        "readings_not_shown_by_the_answer",
+        "untranslated_sentences",
+        "whole_answers_under_120_words",
+    ):
+        assert counts[zero] == 0, zero
+    assert counts["voices"] == sum(len(row["voices"]) for row in rows)
+    assert all(len(voice["follow_ups"]) in (0, 3) for row in rows for voice in row["voices"])
+    # No journey changes: the wording checks read the voice's lines too.
+    checks = {
+        "calibration_counts",
+        "children_parity_counts",
+        "devanagari_counts",
+        "hindi_counts",
+        "hindi_notice_counts",
+        "reviewed_counts",
+    }
+    before.pop("result_version"), before.pop("comparison_baseline")
+    assert {key for key in after if after[key] != before[key]} <= checks
+    assert set(after) == set(before)

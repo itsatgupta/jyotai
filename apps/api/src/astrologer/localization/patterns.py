@@ -10,7 +10,8 @@ ordinal word ("tenth"), ``{WL}`` a list of ordinal words, ``{D}`` a date ("9 Mar
 ``{MD}`` a month and day ("Jan 1"), ``{Y}`` a year, ``{DEG}`` an angle ("10°53′"), ``{NUM}`` a
 number, ``{NAK}`` a nakshatra, ``{DOM}`` an answer's area, ``{T}`` nested text (localized in
 turn), ``{TL}`` a list of nested texts separated by "; " (the last may start "and "),
-``{TP}`` a list of an "In short" summary's subjects (``{TM}``: when more follow), ``{YL}`` a list
+``{TP}`` a list of an "In short" summary's subjects (``{TM}``: when more follow),
+``{TH}`` a list of a period's themes, ``{YL}`` a list
 of yoga names, ``{G}`` a group of a match table ("Vaishya", "serpent"), ``{K}`` a koota's name,
 ``{TZ}`` a time zone ("Asia/Kolkata"), ``{VL}`` a list of signs each with its divisional chart
 ("Leo in the D9"),
@@ -35,6 +36,7 @@ from astrologer.localization.terms import (
     ORDINAL_WORDS,
     PLANETS,
     SIGNS,
+    THEMES,
     TOPICS,
     OrdinalForm,
     hindi_list,
@@ -54,6 +56,7 @@ _WORD = "|".join(ORDINAL_WORDS)
 _LIST_SEP = r"(?:,? and |, |,? or )"
 _DOMAIN = "|".join(sorted(DOMAINS, key=len, reverse=True))
 _TOPIC = "|".join(TOPICS)
+_THEME = "|".join(THEMES)
 _YOGA = r"(?:[A-Z][a-z]+ )+yoga"
 _GROUP = "|".join(KOOTA_GROUPS)
 _KOOTA = "|".join(KOOTAS)
@@ -63,6 +66,7 @@ SLOT_PATTERNS: Final[dict[str, str]] = {
     "P": rf"(?:[Tt]he )?(?P<@@>{_PLANET})",
     "PL": rf"(?P<@@>(?:[Tt]he )?(?:{_PLANET})(?:{_LIST_SEP}(?:the )?(?:{_PLANET}))*)",
     "TP": rf"(?P<@@>(?:{_TOPIC})(?:{_LIST_SEP}(?:{_TOPIC}))*)",
+    "TH": rf"(?P<@@>(?:{_THEME})(?:{_LIST_SEP}(?:{_THEME}))*)",
     "TM": rf"(?P<@@>(?:{_TOPIC})(?:{_LIST_SEP}(?:{_TOPIC}))*)",
     "YL": rf"(?P<@@>{_YOGA}(?:{_LIST_SEP}{_YOGA})*)",
     "VL": rf"(?P<@@>{_IN_VARGA}(?:{_LIST_SEP}{_IN_VARGA})*)",
@@ -162,6 +166,8 @@ def render_slot(
         return hindi_list([PLANETS[name] for name in names], conjunction)
     if kind == "TP":
         return hindi_list([TOPICS[topic] for topic in re.findall(_TOPIC, value)])
+    if kind == "TH":
+        return hindi_list([THEMES[theme] for theme in re.findall(_THEME, value)])
     if kind == "TM":
         return ", ".join(TOPICS[topic] for topic in re.findall(_TOPIC, value))
     if kind == "YL":

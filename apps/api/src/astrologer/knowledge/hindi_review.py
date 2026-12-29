@@ -35,10 +35,11 @@ from astrologer.localization import (
     texts_panel,
     texts_pdf,
     texts_replies,
+    texts_voice,
 )
 from astrologer.localization.catalogue import CATALOGUE_VERSION
 from astrologer.localization.patterns import Text
-from astrologer.localization.terms import KOOTA_GROUPS, KOOTAS, TOPICS
+from astrologer.localization.terms import KOOTA_GROUPS, KOOTAS, THEMES, TOPICS
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-texts.json"
 WEB_HINDI: Final = Path(__file__).resolve().parents[5] / "apps" / "web" / "src" / "lib" / "hindi.ts"
@@ -211,6 +212,13 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
             'The "In short" summaries (their English and how they are made: '
             "`docs/review/in-short-sheet.md`)",
             (*pairs(texts_in_short.TEXTS), *TOPICS.items()),
+        ),
+        Section(
+            "H9",
+            "The answers in the astrologer's voice (approved samples: "
+            "`docs/review/astrologer-voice-samples.md`)",
+            # A theme H8 lists with the same Hindi is not listed twice.
+            (*pairs(texts_voice.TEXTS), *(t for t in THEMES.items() if t not in TOPICS.items())),
         ),
     )
 
