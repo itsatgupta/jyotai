@@ -90,6 +90,7 @@ RESULTS_V58 = Path(__file__).parent / "fixtures" / "consultation_quality_v58_res
 RESULTS_V59 = Path(__file__).parent / "fixtures" / "consultation_quality_v59_results.json"
 RESULTS_V60 = Path(__file__).parent / "fixtures" / "consultation_quality_v60_results.json"
 RESULTS_V61 = Path(__file__).parent / "fixtures" / "consultation_quality_v61_results.json"
+RESULTS_V62 = Path(__file__).parent / "fixtures" / "consultation_quality_v62_results.json"
 PART0_RULE_IDS = {
     "bphs.d1.house_lord.10.equals_1.v1",
     "bphs.d1.house_lord.10.in_2_3_or_7.v1",
@@ -140,15 +141,22 @@ def _without_v61(actual: dict[str, Any]) -> None:
     assert "summaries" not in actual.pop("in_short_counts")
     assert actual.pop("in_short_section_journeys") == []
     assert "summaries" not in actual.pop("in_short_section_counts")
+    _without_v62(actual)
 
 
-def test_frozen_consultation_journeys_reproduce_v61_api_responses() -> None:
-    # NEXT-V180: the replay points at v61; v60 and earlier stay as historical records
-    # (``test_without_the_summaries_the_run_reproduces_v60_exactly``).
+def _without_v62(actual: dict[str, Any]) -> None:
+    """The blocks v62 added, taken off a replay of an earlier version: the PDF's pages."""
+    actual.pop("pdf_layout_journeys")
+    actual.pop("pdf_layout_counts")
+
+
+def test_frozen_consultation_journeys_reproduce_v62_api_responses() -> None:
+    # NEXT-V181: the replay points at v62; v61 and earlier stay as historical records
+    # (``test_v62_changes_v61_only_by_the_pdfs_pages``).
     actual = run()
-    expected = json.loads(RESULTS_V61.read_text())
+    expected = json.loads(RESULTS_V62.read_text())
     assert actual == expected
-    assert '"birth_input"' not in RESULTS_V61.read_text()
+    assert '"birth_input"' not in RESULTS_V62.read_text()
     assert actual["education_counts"] == {
         "journeys": 30,
         "outlook_answers": 10,
@@ -4312,8 +4320,9 @@ def test_v48_changes_v47_only_by_labels_held_wording_and_the_readings_hindi() ->
         RESULTS_V59,
         RESULTS_V60,
         RESULTS_V61,
+        RESULTS_V62,
     ],
-    ids=[f"v{number}" for number in range(48, 62)],
+    ids=[f"v{number}" for number in range(48, 63)],
 )
 def test_every_zero_count_is_zero(results: Path) -> None:
     after = json.loads(results.read_text())
@@ -5392,3 +5401,29 @@ def test_v61_lists_every_changed_journey_and_every_summary_is_safe() -> None:
     assert len(numbers) == 413 and counts["replies_checked"] == 646
     # Eight births, two languages, seven sections.
     assert len(after["in_short_section_journeys"]) == 112 == sections["summaries"]
+
+
+# --- v62 (NEXT-V181): the PDF's pages; the home page's texts are the web's ------------------------
+
+
+def test_v62_changes_v61_only_by_the_pdfs_pages() -> None:
+    before = json.loads(RESULTS_V61.read_text())
+    after = json.loads(RESULTS_V62.read_text())
+    assert after.pop("result_version") == "consultation_quality_v62"
+    assert after.pop("comparison_baseline") == "consultation_quality_v61"
+    rows, counts = after.pop("pdf_layout_journeys"), after.pop("pdf_layout_counts")
+    for key in ("result_version", "comparison_baseline"):
+        before.pop(key)
+    assert after == before
+    # Every PDF is listed: its birth details on the contents page, then the D1 chart.
+    assert [row["id"] for row in rows] == [row["id"] for row in after["horoscope_journeys"]]
+    assert all(row["section_pages"][:2] == [2, 3] for row in rows)
+    # A chart with an unusual number of yogas and readings (V04) needs a fifteenth page.
+    assert {row["id"] for row in rows if row["pages"] > 14} == {"V04-en", "V04-hi"}
+    assert max(row["pages"] for row in rows) == 15
+    assert counts == {
+        "near_empty_pages": 0,
+        "pdfs": 16,
+        "pdfs_over_14_pages": 2,
+        "sections_missing": 0,
+    }

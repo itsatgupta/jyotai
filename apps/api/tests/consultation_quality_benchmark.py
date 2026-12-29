@@ -891,6 +891,10 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
         responses if plain_words_pass else []
     )
     result["in_short_section_journeys"], result["in_short_section_counts"] = _run_in_short()
+    # v62 (NEXT-V181): the horoscope PDF's new layout; every reply and every string is v61's.
+    result["result_version"] = "consultation_quality_v62"
+    result["comparison_baseline"] = "consultation_quality_v61"
+    result["pdf_layout_journeys"], result["pdf_layout_counts"] = _run_pdf_layout()
     return result
 
 
@@ -7470,6 +7474,53 @@ def _run_in_short() -> tuple[list[dict[str, Any]], dict[str, Any]]:
                         rows.append({"id": f"{birth_id}-{language}-{section}", "in_short": summary})
     finally:
         brand.shown = recorded
+    return rows, dict(sorted(counts.items()))
+
+
+# --- v62 (NEXT-V181) -----------------------------------------------------------------------------
+
+
+def _run_pdf_layout() -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """The page each section of the horoscope PDF starts on, for the eight births of the
+    divisional-chart fixture in English and Hindi (v62's changed journeys), and what must be
+    zero."""
+    from io import BytesIO
+
+    from pypdf import PdfReader
+
+    fixture = json.loads(VARGAS_FIXTURE.read_text())
+    client = TestClient(create_app(Settings(llm_enabled=False, plain_words_enabled=True)))
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(
+        dict.fromkeys(("near_empty_pages", "pdfs_over_14_pages", "sections_missing"), 0)
+    )
+    for birth in fixture["births"]:
+        for language in ("en", "hi"):
+            reply = client.post(
+                "/api/v1/horoscope/pdf",
+                json={
+                    "birth_input": birth["birth_input"],
+                    "as_of": fixture["as_of"],
+                    "language": language,
+                },
+            )
+            assert reply.status_code == 200, reply.text[:200]
+            reader = PdfReader(BytesIO(reply.content))
+            starts = [reader.get_destination_page_number(e) + 1 for e in reader.outline]  # type: ignore[arg-type, operator]
+            counts["pdfs"] += 1
+            counts["pdfs_over_14_pages"] += len(reader.pages) > 14
+            counts["sections_missing"] += 10 - len(starts)
+            counts["near_empty_pages"] += sum(
+                len([line for line in page.extract_text().splitlines() if line.strip()]) < 10
+                for page in reader.pages[1:-1]  # The last holds the poster.
+            )
+            rows.append(
+                {
+                    "id": f"{birth['id']}-{language}",
+                    "pages": len(reader.pages),
+                    "section_pages": starts,
+                }
+            )
     return rows, dict(sorted(counts.items()))
 
 
