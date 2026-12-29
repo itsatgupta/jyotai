@@ -26,7 +26,15 @@ FORMER_NAME: Final = "JyotAI"
 
 # The reader's own words in a response.
 READERS_WORDS: Final[frozenset[str]] = frozenset(
-    {"question", "display_name", "place_name", "values_as_entered"}
+    {
+        "question",
+        "display_name",
+        "place_name",
+        "values_as_entered",
+        "name_as_entered",
+        "shown_as_entered",
+        "url_as_entered",
+    }
 )
 _DEVANAGARI: Final = re.compile("[\u0900-\u097f]")
 

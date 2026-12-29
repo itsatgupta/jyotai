@@ -123,7 +123,34 @@ Block = (
 class Section(_Block):
     heading: str
     new_page: bool = False
+    # NEXT-V180: "In short", two to four plain sentences under the heading.
+    in_short: tuple[str, ...] = ()
     blocks: tuple[Block, ...]
+
+
+class Cover(_Block):
+    """NEXT-V180: the first page. The birth details are the reader's own words (no guard)."""
+
+    tagline: str
+    names: tuple[str, ...]
+    values_as_entered: tuple[str, ...]
+    name_as_entered: str | None = None
+
+
+class ContactLink(_Block):
+    """A way to reach the consultant; the address is the owner's setting, not a text."""
+
+    name: str
+    shown_as_entered: str
+    url_as_entered: str
+
+
+class Consultation(_Block):
+    """NEXT-V180: the last page, the human consultation service beside the owner's poster."""
+
+    heading: str
+    lines: tuple[str, ...]
+    links: tuple[ContactLink, ...] = ()
 
 
 class HoroscopeDocument(_Block):
@@ -131,7 +158,12 @@ class HoroscopeDocument(_Block):
     language: Literal["en", "hi"]
     title: str
     made_by: str
+    # The fixed words of the frame (NEXT-V180): the contents page's title and the summaries' name.
+    contents: str = "Contents"
+    in_short: str = "In short"
+    cover: Cover | None = None
     sections: tuple[Section, ...]
+    consultation: Consultation | None = None
 
     def strings(self) -> Iterator[str]:
         """Every string of JyotAI's own in the document (all but the reader's own details)."""
@@ -147,7 +179,8 @@ class HoroscopeDocument(_Block):
 
 
 _NOT_SHOWN: Final = frozenset(
-    {"kind", "version", "language", "reading_id", "values_as_entered"},
+    {"kind", "version", "language", "reading_id", "values_as_entered", "name_as_entered"}
+    | {"shown_as_entered", "url_as_entered"}
 )
 
 

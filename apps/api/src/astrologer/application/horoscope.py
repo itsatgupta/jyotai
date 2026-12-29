@@ -25,6 +25,18 @@ from astrologer.application.dasha_timeline import (
     TimelineAntardasha,
     TimelineMahadasha,
 )
+from astrologer.application.in_short import (
+    BIRTH_IN_SHORT,
+    NOTES_IN_SHORT,
+    chart_in_short,
+    collection_in_short,
+    dasha_in_short,
+    fixed_in_short,
+    house_lords_in_short,
+    transits_in_short,
+    vargas_in_short,
+    yogas_in_short,
+)
 from astrologer.application.texts_say import (
     AREA_NAMES,
     AREA_NONE,
@@ -48,6 +60,8 @@ from astrologer.composition.horoscope_models import (
     ChartDrawing,
     ChartHouse,
     ChartsBlock,
+    Consultation,
+    Cover,
     DashaBlock,
     HoroscopeDocument,
     PeriodCard,
@@ -75,6 +89,7 @@ _LOGGER = logging.getLogger(__name__)
 
 HoroscopeLanguage = Literal["en", "hi"]
 TITLE: Final = "Your horoscope"
+TAGLINE: Final = "Your chart, calculated exactly and explained simply"
 MADE_BY: Final = "Calculated by JyotAI; no AI is used"
 UNREADABLE_NAME: Final = "This name uses letters this PDF cannot show."
 # The areas asked about, each with the question whose answer's section is used (Health has none).
@@ -183,6 +198,7 @@ def _birth_section(
     ]
     return Section(
         heading="Birth details",
+        in_short=fixed_in_short("birth", BIRTH_IN_SHORT),
         blocks=(
             BirthBlock(
                 names=tuple(name for name, _ in rows),
@@ -196,6 +212,30 @@ def _birth_section(
             ),
         ),
     )
+
+
+def _cover(birth: BirthInput, as_of: str, word: _Words, can_show: Callable[[str], bool]) -> Cover:
+    """NEXT-V180: the first page: the name, the birth details and the date."""
+    name = birth.display_name
+    place = birth.place_name
+    return Cover(
+        tagline=TAGLINE,
+        name_as_entered=name if name and can_show(name) else None,
+        names=("Date of birth", "Time of birth", "Place of birth", "Periods and transits as of"),
+        values_as_entered=(
+            birth.birth_date.strftime("%d-%m-%Y"),
+            birth.birth_time.strftime("%H:%M:%S"),
+            place if place and can_show(place) else "–",
+            (hindi_date(as_of) or as_of) if word.hindi else as_of,
+        ),
+    )
+
+
+def _named(offer: Consultation | None, word: _Words) -> Consultation | None:
+    if offer is None:
+        return None
+    links = tuple(link.model_copy(update={"name": word(link.name)}) for link in offer.links)
+    return offer.model_copy(update={"links": links})
 
 
 def _d1_section(chart: Chart, combustion: CombustionBundle, word: _Words) -> Section:
@@ -227,6 +267,8 @@ def _d1_section(chart: Chart, combustion: CombustionBundle, word: _Words) -> Sec
         )
     return Section(
         heading="Your birth chart (D1)",
+        new_page=True,
+        in_short=chart_in_short(chart),
         blocks=(
             ChartsBlock(charts=(_drawing("", chart, word),)),
             TextBlock(
@@ -297,6 +339,7 @@ def _varga_section(
     return Section(
         heading="Divisional charts",
         new_page=True,
+        in_short=vargas_in_short({name: places["lagna"] for name, places in columns[1:]}, ()),
         blocks=(
             ChartsBlock(charts=tuple(drawings)),
             SubheadingBlock(text="The sign each point falls in"),
@@ -339,6 +382,7 @@ def _dasha_section(timeline: DashaTimelineResponse, word: _Words) -> Section:
     return Section(
         heading="Your full Dasha timeline",
         new_page=True,
+        in_short=dasha_in_short(timeline),
         blocks=(
             TextBlock(
                 text="The nine Mahadashas of the Vimshottari sequence, from the one running at "
@@ -373,6 +417,7 @@ def _yoga_section(yogas: YogasResponse) -> Section:
     return Section(
         heading="Yogas in your chart",
         new_page=True,
+        in_short=yogas_in_short([yoga.name for yoga in yogas.yogas], ()),
         blocks=(
             *(
                 YogaBlock(
@@ -394,6 +439,12 @@ def _transit_section(transits: TransitsResponse, word: _Words) -> Section:
 
     return Section(
         heading="Current transits",
+        new_page=True,
+        in_short=transits_in_short(
+            transits.date_label,
+            {item.body: (item.sign, item.house_from_moon) for item in transits.highlighted},
+            (),
+        ),
         blocks=(
             TextBlock(text=transits.lead, small=True),
             TableBlock(
@@ -443,9 +494,13 @@ def _house_lords_section(house_lords: HouseLordsResponse, word: _Words) -> Secti
     """NEXT-V160: the twelve lords, where each one is, and every reading of their placements."""
     items = _house_lord_items(house_lords)
     shown = {item.reading_id for item in items}
+    lords = house_lords.lords
     return Section(
         heading="Your house lords",
         new_page=True,
+        in_short=house_lords_in_short(
+            [[item for item in lord.readings if item.reading_id in shown] for lord in lords]
+        ),
         blocks=(
             TextBlock(text=house_lords.lead, small=True),
             TableBlock(
@@ -507,7 +562,12 @@ def _readings_section(
             blocks.append(TextBlock(text=AREA_IN_HOUSE_LORDS.format(area=name), small=True))
         elif not items and area:
             blocks.append(TextBlock(text=AREA_NONE.format(area=name)))
-    return Section(heading="What the texts say for your chart", blocks=tuple(blocks))
+    return Section(
+        heading="What the texts say for your chart",
+        new_page=True,
+        in_short=collection_in_short(areas, [item for items in groups for item in items]),
+        blocks=tuple(blocks),
+    )
 
 
 def _clean(items: Iterable[TextsSayItem], held: frozenset[str]) -> list[TextsSayItem]:
@@ -560,6 +620,7 @@ def _english(
     house_lords: HouseLordsResponse,
     as_of: datetime,
     can_show: Callable[[str], bool],
+    consultation: Consultation | None,
 ) -> HoroscopeDocument:
     birth = chart.birth_input
     date = date_label(as_of, ZoneInfo(birth.timezone))
@@ -567,6 +628,9 @@ def _english(
         language="en",
         title=TITLE,
         made_by=MADE_BY,
+        cover=_cover(birth, date, word, can_show),
+        contents=word("Contents"),
+        consultation=_named(consultation, word),
         sections=(
             _birth_section(birth, date, word, can_show),
             _d1_section(chart, combustion, word),
@@ -576,7 +640,11 @@ def _english(
             _transit_section(transits, word),
             _house_lords_section(house_lords, word),
             _readings_section(answers, house_lords),
-            Section(heading="Please note", blocks=tuple(TextBlock(text=note) for note in _NOTES)),
+            Section(
+                heading="Please note",
+                in_short=fixed_in_short("notes", NOTES_IN_SHORT),
+                blocks=tuple(TextBlock(text=note) for note in _NOTES),
+            ),
         ),
     )
 
@@ -596,6 +664,7 @@ def build_horoscope(
     house_lords: HouseLordsResponse,
     as_of: datetime,
     can_show: Callable[[str], bool] = lambda text: True,
+    consultation: Consultation | None = None,
 ) -> HoroscopeDocument:
     """The guarded document in ``language`` (English when a Hindi string fails its guard)."""
 
@@ -614,6 +683,7 @@ def build_horoscope(
             house_lords=house_lords,
             as_of=as_of,
             can_show=can_show,
+            consultation=consultation,
         )
 
     if language == "hi":

@@ -111,7 +111,7 @@ def test_the_pdf_is_sent_to_the_browser_and_kept_nowhere(client: TestClient, lan
             "Please note",
         ):
             assert heading in text, heading
-        assert text.count("Calculated by AstroAtul; no AI is used") == len(reader.pages) + 1
+        assert text.count("Calculated by AstroAtul; no AI is used") == len(reader.pages)
     else:
         assert re.search("[\u0900-\u097f]", text)
     assert "New Delhi" not in str(reader.metadata) and "1990" not in str(reader.metadata.title)
@@ -275,7 +275,7 @@ def test_no_birth_detail_reaches_a_log(
     logged = caplog.text + " ".join(str(record.args) for record in caplog.records)
     for private in ("1990", "10:30", "28.6139", "77.209", "Synthetic-Place-Q", "Kolkata", name):
         assert private not in logged, private
-    text = PdfReader(io.BytesIO(reply.content)).pages[0].extract_text()
+    text = PdfReader(io.BytesIO(reply.content)).pages[2].extract_text()
     assert ("letters this PDF cannot show" in text) is (not can_show(name))
 
 
