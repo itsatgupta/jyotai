@@ -1,11 +1,11 @@
-# JyotAI privacy notice
+# AstroAtul privacy notice
 
 > **Reviewed by the owner's lawyer, who raised no concerns** (owner's statement, 2026-12-11; written
 > confirmation kept by the owner). **Changed since (NEXT-MATCHING-01, 2026-12-13):** a second person's birth details
 > for "Match two charts" (sections "What we use" to "Who else receives it", and the version); and (NEXT-V150, 2026-12-28) "Download my
 > horoscope (PDF)" ("Why we use it", "How long we keep it", "Your choices and rights" and the version); and (NEXT-V170, 2026-12-28) the links
 > "Personal consultation" and "Send feedback" ("Links to WhatsApp and email" and the version); the app's
-> short form also gained "What JyotAI does not do", three points this notice already made; **all three flagged for the
+> short form also gained "What AstroAtul does not do", three points this notice already made; **all three flagged for the
 > owner's lawyer** (`docs/legal/DATA_INVENTORY.md`, open points).
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
 > Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
@@ -14,7 +14,7 @@
 
 ## Who we are
 
-JyotAI is a Vedic astrology app operated by [owner / legal entity name, address]. Contact for
+AstroAtul is a Vedic astrology app operated by [owner / legal entity name, address]. Contact for
 privacy questions and grievances: [name, email]. [Grievance officer / response time, as required.]
 
 ## What we use
@@ -70,7 +70,7 @@ do not use it for advertising or profiling.
   chart (your rising sign, house signs and lords, where planets are placed, your nakshatra, your
   Dasha periods and every date) replaced by a placeholder, and the rule texts your answer shows,
   which can reveal which chart placements apply. No birth details (no date, time or place of
-  birth, no name), no value from your chart and never your question; JyotAI fills in your chart's
+  birth, no name), no value from your chart and never your question; AstroAtul fills in your chart's
   values itself after the text has been checked. Sent only when the Astrologer's view is on for
   you. [Anthropic's retention, training-use and processing terms; location of processing and
   cross-border transfer. Whether rule texts that reveal which placements apply count as personal
@@ -85,7 +85,7 @@ cookies.
 "Personal consultation" and "Send feedback", where they are shown, open WhatsApp or your email app on your own
 device with a short message, which you can change before you send it. The message names the app; the feedback one
 also gives the app's version, the page and the language. We put no birth details, name or question in it, send
-nothing ourselves and keep nothing. What you send goes to JyotAI's owner through WhatsApp or your email provider,
+nothing ourselves and keep nothing. What you send goes to AstroAtul's owner through WhatsApp or your email provider,
 under their own terms; the owner then sees your phone number or email address and whatever you wrote. Personal
 consultations are arranged directly and are not part of the app. [How long the owner keeps such messages.]
 
@@ -93,7 +93,7 @@ consultations are arranged directly and are not part of the app. [How long the o
 
 - **Consent:** we ask before your first chart. You can withdraw at any time with "Delete my
   data"; you will be asked again before a new chart.
-- **Delete my data** (About page and page footer): removes everything JyotAI holds in your
+- **Delete my data** (About page and page footer): removes everything AstroAtul holds in your
   browser and asks our server to delete your open consultations at once. It cannot delete
   copies that providers keep under their own policies (logs, Geoapify).
 - [Access, correction, grievance and nomination rights under the DPDP Act, and how to use them.]

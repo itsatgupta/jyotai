@@ -30,7 +30,7 @@ _STYLE: Final = (
 
 
 def guide_html(markdown: str) -> str:
-    page = markdown_to_html(markdown, "JyotAI tester guide")
+    page = markdown_to_html(markdown, "AstroAtul tester guide")
     return page.replace("</style>", _STYLE + "</style>", 1)
 
 

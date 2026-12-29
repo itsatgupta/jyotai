@@ -15,6 +15,7 @@ from astrologer.astrology.gochara import GocharaEngine
 from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
 from astrologer.astrology.transits import TransitEngine
 from astrologer.birth.models import BirthInput
+from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.fear_guard import fear_sweep_violation
@@ -198,7 +199,7 @@ def test_the_owners_sheet_lists_every_new_english_text() -> None:
 
     web = Path(__file__).resolve().parents[2] / "web" / "src"
     sources = "\n".join(
-        path.read_text() for path in web.rglob("*.ts*") if ".test." not in path.name
+        as_approved(path.read_text()) for path in web.rglob("*.ts*") if ".test." not in path.name
     )
     for title, text in WEB_V150_TEXTS:
         for part in text.split(" · "):

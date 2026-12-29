@@ -16,6 +16,7 @@ from fpdf import FPDF
 from fpdf.enums import XPos, YPos
 from fpdf.fonts import FontFace
 
+from astrologer.common.brand import APP_NAME
 from astrologer.composition.horoscope_models import (
     BirthBlock,
     Block,
@@ -141,7 +142,7 @@ class _Pdf(FPDF):
         self.set_margins(_MARGIN, 16, _MARGIN)
         self.set_auto_page_break(True, _BOTTOM)
         self.set_title(document.title)
-        self.set_author("JyotAI")
+        self.set_author(APP_NAME)
         self.set_lang(document.language)
         self.leading = 1.75 if hindi else 1.5
         # Each word's width in points of size 1, for this PDF only (nothing outlives the request).

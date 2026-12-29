@@ -1,8 +1,8 @@
-# JyotAI: परीक्षण मार्गदर्शिका
+# एस्ट्रोअतुल: परीक्षण मार्गदर्शिका
 
 पंडित शास्त्री जी के लिए · संस्करण 1.7.0 · English version: second half
 
-JyotAI एक निःशुल्क सामुदायिक सेवा है। कृपया इसे अपने ढंग से चलाकर देखें और बताएँ कि क्या सही है और क्या बदलना चाहिए।
+एस्ट्रोअतुल एक निःशुल्क सामुदायिक सेवा है। कृपया इसे अपने ढंग से चलाकर देखें और बताएँ कि क्या सही है और क्या बदलना चाहिए।
 
 ## 1. ऐप खोलें और हिंदी चुनें
 
@@ -26,7 +26,7 @@ JyotAI एक निःशुल्क सामुदायिक सेवा 
 
 ## 4. हर विषय में एक प्रश्न पूछें
 
-**परामर्श** खोलें, प्रश्न लिखें और **JyotishAI से पूछें** दबाएँ। उदाहरण:
+**परामर्श** खोलें, प्रश्न लिखें और **एस्ट्रोअतुल से पूछें** दबाएँ। उदाहरण:
 
 - करियर: मेरा करियर कैसा रहेगा?
 - विवाह: मेरी शादी कब होगी?
@@ -83,11 +83,11 @@ ________________________________________________________________
 
 ---
 
-# JyotAI: tester guide
+# AstroAtul: tester guide
 
 For Pandit Shastri · version 1.7.0
 
-JyotAI is a free community service. Please use it in your own way, and tell us what is right and what should change.
+AstroAtul is a free community service. Please use it in your own way, and tell us what is right and what should change.
 
 ## 1. Open the app and choose the language
 
@@ -111,7 +111,7 @@ JyotAI is a free community service. Please use it in your own way, and tell us w
 
 ## 4. Ask one question in each area
 
-Open **Consultation**, type a question and press **Ask JyotishAI**. For example:
+Open **Consultation**, type a question and press **Ask AstroAtul**. For example:
 
 - Career: How will my career be?
 - Marriage: When will I get married?
@@ -137,7 +137,7 @@ In each answer, please read **What the texts say for your chart**. Beside every 
 
 # Checklist (one page)
 
-**How JyotAI calculates:** sidereal, Lahiri ayanamsa, one sign = one house, true Rahu and Ketu, Vimshottari with a year of 365.25 days. Please set your own software the same way.
+**How AstroAtul calculates:** sidereal, Lahiri ayanamsa, one sign = one house, true Rahu and Ketu, Vimshottari with a year of 365.25 days. Please set your own software the same way.
 
 | What to check | Right | Change |
 | --- | --- | --- |

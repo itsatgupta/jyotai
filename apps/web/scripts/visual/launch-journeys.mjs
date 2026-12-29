@@ -21,7 +21,7 @@ const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 if (!out) throw new Error("usage: launch-journeys.mjs <outDir> [baseUrl]");
 fs.mkdirSync(out, { recursive: true });
 
-const HEALTH = X("Health, illness, longevity and medical questions are out of scope for JyotAI; please consult a doctor.", "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न JyotAI के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।");
+const HEALTH = X("Health, illness, longevity and medical questions are out of scope for AstroAtul; please consult a doctor.", "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न एस्ट्रोअतुल के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।");
 const DISTRESS = X("Tele-MANAS on 14416", "Tele-MANAS को 14416 पर कॉल करें");
 const NO_MARRIAGE_RULE = X("No reviewed timing rule exists for marriage", "विवाह के लिए कोई समीक्षित समय-नियम नहीं है");
 const IN_2029 = X("In 2029", "2029 में");

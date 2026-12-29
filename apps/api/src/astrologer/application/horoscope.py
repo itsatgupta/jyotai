@@ -38,6 +38,7 @@ from astrologer.astrology.chart import Chart
 from astrologer.astrology.combustion import CombustionBundle
 from astrologer.astrology.vargas import DivisionalChart
 from astrologer.birth.models import BirthInput
+from astrologer.common.brand import as_approved, shown_payload
 from astrologer.composition.children_guard import child_wording_violation
 from astrologer.composition.fear_guard import fear_sweep_violation
 from astrologer.composition.hindi_guard import hindi_guard_violations
@@ -522,7 +523,7 @@ def _clean(items: Iterable[TextsSayItem], held: frozenset[str]) -> list[TextsSay
 
 def english_violation(text: str) -> str | None:
     """The first English guard ``text`` fails (the disclaimer's line on advice excepted)."""
-    if text in _EXEMPT:
+    if as_approved(text) in _EXEMPT:
         return None
     return fear_sweep_violation(text) or child_wording_violation(text)
 
@@ -530,6 +531,7 @@ def english_violation(text: str) -> str | None:
 def hindi_violations(text: str) -> list[str]:
     """The Hindi guard words in ``text``, as the localization layer checks them: an approved
     Hindi reading may use only the words its listed exceptions allow."""
+    text = as_approved(text)  # The approved records keep the app's former name.
     if text in _EXEMPT:
         return []
     known = [*approved_hindi().values(), *approved_sentences().values()]
@@ -617,8 +619,14 @@ def build_horoscope(
     if language == "hi":
         hindi = _hindi(_checked(english("hi")))
         if hindi is not None:
-            return hindi
-    return _checked(english("en"))
+            return _with_name(hindi)
+    return _with_name(_checked(english("en")))
+
+
+def _with_name(document: HoroscopeDocument) -> HoroscopeDocument:
+    """NEXT-V180: ``document`` with the app's name as readers see it (``common.brand``)."""
+    payload = shown_payload(document.model_dump(mode="json"), hindi=document.language == "hi")
+    return HoroscopeDocument.model_validate(payload)
 
 
 def _checked(document: HoroscopeDocument) -> HoroscopeDocument:

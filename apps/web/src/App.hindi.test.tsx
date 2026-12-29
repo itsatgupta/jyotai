@@ -23,7 +23,7 @@ function stubFetch() {
     if (url.includes("consultation/forget")) return ok({ status: "deleted" });
     if (url.includes("consultation")) {
       const hindi = body.language === "hi";
-      return ok({ state: { consultation_id: "synthetic-1", turn_id: crypto.randomUUID() }, analysis: null, reply: hindi ? "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न JyotAI के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।" : "Health, illness, longevity and medical questions are out of scope for JyotAI; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [], ...(hindi ? { localization: { language: "hi", texts_version: "hindi-texts-v1", english_pending_review: ["x"], pending_note: PENDING, untranslated: [] } } : {}) });
+      return ok({ state: { consultation_id: "synthetic-1", turn_id: crypto.randomUUID() }, analysis: null, reply: hindi ? "स्वास्थ्य, बीमारी, आयु और चिकित्सा से जुड़े प्रश्न एस्ट्रोअतुल के दायरे से बाहर हैं; कृपया डॉक्टर से परामर्श करें।" : "Health, illness, longevity and medical questions are out of scope for AstroAtul; please consult a doctor.", status: "answered", source_references: [], resolved_claim_ids: [], ...(hindi ? { localization: { language: "hi", texts_version: "hindi-texts-v1", english_pending_review: ["x"], pending_note: PENDING, untranslated: [] } } : {}) });
     }
     if (url.includes("locations")) return ok({ results: [suggestion] });
     if (url.includes("insights/dashboard")) return ok({ insights: [] });
@@ -55,7 +55,7 @@ describe("English / हिंदी", () => {
     expect(within(group).getByRole("button", { name: "हिंदी" })).toHaveAttribute("aria-pressed", "true");
     expect(document.documentElement.lang).toBe("hi");
     expect(storage.get(LANGUAGE_STORAGE_KEY)).toBe("hi");
-    expect(screen.getByRole("heading", { name: "JyotAI आपके विवरण का उपयोग कैसे करता है" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "एस्ट्रोअतुल आपके विवरण का उपयोग कैसे करता है" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "मैं सहमत हूँ, आगे बढ़ें" })).toBeInTheDocument();
     unmount();
     render(<App />);
@@ -69,15 +69,15 @@ describe("English / हिंदी", () => {
     installStorage({ [CONSENT_STORAGE_KEY]: CONSENT_VERSION, [LANGUAGE_STORAGE_KEY]: "hi" });
     render(<App />);
     await createChart("जन्म तिथि", "जन्म समय", /जन्मस्थान/, "मेरी कुंडली बनाएँ");
-    await screen.findByRole("heading", { name: "Atul की वैदिक प्रोफ़ाइल" });
+    await screen.findByRole("heading", { name: "Asha की वैदिक प्रोफ़ाइल" });
     const snapshot = calls.find((call) => call.url.includes("context/snapshot"));
     expect(snapshot?.body).not.toHaveProperty("language");
     expect(calls.find((call) => call.url.includes("insights/dashboard"))?.body.language).toBe("hi");
     fireEvent.click(screen.getByRole("button", { name: "करियर" }));
     const box = screen.getByLabelText("आपका ज्योतिष प्रश्न");
     expect(box).toHaveValue("मेरी कुंडली करियर के बारे में क्या कहती है?");
-    fireEvent.click(screen.getByRole("button", { name: "JyotishAI से पूछें" }));
-    await screen.findByText(/JyotAI के दायरे से बाहर हैं/);
+    fireEvent.click(screen.getByRole("button", { name: "एस्ट्रोअतुल से पूछें" }));
+    await screen.findByText(/एस्ट्रोअतुल के दायरे से बाहर हैं/);
     const asked = calls.filter((call) => call.url.endsWith("/api/v1/consultation"));
     expect(asked.at(-1)?.body).toMatchObject({ question: "What does my chart say about career?", language: "hi" });
     expect(screen.getByText("मेरी कुंडली करियर के बारे में क्या कहती है?", { selector: ".consultation-question" })).toBeInTheDocument();
@@ -88,10 +88,10 @@ describe("English / हिंदी", () => {
     installStorage({ [CONSENT_STORAGE_KEY]: CONSENT_VERSION });
     render(<App />);
     await createChart("Date of Birth", "Time of Birth", /Place of Birth/, "Create My Horoscope");
-    await screen.findByRole("heading", { name: "Atul’s Vedic profile" });
+    await screen.findByRole("heading", { name: "Asha’s Vedic profile" });
     fireEvent.change(screen.getByLabelText("Your astrology question"), { target: { value: "Will I get cancer?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Ask JyotishAI" }));
-    await screen.findByText(/out of scope for JyotAI/);
+    fireEvent.click(screen.getByRole("button", { name: "Ask AstroAtul" }));
+    await screen.findByText(/out of scope for AstroAtul/);
     for (const call of calls) expect(call.body).not.toHaveProperty("language");
   });
 

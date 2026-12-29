@@ -26,14 +26,14 @@ export const DELETE_CONFIRM_LABEL = "Yes, delete my data";
 export const MATCH_PERMISSION_LABEL = "I have this person's permission to enter their birth details. They are used only to calculate this match, stay in this tab, and are cleared with “Delete my data”.";
 
 export const DISCLAIMER_SHORT =
-  "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or financial advice and does not predict a child's sex.";
+  "Astrology is interpretive, not scientific certainty. AstroAtul gives no medical, legal or financial advice and does not predict a child's sex.";
 
 export const DISCLAIMER_POINTS: readonly string[] = [
-  "Astrology is an interpretive tradition, not a science. JyotAI's chart positions are calculated; what they mean is interpretation, and no answer is a prediction or a certainty.",
-  "JyotAI does not give medical, mental-health, legal, financial or investment advice. For health questions please consult a doctor; for legal or money decisions, a qualified professional.",
-  "JyotAI does not predict, and will not hint at, the sex of a child.",
+  "Astrology is an interpretive tradition, not a science. AstroAtul's chart positions are calculated; what they mean is interpretation, and no answer is a prediction or a certainty.",
+  "AstroAtul does not give medical, mental-health, legal, financial or investment advice. For health questions please consult a doctor; for legal or money decisions, a qualified professional.",
+  "AstroAtul does not predict, and will not hint at, the sex of a child.",
   "If you are in distress, please talk to someone you trust, or call Tele-MANAS on 14416 (free, 24 hours, India). In immediate danger, call 112.",
-  "Decisions you make remain your own. Please do not rely on JyotAI alone for anything important.",
+  "Decisions you make remain your own. Please do not rely on AstroAtul alone for anything important.",
 ];
 
 export type ConsentItem = { term: string; detail: string };
@@ -44,8 +44,8 @@ export const CONSENT_ITEMS: readonly ConsentItem[] = [
   { term: "How long it is kept", detail: "Your birth details, chart and answers, and the other person's details for a match, stay in this browser tab and are gone when you close or reload it. The server does not store anyone's birth details or questions: it works out each answer or match and returns it. A horoscope PDF is made when you press its button and sent only to your own browser; the server keeps no copy. The file you save stays on your device until you delete it. To answer follow-ups, it keeps an open consultation's last answer and a pseudonymised (keyed) fingerprint of your birth details (never your question) in memory, deleted after 30 minutes, or at once with “Delete my data”, which also clears the other person's details." },
   { term: "Who else receives it", detail: "The place you type (yours, or the other person's for a match) is sent to Geoapify to find its coordinates. Our hosting providers (Vercel, Render) keep standard request logs (time, page, IP address) without anyone's birth details or questions." },
   // NEXT-V170: three points of the full notice (PRIVACY_NOTICE.md) that this short form left out.
-  { term: "What JyotAI does not do", detail: "No AI provider receives your data: the AI writing layer is switched off. JyotAI uses no analytics, tracking or cookies. “Delete my data” cannot remove the logs or place searches that these providers keep under their own policies." },
-  { term: "Links to WhatsApp and email", detail: "“Personal consultation” and “Send feedback”, where they are shown, open WhatsApp or your email app on your own device with a short message, which you can change before you send it. JyotAI puts no birth details in it, sends nothing itself and keeps nothing. What you send goes to JyotAI's owner through WhatsApp or your email provider, under their own terms." },
+  { term: "What AstroAtul does not do", detail: "No AI provider receives your data: the AI writing layer is switched off. AstroAtul uses no analytics, tracking or cookies. “Delete my data” cannot remove the logs or place searches that these providers keep under their own policies." },
+  { term: "Links to WhatsApp and email", detail: "“Personal consultation” and “Send feedback”, where they are shown, open WhatsApp or your email app on your own device with a short message, which you can change before you send it. AstroAtul puts no birth details in it, sends nothing itself and keeps nothing. What you send goes to AstroAtul's owner through WhatsApp or your email provider, under their own terms." },
 ];
 
 type ReadStorage = Pick<Storage, "getItem">;
@@ -62,12 +62,12 @@ export function writeConsent(storage: WriteStorage | undefined = globalThis.loca
   catch { /* Storage may be unavailable; consent then lasts for this page only. */ }
 }
 
-// Every key JyotAI writes starts with "jyotai-"; these four are the ones in use
+// Every key AstroAtul writes starts with "jyotai-"; these four are the ones in use
 // (NEXT-EXPLAIN-PREVIEW: the owner's preview token, lib/preview.ts).
 // NEXT-HINDI-01: and the language choice ("jyotai-language", lib/i18n.ts).
 export const KNOWN_STORAGE_KEYS: readonly string[] = ["jyotai-theme", "jyotai-show-provisional", CONSENT_STORAGE_KEY, "jyotai-explainer-preview", "jyotai-language"];
 
-/** Remove every JyotAI key from the given storages; returns the keys removed. */
+/** Remove every AstroAtul key from the given storages; returns the keys removed. */
 export function clearLocalData(storages: readonly (ClearableStorage | undefined)[] = [safeStorage("localStorage"), safeStorage("sessionStorage")]): string[] {
   const removed = new Set<string>();
   for (const storage of storages) {

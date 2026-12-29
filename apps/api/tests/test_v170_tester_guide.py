@@ -12,7 +12,7 @@ from astrologer.knowledge.tester_guide import GUIDE_RELATIVE_PATH, guide_html
 from astrologer.main import create_app
 
 GUIDE = (Path(__file__).resolve().parents[3] / GUIDE_RELATIVE_PATH).read_text(encoding="utf-8")
-HINDI, ENGLISH = GUIDE.split("# JyotAI: tester guide\n")
+HINDI, ENGLISH = GUIDE.split("# AstroAtul: tester guide\n")
 # Bold words of the guide that are not a control or heading of the app.
 NOT_LABELS = {"https://jyotai.vercel.app", "English", "हिंदी"}
 

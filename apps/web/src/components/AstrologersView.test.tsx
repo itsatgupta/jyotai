@@ -10,7 +10,7 @@ const view: View = {
   writer_model: "claude-sonnet-5-5", judge_model: "claude-sonnet-5-5", input_sha256: "a".repeat(64),
   mentions_provisional: false, writer_latency_ms: 4000, judge_latency_ms: 3000, cached: false,
   paragraphs: [
-    { text: "For wealth, JyotAI reads your 2nd and 11th houses and their lords.", cites: ["fact:area_houses"] },
+    { text: "For wealth, AstroAtul reads your 2nd and 11th houses and their lords.", cites: ["fact:area_houses"] },
     { text: "The answer shows no reviewed rule for this.", cites: [] },
     { text: "The Dasha dates shown are calculated periods, not dates of events.", cites: [] },
   ],
@@ -24,7 +24,7 @@ describe("Astrologer's view (NEXT-ASTRO-VIEW-01)", () => {
     const section = screen.getByRole("region", { name: ASTRO_VIEW_HEADING });
     expect(section).toHaveTextContent(ASTRO_VIEW_LABEL);
     expect(section.querySelectorAll("p.astro-view-paragraph")).toHaveLength(3);
-    expect(section).toHaveTextContent("JyotAI reads your 2nd and 11th houses");
+    expect(section).toHaveTextContent("AstroAtul reads your 2nd and 11th houses");
     expect(section.querySelector("p.astro-view-paragraph")).toHaveAttribute("data-cites", "fact:area_houses");
   });
 

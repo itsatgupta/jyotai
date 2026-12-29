@@ -15,6 +15,7 @@ from fastapi.testclient import TestClient
 
 from astrologer.api import analyze as analyze_api
 from astrologer.application.consultation import ConsultationStore
+from astrologer.common.brand import as_approved
 from astrologer.common.config import Settings
 from astrologer.composition.hindi_guard import ALLOWED_LINES, HINDI_GUARDS, hindi_guard_violations
 from astrologer.localization import localize as L
@@ -409,9 +410,9 @@ REPO = Path(__file__).resolve().parents[3]
 WEB_HINDI = REPO / "apps" / "web" / "src" / "lib" / "hindi.ts"
 # The web's fixed texts that must name what they decline, with the guards each may use.
 WEB_ALLOWED: dict[str, set[str]] = {
-    "Astrology is interpretive, not scientific certainty. JyotAI gives no medical, legal or "
+    "Astrology is interpretive, not scientific certainty. AstroAtul gives no medical, legal or "
     "financial advice and does not predict a child's sex.": {"health"},
-    "JyotAI does not give medical, mental-health, legal, financial or investment advice. For "
+    "AstroAtul does not give medical, mental-health, legal, financial or investment advice. For "
     "health questions please consult a doctor; for legal or money decisions, a qualified "
     "professional.": {"health", "fear_sweep"},
     "Health": {"fear_sweep"},
@@ -463,7 +464,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     )
     # NEXT-V150: H7 lists the PDF's own texts, but for those the web already has (H1).
     pdf = {(item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)}
-    assert pdf <= {*parts[0].texts, *parts[6].texts}
+    assert pdf <= {
+        (as_approved(en), as_approved(hi)) for en, hi in (*parts[0].texts, *parts[6].texts)
+    }
     assert len(parts[0].texts) == len(_web_hindi())
     # NEXT-HINDI-02 step 0: the owner approved all 1,474 texts as written (2026-12-23);
     # NEXT-V1-RELEASE step 0: the 40 that task added, with the allowed line "क्या चाहिए";

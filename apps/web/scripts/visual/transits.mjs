@@ -79,7 +79,7 @@ for (const theme of ["light", "dark"]) {
   // NEXT-GENTLE-LIVE: a held reading of Saturn or Jupiter is shown only in its gentler wording.
   const gentle = await readingsLabelled(section);
   check(`${theme}: each reading of Saturn and Jupiter today carries its label, a gentler wording the owner's`, gentle.ok && gentle.owner > 0, `${gentle.owner} of ${gentle.count}`);
-  check(`${theme}: no line that JyotAI does not restate a result`, !/does not restate|दोहराता नहीं/.test(await section.innerText()));
+  check(`${theme}: no line that AstroAtul does not restate a result`, !/does not restate|दोहराता नहीं/.test(await section.innerText()));
   let found = (await section.innerText()).match(banned);
   check(`${theme}: no dosha, warning, fear, remedy or verdict word in "Transits now"`, found === null, found?.[0] ?? "");
   check(`${theme}: no horizontal overflow on the chart page`, !(await overflowing(page)));
@@ -98,12 +98,12 @@ for (const theme of ["light", "dark"]) {
   await section.locator(".transits[data-date='today']").waitFor({ timeout: 30000 });
   check(`${theme}: "Today" goes back to today's transits`, true);
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-  for (const [index, question, start] of [[3, X("Am I in Sade Sati?", "क्या मेरी साढ़ेसाती चल रही है?"), X("As of 20 Dec 2026, Saturn is moving through the 5th sign from your Moon", "20 दिसंबर 2026 की स्थिति में शनि आपके चंद्रमा से 5वीं राशि")], [4, X("Is Saturn bad for me?", "क्या शनि मेरे लिए बुरा है?"), X("JyotAI gives no verdict on any planet or transit for you.", "JyotAI आपके लिए किसी ग्रह या गोचर पर कोई निर्णय नहीं देता।")]]) {
+  for (const [index, question, start] of [[3, X("Am I in Sade Sati?", "क्या मेरी साढ़ेसाती चल रही है?"), X("As of 20 Dec 2026, Saturn is moving through the 5th sign from your Moon", "20 दिसंबर 2026 की स्थिति में शनि आपके चंद्रमा से 5वीं राशि")], [4, X("Is Saturn bad for me?", "क्या शनि मेरे लिए बुरा है?"), X("AstroAtul gives no verdict on any planet or transit for you.", "एस्ट्रोअतुल आपके लिए किसी ग्रह या गोचर पर कोई निर्णय नहीं देता।")]]) {
     const turn = await ask(page, question);
-    // The reader's own question is set aside: only JyotAI's reply counts.
+    // The reader's own question is set aside: only AstroAtul's reply counts.
     const text = await turn.locator(".consultation-assistant").innerText();
     check(`${theme}: "${question}" gets its line of calculated fact`, text.includes(start), text.slice(0, 100));
-    const word = text.replace("JyotAI gives no verdict", "").match(replyWords);
+    const word = text.replace("AstroAtul gives no verdict", "").match(replyWords);
     check(`${theme}: no dosha, warning, fear or remedy word in the reply to "${question}"`, word === null, word?.[0] ?? "");
     check(`${theme}: no horizontal overflow after "${question}"`, !(await overflowing(page)));
     await turn.screenshot({ path: path.join(out, `${theme}-${index}-reply.png`) });

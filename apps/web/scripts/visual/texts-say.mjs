@@ -56,7 +56,7 @@ async function run(width) {
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   for (const [index, question] of questions.entries()) {
     await page.locator("#question").fill(question);
-    await page.getByRole("button", { name: L("Ask JyotishAI") }).click();
+    await page.getByRole("button", { name: L("Ask AstroAtul") }).click();
     const turn = page.locator(`.consultation-turn[data-turn="${index + 1}"]`);
     await turn.waitFor({ timeout: 60000 });
     const report = await inspect(turn);

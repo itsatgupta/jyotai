@@ -136,7 +136,7 @@ def horoscope_pdf(
         content,
         media_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="jyotai-horoscope{suffix}.pdf"',
+            "Content-Disposition": f'attachment; filename="astroatul-horoscope{suffix}.pdf"',
             "Cache-Control": "no-store",
         },
     )

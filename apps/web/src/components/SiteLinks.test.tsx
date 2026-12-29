@@ -55,7 +55,7 @@ describe("the contact links", () => {
     const [whatsapp, email] = site.consultationLinks(ALL);
     expect(whatsapp.href).toMatch(/^https:\/\/wa\.me\/919000000000\?text=/);
     expect(email.href).toMatch(/^mailto:consult@example\.org\?subject=/);
-    for (const link of [whatsapp, email]) expect(text(link.href)).toContain("JyotAI app");
+    for (const link of [whatsapp, email]) expect(text(link.href)).toContain("AstroAtul app");
     contacts = ALL;
     render(<ServiceCard />);
     const link = screen.getByRole("link", { name: "Personal consultation (WhatsApp)" });
@@ -66,8 +66,8 @@ describe("the contact links", () => {
 
   it("gives the version, the page and the language in the feedback email", () => {
     const body = text(site.feedbackLink(ALL, "Your chart", "en"));
-    expect(body).toMatch(/^mailto:feedback@example\.org\?subject=JyotAI feedback \(v/);
-    expect(body).toContain(`JyotAI v${packageJson.version}\r\nPage: Your chart\r\nLanguage: English\r\n`);
+    expect(body).toMatch(/^mailto:feedback@example\.org\?subject=AstroAtul feedback \(v/);
+    expect(body).toContain(`AstroAtul v${packageJson.version}\r\nPage: Your chart\r\nLanguage: English\r\n`);
     expect(body).toContain("Please do not include birth details.");
   });
 

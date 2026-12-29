@@ -41,5 +41,5 @@ export function writeShowProvisional(value: boolean, storage: Pick<Storage, "set
 
 // NEXT-GENTLE-LIVE: the gentler wordings of held readings, approved by the owner (2026-12-26);
 // NEXT-V142: that approval is final. What such a wording is, is explained on the About page, not beside one.
-export const OWNER_APPROVED_HEADING = "Readings approved by JyotAI's owner";
-export const OWNER_APPROVED_NOTE = "Written by AI from the classical text and approved by JyotAI's owner; not independently certified. They are kept apart from the reviewed rules above.";
+export const OWNER_APPROVED_HEADING = "Readings approved by AstroAtul's owner";
+export const OWNER_APPROVED_NOTE = "Written by AI from the classical text and approved by AstroAtul's owner; not independently certified. They are kept apart from the reviewed rules above.";

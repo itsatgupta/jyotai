@@ -82,7 +82,7 @@ check("footer shows the disclaimer", (await page.locator(".preview-footer .foote
 await page.getByRole("link", { name: L("About"), exact: false }).first().click();
 await page.locator(".about-page").waitFor();
 await shot("4-about-disclaimer", page.locator(".about-page"));
-check("About page shows the disclaimer", (await page.locator(".about-page").innerText()).includes(L("JyotAI does not predict, and will not hint at, the sex of a child.")));
+check("About page shows the disclaimer", (await page.locator(".about-page").innerText()).includes(L("AstroAtul does not predict, and will not hint at, the sex of a child.")));
 await shot("5-about-your-data", page.locator("#privacy-heading").locator(".."));
 
 const consultationIds = [];
