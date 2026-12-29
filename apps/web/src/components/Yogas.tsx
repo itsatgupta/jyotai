@@ -1,3 +1,4 @@
+import { quoteText } from "../lib/labels";
 import { InShort } from "./InShort";
 import { useEffect, useState } from "react";
 
@@ -47,7 +48,7 @@ export function YogasList({ result, headingLevel = 3, listed }: { result: YogasR
     </details>}
     {result.sources.length > 0 && <details className="yogas-sources">
       <summary>{t(YOGAS_SOURCES_HEADING)}</summary>
-      <ul>{result.sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}{source.url && <> (<a href={source.url} target="_blank" rel="noreferrer">{t("link")}</a>)</>}: <q lang={/[ऀ-ॿ]/.test(source.quote) ? "sa" : "en"}>{source.quote}</q>{source.note && <> {source.note}</>}</li>)}</ul>
+      <ul>{result.sources.map((source) => <li key={source.source_id}><strong>{source.work}</strong>, {source.locator}{source.url && <> (<a href={source.url} target="_blank" rel="noreferrer">{t("link")}</a>)</>}: <q lang={/[ऀ-ॿ]/.test(source.quote) ? "sa" : "en"}>{quoteText(source.quote)}</q>{source.note && <> {source.note}</>}</li>)}</ul>
     </details>}
   </div>;
 }

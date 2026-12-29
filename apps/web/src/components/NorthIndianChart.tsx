@@ -24,7 +24,7 @@ function HouseContents({ house, planets, isAscendant, selectedBody }: { house: H
     <g data-testid={`kundli-house-label-${house.number}`} transform={`translate(${slot.signAnchor.x} ${slot.signAnchor.y})`}>
       <text className="kundli-house-number" textAnchor="middle" y="0">{zodiacSignNumber(house.sign)}</text>
       <text className="kundli-sign" textAnchor="middle" y="15">{currentLanguage() === "hi" ? signName(house.sign) : titleCase(house.sign).slice(0, 3)}</text>
-      {isAscendant && <text className="kundli-ascendant" textAnchor="middle" y="29">ASC</text>}
+      {isAscendant && <text className="kundli-ascendant" textAnchor="middle" y="29">{t("ASC")}</text>}
     </g>
     <g data-testid={`kundli-planets-house-${house.number}`} transform={`translate(${slot.planetAnchor.x} ${slot.planetAnchor.y})`} aria-label={`${isAscendant ? `${t("Ascendant")}, ` : ""}${tf("House {number}", { number: house.number })}, ${signName(house.sign)}${planets.length ? `: ${planets.map(placementLabel).join(", ")}` : `, ${t("empty")}`}`}>
       {planets.map((planet, index) => <text key={planet.body} className={`kundli-planet kundli-planet-${planet.body} ${planet.body === selectedBody ? "kundli-planet-selected" : ""}`} data-testid={`kundli-planet-${planet.body}`} textAnchor="middle" y={index * 13}>
@@ -43,8 +43,8 @@ export function NorthIndianChart({ chart, title = t("Lagna / Rashi Chart (D1)"),
   });
   const houses = [...chart.houses].sort((left, right) => left.number - right.number);
   return <article className="kundli-card" aria-label={title}>
-    <header><div><span className="eyebrow">Calculated chart · {chart.methodology.chart_type}</span><h3>{title}</h3><p>{description}</p></div></header>
-    <svg className="north-indian-chart" viewBox="0 0 400 400" role="img" aria-label={`North Indian style Lagna Kundli, ${title}. All labels use supplied backend house and sign placements.`} preserveAspectRatio="xMidYMid meet">
+    <header><div><span className="eyebrow">{t("Calculated chart")} · {t(chart.methodology.chart_type)}</span><h3>{title}</h3><p>{description}</p></div></header>
+    <svg className="north-indian-chart" viewBox="0 0 400 400" role="img" aria-label={tf("North Indian style Lagna Kundli, {title}. All labels use supplied backend house and sign placements.", { title })} preserveAspectRatio="xMidYMid meet">
       <rect x="4" y="4" width="392" height="392" rx="3" className="kundli-outline" />
       <path className="kundli-lines" d="M4 4 200 200 396 4M396 4 200 200 396 396M396 396 200 200 4 396M4 396 200 200 4 4M4 200 200 4M200 4 396 200M396 200 200 396M200 396 4 200" />
       {houses.map((house) => <HouseContents key={house.number} house={house} planets={planetsByHouse.get(house.number) ?? []} isAscendant={house.number === 1} selectedBody={selectedBody} />)}
