@@ -227,11 +227,14 @@ build && npx vite preview`, which keeps the `/api` proxy): the dev server orders
 and several dev servers sharing one `node_modules/.vite` cache break each other. A person's
 review on a real device (below) remains the acceptance step.
 
-### Brand (NEXT-V180)
+### Brand (NEXT-V180, NEXT-V181)
+
+The header and the About page show the wordmark (`components/Wordmark.tsx`, drawn in `lib/wordmark.ts`; files made by `scripts/brand/wordmark.mjs`),
+in `--ui-wordmark-from` and `--ui-wordmark-to`. Keep it at least 28 px high on a desktop and 22 px on a phone, with no box behind it.
 
 The logo and poster are in `apps/web/public/brand/`; `src/brand.css` places them. The hero is dark in both themes (`--brand-night`) with the poster's
 artwork behind it. `--amber-200` to `--amber-600` carry the brand's gold. The whole poster, with its taglines, is used only in `components/Consultation.tsx`
-(tested). `scripts/visual/brand.mjs` checks the logo, the hero, the consultation section and each "In short" on phone and desktop, light and dark.
+(tested). `scripts/visual/brand.mjs` checks the wordmark's size and contrast, the hero, the consultation section and each "In short" on phone and desktop, light and dark.
 
 ### Phone widths: no horizontal overflow (NEXT-CHILDREN-01, open item 21)
 
