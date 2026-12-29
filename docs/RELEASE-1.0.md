@@ -1,4 +1,16 @@
-# JyotAI 1.0 to 1.7
+# JyotAI 1.0 to 1.8
+
+## Release 1.8.0 (tag `v1.8.0`)
+
+2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.
+
+- The app is now **AstroAtul** (astroatul.com; एस्ट्रोअतुल), a name-only change in every approved text (`docs/review/brand-rename.md`).
+- The owner's logo and poster artwork: header, icons, home page, About page and PDF. Tagline: "Your chart, calculated exactly and explained simply".
+- **"In short":** a summary of two to four plain sentences at the top of every section and PDF section, in English and Hindi.
+- **"Personal consultation"** on the home page, the About page and the PDF's last page: a human service, apart from the app's answers.
+- A new PDF: cover, contents, running header and footer, larger birth chart, clearer tables.
+- Benchmark **v61**: 413 of 646 replies gain a summary, 16 of 16 PDFs their new pages; nothing else of v60 changes. Every safety count is 0.
+- New texts are drafts in use, for the owner's sign-off: `docs/review/in-short-sheet.md`.
 
 ## Release 1.7.0 (tag `v1.7.0`)
 

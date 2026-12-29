@@ -181,7 +181,26 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 
 @pytest.fixture
-def before_v170(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+def before_v180(monkeypatch: pytest.MonkeyPatch) -> None:
+    """NEXT-V180: the app of release 1.7.0: no "In short", and the horoscope PDF without its cover,
+    contents and last page; the v60 baseline reproduces byte for byte."""
+    from astrologer.api import horoscope as api
+    from astrologer.application import horoscope, in_short
+    from astrologer.composition import horoscope_models
+
+    def none(section: str, sentences: object) -> tuple[str, ...]:
+        return ()
+
+    monkeypatch.setattr(in_short, "finished", none)
+    monkeypatch.setattr(horoscope, "fixed_in_short", none)
+    monkeypatch.setattr(horoscope, "_cover", lambda *_: None)
+    monkeypatch.setattr(api, "consultation_page", lambda *_: None)
+    frame = horoscope_models._NOT_SHOWN | {"contents", "in_short"}
+    monkeypatch.setattr(horoscope_models, "_NOT_SHOWN", frame)
+
+
+@pytest.fixture
+def before_v170(monkeypatch: pytest.MonkeyPatch, before_v180: None) -> Iterator[None]:
     """NEXT-V170: the app of release 1.6.0: the 10th lord in the 7th house paused (natal release
     v12); the v59 baseline reproduces byte for byte."""
     restore_v160_release(monkeypatch)
