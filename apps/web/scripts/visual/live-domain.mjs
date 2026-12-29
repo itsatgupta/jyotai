@@ -17,7 +17,10 @@ const errors = [];
 const calls = new Set();
 page.on("console", (message) => { if (message.type() === "error") errors.push(message.text().slice(0, 220)); });
 page.on("pageerror", (error) => errors.push(error.message.slice(0, 220)));
-page.on("requestfailed", (request) => errors.push(`failed: ${request.method()} ${new URL(request.url()).pathname} ${request.failure()?.errorText}`));
+// The app cancels a place search itself when the form is sent or the text changes; a request that the
+// server or the browser refuses (CORS) fails with another error and also shows in the console.
+const cancelled = (request) => request.url().endsWith("/locations/search") && request.failure()?.errorText === "net::ERR_ABORTED";
+page.on("requestfailed", (request) => cancelled(request) || errors.push(`failed: ${request.method()} ${new URL(request.url()).pathname} ${request.failure()?.errorText}`));
 page.on("response", (response) => { const url = new URL(response.url()); if (url.pathname.startsWith("/api/")) calls.add(`${response.status()} ${url.host}${url.pathname}`); });
 let failed = false;
 async function step(name, run) {
