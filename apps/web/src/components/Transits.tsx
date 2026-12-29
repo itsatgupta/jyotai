@@ -1,3 +1,4 @@
+import { InShort } from "./InShort";
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 
@@ -39,6 +40,7 @@ function TransitCard({ item, highlighted }: { item: TransitShown; highlighted: b
 export function TransitsList({ result }: { result: TransitsResponse }) {
   return <div className="transits" data-response={result.response_version} data-date={result.requested_date ?? "today"}>
     <PendingNote response={result} />
+    <InShort sentences={result.in_short} section="transits" />
     <p className="transits-lead">{result.lead}</p>
     <h3 className="transits-group">{t("Saturn and Jupiter")}</h3>
     <ul className="transits-list">{result.highlighted.map((item) => <TransitCard key={item.body} item={item} highlighted />)}</ul>

@@ -11,5 +11,6 @@ import "./integration.css";
 import "./privacy.css";
 import "./theme/accent-geometry.css";
 import "./theme/components.css";
+import "./brand.css";
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

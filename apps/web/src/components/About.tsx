@@ -5,6 +5,7 @@ import { DRAFT_ITEMS_AVAILABLE, PROVISIONAL_TOGGLE_LABEL } from "../lib/provisio
 import { REVIEWED_COMMENTARY_LABEL } from "./AstrologersView";
 import { OWNER_APPROVED_LABEL } from "./Reading";
 import { t, tf } from "../lib/i18n";
+import { Consultation } from "./Consultation";
 import { ServiceCard } from "./SiteLinks";
 
 export type DeleteOutcome = "deleted" | "local-only";
@@ -23,8 +24,10 @@ export function About({ onDelete }: Props) {
     setStep("idle");
   }
   return <section className="about-page" aria-labelledby="about-heading">
+    <img className="about-logo" src="/brand/logo-wide.webp" width={940} height={280} alt="AstroAtul" />
     <div className="section-intro"><span className="eyebrow">{t("About AstroAtul")}</span><h1 id="about-heading">{t("About, privacy and disclaimer")}</h1><p>{t("AstroAtul calculates a Vedic birth chart (sidereal zodiac, Lahiri ayanamsa, Whole Sign houses, Vimshottari Dasha) with deterministic code and explains it using rules and readings from classical texts, each labelled with how far it has been reviewed. It shows the evidence behind every answer.")}</p></div>
     <ServiceCard />
+    <Consultation id="about-consultation" />
     <article className="about-card" aria-labelledby="disclaimer-heading">
       <h2 id="disclaimer-heading">{t("Disclaimer")}</h2>
       <ul>{DISCLAIMER_POINTS.map((point) => <li key={point}>{t(point)}</li>)}</ul>

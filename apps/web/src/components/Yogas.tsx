@@ -1,3 +1,4 @@
+import { InShort } from "./InShort";
 import { useEffect, useState } from "react";
 
 import "./Yogas.css";
@@ -28,6 +29,7 @@ export function YogasList({ result, headingLevel = 3, listed }: { result: YogasR
   const sources = new Map(result.sources.map((source) => [source.source_id, source]));
   return <div className="yogas" data-response={result.response_version}>
     <PendingNote response={result} />
+    <InShort sentences={result.in_short} section="yogas" />
     <p className="yogas-lead">{result.lead}</p>
     {result.yogas.length > 0 && <ul className="yogas-list">{result.yogas.map((yoga) => <li key={yoga.yoga_id} className="yoga-item" data-yoga={yoga.yoga_id} data-family={yoga.family}>
       <Item className="yoga-name">{yoga.name}{yoga.family_name !== yoga.name && <span className="yoga-family"> · {yoga.family_name}</span>}</Item>

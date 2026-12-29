@@ -112,8 +112,9 @@ describe("in the app", () => {
     contacts = ALL;
     render(<App />);
     const links = () => [...document.querySelectorAll<HTMLAnchorElement>("[data-link]")];
-    expect(links().map((link) => link.dataset.link)).toEqual(["consult-whatsapp", "consult-email", "feedback"]);
-    expect(text(links()[2].href)).toContain("Page: Welcome");
+    // In the "Personal consultation" section and in the footer (NEXT-V180).
+    expect(links().map((link) => link.dataset.link)).toEqual(["consult-whatsapp", "consult-email", "consult-whatsapp", "consult-email", "feedback"]);
+    expect(text(links()[4].href)).toContain("Page: Welcome");
     fireEvent.change(screen.getByLabelText("Date of Birth"), { target: { value: "1990-01-15" } });
     fireEvent.change(screen.getByLabelText("Time of Birth"), { target: { value: "09:30" } });
     fireEvent.change(screen.getByLabelText(/Place of Birth/), { target: { value: "Gurgaon" } });
@@ -123,8 +124,8 @@ describe("in the app", () => {
     await screen.findByRole("heading", { name: /Vedic profile/ });
     const birth = context.birth_input;
     const details = ["1990", "09:30", "Gurugram", "Gurgaon", birth.birth_date, birth.birth_time.slice(0, 5), birth.place_name, birth.display_name, String(birth.latitude), String(birth.longitude), birth.timezone];
-    expect(links()).toHaveLength(3);
-    expect(text(links()[2].href)).toContain("Page: Your chart");
+    expect(links()).toHaveLength(5);
+    expect(text(links()[4].href)).toContain("Page: Your chart");
     for (const link of links()) for (const detail of details) if (detail) expect(text(link.href)).not.toContain(detail);
   });
 });

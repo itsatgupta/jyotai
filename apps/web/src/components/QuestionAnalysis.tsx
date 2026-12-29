@@ -4,6 +4,7 @@ import "./QuestionAnalysis.css";
 import { CareerComparison } from "./CareerComparison";
 import { HoroscopeDownload } from "./HoroscopeDownload";
 import { PlainWords } from "./PlainWords";
+import { InShort } from "./InShort";
 import { TextsSay } from "./TextsSay";
 import { listedReadings } from "../lib/textsSay";
 import { PendingNote } from "./Reading";
@@ -190,7 +191,7 @@ function QuestionUnderstanding({ intents }: { intents: Intent[] }) {
 }
 
 function DetailedAnswers({ answers, selections, intents, onExplainYear, loading = false, showProvisional = false, first = false }: { answers: DetailedComposedAnswer[]; selections: Selection[]; intents: Intent[]; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean; first?: boolean }) {
-  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><TextsSay section={answer.texts_say} first={first && index === 0} /><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first && index === 0} listed={listedReadings(answer.texts_say)} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: answer.career_comparison.ranking_status })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} first={first && index === 0} />) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
+  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><InShort sentences={answer.in_short} section="answer" /><TextsSay section={answer.texts_say} first={first && index === 0} /><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first && index === 0} listed={listedReadings(answer.texts_say)} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: answer.career_comparison.ranking_status })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} first={first && index === 0} />) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
 }
 
 function DetailedAnswer({ answer, selection, intents, showProvisional = false, first = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean; first?: boolean }) {
@@ -245,6 +246,7 @@ function DetailedAnswer({ answer, selection, intents, showProvisional = false, f
   </>;
   const hasReadings = reviewed.length + approved.length + ownerApproved.length > 0;
   return <article className="detailed-answer">
+    <InShort sentences={answer.in_short} section="answer" />
     <TextsSay section={answer.texts_say} first={first} />
     {glance && <YearGlance section={glance} year={glanceYear} />}
     {!hideOverview && <section className="direct-answer"><h4>{t("Overview")}</h4>

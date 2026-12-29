@@ -1,3 +1,4 @@
+import { InShort } from "./InShort";
 import { useState } from "react";
 
 import "./MatchCharts.css";
@@ -84,6 +85,7 @@ export function MatchResult({ result }: { result: MatchingResponse }) {
   const [first, second] = result.people;
   return <article className="match-result" aria-labelledby="match-result-heading">
     <h2 id="match-result-heading">{t("Ashtakoot points")}</h2>
+    <InShort sentences={result.in_short} section="matching" />
     <PendingNote response={result} />
     <p className="match-note">{tf("Your chart is read on {first}, the other chart on {second}.", { first: sideOf(first.side), second: sideOf(second.side) })}</p>
     <table className="match-table">

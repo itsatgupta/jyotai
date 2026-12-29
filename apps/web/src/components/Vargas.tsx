@@ -1,4 +1,5 @@
 import "./Vargas.css";
+import { InShort } from "./InShort";
 import { NorthIndianChart } from "./NorthIndianChart";
 import { LabelledText, PendingNote, Readings } from "./Reading";
 import { AstroGlyph } from "./AstroGlyph";
@@ -62,6 +63,7 @@ export function VargaChartPanel({ result, tab }: { result: VargasResponse; tab: 
   if (!shown) return <p className="section-status" role="status">{t(VARGAS_UNAVAILABLE)}</p>;
   const sources = result.sources.filter((source) => shown.source_ids.includes(source.source_id));
   return <div className="varga-chart" data-varga={shown.chart_type} data-response={result.response_version}>
+    <InShort sentences={result.in_short} section="vargas" />
     <div className="calculation-note" role="note"><strong>{tf("{name} · calculated facts", { name: t(shown.name) })}</strong><p>{shown.method}</p>{sources.map((source) => <p key={source.source_id} className="varga-source">{t(VARGA_SOURCE_LABEL)}: {source.cite}</p>)}</div>
     <div className="overview">
       <NorthIndianChart chart={asChart(shown)} title={t(shown.name)} description={result.lead} />

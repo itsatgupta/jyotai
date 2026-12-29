@@ -17,6 +17,10 @@ export const APP_VERSION = `v${__APP_VERSION__}`;
 
 export const FREE_SERVICE = "AstroAtul is a free community service. It has no ads and takes no payments.";
 export const CONSULTATION_NOTE = "Personal consultations are arranged directly and are not part of the app.";
+export const TAGLINE = "Your chart, calculated exactly and explained simply";
+export const CONSULTATION_OFFER = "An astro consultant speaks with you directly and answers your questions. This is a human service.";
+export const CONSULTATION_APART = "It is separate from the answers in this app. Those are calculated from your birth details and approved texts, and they keep their limits.";
+export const CONSULTATION_NO_CONTACT = "Contact details are not available here yet.";
 const CONSULTATION_MESSAGE = "Hello, I found this contact in the AstroAtul app. I would like to know about a personal consultation.";
 const FEEDBACK_HINT = "Please do not include birth details.";
 

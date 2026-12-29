@@ -1,0 +1,14 @@
+/* NEXT-V180: the "Personal consultation" section. Colours from the theme tokens only. */
+.consultation-offer { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: clamp(20px, 4vw, 44px); align-items: center; margin: 40px 0 28px; padding: clamp(18px, 3vw, 30px); border: 1px solid var(--ui-line); border-radius: 18px; background: var(--ui-surface); box-shadow: 0 8px 24px var(--ui-card-shadow); }
+.about-page .consultation-offer { margin: 0; }
+.consultation-poster { display: block; width: 100%; height: auto; border-radius: 12px; }
+.consultation-copy { min-width: 0; }
+.consultation-copy h2 { margin: 8px 0 12px; color: var(--ui-text); font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.consultation-copy p { max-width: 60ch; margin: 0 0 12px; color: var(--ui-text); font-size: 15px; line-height: 1.65; overflow-wrap: anywhere; }
+.consultation-copy .consultation-note, .consultation-copy .consultation-none { color: var(--ui-muted); font-size: 14px; }
+.consultation-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.consultation-links a { text-decoration: none; }
+@media (max-width: 700px) {
+  .consultation-offer { grid-template-columns: minmax(0, 1fr); }
+  .consultation-poster { max-width: 340px; margin-inline: auto; }
+}
