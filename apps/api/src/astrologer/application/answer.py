@@ -29,6 +29,7 @@ from astrologer.application.detailed_answer import DetailedAnswerBuilder
 from astrologer.application.domain_pipeline import DomainRun, run_domain
 from astrologer.application.domains import comparison_domains, domain_config
 from astrologer.application.health import health_scope_answer
+from astrologer.application.in_short import answer_in_short
 from astrologer.application.marriage_d9 import d9_fact_values, d9_marriage_view_form
 from astrologer.application.one_line import one_line_answer
 from astrologer.application.plain_words_panel import PlainWordsPanel
@@ -38,7 +39,7 @@ from astrologer.application.provisional import (
     provisional_signification_items,
 )
 from astrologer.application.review_types import rule_review_types
-from astrologer.application.texts_say import build_texts_say
+from astrologer.application.texts_say import AREA_NAMES, area_lords, build_texts_say
 from astrologer.application.transits import transit_line
 from astrologer.application.vargas import answer_vargas
 from astrologer.application.yogas import answer_yogas
@@ -276,7 +277,23 @@ class AskJyotAIService:
             chart_group_shown=chart_group_shown,
             other_areas=areas,
         )
-        return answer.model_copy(update={"texts_say": section})
+        return answer.model_copy(
+            update={
+                "texts_say": section,
+                "in_short": answer_in_short(
+                    intent.domain.value,
+                    AREA_NAMES.get(intent.domain.value, intent.domain.value),
+                    area_lords(chart, intent.domain),
+                    [
+                        item
+                        for group in section.groups
+                        if group.scope == "area"
+                        for item in group.items
+                    ],
+                    first=not chart_group_shown,
+                ),
+            }
+        )
 
     def dasha_timeline(
         self, request: DeterministicAnalysisRequest, through: datetime

@@ -11,6 +11,7 @@ import logging
 from collections.abc import Collection, Mapping
 from typing import Final
 
+from astrologer.application.in_short import house_lords_in_short
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.application.provisional import provisional_interpretations
 from astrologer.application.review_types import rule_review_types
@@ -162,5 +163,9 @@ def build_house_lords(chart: Chart, panel: PlainWordsPanel) -> HouseLordsRespons
             )
         )
     return HouseLordsResponse(
-        readings_release=active_house_lords().release_id, lead=LEAD, note=NOTE, lords=tuple(lords)
+        readings_release=active_house_lords().release_id,
+        in_short=house_lords_in_short([lord.readings for lord in lords]),
+        lead=LEAD,
+        note=NOTE,
+        lords=tuple(lords),
     )

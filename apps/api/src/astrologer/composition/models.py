@@ -890,4 +890,6 @@ class DetailedComposedAnswer(ComposedAnswer):
     # NEXT-V150: "What the texts say for your chart": every approved reading that applies, in plain
     # words with its label (only with the panel).  Serialized only when present, so every other
     # response is unchanged.
+    # NEXT-V180: "In short", two to four plain sentences above a domain answer.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     texts_say: TextsSay | None = Field(default=None, exclude_if=lambda value: value is None)

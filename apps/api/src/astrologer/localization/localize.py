@@ -93,6 +93,9 @@ SKIP_KEYS: Final[frozenset[str]] = frozenset(
         "href",
         "name_sanskrit",
         "values_as_entered",
+        "name_as_entered",
+        "shown_as_entered",
+        "url_as_entered",
         "cites",
         "glossary_ids",
         # Fixed English labels typed as Literals; the web shows them from its Hindi dictionary.

@@ -30,6 +30,7 @@ from astrologer.localization import (
     special,
     texts_answers,
     texts_charts,
+    texts_in_short,
     texts_notices,
     texts_panel,
     texts_pdf,
@@ -37,6 +38,7 @@ from astrologer.localization import (
 )
 from astrologer.localization.catalogue import CATALOGUE_VERSION
 from astrologer.localization.patterns import Text
+from astrologer.localization.terms import TOPICS
 
 RECORD: Final = Path(__file__).parent / "data" / "jyotish-hindi-texts.json"
 WEB_HINDI: Final = Path(__file__).resolve().parents[5] / "apps" / "web" / "src" / "lib" / "hindi.ts"
@@ -201,6 +203,12 @@ def sections(web: Path = WEB_HINDI) -> tuple[Section, ...]:
             _parser_pieces(),
         ),
         Section("H7", 'The horoscope PDF ("Download my horoscope")', _pdf_texts(web)),
+        Section(
+            "H8",
+            'The "In short" summaries (their English and how they are made: '
+            "`docs/review/in-short-sheet.md`)",
+            (*pairs(texts_in_short.TEXTS), *TOPICS.items()),
+        ),
     )
 
 
@@ -209,7 +217,10 @@ def _pdf_texts(web: Path) -> tuple[tuple[str, str], ...]:
     H1, and is not listed twice."""
     known = {_renamed(pair, FORMER_NAMES[0]) for pair in web_texts(web)}
     texts = (
-        *((item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
+        *(
+            (item[0], item[1])
+            for item in (*texts_pdf.TEXTS, *texts_pdf.V180_TEXTS, *texts_pdf.DISCLAIMER_TEXTS)
+        ),
         *texts_pdf.WORDS.items(),
         *texts_pdf.ABBREVIATIONS.values(),
     )

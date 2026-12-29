@@ -27,6 +27,7 @@ from datetime import UTC, date, datetime, time
 from typing import Final
 from zoneinfo import ZoneInfo
 
+from astrologer.application.in_short import transits_in_short
 from astrologer.astrology.chart import Chart, format_degree_in_sign
 from astrologer.astrology.ephemeris import CelestialBody
 from astrologer.astrology.gochara import (
@@ -35,6 +36,7 @@ from astrologer.astrology.gochara import (
     GocharaPlanet,
     GocharaSnapshot,
 )
+from astrologer.common.dates import date_label as date_label
 from astrologer.composition.no_repeat import say_once
 from astrologer.composition.transit_guard import (
     transit_reading_violation,
@@ -220,13 +222,6 @@ def _and(items: Sequence[str]) -> str:
 
 def _cap(text: str) -> str:
     return text[:1].upper() + text[1:]
-
-
-def date_label(value: datetime | date, zone: ZoneInfo | None = None) -> str:
-    """ "29 Mar 2025" (the app's reply dates); a datetime is shown in ``zone``."""
-    if isinstance(value, datetime):
-        value = value.astimezone(zone or UTC).date()
-    return f"{value.day} {value.strftime('%b %Y')}"
 
 
 def _facts(planet: GocharaPlanet, zone: ZoneInfo) -> dict[str, str]:
@@ -435,6 +430,11 @@ def build_transits(
         timezone=timezone,
         natal_lagna_sign=_title(snapshot.natal_lagna_sign.value),
         natal_moon_sign=_title(snapshot.natal_moon_sign.value),
+        in_short=transits_in_short(
+            label,
+            {item.body: (item.sign, item.house_from_moon) for item in highlighted},
+            readings,
+        ),
         lead=lead,
         highlighted=highlighted,
         planets=others,

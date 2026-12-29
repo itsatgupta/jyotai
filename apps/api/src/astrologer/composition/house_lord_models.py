@@ -30,6 +30,8 @@ class HouseLordsResponse(BaseModel):
     response_version: Literal["house-lords-v1"] = HOUSE_LORDS_VERSION
     # The release of the record the readings come from.
     readings_release: str
+    # NEXT-V180: "In short", two to four plain sentences above the section.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     lead: str
     note: str
     lords: tuple[HouseLordShown, ...] = Field(min_length=12, max_length=12)

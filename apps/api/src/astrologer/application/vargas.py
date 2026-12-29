@@ -31,6 +31,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Final
 
+from astrologer.application.in_short import vargas_in_short
 from astrologer.astrology.chart import Chart, ZodiacSign
 from astrologer.astrology.ephemeris import CelestialBody
 from astrologer.astrology.vargas import (
@@ -641,6 +642,10 @@ def build_vargas(
             ]
     _guarded(texts, varga_wording_violation)
     return VargasResponse(
+        in_short=vargas_in_short(
+            {shown.chart_type.upper(): shown.lagna.sign.value.title() for shown in charts},
+            [reading for shown in charts for reading in shown.readings],
+        ),
         lead=VARGAS_LEAD,
         charts=tuple(charts),
         notes=notes,

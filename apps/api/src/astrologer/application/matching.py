@@ -24,6 +24,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from astrologer.application.in_short import matching_in_short
 from astrologer.application.matching_questions import MatchingQuestionKind, matching_reply
 from astrologer.astrology.ashtakoot import (
     ASHTAKOOT_VERSION,
@@ -205,6 +206,8 @@ class MatchingResponse(BaseModel):
     localization: Localization | None = localization_field()
     response_version: Literal["matching-response-v1"] = MATCHING_RESPONSE_VERSION
     calculation_version: Literal["ashtakoot-v1"] = ASHTAKOOT_VERSION
+    # NEXT-V180: "In short", two to four plain sentences above the section.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     methodology: dict[str, str]
     people: tuple[MatchPerson, MatchPerson]
     kootas: tuple[KootaResult, ...]
@@ -488,6 +491,7 @@ def build_matching(
     _guarded([reading.text for reading in readings], matching_reading_violation)
     used = sorted({source for item in result.kootas for source in KOOTA_SOURCES[item.koota]})
     return MatchingResponse(
+        in_short=matching_in_short(result.total, 36.0, readings),
         methodology=METHODOLOGY,
         people=people,
         kootas=result.kootas,

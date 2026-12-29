@@ -95,6 +95,8 @@ class TransitsResponse(BaseModel):
     timezone: str
     natal_lagna_sign: str
     natal_moon_sign: str
+    # NEXT-V180: "In short", two to four plain sentences above the section.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     lead: str
     highlighted: tuple[TransitShown, ...]
     planets: tuple[TransitShown, ...]

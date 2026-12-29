@@ -24,6 +24,7 @@ from astrologer.api.explainer import view_router as astro_view_router
 from astrologer.api.health import router as health_router
 from astrologer.api.horoscope import router as horoscope_router
 from astrologer.api.house_lords import router as house_lords_router
+from astrologer.api.in_short import router as in_short_router
 from astrologer.api.insights import router as insights_router
 from astrologer.api.locations import router as locations_router
 from astrologer.api.matching import router as matching_router
@@ -151,6 +152,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(analyze_router)
     app.include_router(horoscope_router)
     app.include_router(house_lords_router)
+    app.include_router(in_short_router)
     app.include_router(insights_router)
     app.include_router(locations_router)
     app.include_router(matching_router)

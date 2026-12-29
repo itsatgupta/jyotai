@@ -10,6 +10,8 @@ ordinal word ("tenth"), ``{WL}`` a list of ordinal words, ``{D}`` a date ("9 Mar
 ``{MD}`` a month and day ("Jan 1"), ``{Y}`` a year, ``{DEG}`` an angle ("10°53′"), ``{NUM}`` a
 number, ``{NAK}`` a nakshatra, ``{DOM}`` an answer's area, ``{T}`` nested text (localized in
 turn), ``{TL}`` a list of nested texts separated by "; " (the last may start "and "),
+``{TP}`` a list of an "In short" summary's subjects (``{TM}``: when more follow), ``{YL}`` a list
+of yoga names, ``{VL}`` a list of signs each with its divisional chart ("Leo in the D9"),
 ``{X}`` an expert-held English text (an admitted rule text, paraphrase, commentary or
 quotation: kept verbatim and reported, never translated here), ``{Q}`` verbatim text that is
 not the app's own (the user's question; a name).
@@ -29,6 +31,7 @@ from astrologer.localization.terms import (
     ORDINAL_WORDS,
     PLANETS,
     SIGNS,
+    TOPICS,
     OrdinalForm,
     hindi_list,
     ordinal,
@@ -46,10 +49,17 @@ _ORD = r"\d{1,2}(?:st|nd|rd|th)"
 _WORD = "|".join(ORDINAL_WORDS)
 _LIST_SEP = r"(?:,? and |, |,? or )"
 _DOMAIN = "|".join(sorted(DOMAINS, key=len, reverse=True))
+_TOPIC = "|".join(TOPICS)
+_YOGA = r"(?:[A-Z][a-z]+ )+yoga"
+_IN_VARGA = rf"(?:{_SIGN}) in the D\d+"
 
 SLOT_PATTERNS: Final[dict[str, str]] = {
     "P": rf"(?:[Tt]he )?(?P<@@>{_PLANET})",
     "PL": rf"(?P<@@>(?:[Tt]he )?(?:{_PLANET})(?:{_LIST_SEP}(?:the )?(?:{_PLANET}))*)",
+    "TP": rf"(?P<@@>(?:{_TOPIC})(?:{_LIST_SEP}(?:{_TOPIC}))*)",
+    "TM": rf"(?P<@@>(?:{_TOPIC})(?:{_LIST_SEP}(?:{_TOPIC}))*)",
+    "YL": rf"(?P<@@>{_YOGA}(?:{_LIST_SEP}{_YOGA})*)",
+    "VL": rf"(?P<@@>{_IN_VARGA}(?:{_LIST_SEP}{_IN_VARGA})*)",
     "S": rf"(?P<@@>{_SIGN})",
     # An ordinal may name two houses ("your 2nd and 11th lord"); a full match decides.
     "N": rf"(?P<@@>{_ORD}(?: and {_ORD})?)",
@@ -141,6 +151,18 @@ def render_slot(
     if kind == "PL":
         names, conjunction = _list_items(value, _PLANET)
         return hindi_list([PLANETS[name] for name in names], conjunction)
+    if kind == "TP":
+        return hindi_list([TOPICS[topic] for topic in re.findall(_TOPIC, value)])
+    if kind == "TM":
+        return ", ".join(TOPICS[topic] for topic in re.findall(_TOPIC, value))
+    if kind == "YL":
+        names_in_hindi = [nested(name, out) for name in re.findall(_YOGA, value)]
+        if None in names_in_hindi:
+            return None
+        return hindi_list([name for name in names_in_hindi if name is not None])
+    if kind == "VL":
+        places = re.findall(rf"({_SIGN}) in the (D\d+)", value)
+        return hindi_list([f"{chart} में {SIGNS[sign]}" for sign, chart in places])
     if kind == "S":
         return SIGNS[value]
     if kind == "NAK":

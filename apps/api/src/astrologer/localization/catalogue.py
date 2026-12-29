@@ -15,6 +15,7 @@ from astrologer.composition.hindi_guard import allow_line
 from astrologer.localization import (
     texts_answers,
     texts_charts,
+    texts_in_short,
     texts_notices,
     texts_panel,
     texts_pdf,
@@ -34,7 +35,8 @@ AREAS: Final = (
         (*texts_panel.TEXTS, *texts_panel.TEXTS_SAY_TEXTS, *texts_panel.HOUSE_LORD_TEXTS),
     ),
     ("charts", texts_charts.TEXTS),
-    ("pdf", (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
+    ("in_short", texts_in_short.TEXTS),
+    ("pdf", (*texts_pdf.TEXTS, *texts_pdf.V180_TEXTS, *texts_pdf.DISCLAIMER_TEXTS)),
     (
         "notices",
         (

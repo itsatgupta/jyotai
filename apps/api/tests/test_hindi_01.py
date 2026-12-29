@@ -458,9 +458,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     sheet = (REPO / "docs" / "review" / "hindi-texts-review.md").read_text()
     assert sheet == hindi_review.render()
     parts = hindi_review.sections()
-    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6", "H7"]
+    assert [part.section_id for part in parts] == ["H1", "H2", "H3", "H4", "H5", "H6", "H7", "H8"]
     assert sum(len(part.texts) for part in CATALOGUE_SECTIONS(parts)) == sum(
-        entry.area != "pdf" for entry in CATALOGUE
+        entry.area not in {"pdf", "in_short"} for entry in CATALOGUE
     )
     # NEXT-V150: H7 lists the PDF's own texts, but for those the web already has (H1).
     pdf = {(item[0], item[1]) for item in (*texts_pdf.TEXTS, *texts_pdf.DISCLAIMER_TEXTS)}
@@ -495,6 +495,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
     # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0).
     assert {part: count for part, count in fresh.items() if count} == NEW_IN_V180
+    # NEXT-V180: the seven texts of the old hero and sidebar (H1).
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
@@ -503,9 +504,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # page, reworded, and "There are none at the moment." (H1).
     # NEXT-V150: two lines of the privacy notice, reworded (H1).
     # NEXT-V170: the link under the consent notice, reworded (H1).
-    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1, "H2": 4, "H4": 1, "H5": 7 + 4}
+    gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1707
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1700
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -605,7 +606,8 @@ NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
 # NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
 # notice (H1), and the four source lines of the 10th lord in the 7th (H5).
 NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
-NEW_IN_V180: dict[str, int] = {}
+# NEXT-V180, awaiting the owner's tick (docs/review/in-short-sheet.md too).
+NEW_IN_V180: dict[str, int] = {"H1": 8, "H7": 2, "H8": 93}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -708,7 +710,7 @@ def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> Non
     sheet = sheet[:h6] + ticked + sheet[h7:]
     outcome = hindi_review.apply_sheet(sheet, date(2026, 12, 23), record=record)
     assert outcome["change_requested"] == ["H6"]
-    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7"]
+    assert outcome["unticked"] == ["H1", "H2", "H3", "H4", "H5", "H7", "H8"]
 
 
 def test_the_hindi_pack_lists_each_drafts_guard_words() -> None:

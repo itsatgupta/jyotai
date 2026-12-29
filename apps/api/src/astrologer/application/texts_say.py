@@ -59,6 +59,7 @@ from astrologer.knowledge.house_lords import active_house_lords
 from astrologer.knowledge.owner_approval import reading_label, reviewed_on
 from astrologer.knowledge.plain_words_paraphrases import rule_catalogue, statement_sha256
 from astrologer.knowledge.transit_interpretation import active_transit_interpretation
+from astrologer.questions.models import QuestionDomain
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -237,6 +238,16 @@ def _commentary_items(
 # The new readings and those of other areas say nothing of children, and to show one under that area
 # would misstate its verse (as the owner decided for the held readings, 2026-12-26).
 _NO_HOUSE_LORDS: Final = frozenset({"children"})
+
+
+def area_lords(chart: Chart, domain: QuestionDomain) -> list[tuple[int, str, int]]:
+    """The houses the area's answer reads, each with its lord and the house that lord is in."""
+    config = DOMAIN_CONFIGS.get(domain)
+    if config is None:
+        return []
+    facts = d1_facts(chart)
+    placed = ((lord, placement(facts, lord)) for lord in config.houses)
+    return [(lord, found[0].title(), found[1]) for lord, found in placed if found is not None]
 
 
 def _house_lord_items(

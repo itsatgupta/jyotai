@@ -117,6 +117,8 @@ class VargasResponse(BaseModel):
     localization: Localization | None = localization_field()
     response_version: Literal["vargas-response-v1"] = VARGAS_RESPONSE_VERSION
     calculation_version: Literal["vargas-v2"] = VARGAS_CALCULATION_VERSION
+    # NEXT-V180: "In short", two to four plain sentences above the section.
+    in_short: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
     lead: str
     charts: tuple[VargaChartShown, ...]
     notes: tuple[str, ...]
