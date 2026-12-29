@@ -77,8 +77,8 @@ TEXTS: Final[tuple[Text, ...]] = (
     ),
 )
 
-# NEXT-V180, DRAFT for the owner (docs/review/in-short-sheet.md): the cover and the last page, in
-# the web's own wording.
+# NEXT-V180, owner-approved 2026-12-29 (docs/review/in-short-sheet.md): the cover and
+# the last page, in the web's own wording.
 V180_TEXTS: Final[tuple[Text, ...]] = (
     (
         "Your chart, calculated exactly and explained simply",

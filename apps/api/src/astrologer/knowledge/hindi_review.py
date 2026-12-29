@@ -19,7 +19,7 @@ import argparse
 import hashlib
 import json
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -293,6 +293,54 @@ def _renamed(pair: tuple[str, str], former: str) -> tuple[str, str]:
     return english.replace(APP_NAME, former), hindi.replace(APP_NAME_HINDI, former)
 
 
+def covered_on(
+    section_id: str, pair: tuple[str, str], given: dict[str, list[Approval]]
+) -> str | None:
+    """The date the owner approved ``pair`` in ``section_id``, if they did."""
+    return _covered(pair, _approved_dates(Section(section_id, "", ()), given))
+
+
+def record_texts(
+    texts: Collection[tuple[str, str]],
+    approved: date,
+    *,
+    web: Path = WEB_HINDI,
+    record: Path = RECORD,
+) -> dict[str, int]:
+    """NEXT-V181: record the owner's approval of exactly ``texts`` in each section that lists them
+    and has no approval of them yet; returns how many were recorded, by section."""
+    given = approvals(record)
+    counts: dict[str, int] = {}
+    for part in sections(web):
+        fresh = tuple(pair for pair in new_texts(part, given) if pair in texts)
+        if fresh:
+            _add(given, Section(part.section_id, part.title, fresh), approved)
+            counts[part.section_id] = len(fresh)
+    _write(record, given, allowed_lines(record))
+    return counts
+
+
+def _add(given: dict[str, list[Approval]], batch: Section, approved: date) -> None:
+    given.setdefault(batch.section_id, []).append(
+        {
+            "approved_on": approved.isoformat(),
+            "texts_sha256": batch.sha256,
+            "text_sha256": [pair_sha256(pair) for pair in batch.texts],
+        }
+    )
+
+
+def _write(record: Path, given: dict[str, list[Approval]], allowed: dict[str, str]) -> None:
+    record.write_text(
+        json.dumps(
+            {"label": LABEL, "approvals": given, "allowed_lines": allowed},
+            ensure_ascii=False,
+            indent=2,
+        )
+        + "\n"
+    )
+
+
 def new_texts(
     section: Section, given: dict[str, list[Approval]] | None = None
 ) -> tuple[tuple[str, str], ...]:
@@ -441,27 +489,13 @@ def apply_sheet(
             else f"- [x] Approve the {len(fresh)} new texts of {part.section_id} as written"
         )
         if box in chunk:
-            batch = Section(part.section_id, part.title, fresh)
-            given.setdefault(part.section_id, []).append(
-                {
-                    "approved_on": approved.isoformat(),
-                    "texts_sha256": batch.sha256,
-                    "text_sha256": [pair_sha256(pair) for pair in fresh],
-                }
-            )
+            _add(given, Section(part.section_id, part.title, fresh), approved)
             outcome["approved"].append(part.section_id)
         elif "- [x] Change requested" in chunk:
             outcome["change_requested"].append(part.section_id)
         else:
             outcome["unticked"].append(part.section_id)
-    record.write_text(
-        json.dumps(
-            {"label": LABEL, "approvals": given, "allowed_lines": allowed},
-            ensure_ascii=False,
-            indent=2,
-        )
-        + "\n"
-    )
+    _write(record, given, allowed)
     return outcome
 
 

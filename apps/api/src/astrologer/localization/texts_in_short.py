@@ -1,5 +1,5 @@
-"""NEXT-V180: the fixed texts of "In short" (``application.in_short``) in Hindi.  DRAFT for the
-owner, in use: ``docs/review/in-short-sheet.md`` and Part H8 of the Hindi sheet."""
+"""NEXT-V180: the fixed texts of "In short" (``application.in_short``) in Hindi,
+owner-approved on 2026-12-29: ``docs/review/in-short-sheet.md``, Part H8 of the Hindi sheet."""
 
 from typing import Final
 

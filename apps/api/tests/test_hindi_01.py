@@ -487,14 +487,16 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V150,
         NEW_IN_V160,
         NEW_IN_V170,
+        NEW_IN_V180,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     # The owner signed off the eight NEXT-GENTLE-LIVE added (NEXT-V141) and the six NEXT-V142
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
     # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
-    # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0).
-    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V180
+    # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0), and the 101 of NEXT-V180's
+    # sheet the same day (NEXT-V181 step 0); its two words that were not on that sheet wait.
+    assert {part: count for part, count in fresh.items() if count} == WAITING
     # NEXT-V180: the seven texts of the old hero and sidebar (H1).
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
@@ -506,7 +508,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V170: the link under the consent notice, reworded (H1).
     gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1700
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1801
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -603,11 +605,13 @@ NEW_IN_V150: dict[str, int] = {"H1": 20, "H4": 18, "H7": 44}
 # NEXT-V160, signed off on 2026-12-28 (NEXT-V170 step 0): "Your house lords": the web's five lines
 # (H1), the section's fixed texts (H4), one word of the PDF (H7).
 NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
-# NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
-# notice (H1), and the four source lines of the 10th lord in the 7th (H5).
+# NEXT-V170, signed off on 2026-12-29 (NEXT-V180 step 0): the web's texts of the free
+# service, its links and the notice (H1), and the four source lines of the 10th lord in the 7th (H5).
 NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
-# NEXT-V180, awaiting the owner's tick (docs/review/in-short-sheet.md too).
-NEW_IN_V180: dict[str, int] = {"H1": 8, "H7": 2, "H8": 93}
+# NEXT-V180, signed off on 2026-12-29 (NEXT-V181 step 0; docs/review/in-short-sheet.md).
+NEW_IN_V180: dict[str, int] = {"H1": 8, "H8": 93}
+# "Contents" and "Email" in the PDF: in use, not on the sheet the owner approved.
+WAITING: dict[str, int] = {"H7": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

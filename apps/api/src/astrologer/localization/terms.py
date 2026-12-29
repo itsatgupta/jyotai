@@ -101,7 +101,7 @@ DOMAINS: Final[dict[str, str]] = {
     "health": "स्वास्थ्य",
 }
 
-# NEXT-V180: the subjects an "In short" summary may name (``application.in_short``; DRAFT).
+# NEXT-V180: the subjects an "In short" summary may name (``application.in_short``).
 TOPICS: Final[dict[str, str]] = {
     "work": "काम",
     "wealth": "धन",

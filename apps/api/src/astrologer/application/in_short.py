@@ -8,7 +8,7 @@ what is left out, names nothing (:data:`_DENIES`).  Subjects keep the order the 
 in: nothing is weighed, ranked, dated or predicted here, and no language model is involved.
 
 Every sentence is a fixed template with a Hindi one beside it (``localization.texts_in_short``;
-DRAFT for the owner, ``docs/review/in-short-sheet.md``) and passes the owner's fear rule and the
+owner-approved, ``docs/review/in-short-sheet.md``) and passes the owner's fear rule and the
 children guard; a summary with a sentence that fails is not shown at all.
 """
 

@@ -163,6 +163,36 @@ def test_the_owners_sheet_is_current() -> None:
     assert all(in_short_review._cell(text[0]) in sheet for text in TEXTS)
 
 
+def test_applying_the_sheet_records_the_ticked_parts_and_no_other_text(tmp_path: Path) -> None:
+    from datetime import date
+
+    from astrologer.knowledge import hindi_review
+
+    record = tmp_path / "record.json"
+    sheet = in_short_review.render(record=record)
+    assert sheet.count("- [ ] Approve Part") == 3
+    ticked = sheet.replace("- [ ] Approve Part B", "- [x] Approve Part B")
+    assert in_short_review.apply_sheet(ticked, date(2026, 12, 29), record=record) == ["B"]
+    given = hindi_review.approvals(record)
+    subjects = [hindi_review.pair_sha256(pair) for pair in TOPICS.items()]
+    assert given["H8"][0]["text_sha256"] == subjects
+    # A word the web has too is the same text in H1; nothing else is recorded.
+    assert all(set(b["text_sha256"]) <= set(subjects) for g in given.values() for b in g)  # type: ignore[call-overload]
+    again = in_short_review.render(record=record)
+    assert again.count("- [ ] Approve Part") == 2
+    assert "Approved by the owner on 2026-12-29 as written" in again
+
+
+def test_the_owner_approved_every_part_and_only_its_texts() -> None:
+    """NEXT-V181 step 0 (Atul, 2026-12-29): two words of the PDF were not on the sheet."""
+    from astrologer.knowledge import hindi_review
+
+    listed = {text for texts in in_short_review.parts().values() for text in texts}
+    waiting = {t for part in hindi_review.sections() for t in hindi_review.new_texts(part)}
+    assert not listed & waiting
+    assert {"Contents", "Email"} <= {english for english, _ in waiting}
+
+
 # --- the PDF --------------------------------------------------------------------------------------
 
 
