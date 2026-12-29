@@ -22,6 +22,7 @@ import type { DeleteOutcome } from "./components/About";
 import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { HoroscopeDownload } from "./components/HoroscopeDownload";
+import { OrbitArtwork } from "./components/OrbitArtwork";
 import { Wordmark } from "./components/Wordmark";
 import { MatchCharts } from "./components/MatchCharts";
 import { Consultation } from "./components/Consultation";
@@ -127,7 +128,7 @@ export default function App() {
         {aboutView && <About onDelete={deleteMyData} />}
         {showMatch && birth && <MatchCharts key={`match:${profileKey}:${deletions}:${language}`} birth={birth} profileName={profileName} />}
         <div className="app-views" hidden={aboutView || showMatch}>
-        <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><p className="hero-name">{t("AstroAtul")}</p><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t(WHAT_IT_OFFERS)}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div></section>
+        <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><p className="hero-name">{t("AstroAtul")}</p><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t(WHAT_IT_OFFERS)}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div><div className="hero-art"><OrbitArtwork/></div></section>
         {error && !questionError && <div className="notice error" role="alert"><strong>{t("We couldn’t create your chart.")}</strong><span>{error}</span></div>}
         {!context && !consented && <ConsentNotice onAgree={agree} />}
         {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}

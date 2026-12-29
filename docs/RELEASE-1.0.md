@@ -1,5 +1,11 @@
 # JyotAI 1.0 to 1.8
 
+## Release 1.8.2 (tag `v1.8.2`)
+
+2026-12-29. No Anthropic call. Web only.
+
+- The turning zodiac wheel is back on the home page, centred on the artwork's eclipse, with its controls in English and Hindi. Decorative only.
+
 ## Release 1.8.1 (tag `v1.8.1`)
 
 2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.

@@ -55,6 +55,11 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     check(contrast.length >= 2 && contrast.every((ratio) => ratio >= 3), `${at}: wordmark contrast ${contrast}`);
     check((await page.locator(".hero-name").innerText()) === L("AstroAtul"), `${at}: the hero's name`);
     check(parseFloat(await page.locator(".hero-name").evaluate((node) => getComputedStyle(node).fontSize)) >= 40, `${at}: the hero's name is small`);
+    // NEXT-V182: the wheel is there, turning, and clear of the hero's text.
+    const wheel = await page.locator(".brand-hero .orbit-art").boundingBox();
+    const clear = await page.evaluate(() => { const at = document.querySelector(".brand-hero .orbit-art").getBoundingClientRect(); return [...document.querySelectorAll(".hero-copy > *")].every((node) => { const range = document.createRange(); range.selectNodeContents(node); return [...range.getClientRects()].every((box) => box.right < at.left || box.bottom < at.top); }); });
+    check(wheel && wheel.width >= 280 && clear, `${at}: the wheel ${JSON.stringify(wheel)} meets the text`);
+    check(await page.locator('.orbit-art[data-auto-rotation="playing"]').count() === 1, `${at}: the wheel stands still`);
     check((await page.title()).startsWith("AstroAtul · "), `${at}: the tab's title`);
     check(!/PERSONAL ATLAS|WELCOME/.test(await page.locator("body").innerText()), `${at}: the breadcrumb`);
     await page.locator(".consultation-offer").scrollIntoViewIfNeeded();

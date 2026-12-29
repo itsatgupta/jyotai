@@ -618,8 +618,8 @@ NEW_IN_V180: dict[str, int] = {"H1": 8, "H8": 93}
 # (Atul, 2026-12-29).
 NEW_IN_V181: dict[str, int] = {"H1": 3}
 # "Contents" and "Email" in the PDF: in use, not on the sheet the owner approved; and the tab's
-# "Free Vedic birth chart" (NEXT-V181).
-WAITING: dict[str, int] = {"H1": 1, "H7": 2}
+# "Free Vedic birth chart" (NEXT-V181); the labels of the home page's wheel (NEXT-V182).
+WAITING: dict[str, int] = {"H1": 12, "H7": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
