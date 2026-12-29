@@ -483,13 +483,15 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V142,
         NEW_IN_V150,
         NEW_IN_V160,
+        NEW_IN_V170,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
     # The owner signed off the eight NEXT-GENTLE-LIVE added (NEXT-V141) and the six NEXT-V142
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
     # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
-    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V170
+    # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0).
+    assert {part: count for part, count in fresh.items() if count} == NEW_IN_V180
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
     # (H4); and the 15 lines NEXT-V125 worded anew or removed.
     # NEXT-V130: two entries of the About page (H1) and the four notes on open questions (H5).
@@ -500,7 +502,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # NEXT-V170: the link under the consent notice, reworded (H1).
     gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1681
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1707
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -515,7 +517,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         )
         if part.section_id in NEW_IN_V125 | NEW_IN_V130:
             assert given[part.section_id][-1]["approved_on"] == (
-                "2026-12-28"
+                "2026-12-29"
+                if part.section_id in NEW_IN_V170
+                else "2026-12-28"
                 if part.section_id in NEW_IN_V150
                 else "2026-12-26"
                 if part.section_id in NEW_IN_GENTLE_LIVE | NEW_IN_V142
@@ -598,6 +602,7 @@ NEW_IN_V160: dict[str, int] = {"H1": 5, "H4": 12, "H7": 1}
 # NEXT-V170, awaiting the owner's tick: the web's texts of the free service, its links and the
 # notice (H1), and the four source lines of the 10th lord in the 7th (H5).
 NEW_IN_V170: dict[str, int] = {"H1": 22, "H5": 4}
+NEW_IN_V180: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
@@ -677,15 +682,15 @@ def test_a_text_added_after_the_approval_is_new_draft_and_ticked_alone(
     assert hindi_review.approved_on(h3, given) is None
     sheet = hindi_review.render(record=record)
     fresh = len(already) + 1
-    assert f"340 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
+    assert f"344 texts. {fresh} new since then, DRAFT, in use (below)." in sheet
     tick = f"Approve the {fresh} new texts of H5"
     assert f"- [ ] {tick}" in sheet
     ticked = sheet.replace(f"- [ ] {tick}", f"- [x] {tick}")
     outcome = hindi_review.apply_sheet(ticked, date(2027, 1, 5), record=record)
     assert outcome["approved"] == ["H5"] and outcome["change_requested"] == []
     given = hindi_review.approvals(record)
-    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2027-01-05"
-    assert len(given["H5"]) == 5 and len(given["H5"][4]["text_sha256"]) == fresh
+    assert hindi_review.approved_on(h3, given) == "2026-12-23, 2026-12-25, 2026-12-29, 2027-01-05"
+    assert len(given["H5"]) == 6 and len(given["H5"][5]["text_sha256"]) == fresh
 
 
 def test_a_change_request_is_read_in_its_own_section_only(tmp_path: Path) -> None:

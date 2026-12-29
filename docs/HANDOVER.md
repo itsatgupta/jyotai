@@ -12,7 +12,7 @@ P6 first with the corrected quotes and one question each. See "Timing fix and co
 
 ## Launch status (2026-12-11, after the owner's decisions)
 
-**Ready for owner use and for Pandit Shastri's hands-on test (release 1.7.0); see "Open items" for what each remaining point waits for.** Detail per item: `docs/LAUNCH_CHECKLIST.md`.
+**Ready for owner use; Pandit Shastri's hands-on test of release 1.7.0 passed ("The hands-on test"); see "Open items" for what each remaining point waits for.** Detail per item: `docs/LAUNCH_CHECKLIST.md`.
 
 - **L3, flags: pass** (10:37 UTC, Render `86dbb8c`). 48 answers without the token, every `model_id` `none` with the
   deterministic panel, 0 views, 0 tickets. `/health/explainer` with the token (GET only, no question sent):
@@ -628,18 +628,17 @@ live output: **not an admission, not a Part 1 decision.** AI pre-review (`resear
 
 ## Open items
 
-**Open after release 1.7.0, and who each waits for (NEXT-V170, 2026-12-28).** The older table below keeps the detail.
+**Open after release 1.7.0, and who each waits for (NEXT-V170, 2026-12-28; updated 2026-12-29: the hands-on test and the 26 Hindi texts are closed).** The older table below keeps the detail.
 
 | What | Waits for |
 | --- | --- |
-| Tick the 26 new Hindi texts of 1.7.0 (22 of the web, 4 source lines; in use, DRAFT): `docs/review/hindi-texts-review.md`, H1 and H5 | Atul |
 | Set `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel, then redeploy; until then those links are hidden | Atul |
 | Blanks of the legal texts (operator, contacts, retention, under-18 position, liability), then the full notice in the app and a version name without "draft" | Atul, then engineering |
 | Lawyer: a second person's birth details (matching), the horoscope PDF, the links to WhatsApp and email (`docs/legal/DATA_INVENTORY.md`, flags) | The owner's lawyer |
 | Item 4 (the label of item 23), item 9 (the summary of the test-user round), item 5 (an optional synthetic Jagannatha Hora chart) | Atul |
 | Items 7, 31 and L13: the language-model layers and the Astrologer's view stay off; turning them on needs credit, a gate run and a new notice | Atul |
 | A paid Render instance (optional: faster PDFs, no dependence on the keep-alive) | Atul |
-| The wording of the reading of the 10th lord in the 7th: his decision, words written by AI (`docs/review/TESTER-GUIDE.md`) | Pandit Shastri |
+| The words of his reading of the 10th lord in the 7th: the tester guide asks him about them on their own line, and what was relayed of his test does not name them | Pandit Shastri (a yes is enough) |
 | Item 3: the 10th lord in the 8th (v.76), held; needs a source, then the owner's decision | Pandit Shastri, then Atul |
 | Item 6 (a verse for X18); final review pack questions 3, 10 and 14 (wording for held verses); agenda item 7 (the reworded nīca-bhaṅga clause) | Pandit Shastri |
 | Items 8, 13, 14, 16, 17, 24, 26: timing rules and further rules outside Career, wording of the held 7th-lord rules, a D9 reading. Their other questions were answered on 2026-12-25 | Pandit Shastri (doctrine) |
@@ -1676,6 +1675,14 @@ Owner's decision (Atul, 2026-12-23): everything pending is approved. No Anthropi
   clean. Browser, each in English and Hindi: contrast 0 of 9,117 and 0 of 9,292 below AA; overflow 138 of 138 with none;
   matching 16, yogas 28, transits 36 and divisional charts 90 checks; general approval, privacy, launch and consolidate
   journeys all pass.
+
+## The hands-on test (NEXT-V180 step 0, 2026-12-29)
+
+**Pandit Shastri's hands-on test of release 1.7.0: passed** (NEXT-V180 step 0; relayed by the owner on 2026-12-29, who keeps the written confirmation).
+As relayed: signs, houses, degrees, nakshatras, Mahadasha and Antardasha dates, yogas, transits and matching points agree with his
+software; the readings are correct by the texts; the tone is calm; the Hindi is natural and correct; the PDF is easy to read.
+It is his hands-on check, not a numerical certification: CALC-02 stays NO-GO, and no rule changes its review status by it. **The owner approved the 26 Hindi texts of 1.7.0** (H1 22, H5 4) the same day; no text of 1.7.0 waits for
+anyone.
 
 ## Free service, contacts, keep-alive, tester guide (NEXT-V170, 2026-12-28)
 

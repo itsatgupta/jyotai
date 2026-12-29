@@ -15,12 +15,15 @@ called.
 - **Privacy notice changed, so every browser is asked to agree once more** (`privacy-notice-draft-2026-12-28b`); flagged for the owner's lawyer.
 - **The free server no longer sleeps** while the keep-alive runs (`HANDOVER.md`, "Keep-alive", with its limits).
 - **Tester guide:** `docs/review/TESTER-GUIDE.md` and `.pdf`.
-- **Owner sign-off recorded** (2026-12-28): the 18 fixed texts of 1.6.0. **Awaiting his tick** (in use): 26 new Hindi texts (H1 22, H5 4).
+- **Owner sign-off recorded** (2026-12-28): the 18 fixed texts of 1.6.0. The 26 new Hindi texts (H1 22, H5 4): approved on 2026-12-29.
 - **Changed journeys in the benchmark (v60):** the reading, or the lines that follow from it, and nothing else. 85 replies: main J02-04 J06-10 J16 J18-26 J28
   J30-34; comparison C01-04; bare comparison B05-08; children K26; consolidate F01, S01-06 S11 S16 S21 S26, X03; launch H24 H26, X03 X11, Y01-02 Y08 Y11;
   house lords and PDF V05 (both languages); what the texts say TS0327 0331 0335 0339 0343 0348 0350 0368 0370 0388 0390 0408 0410 0428 0430 0447 0449
   0450 0475 0514 0518 0522 0524 0525 0536 0542 0548 0550. The others differ only in the release's number and hash. 0 guard violations in
   either language, 0 held texts shown, 0 repeated and 0 untranslated sentences.
+- **Pandit Shastri's hands-on test of release 1.7.0: passed** (NEXT-V180 step 0; relayed by the owner on 2026-12-29, who keeps the written confirmation).
+  As relayed: signs, houses, degrees, nakshatras, Mahadasha and Antardasha dates, yogas, transits and matching points agree with his
+  software; the readings are correct by the texts; the tone is calm; the Hindi is natural and correct; the PDF is easy to read. It is his hands-on check, not a numerical certification: CALC-02 stays NO-GO, and no rule changes its review status by it.
 - **To roll back:** `bc96f0c` (tag `v1.6.0`), either side alone.
 
 ## Release 1.6.0 (tag `v1.6.0`)
