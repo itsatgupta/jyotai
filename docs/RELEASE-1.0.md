@@ -1,5 +1,12 @@
 # JyotAI 1.0 to 1.8
 
+## Release 1.8.5 (tag `v1.8.5`)
+
+2026-12-29. No Anthropic call. No calculation, rule, reading, reply or Hindi text changed.
+
+- The site's address is **https://astroatul.com**: in the page's tags and share image, the messages the contact links open, the About page and the PDF's footer. `https://jyotai.vercel.app/` still serves the app.
+- The birth form's fields stay in line when one of them shows an error.
+
 ## Release 1.8.4 (tag `v1.8.4`)
 
 2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.
@@ -314,7 +321,7 @@ itemised review, each marked "Owner-approved; Pandit Shastri's review pending" (
 
 Released 2026-12-23, tag `v1.0.0` (the NEXT-V1-RELEASE merge commit on `main`; `git show v1.0.0`).
 
-- Site: `https://jyotai.vercel.app/` (Vercel, `apps/web`)
+- Site: `https://astroatul.com/` since 1.8.5; `https://jyotai.vercel.app/` is kept (Vercel, `apps/web`)
 - API: `https://jyotai-api-2x0m.onrender.com` (Render, `apps/api`; `GET /health` names the commit it runs)
 - The exact commits verified live: `docs/HANDOVER.md`, "Live state"
 

@@ -33,7 +33,8 @@ describe("the contact links", () => {
     expect(site.consultationLinks(wrong)).toEqual([]);
     expect(site.feedbackLink(wrong, "About", "en")).toBeNull();
     render(<ServiceCard />);
-    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    // Only the site's own address is a link.
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual(["https://astroatul.com"]);
     expect(screen.queryByText(site.CONSULTATION_NOTE)).not.toBeInTheDocument();
     expect(screen.getByText(site.FREE_SERVICE)).toBeInTheDocument();
   });
@@ -55,7 +56,10 @@ describe("the contact links", () => {
     const [whatsapp, email] = site.consultationLinks(ALL);
     expect(whatsapp.href).toMatch(/^https:\/\/wa\.me\/919000000000\?text=/);
     expect(email.href).toMatch(/^mailto:consult@example\.org\?subject=/);
-    for (const link of [whatsapp, email]) expect(text(link.href)).toContain("AstroAtul app");
+    for (const link of [whatsapp, email]) {
+      expect(text(link.href)).toContain("AstroAtul app");
+      expect(text(link.href)).toMatch(/\nhttps:\/\/astroatul\.com$/);
+    }
     contacts = ALL;
     render(<ServiceCard />);
     const link = screen.getByRole("link", { name: "Personal consultation (WhatsApp)" });
@@ -67,7 +71,7 @@ describe("the contact links", () => {
   it("gives the version, the page and the language in the feedback email", () => {
     const body = text(site.feedbackLink(ALL, "Your chart", "en"));
     expect(body).toMatch(/^mailto:feedback@example\.org\?subject=AstroAtul feedback \(v/);
-    expect(body).toContain(`AstroAtul v${packageJson.version}\r\nPage: Your chart\r\nLanguage: English\r\n`);
+    expect(body).toContain(`AstroAtul v${packageJson.version} · https://astroatul.com\r\nPage: Your chart\r\nLanguage: English\r\n`);
     expect(body).toContain("Please do not include birth details.");
   });
 

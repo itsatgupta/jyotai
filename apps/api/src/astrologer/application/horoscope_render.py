@@ -20,7 +20,7 @@ from fpdf.image_datastructures import ImageCache, RasterImageInfo
 from fpdf.image_parsing import preload_image
 from fpdf.outline import OutlineSection
 
-from astrologer.common.brand import APP_NAME
+from astrologer.common.brand import APP_NAME, WEBSITE, WEBSITE_URL
 from astrologer.composition.horoscope_models import (
     BirthBlock,
     Block,
@@ -207,7 +207,9 @@ class _Pdf(FPDF):
         self.set_y(-12)
         self.ink(8, colour=_MUTED)
         self.cell(_WIDTH / 2, 5, self.document.made_by)
-        self.cell(_WIDTH / 2, 5, str(self.page_no()), align="R")
+        # NEXT-DOMAIN: the site's address, a link, beside the page number.
+        self.cell(_WIDTH / 2 - 12, 5, WEBSITE, align="R", link=WEBSITE_URL)
+        self.cell(12, 5, str(self.page_no()), align="R")
 
     def ink(self, size: float, *, bold: bool = False, colour: Colour = _INK) -> None:
         self.set_font(self.family, "B" if bold else "", size)

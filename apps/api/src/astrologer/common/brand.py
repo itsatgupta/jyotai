@@ -22,6 +22,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 APP_NAME: Final = "AstroAtul"
 APP_NAME_HINDI: Final = "एस्ट्रोअतुल"
 WEBSITE: Final = "astroatul.com"
+WEBSITE_URL: Final = f"https://{WEBSITE}"
 FORMER_NAME: Final = "JyotAI"
 
 # The reader's own words in a response.

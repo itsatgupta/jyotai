@@ -15,6 +15,11 @@ export type PageName = "Welcome" | "Your chart" | "Consultation" | "Match two ch
 /** "v1.7.0": package.json's version. */
 export const APP_VERSION = `v${__APP_VERSION__}`;
 
+/** NEXT-DOMAIN: the site's own address, for every link that leaves the page (messages, About).
+ * jyotai.vercel.app serves the same app; the links inside the app stay relative. */
+export const SITE_URL = "https://astroatul.com";
+export const SITE_NAME = "astroatul.com";
+
 export const FREE_SERVICE = "AstroAtul is a free community service. It has no ads and takes no payments.";
 export const CONSULTATION_NOTE = "Personal consultations are arranged directly and are not part of the app.";
 export const TAGLINE = "Your chart, calculated exactly and explained simply";
@@ -54,15 +59,15 @@ export function consultationLinks(contacts: SiteContacts): SiteLink[] {
   const address = email(contacts.consultEmail);
   const message = t(CONSULTATION_MESSAGE);
   const links: SiteLink[] = [];
-  if (number) links.push({ id: "consult-whatsapp", label: t(address ? "Personal consultation (WhatsApp)" : "Personal consultation"), href: `https://wa.me/${number}?text=${encodeURIComponent(message)}` });
-  if (address) links.push({ id: "consult-email", label: t(number ? "Personal consultation (email)" : "Personal consultation"), href: mailto(address, t("AstroAtul: personal consultation"), message) });
+  if (number) links.push({ id: "consult-whatsapp", label: t(address ? "Personal consultation (WhatsApp)" : "Personal consultation"), href: `https://wa.me/${number}?text=${encodeURIComponent(`${message}\n${SITE_URL}`)}` });
+  if (address) links.push({ id: "consult-email", label: t(number ? "Personal consultation (email)" : "Personal consultation"), href: mailto(address, t("AstroAtul: personal consultation"), `${message}\r\n${SITE_URL}`) });
   return links;
 }
 
 export function feedbackLink(contacts: SiteContacts, page: PageName, language: Language): string | null {
   const address = email(contacts.feedbackEmail);
   if (!address) return null;
-  const lines = [`AstroAtul ${APP_VERSION}`, tf("Page: {page}", { page: t(page) }), tf("Language: {language}", { language: language === "hi" ? "हिंदी" : "English" }), t(FEEDBACK_HINT), "", t("My feedback:"), ""];
+  const lines = [`AstroAtul ${APP_VERSION} · ${SITE_URL}`, tf("Page: {page}", { page: t(page) }), tf("Language: {language}", { language: language === "hi" ? "हिंदी" : "English" }), t(FEEDBACK_HINT), "", t("My feedback:"), ""];
   return mailto(address, tf("AstroAtul feedback ({version})", { version: APP_VERSION }), lines.join("\r\n"));
 }
 

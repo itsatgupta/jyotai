@@ -54,6 +54,10 @@
 .integrated-app label { color: var(--text); }
 .integrated-app input,
 .integrated-app textarea { background: var(--bg-2); border-color: var(--line); color: var(--text); }
+/* An error under one field must not stretch the field beside it; date and time inputs are a little
+   taller than text ones, so all share a height. A long hint ends in "…", not mid-letter. */
+.integrated-app .form-grid { align-items: start; }
+.integrated-app .form-grid input { min-height: 50px; text-overflow: ellipsis; }
 .integrated-app input::placeholder,
 .integrated-app textarea::placeholder { color: var(--muted); }
 .integrated-app .location-results { background: var(--surface); border-color: var(--line); }
