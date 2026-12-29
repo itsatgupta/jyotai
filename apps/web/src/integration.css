@@ -61,14 +61,20 @@
 .integrated-app .location-results button:hover,
 .integrated-app .location-results [aria-selected=true] button { background: var(--surface-2); }
 .integrated-app .workspace { padding: 0; background: transparent; color: var(--text); }
-.integrated-app .workspace-title { margin-bottom: 20px; }
-.integrated-app .workspace-title h2 { margin: 7px 0 8px; }
+/* NEXT-V183: label, title and text one under the other, at the left; side by side they stood apart across the page. */
+.integrated-app .workspace-title { display: block; margin-bottom: 20px; }
+.integrated-app .workspace-title h2 { max-width: none; margin: 7px 0 8px; }
 .integrated-app .workspace-title p { max-width: 700px; font-size: 13px; }
 .integrated-app .tablist { gap: 6px; padding: 0 0 20px; margin-bottom: 2px; }
 .integrated-app .tablist button { border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 8px; font: 700 11px 'Manrope', sans-serif; min-height: 44px; padding: 9px 15px; }
 .integrated-app .tablist button.active { border-color: var(--gold); background: color-mix(in srgb, var(--gold) 13%, var(--surface)); color: var(--text); }
 .integrated-app .tab-panel { animation: none; }
-.integrated-app .overview { display: grid; gap: 28px; }
+/* NEXT-V183: one column. "In short" had become a cell of the older two-column grid, which left blank halves and squeezed the chart. */
+.integrated-app .overview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.integrated-app .overview > .in-short { margin-bottom: 0; }
+.integrated-app #dashboard { scroll-margin-top: 16px; }
+.integrated-app #profile-heading:focus { outline: none; }
+@media (min-width: 601px) and (max-width: 1120px) { .integrated-app .planet-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .integrated-app .chart-explorer { min-width: 0; }
 .integrated-app .chart-section { margin-top: 0; }
 .integrated-app .kundli-card { padding: 23px 24px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); min-width: 0; }
@@ -104,8 +110,9 @@
 .integrated-app .motion { color: var(--teal); border-color: var(--line); }
 .integrated-app .motion.retrograde { color: var(--gold); }
 .integrated-app .context-heading { margin-top: 18px; }
-.integrated-app .context-heading h3 { font: 500 32px 'Playfair Display', Georgia, serif; margin: 5px 0; }
-.integrated-app .context-heading p { color: var(--muted); }
+.integrated-app .context-heading h3 { max-width: none; font: 500 32px 'Playfair Display', Georgia, serif; margin: 5px 0; }
+.integrated-app .context-heading p { max-width: 700px; color: var(--muted); }
+.integrated-app .overview .chart-card .planet-row > span[data-label]::before { color: var(--ui-muted); }
 .integrated-app .dasha-section { margin-top: 0; padding: 27px 31px; background: radial-gradient(circle at 90% 0, color-mix(in srgb,var(--saffron-700) 15%,transparent), transparent 35%), var(--surface); }
 .integrated-app .dasha-section header { border-bottom: 1px solid var(--line); padding-bottom: 19px; }
 .integrated-app .dasha-intro { margin-top: 8px !important; max-width: 600px; }

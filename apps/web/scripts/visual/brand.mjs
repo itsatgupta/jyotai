@@ -91,6 +91,24 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     if (theme === "light") await shot(page, `about-${device}`);
     await page.goto(base); await page.waitForLoadState("networkidle");
     await makeProfile(page);
+    // NEXT-V183: a new chart opens at its results and stays there while the sections below load; the
+    // overview's blocks take the full width, no planet card is cut, and titles stand under their labels.
+    await page.locator('[data-in-short="transits"]').first().waitFor({ timeout: 20000 });
+    const opened = await page.evaluate(() => {
+      const width = (node) => node.getBoundingClientRect().width;
+      const overview = document.querySelector(".overview");
+      return {
+        top: document.querySelector("#dashboard").getBoundingClientRect().top,
+        focus: document.activeElement?.id,
+        narrow: [...overview.children].filter((node) => width(node) < width(overview) - 2).map((node) => node.className),
+        cut: [...document.querySelectorAll(".planet-card")].filter((card) => { const range = document.createRange(); range.selectNodeContents(card.querySelector(".planet-card-copy")); return [...range.getClientRects()].some((box) => box.right > card.getBoundingClientRect().right - 2); }).length,
+        apart: [...document.querySelectorAll(".workspace-title")].filter((title) => title.checkVisibility() && Math.abs(title.querySelector("h2").getBoundingClientRect().left - title.firstElementChild.getBoundingClientRect().left) > 2).length,
+      };
+    });
+    check(opened.top >= 0 && opened.top < viewport.height / 3 && opened.focus === "profile-heading", `${at}: a new chart opens at ${JSON.stringify(opened)}`);
+    check(opened.narrow.length === 0 && opened.cut === 0 && opened.apart === 0, `${at}: the chart page is out of place ${JSON.stringify(opened)}`);
+    await shot(page, `chart-opens-${device}-${theme}`);
+    await shot(page.locator(".workspace"), `chart-overview-${device}-${theme}`);
     for (const section of ["chart", "dasha", "house-lords", "yogas", "transits"]) {
       const summary = page.locator(`[data-in-short="${section}"]`).first();
       await summary.waitFor({ timeout: 20000 });

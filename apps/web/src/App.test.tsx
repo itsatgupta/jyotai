@@ -57,6 +57,16 @@ describe("AstroAtul consumer experience", () => {
   it("switches light and dark themes and remembers the selection", () => { render(<App />); const toggle = screen.getByRole("button", { name: "Switch to dark theme" }); expect(document.documentElement).toHaveAttribute("data-theme", "light"); fireEvent.click(toggle); expect(document.documentElement).toHaveAttribute("data-theme", "dark"); expect(window.localStorage.getItem("jyotai-theme")).toBe("dark"); expect(screen.getByRole("button", { name: "Switch to light theme" })).toHaveAttribute("aria-pressed", "true"); fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" })); expect(document.documentElement).toHaveAttribute("data-theme", "light"); });
   it("sends selected normalized place and an explicit offset-bearing as-of instant", async () => { await profile(); const calls = vi.mocked(fetch).mock.calls; const contextCall = calls.find(([url]) => String(url).includes("context")); expect(contextCall).toBeTruthy(); const body = JSON.parse(String(contextCall?.[1] && (contextCall[1] as RequestInit).body)); expect(body.birth_input).toMatchObject({ place_name: "Gurugram, Haryana, India", latitude: 28.4595, longitude: 77.0266, timezone: "Asia/Kolkata" }); expect(body.as_of).toMatch(/(?:Z|[+-]\d\d:\d\d)$/); });
   it("renders D1 Kundli, supported chart education, dasha, and factual transits", async () => { await profile(); expect(screen.getByText("Lagna / Rashi Chart (D1)")).toBeInTheDocument(); expect(screen.getByLabelText(/North Indian style Lagna Kundli/)).toBeInTheDocument(); expect(screen.getAllByTestId("kundli-house")).toHaveLength(12); expect(screen.getAllByText("ASC").length).toBeGreaterThan(0); ["sun", "moon", "rahu", "ketu"].forEach((body) => expect(screen.getByTestId(`kundli-planet-${body}`)).toBeInTheDocument()); expect(screen.getByTestId("kundli-planet-rahu")).toHaveTextContent("℞"); expect(screen.getByText("Current Mahadasha")).toBeInTheDocument(); fireEvent.click(screen.getByRole("tab", { name: "D9" })); expect(screen.getByText("D9 / Navamsha")).toBeInTheDocument(); fireEvent.click(screen.getByRole("tab", { name: "D10" })); expect(screen.getByText("D10 / Dasamsha")).toBeInTheDocument(); expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Overview", "D1", "D2", "D4", "D7", "D9", "D10", "D24", "Dasha", "Transits"]); fireEvent.click(screen.getByRole("tab", { name: "Transits" })); expect(screen.getByText("Jupiter")).toBeInTheDocument(); expect(screen.getAllByText("Saturn").length).toBeGreaterThan(0); expect(screen.getByText("True Rahu")).toBeInTheDocument(); expect(screen.getByText("Ketu")).toBeInTheDocument(); });
+  it("opens a new chart at its results, with the focus on its heading (NEXT-V183)", async () => {
+    const scrolled: string[] = [];
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function scrollIntoView() { scrolled.push(this.id); };
+    try {
+      await profile();
+      expect(scrolled).toEqual(["dashboard"]);
+      expect(document.activeElement).toHaveAttribute("id", "profile-heading");
+    } finally { Element.prototype.scrollIntoView = before; }
+  });
   it("binds planet cards to supplied chart variants", async () => {
     await profile();
     const moon = screen.getByRole("button", { name: "Moon, Taurus, house 2; highlight in chart" });
