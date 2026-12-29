@@ -1,0 +1,28 @@
+/* NEXT-V183: "What you get", under the hero. Colours are tokens only. */
+.preview-app .what-you-get { margin: 28px 0 0; padding: 22px 20px; border: 1px solid var(--ui-line); border-radius: 14px; background: var(--ui-surface); }
+.what-you-get h2 { margin: 0 0 12px; color: var(--ui-text); font: 500 26px/1.25 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif; letter-spacing: -.02em; }
+.preview-app .what-you-get h3 { margin: 0 0 10px; color: var(--ui-muted); font: 700 13px/1.5 'DM Sans', sans-serif; letter-spacing: 0; }
+.what-you-get ul { display: grid; gap: 10px 16px; margin: 0; padding: 0; list-style: none; }
+.what-you-get .life-areas { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--ui-line); }
+.what-you-get li { display: flex; align-items: center; gap: 10px; min-width: 0; color: var(--ui-text); font-size: 14px; line-height: 1.5; }
+.what-you-get li svg { flex: none; width: 20px; height: 20px; color: var(--ui-wordmark-from); }
+/* Desktop: in the left column, under the panel's heading; the card stands beside both. The panel
+   keeps its own box (its #birth-profile link scrolls to it), so the columns are shared by subgrid. */
+@media (min-width: 821px) {
+  @supports (grid-template-rows: subgrid) {
+    .start-panel { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.15fr); grid-template-rows: auto auto 1fr; column-gap: clamp(20px, 4vw, 54px); padding-top: 52px; }
+    .integrated-app .start-panel > .birth-section { grid-column: 1 / -1; grid-row: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; row-gap: 0; align-items: start; padding-top: 0; }
+    .integrated-app .start-panel > .birth-section::before { display: none; }
+    .start-panel .birth-card { grid-column: 2; grid-row: 1 / -1; }
+    .preview-app .start-panel > .what-you-get { position: relative; z-index: 1; grid-column: 1; grid-row: 2; align-self: start; margin-top: 26px; }
+  }
+}
+@media (min-width: 1261px) {
+  .preview-app .what-you-get { padding: 28px; }
+  .what-you-get ul { row-gap: 17px; }
+  .what-you-get .life-areas { margin-bottom: 20px; padding-bottom: 20px; }
+  .what-you-get li { gap: 12px; font-size: 15px; }
+  .what-you-get li svg { width: 22px; height: 22px; }
+}
+/* The dark theme's backdrop of the form ended in a hard edge at its heading; the page shows through, as in light. */
+.preview-app.integrated-app .start-panel > .birth-section { background: transparent; }

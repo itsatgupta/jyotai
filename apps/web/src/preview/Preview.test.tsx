@@ -108,12 +108,12 @@ describe("isolated design preview", () => {
     expect(wheel().getAttribute("data-auto-rotation")).toBe("playing");
   });
 
-  it("disables automatic movement under reduced motion but allows manual rotation", () => {
+  it("shows a still wheel without controls under reduced motion (NEXT-V183)", () => {
     setMotionPreference(true);
     render(<Preview />);
-    expect(wheel().getAttribute("data-auto-rotation")).toBe("paused");
-    expect((screen.getByRole("button", { name: "Play automatic wheel rotation" }) as HTMLButtonElement).disabled).toBe(true);
-    fireEvent.click(screen.getByRole("button", { name: "Rotate wheel clockwise 15 degrees" }));
-    expect(manualRotation()).toBe("rotate(15deg)");
+    const still = screen.getByRole("img", { name: "Decorative zodiac wheel" });
+    expect(still.getAttribute("data-auto-rotation")).toBe("paused");
+    expect(still.querySelector(".orbit-auto, .orbit-manual")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Decorative wheel controls" })).toBeNull();
   });
 });

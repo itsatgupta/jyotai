@@ -21,6 +21,9 @@ export const TAGLINE = "Your chart, calculated exactly and explained simply";
 // NEXT-V181 (owner's brief, 2026-12-29): the home page in plain words; the method is on the About page.
 export const WHAT_IT_OFFERS = "Free Vedic birth chart, Dasha periods and readings, in English and Hindi, explained in simple words.";
 export const HOW_IT_IS_MADE = "Calculated from your birth details; readings come from approved classical texts.";
+// NEXT-V183 (owner's brief, 2026-12-29): "What you get", under the hero, one short line each.
+export const LIFE_AREAS = ["Career", "Marriage", "Wealth", "Property", "Children", "Education"] as const;
+export const FEATURES = ["Kundli matching for two charts", "Yogas in your chart", "Transits for today or any date", "Your full Dasha timeline", "Your horoscope as a PDF to download", "In English and Hindi", "Free, with no ads"] as const;
 export const CONSULTATION_OFFER = "An astro consultant speaks with you directly and answers your questions. This is a human service.";
 export const CONSULTATION_APART = "It is separate from the answers in this app. Those are calculated from your birth details and approved texts, and they keep their limits.";
 export const CONSULTATION_NO_CONTACT = "Contact details are not available here yet.";

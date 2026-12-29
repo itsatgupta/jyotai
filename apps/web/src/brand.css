@@ -54,3 +54,10 @@
   .preview-hero.brand-hero h1 { font-size: clamp(24px, 6.8vw, 30px); }
   .brand-hero .hero-copy > p { font-size: 14px; }
 }
+/* NEXT-V183: only the turn itself moves, on its own layer: no filter over it and no second, "breathing" animation to redraw. */
+.brand-hero .orbit-art { filter: none; }
+.brand-hero .orbit-art svg { animation: none; }
+.brand-hero .orbit-auto { will-change: transform; }
+/* Reduced motion: a still picture, without controls. */
+.orbit-art.orbit-still { cursor: default; touch-action: auto; }
+@media (max-width: 1260px) { .preview-hero.brand-hero .hero-art:has(.orbit-still) { margin-bottom: 32px; } }

@@ -490,6 +490,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V180,
         NEW_IN_V181,
         NEW_IN_V182,
+        NEW_IN_V183,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -512,7 +513,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # the capitals of the breadcrumb (H1).
     gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1809
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1816
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -621,6 +622,8 @@ NEW_IN_V181: dict[str, int] = {"H1": 3}
 # Signed off on 2026-12-29 (NEXT-V183 step 0): "Contents" and "Email" in the PDF (NEXT-V180), the
 # tab's "Free Vedic birth chart" (NEXT-V181) and the labels of the home page's wheel (NEXT-V182).
 NEW_IN_V182: dict[str, int] = {"H1": 12, "H7": 2}
+# NEXT-V183: "What you get" on the home page, approved in its brief (Atul, 2026-12-29).
+NEW_IN_V183: dict[str, int] = {"H1": 7}
 # No text waits for the owner's sign-off.
 WAITING: dict[str, int] = {}
 

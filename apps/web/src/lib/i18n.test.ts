@@ -10,6 +10,7 @@ import { formatDate, nakshatraName, ordinalLabel, planetName, readLanguage, setC
 import { CONSENT_ITEMS, DISCLAIMER_POINTS, KNOWN_STORAGE_KEYS, clearLocalData } from "./privacy";
 import { DOMAIN_SECTION_HEADINGS, SECTION_HEADINGS } from "../components/sectionHeadings";
 import { VARGA_COLUMNS } from "../components/Vargas";
+import { FEATURES, LIFE_AREAS } from "./site";
 
 const srcDir = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 function sourceFiles(dir: string): string[] {
@@ -96,6 +97,8 @@ describe("the Hindi dictionary", () => {
       ...VARGA_COLUMNS,
       ...CONSENT_ITEMS.flatMap((item) => [item.term, item.detail]),
       ...DISCLAIMER_POINTS,
+      ...LIFE_AREAS,
+      ...FEATURES,
     ];
     expect(dynamic.filter((text) => !(text in HINDI))).toEqual([]);
   });

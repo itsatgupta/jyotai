@@ -47,6 +47,20 @@ describe("the brand and the home page", () => {
     for (const button of document.querySelectorAll(".orbit-controls button")) expect(button.getAttribute("aria-label")).not.toMatch(/[A-Za-z]/);
   });
 
+  it("lists what you get after the hero, one icon a line, in both languages (NEXT-V183)", () => {
+    render(<App />);
+    const list = document.querySelector(".what-you-get") as HTMLElement;
+    expect(screen.getByRole("region", { name: "What you get" })).toBe(list);
+    expect(document.querySelector(".brand-hero")!.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(list.compareDocumentPosition(document.querySelector("#birth-profile")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const lines = () => [...list.querySelectorAll("li")].map((item) => item.textContent);
+    expect(lines()).toEqual(["Career", "Marriage", "Wealth", "Property", "Children", "Education", "Kundli matching for two charts", "Yogas in your chart", "Transits for today or any date", "Your full Dasha timeline", "Your horoscope as a PDF to download", "In English and Hindi", "Free, with no ads"]);
+    for (const item of list.querySelectorAll("li")) expect(item.querySelectorAll('svg[aria-hidden="true"]')).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: /हिंदी|हिन्दी/ }));
+    expect(lines()).toHaveLength(13);
+    expect(list.textContent!.replace("PDF", "")).not.toMatch(/[A-Za-z]/);
+  });
+
   it("keeps the method on the About page, under the wordmark", async () => {
     window.location.hash = "#about";
     render(<App />);

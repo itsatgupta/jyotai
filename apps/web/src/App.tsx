@@ -23,6 +23,7 @@ import { ConsentNotice } from "./components/ConsentNotice";
 import { GlyphTile } from "./components/AstroGlyph";
 import { HoroscopeDownload } from "./components/HoroscopeDownload";
 import { OrbitArtwork } from "./components/OrbitArtwork";
+import { WhatYouGet } from "./components/WhatYouGet";
 import { Wordmark } from "./components/Wordmark";
 import { MatchCharts } from "./components/MatchCharts";
 import { Consultation } from "./components/Consultation";
@@ -130,8 +131,11 @@ export default function App() {
         <div className="app-views" hidden={aboutView || showMatch}>
         <section className="preview-hero brand-hero" aria-labelledby="hero-heading"><div className="hero-copy"><div className="hero-kicker">{t("Evidence-based horoscope calculations")}</div><p className="hero-name">{t("AstroAtul")}</p><h1 id="hero-heading">{t(TAGLINE)}</h1><p>{t(WHAT_IT_OFFERS)}</p><div className="hero-cta"><a className="gold-button" href={context ? "#workspace-heading" : "#birth-profile"}>{t(context ? "Explore your chart" : "Create your birth chart")} <span aria-hidden="true">↗</span></a><span>{t("Vedic astrology · clear by design")}</span></div></div><div className="hero-art"><OrbitArtwork/></div></section>
         {error && !questionError && <div className="notice error" role="alert"><strong>{t("We couldn’t create your chart.")}</strong><span>{error}</span></div>}
-        {!context && !consented && <ConsentNotice onAgree={agree} />}
-        {!context && consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
+        {!context && <div className="start-panel">
+          <WhatYouGet />
+          {!consented && <ConsentNotice onAgree={agree} />}
+          {consented && <BirthProfile key={`profile:${deletions}`} onSubmit={createProfile} loading={loading === "profile"} />}
+        </div>}
         {context && birth && <div id="dashboard"><ProfileStrip context={context} /><details className="profile-editor"><summary>{t("Edit birth details")}</summary><BirthProfile key={`editor:${profileKey}`} initialBirth={birth} initialAsOf={asOf} onSubmit={createProfile} loading={loading === "profile"} /></details><Workspace key={`workspace:${profileKey}:${language}`} context={context} asOf={asOf} active={workspaceTab} onActiveChange={setWorkspaceTab} /><HoroscopeDownload key={`download:${profileKey}:${language}`} birth={birth} asOf={asOf} /><HouseLordsSection key={`house-lords:${profileKey}:${deletions}:${language}`} birth={birth} /><YogasSection key={`yogas:${profileKey}:${deletions}:${language}`} birth={birth} /><TransitsSection key={`transits:${profileKey}:${deletions}:${language}`} birth={birth} /><GovernedInsights key={`insights:${profileKey}:${language}`} birth={birth} asOf={asOf} /><QuestionAnalysis key={`consultation:${profileKey}`} result={analysis} messages={messages} onNewConsultation={newConsultation} onAnalyze={analyze} loading={loading !== null} error={questionError} sessionExpired={sessionExpired} showProvisional={showProvisional} onShowProvisionalChange={setShowProvisional} horoscope={{ birth, asOf }} /></div>}
           {!(consultationView && context) && <Consultation id="personal-consultation" />}
         </div>
