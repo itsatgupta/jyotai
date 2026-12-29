@@ -348,7 +348,7 @@ def test_the_walkthrough_follows_the_switch_and_says_each_sentence_once(area: st
         assert not SEX_WORDS.search(paragraph["text"])
     assert block["readings"] == off["vargas"]["readings"]
     # The answer itself does not change with the switch.
-    apart = ("plain_words", "yogas", "vargas", "texts_say", "in_short")
+    apart = ("plain_words", "yogas", "vargas", "texts_say", "in_short", "voice")
     assert {k: v for k, v in on.items() if k not in apart} == {
         k: v for k, v in off.items() if k not in apart
     }

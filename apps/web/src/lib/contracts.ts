@@ -332,6 +332,8 @@ export type DetailedComposedAnswer = ComposedAnswer & {
   /** NEXT-V150: absent from an older API and from a guard or one-line reply. */
   texts_say?: TextsSay | null;
   in_short?: string[];
+  /** NEXT-VOICE: the answer in the astrologer's voice; absent from an older API. */
+  voice?: Voice | null;
   plain_words?: PlainWordsExplanation;
   /** NEXT-ASTRO-VIEW-01: present only with the view on (ASTRO_VIEW_ENABLED or the preview token)
    * when a view may come; single-use, exchanged for the view after the answer is shown. */
@@ -849,6 +851,9 @@ export type TextsSayItem = { kind: string; reading_id: string; heading?: string 
 /** NEXT-V160: "Your house lords", POST /api/v1/house-lords. */
 export type HouseLordShown = { house: number; planet: string; placement_house: number; heading: string; readings: TextsSayItem[]; note?: string | null };
 export type HouseLordsResponse = { in_short?: string[]; response_version: string; readings_release: string; lead: string; note: string; lords: HouseLordShown[]; localization?: Localization };
+/** NEXT-VOICE: "reply" is a guarded or fixed reply; the others follow the approved shape. */
+export type VoiceParagraph = { kind: "direct" | "chart" | "day" | "timing" | "step" | "offer" | "reply"; text: string };
+export type Voice = { response_version: string; paragraphs: VoiceParagraph[]; note?: string | null; reading_ids: string[]; follow_ups: { question: string }[] };
 export type TextsSayGroup = { scope: "area" | "chart"; title: string; note?: string | null; items: TextsSayItem[] };
 export type TextsSay = { response_version: string; lead?: string | null; groups: TextsSayGroup[] };
 // NEXT-V180: "In short" for the birth chart and the Dasha timeline.

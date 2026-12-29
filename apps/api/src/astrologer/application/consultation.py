@@ -306,6 +306,13 @@ def _single_year(intent: QuestionIntent) -> int | None:
     return None
 
 
+# NEXT-VOICE: the app's own whole questions, which the web offers to ask next: each is a new
+# question even about the area just answered.
+_OWN_QUESTION = re.compile(
+    r"what does my chart say about [a-z]+\?|when is a career-related period indicated\?"
+)
+
+
 def _new_question(
     request: ConsultationRequest, anchor: "_Anchor | None", record: "_Record"
 ) -> bool:
@@ -329,7 +336,7 @@ def _new_question(
     named = question_domains(text)
     if not named:
         return False
-    if anchor is None:
+    if anchor is None or _OWN_QUESTION.fullmatch(question):
         return True
     if any(domain is not anchor.intent.domain for domain in named):
         return True

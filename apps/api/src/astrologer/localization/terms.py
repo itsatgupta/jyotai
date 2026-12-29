@@ -130,6 +130,25 @@ TOPICS: Final[dict[str, str]] = {
     "fortune": "भाग्य",
 }
 
+# NEXT-VOICE: a period's approved themes, one everyday word for each admitted term
+# (``application.voice``).
+THEMES: Final[dict[str, str]] = {
+    "authority": "अधिकार",
+    "courage": "साहस",
+    "speech": "वाणी",
+    "knowledge": "ज्ञान",
+    "advice": "सलाह",
+    "service": "सेवा",
+    "an organized workforce": "संगठित कार्यबल",
+    "wealth": "धन",
+    "initiative": "पहल",
+    "learning": "विद्या",
+    "trade": "व्यापार",
+    "dharma": "धर्म",
+    "status": "प्रतिष्ठा",
+    "gain": "लाभ",
+}
+
 # NEXT-V184: the names in the match tables: the groups of a sign or nakshatra, and the kootas.
 KOOTA_GROUPS: Final[dict[str, str]] = {
     "Brahmin": "ब्राह्मण",

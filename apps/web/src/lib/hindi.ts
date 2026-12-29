@@ -750,4 +750,10 @@ export const HINDI: Record<string, string> = {
   "Approved Interpretation": "स्वीकृत व्याख्या",
   "Approved Timing Interpretation": "स्वीकृत समय-व्याख्या",
   "Term explanations are owner-approved, not independently certified.": "शब्दों की व्याख्याएँ एस्ट्रोअतुल के संचालक द्वारा अनुमोदित हैं, स्वतंत्र रूप से प्रमाणित नहीं।",
+  "See the readings and facts behind this answer": "इस उत्तर के पीछे के पाठ और तथ्य देखें",
+  "You could ask next": "आगे आप यह पूछ सकते हैं",
+  "Ask about the evidence": "साक्ष्य के बारे में पूछें",
+  "I could not tell which part of life you are asking about. Please choose one, or ask in your own words.": "यह स्पष्ट नहीं हुआ कि आप जीवन के किस पक्ष के बारे में पूछ रहे हैं। कृपया एक चुनिए, या अपने शब्दों में पूछिए।",
+  "marriage": "विवाह",
+  "property": "संपत्ति",
 };

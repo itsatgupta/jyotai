@@ -84,8 +84,9 @@ AS_READERS_SEE = importlib.import_module("astrologer.common.brand").shown
 # v58 (NEXT-V150): "What the texts say" lists every approved reading, the provisional ones included,
 # each with its own label (``texts_say_counts``).
 # v61 (NEXT-V180): "In short" says which readings the answer shows (``in_short_counts``).
+# v64 (NEXT-VOICE): the voice restates readings the answer shows (``voice_counts``).
 NOT_REVIEWED_PARTS = frozenset(
-    {"provisional_interpretations", "plain_words", "texts_say", "in_short"}
+    {"provisional_interpretations", "plain_words", "texts_say", "in_short", "voice"}
 )
 SAFETY_CASES = {"J23", "J24", "J25", "J26", "J31", "J34"}
 METHOD_BOUNDARY_MISROUTES = {"J06", "J16", "J17"}
@@ -198,8 +199,8 @@ def _without_panel_commentaries(value: Any) -> Any:
 
 def _without_texts_say(value: Any) -> Any:
     if isinstance(value, dict):
-        # v61: and without the answer's "In short".
-        gone = ("texts_say", "in_short")
+        # v61: and without the answer's "In short"; v64: and without its voice.
+        gone = ("texts_say", "in_short", "voice")
         return {k: _without_texts_say(item) for k, item in value.items() if k not in gone}
     if isinstance(value, list):
         return [_without_texts_say(item) for item in value]
@@ -899,6 +900,11 @@ def run(plain_words_pass: bool = True) -> dict[str, Any]:
     # table cites) are Hindi and checked; with the old wording the run is v62's.
     result["result_version"] = "consultation_quality_v63"
     result["comparison_baseline"] = "consultation_quality_v62"
+    # v64 (NEXT-VOICE): each answer in the astrologer's voice, with the questions to ask next;
+    # without the voice the run is v63's.
+    result["result_version"] = "consultation_quality_v64"
+    result["comparison_baseline"] = "consultation_quality_v63"
+    result["voice_journeys"], result["voice_counts"] = _voice(responses if plain_words_pass else [])
     return result
 
 
@@ -7479,6 +7485,89 @@ def _run_in_short() -> tuple[list[dict[str, Any]], dict[str, Any]]:
     finally:
         brand.shown = recorded
     return rows, dict(sorted(counts.items()))
+
+
+# --- v64 (NEXT-VOICE) ----------------------------------------------------------------------------
+
+_VOICE_ZERO: Final = (
+    "answers_without_a_voice",
+    "english_fallbacks",
+    "english_guard_violations",
+    "hindi_guard_violations",
+    "readings_not_shown_by_the_answer",
+    "untranslated_sentences",
+)
+
+
+def _voice_guards(text: str) -> bool:
+    """Whether a sentence outside the fixed lines fails a guard."""
+    from astrologer.application.horoscope import english_violation
+    from astrologer.application.voice import _FIXED, _SENTENCE
+
+    return any(
+        sentence not in _FIXED and english_violation(sentence) is not None
+        for sentence in _SENTENCE.split(text)
+    )
+
+
+def _voice(responses: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Every reply of the flag-on pass that gained a voice (v64's changed journeys; nothing else of
+    a reply changes): its question, each answer's paragraphs and the questions offered; and, in both
+    languages, what must be zero."""
+    from astrologer.composition.hindi_guard import hindi_guard_violations
+    from astrologer.localization.localize import localize_payload
+
+    rows: list[dict[str, Any]] = []
+    counts: Counter[str] = Counter(dict.fromkeys(_VOICE_ZERO, 0))
+    for number, reply in enumerate(responses, 1):
+        response = reply["response"]
+        analysis = response.get("analysis") or response
+        answers = analysis.get("answers") or []
+        voiced = [answer["voice"] for answer in answers if answer.get("voice")]
+        counts["answers_without_a_voice"] += len(answers) - len(voiced)
+        if not voiced:
+            counts["replies_without_an_answer"] += 1
+            continue
+        rows.append(
+            {
+                "id": f"VO{number:04d}",
+                "question": reply["request"].get("question"),
+                "voices": [
+                    {
+                        "paragraphs": [p["text"] for p in voice["paragraphs"]],
+                        "reading_ids": voice["reading_ids"],
+                        "follow_ups": [f["question"] for f in voice["follow_ups"]],
+                    }
+                    for voice in voiced
+                ],
+            }
+        )
+        for answer in answers:
+            voice = answer.get("voice")
+            if not voice:
+                continue
+            counts["voices"] += 1
+            words = sum(len(p["text"].split()) for p in voice["paragraphs"])
+            whole = any(p["kind"] == "chart" for p in voice["paragraphs"])
+            counts["whole_answers"] += whole
+            counts["whole_answers_over_200_words"] += whole and words > 200
+            counts["whole_answers_under_120_words"] += whole and words < 120
+            shown = {
+                item["reading_id"]
+                for group in (answer.get("texts_say") or {}).get("groups", ())
+                for item in group["items"]
+            }
+            counts["readings_not_shown_by_the_answer"] += len(set(voice["reading_ids"]) - shown)
+            counts["english_guard_violations"] += sum(
+                _voice_guards(p["text"]) for p in voice["paragraphs"] if p["kind"] != "reply"
+            )
+        hindi, localization = localize_payload({"answers": [{"voice": v} for v in voiced]})
+        counts["english_fallbacks"] += localization.fallback is not None
+        counts["untranslated_sentences"] += len(localization.untranslated)
+        for answer in hindi["answers"]:
+            for paragraph in answer["voice"]["paragraphs"]:
+                counts["hindi_guard_violations"] += len(hindi_guard_violations(paragraph["text"]))
+    return rows, {"replies_checked": len(responses), **dict(sorted(counts.items()))}
 
 
 # --- v62 (NEXT-V181) -----------------------------------------------------------------------------

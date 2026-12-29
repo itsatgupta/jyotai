@@ -6,6 +6,8 @@ import { HoroscopeDownload } from "./HoroscopeDownload";
 import { PlainWords } from "./PlainWords";
 import { InShort } from "./InShort";
 import { TextsSay } from "./TextsSay";
+import { AREA_QUESTIONS, AskNextChips, VoicedAnswer, WHICH_AREA } from "./Voice";
+import { suggestionLabel } from "../lib/suggestions";
 import { listedReadings } from "../lib/textsSay";
 import { PendingNote } from "./Reading";
 import { labelText } from "../lib/labels";
@@ -72,6 +74,9 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   // NEXT-V150: the consultation's first answer opens its "In plain words" panel.
   const firstAnswered = messages?.findIndex((message) => (message.response.analysis?.answers?.length ?? 0) > 0) ?? -1;
   const explainYear = (question: string, label: string) => { void onAnalyze(question, label); };
+  const suggestions = suggestionGroups.map((group) => group.items.length > 0 && <div className="prompt-chips" key={group.part ?? "follow-ups"} aria-label={group.part ? tf("Suggested follow-ups for “{part}”", { part: group.part }) : t("Suggested follow-ups")}>{group.items.map((suggestion) => <button type="button" key={suggestion} onClick={() => setQuestion(offer(suggestion))}>{suggestionLabel(suggestion)}</button>)}</div>);
+  // NEXT-VOICE: beside an answer in the astrologer's voice, the questions about its evidence fold away.
+  const voiced = last?.response.analysis?.answers?.some((answer) => answer.voice) ?? false;
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label={t("Consultation workspace")}>
       <div className="consultation-toolbar"><div><h2 id="ask-heading">{t("Consultation")}</h2><span>{t(sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation")}</span></div>{onShowProvisionalChange && <div className="provisional-switch"><label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} aria-describedby={DRAFT_ITEMS_AVAILABLE ? undefined : "provisional-hint"} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{t(PROVISIONAL_TOGGLE_LABEL)}</span></label>{!DRAFT_ITEMS_AVAILABLE && <span className="provisional-hint" id="provisional-hint">{t(NO_DRAFTS_HINT)}</span>}</div>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>{t("New Consultation")}</button>}</div>
@@ -79,14 +84,14 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
         <div className="consultation-user"><span>{t("You")}</span><p className="consultation-question">{message.question}</p></div>
         <div className={`consultation-assistant ${message.response.status}`}><span className="eyebrow">{t("AstroAtul")}</span>
           <PendingNote response={message.response} />
-          {message.response.analysis ? <><AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} />{horoscope && message.response.analysis.answers?.some((answer) => answer.texts_say) && <HoroscopeDownload birth={horoscope.birth} asOf={horoscope.asOf} />}</> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
+          {message.response.analysis ? <><AnalysisPanels result={message.response.analysis} onExplainYear={explainYear} loading={loading || sessionExpired} showProvisional={showProvisional} first={index === firstAnswered} />{horoscope && message.response.analysis.answers?.some((answer) => answer.texts_say) && <HoroscopeDownload birth={horoscope.birth} asOf={horoscope.asOf} />}{index === messages.length - 1 && !sessionExpired && <AskNextChips questions={askNext(message.response.analysis)} onAsk={explainYear} disabled={loading} />}</> : <div className="consultation-reply">{message.response.status === "clarification" && <h3>{t("Choose what to explain")}</h3>}{message.response.career_comparison ? <CareerComparison comparison={message.response.career_comparison} onExplainYear={explainYear} disabled={loading || sessionExpired} /> : <FollowUpReply reply={message.response.reply} sections={message.response.consultation_sections} />}{message.response.choices?.length ? <ServerChoices response={message.response} prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} /> : message.response.status === "clarification" && <ClarificationChoices prior={messages.slice(0, index).reverse().find((item) => item.response.analysis) ?? null} onAnalyze={onAnalyze} loading={loading || sessionExpired} />}{message.response.source_references.length > 0 && <details className="reply-evidence"><summary>{t("View approved sources and claim references")}</summary><p>{message.response.source_references.join("; ")}</p><p>{t("Resolved claims:")} {message.response.resolved_claim_ids.join(", ") || "—"}</p></details>}</div>}
         </div>
       </article>)}</div> : <div className="consultation-empty"><span aria-hidden="true">✦</span><p>{t("Your conversation will appear here. Ask a question to begin.")}</p></div>}
       <form className="question-form consult-card" onSubmit={submit} aria-busy={loading}>
         <label htmlFor="question">{t(messages?.length ? "Ask a follow-up" : "Your astrology question")}</label>
         <textarea id="question" value={question} onChange={(event) => setQuestion(event.target.value)} onKeyDown={onQuestionKeyDown} placeholder={t(messages?.length ? "Ask a follow-up…" : "What would you like to ask about your chart?")} rows={2} readOnly={loading} disabled={sessionExpired} enterKeyHint="send" />
         {!messages?.length && <div className="prompt-chips" aria-label={t("Question prompts")}>{prompts.map((prompt) => <button type="button" key={prompt} onClick={() => setQuestion(offer(`What does my chart say about ${prompt.toLowerCase()}?`, tf("What does my chart say about {area}?", { area: t(prompt.toLowerCase()) })))}>{t(prompt)}</button>)}<button type="button" onClick={() => setQuestion(offer("When is a career-related period indicated?"))}>{t("Career timing")}</button></div>}
-        {!sessionExpired && suggestionGroups.map((group) => group.items.length > 0 && <div className="prompt-chips" key={group.part ?? "follow-ups"} aria-label={group.part ? tf("Suggested follow-ups for “{part}”", { part: group.part }) : t("Suggested follow-ups")}>{group.items.map((suggestion) => <button type="button" key={suggestion} onClick={() => setQuestion(offer(suggestion))}>{suggestionLabel(suggestion)}</button>)}</div>)}
+        {!sessionExpired && (voiced && suggestionGroups.some((group) => group.items.length > 0) ? <details className="evidence-questions"><summary>{t("Ask about the evidence")}</summary>{suggestions}</details> : suggestions)}
         <div className="question-form-footer"><span>{t(sessionExpired ? "This session ended. Start a new consultation to continue." : "Enter to send · Shift+Enter for a new line")}</span><button className="button primary" disabled={loading || sessionExpired || !question.trim()}>{t(loading ? "Reviewing evidence…" : "Ask AstroAtul")}</button></div>
         {loading && <p className="section-status" role="status">{t("Reviewing the available chart evidence…")}</p>}
         {error && <div className="question-error" role="alert"><strong>{t(sessionExpired ? "This consultation has ended." : "We couldn’t answer that question right now.")}</strong><span>{error}</span></div>}
@@ -179,10 +184,19 @@ function followUps(analysis: AnalysisResult, index: number): string[] {
   return suggestions;
 }
 
+// The router's issues that are about the time of a question, not about its subject.
+const TIME_ISSUES = new Set(["invalid_time_range", "reference_instant_required"]);
+
+/** NEXT-VOICE: the questions to offer under the latest answer. */
+function askNext(analysis: AnalysisResult): string[] {
+  if (analysis.routing.status !== "routable") return analysis.routing.issues.length && !analysis.routing.issues.some((issue) => TIME_ISSUES.has(issue)) ? AREA_QUESTIONS : [];
+  return analysis.answers?.flatMap((answer) => answer.voice?.follow_ups.map((item) => item.question) ?? []).slice(0, 3) ?? [];
+}
+
 type ExplainYear = (question: string, label: string) => void;
 
 function AnalysisPanels({ result, onExplainYear, loading = false, showProvisional = false, first = false }: { result: AnalysisResult; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean; first?: boolean }) {
-  if (result.routing.status !== "routable") return <article className="notice warning"><strong>{t(result.routing.status === "unsupported" ? "This question is not supported yet." : "A clarification is needed.")}</strong><span>{result.routing.issues.map((issue) => t(titleCase(issue))).join(" · ") || t("Please ask a supported domain question.")}</span></article>;
+  if (result.routing.status !== "routable") return result.routing.issues.some((issue) => TIME_ISSUES.has(issue)) || !result.routing.issues.length ? <article className="notice warning"><strong>{t(result.routing.status === "unsupported" ? "This question is not supported yet." : "A clarification is needed.")}</strong><span>{result.routing.issues.map((issue) => t(titleCase(issue))).join(" · ") || t("Please ask a supported domain question.")}</span></article> : <div className="voice"><p data-kind="reply">{t(WHICH_AREA)}</p></div>;
   return <div className="analysis-results"><DetailedAnswers answers={result.answers ?? []} selections={result.selections} intents={result.routing.intents} onExplainYear={onExplainYear} loading={loading} showProvisional={showProvisional} first={first} /></div>;
 }
 
@@ -191,7 +205,7 @@ function QuestionUnderstanding({ intents }: { intents: Intent[] }) {
 }
 
 function DetailedAnswers({ answers, selections, intents, onExplainYear, loading = false, showProvisional = false, first = false }: { answers: DetailedComposedAnswer[]; selections: Selection[]; intents: Intent[]; onExplainYear?: ExplainYear; loading?: boolean; showProvisional?: boolean; first?: boolean }) {
-  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><InShort sentences={answer.in_short} section="answer" /><TextsSay section={answer.texts_say} first={first && index === 0} /><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first && index === 0} listed={listedReadings(answer.texts_say)} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: t(answer.career_comparison.ranking_status) })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} first={first && index === 0} />) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
+  return <section className="detailed-answers" aria-live="polite">{answers.length ? answers.map((answer, index) => { const body = answer.career_comparison ? <article className="detailed-answer comparison-answer" key={`${answer.interpretation_contract_sha256}-${index}`}><InShort sentences={answer.in_short} section="answer" /><TextsSay section={answer.texts_say} first={first && index === 0} /><CareerComparison comparison={answer.career_comparison} onExplainYear={onExplainYear} disabled={loading} /><PlainWords explanation={answer.plain_words} showProvisional={showProvisional} open={first && index === 0} listed={listedReadings(answer.texts_say)} /><AstrologersViewLoader ticket={answer.astro_view_ticket} showProvisional={showProvisional} /><details className="evidence-details"><summary>{t("View governed evidence & methodology")}</summary><p className="evidence-state-line">{tf("Comparison view {version} · ranking {status}", { version: answer.career_comparison.view_version, status: t(answer.career_comparison.ranking_status) })}</p><QuestionUnderstanding intents={intents} /></details></article> : <DetailedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} answer={answer} selection={selections[index]} intents={intents} showProvisional={showProvisional} first={first && index === 0} />; return answer.voice ? <VoicedAnswer key={`${answer.interpretation_contract_sha256}-${index}`} voice={answer.voice}>{body}</VoicedAnswer> : body; }) : <p className="section-status">{t("No answer was supplied for this question.")}</p>}</section>;
 }
 
 function DetailedAnswer({ answer, selection, intents, showProvisional = false, first = false }: { answer: DetailedComposedAnswer; selection: Selection | undefined; intents: Intent[]; showProvisional?: boolean; first?: boolean }) {
@@ -480,10 +494,3 @@ function ProvisionalJustifications({ items, heading }: { items: ProvisionalInter
 
 /** NEXT-HINDI-01: a suggested follow-up as shown (Hindi when the page is); the chip still sends the
  * English question it stands for. */
-function suggestionLabel(question: string): string {
-  const about = /^What about (\d{4})\?$/.exec(question);
-  if (about) return tf("What about {year}?", { year: about[1] });
-  const explain = /^Explain (\d{4})$/.exec(question);
-  if (explain) return tf("Explain {year}", { year: explain[1] });
-  return t(question);
-}
