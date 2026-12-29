@@ -213,7 +213,7 @@ def test_disabled_composer_renders_education_wording_and_timing_limit() -> None:
     answer = DeterministicAnswerComposer().compose("When will my studies improve?", evidence)
     assert answer.corpus_limitation is False
     assert answer.timing_answered is False
-    assert answer.answer.endswith("Timing is not established by the current governed evidence.")
+    assert answer.answer.endswith("No approved timing rule applies to this answer.")
 
 
 def test_disabled_composer_returns_education_corpus_limit_without_match() -> None:

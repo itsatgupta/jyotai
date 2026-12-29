@@ -185,8 +185,8 @@ def test_disabled_composer_renders_business_wording_and_timing_limit() -> None:
         "With the D1 sixth-house lord in the ninth house, this is contextual natal evidence for "
         "commercial activity. The selected BPHS rendering associates this placement with selling "
         "goods such as wood or stone and with trade. It does not establish business success, "
-        "profit or loss, livelihood, self-employment, timing, or certainty. Timing is not "
-        "established by the current governed evidence."
+        "profit or loss, livelihood, self-employment, timing, or certainty. No approved "
+        "timing rule applies to this answer."
     )
 
 

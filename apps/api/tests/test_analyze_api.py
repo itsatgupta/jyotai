@@ -592,7 +592,7 @@ def test_analyze_fails_closed_for_composition_errors(error: Exception) -> None:
     response = TestClient(app).post("/api/v1/analyze", json=_request("How is my career?"))
 
     assert response.status_code == 503
-    assert response.json()["detail"] == "Governed answer composition is temporarily unavailable."
+    assert response.json()["detail"] == "The answer is temporarily unavailable. Please try again."
 
 
 @pytest.mark.parametrize("http_status_code", (400, 401, 403, 404, 429, 500))
@@ -650,7 +650,7 @@ def test_composition_failure_log_is_sanitized_and_response_stays_generic(
         response = TestClient(app).post("/api/v1/analyze", json=_request("private user question"))
 
     assert response.status_code == 503
-    assert response.json()["detail"] == "Governed answer composition is temporarily unavailable."
+    assert response.json()["detail"] == "The answer is temporarily unavailable. Please try again."
     assert "category=provider_http" in caplog.text
     assert "provider_id=openai_compatible" in caplog.text
     assert "model_id=safe-model" in caplog.text

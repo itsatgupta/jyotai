@@ -28,6 +28,8 @@ class QuestionDomain(StrEnum):
     MARRIAGE = "marriage"
     HEALTH = "health"
     PROPERTY = "property"
+    # NEXT-V192: parents, brothers, sisters and the home one grew up in.
+    FAMILY = "family"
 
 
 class TemporalIntent(StrEnum):
@@ -157,6 +159,10 @@ class QuestionIntent(_FrozenModel):
     # contract is unchanged.
     part: str | None = Field(default=None, exclude=True)
     guarded_part: bool = Field(default=False, exclude=True)
+    # NEXT-V192: the areas an "X or Y" question weighs in one answer, and what a question that
+    # names no area asks about (the Dasha running now, or a year as a whole).  In-process only.
+    either: tuple[QuestionDomain, ...] = Field(default=(), exclude=True)
+    topic: Literal["dasha", "period"] | None = Field(default=None, exclude=True)
 
     @model_validator(mode="after")
     def temporal_fields_must_be_consistent(self) -> "QuestionIntent":

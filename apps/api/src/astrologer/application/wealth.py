@@ -116,7 +116,8 @@ _SCOPE_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "amount",
         re.compile(
-            r"\b(?:how\s+much|exact\s+amount|net\s+worth|millionaire|billionaire|crores?|"
+            r"\b(?:how\s+much|exact\s+(?:amount|salary|income|figure)|"
+            r"what\s+will\s+(?:my\s+)?(?:\w+\s+)?(?:salary|income)\s+be|net\s+worth|millionaire|billionaire|crores?|"
             r"lakhs?|kitn[aei])\b"
             # NEXT-HINDI-02: "how much", crores and lakhs in Devanagari.
             + "|"

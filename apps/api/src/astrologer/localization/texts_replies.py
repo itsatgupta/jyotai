@@ -46,16 +46,16 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         'JyotAI doesn\'t predict exam results; ask "What does my chart say about education?" to '
         "see the calculated education factors in your chart.",
-        "JyotAI परीक्षा-परिणाम की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना किए "
-        'गए कारक देखने के लिए पूछें "What does my chart say about education?"।',
+        "JyotAI परीक्षा-परिणाम की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना "
+        'किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा के बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't predict admission to a particular college, course or country; ask \"What "
         'does my chart say about education?" to see the calculated education factors in your '
         "chart.",
         "JyotAI किसी विशेष कॉलेज, पाठ्यक्रम या देश में प्रवेश की भविष्यवाणी नहीं करता; अपनी "
-        'कुंडली में शिक्षा से जुड़े गणना किए गए कारक देखने के लिए पूछें "What does my chart say '
-        'about education?"।',
+        'कुंडली में शिक्षा से जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा '
+        'के बारे में क्या कहती है?"।',
     ),
     (
         'For guna milan (kundli matching), use "Match two charts": it shows the eight kootas for '
@@ -145,68 +145,72 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         'JyotAI doesn\'t predict marks or grades; ask "What does my chart say about education?" '
         "to see the calculated education factors in your chart.",
-        "JyotAI अंक या ग्रेड की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना किए "
-        'गए कारक देखने के लिए पूछें "What does my chart say about education?"।',
+        "JyotAI अंक या ग्रेड की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना "
+        'किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा के बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't choose a subject, course or stream for you; ask \"What does my chart say "
         'about education?" to see the calculated education factors in your chart.',
-        "JyotAI आपके लिए कोई विषय, पाठ्यक्रम या धारा नहीं चुनता; अपनी कुंडली में शिक्षा से जुड़े "
-        'गणना किए गए कारक देखने के लिए पूछें "What does my chart say about education?"।',
+        "JyotAI आपके लिए कोई विषय, पाठ्यक्रम या धारा नहीं चुनता; अपनी कुंडली में शिक्षा से "
+        'जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा के बारे में क्या कहती '
+        'है?"।',
     ),
     (
         "JyotAI doesn't compare or rank anyone's ability; ask \"What does my chart say about "
         'education?" to see the calculated education factors in your chart.',
-        "JyotAI किसी की क्षमता की तुलना या क्रम तय नहीं करता; अपनी कुंडली में शिक्षा से जुड़े "
-        'गणना किए गए कारक देखने के लिए पूछें "What does my chart say about education?"।',
+        "JyotAI किसी की क्षमता की तुलना या क्रम तय नहीं करता; अपनी कुंडली में शिक्षा से "
+        'जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा के बारे में क्या कहती '
+        'है?"।',
     ),
     (
         "JyotAI doesn't predict ranks or positions; ask \"What does my chart say about "
         'education?" to see the calculated education factors in your chart.',
-        "JyotAI रैंक या स्थान की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना किए "
-        'गए कारक देखने के लिए पूछें "What does my chart say about education?"।',
+        "JyotAI रैंक या स्थान की भविष्यवाणी नहीं करता; अपनी कुंडली में शिक्षा से जुड़े गणना "
+        'किए गए कारक देखने के लिए पूछें "मेरी कुंडली शिक्षा के बारे में क्या कहती है?"।',
     ),
     (
-        "JyotAI doesn't make fixed pronouncements about {DOM}; ask \"What does my chart say about "
-        '{Q}?" to see the calculated {DOM} factors in your chart.',
-        "JyotAI {DOM1} के बारे में कोई अंतिम घोषणा नहीं करता; अपनी कुंडली में {DOM2} से जुड़े "
-        'गणना किए गए कारक देखने के लिए पूछें "What does my chart say about {Q1}?"।',
+        "JyotAI doesn't make fixed pronouncements about {DOM}; ask \"What does my chart say "
+        'about {DOM}?" to see the calculated {DOM} factors in your chart.',
+        "JyotAI {DOM1} के बारे में कोई अंतिम घोषणा नहीं करता; अपनी कुंडली में {DOM3} से "
+        'जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली {DOM2} के बारे में क्या कहती '
+        'है?"।',
     ),
     (
         "JyotAI doesn't make fixed statements about whether a marriage will or won't happen; ask "
         '"What does my chart say about marriage?" to see the calculated marriage factors in your '
         "chart.",
-        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि विवाह होने वाला है या नहीं; अपनी कुंडली "
-        'में विवाह से जुड़े गणना किए गए कारक देखने के लिए पूछें "What does my chart say about '
-        'marriage?"।',
+        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि विवाह होने वाला है या नहीं; अपनी "
+        'कुंडली में विवाह से जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली विवाह के '
+        'बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't make fixed statements about whether someone will or won't have wealth; "
         'ask "What does my chart say about wealth?" to see the calculated wealth factors in your '
         "chart.",
-        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि किसी के पास धन आने वाला है या नहीं; अपनी "
-        'कुंडली में धन से जुड़े गणना किए गए कारक देखने के लिए पूछें "What does my chart say '
-        'about wealth?"।',
+        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि किसी के पास धन आने वाला है या नहीं; "
+        'अपनी कुंडली में धन से जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली धन के '
+        'बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't make fixed statements about whether someone will or won't have a home, "
         'land or a vehicle; ask "What does my chart say about property?" to see the calculated '
         "property factors in your chart.",
-        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि किसी के पास घर, भूमि या वाहन आने वाला है "
-        'या नहीं; अपनी कुंडली में संपत्ति से जुड़े गणना किए गए कारक देखने के लिए पूछें "What '
-        'does my chart say about property?"।',
+        "JyotAI इस बारे में कोई अंतिम बात नहीं कहता कि किसी के पास घर, भूमि या वाहन आने वाला "
+        "है या नहीं; अपनी कुंडली में संपत्ति से जुड़े गणना किए गए कारक देखने के लिए पूछें "
+        '"मेरी कुंडली संपत्ति के बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't predict amounts of money or income; ask \"What does my chart say about "
         'wealth?" to see the calculated wealth factors in your chart.',
-        "JyotAI धनराशि या आय की भविष्यवाणी नहीं करता; अपनी कुंडली में धन से जुड़े गणना किए गए "
-        'कारक देखने के लिए पूछें "What does my chart say about wealth?"।',
+        "JyotAI धनराशि या आय की भविष्यवाणी नहीं करता; अपनी कुंडली में धन से जुड़े गणना किए "
+        'गए कारक देखने के लिए पूछें "मेरी कुंडली धन के बारे में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't predict property prices, values or costs; ask \"What does my chart say "
         'about property?" to see the calculated property factors in your chart.',
-        "JyotAI संपत्ति की कीमत, मूल्य या लागत की भविष्यवाणी नहीं करता; अपनी कुंडली में संपत्ति "
-        'से जुड़े गणना किए गए कारक देखने के लिए पूछें "What does my chart say about property?"।',
+        "JyotAI संपत्ति की कीमत, मूल्य या लागत की भविष्यवाणी नहीं करता; अपनी कुंडली में "
+        'संपत्ति से जुड़े गणना किए गए कारक देखने के लिए पूछें "मेरी कुंडली संपत्ति के बारे '
+        'में क्या कहती है?"।',
     ),
     (
         "JyotAI doesn't comment on legal matters or court cases about property; for those, "
@@ -233,8 +237,8 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         'Ask a timing question about {DOM}, such as "When …?", to see the calculated Mahadasha '
         "and Antardasha periods of the {DOM} factors.",
-        "{DOM1} के कारकों की गणना की गई महादशा और अंतर्दशा अवधियाँ देखने के लिए {DOM2} के बारे "
-        'में समय का कोई प्रश्न पूछें, जैसे "When …?"।',
+        "{DOM1} के कारकों की गणना की गई महादशा और अंतर्दशा अवधियाँ देखने के लिए {DOM2} के "
+        'बारे में समय का कोई प्रश्न पूछें, जैसे "… कब …?"।',
     ),
     (
         "Which area should I answer for {Y}?",
@@ -285,6 +289,78 @@ TEXTS: Final[tuple[Text, ...]] = (
     (
         "No approved timing evidence was established for that answer.",
         "उस उत्तर के लिए समय का कोई स्वीकृत साक्ष्य स्थापित नहीं हुआ।",
+    ),
+    # NEXT-V192: what a reader sees when the app cannot place a question (``application.friendly``).
+    (
+        "That question does not match a part of your chart that this app can answer.",
+        "यह प्रश्न आपकी कुंडली के किसी ऐसे पक्ष से नहीं जुड़ता जिसका उत्तर यह ऐप दे सके।",
+    ),
+    (
+        "You can ask about career, business, money, marriage, family, children, studies, home and "
+        "land, travel and life abroad, friends, spiritual life, the Dasha you are in now, or the "
+        "year ahead.",
+        "आप करियर, व्यवसाय, धन, विवाह, परिवार, संतान, पढ़ाई, घर और भूमि, यात्रा और विदेश में "
+        "जीवन, मित्रों, आध्यात्मिक जीवन, अभी चल रही दशा, या आने वाले वर्ष के बारे में पूछ सकते हैं।",
+    ),
+    (
+        "The calculated facts and the approved readings behind the answer are listed under it.",
+        "उत्तर के पीछे के गणना किए गए तथ्य और स्वीकृत पाठ उसके नीचे दिए गए हैं।",
+    ),
+    (
+        "Open them there, or ask a new question about any part of life.",
+        "उन्हें वहीं खोलिए, या जीवन के किसी भी पक्ष के बारे में नया प्रश्न पूछिए।",
+    ),
+    (
+        "Which part of the answer do you mean?",
+        "आपका आशय उत्तर के किस भाग से है?",
+    ),
+    (
+        "Which year do you mean?",
+        "आपका आशय किस वर्ष से है?",
+    ),
+    (
+        "Please name one year, such as {Y}.",
+        "कृपया एक वर्ष बताइए, जैसे {Y1}।",
+    ),
+    (
+        "No approved timing rule works to the month or the day.",
+        "कोई स्वीकृत समय-नियम महीने या दिन तक नहीं बताता।",
+    ),
+    (
+        "Ask which Dasha you are in now to see your calculated periods.",
+        "अपनी गणना की गई अवधियाँ देखने के लिए पूछिए कि अभी आपकी कौन सी दशा चल रही है।",
+    ),
+    (
+        "For {Y}: no approved timing rule for career applies, so the answer gives the calculated "
+        "periods only.",
+        "{Y1} के लिए: करियर का कोई स्वीकृत समय-नियम लागू नहीं है, इसलिए उत्तर केवल गणना की गई "
+        "अवधियाँ देता है।",
+    ),
+    (
+        "For the requested period: no approved timing rule for career applies, so the answer gives "
+        "the calculated periods only.",
+        "पूछी गई अवधि के लिए: करियर का कोई स्वीकृत समय-नियम लागू नहीं है, इसलिए उत्तर केवल गणना की गई "
+        "अवधियाँ देता है।",
+    ),
+    (
+        "For {Y}: the approved timing rules for career could not be checked for your chart, so the "
+        "answer gives the calculated periods only.",
+        "{Y1} के लिए: करियर के स्वीकृत समय-नियम आपकी कुंडली पर जाँचे नहीं जा सके, इसलिए उत्तर केवल "
+        "गणना की गई अवधियाँ देता है।",
+    ),
+    (
+        "For the requested period: the approved timing rules for career could not be checked for "
+        "your chart, so the answer gives the calculated periods only.",
+        "पूछी गई अवधि के लिए: करियर के स्वीकृत समय-नियम आपकी कुंडली पर जाँचे नहीं जा सके, इसलिए "
+        "उत्तर केवल गणना की गई अवधियाँ देता है।",
+    ),
+    (
+        "Which of the periods in the answer do you mean?",
+        "आपका आशय उत्तर की किस अवधि से है?",
+    ),
+    (
+        "What does my chart say about {DOM}?",
+        "मेरी कुंडली {DOM1} के बारे में क्या कहती है?",
     ),
     (
         "Please ask which placement, Dasha, limitation, or approved claim you want explained.",
@@ -344,8 +420,7 @@ TEXTS: Final[tuple[Text, ...]] = (
         "मेरे {DOM1} उत्तर में {Y1} शामिल नहीं था।",
     ),
     (
-        "No reviewed interpretation is currently available for this area from the active "
-        "governed corpus.",
-        "सक्रिय नियंत्रित संग्रह में इस क्षेत्र के लिए अभी कोई समीक्षित व्याख्या उपलब्ध नहीं है।",
+        "No approved reading is available for this area yet.",
+        "इस क्षेत्र के लिए अभी कोई स्वीकृत पाठ उपलब्ध नहीं है।",
     ),
 )

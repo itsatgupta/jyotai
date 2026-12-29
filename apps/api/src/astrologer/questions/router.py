@@ -3,7 +3,7 @@
 import re
 from calendar import monthrange
 from datetime import date
-from typing import Final
+from typing import Final, Literal
 
 from pydantic import ValidationError
 
@@ -32,6 +32,7 @@ from astrologer.questions.models import (
     TimeRangeKind,
     TimeRangeSource,
 )
+from astrologer.questions.topics import before_or, either_or, names_dasha, opening_period_question
 from astrologer.questions.transit_scope import transit_question
 
 ROUTER_VERSION = "question-intent-router-v1"
@@ -239,6 +240,13 @@ _DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "relocate",
             "relocation",
             "move abroad",
+            "overseas",
+            "visa",
+            "immigration",
+            "immigrate",
+            "emigrate",
+            # The app's own Hindi name of the area.
+            "जन्मस्थान से दूर",
             # NEXT-HINDI-02.
             "videsh",
             "yatra",
@@ -419,6 +427,17 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "aamdani",
             "amdani",
             "bachat",
+            "earn",
+            "earning",
+            "earnings",
+            "salary",
+            "salaries",
+            "tankhwah",
+            "tankhah",
+            "vetan",
+            "वेतन",
+            "तनख्वाह",
+            "तनख़्वाह",
             # NEXT-HINDI-02.
             "पैसा",
             "पैसे",
@@ -436,6 +455,65 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
             "आमदनी",
             "कमाई",
             "बचत",
+        ),
+    ),
+    # NEXT-V192: "work" (which also means "function") and love name an area only on their own.
+    (QuestionDomain.CAREER, ("work", "jobs", "kaam", "काम")),
+    (
+        QuestionDomain.MARRIAGE,
+        ("love", "love life", "romance", "life partner", "pyaar", "pyar", "प्रेम", "प्यार"),
+    ),
+    # NEXT-V192: the family one was born into.  Weak: "family business" is Business, "my brother's
+    # exams" Education, and every health and children guard comes first.
+    (
+        QuestionDomain.FAMILY,
+        (
+            "family",
+            "families",
+            "parents",
+            "parent",
+            "mother",
+            "father",
+            "mom",
+            "mum",
+            "dad",
+            "brother",
+            "brothers",
+            "sister",
+            "sisters",
+            "sibling",
+            "siblings",
+            "relatives",
+            "parivar",
+            "pariwar",
+            "parivaar",
+            "maa",
+            "mata",
+            "pita",
+            "papa",
+            "bhai",
+            "behen",
+            "bahan",
+            "rishtedar",
+            "परिवार",
+            "पारिवारिक",
+            "परिजन",
+            "घरवाले",
+            "घरवालों",
+            "माता",
+            "माँ",
+            "मां",
+            "पिता",
+            "पापा",
+            "मम्मी",
+            "माता-पिता",
+            "भाई",
+            "भाइयों",
+            "बहन",
+            "बहनों",
+            "रिश्तेदार",
+            "रिश्तेदारों",
+            "कुटुंब",
         ),
     ),
     # NEXT-YOGAS-01: "match" is a Marriage word only when no other domain is named ("Do we match?",
@@ -477,9 +555,30 @@ _WEAK_DOMAIN_PATTERNS: tuple[tuple[QuestionDomain, tuple[str, ...]], ...] = (
         ),
     ),
 )
-_GENERAL_PATTERNS = ("overall reading", "general reading", "overall life")
+_GENERAL_PATTERNS = (
+    "overall reading",
+    "general reading",
+    "overall life",
+    "my future",
+    "my life",
+    "overall chart",
+    "about me",
+    "about myself",
+)
 _GENERAL_HINDI: Final = re.compile(
-    hi.words("समग्र फल", "सामान्य फल", "संपूर्ण जीवन", "समग्र जीवन", "पूरा जीवन", "पूरे जीवन")
+    hi.words(
+        "समग्र फल",
+        "सामान्य फल",
+        "संपूर्ण जीवन",
+        "समग्र जीवन",
+        "पूरा जीवन",
+        "पूरे जीवन",
+        "मेरा भविष्य",
+        "मेरे भविष्य",
+        "मेरा जीवन",
+        "मेरे जीवन",
+    )
+    + r"|\bmer[aie] (?:bhavishya|jeevan|zindagi)\b"
 )
 # NEXT-HINDI-02: each domain's phrases as one pattern (its leftmost match is the earliest of its
 # phrases, as before), Latin phrases with \b edges and Devanagari ones with Devanagari edges.
@@ -552,7 +651,9 @@ def _domain_text(normalized: str) -> str:
     lords = re.sub(rf"{ordinal}[- ]house[- ]lord\b", "lord", normalized)
     houses = re.sub(rf"{ordinal}[- ]houses?\b", "bhava", lords)
     # NEXT-HINDI-02: "चौथे घर का स्वामी" is a lord and "चौथा घर" a house of the chart.
-    return hi.NUMBERED_HOUSE.sub("bhava", hi.HOUSE_LORD.sub("lord", houses))
+    text = hi.NUMBERED_HOUSE.sub("bhava", hi.HOUSE_LORD.sub("lord", houses))
+    # NEXT-V192: "घर-परिवार" is the family, not a house.
+    return re.sub(r"घर[\s-]*(?=परिवार)|\bghar[\s-]+(?=pariva+r|pariwar)", "", text)
 
 
 def question_domains(question: str) -> tuple[QuestionDomain, ...]:
@@ -598,6 +699,12 @@ class QuestionIntentRouter:
             or hi.TENTH_LORD.search(normalized)
         ):
             domains = (QuestionDomain.CAREER,)
+        # NEXT-V192: "X or Y" is one question about one topic, answered once.
+        either = either_or(normalized, domains, self._domains(_domain_text(before_or(normalized))))
+        if either and not self._comparison_years(normalized):
+            domains = either[:1]
+        else:
+            either = ()
         # NEXT-EDUCATION-01: a question about an existing child's studies ("my son's exams",
         # "my kids' school") is an Education question, not a Children one; and an exam-result,
         # marks, rank, admission, subject-choice or ability-comparison question is an
@@ -636,8 +743,26 @@ class QuestionIntentRouter:
             )
         issues: list[RoutingIssue] = []
 
+        # "What will 2027 be like for me?": the one year named, with no "in" before it.
+        if not domains and time_range is None and opening_period_question(normalized):
+            named = re.findall(r"\b(?:19|20)\d{2}\b", normalized)
+            if named:
+                temporal = TemporalIntent.TIME_BOUND
+                time_range = ResolvedTimeRange(
+                    range_kind=TimeRangeKind.CALENDAR_YEAR,
+                    start_date=date(int(named[0]), 1, 1),
+                    end_date=date(int(named[0]), 12, 31),
+                    source=TimeRangeSource.ABSOLUTE,
+                )
+        topic: Literal["dasha", "period"] | None = None
         if not domains:
-            if self._is_explicitly_general(normalized):
+            if names_dasha(normalized):
+                domains = (QuestionDomain.GENERAL,)
+                # "My periods in 2027?" asks for that year's.
+                topic = "dasha" if time_range is None else "period"
+            elif time_range is not None and opening_period_question(normalized):
+                domains, topic = (QuestionDomain.GENERAL,), "period"
+            elif self._is_explicitly_general(normalized):
                 domains = (QuestionDomain.GENERAL,)
             elif self._looks_like_supported_question(normalized):
                 issues.append(RoutingIssue.AMBIGUOUS_DOMAIN)
@@ -668,6 +793,8 @@ class QuestionIntentRouter:
                 if domain is QuestionDomain.CAREER
                 else None,
                 comparison_years=comparison_years if domain is QuestionDomain.CAREER else (),
+                either=either if domain in either else (),
+                topic=topic,
             )
             for index, domain in enumerate(domains, start=1)
         )

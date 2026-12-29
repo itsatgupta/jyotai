@@ -47,7 +47,7 @@ function result(status: "MATCH" | "NO_MATCH" | "UNKNOWN" = "MATCH"): AnalysisRes
     : {
         domain: "career" as const, timing_answerability_established: false, status,
         timing_release_id: "jyotish.timing.production.career@v1", timing_release_version: "v1", windows: [],
-        message: status === "UNKNOWN" ? "Available chart facts were not sufficient to evaluate the reviewed Career timing rule." : "No reviewed Career timing window is currently established from the active governed timing corpus.",
+        message: status === "UNKNOWN" ? "Available chart facts were not sufficient to evaluate the reviewed Career timing rule." : "No approved timing rule for career applies to this period.",
       };
   return {
     context: {} as AnalysisResult["context"],
@@ -246,7 +246,7 @@ describe("QuestionAnalysis Career timing", () => {
     expect(screen.getAllByText(broadWindow.reviewed_statement)).toHaveLength(1);
     expect(document.querySelector(".evidence-details")).toHaveTextContent(/Approved interpretation sources:.*bphs\.timing\.vimshottari\.career/);
     expect(screen.queryByText("Source-backed timing interpretation")).not.toBeInTheDocument();
-    expect(screen.getByText("View governed evidence & methodology")).toBeInTheDocument();
+    expect(screen.getByText("View the sources and method")).toBeInTheDocument();
   });
 
   it("says the placement and the reviewed statement once, each in its own part (NEXT-V160)", () => {
@@ -303,7 +303,7 @@ describe("QuestionAnalysis Career timing", () => {
 
   it("renders no-match and UNKNOWN messages distinctly", () => {
     const { rerender } = render(<QuestionAnalysis result={result("NO_MATCH")} onAnalyze={vi.fn()} loading={false} error="" />);
-    expect(screen.getByText(/No reviewed Career timing window/)).toBeInTheDocument();
+    expect(screen.getByText(/No approved timing rule for career applies/)).toBeInTheDocument();
     rerender(<QuestionAnalysis result={result("UNKNOWN")} onAnalyze={vi.fn()} loading={false} error="" />);
     expect(screen.getByText(/not sufficient to evaluate/)).toBeInTheDocument();
   });
@@ -408,7 +408,7 @@ describe("QuestionAnalysis Career timing", () => {
     const partial = result("NO_MATCH");
     partial.answers[0].timing = { ...partial.answers[0].timing!, scope: "requested_range", requested_start_date: "2065-01-01", requested_end_date: "2067-12-31", evaluated_start: "2065-01-01T00:00:00Z", evaluated_end: "2066-01-01T00:00:00Z", partially_supported: true };
     rerender(<QuestionAnalysis result={partial} onAnalyze={vi.fn()} loading={false} error="" />);
-    expect(screen.getByText(/Only the displayed evaluated portion/)).toBeInTheDocument();
+    expect(screen.getByText(/Only the part shown here was checked/)).toBeInTheDocument();
   });
 
   it.each(["property", "marriage", "health"])("shows no interpretation for unsupported %s", (domain) => {
@@ -417,7 +417,7 @@ describe("QuestionAnalysis Career timing", () => {
     unsupported.selections = [{ question_intent: unsupported.routing.intents[0], selected_matched: [], relevant_unmatched: [], relevant_unknown: [], excluded: [], capability_summary: { timing_requested: false, timing_answerability_established: false, has_matched_evidence: false } }];
     unsupported.answers[0].narrative = { summary: "Unapproved interpretive claim", explanation: "Unapproved detail", question_relevance: "Unapproved relevance" };
     render(<QuestionAnalysis result={unsupported} onAnalyze={vi.fn()} loading={false} error="" />);
-    expect(screen.getByText("No reviewed interpretation is currently available for this area from the active governed corpus.")).toBeInTheDocument();
+    expect(screen.getByText("No approved reading is available for this area yet.")).toBeInTheDocument();
     expect(screen.queryByText("Unapproved interpretive claim")).not.toBeInTheDocument();
     expect(screen.queryByText("Career Timing Context")).not.toBeInTheDocument();
   });
@@ -824,7 +824,7 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
       render(<QuestionAnalysis result={approvedResult([reviewed(author)])} onAnalyze={vi.fn()} loading={false} error="" />);
       expect(headings()).toContain("अनुवाद");
       expect(headings()).not.toContain("मसौदा अनुवाद");
-      expect(screen.getByText(author)).toHaveAttribute("lang", "hi");
+      expect(screen.getByText(author)).not.toHaveAttribute("lang"); // the page's own Hindi
     } finally {
       setCurrentLanguage("en");
     }
@@ -863,8 +863,8 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
       try {
         const hindi = "पंडित शास्त्री से पूछा गया था कि श्लोक किस भाव के स्वामी की दशा की बात करता है।";
         expect(show([{ ...own, reviewed_on: "24 दिसंबर 2026", review_note: hindi }, { ...whole, reviewed_on: "23 दिसंबर 2026" }])).toHaveTextContent("पंडित शास्त्री ने 23 दिसंबर 2026 की तिथि वाले पाठों को एक साथ, समग्र रूप से, और 24 दिसंबर 2026 की तिथि वाले पाठों को अलग-अलग");
-        expect(screen.getByText("समीक्षा")).toHaveAttribute("lang", "hi");
-        expect(screen.getByText(hindi)).toHaveAttribute("lang", "hi");
+        expect(screen.getByText("समीक्षा")).not.toHaveAttribute("lang");
+        expect(screen.getByText(hindi)).not.toHaveAttribute("lang");
       } finally { setCurrentLanguage("en"); }
     });
   });
@@ -1025,13 +1025,13 @@ describe("QuestionAnalysis held source verse (NEXT-CHILDREN-GUARD-01)", () => {
     try {
       render(<QuestionAnalysis result={result} onAnalyze={vi.fn()} loading={false} error="" showProvisional onShowProvisionalChange={vi.fn()} />);
       const disclosure = document.querySelector<HTMLElement>(".evidence-details .provisional-justifications")!;
-      expect(disclosure).toHaveAttribute("lang", "en");
+      expect(disclosure).not.toHaveAttribute("lang"); // NEXT-V192: the evidence is in Hindi
       for (const text of [notice, reason, "अनुवाद क्यों नहीं दिखाया गया", "ऐप में नहीं दिखाया गया; पूरा अनुवाद अंतिम समीक्षा संग्रह में है।"]) {
-        expect(within(disclosure).getByText(text)).toHaveAttribute("lang", "hi");
+        expect(within(disclosure).getByText(text)).not.toHaveAttribute("lang");
       }
       expect(disclosure).not.toHaveTextContent("Why the translation is not shown");
       expect(disclosure).not.toHaveTextContent("Not shown in the app");
-      expect(within(disclosure).getByText(heldVerseItem.justification.interpretive_reasoning)).not.toHaveAttribute("lang");
+      expect(within(disclosure).getByText(heldVerseItem.justification.interpretive_reasoning)).toHaveAttribute("lang", "en"); // a text still in English says so
     } finally { setCurrentLanguage("en"); }
   });
 

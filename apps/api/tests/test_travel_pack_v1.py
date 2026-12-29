@@ -179,8 +179,8 @@ def test_router_and_disabled_composer_handle_travel_without_provider_or_timing()
         "place. In the selected BPHS passage, the D1 sixth-house lord in the second or tenth "
         "house is associated with being comfortable in a foreign place. It does not establish "
         "relocation timing, permanent foreign settlement, immigration status, visa or "
-        "citizenship outcomes, or a specific destination. Timing is not established by the "
-        "current governed evidence."
+        "citizenship outcomes, or a specific destination. No approved timing rule "
+        "applies to this answer."
     )
 
 

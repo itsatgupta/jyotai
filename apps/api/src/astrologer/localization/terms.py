@@ -98,6 +98,7 @@ DOMAINS: Final[dict[str, str]] = {
     "friends": "मित्र",
     "spirituality": "आध्यात्मिकता",
     "general": "सामान्य",
+    "family": "परिवार",
     "health": "स्वास्थ्य",
 }
 

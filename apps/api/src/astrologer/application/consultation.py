@@ -18,6 +18,7 @@ from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 
+from astrologer.application import friendly
 from astrologer.application.analyze import DeterministicAnalysisRequest
 from astrologer.application.answer import AskJyotAIResult, AskJyotAIService
 from astrologer.application.answer_plan import dasha_segment_id
@@ -38,8 +39,19 @@ from astrologer.questions import devanagari as hi
 from astrologer.questions.children_scope import child_question_scope
 from astrologer.questions.education_scope import education_question_scope
 from astrologer.questions.health_scope import health_question_scope
-from astrologer.questions.models import QuestionDomain, QuestionIntent, TimeRangeKind
-from astrologer.questions.router import bare_year_comparison, question_domains
+from astrologer.questions.models import (
+    QuestionDomain,
+    QuestionIntent,
+    QuestionRequest,
+    RoutingStatus,
+    TimeRangeKind,
+)
+from astrologer.questions.router import (
+    QuestionIntentRouter,
+    bare_year_comparison,
+    question_domains,
+)
+from astrologer.questions.topics import current_dasha_question, names_dasha, period_question
 from astrologer.questions.transit_scope import transit_question
 from astrologer.timing_rules.registry import get_active_timing_release
 
@@ -291,6 +303,18 @@ _RANKING_HI: Final = re.compile(
 )
 
 
+def _whole_question(question: str) -> bool:
+    """A question the app offers whole, which a button may send with the turn it stands under."""
+    return bool(_YEAR_CHOICE.fullmatch(question) or _OWN_QUESTION.fullmatch(question))
+
+
+def _year_question(anchor: "_Anchor", year: int) -> str:
+    """The earlier answer's subject asked again for one year."""
+    if anchor.intent.domain is QuestionDomain.GENERAL:
+        return f"How will {year} be for me?"
+    return f"What about {anchor.intent.domain.value} in {year}?"
+
+
 def _first_group(match: re.Match[str]) -> str:
     return next(value for value in match.groups() if value)
 
@@ -309,8 +333,23 @@ def _single_year(intent: QuestionIntent) -> int | None:
 # NEXT-VOICE: the app's own whole questions, which the web offers to ask next: each is a new
 # question even about the area just answered.
 _OWN_QUESTION = re.compile(
-    r"what does my chart say about [a-z]+\?|when is a career-related period indicated\?"
+    r"what does my chart say about [a-z]+\?|when is a career-related period indicated\?|"
+    r"which dasha am i in now\?|how will next year be for me\?"
 )
+# NEXT-V192: words that ask about the answer already given; any other question that names an area,
+# even the same one ("When will I get married?" after a Marriage answer), is a new question.
+_ABOUT_THE_ANSWER = re.compile(
+    r"\b(?:dashas?|antardasha|mahadasha|periods?|timing|window|limitations?|establish|certain|"
+    r"conclude|placements?|planetary|why|explain|details?|claims?|said|mean|evidence|rules?|"
+    r"interpretation)\b"
+)
+
+
+def _asks_about_the_answer(question: str) -> bool:
+    return any(
+        pattern.search(question) is not None
+        for pattern in (_ABOUT_THE_ANSWER, _DASHA_PERIOD_HI, _EXPLAIN_HI, _LIMITS_HI, _PLACEMENT_HI)
+    )
 
 
 def _new_question(
@@ -335,12 +374,17 @@ def _new_question(
     text = _without_labels(question, anchor) if anchor is not None else question
     named = question_domains(text)
     if not named:
-        return False
+        # NEXT-V192: the running Dasha, or a year as a whole, is a question of its own.
+        if anchor is None and names_dasha(text):
+            return True
+        return current_dasha_question(text) or period_question(text)
     if anchor is None or _OWN_QUESTION.fullmatch(question):
         return True
     if any(domain is not anchor.intent.domain for domain in named):
         return True
     years = {int(year) for year in _YEAR.findall(text)}
+    if not years and hi.NEXT_YEAR.search(text) is None and "next year" not in text:
+        return not _asks_about_the_answer(text)
     if not years or _COMPARISON_WORDS.search(text) or bare_year_comparison(text) is not None:
         return False
     return years != {_single_year(anchor.intent)}
@@ -681,16 +725,14 @@ class ConsultationService:
                 return self._analyze(chosen, request.consultation_id, record)
             if not has_references and _new_question(request, None, record):
                 return self._analyze(request, request.consultation_id, record)
-            domains = ", ".join(domain.value for domain in record.domains)
-            return ConsultationResponse(
-                state=_state(request.consultation_id, None).model_copy(update={"limitation": True}),
-                reply=(
-                    f"Which earlier domain do you mean ({domains})? "
-                    "Ask a specific question about that domain."
-                    if domains
-                    else "Ask a specific supported domain question before a follow-up."
-                ),
-                status="clarification",
+            if not record.domains or not _asks_about_the_answer(request.question.lower()):
+                return self._friendly(request.consultation_id, None)
+            areas = [domain.value for domain in record.domains]
+            return self._friendly(
+                request.consultation_id,
+                None,
+                friendly.WHICH_PART,
+                areas,
             )
         state = _state(request.consultation_id, anchor)
         if (
@@ -727,7 +769,7 @@ class ConsultationService:
                 return comparison_reply
         if (
             not has_references
-            and (request.reference_turn_id is None or _YEAR_CHOICE.fullmatch(question))
+            and (request.reference_turn_id is None or _whole_question(question))
             and _new_question(request, anchor, record)
         ):
             # NEXT-LAUNCH-01: a which-area choice ("What about marriage in 2029?") is sent with
@@ -749,14 +791,16 @@ class ConsultationService:
             or hi.NEXT_YEAR.search(question)
         )
         if relative_year:
-            if previous_year is None or years:
+            # "The year after that" needs one earlier year; "next year" is the one after today's.
+            follows = previous_year is None and re.search(r"following year|after that", question)
+            if years or follows:
                 return self._reply(
                     request.consultation_id,
                     anchor,
-                    "Which single calendar year should this follow-up use?",
+                    friendly.WHICH_YEAR.format(year=request.as_of.year + 1),
                     "clarification",
                 )
-            years = (previous_year + 1,)
+            years = ((previous_year or request.as_of.year) + 1,)
         bare = bare_year_comparison(question)
         comparison = bare is not None or bool(_COMPARISON_WORDS.search(question))
         if comparison:
@@ -770,14 +814,21 @@ class ConsultationService:
                 if named and named[0] in COMPARISON_DOMAINS and not has_references:
                     # The question names Career itself: answer it as a new Career turn.
                     return self._analyze(request, request.consultation_id, record)
-                return self._reply(
-                    request.consultation_id,
-                    anchor,
-                    "No approved comparison method is active for this domain.",
-                    "unsupported",
+                # NEXT-V192: the area's own answer covers both years; with no two years to put
+                # side by side, the question is read as one of its own.
+                both = sorted({*years, *((previous_year,) if previous_year else ())})
+                asked = (
+                    f"Compare {both[0]} and {both[1]} for my {anchor.intent.domain.value}"
+                    if len(both) == 2
+                    else request.question
+                )
+                return self._analyze(
+                    request.model_copy(update={"question": asked}), request.consultation_id, record
                 )
             if len(years) == 1 and previous_year is not None:
                 years = (previous_year, years[0])
+            if not years and previous_year is None and "compare" not in question:
+                return self._analyze(request, request.consultation_id, record)
             if len(set(years)) < 2:
                 return self._reply(
                     request.consultation_id,
@@ -801,9 +852,8 @@ class ConsultationService:
                 )
             )
         ):
-            domain = anchor.intent.domain.value
             return self._analyze(
-                request.model_copy(update={"question": f"What about {domain} in {years[0]}?"}),
+                request.model_copy(update={"question": _year_question(anchor, years[0])}),
                 request.consultation_id,
                 record,
             )
@@ -813,20 +863,17 @@ class ConsultationService:
             # the current domain and year (as "What about 2029?") when the earlier answer
             # covered that year, otherwise a which-area question.
             if _covers_year(anchor, year_only, request.as_of):
-                domain = anchor.intent.domain.value
                 return self._analyze(
-                    request.model_copy(update={"question": f"What about {domain} in {year_only}?"}),
+                    request.model_copy(update={"question": _year_question(anchor, year_only)}),
                     request.consultation_id,
                     record,
                 )
             return self._which_area_for_year(request.consultation_id, anchor, year_only)
         if years and (previous_year is None or any(year != previous_year for year in years)):
-            return self._reply(
-                request.consultation_id,
-                anchor,
-                "Which earlier claim and year do you mean?",
-                "clarification",
-            )
+            if names_dasha(question) and not has_references:
+                return self._analyze(request, request.consultation_id, record)
+            named_year = next(year for year in years if year != previous_year)
+            return self._which_area_for_year(request.consultation_id, anchor, named_year)
         anchor_stages = _stages(anchor)
         year_dasha = anchor_stages.year_dasha if anchor_stages is not None else None
         unlabelled = _without_labels(question, anchor)
@@ -836,7 +883,7 @@ class ConsultationService:
             and previous_year is not None
         ):
             return self._dasha_for_year(request, anchor, previous_year, year_dasha)
-        return self._explain(request, anchor)
+        return self._explain(request, anchor, record)
 
     def _which_area_for_year(
         self, consultation_id: str, anchor: _Anchor, year: int
@@ -1138,6 +1185,25 @@ class ConsultationService:
         consultation_id: str,
         previous: _Record | None = None,
     ) -> ConsultationResponse:
+        routing = QuestionIntentRouter().route(
+            QuestionRequest(question=request.question, reference_instant=request.as_of)
+        )
+        if routing.status is not RoutingStatus.ROUTABLE:
+            # NEXT-V192: no question is answered with the router's own status.
+            if previous is None:
+                self._store.put(
+                    consultation_id,
+                    _Record(
+                        self._store.fingerprint(request),
+                        request.as_of.isoformat(),
+                        None,
+                        uuid4().hex,
+                        (),
+                        _active_release(),
+                        time.monotonic() + CONSULTATION_TTL_SECONDS,
+                    ),
+                )
+            return self._friendly(consultation_id, previous.anchor if previous else None)
         result = self._ask.answer(
             DeterministicAnalysisRequest.model_validate(
                 request.model_dump(
@@ -1168,6 +1234,32 @@ class ConsultationService:
             self._store.replace(consultation_id, previous, record)
         return ConsultationResponse(
             state=_state(consultation_id, anchor, anchor_turn_id), analysis=result
+        )
+
+    @staticmethod
+    def _friendly(
+        consultation_id: str,
+        anchor: _Anchor | None,
+        reply: str = friendly.UNRECOGNISED,
+        areas: Iterable[str] = friendly.AREAS,
+    ) -> ConsultationResponse:
+        """NEXT-V192: a plain line and whole questions to tap; the earlier answer is kept."""
+        asks = [friendly.ABOUT.format(area=area) for area in areas]
+        return ConsultationResponse(
+            state=_state(consultation_id, anchor).model_copy(update={"limitation": True}),
+            reply=reply,
+            status="clarification",
+            choices=tuple(_choice(ask, ask) for ask in asks),
+        )
+
+    def _dasha_now(
+        self, request: ConsultationRequest, anchor: _Anchor, record: _Record
+    ) -> ConsultationResponse:
+        """The periods running now, where the earlier answer has none of its own to show."""
+        return self._analyze(
+            request.model_copy(update={"question": "Which Dasha am I in now?"}),
+            request.consultation_id or "",
+            record,
         )
 
     def _reply(
@@ -1281,7 +1373,9 @@ class ConsultationService:
             update={"consultation_sections": shown}
         )
 
-    def _explain(self, request: ConsultationRequest, anchor: _Anchor) -> ConsultationResponse:
+    def _explain(
+        self, request: ConsultationRequest, anchor: _Anchor, record: _Record
+    ) -> ConsultationResponse:
         question = request.question.lower()
         answer = anchor.answer
         ledger = answer.claim_ledger
@@ -1302,20 +1396,10 @@ class ConsultationService:
             if re.search(r"\b(dasha|antardasha|period|timing)\b", question) or (
                 _DASHA_PERIOD_HI.search(question)
             ):
-                return self._reply(
-                    request.consultation_id or "",
-                    anchor,
-                    "No approved timing evidence is available for this domain. "
-                    "A Dasha cannot be interpreted for that request.",
-                    "unsupported",
-                )
-            return self._reply(
-                request.consultation_id or "",
-                anchor,
-                "The prior answer has no Career claim ledger to resolve. "
-                "Ask a specific supported domain question.",
-                "unsupported",
-            )
+                return self._dasha_now(request, anchor, record)
+            if _asks_about_the_answer(question):
+                return self._friendly(request.consultation_id or "", anchor, friendly.BEHIND)
+            return self._analyze(request, request.consultation_id or "", record)
         timing = answer.timing
         unlabelled = _without_labels(question, anchor)
         if re.search(r"\b(dasha|antardasha|period)\b", unlabelled) or _DASHA_NARROW_HI.search(
@@ -1328,20 +1412,17 @@ class ConsultationService:
                 chosen = tuple(
                     claim for claim in chosen if claim.timing_reference in request.timing_references
                 )
-            if timing is None or not chosen:
+            if timing is not None and timing.scope == "precision_unsupported":
                 return self._reply(
-                    request.consultation_id or "",
-                    anchor,
-                    timing.message
-                    if timing
-                    else "No approved timing evidence was established for that answer.",
-                    "unsupported",
+                    request.consultation_id or "", anchor, friendly.NO_MONTH, "unsupported"
                 )
+            if timing is None or not chosen:
+                return self._dasha_now(request, anchor, record)
             if len(chosen) != 1:
                 return self._reply(
                     request.consultation_id or "",
                     anchor,
-                    "Which displayed timing window do you mean?",
+                    "Which of the periods in the answer do you mean?",
                     "clarification",
                 )
             claim = chosen[0]
@@ -1359,12 +1440,7 @@ class ConsultationService:
                     "The timing reference no longer matches its approved window."
                 )
             if window.mahadasha_lord is None:
-                return self._reply(
-                    request.consultation_id or "",
-                    anchor,
-                    "The approved window does not supply a calculated Mahadasha lord.",
-                    "unsupported",
-                )
+                return self._dasha_now(request, anchor, record)
             dasha_label = f"{window.mahadasha_lord.title()} Mahadasha"
             if window.antardasha_lord:
                 dasha_label += f", {window.antardasha_lord.title()} Antardasha"
@@ -1396,12 +1472,7 @@ class ConsultationService:
             )
             selected = tuple(claim for claim in approved if claim.claim_id in request.claim_ids)
             if request.claim_ids and not selected:
-                return self._reply(
-                    request.consultation_id or "",
-                    anchor,
-                    "Select an approved interpretation claim to review its limitations.",
-                    "clarification",
-                )
+                return self._friendly(request.consultation_id or "", anchor, friendly.BEHIND)
             if len(approved) > 1 and len(selected) != 1:
                 labels = claim_labels(approved)
                 options = [labels[claim.claim_id] for claim in approved[:4]]
@@ -1472,12 +1543,7 @@ class ConsultationService:
                 claim for claim in claims if claim.kind is ClaimKind.APPROVED_INTERPRETATION
             )
             if len(chosen) != 1 or len(interpreted) != 1:
-                return self._reply(
-                    request.consultation_id or "",
-                    anchor,
-                    "Which Career placement claim do you mean?",
-                    "clarification",
-                )
+                return self._friendly(request.consultation_id or "", anchor, friendly.BEHIND)
             fact, interpretation = chosen[0], interpreted[0]
             if not set(fact.evidence_item_ids) & set(interpretation.evidence_item_ids):
                 raise ConsultationError("The placement claim is not linked to that interpretation.")
@@ -1554,7 +1620,11 @@ class ConsultationService:
                     return self._reply(
                         request.consultation_id or "",
                         anchor,
-                        f"For {period}: {timing_status.permitted_wording}",
+                        (
+                            friendly.NO_CAREER_TIMING
+                            if timing.status == "NO_MATCH"
+                            else friendly.CAREER_TIMING_UNCHECKED
+                        ).format(period=period),
                         "unsupported",
                         (timing_status,),
                     )
@@ -1610,15 +1680,12 @@ class ConsultationService:
             if len(chosen) != 1:
                 labels = claim_labels(chosen[:4])
                 options = [labels[claim.claim_id] for claim in chosen[:4]]
+                if not options:
+                    return self._friendly(request.consultation_id or "", anchor, friendly.BEHIND)
                 return self._reply(
                     request.consultation_id or "",
                     anchor,
-                    (
-                        f"Which reviewed indication do you mean: {_join_or(options)}?"
-                        if options
-                        else "Which approved claim do you mean? "
-                        "Please choose a displayed evidence reference."
-                    ),
+                    f"Which reviewed indication do you mean: {_join_or(options)}?",
                     "clarification",
                 ).model_copy(
                     update={
@@ -1713,12 +1780,7 @@ class ConsultationService:
                     "It does not establish a profession, promotion, or event date."
                 )
             return self._reply(request.consultation_id or "", anchor, reply, claims=(claim,))
-        return self._reply(
-            request.consultation_id or "",
-            anchor,
-            "Please ask which placement, Dasha, limitation, or approved claim you want explained.",
-            "clarification",
-        )
+        return self._analyze(request, request.consultation_id or "", record)
 
 
 def _day(value: datetime) -> str:

@@ -207,7 +207,7 @@ def test_a1_career_follow_ups_are_unchanged(consultation: ConsultationService) -
         first.state.consultation_id,  # type: ignore[attr-defined]
     )
     assert reply.status == "unsupported"  # type: ignore[attr-defined]
-    assert "month or date precision is not supported" in (reply.reply or "")  # type: ignore[attr-defined]
+    assert "No approved timing rule works to the month or the day." in (reply.reply or "")  # type: ignore[attr-defined]
 
 
 # --- A3: held notices -------------------------------------------------------------------------

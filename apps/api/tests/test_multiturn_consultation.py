@@ -22,6 +22,7 @@ from astrologer.composition import DeterministicAnswerComposer
 from astrologer.composition.career_claims import ClaimKind
 from astrologer.evidence import InterpretationEvidenceBuilder
 from astrologer.main import create_app
+from astrologer.questions.models import QuestionDomain
 from astrologer.timing_rules.service import CareerTimingAnalysisService
 
 _BIRTH = BirthInput(
@@ -301,7 +302,7 @@ def test_exact_promotion_month_stays_unsupported(consultation: ConsultationServi
     assert timing is not None and timing.status == "UNSUPPORTED" and not timing.windows
     reply = consultation.respond(_request("Which Dasha applies?", first.state.consultation_id))
     assert reply.status == "unsupported"
-    assert "month or date precision is not supported" in (reply.reply or "")
+    assert "No approved timing rule works to the month or the day." in (reply.reply or "")
 
 
 def test_api_rejects_forged_reference_with_conflict_status() -> None:
@@ -331,7 +332,10 @@ def test_ambiguous_prior_domain_requests_clarification(
     assert first.analysis is not None and len(first.analysis.answers) == 2
     reply = consultation.respond(_request("Why did you say that?", first.state.consultation_id))
     assert reply.status == "clarification"
-    assert "career, wealth" in (reply.reply or "")
+    assert [choice.label for choice in reply.choices] == [
+        "What does my chart say about career?",
+        "What does my chart say about wealth?",
+    ]
 
 
 def test_exact_displayed_claim_id_resolves_to_approved_evidence(
@@ -489,9 +493,19 @@ def test_relative_year_rejects_ambiguous_multi_year_anchor(
 ) -> None:
     first = consultation.respond(_request("Compare my career in 2027 vs 2028"))
     reply = consultation.respond(_request("What about next year?", first.state.consultation_id))
-    assert reply.status == "clarification"
-    assert reply.analysis is None
-    assert "Which single calendar year" in (reply.reply or "")
+    # NEXT-V192: "next year" is the year after today's.
+    assert reply.analysis is not None
+    assert reply.analysis.routing.intents[0].domain is QuestionDomain.CAREER
+    later = consultation.respond(
+        _request(
+            "What about the year after that?",
+            consultation.respond(
+                _request("Compare my career in 2027 vs 2028")
+            ).state.consultation_id,
+        )
+    )
+    assert later.status == "clarification"
+    assert "Which year do you mean?" in (later.reply or "")
 
 
 def test_relative_year_requires_live_matching_anchor(consultation: ConsultationService) -> None:
@@ -503,8 +517,9 @@ def test_relative_year_requires_live_matching_anchor(consultation: ConsultationS
         consultation.respond(_request("What about next year?", first.state.consultation_id))
     fresh = consultation.respond(_request("What about next year?"))
     assert fresh.analysis is not None
-    assert not fresh.analysis.routing.intents
-    assert not fresh.analysis.answers
+    # NEXT-V192: with no earlier subject it asks about the year as a whole.
+    (intent,) = fresh.analysis.routing.intents
+    assert (intent.domain, intent.topic) == (QuestionDomain.GENERAL, "period")
 
 
 def test_relative_year_rejects_changed_profile_and_forged_reference(

@@ -264,17 +264,30 @@ def test_a_career_answer_shows_the_rule_its_commentary_and_the_themes(
         "as_of": datetime(2026, 12, 20).isoformat() + "Z",
         "question": "How is my career in 2027?",
     }
-    for language, said, withheld in (
-        ("en", "competition, disputes, subordinate or service environments", "is withheld"),
-        ("hi", "प्रतिस्पर्धा, विवाद, अधीनस्थ या सेवा-परिवेश", "रोके गए"),
+    # NEXT-V192: the themes of a period are in Hindi on a Hindi page.
+    for language, said, withheld, sixth, twelfth in (
+        (
+            "en",
+            "competition, disputes, subordinate or service environments",
+            "is withheld",
+            "(adversaries, opposition, competition)",
+            "(expenditure)",
+        ),
+        (
+            "hi",
+            "प्रतिस्पर्धा, विवाद, अधीनस्थ या सेवा-परिवेश",
+            "रोके गए",
+            "(प्रतिपक्ष, असहमति, प्रतिस्पर्धा)",
+            "(धन का उपयोग)",
+        ),
     ):
         response = client.post("/api/v1/analyze", json={**body, "language": language})
         assert response.status_code == 200
         data = response.json()
         answer = data["answers"][0]
         assert said in answer["answer"] and withheld not in answer["answer"]
-        assert "(adversaries, opposition, competition)" in answer["answer"]
-        assert "(expenditure)" in answer["answer"]
+        assert sixth in answer["answer"]
+        assert twelfth in answer["answer"]
         assert f'"career.natal.lord10_in_{house}"' in response.text
         if language == "hi":
             block = data["localization"]

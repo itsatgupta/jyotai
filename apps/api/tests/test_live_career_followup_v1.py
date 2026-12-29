@@ -89,7 +89,7 @@ def test_live_sequence_separates_natal_claim_timing_limit_and_dasha_facts(
         _request("Why no reviewed Career timing rule matched 2027?", first.state.consultation_id)
     )
     assert timing_reply.resolved_claim_ids == (limit.claim_id,)
-    assert "No reviewed Career timing window" in (timing_reply.reply or "")
+    assert "no approved timing rule for career applies" in (timing_reply.reply or "")
 
     dasha = live_service.respond(_request(dasha_question, first.state.consultation_id))
     assert dasha.status == "answered"

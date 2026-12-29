@@ -43,6 +43,7 @@ from astrologer.localization.models import Language, Localization
 from astrologer.localization.patterns import Entry, Rendering, fill
 from astrologer.localization.special import FALLBACK, SPECIAL
 from astrologer.localization.terms import MONTHS
+from astrologer.localization.texts_evidence import EVIDENCE_TEXTS, reference_hindi, terms_hindi
 from astrologer.localization.texts_notices import AUTHOR_PREFIX, EVIDENCE_NOTICES
 from astrologer.localization.texts_panel import (
     OWNER_APPROVED_NOTE,
@@ -200,7 +201,12 @@ def _author_hindi(text: str) -> str | None:
 def _own_hindi(text: str) -> str | None:
     """The Hindi of a fixed line of JyotAI's own in an expert-held field: an evidence notice
     (NEXT-V123), the author line (NEXT-V126) or a held rule's wording."""
-    return EVIDENCE_NOTICES.get(text) or _author_hindi(text) or _held_hindi(text)
+    return (
+        EVIDENCE_NOTICES.get(text)
+        or _author_hindi(text)
+        or _held_hindi(text)
+        or EVIDENCE_TEXTS.get(text)  # NEXT-V192: the reasoning, conventions and notes
+    )
 
 
 def _nested(text: str, out: Rendering) -> str | None:
@@ -212,6 +218,8 @@ def _nested(text: str, out: Rendering) -> str | None:
     if (held := _held_hindi(text)) is not None:
         return held
     if text in admitted_texts():
+        if (terms := terms_hindi(text)) is not None:
+            return terms
         out.expert_texts.append(text)
         return text
     translated = translate_text(text)
@@ -301,6 +309,8 @@ def hindi_date(value: str) -> str | None:
 
 
 def _localize_string(value: str, ctx: _Context, allow_any_expert: bool, key: str = "") -> str:
+    if (quoted := reference_hindi(value)) is not None:
+        return quoted
     if not _PROSE.search(value) and not (key in _TERSE_KEYS and _WORD.search(value)):
         return hindi_date(value) or value
     if value in ctx.expert or value in admitted_texts():
@@ -372,6 +382,9 @@ def _expert(text: str, ctx: _Context) -> str:
     if (own := _own_hindi(text)) is not None:
         ctx.hindi.append(own)
         return own
+    if (quoted := reference_hindi(text)) is not None:
+        # A page reference, or the source's own words: quoted, so the wording guard is not asked.
+        return quoted
     ctx.used_expert.append(text)
     return text
 
@@ -380,13 +393,16 @@ def _record_expert(value: Any, ctx: _Context) -> Any:
     """An expert-held field: each text with approved Hindi in Hindi, every other one kept and
     listed."""
     if isinstance(value, str):
-        if approved_for(value) is not None or _own_hindi(value) is not None:
-            return _expert(value, ctx)
-        if _LATIN_RUN.search(value):
-            ctx.used_expert.append(value)
-        return value
+        return _expert(value, ctx) if _LATIN_RUN.search(value) else value
     if isinstance(value, dict):
-        return {key: _record_expert(item, ctx) for key, item in value.items()}
+        # NEXT-V192: a code ("high", "provisional") and a source verse are no English text; the
+        # notice in place of a held verse is.
+        return {
+            key: item
+            if _skip(key) and not (isinstance(item, str) and _own_hindi(item))
+            else _record_expert(item, ctx)
+            for key, item in value.items()
+        }
     if isinstance(value, list):
         return [_record_expert(item, ctx) for item in value]
     return value

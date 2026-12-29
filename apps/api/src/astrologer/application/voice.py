@@ -19,7 +19,7 @@ answer has no voice and is shown as before.
 import logging
 import re
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime, timedelta, tzinfo
 from typing import Final
 
@@ -42,7 +42,7 @@ from astrologer.questions.models import (
 )
 
 _LOGGER = logging.getLogger(__name__)
-_SLOT: Final = re.compile(r"\{(?:P|S|N|D|TH)\}")
+_SLOT: Final = re.compile(r"\{(?:P|S|N|D|TH|DOM)\}")
 _MOST_SEGMENTS: Final = 3
 _MOST_THEMES: Final = 4
 # The owner's length, 120 to 200 words; an answer about a year or two may need a few more.
@@ -53,6 +53,9 @@ MOST_WORDS: Final = 195
 _ABOUT: Final = "What does my chart say about {area}?"
 _CAREER_WHEN: Final = "When is a career-related period indicated?"
 _YEAR: Final = "What about {year}?"
+# NEXT-V192: the two questions that name no area.
+DASHA_NOW: Final = "Which Dasha am I in now?"
+NEXT_YEAR: Final = "How will next year be for me?"
 _NEXT_AREAS: Final[dict[str, tuple[str, ...]]] = {
     "career": ("wealth", "education", "business"),
     "wealth": ("career", "business", "property"),
@@ -64,6 +67,7 @@ _NEXT_AREAS: Final[dict[str, tuple[str, ...]]] = {
     "travel": ("career", "business", "education"),
     "friends": ("marriage", "spirituality", "career"),
     "spirituality": ("education", "friends", "career"),
+    "family": ("marriage", "property", "friends"),
 }
 _WELCOME_AREAS: Final = ("career", "education", "marriage")
 # The areas whose answers can be asked again for a year.
@@ -83,7 +87,15 @@ def follow_ups(
     """Three questions of the app's own set that fit the answer; never the one just asked."""
     asked = [intent.domain.value for intent in intents]
     offered: list[str] = []
-    if len(asked) == 1 and asked[0] in _NEXT_AREAS:
+    areas: tuple[str, ...]
+    if len(asked) == 1 and len(intents[0].either) > 1:
+        # "X or Y": each of the two on its own, then what goes with them.
+        both = tuple(domain.value for domain in intents[0].either)
+        areas = (*both, *(a for area in both for a in _NEXT_AREAS.get(area, ()) if a not in both))
+    elif len(asked) == 1 and intents[0].topic is not None:
+        offered.append(NEXT_YEAR if intents[0].topic == "dasha" else DASHA_NOW)
+        areas = _WELCOME_AREAS
+    elif len(asked) == 1 and asked[0] in _NEXT_AREAS:
         area, intent = asked[0], intents[0]
         if area == "career" and intent.career_focus is CareerQuestionFocus.STRENGTHS:
             offered += [_ABOUT.format(area=area), _CAREER_WHEN]
@@ -126,8 +138,13 @@ _the = say.the
 
 @dataclass(frozen=True)
 class _Facts:
+    """The chart's facts, and which of them the answer has given: each is given once."""
+
     chart: Chart
     values: Mapping[str, object]
+    placed: list[str] = field(default_factory=list)  # planets, in the order they were placed
+    told: set[int] = field(default_factory=set)  # houses whose sign was given
+    glossed: set[int] = field(default_factory=set)  # houses named by what they stand for
 
     def house_sign(self, house: int) -> str:
         signs = tuple(ZodiacSign)
@@ -146,44 +163,59 @@ class _Facts:
         return placed
 
 
-def _house_sentence(
-    facts: _Facts, house: int, area: str | None = None, named_above: Collection[int] = ()
-) -> str:
-    own = {
-        "marriage": say.HOUSE_MARRIAGE,
-        "children": say.HOUSE_CHILDREN,
-        "property": say.HOUSE_PROPERTY,
-    }.get(area or "")
+_OWN_HOUSES: Final[dict[tuple[str, int], Said]] = {
+    ("marriage", 7): say.HOUSE_MARRIAGE,
+    ("children", 5): say.HOUSE_CHILDREN,
+    ("property", 4): say.HOUSE_PROPERTY,
+    ("family", 4): say.HOUSE_HOME,
+    ("family", 2): say.HOUSE_FAMILY,
+}
+
+
+def _house_sentence(facts: _Facts, house: int, area: str | None) -> str:
+    if house in facts.told:
+        return _said(say.HOUSE_ABOVE, _nth(house))
     sign = facts.house_sign(house)
+    own = _OWN_HOUSES.get((area or "", house))
+    named = None if house in facts.glossed else say.HOUSE.get(house)
+    facts.told.add(house)
+    facts.glossed.add(house)
     if own is not None:
         return _said(own, sign)
-    named = None if house in named_above else say.HOUSE.get(house)
     return _said(named[0] if named else say.HOUSE_NUMBER, _nth(house), sign)
 
 
-def _lord_sits(facts: _Facts, house: int) -> str:
-    planet, place = facts.lord(house)
-    if place == house:
-        return _said(say.SITS_SAME, _the(planet))
-    sign, _ = facts.planet(planet)
-    named = say.SITS.get(place)
+def _sits(facts: _Facts, planet: str) -> str:
+    """Where the planet is, given once in an answer."""
+    sign, place = facts.planet(planet)
+    facts.placed.append(planet)
+    if place in facts.told:
+        return _said(say.SITS_ABOVE, _the(planet), _nth(place))
+    named = None if place in facts.glossed else say.SITS.get(place)
+    facts.told.add(place)
+    facts.glossed.add(place)
     return _said(named[0] if named else say.SITS_NUMBER, _the(planet), sign, _nth(place))
 
 
-def _house(
-    facts: _Facts, house: int, area: str | None = None, after: int | None = None
-) -> list[str]:
-    """The house, its ruler and where that ruler is: calculated facts only.  ``after``: the
-    house the answer has just described, so that nothing is explained twice."""
-    planet, _ = facts.lord(house)
-    named_above = () if after is None else (after, facts.lord(after)[1])
-    if after is not None and facts.lord(after)[0] == planet:
-        return [_house_sentence(facts, house, area, named_above), say.SAME_RULER.en]
-    return [
-        _house_sentence(facts, house, area, named_above),
-        say.RULER[planet].en,
-        _lord_sits(facts, house),
-    ]
+def _house(facts: _Facts, house: int, area: str | None = None) -> list[str]:
+    """The house, its ruler and where that ruler is: calculated facts only, none given twice."""
+    planet, place = facts.lord(house)
+    first = _house_sentence(facts, house, area)
+    if planet in facts.placed:
+        if planet == facts.placed[-1]:
+            return [first, say.SAME_RULER.en]
+        return [first, _said(say.RULER_ABOVE, _the(planet))]
+    if place == house:
+        facts.placed.append(planet)
+        return [first, say.RULER[planet].en, _said(say.SITS_SAME, _the(planet))]
+    return [first, say.RULER[planet].en, _sits(facts, planet)]
+
+
+def _also(facts: _Facts, planet: str, also: Said, itself: Said | None) -> list[str]:
+    """The planet the text reads for the area besides the house's ruler, and where it is."""
+    if planet in facts.placed:
+        return [] if itself is None else [itself.en]
+    return [also.en, _sits(facts, planet)]
 
 
 @dataclass(frozen=True)
@@ -201,7 +233,7 @@ class _Body:
 
 
 def _career(facts: _Facts, shown: Collection[str]) -> _Body:
-    planet, place = facts.lord(10)
+    _, place = facts.lord(10)
     house = _house(facts, 10)
     rule = next(
         (
@@ -259,39 +291,33 @@ _PARTNER_PERIODS: Final = (
 
 
 def _marriage(facts: _Facts, shown: Collection[str]) -> _Body:
-    sign, place = facts.planet("venus")
     reading = next((r for r in say.MARRIAGE if r in shown), None)
-    house = _house(facts, 7, "marriage")
-    venus = _said(say.VENUS_SPOUSE, sign, _nth(place))
     dignity = {"exaltation_sign": say.EXALTED, "own_sign": say.AT_HOME}
     dignity["debilitation_sign"] = say.DEBILITATED
     if reading is None:
         period = next((r for r, _ in _PARTNER_PERIODS if r in shown), None)
         lead = say.MARRIAGE_NONE if period is None else say.PARTNER_NOW
+        house = _house(facts, 7, "marriage")
+        venus = _also(facts, "venus", say.VENUS_SPOUSE, say.VENUS_ITSELF)
+        facts_only = () if period is None else (say.FACTS_ONLY.en,)
         return _Body(
             lead.en,
-            (tuple(house), (venus, say.FACTS_ONLY.en)),
+            (tuple(house), (*venus, *facts_only)),
             (),
             (say.MARRIAGE_STEP.en,),
             () if period is None else (period,),
         )
     meaning = say.MARRIAGE[reading]
     extra = next((said.en for name, said in dignity.items() if reading.endswith(name)), None)
-    by_venus = ".venus_" in reading
-    of_lord = [r for r in shown if r.startswith(("marriage.synthesis.lord7_", "marriage.natal."))]
-    if by_venus:
-        sits = say.SITS.get(place)
-        first = [
-            say.VENUS_LEADS.en,
-            _said(sits[0] if sits else say.SITS_NUMBER, "Venus", sign, _nth(place)),
-        ]
-        if extra is not None:
-            first.append(extra)
-        chart = (tuple(first), (*house, *(() if of_lord else (say.FACT_ONLY.en,))))
+    more = () if extra is None else (extra,)
+    if ".venus_" in reading:
+        first = (say.VENUS_LEADS.en, _sits(facts, "venus"), *more)
+        chart = (first, tuple(_house(facts, 7, "marriage")))
     else:
+        house = _house(facts, 7, "marriage")
         chart = (
-            (say.WHERE_FROM.en, *house, *((extra,) if extra else ())),
-            (venus,),
+            (say.WHERE_FROM.en, *house, *more),
+            tuple(_also(facts, "venus", say.VENUS_SPOUSE, say.VENUS_ITSELF)),
         )
     assert meaning.day is not None and meaning.step is not None
     return _Body(
@@ -315,7 +341,7 @@ def _wealth(facts: _Facts, shown: Collection[str]) -> _Body:
     for house in (2, 11):
         reading = _place_of(house, shown)
         said = say.PLACES[reading] if reading is not None else say.FACT_ONLY
-        chart.append((*_house(facts, house, after=2 if house == 11 else None), said.en))
+        chart.append((*_house(facts, house), said.en))
         if reading is not None:
             used.append(reading)
     if set(used) & say.ENTERPRISING:
@@ -335,22 +361,43 @@ def _wealth(facts: _Facts, shown: Collection[str]) -> _Body:
 
 def _property(facts: _Facts, shown: Collection[str]) -> _Body:
     reading = _place_of(4, shown)
-    sign, place = facts.planet("mars")
-    mars = _said(say.MARS_LAND, sign, _nth(place))
     house = _house(facts, 4, "property")
+    mars = _also(facts, "mars", say.MARS_LAND, say.MARS_ITSELF)
     if reading is None:
         return _Body(
             say.PROPERTY_NONE.en,
-            (tuple(house), (mars, say.FACTS_ONLY.en)),
-            (say.PROPERTY_DAY.en, say.PROPERTY_LIMIT.en),
+            (tuple(house), tuple(mars)),
+            (say.PROPERTY_DAY.en,),
             (say.PROPERTY_STEP.en,),
         )
     return _Body(
         say.PROPERTY_LEADS.get(reading, say.PROPERTY_CHARACTER).en,
-        ((*house, say.PLACES[reading].en), (mars, say.FACT_ONLY.en)),
-        (say.PROPERTY_DAY.en, say.PROPERTY_LIMIT.en),
+        ((*house, say.PLACES[reading].en), tuple(mars)),
+        (say.PROPERTY_DAY.en,),
         (say.PROPERTY_STEP.en,),
         (reading,),
+    )
+
+
+def _family(facts: _Facts, shown: Collection[str]) -> _Body:
+    """NEXT-V192 (owner): family from the 4th house, the 2nd house and the Moon."""
+    home, wider = _place_of(4, shown), _place_of(2, shown)
+    first = _house(facts, 4, "family")
+    if home is not None:
+        first.append(say.PLACES[home].en)
+    second = _house(facts, 2, "family")
+    # The 2nd house's other readings speak of money, not of the family: they are listed below.
+    if wider != "provisional.bphs.d1.house_lord.2.equals_5.wealth.v1":
+        wider = None
+    if wider is not None:
+        second.append(say.PLACES[wider].en)
+    moon = _also(facts, "moon", say.PLANET_IS["moon"], None)
+    return _Body(
+        say.FAMILY_LEAD.en,
+        (tuple(first), tuple(second), tuple(moon)),
+        (say.FAMILY_DAY.en,),
+        (say.FAMILY_STEP.en,),
+        tuple(r for r in (home, wider) if r is not None),
     )
 
 
@@ -359,16 +406,14 @@ def _education(facts: _Facts, shown: Collection[str]) -> _Body:
         (r for r in shown if "d1.house_lord.5." in r and r in say.EDUCATION_LEADS), None
     )
     reading = of_house or next((r for r in shown if r in say.EDUCATION_LEADS), None)
-    sign, place = facts.planet("mercury")
-    mercury = _said(say.MERCURY_LEARNING, sign, _nth(place))
     house = _house(facts, 5)
     own = (say.PLACES[of_house].en,) if of_house else (say.FACT_ONLY.en,) if not reading else ()
     chart: list[tuple[str, ...]] = [(*house, *own)]
     if reading is not None and of_house is None:
         lord = 11 if ".11." in reading else 4
-        chart.append((*_house(facts, lord, after=5), say.PLACES[reading].en))
+        chart.append((*_house(facts, lord), say.PLACES[reading].en))
     else:
-        chart.append((mercury, say.FACT_ONLY.en) if of_house else (mercury,))
+        chart.append(tuple(_also(facts, "mercury", say.PLANET_IS["mercury"], None)))
     lead = say.EDUCATION_LEADS[reading] if reading is not None else say.EDUCATION_NONE
     patience = reading is not None and "patience" in say.PLACES[reading].en
     day = say.EDUCATION_DAY_PATIENCE if patience else say.EDUCATION_DAY
@@ -382,13 +427,13 @@ def _education(facts: _Facts, shown: Collection[str]) -> _Body:
 
 
 def _children(facts: _Facts, shown: Collection[str]) -> _Body:
-    sign, place = facts.planet("jupiter")
-    jupiter = _said(say.JUPITER_CHILDREN, sign, _nth(place))
     readings = tuple(r for r in shown if ".house_lord." in r and ".children." in r)
     last = say.CHILDREN_READING if readings else say.FACTS_ONLY
+    house = _house(facts, 5, "children")
+    jupiter = _also(facts, "jupiter", say.JUPITER_CHILDREN, say.JUPITER_ITSELF)
     return _Body(
         say.CHILDREN_LEAD.en,
-        (tuple(_house(facts, 5, "children")), (jupiter, last.en)),
+        (tuple(house), (*jupiter, last.en)),
         (say.CHILDREN_DAY.en,),
         tuple(said.en for said in say.CHILDREN_STEP),
         readings,
@@ -397,33 +442,95 @@ def _children(facts: _Facts, shown: Collection[str]) -> _Body:
 
 def _natal(area: say.Area) -> Callable[[_Facts, Collection[str]], _Body]:
     def build(facts: _Facts, shown: Collection[str]) -> _Body:
+        """The area's natural houses, then the approved rule that applies, if one does."""
         reading = next((r for r in area.readings if r in shown), None)
+        chart = [tuple(_house(facts, house)) for house in area.houses]
         if reading is None:
-            return _Body(
-                area.none.en,
-                ((*_house(facts, area.home), area.rules.en),),
-                (area.day.en,),
-                (area.step.en,),
-            )
+            chart[-1] = (*chart[-1], say.GENERAL_FACTS.en)
+            return _Body(area.none.en, tuple(chart), (area.day.en,), (area.step.en,))
         house, lead, text = area.readings[reading]
-        return _Body(
-            lead.en,
-            ((say.WHERE_FROM.en, *_house(facts, house), text.en),),
-            (area.day.en,),
-            (area.step.en,),
-            (reading,),
-        )
+        if house in area.houses:
+            at = area.houses.index(house)
+            chart[at] = (*chart[at], text.en)
+        else:
+            _, place = facts.lord(house)
+            chart.append((_said(say.RULE_PLACE, _nth(house), _nth(place)), text.en))
+        return _Body(lead.en, tuple(chart), (area.day.en,), (area.step.en,), (reading,))
 
     return build
 
 
+# NEXT-V192: the house each area is read from when an answer weighs two of them.
+_HOME: Final[dict[str, int]] = {
+    "career": 10,
+    "business": 7,
+    "wealth": 2,
+    "marriage": 7,
+    "property": 4,
+    "education": 5,
+    "travel": 9,
+    "friends": 11,
+    "spirituality": 9,
+    "family": 4,
+}
+
+
+def _either(facts: _Facts, areas: Sequence[str]) -> _Body:
+    """ "X or Y": one answer with the house of each, and no word that puts one above the other."""
+    if areas == ["travel"]:
+        travel = _natal(say.AREAS["travel"])(facts, ())
+        return replace(travel, direct=say.WORK_OR_STUDY_ABROAD.en)
+    lead = (
+        say.BUSINESS_OR_JOB.en
+        if set(areas) == {"business", "career"}
+        else _said(say.EITHER, *areas)
+    )
+    houses = list(dict.fromkeys(_HOME[area] for area in areas))
+    chart = [tuple(_house(facts, house)) for house in houses]
+    chart[-1] = (*chart[-1], say.GENERAL_FACTS.en)
+    return _Body(lead, tuple(chart), (say.EITHER_DAY.en,), (say.EITHER_STEP.en,))
+
+
+def _planets(facts: _Facts, lords: Iterable[str]) -> tuple[tuple[str, ...], ...]:
+    """The planets of the periods: each with its gloss (Rahu and Ketu have none) and its place."""
+    return tuple(
+        (*((say.PLANET_IS[lord].en,) if lord in say.PLANET_IS else ()), _sits(facts, lord))
+        for lord in dict.fromkeys(lords)
+    )
+
+
+def _dasha_now(facts: _Facts, dasha: DashaChain) -> _Body:
+    main, sub = dasha.mahadasha.lord.value, dasha.antardasha.lord.value
+    return _Body(
+        _said(say.DASHA_LEAD, main.title(), sub.title()),
+        _planets(facts, (main, sub)),
+        (say.DASHA_DAY.en,),
+        (say.DASHA_STEP.en,),
+    )
+
+
+def _period(facts: _Facts, asked: "Asked") -> _Body:
+    segments = _segments(asked.mahadashas, asked.start, asked.end)[:_MOST_SEGMENTS]
+    lords = [segments[0][2], *(minor for *_, minor in segments)]
+    return _Body(
+        say.PERIOD_LEAD.en,
+        _planets(facts, lords[:3]),
+        (say.DASHA_DAY.en,),
+        (say.DASHA_STEP.en,),
+    )
+
+
 def _general(facts: _Facts, shown: Collection[str]) -> _Body:
     sign, place = facts.planet("moon")
+    house = _house(facts, 1)
     return _Body(
         say.GENERAL_LEAD.en,
         (
-            (say.GENERAL_FIRST.en, *_house(facts, 1)),
-            (_said(say.GENERAL_MOON, sign, _nth(place)), say.GENERAL_FACTS.en),
+            (say.GENERAL_FIRST.en, *house),
+            (
+                *(() if "moon" in facts.placed else (_said(say.GENERAL_MOON, sign, _nth(place)),)),
+                say.GENERAL_FACTS.en,
+            ),
         ),
         (say.GENERAL_DAY.en,),
         (say.GENERAL_STEP.en,),
@@ -438,19 +545,22 @@ _AREAS: Final[dict[str, Callable[[_Facts, Collection[str]], _Body]]] = {
     "education": _education,
     "children": _children,
     "general": _general,
+    "family": _family,
     **{name: _natal(area) for name, area in say.AREAS.items()},
 }
 
 # --- the timing -----------------------------------------------------------------------------------
 
+# A planet's own terms, where they say what its one gloss says; the admitted terms of Venus, the
+# Moon and Saturn use other words (NEXT-V192), so their periods give their houses' themes only.
 _OWN_THEMES: Final[dict[str, tuple[str, ...]]] = {
     "sun": ("authority",),
-    "moon": ("authority",),
+    "moon": (),
     "mars": ("courage",),
     "mercury": ("speech",),
     "jupiter": ("knowledge", "advice"),
-    "venus": ("advice",),
-    "saturn": ("service",),
+    "venus": (),
+    "saturn": (),
     "rahu": ("an organized workforce",),
     "ketu": ("an organized workforce",),
 }
@@ -512,6 +622,7 @@ def _timing(
     zone: tzinfo,
     *,
     said_above: bool,
+    topic: str | None = None,
 ) -> list[str]:
     def label(value: datetime) -> str:
         return date_label(value.astimezone(zone).date())
@@ -530,6 +641,10 @@ def _timing(
         current = False
     elif said_above:
         text, minors, current = [say.SAME_PERIODS.en], [dasha.antardasha.lord.value], True
+    elif topic == "dasha":
+        main, sub = dasha.mahadasha, dasha.antardasha
+        text = [_said(say.DASHA_ENDS, label(main.end), label(sub.end)), say.DASHA_TIMELINE.en]
+        minors, current = [sub.lord.value], True
     else:
         main, sub = dasha.mahadasha, dasha.antardasha
         text = [
@@ -540,9 +655,16 @@ def _timing(
         minors, current = [sub.lord.value], True
     if area == "career":
         text += _career_timing(facts, shown, answer, minors, label, dasha if current else None)
-    else:
-        text += _link(area, facts, shown, dasha if current else None)
+    elif topic is not None:
+        text += _themes(facts, minors[:2])
+    elif area == "marriage" and current:
+        text += _partner_period(shown, dasha)
     return text
+
+
+def _themes(facts: _Facts, lords: Iterable[str]) -> list[str]:
+    found = ((lord, themes_of(facts, lord)) for lord in lords)
+    return [_said(say.THEMES, _the(lord), _listed(themes)) for lord, themes in found if themes]
 
 
 def _last_day(end: datetime, label: Callable[[datetime], str]) -> str:
@@ -569,11 +691,7 @@ def _career_timing(
                 _last_day(window.effective_end, label),
             )
         )
-    for lord in minors[:1] if text else minors[:2]:
-        themes = themes_of(facts, lord)
-        if themes:
-            text.append(_said(say.THEMES, _the(lord), _listed(themes)))
-    text.append(say.THEMES_NOT_EVENTS.en)
+    text += _themes(facts, minors[:1] if text else minors[:2])
     if current is not None:
         for reading, period in (
             ("career.dasha.mahadasha_of_lord10", current.mahadasha),
@@ -587,34 +705,44 @@ def _career_timing(
     return text
 
 
-def _link(
-    area: str, facts: _Facts, shown: Collection[str], current: DashaChain | None
-) -> list[str]:
-    """What an approved rule says of these dates for the area: that none links them with it."""
-    text: list[str] = []
-    if current is not None and area == "marriage":
-        found = next((period for r, period in _PARTNER_PERIODS if r in shown), None)
-        if found is not None:
-            lord = (current.mahadasha if found == "mahadasha" else current.antardasha).lord.value
-            text.append(_said(say.PARTNER_RUNS, _the(lord)))
-    if current is not None and area == "wealth":
-        ruler, _ = facts.lord(2)
-        if ruler == current.antardasha.lord.value:
-            return [_said(say.WEALTH_LORD_RUNS, _the(ruler))]
-    return [*text, say.NO_LINK[area].en]
+def _partner_period(shown: Collection[str], current: DashaChain) -> list[str]:
+    """What the approved reading of a partnership planet's running period says."""
+    found = next((period for r, period in _PARTNER_PERIODS if r in shown), None)
+    if found is None:
+        return []
+    lord = (current.mahadasha if found == "mahadasha" else current.antardasha).lord.value
+    return [_said(say.PARTNER_RUNS, _the(lord))]
 
 
 # --- the answer -----------------------------------------------------------------------------------
 
 
+def _compares_periods(intent: QuestionIntent) -> bool:
+    """Two calendar years are weighed against each other; "is business better?" compares none."""
+    scope = intent.time_range
+    return (
+        intent.shape is QuestionShape.COMPARATIVE
+        and scope is not None
+        and scope.start_date.year != scope.end_date.year
+    )
+
+
 def _opening(intent: QuestionIntent, shown: Collection[str], timed: bool) -> str | None:
     """What must be said first for the kind of question, before what the chart shows."""
-    if intent.shape is QuestionShape.COMPARATIVE:
+    if len(intent.either) or intent.topic is not None:
+        return None  # its own first line says it
+    if _compares_periods(intent):
         return say.BOTH_YEARS.en
     if intent.shape is QuestionShape.TIMING:
+        if intent.domain is QuestionDomain.CHILDREN:
+            return None  # the approved first line names the "when" already
         named = timed or any(r.startswith("provisional.bphs.timing.career.") for r in shown)
         return (say.SOME_PERIODS if named else say.NO_DATE).en
-    if intent.shape in {QuestionShape.POTENTIAL, QuestionShape.DECISION}:
+    if intent.shape in {
+        QuestionShape.POTENTIAL,
+        QuestionShape.DECISION,
+        QuestionShape.COMPARATIVE,
+    }:
         return say.NO_YES_OR_NO.en
     return None
 
@@ -649,15 +777,17 @@ _LEFT_OUT: Final = (
     say.TIMING_READINGS.en,
     say.CAREER_FIRST.en,
     say.NOT_A_JOB.en,
-    _MARS := say.MARS_LAND.en.split("{")[0],
-    _MERCURY := say.MERCURY_LEARNING.en.split("{")[0],
-    _VENUS := say.VENUS_SPOUSE.en.split("{")[0],
+    _MARS := say.MARS_LAND.en,
+    _MARS_TOO := say.MARS_ITSELF.en,
+    _MERCURY := say.PLANET_IS["mercury"].en,
+    _VENUS := say.VENUS_SPOUSE.en,
     say.AT_HOME.en,
     say.NO_AMOUNT.en,
+    say.FACT_ONLY.en,
     say.NOW_TIMING.en,
     say.ASKED_TIMING.en,
 )
-_SECOND_PLANETS: Final = (_MARS, _MERCURY, _VENUS)
+_SECOND_PLANETS: Final = (_MARS, _MARS_TOO, _MERCURY, _VENUS)
 
 
 def _short(parts: Sequence[tuple[VoiceRole, list[str]]]) -> None:
@@ -675,6 +805,15 @@ def _short(parts: Sequence[tuple[VoiceRole, list[str]]]) -> None:
                     texts.clear()
             elif left_out in texts:
                 texts.remove(left_out)
+
+
+def _once(parts: Sequence[tuple[VoiceRole, list[str]]]) -> None:
+    """Each sentence once in an answer."""
+    seen: set[str] = set()
+    for _, texts in parts:
+        kept = [text for text in dict.fromkeys(texts) if text not in seen]
+        seen.update(kept)
+        texts[:] = kept
 
 
 def _paragraph(kind: VoiceRole, sentences: Iterable[str]) -> VoiceParagraph | None:
@@ -706,19 +845,48 @@ def answer_voice(
         for item in group.items
     )
     facts = _Facts(chart, d1_facts(chart))
-    body = build(facts, shown)
+    topic = intent.topic
+    if intent.either:
+        body = _either(facts, [domain.value for domain in intent.either])
+    elif topic == "dasha":
+        body = _dasha_now(facts, dasha)
+    elif topic == "period":
+        if asked is not None and _segments(asked.mahadashas, asked.start, asked.end):
+            body = _period(facts, asked)
+        else:
+            body, topic = replace(build(facts, shown), direct=say.PERIOD_NO_DATES.en), None
+    else:
+        body = build(facts, shown)
     timed = answer.timing is not None and answer.timing.status == "MATCH"
     opening = _opening(intent, shown, timed)
     offer = say.OFFER_CHILDREN if intent.domain is QuestionDomain.CHILDREN else say.OFFER
     if opening is not None:
         # It has said already that there is no date, or no yes or no.
-        said_by_it = {say.WHERE_FROM.en, say.NOT_A_JOB.en, say.PROPERTY_LIMIT.en}
+        said_by_it = {say.WHERE_FROM.en, say.NOT_A_JOB.en}
         body = replace(
             body,
             chart=tuple(tuple(t for t in part if t not in said_by_it) for part in body.chart),
             day=tuple(text for text in body.day if text not in said_by_it),
         )
-    timing = _timing(area, facts, shown, dasha, asked, answer, zone or UTC, said_above=said_above)
+    timing = _timing(
+        area,
+        facts,
+        shown,
+        dasha,
+        asked,
+        answer,
+        zone or UTC,
+        said_above=said_above,
+        topic=topic,
+    )
+    # NEXT-V192 (owner): one line at most says that no event is dated: this one, unless the first
+    # line has said it or the periods themselves are in an earlier part of the reply.
+    if (
+        not said_above
+        and opening not in {say.NO_DATE.en, say.SOME_PERIODS.en}
+        and intent.domain is not QuestionDomain.CHILDREN
+    ):
+        timing.append(say.NO_DATED.en)
     parts: list[tuple[VoiceRole, list[str]]] = [
         ("direct", [text for text in (opening, body.direct) if text]),
         *(("chart", list(part)) for part in body.chart),
@@ -727,6 +895,7 @@ def answer_voice(
         ("step", list(body.step)),
         ("offer", [offer.en] if last else []),
     ]
+    _once(parts)
     _short(parts)
     paragraphs = tuple(p for kind, texts in parts if (p := _paragraph(kind, texts)) is not None)
     if not _checked(area, paragraphs):

@@ -240,13 +240,26 @@ def _commentary_items(
 _NO_HOUSE_LORDS: Final = frozenset({"children"})
 
 
+# NEXT-V192 (owner): the natural houses of the areas with no domain template.
+_NATURAL_HOUSES: Final[dict[str, tuple[int, ...]]] = {
+    "family": (4, 2),
+    "business": (7, 10),
+    "travel": (9, 12),
+    "friends": (11,),
+    "spirituality": (9,),
+}
+
+
+def _houses(domain: str) -> tuple[int, ...]:
+    """The houses an area's answer reads."""
+    config = next((c for d, c in DOMAIN_CONFIGS.items() if d.value == domain), None)
+    return config.houses if config is not None else _NATURAL_HOUSES.get(domain, ())
+
+
 def area_lords(chart: Chart, domain: QuestionDomain) -> list[tuple[int, str, int]]:
     """The houses the area's answer reads, each with its lord and the house that lord is in."""
-    config = DOMAIN_CONFIGS.get(domain)
-    if config is None:
-        return []
     facts = d1_facts(chart)
-    placed = ((lord, placement(facts, lord)) for lord in config.houses)
+    placed = ((lord, placement(facts, lord)) for lord in _houses(domain.value))
     return [(lord, found[0].title(), found[1]) for lord, found in placed if found is not None]
 
 
@@ -255,11 +268,11 @@ def _house_lord_items(
 ) -> Iterator[TextsSayItem]:
     """NEXT-V160: the readings of the lords of the area's houses (the houses its answer already
     reads), each where the section lists no reading of that lord's placement yet."""
-    config = next((c for d, c in DOMAIN_CONFIGS.items() if d.value == domain), None)
-    if config is None or domain in _NO_HOUSE_LORDS:
+    # Business, travel, friends and spirituality list their own approved rules only.
+    if domain in _NO_HOUSE_LORDS or (domain in _NATURAL_HOUSES and domain != "family"):
         return
     facts = d1_facts(chart)
-    for lord in config.houses:
+    for lord in _houses(domain):
         placed = placement(facts, lord)
         if placed is None:
             continue

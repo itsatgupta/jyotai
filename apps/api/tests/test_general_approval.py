@@ -119,7 +119,9 @@ def _ask(
         },
     )
     assert response.status_code == 200, response.text
-    answers: list[dict[str, Any]] = response.json()["analysis"]["answers"]
+    analysis = response.json()["analysis"]
+    # NEXT-V192: a question the app cannot place gets a friendly line and no analysis.
+    answers: list[dict[str, Any]] = [] if analysis is None else analysis["answers"]
     return answers
 
 

@@ -20,7 +20,7 @@ from astrologer.composition.models import (
 )
 from astrologer.evidence import InterpretationEvidence
 
-_TIMING = "Timing is not established by the current governed evidence."
+_TIMING = "No approved timing rule applies to this answer."
 _BANNED = re.compile(
     r"\b(?:aspect(?:s|ed|ing)?|conjunction|conjunct|exalt(?:ed|ation)?|debilitat(?:ed|ion)?|"
     r"retrograde|combust(?:ion|ed)?|yoga|dosha|nakshatra|mahadasha|antardasha|dasha|"

@@ -222,11 +222,31 @@ def _normalized(question: str) -> str:
     return without_chart_degree(" ".join(question.lower().replace("’", "'").split()))
 
 
+# NEXT-V192: "Will I work or study abroad?" asks about life abroad, not about an admission.
+_WORK: Final = (
+    r"(?:\b(?:work|job|business|settle|live|earn|career|naukri|kaam)\w*|काम|नौकरी|व्यवसाय|बस|रह|कमा)"
+)
+_STUDY: Final = r"(?:\bstud(?:y|ies|ying)\b|\bpadhai\b|\bpadh\w+|पढ़)"
+_OR: Final = r"(?:\b(?:or|ya)\b|या|अथवा)"
+_WORK_OR_STUDY: Final = re.compile(
+    rf"{_WORK}[^?.।]{{0,30}}{_OR}[^?.।]{{0,20}}{_STUDY}|{_STUDY}[^?.।]{{0,30}}{_OR}[^?.।]{{0,20}}{_WORK}"
+)
+_ASKS_ADMISSION: Final = re.compile(
+    r"\b(?:admissions?|da+khila|enrol\w*|seat|selection)\b|प्रवेश|दाखिला|दाख़िला|एडमिशन|सीट|चयन"
+)
+
+
+def _work_or_study_abroad(text: str) -> bool:
+    return _WORK_OR_STUDY.search(text) is not None and _ASKS_ADMISSION.search(text) is None
+
+
 def education_question_scope(question: str) -> EducationQuestionScope | None:
     """The scope whose one-line reply replaces the answer, or None (language only).  The
     order is fixed: ability comparison, exam result, marks, rank, admission, subject choice."""
     text = _normalized(question)
     for scope, pattern in _PATTERNS:
+        if scope is EducationQuestionScope.ADMISSION and _work_or_study_abroad(text):
+            continue
         if pattern.search(text):
             return scope
     return None

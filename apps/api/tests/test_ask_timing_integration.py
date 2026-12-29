@@ -301,7 +301,7 @@ def test_no_match_and_unknown_are_distinct_application_states() -> None:
     assert no_match is not None
     assert no_match.status == "NO_MATCH"
     assert no_match.timing_answerability_established is False
-    assert "No reviewed Career timing window" in no_match.message
+    assert "No approved timing rule for career applies" in no_match.message
 
     no_match_raw = timing_service.analyze(
         CareerTimingRequest(

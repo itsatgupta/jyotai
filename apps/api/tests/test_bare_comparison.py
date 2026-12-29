@@ -173,7 +173,7 @@ def test_bare_question_after_an_unsupported_first_turn_asks_which_area(
     service: ConsultationService,
 ) -> None:
     first = service.respond(_request("Tell me something nice"))
-    assert first.analysis is not None and not first.analysis.answers
+    assert first.analysis is None and first.status == "clarification"  # NEXT-V192: friendly
     _assert_clarification(service.respond(_request("2027 or 2028?", first.state.consultation_id)))
 
 
@@ -196,12 +196,15 @@ def test_after_a_non_career_turn_a_bare_question_asks_which_area(
     assert _comparison_years(answered) == (2027, 2028)
 
 
-def test_a_named_non_career_comparison_still_says_no_method(
+def test_a_named_non_career_comparison_gets_the_areas_answer(  # NEXT-V192
     service: ConsultationService,
 ) -> None:
     first = service.respond(_request("What does my chart say about wealth?"))
     reply = service.respond(
         _request("Is 2028 better for my wealth than 2027?", first.state.consultation_id)
     )
-    assert reply.status == "unsupported"
-    assert reply.reply == "No approved comparison method is active for this domain."
+    assert reply.analysis is not None
+    (intent,) = reply.analysis.routing.intents
+    assert intent.domain is QuestionDomain.WEALTH
+    assert intent.time_range is not None
+    assert (intent.time_range.start_date.year, intent.time_range.end_date.year) == (2027, 2028)
