@@ -7,6 +7,7 @@ letter of the reader's name, so its logger is silenced below errors.
 """
 
 import logging
+from collections.abc import Sequence
 from functools import lru_cache
 from itertools import zip_longest
 from pathlib import Path
@@ -15,6 +16,8 @@ from typing import Final
 from fontTools.ttLib import TTFont
 from fpdf import FPDF
 from fpdf.enums import XPos, YPos
+from fpdf.image_datastructures import ImageCache, RasterImageInfo
+from fpdf.image_parsing import preload_image
 from fpdf.outline import OutlineSection
 
 from astrologer.common.brand import APP_NAME
@@ -29,6 +32,7 @@ from astrologer.composition.horoscope_models import (
     HoroscopeDocument,
     PeriodCard,
     ReadingBlock,
+    Section,
     SubheadingBlock,
     TableBlock,
     TextBlock,
@@ -39,10 +43,11 @@ logging.getLogger("fpdf").setLevel(logging.ERROR)
 logging.getLogger("fontTools").setLevel(logging.ERROR)
 
 _FONTS: Final = Path(__file__).parent.parent / "assets" / "fonts"
-# The owner's logo and poster, sized for the page (NEXT-V180; apps/web/public/brand has them whole).
+# The owner's poster, sized for the page (NEXT-V180; apps/web/public/brand has it whole), and the
+# wordmark for a dark and a light ground (NEXT-V181; made by apps/web/scripts/brand/wordmark.mjs).
 _BRAND: Final = Path(__file__).parent.parent / "assets" / "brand"
-_LOGO: Final = _BRAND / "logo-wide.jpg"
-_LOGO_RATIO: Final = 209 / 700
+_WORDMARK_ON_DARK: Final = _BRAND / "wordmark-on-dark.png"
+_WORDMARK_ON_LIGHT: Final = _BRAND / "wordmark-on-light.png"
 _COVER_ART: Final = _BRAND / "cover-art.jpg"
 _POSTER: Final = _BRAND / "consultation-poster.jpg"
 _POSTER_RATIO: Final = 825 / 720
@@ -59,8 +64,10 @@ _SOFT: Final[Colour] = (250, 245, 234)
 _NOW: Final[Colour] = (253, 232, 196)
 _MARGIN: Final = 14.0
 _WIDTH: Final = 210 - 2 * _MARGIN
-_TOP: Final = 27.0
-_BOTTOM: Final = 20.0
+# The wordmark's width on the cover, in mm: about 13 mm letters across most of the page.
+_COVER_WORDMARK: Final = 150.0
+_TOP: Final = 24.0
+_BOTTOM: Final = 17.0
 _STRIPE: Final[Colour] = (253, 250, 244)
 _GOLD: Final[Colour] = (201, 143, 43)
 _CREAM: Final[Colour] = (255, 246, 224)
@@ -142,6 +149,15 @@ def can_show(text: str) -> bool:
     return all(ord(letter) in _letters() for letter in text)
 
 
+@lru_cache(maxsize=2)
+def _wordmark(path: Path) -> RasterImageInfo:
+    """The wordmark, unpacked once for the life of the process: a transparent picture takes
+    longer to unpack than the rest of the cover to draw.  It holds nothing of the reader's."""
+    _, _, info = preload_image(ImageCache(), path)
+    assert isinstance(info, RasterImageInfo)
+    return info
+
+
 class _Pdf(FPDF):
     def __init__(self, document: HoroscopeDocument) -> None:
         super().__init__(format="A4", unit="mm")
@@ -160,21 +176,27 @@ class _Pdf(FPDF):
         self.set_title(document.title)
         self.set_author(APP_NAME)
         self.set_lang(document.language)
-        self.leading = 1.75 if hindi else 1.5
+        self.leading = 1.66 if hindi else 1.42
         # The space above and below a table row's text (Devanagari's own lines are taller).
         self.above = 0.3 if hindi else 0.8
+        for path in (_WORDMARK_ON_DARK,) * self.cover_pages + (_WORDMARK_ON_LIGHT,):
+            info = RasterImageInfo(_wordmark(path))
+            info.update(i=len(self.image_cache.images) + 1, usages=0)
+            self.image_cache.images[str(path)] = info
         # Each word's width in points of size 1, for this PDF only (nothing outlives the request).
         self._widths: dict[tuple[str, str], float] = {}
+        # A text's lines, asked for once to find its height and again to draw it.
+        self._lines: dict[tuple[str, float, float, str], list[str]] = {}
 
     def header(self) -> None:
         if self.page_no() <= self.cover_pages:
             return
-        self.image(_LOGO, x=_MARGIN, y=8, w=40)
+        self.image(_WORDMARK_ON_LIGHT, x=_MARGIN, y=7, w=62)
         self.ink(9, colour=_MUTED)
-        self.set_xy(_MARGIN, 11.5)
+        self.set_xy(_MARGIN, 8.5)
         self.cell(_WIDTH, 5, self.document.title, align="R")
         self.set_draw_color(*_GOLD)
-        self.line(_MARGIN, 22, _MARGIN + _WIDTH, 22)
+        self.line(_MARGIN, 18.5, _MARGIN + _WIDTH, 18.5)
         self.set_xy(_MARGIN, _TOP)
 
     def footer(self) -> None:
@@ -217,6 +239,13 @@ class _Pdf(FPDF):
         return self._widths[key] * self.font_size
 
     def lines(self, text: str, width: float) -> list[str]:
+        """``text`` in lines that fit a cell ``width`` wide (see ``_break``)."""
+        key = (self.font_style, self.font_size, width, text)
+        if key not in self._lines:
+            self._lines[key] = self._break(text, width)
+        return self._lines[key]
+
+    def _break(self, text: str, width: float) -> list[str]:
         """``text`` in lines that fit a cell ``width`` wide, broken at its spaces.  fpdf2's own
         ``multi_cell`` shapes a line again for each of its letters, which took most of the time
         a PDF needs; here each word is shaped once.  A word too long for a line is broken where
@@ -253,8 +282,9 @@ class _Pdf(FPDF):
             self.add_page()
 
 
-def _heading(pdf: _Pdf, text: str) -> None:
-    pdf.room_for(50)
+def _heading(pdf: _Pdf, text: str, room: float = 50) -> None:
+    """A section's title, on a page with ``room`` mm left for what must stand with it."""
+    pdf.room_for(room)
     if pdf.get_y() > _TOP + 1:
         pdf.ln(6)
     pdf.start_section(text)
@@ -266,12 +296,15 @@ def _heading(pdf: _Pdf, text: str) -> None:
     pdf.ln(4)
 
 
+def _in_short_height(pdf: _Pdf, sentences: tuple[str, ...]) -> float:
+    return 6 + pdf.line_height(10) + pdf.text_height(" ".join(sentences), 10.5, _WIDTH - 12)
+
+
 def _in_short(pdf: _Pdf, name: str, sentences: tuple[str, ...]) -> None:
     """The section's "In short", on a soft ground with a gold edge."""
     if not sentences:
         return
-    text, inner = " ".join(sentences), _WIDTH - 12
-    height = 6 + pdf.line_height(10) + pdf.text_height(text, 10.5, inner)
+    text, height = " ".join(sentences), _in_short_height(pdf, sentences)
     pdf.room_for(height)
     top = pdf.get_y()
     pdf.set_fill_color(*_SOFT)
@@ -287,17 +320,54 @@ def _in_short(pdf: _Pdf, name: str, sentences: tuple[str, ...]) -> None:
 _TABLE_SIZE: Final = 9.2
 
 
+_TABLE_SIDE: Final = 1.6
+_HALVES_GAP: Final = 6.0
+
+
+def _halves(block: TableBlock) -> bool:
+    """A long table of few columns stands in two halves, side by side (NEXT-V181)."""
+    return len(block.columns) <= 4 and len(block.rows) >= 12
+
+
+def _column_widths(block: TableBlock, width: float) -> list[float]:
+    return [width * part / sum(block.widths) for part in block.widths]
+
+
 def _table_height(pdf: _Pdf, block: TableBlock) -> float:
-    """About the height of ``block`` (one line a row, two for the headings)."""
-    return (len(block.rows) + 2) * (pdf.line_height(_TABLE_SIZE) + 2 * pdf.above)
+    """The height of ``block``, with every row but the headings on one line."""
+    halves = _halves(block)
+    widths = _column_widths(block, (_WIDTH - _HALVES_GAP) / 2 if halves else _WIDTH)
+    pdf.ink(_TABLE_SIZE, bold=True)
+    head = max(
+        len(pdf.lines(name, width - 2 * _TABLE_SIDE))
+        for name, width in zip(block.columns, widths, strict=True)
+    )
+    rows = (len(block.rows) + 1) // 2 if halves else len(block.rows)
+    return (head + rows) * pdf.line_height(_TABLE_SIZE) + (rows + 1) * 2 * pdf.above + 3
 
 
 def _table(pdf: _Pdf, block: TableBlock) -> None:
+    if not _halves(block):
+        _rows(pdf, block, block.rows, _MARGIN, _WIDTH)
+        pdf.ln(3)
+        return
+    pdf.room_for(_table_height(pdf, block))
+    top, width, middle = pdf.get_y(), (_WIDTH - _HALVES_GAP) / 2, (len(block.rows) + 1) // 2
+    _rows(pdf, block, block.rows[:middle], _MARGIN, width)
+    bottom = pdf.get_y()
+    pdf.set_y(top)
+    _rows(pdf, block, block.rows[middle:], _MARGIN + width + _HALVES_GAP, width)
+    pdf.set_y(max(bottom, pdf.get_y()) + 3)
+
+
+def _rows(
+    pdf: _Pdf, block: TableBlock, rows: Sequence[tuple[str, ...]], start: float, wide: float
+) -> None:
     """Drawn here: fpdf2's own table shapes each cell again and again (see ``lines``)."""
-    size, side, above = _TABLE_SIZE, 1.6, pdf.above
+    size, side, above = _TABLE_SIZE, _TABLE_SIDE, pdf.above
     pdf.ink(size)
     height = pdf.line_height(size)
-    widths = [_WIDTH * width / sum(block.widths) for width in block.widths]
+    widths = _column_widths(block, wide)
 
     def row(cells: tuple[str, ...], *, head: bool = False, striped: bool = False) -> None:
         pdf.ink(size, bold=head, colour=_ACCENT if head else _INK)
@@ -310,23 +380,71 @@ def _table(pdf: _Pdf, block: TableBlock) -> None:
             if not head:
                 row(block.columns, head=True)
                 pdf.ink(size)
-        top, left = pdf.get_y(), _MARGIN
+        top, left = pdf.get_y(), start
         if head or striped:
             pdf.set_fill_color(*(_SOFT if head else _STRIPE))
-            pdf.rect(_MARGIN, top, _WIDTH, tall, style="F")
+            pdf.rect(start, top, wide, tall, style="F")
         for cell, width in zip(lines, widths, strict=True):
             for index, line in enumerate(cell):
                 pdf.set_xy(left + side, top + above + index * height)
                 pdf.cell(width - 2 * side, height, line)
             left += width
         pdf.set_draw_color(*(_GOLD if head else _LINE))
-        pdf.line(_MARGIN, top + tall, _MARGIN + _WIDTH, top + tall)
+        pdf.line(start, top + tall, start + wide, top + tall)
         pdf.set_xy(_MARGIN, top + tall)
 
     row(block.columns, head=True)
-    for index, cells in enumerate(block.rows):
+    for index, cells in enumerate(rows):
         row(cells, striped=index % 2 == 1)
-    pdf.ln(3)
+
+
+_CONTENTS_ROW: Final = 9.5
+
+
+def _contents_height(entries: int) -> float:
+    return 16 + entries * _CONTENTS_ROW + 6
+
+
+def _height(pdf: _Pdf, block: Block) -> float:
+    """About the height of ``block``, for the ones a section can open with."""
+    match block:
+        case TextBlock():
+            return pdf.text_height(block.text, 8.5 if block.small else 10, _WIDTH) + 1.5
+        case TableBlock():
+            return _table_height(pdf, block)
+        case SubheadingBlock():
+            return 2 + pdf.text_height(block.text, 12, _WIDTH, bold=True)
+        case ReadingBlock():
+            return _reading_height(pdf, block)
+        case BirthBlock():
+            values = (pdf.text_height(v, 10, _WIDTH - 52) for v in block.values_as_entered)
+            return sum(values) + 2
+        case _:
+            return 24.0
+
+
+def _opening(pdf: _Pdf, section: Section) -> float:
+    """NEXT-V181: a section follows the one before it on the same page, but its title, its
+    summary and its first table (or first other content) are not parted."""
+    height = 24.0 + (_in_short_height(pdf, section.in_short) + 4 if section.in_short else 0)
+    for block in section.blocks:
+        height += _height(pdf, block)
+        if not isinstance(block, TextBlock | SubheadingBlock):
+            break
+    return height
+
+
+def _section(pdf: _Pdf, section: Section) -> None:
+    whole_page = pdf.h - _TOP - _BOTTOM
+    _heading(pdf, section.heading, min(_opening(pdf, section), whole_page))
+    _in_short(pdf, pdf.document.in_short, section.in_short)
+    for block, after in zip_longest(section.blocks, section.blocks[1:]):
+        if isinstance(block, SubheadingBlock) and after is not None:
+            pdf.room_for(_height(pdf, block) + _height(pdf, after))  # A title stays with its text.
+        below = 0.0
+        if isinstance(block, ChartsBlock):
+            below = sum(_height(pdf, other) for other in section.blocks if other is not block)
+        _draw(pdf, block, below)
 
 
 def _birth(pdf: _Pdf, block: BirthBlock) -> None:
@@ -344,7 +462,7 @@ def _birth(pdf: _Pdf, block: BirthBlock) -> None:
 
 def _draw_chart(pdf: _Pdf, chart: ChartDrawing, left: float, top: float, side: float) -> None:
     unit, half = side / 400, max(12.0, side / 8)
-    size = side / 9.4 if side > 70 else side / 8.2
+    size = side / 9.4 if side > 70 else side / 7.6
     pdf.set_draw_color(*_ACCENT)
     pdf.set_line_width(0.25)
     pdf.set_fill_color(*_SOFT)
@@ -366,26 +484,31 @@ def _draw_chart(pdf: _Pdf, chart: ChartDrawing, left: float, top: float, side: f
             pdf.ink(size * 0.75, bold=True, colour=_ACCENT)
             centred(chart.lagna, 200, 40)
         count = len(house.planets)
-        pdf.ink(size * (1 if count < 4 else 0.85), bold=True)
+        pdf.ink(size * (1 if count < 4 else 0.85 if side > 70 else 0.8), bold=True)
         for planet, place in zip(house.planets, _places(house.number, count), strict=True):
             centred(planet, *place)
 
 
-def _charts(pdf: _Pdf, block: ChartsBlock) -> None:
+def _charts(pdf: _Pdf, block: ChartsBlock, below: float) -> None:
+    """One chart, or rows of three.  The rows share a page with what stands under them (``below``
+    mm): the charts take the size that leaves room for it (NEXT-V181)."""
     per_row = 1 if len(block.charts) == 1 else 3
-    side = 102.0 if per_row == 1 else (_WIDTH - 10) / 3
     title = pdf.line_height(10) if block.charts[0].title else 0.0
+    rows = -(-len(block.charts) // per_row)
+    space = (pdf.h - _BOTTOM - pdf.get_y() - below) / rows - title - 4
+    side = 102.0 if per_row == 1 else max(44.0, min(54.0, space))
+    gap = (_WIDTH - per_row * side) / 2
     for first in range(0, len(block.charts), per_row):
         pdf.room_for(side + title + 6)
         top = pdf.get_y()
         for index, chart in enumerate(block.charts[first : first + per_row]):
-            left = _MARGIN + index * (side + 5) if per_row > 1 else (210 - side) / 2
+            left = _MARGIN + index * (side + gap) if per_row > 1 else (210 - side) / 2
             pdf.ink(10, bold=True)
             pdf.set_xy(left, top)
             if chart.title:
                 pdf.cell(side, title, chart.title, align="C")
             _draw_chart(pdf, chart, left, top + title + 1, side)
-        pdf.set_xy(_MARGIN, top + title + side + 5)
+        pdf.set_xy(_MARGIN, top + title + side + 3)
 
 
 def _card(pdf: _Pdf, card: PeriodCard, left: float, top: float, width: float, row: float) -> None:
@@ -438,39 +561,70 @@ def _yoga(pdf: _Pdf, block: YogaBlock) -> None:
     pdf.ln(2.5)
 
 
-def _reading(pdf: _Pdf, block: ReadingBlock) -> None:
-    label = f"{block.label} · {block.reviewed_on}" if block.reviewed_on else block.label
+def _label(block: ReadingBlock) -> str:
+    return f"{block.label} · {block.reviewed_on}" if block.reviewed_on else block.label
+
+
+def _label_beside(pdf: _Pdf, block: ReadingBlock) -> bool:
+    """Whether the label fits on the title's own line, at its right (NEXT-V181)."""
+    if not block.heading:
+        return False
+    pdf.ink(8, bold=True)
+    label = _words_width(pdf, _label(block))
+    pdf.ink(10, bold=True)
+    return label + _words_width(pdf, block.heading) + 8 <= _WIDTH - 8
+
+
+def _words_width(pdf: _Pdf, text: str) -> float:
+    words = text.split()
+    return sum(map(pdf.word_width, words)) + (len(words) - 1) * pdf.word_width(" ")
+
+
+def _reading_height(pdf: _Pdf, block: ReadingBlock) -> float:
     inner = _WIDTH - 8
-    height = 4 + pdf.text_height(block.text, 10, inner) + pdf.text_height(label, 8, inner)
+    height = 1 + pdf.text_height(block.text, 10, inner)
+    if not _label_beside(pdf, block):
+        height += pdf.text_height(_label(block), 8, inner, bold=True)
     if block.heading:
         height += pdf.text_height(block.heading, 10, inner, bold=True)
     height += sum(pdf.text_height(period, 9, inner) for period in block.periods)
-    pdf.room_for(min(height, 200))
+    return min(height, 200)
+
+
+def _reading(pdf: _Pdf, block: ReadingBlock) -> None:
+    label = _label(block)
+    beside = _label_beside(pdf, block)
+    pdf.room_for(_reading_height(pdf, block))
     page, top = pdf.page, pdf.get_y()
     pdf.ln(1)
+    if beside:
+        pdf.ink(8, bold=True, colour=_ACCENT)
+        pdf.set_x(_MARGIN + 4)
+        pdf.cell(_WIDTH - 8, pdf.line_height(10), label, align="R")
     if block.heading:
         pdf.write_text(block.heading, 10, bold=True, indent=4)
     pdf.write_text(block.text, 10, indent=4)
     for period in block.periods:
         pdf.write_text(period, 9, indent=4)
-    pdf.write_text(label, 8, bold=True, colour=_ACCENT, indent=4)
+    if not beside:
+        pdf.write_text(label, 8, bold=True, colour=_ACCENT, indent=4)
     if pdf.page == page:
         pdf.set_draw_color(*_ACCENT)
         pdf.set_line_width(0.7)
         pdf.line(_MARGIN + 1, top + 1, _MARGIN + 1, pdf.get_y())
         pdf.set_line_width(0.2)
-    pdf.ln(3)
+    pdf.ln(2.4)
 
 
-def _draw(pdf: _Pdf, block: Block) -> None:
+def _draw(pdf: _Pdf, block: Block, below: float) -> None:
     match block:
         case TextBlock():
+            pdf.room_for(pdf.text_height(block.text, 8.5 if block.small else 10, _WIDTH))
             pdf.write_text(
                 block.text, 8.5 if block.small else 10, colour=_MUTED if block.small else _INK
             )
             pdf.ln(1.5)
         case SubheadingBlock():
-            pdf.room_for(40)
             pdf.ln(1)
             pdf.write_text(block.text, 12, bold=True)
             pdf.ln(1)
@@ -479,7 +633,7 @@ def _draw(pdf: _Pdf, block: Block) -> None:
         case BirthBlock():
             _birth(pdf, block)
         case ChartsBlock():
-            _charts(pdf, block)
+            _charts(pdf, block, below)
         case DashaBlock():
             _dasha(pdf, block)
         case YogaBlock():
@@ -489,7 +643,7 @@ def _draw(pdf: _Pdf, block: Block) -> None:
 
 
 def _cover(pdf: _Pdf, cover: Cover) -> None:
-    """The poster's artwork without its lettering, the name and the birth details, the logo."""
+    """The poster's artwork without its lettering, the wordmark, the name and the birth details."""
     pdf.add_page()
     pdf.set_auto_page_break(False)
     pdf.image(_COVER_ART, x=0, y=0, w=210, h=297)
@@ -502,13 +656,14 @@ def _cover(pdf: _Pdf, cover: Cover) -> None:
                 width, pdf.line_height(size), line, align="C", new_x=XPos.LMARGIN, new_y=YPos.NEXT
             )
 
-    pdf.set_y(110)
-    centred(pdf.document.title, 28, bold=True)
+    pdf.image(_WORDMARK_ON_DARK, x=(210 - _COVER_WORDMARK) / 2, y=112, w=_COVER_WORDMARK)
+    pdf.set_y(138)
+    centred(pdf.document.title, 26, bold=True)
     if cover.name_as_entered:
         pdf.ln(2)
         centred(cover.name_as_entered, 18)
     pdf.ln(3)
-    centred(cover.tagline, 11, width=92)
+    centred(cover.tagline, 11, width=130)
     pdf.set_y(203)
     for name, value in zip(cover.names, cover.values_as_entered, strict=True):
         top = pdf.get_y()
@@ -521,10 +676,7 @@ def _cover(pdf: _Pdf, cover: Cover) -> None:
         for line in pdf.lines(value, 76):
             pdf.set_x(107)
             pdf.cell(76, height, line, new_x=XPos.LMARGIN, new_y=YPos.NEXT)
-    pdf.image(_LOGO, x=65, y=250, w=80)
-    pdf.set_draw_color(*_GOLD)
-    pdf.rect(65, 250, 80, 80 * _LOGO_RATIO)
-    pdf.set_y(279)
+    pdf.set_y(276)
     centred(pdf.document.made_by, 9, width=150)
     pdf.set_auto_page_break(True, _BOTTOM)
 
@@ -533,17 +685,17 @@ def _contents(pdf: FPDF, outline: list[OutlineSection]) -> None:
     """The contents page: each section with its page, both of them links."""
     assert isinstance(pdf, _Pdf)
     pdf.write_text(pdf.document.contents, 18, bold=True, colour=_ACCENT)
-    pdf.ln(4)
+    pdf.ln(3)
     pdf.set_draw_color(*_LINE)
     for entry in outline:
         link = pdf.add_link(page=entry.page_number)
         pdf.ink(12)
         pdf.set_x(_MARGIN)
-        pdf.cell(_WIDTH - 20, 12, entry.name, link=link)
+        pdf.cell(_WIDTH - 20, _CONTENTS_ROW, entry.name, link=link)
         pdf.ink(12, bold=True, colour=_ACCENT)
         pdf.cell(
             20,
-            12,
+            _CONTENTS_ROW,
             str(entry.page_number),
             align="R",
             link=link,
@@ -571,22 +723,31 @@ def _consultation(pdf: _Pdf, offer: Consultation) -> None:
         pdf.write_text(line, 10)
 
 
+# Room for the lines after the birth details: the method, and a name the fonts cannot show.
+_TRAILING: Final = 18.0
+
+
 def render_horoscope(document: HoroscopeDocument) -> bytes:
     """The PDF's bytes: the cover, the contents, the sections and the consultation page."""
     pdf = _Pdf(document)
     if document.cover is not None:
         _cover(pdf, document.cover)
     pdf.add_page()
+    first, *rest = document.sections
+    # NEXT-V181: the birth details stand under the contents.  The contents are written last, when
+    # the pages are known, in the space left for them; details too long for the page follow it.
+    space = _contents_height(len(document.sections) + (document.consultation is not None))
+    start = pdf.get_y()
+    together = start + space + _opening(pdf, first) + _TRAILING <= pdf.h - _BOTTOM
+    if together:
+        pdf.set_y(start + space)
+        _section(pdf, first)
+        pdf.set_y(start)
     pdf.insert_toc_placeholder(_contents, pages=1)
-    for index, section in enumerate(document.sections):
-        if section.new_page and index:
+    for section in rest if together else document.sections:
+        if section.new_page and pdf.get_y() > _TOP + 1:
             pdf.add_page()
-        _heading(pdf, section.heading)
-        _in_short(pdf, document.in_short, section.in_short)
-        for block, after in zip_longest(section.blocks, section.blocks[1:]):
-            if isinstance(block, SubheadingBlock) and isinstance(after, TableBlock):
-                pdf.room_for(_table_height(pdf, after) + 14)  # A table stays with its title.
-            _draw(pdf, block)
+        _section(pdf, section)
     if document.consultation is not None:
         _consultation(pdf, document.consultation)
     return bytes(pdf.output())

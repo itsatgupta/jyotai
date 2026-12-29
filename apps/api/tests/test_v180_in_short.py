@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from pypdf import PdfReader
 
 from astrologer.application import in_short
+from astrologer.application.horoscope_render import _WORDMARK_ON_DARK, _WORDMARK_ON_LIGHT
 from astrologer.application.personal_consultation import NO_CONTACT, consultation_page
 from astrologer.common.config import Settings
 from astrologer.composition.children_guard import child_wording_violation
@@ -193,6 +194,10 @@ def test_the_owner_approved_every_part_and_only_its_texts() -> None:
     assert {"Contents", "Email"} <= {english for english, _ in waiting}
 
 
+def _png_height(path: Path) -> int:
+    return int.from_bytes(path.read_bytes()[20:24], "big")
+
+
 # --- the PDF --------------------------------------------------------------------------------------
 
 
@@ -215,21 +220,56 @@ def test_the_pdf_has_a_cover_contents_with_right_pages_and_the_offer_last(langua
     outline = reader.outline
     assert len(outline) == 10
     listed = [int(n) for n in re.findall(r"(\d+)$", pages[1], re.MULTILINE)]
-    listed.remove(2)  # The contents page's own number.
     starts = [reader.get_destination_page_number(entry) + 1 for entry in outline]
-    assert listed[:10] == starts and starts == sorted(starts) and starts[-1] == len(pages)
-    # The poster (and its taglines) is on the last page alone; the logo is on every page.
+    windows = [listed[at : at + 10] for at in range(len(listed))]  # Beside the birth details.
+    assert starts in windows and starts == sorted(starts) and starts[-1] == len(pages)
+    # The poster (and its taglines) is on the last page alone; the wordmark is on every page.
     images = [
         {str(x["/Height"]) for x in page["/Resources"]["/XObject"].values()}
         for page in reader.pages
     ]
-    assert all("209" in found for found in images)
+    wordmarks = [str(_png_height(path)) for path in (_WORDMARK_ON_DARK, _WORDMARK_ON_LIGHT)]
+    assert wordmarks[0] in images[0] and all(wordmarks[1] in found for found in images[1:])
     assert [index for index, found in enumerate(images) if "825" in found] == [len(pages) - 1]
     assert "consult@example.org" in pages[-1] and "+919000000000" in pages[-1].replace(" ", "")
     links = str([a.get_object() for a in reader.pages[-1]["/Annots"]])
     assert "https://wa.me/919000000000" in links and "mailto:consult@example.org" in links
     if language == "en":
         assert sum(page.count("In short") for page in pages) == 9
+
+
+@pytest.mark.parametrize("language", ["en", "hi"])
+@pytest.mark.parametrize("birth", BIRTHS, ids=[birth[0] for birth in BIRTHS])
+def test_a_typical_pdf_has_at_most_fourteen_full_pages(
+    birth: tuple[str, str, float, float], language: str
+) -> None:
+    """NEXT-V181: the birth details stand on the contents page, the D1 chart on the page after it,
+    all ten sections are there, and no page before the poster's holds only a few lines."""
+    body = {"birth_input": _birth(birth), "as_of": AS_OF, "language": language}
+    reply = TestClient(create_app(Settings(plain_words_enabled=True, _env_file=None))).post(
+        "/api/v1/horoscope/pdf", json=body
+    )
+    reader = PdfReader(io.BytesIO(reply.content))
+    starts = [reader.get_destination_page_number(entry) + 1 for entry in reader.outline]
+    assert len(starts) == 10 and starts[:4] == [2, 3, 4, 5]
+    assert len(reader.pages) <= 14
+    for number, page in enumerate(reader.pages[1:-1], 2):
+        lines = [line for line in page.extract_text().splitlines() if line.strip()]
+        assert len(lines) >= 10, (number, lines)
+
+
+def test_the_divisional_charts_and_their_table_share_one_page_whatever_the_name() -> None:
+    body = {
+        "birth_input": {**_birth(BIRTHS[0]), "display_name": "N" * 100, "place_name": "P " * 100},
+        "as_of": AS_OF,
+    }
+    reply = TestClient(create_app(Settings(_env_file=None))).post(
+        "/api/v1/horoscope/pdf", json=body
+    )
+    assert reply.status_code == 200
+    reader = PdfReader(io.BytesIO(reply.content))
+    starts = [reader.get_destination_page_number(entry) for entry in reader.outline]
+    assert starts[3] == starts[2] + 1
 
 
 def test_the_offer_leaves_out_a_missing_or_malformed_contact() -> None:
