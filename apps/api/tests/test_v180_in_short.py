@@ -185,13 +185,14 @@ def test_applying_the_sheet_records_the_ticked_parts_and_no_other_text(tmp_path:
 
 
 def test_the_owner_approved_every_part_and_only_its_texts() -> None:
-    """NEXT-V181 step 0 (Atul, 2026-12-29): two words of the PDF were not on the sheet."""
+    """NEXT-V181 step 0 (Atul, 2026-12-29): two words of the PDF were not on the sheet;
+    the owner approved them later that day (NEXT-V183 step 0), so no text waits."""
     from astrologer.knowledge import hindi_review
 
     listed = {text for texts in in_short_review.parts().values() for text in texts}
     waiting = {t for part in hindi_review.sections() for t in hindi_review.new_texts(part)}
-    assert not listed & waiting
-    assert {"Contents", "Email"} <= {english for english, _ in waiting}
+    assert not {"Contents", "Email"} & {english for english, _ in listed}
+    assert not waiting
 
 
 def _png_height(path: Path) -> int:

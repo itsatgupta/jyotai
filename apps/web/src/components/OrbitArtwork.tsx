@@ -8,15 +8,33 @@ export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
   const [dragging, setDragging] = useState(false);
   const [resetVersion, setResetVersion] = useState(0);
   const activePointer = useRef<{ id: number; angle: number | null } | null>(null);
+  const [inView, setInView] = useState(true);
+  const [tabHidden, setTabHidden] = useState(() => document.hidden);
+  const wheel = useRef<HTMLDivElement>(null);
   const autoPlaying = autoEnabled && !reducedMotion && !dragging;
+  // NEXT-V183: nobody sees it turn off-screen or in a hidden tab, so it costs nothing there.
+  const running = autoPlaying && inView && !tabHidden;
 
   useEffect(() => {
     const preference = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     if (!preference) return;
-    const update = () => setReducedMotion(preference.matches);
+    const update = () => { activePointer.current = null; setDragging(false); setReducedMotion(preference.matches); };
     preference.addEventListener?.("change", update);
     return () => preference.removeEventListener?.("change", update);
   }, []);
+
+  useEffect(() => {
+    const update = () => setTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", update);
+    return () => document.removeEventListener("visibilitychange", update);
+  }, []);
+
+  useEffect(() => {
+    if (!wheel.current || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver((entries) => setInView(entries[entries.length - 1].isIntersecting));
+    observer.observe(wheel.current);
+    return () => observer.disconnect();
+  }, [reducedMotion]);
 
   function pointerAngle(event: PointerEvent<HTMLDivElement>): number | null {
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -73,10 +91,7 @@ export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
     const angle = (index * 15 - 90) * Math.PI / 180;
     return { x: 280 + 251 * Math.cos(angle), y: 280 + 251 * Math.sin(angle) };
   });
-  return <><div className={`orbit-art ${compact ? "orbit-art-compact" : ""}`} role="group" tabIndex={0} aria-label={t("Decorative zodiac wheel")} aria-describedby="orbit-instructions" data-auto-rotation={autoPlaying ? "playing" : "paused"} data-dragging={dragging} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={handleKey}>
-    <span className="orbit-instructions" id="orbit-instructions">{t("Drag or swipe to rotate. Left and right arrow keys rotate by 15 degrees; Home resets. This artwork does not represent chart calculations.")}</span>
-    <div className="orbit-manual" style={{ transform: `rotate(${rotation}deg)` }}><div key={resetVersion} className="orbit-auto" style={{ animationPlayState: autoPlaying ? "running" : "paused" }}>
-    <svg viewBox="0 0 560 560" aria-hidden="true" focusable="false">
+  const drawing = <svg viewBox="0 0 560 560" aria-hidden="true" focusable="false">
       <defs>
         <radialGradient id="preview-sun"><stop className="orbit-stop-sun-0"/><stop offset=".36" className="orbit-stop-sun-1"/><stop offset=".8" className="orbit-stop-sun-2"/><stop offset="1" className="orbit-stop-sun-3"/></radialGradient>
         <linearGradient id="preview-ring" x1="0" y1="0" x2="1" y2="1"><stop className="orbit-stop-ring-0"/><stop offset=".48" className="orbit-stop-ring-1"/><stop offset="1" className="orbit-stop-ring-2"/></linearGradient>
@@ -100,11 +115,17 @@ export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
       <path d="M280 236v88M236 280h88M249 249l62 62M311 249l-62 62" className="orbit-sun-rays"/>
       <circle cx="280" cy="280" r="18" className="orbit-sun-core"/>
       <path d="M280 7v9M280 544v9M7 280h9M544 280h9" className="orbit-ticks"/>
-    </svg>
+    </svg>;
+  // NEXT-V183: with reduced motion the wheel is a still picture, with nothing to turn it.
+  if (reducedMotion) return <div className={`orbit-art orbit-still ${compact ? "orbit-art-compact" : ""}`} role="img" aria-label={t("Decorative zodiac wheel")} data-auto-rotation="paused">{drawing}</div>;
+  return <><div ref={wheel} className={`orbit-art ${compact ? "orbit-art-compact" : ""}`} role="group" tabIndex={0} aria-label={t("Decorative zodiac wheel")} aria-describedby="orbit-instructions" data-auto-rotation={running ? "playing" : "paused"} data-dragging={dragging} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={handleKey}>
+    <span className="orbit-instructions" id="orbit-instructions">{t("Drag or swipe to rotate. Left and right arrow keys rotate by 15 degrees; Home resets. This artwork does not represent chart calculations.")}</span>
+    <div className="orbit-manual" style={{ transform: `rotate(${rotation}deg)` }}><div key={resetVersion} className="orbit-auto" style={{ animationPlayState: running ? "running" : "paused" }}>
+    {drawing}
     </div></div>
   </div><div className="orbit-controls" role="group" aria-label={t("Decorative wheel controls")}>
     <button type="button" onClick={() => setRotation((current) => current - 15)} aria-label={t("Rotate wheel anticlockwise 15 degrees")}>↶</button>
-    <button type="button" onClick={() => setAutoEnabled((enabled) => !enabled)} disabled={reducedMotion} aria-label={t(autoPlaying ? "Pause automatic wheel rotation" : "Play automatic wheel rotation")}><span aria-hidden="true">{autoPlaying ? "Ⅱ" : "▶\uFE0E"}</span> {t(autoPlaying ? "Pause" : "Play")}</button>
+    <button type="button" onClick={() => setAutoEnabled((enabled) => !enabled)} aria-label={t(autoPlaying ? "Pause automatic wheel rotation" : "Play automatic wheel rotation")}><span aria-hidden="true">{autoPlaying ? "Ⅱ" : "▶\uFE0E"}</span> {t(autoPlaying ? "Pause" : "Play")}</button>
     <button type="button" onClick={() => setRotation((current) => current + 15)} aria-label={t("Rotate wheel clockwise 15 degrees")}>↷</button>
     <button type="button" onClick={reset} aria-label={t("Reset decorative wheel rotation")}>{t("Reset")}</button>
   </div></>;

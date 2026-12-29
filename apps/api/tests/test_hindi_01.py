@@ -489,6 +489,8 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V170,
         NEW_IN_V180,
         NEW_IN_V181,
+        NEW_IN_V182,
+        NEW_IN_V183,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -496,7 +498,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # added (NEXT-V143), both on 2026-12-26, and the 82 of NEXT-V150 (NEXT-V160 step 0).
     # NEXT-V160 added the 18 texts of the house lords, signed off on 2026-12-28 (NEXT-V170 step 0).
     # NEXT-V170's 26 were signed off on 2026-12-29 (NEXT-V180 step 0), and the 101 of NEXT-V180's
-    # sheet the same day (NEXT-V181 step 0); its two words that were not on that sheet wait.
+    # sheet the same day (NEXT-V181 step 0); the last 14 also that day (NEXT-V183 step 0).
     assert {part: count for part, count in fresh.items() if count} == WAITING
     # NEXT-V180: the seven texts of the old hero and sidebar (H1).
     # Approved texts no longer in the app: five of the About page and the old labels (H1), one note
@@ -511,7 +513,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # the capitals of the breadcrumb (H1).
     gone = {"H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9, "H2": 4, "H4": 1, "H5": 7 + 4}
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1795
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 1816
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -617,9 +619,13 @@ NEW_IN_V180: dict[str, int] = {"H1": 8, "H8": 93}
 # NEXT-V181: the name in Hindi, the hero's and the sidebar's sentence, approved in its brief
 # (Atul, 2026-12-29).
 NEW_IN_V181: dict[str, int] = {"H1": 3}
-# "Contents" and "Email" in the PDF: in use, not on the sheet the owner approved; and the tab's
-# "Free Vedic birth chart" (NEXT-V181); the labels of the home page's wheel (NEXT-V182).
-WAITING: dict[str, int] = {"H1": 12, "H7": 2}
+# Signed off on 2026-12-29 (NEXT-V183 step 0): "Contents" and "Email" in the PDF (NEXT-V180), the
+# tab's "Free Vedic birth chart" (NEXT-V181) and the labels of the home page's wheel (NEXT-V182).
+NEW_IN_V182: dict[str, int] = {"H1": 12, "H7": 2}
+# NEXT-V183: "What you get" on the home page, approved in its brief (Atul, 2026-12-29).
+NEW_IN_V183: dict[str, int] = {"H1": 7}
+# No text waits for the owner's sign-off.
+WAITING: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
