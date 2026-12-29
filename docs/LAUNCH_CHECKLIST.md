@@ -47,7 +47,7 @@ Engineering has nothing left to do that does not wait for one of these. **Closed
 | What | Waits for |
 | --- | --- |
 | Sign off the new texts of 1.8.0: `docs/review/in-short-sheet.md`, Parts A, B and C | Atul |
-| Set `CONSULT_WHATSAPP`, `CONSULT_EMAIL` and `OWNER_FEEDBACK_EMAIL` on Vercel, then redeploy, and the first two on Render for the PDF; until then "Personal consultation" says that contact details are not available yet | Atul |
+| **Closed 2026-12-29:** the contacts. All three are set on Vercel, the PDF's last page has its contact from Render, and both are live | — |
 | Blanks of the legal texts (operator, contacts, retention, under-18 position, liability), then the full notice in the app and a version name without "draft" | Atul, then engineering |
 | Lawyer: a second person's birth details (matching), the horoscope PDF, the links to WhatsApp and email (`docs/legal/DATA_INVENTORY.md`, flags) | The owner's lawyer |
 | Item 4 (the label of item 23), item 9 (the summary of the test-user round), item 5 (an optional synthetic Jagannatha Hora chart) | Atul |
