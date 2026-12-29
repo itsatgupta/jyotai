@@ -1,22 +1,39 @@
-/* NEXT-V180: the owner's logo and the poster's artwork (public/brand/). Colours from the theme tokens only. */
-.integrated-app .preview-brand { display: block; padding: 0 0 26px; }
-.brand-logo { display: block; width: 100%; max-width: 200px; height: auto; border-radius: 10px; }
-.about-logo { display: block; width: 100%; max-width: 420px; height: auto; border-radius: 14px; }
+/* NEXT-V180, NEXT-V181: the wordmark, the poster's artwork behind the hero (public/brand/). Colours from the theme tokens only. */
+.wordmark { display: block; flex: none; aspect-ratio: 1912 / 234; width: auto; }
+.wordmark-from { stop-color: var(--ui-wordmark-from); }
+.wordmark-to { stop-color: var(--ui-wordmark-to); }
+/* The column is wide enough for a wordmark with 20 px letters; it is never drawn smaller. */
+.preview-app.integrated-app { grid-template-columns: 294px minmax(0, 1fr); }
+.integrated-app .preview-brand { display: block; padding: 0 0 34px 12px; }
+.brand-wordmark { height: 29px; }
+.about-wordmark { height: clamp(36px, 6vw, 60px); max-width: 100%; margin: 6px 0 26px; }
+.integrated-app .topbar-trail { font-size: 13px; letter-spacing: .02em; color: var(--ui-text); }
 .preview-app.integrated-app[data-preview-theme] .brand-hero { min-height: 460px; background: linear-gradient(90deg, var(--brand-night) 0%, var(--brand-night) 34%, transparent 74%), var(--brand-night) url("/brand/poster-art.webp") right top / auto 185% no-repeat; box-shadow: var(--shadow); }
-.brand-hero .hero-copy { max-width: 640px; }
-.preview-hero.brand-hero h1 { max-width: 12em; font-size: clamp(36px, 4.4vw, 60px); letter-spacing: -.02em; line-height: 1.12; }
-.brand-hero .hero-copy > p { max-width: 420px; color: var(--parchment-100); }
+.brand-hero .hero-copy { max-width: 700px; }
+.brand-hero .hero-copy > .hero-name { max-width: none; margin: 14px 0 0; color: var(--amber-300); font: 500 clamp(60px, 7.4vw, 108px)/1.05 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif; letter-spacing: -.02em; white-space: nowrap; }
+:lang(hi) .brand-hero .hero-copy > .hero-name { font-size: clamp(56px, 6.6vw, 96px); line-height: 1.35; letter-spacing: 0; }
+.preview-hero.brand-hero h1 { max-width: 17em; margin: 14px 0 16px; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.01em; line-height: 1.22; }
+.brand-hero .hero-copy > p { max-width: 460px; color: var(--parchment-100); }
 .brand-hero .hero-kicker { color: var(--amber-200); letter-spacing: .12em; font-size: 11px; }
 .brand-hero .hero-cta > span { color: var(--parchment-100); font-size: 12px; }
+@media (max-width: 1120px) {
+  .preview-app.integrated-app { grid-template-columns: 262px minmax(0, 1fr); }
+  .integrated-app .preview-brand { padding-left: 4px; }
+}
 @media (max-width: 820px) {
-  .integrated-app .preview-brand { display: inline-block; padding: 0; }
-  .brand-logo { width: 148px; }
+  .preview-app.integrated-app { display: block; }
+  .integrated-app .preview-brand { display: inline-block; padding: 4px 0 0; }
+  .brand-wordmark { height: 26px; }
+  .integrated-app .topbar-trail:empty { display: none; }
+  .integrated-app .topbar-actions { margin-left: auto; }
 }
 @media (max-width: 600px) {
   /* The star stands clear of the badge's edge (contrast). */
   .integrated-app .profile-monogram span { top: -13px; right: -10px; }
   .preview-app.integrated-app[data-preview-theme] .brand-hero { min-height: 0; background: linear-gradient(180deg, transparent 0, transparent 90px, color-mix(in srgb, var(--brand-night) 88%, transparent) 210px, var(--brand-night) 100%), var(--brand-night) url("/brand/poster-art.webp") center top / 100% auto no-repeat; }
   .brand-hero .hero-copy { padding: 136px 24px 34px; }
-  .preview-hero.brand-hero h1 { font-size: clamp(32px, 9.4vw, 42px); }
+  .brand-hero .hero-copy > .hero-name { font-size: clamp(50px, 16vw, 72px); }
+  :lang(hi) .brand-hero .hero-copy > .hero-name { font-size: clamp(46px, 14.5vw, 66px); }
+  .preview-hero.brand-hero h1 { font-size: clamp(24px, 6.8vw, 30px); }
   .brand-hero .hero-copy > p { font-size: 14px; }
 }

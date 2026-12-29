@@ -439,7 +439,6 @@ def _transit_section(transits: TransitsResponse, word: _Words) -> Section:
 
     return Section(
         heading="Current transits",
-        new_page=True,
         in_short=transits_in_short(
             transits.date_label,
             {item.body: (item.sign, item.house_from_moon) for item in transits.highlighted},
@@ -497,7 +496,6 @@ def _house_lords_section(house_lords: HouseLordsResponse, word: _Words) -> Secti
     lords = house_lords.lords
     return Section(
         heading="Your house lords",
-        new_page=True,
         in_short=house_lords_in_short(
             [[item for item in lord.readings if item.reading_id in shown] for lord in lords]
         ),
@@ -564,7 +562,6 @@ def _readings_section(
             blocks.append(TextBlock(text=AREA_NONE.format(area=name)))
     return Section(
         heading="What the texts say for your chart",
-        new_page=True,
         in_short=collection_in_short(areas, [item for items in groups for item in items]),
         blocks=tuple(blocks),
     )

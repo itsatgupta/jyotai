@@ -39,7 +39,24 @@ for (const [device, viewport] of [["desktop", { width: 1440, height: 900 }], ["p
     await loaded("home");
     await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(150);
     await shot(page, `home-${device}-${theme}`);
-    if (theme === "light") await shot(page.locator(".preview-brand"), `logo-${device}`);
+    await shot(page.locator(".preview-brand"), `wordmark-${device}-${theme}`);
+    // NEXT-V181: the wordmark's size and contrast, the large name, no breadcrumb, the tab's title.
+    const mark = await page.locator(".preview-brand svg").boundingBox();
+    check(mark && mark.height >= (device === "desktop" ? 28 : 22) && mark.x < 60 && mark.y < 60, `${at}: the wordmark is ${JSON.stringify(mark)}`);
+    const contrast = await page.evaluate(() => {
+      const canvas = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+      const rgba = (colour) => { canvas.clearRect(0, 0, 1, 1); canvas.fillStyle = colour; canvas.fillRect(0, 0, 1, 1); return [...canvas.getImageData(0, 0, 1, 1).data]; };
+      const light = (c) => c.slice(0, 3).map((v) => { const x = v / 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      let node = document.querySelector(".preview-brand"); let ground = [0, 0, 0, 0];
+      while (node && ground[3] < 255) { ground = rgba(getComputedStyle(node).backgroundColor); node = node.parentElement; }
+      const g = light(ground);
+      return [...document.querySelectorAll(".preview-brand svg stop")].map((stop) => { const s = light(rgba(getComputedStyle(stop).stopColor)); return (Math.max(s, g) + 0.05) / (Math.min(s, g) + 0.05); });
+    });
+    check(contrast.length >= 2 && contrast.every((ratio) => ratio >= 3), `${at}: wordmark contrast ${contrast}`);
+    check((await page.locator(".hero-name").innerText()) === L("AstroAtul"), `${at}: the hero's name`);
+    check(parseFloat(await page.locator(".hero-name").evaluate((node) => getComputedStyle(node).fontSize)) >= 40, `${at}: the hero's name is small`);
+    check((await page.title()).startsWith("AstroAtul · "), `${at}: the tab's title`);
+    check(!/PERSONAL ATLAS|WELCOME/.test(await page.locator("body").innerText()), `${at}: the breadcrumb`);
     await page.locator(".consultation-offer").scrollIntoViewIfNeeded();
     await shot(page.locator(".consultation-offer"), `consultation-${device}-${theme}`);
     await page.goto(`${base}#about`); await page.waitForTimeout(300);

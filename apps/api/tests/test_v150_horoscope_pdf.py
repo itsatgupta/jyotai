@@ -275,7 +275,7 @@ def test_no_birth_detail_reaches_a_log(
     logged = caplog.text + " ".join(str(record.args) for record in caplog.records)
     for private in ("1990", "10:30", "28.6139", "77.209", "Synthetic-Place-Q", "Kolkata", name):
         assert private not in logged, private
-    text = PdfReader(io.BytesIO(reply.content)).pages[2].extract_text()
+    text = PdfReader(io.BytesIO(reply.content)).pages[1].extract_text()
     assert ("letters this PDF cannot show" in text) is (not can_show(name))
 
 

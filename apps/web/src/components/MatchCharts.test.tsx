@@ -140,6 +140,7 @@ describe("Match two charts in the app", () => {
     fireEvent.click(entry);
     expect(await screen.findByRole("heading", { name: MATCH_HEADING })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("link", { name: /Match two charts/ })).toHaveAttribute("aria-current", "page"));
-    expect(screen.getByText(/MATCH TWO CHARTS/)).toBeInTheDocument();
+    expect(document.querySelector(".preview-topbar")).toHaveTextContent("Match two charts");
+    expect(document.title).toBe("AstroAtul · Match two charts");
   });
 });

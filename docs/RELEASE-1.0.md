@@ -1,5 +1,16 @@
 # JyotAI 1.0 to 1.8
 
+## Release 1.8.1 (tag `v1.8.1`)
+
+2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.
+
+- **The name is the first thing seen:** a clean gold "ASTROATUL" wordmark in the header, on the About page and on every PDF page; "AstroAtul"
+  (एस्ट्रोअतुल) large on the home page; new icons, tab titles and share image.
+- **Plain words on the home page**, in both languages. The technical method is on the About page.
+- **A shorter PDF:** 12 to 14 pages for most charts, 15 for the busiest, instead of 17, with every section kept and made as fast as before.
+- Benchmark **v62**: only the PDF's pages change. Every safety count is 0.
+- The owner's sign-off of 1.8.0's texts is recorded. Three short texts wait for a tick (`docs/HANDOVER.md`, open items).
+
 ## Release 1.8.0 (tag `v1.8.0`)
 
 2026-12-29. No Anthropic call. No calculation, rule, reading or guard changed.
@@ -10,7 +21,7 @@
 - **"Personal consultation"** on the home page, the About page and the PDF's last page: a human service, apart from the app's answers.
 - A new PDF: cover, contents, running header and footer, larger birth chart, clearer tables.
 - Benchmark **v61**: 413 of 646 replies gain a summary, 16 of 16 PDFs their new pages; nothing else of v60 changes. Every safety count is 0.
-- New texts are drafts in use, for the owner's sign-off: `docs/review/in-short-sheet.md`.
+- New texts: `docs/review/in-short-sheet.md`, approved by the owner on 2026-12-29.
 
 ## Release 1.7.0 (tag `v1.7.0`)
 
