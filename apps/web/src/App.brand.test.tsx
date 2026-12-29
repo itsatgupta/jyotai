@@ -33,6 +33,20 @@ describe("the brand and the home page", () => {
     expect(document.title).toBe("AstroAtul · निःशुल्क वैदिक जन्म कुंडली");
   });
 
+  it("turns the decorative zodiac wheel in the hero, with a pause, in both languages (NEXT-V182)", () => {
+    render(<App />);
+    const wheel = document.querySelector(".brand-hero .orbit-art") as HTMLElement;
+    expect(wheel).toHaveAccessibleName("Decorative zodiac wheel");
+    expect(wheel).toHaveAccessibleDescription(/does not represent chart calculations/);
+    expect(wheel).toHaveAttribute("data-auto-rotation", "playing");
+    fireEvent.click(screen.getByRole("button", { name: "Pause automatic wheel rotation" }));
+    expect(wheel).toHaveAttribute("data-auto-rotation", "paused");
+    fireEvent.click(screen.getByRole("button", { name: /हिंदी|हिन्दी/ }));
+    expect(wheel).toHaveAccessibleName("सजावटी राशिचक्र");
+    expect(document.querySelector(".orbit-controls")?.textContent).not.toMatch(/[A-Za-z]/);
+    for (const button of document.querySelectorAll(".orbit-controls button")) expect(button.getAttribute("aria-label")).not.toMatch(/[A-Za-z]/);
+  });
+
   it("keeps the method on the About page, under the wordmark", async () => {
     window.location.hash = "#about";
     render(<App />);

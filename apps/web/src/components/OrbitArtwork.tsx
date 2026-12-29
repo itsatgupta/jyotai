@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { t } from "../lib/i18n";
 
 export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
   const [rotation, setRotation] = useState(0);
@@ -72,8 +73,8 @@ export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
     const angle = (index * 15 - 90) * Math.PI / 180;
     return { x: 280 + 251 * Math.cos(angle), y: 280 + 251 * Math.sin(angle) };
   });
-  return <><div className={`orbit-art ${compact ? "orbit-art-compact" : ""}`} role="group" tabIndex={0} aria-label="Decorative zodiac wheel" aria-describedby="orbit-instructions" data-auto-rotation={autoPlaying ? "playing" : "paused"} data-dragging={dragging} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={handleKey}>
-    <span className="orbit-instructions" id="orbit-instructions">Drag or swipe to rotate. Left and right arrow keys rotate by 15 degrees; Home resets. This artwork does not represent chart calculations.</span>
+  return <><div className={`orbit-art ${compact ? "orbit-art-compact" : ""}`} role="group" tabIndex={0} aria-label={t("Decorative zodiac wheel")} aria-describedby="orbit-instructions" data-auto-rotation={autoPlaying ? "playing" : "paused"} data-dragging={dragging} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={handleKey}>
+    <span className="orbit-instructions" id="orbit-instructions">{t("Drag or swipe to rotate. Left and right arrow keys rotate by 15 degrees; Home resets. This artwork does not represent chart calculations.")}</span>
     <div className="orbit-manual" style={{ transform: `rotate(${rotation}deg)` }}><div key={resetVersion} className="orbit-auto" style={{ animationPlayState: autoPlaying ? "running" : "paused" }}>
     <svg viewBox="0 0 560 560" aria-hidden="true" focusable="false">
       <defs>
@@ -101,10 +102,10 @@ export function OrbitArtwork({ compact = false }: { compact?: boolean }) {
       <path d="M280 7v9M280 544v9M7 280h9M544 280h9" className="orbit-ticks"/>
     </svg>
     </div></div>
-  </div><div className="orbit-controls" role="group" aria-label="Decorative wheel controls">
-    <button type="button" onClick={() => setRotation((current) => current - 15)} aria-label="Rotate wheel anticlockwise 15 degrees" title="Rotate anticlockwise">↶</button>
-    <button type="button" onClick={() => setAutoEnabled((enabled) => !enabled)} disabled={reducedMotion} aria-label={autoPlaying ? "Pause automatic wheel rotation" : "Play automatic wheel rotation"} title={reducedMotion ? "Automatic rotation is off for reduced motion" : autoPlaying ? "Pause rotation" : "Play rotation"}>{autoPlaying ? "Ⅱ Pause" : "▶ Play"}</button>
-    <button type="button" onClick={() => setRotation((current) => current + 15)} aria-label="Rotate wheel clockwise 15 degrees" title="Rotate clockwise">↷</button>
-    <button type="button" onClick={reset} aria-label="Reset decorative wheel rotation" title="Reset rotation">Reset</button>
+  </div><div className="orbit-controls" role="group" aria-label={t("Decorative wheel controls")}>
+    <button type="button" onClick={() => setRotation((current) => current - 15)} aria-label={t("Rotate wheel anticlockwise 15 degrees")}>↶</button>
+    <button type="button" onClick={() => setAutoEnabled((enabled) => !enabled)} disabled={reducedMotion} aria-label={t(autoPlaying ? "Pause automatic wheel rotation" : "Play automatic wheel rotation")}><span aria-hidden="true">{autoPlaying ? "Ⅱ" : "▶\uFE0E"}</span> {t(autoPlaying ? "Pause" : "Play")}</button>
+    <button type="button" onClick={() => setRotation((current) => current + 15)} aria-label={t("Rotate wheel clockwise 15 degrees")}>↷</button>
+    <button type="button" onClick={reset} aria-label={t("Reset decorative wheel rotation")}>{t("Reset")}</button>
   </div></>;
 }

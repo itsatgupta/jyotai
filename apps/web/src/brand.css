@@ -8,14 +8,30 @@
 .brand-wordmark { height: 29px; }
 .about-wordmark { height: clamp(36px, 6vw, 60px); max-width: 100%; margin: 6px 0 26px; }
 .integrated-app .topbar-trail { font-size: 13px; letter-spacing: .02em; color: var(--ui-text); }
-.preview-app.integrated-app[data-preview-theme] .brand-hero { min-height: 460px; background: linear-gradient(90deg, var(--brand-night) 0%, var(--brand-night) 34%, transparent 74%), var(--brand-night) url("/brand/poster-art.webp") right top / auto 185% no-repeat; box-shadow: var(--shadow); }
+.preview-app.integrated-app[data-preview-theme] .brand-hero { min-height: 460px; background: linear-gradient(90deg, var(--brand-night) calc(100% - 1.62 * var(--wheel)), transparent calc(100% - .6 * var(--wheel))), var(--brand-night) url("/brand/poster-art.webp") right calc(-.863 * var(--wheel)) top / auto calc(3.235 * var(--wheel)) no-repeat; box-shadow: var(--shadow); }
 .brand-hero .hero-copy { max-width: 700px; }
+/* NEXT-V182: the zodiac wheel, centred on the eclipse of the artwork, which is sized with it. */
+.brand-hero { --wheel: 404px; }
+.preview-hero.brand-hero .hero-art { top: calc(.047 * var(--wheel)); right: calc(.058 * var(--wheel)); width: var(--wheel); transform: none; }
+.preview-hero.brand-hero .hero-art::before { content: ""; position: absolute; inset: 1%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--brand-night) 10%, transparent) 42%, color-mix(in srgb, var(--brand-night) 66%, transparent) 56%, color-mix(in srgb, var(--brand-night) 54%, transparent) 64%, transparent 71%); }
+.brand-hero .orbit-art { position: relative; touch-action: pan-y; } /* a swipe up or down still scrolls the page */
+.brand-hero .orbit-glyph { fill: var(--amber-50); font-size: 25px; }
+.preview-hero.brand-hero .orbit-controls { bottom: -56px; background: color-mix(in srgb, var(--brand-night) 82%, transparent); }
 .brand-hero .hero-copy > .hero-name { max-width: none; margin: 14px 0 0; color: var(--amber-300); font: 500 clamp(60px, 7.4vw, 108px)/1.05 'Playfair Display', 'Noto Serif Devanagari', Georgia, serif; letter-spacing: -.02em; white-space: nowrap; }
 :lang(hi) .brand-hero .hero-copy > .hero-name { font-size: clamp(56px, 6.6vw, 96px); line-height: 1.35; letter-spacing: 0; }
 .preview-hero.brand-hero h1 { max-width: 17em; margin: 14px 0 16px; font-size: clamp(26px, 2.6vw, 36px); letter-spacing: -.01em; line-height: 1.22; }
 .brand-hero .hero-copy > p { max-width: 460px; color: var(--parchment-100); }
 .brand-hero .hero-kicker { color: var(--amber-200); letter-spacing: .12em; font-size: 11px; }
 .brand-hero .hero-cta > span { color: var(--parchment-100); font-size: 12px; }
+@media (max-width: 1420px) {
+  .brand-hero { --wheel: 320px; }
+  .brand-hero .hero-copy > p { max-width: 400px; }
+}
+/* No room beside the text: the wheel stands under it. */
+@media (max-width: 1260px) {
+  .preview-app.integrated-app[data-preview-theme] .brand-hero { display: block; min-height: 0; background: radial-gradient(circle at 50% calc(100% - 200px), color-mix(in srgb, var(--saffron-600) 45%, transparent), transparent 260px), var(--brand-night); }
+  .preview-hero.brand-hero .hero-art { position: relative; top: auto; right: auto; bottom: auto; left: auto; width: min(var(--wheel), 78vw); margin: 0 auto 80px; }
+}
 @media (max-width: 1120px) {
   .preview-app.integrated-app { grid-template-columns: 262px minmax(0, 1fr); }
   .integrated-app .preview-brand { padding-left: 4px; }
@@ -31,6 +47,7 @@
   /* The star stands clear of the badge's edge (contrast). */
   .integrated-app .profile-monogram span { top: -13px; right: -10px; }
   .preview-app.integrated-app[data-preview-theme] .brand-hero { min-height: 0; background: linear-gradient(180deg, transparent 0, transparent 90px, color-mix(in srgb, var(--brand-night) 88%, transparent) 210px, var(--brand-night) 100%), var(--brand-night) url("/brand/poster-art.webp") center top / 100% auto no-repeat; }
+  .brand-hero { --wheel: 290px; }
   .brand-hero .hero-copy { padding: 136px 24px 34px; }
   .brand-hero .hero-copy > .hero-name { font-size: clamp(50px, 16vw, 72px); }
   :lang(hi) .brand-hero .hero-copy > .hero-name { font-size: clamp(46px, 14.5vw, 66px); }
