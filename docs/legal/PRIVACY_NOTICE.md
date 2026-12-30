@@ -4,8 +4,8 @@
 > confirmation kept by the owner). **Changed since (NEXT-MATCHING-01, 2026-12-13):** a second person's birth details
 > for "Match two charts" (sections "What we use" to "Who else receives it", and the version); and (NEXT-V150, 2026-12-28) "Download my
 > horoscope (PDF)" ("Why we use it", "How long we keep it", "Your choices and rights" and the version); and (NEXT-V170, 2026-12-28) the links
-> "Personal consultation" and "Send feedback" ("Links to WhatsApp and email" and the version); the app's
-> short form also gained "What AstroAtul does not do", three points this notice already made; **all three flagged for the
+> "Personal consultation" and "Send feedback" ("Links to WhatsApp and email" and the version); and (NEXT-VISITS, 2026-12-30) the count of visits ("Who else receives it" and the version); the app's
+> short form also gained "What AstroAtul does not do", three points this notice already made; **all four flagged for the
 > owner's lawyer** (`docs/legal/DATA_INVENTORY.md`, open points).
 > Written by engineering from the code as it stands (`docs/legal/DATA_INVENTORY.md`), for India's
 > Digital Personal Data Protection Act 2023. Bracketed items `[…]` are still for the owner to
@@ -77,8 +77,9 @@ do not use it for advertising or profiling.
   data. The view is off for visitors: when it is turned on, this line replaces the line above
   and the app asks every browser to agree again.]
 
-No one else receives your data. We use no analytics, advertising or tracking tools and no
-cookies.
+No one else receives your data. We count how many times the site is opened, as one total number kept
+in a database at Upstash; it holds nothing about who opened it, and Upstash is sent nothing about you.
+We use no other analytics, no advertising or tracking tools and no cookies.
 
 ## Links to WhatsApp and email
 
@@ -106,4 +107,4 @@ consultations are arranged directly and are not part of the app. [How long the o
 
 If this notice changes in a way that matters, the app asks for your agreement again.
 
-Version: privacy-notice-draft-2026-12-28b (NEXT-V170: the links to WhatsApp and email, which open on the reader's own device and store nothing; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-12-28 (NEXT-V150: the horoscope PDF, made on request and sent only to the reader's own browser; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.
+Version: privacy-notice-draft-2026-12-30 (NEXT-VISITS: the count of visits, one total with nothing about the visitor; every browser is asked to agree again once; flagged for the owner's lawyer). Before it: privacy-notice-draft-2026-12-28b (NEXT-V170: the links to WhatsApp and email, which open on the reader's own device and store nothing; every browser is asked to agree again once; flagged for the owner's lawyer). Earlier: privacy-notice-draft-2026-12-28 (NEXT-V150: the horoscope PDF, made on request and sent only to the reader's own browser; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-12-13 (NEXT-MATCHING-01: a second person's birth details for "Match two charts"; every browser is asked to agree again once; flagged for the owner's lawyer), privacy-notice-draft-2026-11-29b (NEXT-EXPLAIN-01: keyed-fingerprint wording) and privacy-notice-draft-2026-11-29.

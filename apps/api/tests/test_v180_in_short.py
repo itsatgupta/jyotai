@@ -193,8 +193,11 @@ def test_the_owner_approved_every_part_and_only_its_texts() -> None:
     waiting = {t for part in hindi_review.sections() for t in hindi_review.new_texts(part)}
     assert not {"Contents", "Email"} & {english for english, _ in listed}
     # NEXT-V192: the owner approved every text of NEXT-VOICE too, and on 2026-12-30 the two of the
-    # GeoNames credit (NEXT-TAP), so none waits.
-    assert waiting == set()
+    # GeoNames credit (NEXT-TAP). Only the two of the visit count wait (NEXT-VISITS).
+    assert len(waiting) == 2
+    assert {hindi for english, hindi in waiting if english.startswith("Visits")} == {
+        "विज़िट: {count}"
+    }
 
 
 def _png_height(path: Path) -> int:

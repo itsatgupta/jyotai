@@ -28,6 +28,8 @@
 }
 /* NEXT-V170: the version, and the links to WhatsApp and email. */
 .footer-notes { display: grid; gap: 6px; }
+/* NEXT-VISITS: the last line of the page. */
+.preview-footer .visit-count { order: 6; width: 100%; margin: 0; font-size: 10px; line-height: 1.5; text-align: center; color: var(--ui-muted); }
 .preview-footer .footer-notes .footer-disclaimer { margin: 0; }
 .app-version { color: var(--ui-muted); font-weight: 400; letter-spacing: 0; }
 .about-card .service-links { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 12px 0; }

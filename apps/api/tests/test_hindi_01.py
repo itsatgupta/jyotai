@@ -519,8 +519,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
     # lines whose names were quotations (H5).
     # NEXT-V192: technical lines worded plainly (H1, H2), suggested questions quoted in
     # English (H3) and voice lines replaced (H9).
+    # NEXT-VISITS: the privacy notice's line on analytics, reworded (H1).
     gone = {
-        "H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8 + 19,
+        "H1": 5 + 4 + 2 + 2 + 6 + 2 + 1 + 7 + 9 + 8 + 19 + 1,
         "H2": 4 + 2,
         "H3": 14,
         "H4": 1,
@@ -528,7 +529,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         "H9": 7,
     }
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2389
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2388
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -657,8 +658,8 @@ NEW_IN_V192: dict[str, int] = {"H1": 29, "H2": 3, "H3": 29, "H9": 251, "H10": 13
 # NEXT-TAP, signed off on 2026-12-30: the heading and the line of the GeoNames credit on the About
 # page (H1).
 NEW_IN_TAP: dict[str, int] = {"H1": 2}
-# No Hindi text waits for the owner.
-WAITING: dict[str, int] = {}
+# NEXT-VISITS: the footer's visit count, and the line of the privacy notice that names it (H1).
+WAITING: dict[str, int] = {"H1": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

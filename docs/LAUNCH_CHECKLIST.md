@@ -86,7 +86,7 @@ matches the app's. Differences between `docs/legal/PRIVACY_NOTICE.md` and the ap
    profiling; preferences stay in the browser until deleted; withdrawing consent; and the sections on the operator and contact, legal rights, children, and changes.
 4. Three details are shorter in the app: the 30 minutes run from the last question, a server restart ends them
    sooner, and the request logs also record the result.
-5. The consent version is still named a draft (now `privacy-notice-draft-2026-12-28b`). Renaming it would ask every browser to
+5. The consent version is still named a draft (now `privacy-notice-draft-2026-12-30`). Renaming it would ask every browser to
    agree again. A code comment in `privacy.ts` also still says draft.
 
 **Still blank in the legal texts** (bracketed): the operator's name and address, the privacy contact and grievance

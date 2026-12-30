@@ -31,6 +31,7 @@ from astrologer.api.matching import router as matching_router
 from astrologer.api.timing import router as timing_router
 from astrologer.api.transits import router as transits_router
 from astrologer.api.vargas import router as vargas_router
+from astrologer.api.visits import router as visits_router
 from astrologer.api.yogas import router as yogas_router
 from astrologer.application.plain_words_panel import PlainWordsPanel
 from astrologer.astrology.dasha import VimshottariDashaEngine
@@ -159,6 +160,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(yogas_router)
     app.include_router(transits_router)
     app.include_router(vargas_router)
+    app.include_router(visits_router)
     return app
 
 

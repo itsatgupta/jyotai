@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
+import { countVisit } from "./lib/visits";
 import "./theme/tokens.css";
 import "./styles.css";
 import "./premium.css";
@@ -15,5 +16,7 @@ import "./brand.css";
 
 // NEXT-TAP: Safari on iPhones shows :active only on a page that listens for touches.
 document.addEventListener("touchstart", () => undefined, { passive: true });
+
+countVisit();
 
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);

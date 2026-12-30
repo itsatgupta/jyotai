@@ -101,6 +101,8 @@ export const api = {
   vargas: (birth_input: BirthInput) => post<VargasResponse>("/api/v1/vargas", withLanguage({ birth_input }), undefined, previewHeaders()),
   transits: (birth_input: BirthInput, date?: string) =>
     post<TransitsResponse>("/api/v1/transits", withLanguage({ birth_input, ...(date ? { date } : {}) }), undefined, previewHeaders()),
+  // NEXT-VISITS: one more visit; the total so far, or null when visits are not counted.
+  visit: () => post<{ count: number | null }>("/api/v1/visits", {}),
   // NEXT-LAUNCH-02 ("Delete my data"): delete this browser's consultation state on the server.
   forgetConsultations: (consultation_ids: string[]) =>
     post<{ status: "deleted" }>("/api/v1/consultation/forget", { consultation_ids }),

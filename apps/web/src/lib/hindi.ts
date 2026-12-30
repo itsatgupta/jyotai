@@ -689,12 +689,14 @@ export const HINDI: Record<string, string> = {
   "Send feedback": "प्रतिक्रिया भेजें",
   "A free community service": "एक निःशुल्क सामुदायिक सेवा",
   "Version": "संस्करण",
+  // NEXT-VISITS: the last line of the footer.
+  "Visits: {count}": "विज़िट: {count}",
   "Welcome": "स्वागत",
   "On 28 Dec 2026 he gave a reading of his own for one more placement, the lord of the tenth house in the seventh house. The reading is his, not the classical text's. Its wording was written with AI from what he decided.": "28 दिसंबर 2026 को उन्होंने एक और स्थिति, 7वें भाव में 10वें भाव के स्वामी, के लिए अपनी व्याख्या दी। यह व्याख्या उनकी है, शास्त्रीय ग्रंथ की नहीं। इसके शब्द उनके निर्णय के आधार पर AI से लिखे गए हैं।",
   "Links to WhatsApp and email": "WhatsApp और ईमेल के लिंक",
   "Read more about your data and the disclaimer": "आपके डेटा और अस्वीकरण के बारे में और पढ़ें",
   "What AstroAtul does not do": "एस्ट्रोअतुल क्या नहीं करता",
-  "No AI provider receives your data: the AI writing layer is switched off. AstroAtul uses no analytics, tracking or cookies. “Delete my data” cannot remove the logs or place searches that these providers keep under their own policies.": "आपका डेटा किसी AI प्रदाता को नहीं मिलता: AI लेखन की परत बंद है। एस्ट्रोअतुल कोई एनालिटिक्स, ट्रैकिंग या कुकी इस्तेमाल नहीं करता। “मेरा डेटा हटाएँ” उन लॉग या स्थान-खोजों को नहीं हटा सकता जो ये प्रदाता अपनी नीतियों के अनुसार रखते हैं।",
+  "No AI provider receives your data: the AI writing layer is switched off. AstroAtul counts how many times the site is opened, as one total with nothing about who opened it; it uses no other analytics, and no tracking or cookies. “Delete my data” cannot remove the logs or place searches that these providers keep under their own policies.": "आपका डेटा किसी AI प्रदाता को नहीं मिलता: AI लेखन की परत बंद है। एस्ट्रोअतुल केवल यह गिनता है कि साइट कितनी बार खोली गई: एक कुल संख्या, जिसमें यह नहीं होता कि किसने खोली। इसके अलावा वह कोई एनालिटिक्स, ट्रैकिंग या कुकी इस्तेमाल नहीं करता। “मेरा डेटा हटाएँ” उन लॉग या स्थान-खोजों को नहीं हटा सकता जो ये प्रदाता अपनी नीतियों के अनुसार रखते हैं।",
   "“Personal consultation” and “Send feedback”, where they are shown, open WhatsApp or your email app on your own device with a short message, which you can change before you send it. AstroAtul puts no birth details in it, sends nothing itself and keeps nothing. What you send goes to AstroAtul's owner through WhatsApp or your email provider, under their own terms.": "“व्यक्तिगत परामर्श” और “प्रतिक्रिया भेजें”, जहाँ वे दिखते हैं, आपके अपने डिवाइस पर WhatsApp या ईमेल ऐप को एक छोटे संदेश के साथ खोलते हैं, जिसे भेजने से पहले आप बदल सकते हैं। एस्ट्रोअतुल उसमें कोई जन्म-विवरण नहीं डालता, स्वयं कुछ नहीं भेजता और कुछ नहीं रखता। आप जो भेजते हैं, वह WhatsApp या आपके ईमेल प्रदाता के माध्यम से, उनकी अपनी शर्तों के अनुसार, एस्ट्रोअतुल के संचालक को मिलता है।",
   // NEXT-V181: the name in the hero, the home page's plain words, the tab's title.
   "AstroAtul": "एस्ट्रोअतुल",
