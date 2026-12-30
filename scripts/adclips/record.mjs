@@ -29,7 +29,11 @@ const FPS = 30;
 const LENGTH = { min: 8, max: 20 };
 
 /** Invented; no real person's. The name says so on screen. */
-const BIRTH = { name: "Sample", date: "1994-08-17", time: "10:25", place: "Jaipur" };
+const BIRTH = { name: "Sample", date: "1994-08-17", time: "10:25", place: "Jaipur", label: "Jaipur, Rajasthan, India" };
+/** Never to be seen in a clip: a line that contradicts the readings above it, or "धनवान् (धनवान्)". */
+const NO_READING = ["No approved reading is available for this area yet", "इस क्षेत्र के लिए अभी कोई स्वीकृत पाठ उपलब्ध नहीं है"];
+const IN_SHORT = /^(In short|संक्षेप में)$/;
+const REPEATED_BRACKET = /(?<![\p{L}\p{M}\p{N}])([\p{L}\p{M}\p{N}]+)\s*\(\s*\1\s*\)/gu;
 
 const sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
@@ -52,6 +56,9 @@ function pageTools() {
   const BUSY = ".section-status:not(.error), .field-status, .astro-view-pending, [aria-busy=true]";
   window.adclips = {
     busy: [],
+    noReading: [],
+    /** Whether anything on the page, in view or not, is still being fetched. */
+    loading: () => [...document.querySelectorAll(BUSY)].some((item) => item.getBoundingClientRect().height > 0),
     ring(x, y) {
       const ring = document.createElement("div");
       ring.style.cssText = `position:fixed;left:${x - 24}px;top:${y - 24}px;width:48px;height:48px;border-radius:50%;pointer-events:none;z-index:2147483647;background:rgba(192,86,20,.32);border:2.5px solid rgba(255,255,255,.95);box-shadow:0 0 0 2px rgba(150,60,10,.75),0 3px 12px rgba(0,0,0,.35)`;
@@ -77,6 +84,11 @@ function pageTools() {
     for (const item of document.querySelectorAll(BUSY)) {
       const box = item.getBoundingClientRect();
       if (box.height && box.bottom > 0 && box.top < window.innerHeight) { window.adclips.busy.push([Date.now(), (item.innerText || item.className).slice(0, 60)]); break; }
+    }
+    // The chart page has a card for each area; one without a reading may say so, but not in a clip.
+    for (const item of document.querySelectorAll(".insight-card:not(.insight-match)")) {
+      const box = item.getBoundingClientRect();
+      if (box.bottom > 0 && box.top < window.innerHeight) { window.adclips.noReading.push(Date.now()); break; }
     }
     requestAnimationFrame(watch);
   };
@@ -105,6 +117,7 @@ class Studio {
       if (!url.pathname.startsWith("/api/")) return;
       studio.calls.push(`${response.status()} ${url.pathname}`);
       if (response.status() >= 400) studio.problems.push(`${response.status()} ${url.pathname}`);
+      if (url.pathname === "/api/v1/consultation") response.text().then((body) => { studio.models = [...new Set([...body.matchAll(/"model_id":\s*("[^"]*"|null)/g)].map(([, id]) => id))]; }).catch(() => undefined);
     });
     await page.goto(BASE, { waitUntil: "networkidle" });
     await page.evaluate(() => document.fonts.ready);
@@ -156,6 +169,37 @@ class Studio {
 
   type(text, delay = 55) { return this.page.keyboard.type(text, { delay }); }
 
+  /** The suggestion with the expected label, wherever it stands in the list. */
+  async placeOption() {
+    const options = this.page.locator(".location-results button");
+    await options.first().waitFor({ timeout: 30_000 });
+    const labels = await options.locator("span").allInnerTexts();
+    const at = labels.indexOf(BIRTH.label);
+    if (at < 0) throw new Error(`"${BIRTH.label}" is not offered: ${labels.join(" | ")}`);
+    if (at > 0) this.problems.push(`"${BIRTH.label}" is number ${at + 1} in the list`);
+    return options.nth(at);
+  }
+
+  /** The place that was picked is the one shown, and picking it opened nothing. */
+  async checkPlace() {
+    const chosen = await this.page.locator("#birth-profile .location-confirmation").innerText();
+    const zone = await this.page.locator("#birth-profile .advanced-grid input").first().inputValue();
+    if (!chosen.endsWith(BIRTH.label) || zone !== "Asia/Kolkata") throw new Error(`wrong place: ${chosen}, ${zone}`);
+    if (await this.page.locator("#birth-profile .advanced-details").evaluate((item) => item.open)) this.problems.push("Advanced location details is open");
+    this.place = `${chosen} (${zone})`;
+  }
+
+  /** What the page says at the end of the clip, folded parts left out. */
+  async checkText() {
+    const text = await this.page.locator("body").innerText();
+    const answers = (await this.page.locator(".consultation-turn").allInnerTexts()).join("\n");
+    for (const line of NO_READING) if (answers.includes(line)) this.problems.push(`in the answer: ${line}`);
+    const seen = await this.page.evaluate(() => window.adclips.noReading);
+    if (seen.some((at) => this.kept.some(({ from, to }) => at > from && at < to))) this.problems.push("a card without a reading is in the clip");
+    const repeated = [...new Set([...text.matchAll(REPEATED_BRACKET)].map(([all]) => all))];
+    if (repeated.length) this.problems.push(`repeated bracket: ${repeated.join(" | ")}`);
+  }
+
   /** The invented birth, entered without recording. */
   async makeChart() {
     const { page } = this;
@@ -165,10 +209,17 @@ class Studio {
     await inputs.nth(1).fill(BIRTH.date);
     await inputs.nth(2).fill(BIRTH.time);
     await inputs.nth(3).pressSequentially(BIRTH.place, { delay: 40 });
-    await page.locator(".location-results button").first().click({ timeout: 30_000 });
+    await (await this.placeOption()).click();
+    await this.checkPlace();
     await page.locator("#birth-profile button[type=submit]").click();
     await page.locator("#profile-heading").waitFor({ timeout: 90_000 });
-    await page.waitForLoadState("networkidle");
+    // A late part ("In short") would push the page down in the clip: wait for a full second of rest.
+    for (let quiet = 0, tries = 0; quiet < 10; tries += 1) {
+      if (tries > 600) throw new Error("the chart page is still loading");
+      quiet = await page.evaluate(() => window.adclips.loading()) ? 0 : quiet + 1;
+      await sleep(100);
+    }
+    await page.locator("#dashboard").getByText(IN_SHORT, { exact: true }).first().waitFor({ timeout: 30_000 });
     await page.mouse.move(0, 0); // no control left looking hovered
     await sleep(800);
   }
@@ -203,6 +254,10 @@ class Studio {
     await page.waitForLoadState("networkidle");
     await page.evaluate(() => document.activeElement?.blur());
     await sleep(900);
+    // While an answer is read the follow-up box is one line at the foot of the screen.
+    const form = page.locator("form.question-form");
+    const { height } = await form.boundingBox();
+    if (height > 70 || !(await form.evaluate((item) => item.classList.contains("is-compact")))) this.problems.push(`the follow-up box is ${Math.round(height)} px high, not one line`);
     await this.page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), await turn.evaluate((item) => item.getBoundingClientRect().top + window.scrollY - 90));
     await sleep(300);
     await this.roll();
@@ -214,6 +269,7 @@ class Studio {
     this.cut();
     await sleep(200);
     await this.cdp.send("Page.stopScreencast");
+    await this.checkText();
     const busy = await this.page.evaluate(() => window.adclips.busy);
     const frames = this.frames.sort((a, b) => a.at - b.at);
     const picks = [];
@@ -244,6 +300,8 @@ class Studio {
     await done;
     const before = this.kept.reduce((sum, { from, to }) => sum + Math.max(0, Math.min(to, this.stillAt) - from), 0) / 1000;
     spawnSync("ffmpeg", ["-v", "error", "-y", "-ss", before.toFixed(2), "-i", file, "-frames:v", "1", file.replace(/mp4$/, "png")], { stdio: "inherit" });
+    // The contact sheet: a frame each second, to look the whole clip over at once.
+    spawnSync("ffmpeg", ["-v", "error", "-y", "-i", file, "-vf", "fps=1,scale=360:-1,tile=5x4:padding=8:color=white", "-frames:v", "1", file.replace(/\.mp4$/, "-sheet.png")], { stdio: "inherit" });
     await this.context.close();
     return this.check(name, file, picks);
   }
@@ -260,7 +318,7 @@ class Studio {
     if (stream.codec_name !== "h264" || stream.width !== SIZE.width || stream.height !== SIZE.height) this.problems.push(`wrong format: ${JSON.stringify(stream)}`);
     if (source !== `${SIZE.width}x${SIZE.height}`) this.problems.push(`frames came as ${source}, so the text was scaled`);
     if (seconds < LENGTH.min || seconds > LENGTH.max) this.problems.push(`length ${seconds.toFixed(1)} s is outside ${LENGTH.min} to ${LENGTH.max} s`);
-    return { name, file, seconds: Number(seconds.toFixed(1)), megabytes: Number((probe.format.size / 1e6).toFixed(1)), source, distinctFrames: new Set(picks).size, frames: picks.length, cuts: this.kept.length - 1, longestScrollFrameMs: this.longestScrollFrame, calls: [...new Set(this.calls)], problems: this.problems };
+    return { name, file, seconds: Number(seconds.toFixed(1)), megabytes: Number((probe.format.size / 1e6).toFixed(1)), source, distinctFrames: new Set(picks).size, frames: picks.length, cuts: this.kept.length - 1, longestScrollFrameMs: this.longestScrollFrame, place: this.place, models: this.models, calls: [...new Set(this.calls)], problems: this.problems };
   }
 }
 
@@ -295,10 +353,11 @@ const CLIPS = [
     await studio.tap(inputs.nth(3), { then: 50 });
     await studio.type(BIRTH.place, 70);
     studio.cut();
-    await page.locator(".location-results button").first().waitFor({ timeout: 30_000 });
+    const option = await studio.placeOption();
     await studio.roll();
     await studio.hold(500);
-    await studio.tap(page.locator(".location-results button").first(), { then: 900 });
+    await studio.tap(option, { then: 900 });
+    await studio.checkPlace();
     studio.still();
     await studio.hold(1500);
   } },
