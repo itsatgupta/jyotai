@@ -17,7 +17,7 @@ const executablePath = process.env.CHROME_PATH ?? path.join(os.homedir(), "Libra
 const browser = await chromium.launch({ executablePath });
 const found = new Map();
 // Names, codes and keys that stay in Latin letters.
-const ALLOWED = /\b(D\d+|PDF|AI|ID|IP|UTC|IANA|BPHS|OCR|DRAFT|AstroAtul|WhatsApp|Geoapify|Vercel|Render|Tele-MANAS|Enter|Shift|Home|Hz|Asia\/Kolkata|OnlineJyotish|aaps\.space|archive\.org|wisdomlib|ParasharaHoraSastra|Test Location|Language|career-timing-status)\b|\(true\)/g;
+const ALLOWED = /\b(D\d+|PDF|AI|ID|IP|UTC|IANA|BPHS|OCR|DRAFT|AstroAtul|WhatsApp|Geoapify|GeoNames|CC BY|Vercel|Render|Tele-MANAS|Enter|Shift|Home|Hz|Asia\/Kolkata|OnlineJyotish|aaps\.space|archive\.org|wisdomlib|ParasharaHoraSastra|Test Location|Language|career-timing-status)\b|\(true\)/g;
 // Rule, fact and release ids: no spaces, with a dot, colon, underscore, "@" or digit in them.
 const IDS = /[\w./:@+-]*[._:@\d][\w./:@+-]*/g;
 // What is not the app's own wording: the reader's question; Sanskrit; source citations. NEXT-V192:

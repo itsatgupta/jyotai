@@ -651,8 +651,8 @@ NEW_IN_V190: dict[str, int] = {"H9": 65}
 # answers on family, "X or Y", the running Dasha and a year (H9), and the evidence under a reading
 # in Hindi (H10).
 NEW_IN_V192: dict[str, int] = {"H1": 29, "H2": 3, "H3": 29, "H9": 251, "H10": 132}
-# No Hindi text waits for the owner.
-WAITING: dict[str, int] = {}
+# NEXT-TAP: the heading and the line of the GeoNames credit on the About page (H1).
+WAITING: dict[str, int] = {"H1": 2}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:

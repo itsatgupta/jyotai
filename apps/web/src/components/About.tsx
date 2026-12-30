@@ -13,6 +13,20 @@ export type DeleteOutcome = "deleted" | "local-only";
 
 type Props = { onDelete: () => Promise<DeleteOutcome> };
 
+const CREDIT_LINKS: Record<string, { label: string; href: string }> = {
+  "{geonames}": { label: "GeoNames", href: "https://www.geonames.org/" },
+  "{licence}": { label: "CC BY 4.0", href: "https://creativecommons.org/licenses/by/4.0/" },
+};
+
+/** NEXT-TAP: the credit GeoNames' licence asks for (apps/api, locations/data/hindi-city-names.json). */
+function PlaceNamesCredit() {
+  const parts = t("Some of the Hindi place names in the birthplace search are a selection from {geonames}, used under the {licence} licence.").split(/(\{\w+\})/);
+  return <article className="about-card" id="about-credits" aria-labelledby="credits-heading">
+    <h2 id="credits-heading">{t("Credits")}</h2>
+    <p>{parts.map((part) => { const link = CREDIT_LINKS[part]; return link ? <a key={part} href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a> : part; })}</p>
+  </article>;
+}
+
 // NEXT-LAUNCH-02: the About page (#about): what AstroAtul is, the disclaimer, the privacy
 // notice (short form) and "Delete my data".
 export function About({ onDelete }: Props) {
@@ -52,6 +66,7 @@ export function About({ onDelete }: Props) {
       <h2 id="privacy-heading">{t("Your data")}</h2>
       <dl className="consent-list">{CONSENT_ITEMS.map((item) => <div key={item.term}><dt>{t(item.term)}</dt><dd>{t(item.detail)}</dd></div>)}</dl>
     </article>
+    <PlaceNamesCredit />
     <article className="about-card" id="about-your-data" aria-labelledby="delete-heading">
       <h2 id="delete-heading">{t("Delete my data")}</h2>
       <p>{t("This removes your birth details, chart, consultation and preferences from this browser, and asks the server to delete this browser's consultation context now.")}</p>

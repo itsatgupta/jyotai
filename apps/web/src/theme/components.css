@@ -11,6 +11,20 @@
   outline-color: var(--ui-focus);
 }
 
+/* Pressed (NEXT-TAP). With no colour of ours, phones draw their own over whatever is tapped: light
+ * blue in Chrome. The wash is an inset shadow, so it lies on any ground (a gradient, a card, none)
+ * and under the text; focus rings are outlines and stay as they are. */
+:root { -webkit-tap-highlight-color: transparent; }
+.preview-app[data-preview-theme] :is(button, a, summary, select, .provisional-toggle):active:not(:disabled) {
+  box-shadow: inset 0 0 0 100vmax var(--ui-press) !important;
+  transition: none;
+}
+.preview-app[data-preview-theme] .button.primary:active:not(:disabled),
+.preview-app[data-preview-theme] button.gold-button:active:not(:disabled),
+.preview-app[data-preview-theme] a.gold-button:active:not(:disabled) {
+  box-shadow: inset 0 0 0 100vmax var(--ui-press-strong) !important;
+}
+
 /* Primary actions: amber with indigo ink */
 .preview-app[data-preview-theme] .button.primary,
 .preview-app[data-preview-theme] .gold-button {

@@ -13,6 +13,21 @@ function labelsCard(): HTMLElement {
 
 afterEach(() => setCurrentLanguage("en"));
 
+// NEXT-TAP: GeoNames' licence (CC BY 4.0) asks for a credit with a link to it and to the licence.
+describe("About page: the credit for Hindi place names", () => {
+  it.each([
+    ["en", "Credits", "Some of the Hindi place names in the birthplace search are a selection from GeoNames, used under the CC BY 4.0 licence."],
+    ["hi", "श्रेय", "जन्मस्थान की खोज में काम आने वाले स्थानों के कुछ हिंदी नाम GeoNames से चुने गए हैं और CC BY 4.0 लाइसेंस के अंतर्गत उपयोग किए गए हैं।"],
+  ] as const)("is worded in %s and links to both", (language, heading, line) => {
+    setCurrentLanguage(language);
+    render(<About onDelete={() => Promise.resolve("deleted")} />);
+    const card = screen.getByRole("heading", { name: heading }).closest("article") as HTMLElement;
+    expect(within(card).getByText((_, item) => item?.tagName === "P")).toHaveTextContent(line);
+    expect(within(card).getByRole("link", { name: "GeoNames" })).toHaveAttribute("href", "https://www.geonames.org/");
+    expect(within(card).getByRole("link", { name: "CC BY 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by/4.0/");
+  });
+});
+
 // NEXT-COMMENTARY-02 (owner decision 4, 2026-12-06): users can see what each label means.
 describe("About page: what the review labels mean", () => {
   it("explains every label in use, and none that no text carries (NEXT-V125, NEXT-V142)", () => {

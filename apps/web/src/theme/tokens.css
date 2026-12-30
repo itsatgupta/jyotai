@@ -132,6 +132,9 @@
   --ui-accent-soft: color-mix(in srgb, var(--amber-400) 16%, var(--ui-surface));
   --ui-secondary: var(--turquoise-700);
   --ui-focus: var(--saffron-600);
+  /* A control being pressed (NEXT-TAP): a wash over its own ground; the second on amber ones. */
+  --ui-press: color-mix(in srgb, var(--amber-400) 34%, transparent);
+  --ui-press-strong: color-mix(in srgb, var(--violet-700) 24%, transparent);
   /* The wordmark's gold, top to bottom (NEXT-V181): 3:1 or more on the header's ground. */
   --ui-wordmark-from: var(--amber-600);
   --ui-wordmark-to: var(--amber-700);
@@ -202,6 +205,8 @@
   --ui-accent-soft: color-mix(in srgb, var(--amber-400) 14%, var(--ui-surface));
   --ui-secondary: var(--turquoise-300);
   --ui-focus: var(--amber-300);
+  --ui-press: color-mix(in srgb, var(--amber-400) 30%, transparent);
+  --ui-press-strong: color-mix(in srgb, var(--violet-700) 30%, transparent);
   --ui-wordmark-from: var(--amber-200);
   --ui-wordmark-to: var(--amber-400);
   --ui-chart-line: var(--parchment-400);

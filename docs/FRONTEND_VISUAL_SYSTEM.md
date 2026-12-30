@@ -32,6 +32,9 @@ Allowed:
 - **Card tint layers** (`--ui-violet-card-tint` on planet and transit cards). Answer cards get
   the amber tint `--ui-card-tint` instead.
 
+- **The press of an amber button** (NEXT-TAP): a violet-700 tint (`--ui-press-strong`) for the
+  moment it is pressed. Every other pressed control gets the amber wash `--ui-press`.
+
 Not allowed: body or paragraph text; primary buttons or any other action colour (buttons, focus,
 links stay amber/saffron); the provisional badge and provisional panel (amber, so they stay
 distinct); large flat violet fills (violet only appears as tiles, thin bars, borders, rings,

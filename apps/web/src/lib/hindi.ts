@@ -761,4 +761,7 @@ export const HINDI: Record<string, string> = {
   "Which Dasha am I in now?": "अभी मेरी कौन सी दशा चल रही है?",
   "How will next year be for me?": "मेरा अगला साल कैसा रहेगा?",
   "property": "संपत्ति",
+  // NEXT-TAP: the credit on the About page.
+  "Credits": "श्रेय",
+  "Some of the Hindi place names in the birthplace search are a selection from {geonames}, used under the {licence} licence.": "जन्मस्थान की खोज में काम आने वाले स्थानों के कुछ हिंदी नाम {geonames} से चुने गए हैं और {licence} लाइसेंस के अंतर्गत उपयोग किए गए हैं।",
 };

@@ -13,4 +13,7 @@ import "./theme/accent-geometry.css";
 import "./theme/components.css";
 import "./brand.css";
 
+// NEXT-TAP: Safari on iPhones shows :active only on a page that listens for touches.
+document.addEventListener("touchstart", () => undefined, { passive: true });
+
 createRoot(document.getElementById("root")!).render(<StrictMode><App /></StrictMode>);
