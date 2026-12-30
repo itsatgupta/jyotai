@@ -494,6 +494,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V184,
         NEW_IN_V190,
         NEW_IN_V192,
+        NEW_IN_TAP,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -527,7 +528,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         "H9": 7,
     }
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2387
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2389
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -542,7 +543,9 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         )
         if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184 | NEW_IN_V192:
             assert given[part.section_id][-1]["approved_on"] == (
-                "2026-12-29"
+                "2026-12-30"
+                if part.section_id in NEW_IN_TAP
+                else "2026-12-29"
                 if part.section_id in NEW_IN_V170 | NEW_IN_V184 | NEW_IN_V192
                 else "2026-12-28"
                 if part.section_id in NEW_IN_V150
@@ -651,8 +654,11 @@ NEW_IN_V190: dict[str, int] = {"H9": 65}
 # answers on family, "X or Y", the running Dasha and a year (H9), and the evidence under a reading
 # in Hindi (H10).
 NEW_IN_V192: dict[str, int] = {"H1": 29, "H2": 3, "H3": 29, "H9": 251, "H10": 132}
-# NEXT-TAP: the heading and the line of the GeoNames credit on the About page (H1).
-WAITING: dict[str, int] = {"H1": 2}
+# NEXT-TAP, signed off on 2026-12-30: the heading and the line of the GeoNames credit on the About
+# page (H1).
+NEW_IN_TAP: dict[str, int] = {"H1": 2}
+# No Hindi text waits for the owner.
+WAITING: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
