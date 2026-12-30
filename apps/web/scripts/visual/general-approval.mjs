@@ -136,7 +136,10 @@ for (const theme of ["light", "dark"]) {
       check(headings.includes(X("Translation", "अनुवाद")) && !headings.some((heading) => /Draft|मसौदा/.test(heading)), "career: an approved reading's translation called a draft");
       check(!/\(pending\)|\(लंबित\)/.test(shown), "career: an adoption still pending");
       // NEXT-V130: the method approved, and in Hindi the date of the readings' Hindi.
-      check(shown.includes("on 25 Dec 2026 Pandit Shastri approved the method as currently implemented") && !shown.includes("not yet verified by the reviewer"), "career: P1's evidence without the approval of the method");
+      // The Hindi page says it in Hindi, and does not also carry the English sentence.
+      const methodApproved = { en: "on 25 Dec 2026 Pandit Shastri approved the method as currently implemented", hi: "25 दिसंबर 2026 को पंडित शास्त्री ने विधि को, जैसी वह अभी लागू है, स्वीकृत किया" };
+      check(shown.includes(methodApproved[LANG]) && !shown.includes("not yet verified by the reviewer"), "career: P1's evidence without the approval of the method");
+      check(!shown.includes(methodApproved[LANG === "hi" ? "en" : "hi"]), "career: the approval of the method in the other language");
       const noteText = (await page.locator("#ask-jyotishai .hindi-pending-note").allInnerTexts()).join(" ");
       check(X(noteText === "", noteText.includes("पंडित शास्त्री द्वारा समीक्षित · 25 दिसंबर 2026") && !noteText.includes("लंबित")), "career: the note on the readings' Hindi");
       await evidence.screenshot({ path: `${out}/evidence-career-${theme}.png` });
