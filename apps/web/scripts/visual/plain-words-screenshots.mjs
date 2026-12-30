@@ -9,6 +9,7 @@
 // is checked, then hidden with the sticky composer for the capture. Needs API + Vite.
 // Exits 1 if a panel or the badge is missing, no paraphrase shows, or the page is wider than the
 // viewport.
+import { draftsSwitch } from "./lang.mjs";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -64,8 +65,7 @@ for (const [domain, birthDate, question] of answers) {
       if (page.url().includes(token)) problems.push(`${tag}: token left in the address bar`);
       await makeProfile(page, birthDate);
       await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-      const toggle = page.getByRole("switch", { name: "Show provisional interpretations (beta)" });
-      await toggle.waitFor(); await toggle.check();
+      await (await draftsSwitch(page)).on();
       await page.locator("#question").fill(question); await page.locator("#question").press("Enter");
       const panel = page.locator(".plain-words").last();
       try { await panel.waitFor({ timeout: 30000 }); } catch { problems.push(`${tag}: no panel`); await ctx.close(); continue; }

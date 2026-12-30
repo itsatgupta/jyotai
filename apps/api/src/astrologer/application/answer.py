@@ -76,6 +76,7 @@ from astrologer.composition.models import (
     ConsultationSection,
     PlannedDashaSegment,
 )
+from astrologer.composition.texts_say_models import TextsSayGroup
 from astrologer.evidence import InterpretationEvidence, InterpretationEvidenceBuilder
 from astrologer.evidence.selection_models import EvidenceSelectionResult
 from astrologer.knowledge.career_timing_readings import (
@@ -373,6 +374,26 @@ class AskJyotAIService:
                 ),
             }
         )
+
+    def area_readings(
+        self,
+        request: DeterministicAnalysisRequest,
+        selection: EvidenceSelectionResult,
+        context: DeterministicAstrologyContext,
+    ) -> TextsSayGroup | None:
+        """NEXT-POLISH: the approved readings about the selection's area, as "What the texts say
+        for your chart" lists them above its answer (or its line that none applies), for the chart
+        page's area cards.  The same steps as an answer, without any language-model layer."""
+        chart = context.d1
+        evidence = self._interpretation_evidence_builder.build(selection)
+        deterministic = self._detailed_answer_builder.build(evidence, _d1_fact_values(chart))
+        answer = self._finish(request, selection, evidence, deterministic, chart)
+        section = self._with_texts_say(
+            request, selection, answer, context, chart_group_shown=False, areas=()
+        ).texts_say
+        if section is None:
+            return None
+        return next((group for group in section.groups if group.scope == "area"), None)
 
     def dasha_timeline(
         self, request: DeterministicAnalysisRequest, through: datetime

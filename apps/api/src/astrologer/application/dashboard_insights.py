@@ -13,8 +13,11 @@ from astrologer.application.analyze import (
     DeterministicAnalysisRequest,
     DeterministicAnalysisService,
 )
+from astrologer.application.answer import AskJyotAIService
+from astrologer.application.context import DeterministicAstrologyContext
 from astrologer.birth.models import BirthInput
 from astrologer.composition import ComposedAnswer, DeterministicAnswerComposer
+from astrologer.composition.texts_say_models import TextsSayGroup
 from astrologer.evidence import EvidenceSelectionResult, InterpretationEvidenceBuilder
 from astrologer.localization.models import (
     Language,
@@ -74,6 +77,9 @@ class DashboardInsight(BaseModel):
     matched_count: int = Field(ge=0)
     unmatched_count: int = Field(ge=0)
     unknown_count: int = Field(ge=0)
+    # NEXT-POLISH: the counts above are of the reviewed rules only.  Where none matches: the area's
+    # other approved readings, exactly as its consultation answer lists them, or that none applies.
+    readings: TextsSayGroup | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class DashboardInsightsResult(BaseModel):
@@ -94,14 +100,16 @@ class DashboardInsightsService:
         analysis_service: DeterministicAnalysisService,
         interpretation_evidence_builder: InterpretationEvidenceBuilder,
         answer_composer: DeterministicAnswerComposer,
+        ask_service: AskJyotAIService | None = None,
     ) -> None:
         self._analysis_service = analysis_service
         self._interpretation_evidence_builder = interpretation_evidence_builder
         self._answer_composer = answer_composer
+        self._ask_service = ask_service
 
     def retrieve(self, request: DashboardInsightsRequest) -> DashboardInsightsResult:
         """Return exactly the application-owned dashboard domain sequence."""
-        _, selections = self._analysis_service.analyze_explicit_intents(
+        context, selections = self._analysis_service.analyze_explicit_intents(
             DeterministicAnalysisRequest(
                 birth_input=request.birth_input,
                 as_of=request.as_of,
@@ -109,7 +117,29 @@ class DashboardInsightsService:
             ),
             _dashboard_intents(),
         )
-        return DashboardInsightsResult(insights=tuple(self._insight(item) for item in selections))
+        return DashboardInsightsResult(
+            insights=tuple(self._with_readings(request, item, context) for item in selections)
+        )
+
+    def _with_readings(
+        self,
+        request: DashboardInsightsRequest,
+        selection: EvidenceSelectionResult,
+        context: DeterministicAstrologyContext,
+    ) -> DashboardInsight:
+        insight = self._insight(selection)
+        if insight.has_matched_evidence or self._ask_service is None:
+            return insight
+        group = self._ask_service.area_readings(
+            DeterministicAnalysisRequest(
+                birth_input=request.birth_input,
+                as_of=request.as_of,
+                question=f"What does my chart say about {insight.domain}?",
+            ),
+            selection,
+            context,
+        )
+        return insight.model_copy(update={"readings": group})
 
     def _insight(self, selection: EvidenceSelectionResult) -> DashboardInsight:
         evidence = self._interpretation_evidence_builder.build(selection)

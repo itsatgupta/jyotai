@@ -2,7 +2,12 @@ import { fireEvent, render, screen, waitFor, within } from "@testing-library/rea
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
 import { CONSENT_VERSION } from "./lib/privacy";
+import type * as provisional from "./lib/provisional";
 import { installStorage } from "./test/storage";
+
+// How many drafts the app has: none today (NEXT-POLISH: then the switch is not shown).
+let drafts = 0;
+vi.mock("./lib/provisional", async (original) => ({ ...(await original<typeof provisional>()), get DRAFT_ITEMS_AVAILABLE() { return drafts; } }));
 
 
 const planet = (body: string, sign: string, house_number = 2, retrograde = false) => ({ body, sign, degree_in_sign: 12.34, house_number, retrograde, motion_speed: 0.1, nakshatra: { nakshatra: "rohini", pada: 2 } });
@@ -34,7 +39,7 @@ function consultationResponse(analysis: unknown) {
 }
 
 describe("AstroAtul consumer experience", () => {
-  beforeEach(() => { installStorage({ "jyotai-consent": CONSENT_VERSION }); document.documentElement.removeAttribute("data-theme"); vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve({ ok: true, json: async () => url.includes("locations") ? { results: [suggestion] } : url.includes("insights/dashboard") ? dashboard : context }))); });
+  beforeEach(() => { drafts = 0; installStorage({ "jyotai-consent": CONSENT_VERSION }); document.documentElement.removeAttribute("data-theme"); vi.stubGlobal("fetch", vi.fn((url: string) => Promise.resolve({ ok: true, json: async () => url.includes("locations") ? { results: [suggestion] } : url.includes("insights/dashboard") ? dashboard : context }))); });
   async function profile() { render(<App />); fireEvent.change(screen.getByLabelText("Date of Birth"), { target: { value: "1990-01-15" } }); fireEvent.change(screen.getByLabelText("Time of Birth"), { target: { value: "09:30" } }); fireEvent.change(screen.getByLabelText(/Place of Birth/), { target: { value: "Gurgaon" } }); await screen.findByRole("option"); fireEvent.click(screen.getByText("Gurugram, Haryana, India")); fireEvent.click(screen.getByRole("button", { name: "Create My Horoscope" })); await screen.findByRole("heading", { name: "Asha’s Vedic profile" }); await screen.findByText("Reviewed career wording."); }
   it("keeps birth details collapsed and derives Dasha progress from the supplied period", async () => {
     await profile();
@@ -275,7 +280,8 @@ describe("AstroAtul consumer experience", () => {
     const body = JSON.parse(String((calls.at(-1)![1] as RequestInit).body));
     expect(body.consultation_id).toBeUndefined();
   });
-  it("remembers the provisional toggle and sends include_provisional only when it is on", async () => {
+  it("remembers the provisional toggle and sends include_provisional only when it is on, where there are drafts", async () => {
+    drafts = 2;
     await profile();
     const toggle = screen.getByRole("switch", { name: "Show provisional interpretations (beta)" });
     expect(toggle).not.toBeChecked();
@@ -293,6 +299,19 @@ describe("AstroAtul consumer experience", () => {
     fireEvent.click(screen.getByRole("button", { name: "Ask AstroAtul" }));
     await waitFor(() => expect(bodies()).toHaveLength(2));
     expect(bodies()[1].include_provisional).toBe(true);
+  });
+  it("shows no provisional switch while there are no drafts, and an earlier \"on\" asks for nothing (NEXT-POLISH)", async () => {
+    window.localStorage.setItem("jyotai-show-provisional", "on");
+    await profile();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByText(/provisional interpretations|none at the moment/i)).toBeNull();
+    const answer = consultationResponse({ context, routing: { status: "routable", intents: [selection().question_intent], issues: [] }, selections: [selection()], answers: [] });
+    vi.mocked(fetch).mockResolvedValueOnce({ ok: true, json: async () => answer } as Response);
+    fireEvent.change(screen.getByLabelText("Your astrology question"), { target: { value: "Spirituality?" } });
+    fireEvent.click(screen.getByRole("button", { name: "Ask AstroAtul" }));
+    const sent = () => vi.mocked(fetch).mock.calls.filter(([url]) => String(url).includes("/api/v1/consultation"));
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    expect(JSON.parse(String((sent()[0][1] as RequestInit).body))).not.toHaveProperty("include_provisional");
   });
 
 });

@@ -8,7 +8,7 @@
 // shown, and that the page is never wider than the viewport. Writes <outDir>/journeys.json.
 // Synthetic birth only (1960-04-01 12:00 UTC, 0°, 0°). Exits 1 on any failure.
 import { chromium } from "playwright";
-import { L, LANG, initLanguage } from "./lang.mjs";
+import { L, LANG, initLanguage, draftsSwitch } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -99,10 +99,10 @@ for (const [index, domain] of DOMAINS.entries()) {
   result.steps.push({ step: "answer", fresh_answer: (await answer.locator(".detailed-answer").count()) > 0, overflow: await overflow(page) });
   await shot(answer, `${index + 1}-${domain}-1-answer`);
 
-  const toggle = page.getByRole("switch", { name: L("Show provisional interpretations (beta)") });
-  await toggle.check();
+  const toggle = await draftsSwitch(page);
+  const hadSwitch = await toggle.on();
   await page.waitForTimeout(300);
-  result.steps.push({ step: "toggle on", checked: await toggle.isChecked(), overflow: await overflow(page) });
+  result.steps.push({ step: "toggle on", checked: !hadSwitch || await toggle.isOn(), overflow: await overflow(page) });
 
   const dasha = await ask(page, WHICH_DASHA);
   const dashaText = await dasha.innerText();

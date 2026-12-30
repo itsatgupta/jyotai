@@ -6,7 +6,7 @@ import { labelText } from "../lib/labels";
 // NEXT-V150 (owner's brief, 2026-12-28): every approved reading that applies to the chart, at the
 // top of a domain answer, in plain words and with its label. The texts come from the API (its fixed
 // ones owner-approved: docs/review/plain-words-review.md, Part I); only the heading is the web's.
-const TEXTS_SAY_HEADING = "What the texts say for your chart";
+export const TEXTS_SAY_HEADING = "What the texts say for your chart";
 
 function Item({ item }: { item: TextsSayItem }) {
   return <li className="texts-say-item" data-reading={item.reading_id} data-kind={item.kind}>
@@ -17,7 +17,7 @@ function Item({ item }: { item: TextsSayItem }) {
   </li>;
 }
 
-function Items({ group }: { group: TextsSayGroup }) {
+export function Items({ group }: { group: TextsSayGroup }) {
   return <>{group.note && <p className="texts-say-note">{group.note}</p>}{group.items.length > 0 && <ul className="texts-say-list">{group.items.map((item) => <Item key={item.reading_id} item={item} />)}</ul>}</>;
 }
 

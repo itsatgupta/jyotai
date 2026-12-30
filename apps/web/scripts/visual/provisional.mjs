@@ -2,7 +2,7 @@
 // Screenshots of the "Show provisional interpretations (beta)" toggle and a provisional badge.
 // Synthetic profile P_MATCH of the benchmark (1978-01-01 12:00 UTC, 0°, 0°): its D1 fifth lord
 // is in the seventh, which matches the provisional Spirituality rule. Needs the API + Vite.
-import { openReadings } from "./lang.mjs";
+import { draftsSwitch, openReadings } from "./lang.mjs";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -38,11 +38,9 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
     await page.waitForLoadState("networkidle");
     await makeProfile(page);
     await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-    const toggle = page.getByRole("switch", { name: "Show provisional interpretations (beta)" });
-    await toggle.waitFor();
+    const toggle = await draftsSwitch(page); // NEXT-POLISH: shown only where there are drafts
     await page.locator(".consultation-toolbar").screenshot({ path: `${out}/toggle-off-${name}-${theme}.png` });
-    await toggle.check();
-    await page.locator(".consultation-toolbar").screenshot({ path: `${out}/toggle-on-${name}-${theme}.png` });
+    if (await toggle.on()) await page.locator(".consultation-toolbar").screenshot({ path: `${out}/toggle-on-${name}-${theme}.png` });
     await page.locator("#question").fill("What does my chart say about spirituality?");
     await page.locator("#question").press("Enter");
     const section = page.locator(".general-approval-readings"); // NEXT-GENERAL-APPROVAL: no draft is left

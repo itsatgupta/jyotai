@@ -1,5 +1,6 @@
 """Coverage for the fixed, non-question-driven dashboard insights API."""
 
+import re
 from unittest.mock import Mock
 
 import pytest
@@ -16,7 +17,8 @@ from astrologer.application.context import (
 from astrologer.application.dashboard_insights import DashboardInsightsService, _dashboard_intents
 from astrologer.astrology.derived_facts import to_fact_set
 from astrologer.astrology.swiss_ephemeris import SwissEphemerisProvider
-from astrologer.composition import DeterministicAnswerComposer
+from astrologer.common.config import Settings
+from astrologer.composition import DeterministicAnswerComposer, OpenAICompatibleTransport
 from astrologer.evidence import EvidenceBuilder, EvidenceSelector, InterpretationEvidenceBuilder
 from astrologer.knowledge import (
     ACTIVE_PRODUCTION_RELEASE,
@@ -156,3 +158,66 @@ def test_dashboard_endpoint_uses_active_governance_without_release_mutation() ->
         "v5",
     )
     assert len(release.envelopes) == 26  # v12: 25 − 3 + 4 new; v13: the same rules
+
+
+# --- NEXT-POLISH: a card says that no approved reading applies only where none does --------------
+
+_POLISH_BIRTHS = (
+    _MATCHED_CAREER_BIRTH_INPUT,
+    {
+        "birth_date": "1994-08-17",
+        "birth_time": "10:25:00",
+        "timezone": "Asia/Kolkata",
+        "latitude": 26.9124,
+        "longitude": 75.7873,
+    },
+    {
+        "birth_date": "1971-03-09",
+        "birth_time": "02:40:00",
+        "timezone": "Europe/London",
+        "latitude": 51.5,
+        "longitude": -0.12,
+    },
+)
+
+
+@pytest.mark.parametrize("birth", _POLISH_BIRTHS)
+def test_the_cards_list_the_readings_the_consultation_lists(birth: dict[str, object]) -> None:
+    client = TestClient(create_app(Settings(_env_file=None, plain_words_enabled=True)))  # type: ignore[call-arg]
+    request = {"birth_input": birth, "as_of": _AS_OF}
+    insights = client.post("/api/v1/insights/dashboard", json=request).json()["insights"]
+    listed = 0
+    for insight in insights:
+        if insight["has_matched_evidence"]:
+            assert "readings" not in insight
+            continue
+        question = f"What does my chart say about {insight['domain']}?"
+        reply = client.post("/api/v1/consultation", json=request | {"question": question}).json()
+        (answer,) = reply["analysis"]["answers"]
+        area = answer["texts_say"]["groups"][0]
+        assert area["scope"] == "area"
+        assert insight["readings"] == area, insight["domain"]
+        listed += len(area["items"])
+        if not area["items"]:
+            assert area["note"].startswith("No approved reading about ")
+    assert listed > 0
+
+
+def test_the_cards_readings_are_in_hindi_on_a_hindi_page() -> None:
+    request = _request() | {"language": "hi"}
+    response = TestClient(create_app()).post("/api/v1/insights/dashboard", json=request).json()
+    groups = [item["readings"] for item in response["insights"] if "readings" in item]
+    assert groups
+    for group in groups:
+        for text in (group["title"], group["note"], *(item["text"] for item in group["items"])):
+            assert re.search("[\u0900-\u097f]", text), text
+
+
+def test_the_cards_readings_never_reach_a_language_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def fail(*_args: object, **_kwargs: object) -> object:
+        raise AssertionError("the area cards must not call a language model")
+
+    monkeypatch.setattr(OpenAICompatibleTransport, "__init__", fail)
+    settings = Settings(_env_file=None, llm_enabled=True)  # type: ignore[call-arg]
+    response = TestClient(create_app(settings)).post("/api/v1/insights/dashboard", json=_request())
+    assert response.status_code == 200

@@ -86,7 +86,7 @@ function pageTools() {
       if (box.height && box.bottom > 0 && box.top < window.innerHeight) { window.adclips.busy.push([Date.now(), (item.innerText || item.className).slice(0, 60)]); break; }
     }
     // The chart page has a card for each area; one without a reading may say so, but not in a clip.
-    for (const item of document.querySelectorAll(".insight-card:not(.insight-match)")) {
+    for (const item of document.querySelectorAll(".insight-card:not(.insight-match, .insight-readings)")) {
       const box = item.getBoundingClientRect();
       if (box.bottom > 0 && box.top < window.innerHeight) { window.adclips.noReading.push(Date.now()); break; }
     }
