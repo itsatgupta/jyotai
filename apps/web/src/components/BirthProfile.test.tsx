@@ -53,6 +53,21 @@ describe("birth profile visible validation", () => {
     expect(details.open).toBe(true);
   });
 
+  it("shows city, state and country in the list and for the picked birthplace", async () => {
+    const results = [
+      { provider_id: "d1", display_name: "Delhi, Delhi, India", latitude: 28.67, longitude: 77.22, timezone: "Asia/Kolkata" },
+      { provider_id: "d2", display_name: "Delhi, New York, United States of America", latitude: 42.28, longitude: -74.92, timezone: "America/New_York" },
+    ];
+    vi.mocked(fetch).mockResolvedValue(new Response(JSON.stringify({ results }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    render(<BirthProfile onSubmit={vi.fn()} loading={false} />);
+    fireEvent.change(screen.getByLabelText(/Place of Birth/), { target: { value: "Delhi" } });
+    const options = await screen.findAllByRole("option");
+    expect(options.map((option) => option.querySelector("span")?.textContent)).toEqual(results.map((place) => place.display_name));
+    fireEvent.click(screen.getByRole("button", { name: /Delhi, Delhi, India/ }));
+    expect(screen.getByText(/Selected:/)).toHaveTextContent("Delhi, Delhi, India");
+    expect(screen.getByLabelText("Selected timezone")).toHaveValue("Asia/Kolkata");
+  });
+
   it("shows invalid as-of timezone and does not silently use browser time", () => {
     const submit = vi.fn();
     render(<BirthProfile onSubmit={submit} loading={false} />);
