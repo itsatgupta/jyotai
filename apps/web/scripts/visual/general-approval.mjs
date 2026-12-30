@@ -24,6 +24,12 @@ const base = process.argv[3] ?? "http://127.0.0.1:5173/";
 const LABEL = L("Approved by Pandit Shastri (general approval); itemised review after launch");
 const P1_LABEL = `${REVIEWED_LABEL} · ${X("24 Dec 2026", "24 दिसंबर 2026")}`;
 const SOURCE_HELD_NOTICE = X("The source verse is held for expert review; the full verse is in the final review pack.", "मूल श्लोक विशेषज्ञ समीक्षा के लिए रोका गया है; पूरा श्लोक अंतिम समीक्षा संग्रह में है।");
+// The words that must not appear, in English and in the app's own Hindi of them: a held text
+// (localization/texts_notices.py), and a review step still open (localization/texts_answers.py and
+// lib/hindi.ts). "Asked to decide" and "not yet seen this wording" have no Hindi in the app, which
+// leaves such a sentence in English on a Hindi page, so both languages look for both.
+const HELD_TEXT = /held for (?:the )?expert review|विशेषज्ञ समीक्षा के लिए रोका गया/i;
+const OPEN_STEP = /asked to decide\.|not yet seen this wording|under the general approval|सामान्य स्वीकृति के अंतर्गत|एक-एक करके समीक्षा नहीं/;
 fs.mkdirSync(out, { recursive: true });
 
 const field = (page, text) => page.locator("label", { has: page.locator(`xpath=./span[starts-with(normalize-space(.), "${text}") and (normalize-space(.) = "${text}" or substring-after(normalize-space(.), "${text}") = "${L("Optional")}" or substring-after(normalize-space(.), "${text}") = "*")]`) }).locator("input").first();
@@ -83,7 +89,7 @@ for (const theme of ["light", "dark"]) {
     check(labels.length === 1 && [READING_LABEL, P1_LABEL].includes(labels[0]), `${area}: labels ${labels.join()}`);
     check(!(await page.locator(".detailed-answer").last().innerText()).includes(LABEL), `${area}: the general approval's label shown`);
     check(await section.getByRole("link", { name: L("What the review labels mean") }).count() === 1, `${area}: no link to the labels`);
-    check(!/held for (?:the )?expert review/i.test(text), `${area}: held text shown`);
+    check(!HELD_TEXT.test(text), `${area}: held text shown`);
     check(await page.locator(".provisional-interpretations").count() === 0, `${area}: a draft shown`);
     if (LANG === "hi" && process.env.DEBUG_TEXT) console.log(area, JSON.stringify(text.slice(0, 900)));
     if (area === "career") {
@@ -129,7 +135,7 @@ for (const theme of ["light", "dark"]) {
       const evidence = answer.locator(".provisional-justifications");
       const shown = await evidence.innerText();
       check(shown.includes(X("On 24 Dec 2026 he approved the reading as written, with the tenth-house lord.", "24 दिसंबर 2026 को उन्होंने यह पाठ, दसवें भाव के स्वामी के साथ, जैसा लिखा है वैसा ही स्वीकृत किया।")), "career: P1's evidence without the decision");
-      check(!/asked to decide\.|not yet seen this wording|under the general approval/.test(shown), "career: a finished step still open in the evidence");
+      check(!OPEN_STEP.test(shown), "career: a finished step still open in the evidence");
       // NEXT-V126: the owner's adoption with its date, and "Translation" on an approved reading.
       check(shown.includes(X("adopted_by: project owner (12 Dec 2026)", "अपनाया: एस्ट्रोअतुल के संचालक (12 दिसंबर 2026)")), "career: P1's evidence without the owner's adoption");
       const headings = await evidence.locator("dt").allTextContents();

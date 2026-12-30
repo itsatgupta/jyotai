@@ -1700,12 +1700,12 @@ Branch `next-polish` from `96e7552`, **merged as `8c7213e` and live** (Render `/
   `/api/v1/insights/dashboard`, by `AskJyotAIService.area_readings`; no language model). Business, travel, friends and most spirituality cards have none for the chart: they now use the consultation's line, "No approved reading about business applies to
   your chart.", because readings of those areas do exist for other charts. Career matched on all 24.
 - **Checks:** backend **3,960 passed**, frontend **540 passed**; Ruff, format, mypy, lint (one earlier warning) and build clean. New: `scripts/visual/in-short-stable.mjs` (38 of 38: 320 to 1440 px, both languages, a failed request too) and
-  `polish-shots.mjs`. `overflow` 0 of 138, `contrast-audit` 0 below AA, `consolidate-journeys` passes in both languages; `hindi-sweep` finds no English. `general-approval` passes in English; **in Hindi it fails** ("P1's evidence without the approval of the method"), and it fails the same way on the site build of `96e7552`: see "Open" below. The older scripts turn the switch on only where it is shown (`draftsSwitch`).
+  `polish-shots.mjs`. `overflow` 0 of 138, `contrast-audit` 0 below AA, `consolidate-journeys` passes in both languages; `hindi-sweep` finds no English. `general-approval` passes in English; **in Hindi it fails** ("P1's evidence without the approval of the method"), and it fails the same way on the site build of `96e7552` (the check was out of date, since fixed: see "Open" below). The older scripts turn the switch on only where it is shown (`draftsSwitch`).
 - **Screenshots** (synthetic birth, 390 px): `docs/design/screenshots/next-polish/`.
 - **Ad clips 3 to 5** recorded again on the live site: `scripts/adclips/out/8c7213e/` (git-ignored); stills and contact sheets looked at.
 - **Open:**
-  - The Hindi run of `scripts/visual/general-approval.mjs` is out of date: it expects the English sentence "on 25 Dec 2026 Pandit Shastri approved the method as currently implemented" on the Hindi page, which correctly shows it in Hindi.
-    It stops there, so its later Hindi checks do not run.
+  - **Done (2026-12-30):** the Hindi run of `scripts/visual/general-approval.mjs` expected an English sentence that the Hindi page correctly shows in Hindi, and stopped there. It now expects the Hindi one, and its "held text" and
+    "finished step still open" assertions look for the app's Hindi wording too (each shown to fail on an injected sentence). It runs to the end: 138 of 138 assertions in Hindi and in English, light and dark. No app problem found; the app is unchanged.
   - A tap on "See the readings and facts behind this answer" flashes a light-blue bar for a moment (seen in clip 4 at about 10 s); it looks like the browser's own tap highlight. Not fixed.
 
 ## Birthplace search (NEXT-PLACES, 2026-12-29)
