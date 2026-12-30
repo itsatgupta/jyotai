@@ -26,11 +26,24 @@ describe("In short", () => {
   it("is asked for once and stands at the top of the chart; the chart stands without it", async () => {
     const asked = vi.spyOn(api, "inShort").mockResolvedValue({ chart: ["This chart shows a sample.", "It has facts."], dasha: ["A period runs.", "It is calculated."] });
     const { container, rerender } = render(<Workspace context={context} asOf={context.normalized_as_of_utc} active="Overview" onActiveChange={() => undefined} />);
+    // NEXT-POLISH: its place is kept from the first render, so nothing moves when it arrives.
+    expect(container.querySelector(".overview")?.firstElementChild).toHaveAttribute("aria-busy", "true");
+    expect(container.querySelectorAll(".in-short-late [data-room]")).toHaveLength(2);
     await waitFor(() => expect(container.querySelector('[data-in-short="chart"]')).not.toBeNull());
+    expect(container.querySelector("[aria-busy]")).toBeNull();
+    expect(container.querySelectorAll(".in-short-late [data-room]")).toHaveLength(2);
     expect(container.querySelector(".overview")?.firstElementChild).toHaveAttribute("data-in-short", "chart");
     expect(container.querySelector('[data-in-short="dasha"]')).toHaveTextContent("A period runs.");
     rerender(<Workspace context={context} asOf={context.normalized_as_of_utc} active="Dasha" onActiveChange={() => undefined} />);
     expect(asked).toHaveBeenCalledTimes(1);
+  });
+  it("keeps the same place when the summary cannot be had, and says so", async () => {
+    vi.spyOn(api, "inShort").mockRejectedValue(new Error("down"));
+    const { container } = render(<Workspace context={context} asOf={context.normalized_as_of_utc} active="Overview" onActiveChange={() => undefined} />);
+    await waitFor(() => expect(container.querySelector("[aria-busy]")).toBeNull());
+    const box = container.querySelector(".overview")?.firstElementChild;
+    expect(box).toHaveTextContent("Unavailable");
+    expect(box?.querySelector("[data-room]")).not.toBeNull();
   });
 });
 

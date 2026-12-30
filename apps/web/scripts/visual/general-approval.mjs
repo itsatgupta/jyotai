@@ -12,7 +12,7 @@
 // the 12th is held. NEXT-V124: P1 is reviewed too, with its own date; no reading is left under the
 // general approval's label.
 import { chromium } from "playwright";
-import { OWNER_LABEL, L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage, openReadings, openPanel } from "./lang.mjs";
+import { OWNER_LABEL, L, LANG, READING_LABEL, REVIEWED_LABEL, initLanguage, openReadings, openPanel, draftsSwitch } from "./lang.mjs";
 
 // NEXT-HINDI-02: AUDIT_LANG=hi runs this check in Hindi (the page starts in हिंदी, controls are
 // found by their Hindi labels and the Hindi run types its questions in Devanagari).
@@ -66,7 +66,7 @@ for (const theme of ["light", "dark"]) {
   await makeProfile(page);
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   await page.addStyleTag({ content: ".question-form { visibility: hidden !important; }" });
-  check(await page.getByRole("switch", { name: L("Show provisional interpretations (beta)") }).isChecked() === false, "the toggle is on by default");
+  check(!(await (await draftsSwitch(page)).isOn()), "the toggle is on by default");
   for (const [area, question] of Object.entries(questions)) {
     const before = await page.locator(".general-approval-readings").count();
     await page.evaluate(() => { const form = document.querySelector(".question-form"); if (form) form.style.setProperty("visibility", "visible", "important"); });

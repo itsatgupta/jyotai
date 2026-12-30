@@ -2,7 +2,7 @@
 //   node scripts/visual/domain-answer.mjs <outDir> <birthDate> <birthTime> <question> [baseUrl]
 // Screenshots of a domain timing answer (Marriage, Wealth) with the provisional toggle off and
 // on, desktop and mobile, light and dark. Synthetic births only (UTC, 0°, 0°). Needs API + Vite.
-import { openReadings } from "./lang.mjs";
+import { openReadings, draftsSwitch } from "./lang.mjs";
 import { chromium } from "playwright";
 import fs from "node:fs";
 
@@ -39,9 +39,8 @@ for (const [name, viewport] of Object.entries({ desktop: { width: 1440, height: 
       await page.waitForLoadState("networkidle");
       await makeProfile(page);
       await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-      const toggle = page.getByRole("switch", { name: "Show provisional interpretations (beta)" });
-      await toggle.waitFor();
-      if (provisional) await toggle.check();
+      const toggle = await draftsSwitch(page);
+      if (provisional) await toggle.on();
       await page.locator("#question").fill(question);
       await page.locator("#question").press("Enter");
       await page.locator(".consultation-periods").waitFor({ timeout: 30000 });

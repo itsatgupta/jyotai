@@ -19,7 +19,7 @@ import type { CareerYearComparison, AnalysisResult, BirthInput, CareerClaimLedge
 import { titleCase } from "../lib/format";
 import { currentLanguage, formatDate, planetName, t, tf, textLanguage, type Language } from "../lib/i18n";
 import { HINDI_MONTHS } from "../lib/hindi";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE, PROVISIONAL_TOGGLE_LABEL, REVIEWED_HEADING, reviewedNote } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE, PROVISIONAL_TOGGLE_LABEL, REVIEWED_HEADING, reviewedNote } from "../lib/provisional";
 
 const prompts = ["Career", "Wealth", "Education", "Business", "Children", "Spirituality", "Travel", "Friends"];
 // Timing lines the API appends to a non-ledger answer; NEXT-CLEANUP-01 adds the factual line
@@ -91,7 +91,7 @@ export function QuestionAnalysis({ result, messages, onNewConsultation, onAnalyz
   const compact = Boolean(messages?.length) && !composing && !loading && !error && !sessionExpired;
   return <section className="question-section consult-section" id="ask-jyotishai" aria-labelledby="ask-heading">
     <div className="consultation-workspace" aria-label={t("Consultation workspace")}>
-      <div className="consultation-toolbar"><div><h2 id="ask-heading">{t("Consultation")}</h2><span>{t(sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation")}</span></div>{onShowProvisionalChange && <div className="provisional-switch"><label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} aria-describedby={DRAFT_ITEMS_AVAILABLE ? undefined : "provisional-hint"} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{t(PROVISIONAL_TOGGLE_LABEL)}</span></label>{!DRAFT_ITEMS_AVAILABLE && <span className="provisional-hint" id="provisional-hint">{t(NO_DRAFTS_HINT)}</span>}</div>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>{t("New Consultation")}</button>}</div>
+      <div className="consultation-toolbar"><div><h2 id="ask-heading">{t("Consultation")}</h2><span>{t(sessionExpired ? "Session ended" : messages?.length ? "Conversation in progress" : "New conversation")}</span></div>{onShowProvisionalChange && DRAFT_ITEMS_AVAILABLE > 0 && <label className="provisional-toggle"><input type="checkbox" role="switch" checked={showProvisional} onChange={(event) => onShowProvisionalChange(event.target.checked)} /><span>{t(PROVISIONAL_TOGGLE_LABEL)}</span></label>}{onNewConsultation && <button type="button" onClick={() => { setQuestion(""); onNewConsultation(); }} disabled={loading}>{t("New Consultation")}</button>}</div>
       {messages && messages.length > 0 ? <div className="consultation-thread" role="log" aria-label={t("Consultation conversation")} aria-live="polite" ref={threadRef}>{messages.map((message, index) => <article className="consultation-turn" key={message.response.state.turn_id} data-turn={index + 1}>
         <div className="consultation-user"><span>{t("You")}</span><p className="consultation-question">{message.question}</p></div>
         <div className={`consultation-assistant ${message.response.status}`}><span className="eyebrow">{t("AstroAtul")}</span>

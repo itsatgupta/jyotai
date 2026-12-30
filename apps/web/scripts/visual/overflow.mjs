@@ -11,7 +11,7 @@
 // open, and a guard reply). NEXT-YOGAS-01: the chart page waits for "Yogas in your chart".
 // Synthetic birth only (UTC, 0°, 0°). Needs API + Vite. Exits 1 on any overflow.
 import { chromium } from "playwright";
-import { L, LANG, initLanguage, openReadings, openPanel } from "./lang.mjs";
+import { L, LANG, initLanguage, openReadings, openPanel, draftsSwitch } from "./lang.mjs";
 
 const base = process.argv[2] ?? "http://127.0.0.1:5173/";
 const widths = [360, 390, 430];
@@ -127,9 +127,7 @@ for (const width of widths) {
       if (!visible) results.push({ tag, view: `tab ${name} not scrolled into view`, overflow: true, offenders: [] });
     }
     await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
-    const toggle = page.getByRole("switch", { name: L("Show provisional interpretations (beta)") });
-    await toggle.waitFor();
-    await toggle.check();
+    await (await draftsSwitch(page)).on();
     await page.locator("#question").fill("When will I have children?");
     await page.locator("#question").press("Enter");
     await openReadings(page);

@@ -6,7 +6,7 @@ import { QuestionAnalysis } from "./QuestionAnalysis";
 import { OWNER_APPROVED_LABEL } from "./Reading";
 import { DOMAIN_SECTION_HEADINGS } from "./sectionHeadings";
 import type { AnalysisResult, ConsultationMessage, ConsultationSection, ProvisionalInterpretation } from "../lib/contracts";
-import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, NO_DRAFTS_HINT, REVIEWED_HEADING, REVIEWED_NOTE, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE } from "../lib/provisional";
+import { DRAFT_ITEMS_AVAILABLE, GENERAL_APPROVAL_HEADING, GENERAL_APPROVAL_NOTE, REVIEWED_HEADING, REVIEWED_NOTE, OWNER_APPROVED_HEADING, OWNER_APPROVED_NOTE } from "../lib/provisional";
 import { setCurrentLanguage } from "../lib/i18n";
 import { HINDI_DASHA_CONTEXT, HINDI_DASHA_REPLY } from "../test/hindiDashaReply";
 
@@ -683,15 +683,6 @@ function provisionalResult(): AnalysisResult {
 }
 
 describe("QuestionAnalysis provisional tier (NEXT-PROVISIONAL-01)", () => {
-  it("offers the beta toggle, off by default, and reports changes", () => {
-    const onChange = vi.fn();
-    render(<QuestionAnalysis result={null} onAnalyze={vi.fn()} loading={false} error="" onShowProvisionalChange={onChange} />);
-    const toggle = screen.getByRole("switch", { name: "Show provisional interpretations (beta)" });
-    expect(toggle).not.toBeChecked();
-    fireEvent.click(toggle);
-    expect(onChange).toHaveBeenCalledWith(true);
-  });
-
   it("renders provisional content with its badge, apart from the reviewed answer, and the full justification in the evidence", () => {
     render(<QuestionAnalysis result={provisionalResult()} onAnalyze={vi.fn()} loading={false} error="" showProvisional onShowProvisionalChange={vi.fn()} />);
     const section = screen.getByRole("region", { name: "Provisional interpretations" });
@@ -919,10 +910,11 @@ describe("QuestionAnalysis readings under general approval (NEXT-GENERAL-APPROVA
     expect(screen.queryByText(held.statement)).toBeNull();
   });
 
-  it("says the switch is for drafts only, and that there are none", () => {
+  it("shows no switch and no line about it while there are no drafts (NEXT-POLISH)", () => {
     render(<QuestionAnalysis result={null} onAnalyze={vi.fn()} loading={false} error="" onShowProvisionalChange={vi.fn()} />);
     expect(DRAFT_ITEMS_AVAILABLE).toBe(0);
-    expect(screen.getByRole("switch", { name: "Show provisional interpretations (beta)" })).toHaveAccessibleDescription(NO_DRAFTS_HINT);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByText(/provisional|none at the moment/i)).toBeNull();
   });
 });
 

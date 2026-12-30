@@ -643,6 +643,9 @@ export type DashboardInsight = {
   matched_count: number;
   unmatched_count: number;
   unknown_count: number;
+  /** Without a matched rule: the area's other approved readings, as the consultation lists them,
+   * or the line that none applies. Absent from an older API. */
+  readings?: TextsSayGroup;
 };
 
 export type DashboardInsightsResult = { insights: DashboardInsight[]; localization?: Localization };

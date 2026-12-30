@@ -37,5 +37,11 @@ export async function openReadings(page) {
   await page.locator(".full-readings").last().waitFor({ state: "attached", timeout: 30000 });
   await page.locator(".full-readings").evaluateAll((items) => items.forEach((item) => { item.open = true; }));
 }
+/** NEXT-POLISH: open the consultation's drafts, where there are any: without them there is no switch. */
+export async function draftsSwitch(page) {
+  await page.locator(".consultation-toolbar").waitFor();
+  const toggle = page.getByRole("switch", { name: L("Show provisional interpretations (beta)") });
+  return { on: async () => { const shown = (await toggle.count()) > 0; if (shown) await toggle.check(); return shown; }, isOn: async () => (await toggle.count()) > 0 && toggle.isChecked() };
+}
 /** NEXT-V150: the first answer's "In plain words" panel is open already; open it if it is not. */
 export const openPanel = (panel) => panel.evaluate((item) => { item.open = true; });

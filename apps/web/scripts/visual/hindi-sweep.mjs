@@ -8,7 +8,7 @@ import os from "node:os";
 import path from "node:path";
 
 process.env.AUDIT_LANG = "hi";
-const { L, initLanguage } = await import("./lang.mjs");
+const { L, initLanguage, draftsSwitch } = await import("./lang.mjs");
 const { makeProfile } = await import("./profile.mjs");
 const base = process.argv[2] ?? "http://localhost:5173/";
 const report = process.argv[3];
@@ -96,7 +96,7 @@ async function chartPages([date, time]) {
   }
   await page.evaluate(() => { location.hash = "#ask-jyotishai"; });
   await sweep(page, "consultation");
-  await page.getByRole("switch", { name: L("Show provisional interpretations (beta)") }).check();
+  await (await draftsSwitch(page)).on();
   for (const group of QUESTIONS) {
     for (const question of group) await ask(page, question);
     const fresh = page.getByRole("button", { name: L("New Consultation") });
