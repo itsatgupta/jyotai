@@ -78,7 +78,7 @@ do not use it for advertising or profiling.
   and the app asks every browser to agree again.]
 
 No one else receives your data. We count how many times the site is opened, as one total number kept
-in a database at Upstash; it holds nothing about who opened it, and Upstash is sent nothing about you.
+by Abacus, a public counting service; it holds nothing about who opened it, and Abacus is sent nothing about you.
 We use no other analytics, no advertising or tracking tools and no cookies.
 
 ## Links to WhatsApp and email
