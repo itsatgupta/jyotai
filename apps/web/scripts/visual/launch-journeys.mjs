@@ -115,7 +115,13 @@ for (const [index, journey] of JOURNEYS.entries()) {
     const text = await turn.locator(".consultation-assistant").innerText();
     let ok = step.expect(text);
     for (const label of step.buttons ?? []) ok &&= (await turn.getByRole("button", { name: label }).count()) > 0;
-    if (step.chips) ok &&= (await page.getByLabel(step.chips).getByRole("button").count()) > 0;
+    if (step.chips) {
+      // NEXT-ADFIXES: the follow-up box is one line while the answer is read; a tap shows its suggestions.
+      const form = page.locator(".question-form");
+      ok &&= (await form.boundingBox()).height <= 72;
+      await page.locator("#question").click();
+      ok &&= (await page.getByLabel(step.chips).getByRole("button").count()) > 0;
+    }
     const wide = await overflow(page);
     result.steps.push({ question: step.q ?? `click: ${step.click}`, ok, overflow: wide });
     await shot(turn, `${index + 1}-${journey.name}-${stepIndex + 1}`);

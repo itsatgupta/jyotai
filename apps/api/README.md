@@ -139,3 +139,7 @@ Set `GEOAPIFY_API_KEY` only in the FastAPI/Render environment to enable
 returns 410 Gone since NEXT-EXPLAIN-01). The browser never receives this key; the endpoint
 returns only a display label, coordinates, IANA timezone, and provider ID. Geoapify receives
 the typed place query only, not the complete birth profile. Do not log location request bodies.
+
+One search sends two or three requests to Geoapify (towns worldwide, places in India, and everything
+when those are not enough). `locations/ranking.py` orders the results: exact name, how well known the
+place is, and a preference for India.

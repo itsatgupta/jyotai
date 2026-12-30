@@ -14,6 +14,7 @@ from before_v11 import (
     hindi_v2,
     hindi_v4,
     hindi_v5,
+    hindi_v8,
 )
 from before_v125 import restore as restore_v124_wording
 from before_v126 import restore as restore_v125_evidence
@@ -184,7 +185,12 @@ def before_next_vargas(monkeypatch: pytest.MonkeyPatch, before_enable_all: None)
 
 @pytest.fixture
 def before_v192(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
-    """NEXT-V192: release 1.9.0's questions, plain lines and Hindi evidence (``before_v192.py``)."""
+    """NEXT-V192: release 1.9.0's questions, plain lines and Hindi evidence (``before_v192.py``),
+    and the approved Hindi with the brackets NEXT-ADFIXES removed."""
+    from astrologer.knowledge import hindi_expert_texts
+
+    hindi = hindi_v8()
+    monkeypatch.setattr(hindi_expert_texts, "load_corpus", lambda path=None: hindi)
     restore_v190(monkeypatch)
     clear_v170_caches()
     yield

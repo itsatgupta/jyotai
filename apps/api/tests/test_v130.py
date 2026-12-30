@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 import pytest
-from before_v11 import hindi_v6
+from before_v11 import hindi_v6, hindi_v8
 from consultation_quality_benchmark import _OPEN_METHOD, _strings_shown
 from fastapi.testclient import TestClient
 
@@ -43,8 +43,8 @@ BIRTH = {
 
 def test_the_67_readings_hindi_is_reviewed_as_drafted() -> None:
     before = {r.item_id: r for r in hindi_v6().records}
-    corpus = hindi_expert_texts.load_corpus()
-    # NEXT-V170 added one text (item 1.41, record v8).
+    # NEXT-V170 added one text (item 1.41, record v8); NEXT-ADFIXES changed brackets (record v9).
+    corpus = hindi_v8()
     changed = [r for r in corpus.records if r.item_id in before and r != before[r.item_id]]
     assert len(changed) == 67 and corpus.version == "v8"
     for record in changed:
