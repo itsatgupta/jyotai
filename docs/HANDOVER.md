@@ -1708,6 +1708,20 @@ Branch `next-polish` from `96e7552`, **merged as `8c7213e` and live** (Render `/
     "finished step still open" assertions look for the app's Hindi wording too (each shown to fail on an injected sentence). It runs to the end: 138 of 138 assertions in Hindi and in English, light and dark. No app problem found; the app is unchanged.
   - A tap on "See the readings and facts behind this answer" flashes a light-blue bar for a moment (seen in clip 4 at about 10 s); it looks like the browser's own tap highlight. Not fixed.
 
+## Hindi city names in the birthplace search (NEXT-HINDI-PLACES, 2026-12-30)
+
+Branch `next-hindi-places`, **not merged, not live**. No Anthropic call. No calculation, rule, coordinate or time zone changed.
+
+- **Cause:** the app has no place table. The typed text went to Geoapify as it was, and Geoapify matches some Hindi names (मुंबई) and not others (दिल्ली), although OpenStreetMap, its source, has "दिल्ली" on Delhi's record.
+- **Now:** `locations/data/hindi-city-names.json` gives Hindi names of 280 cities (every state and UT capital, most cities over 200,000 people, some smaller well-known towns) and of the states, each with its English name.
+  `locations/hindi_names.py` reads a Hindi query with it, and the service searches the English name, so the place, coordinates and time zone are still Geoapify's own.
+- **A full name** gives what its English name gives ("दिल्ली" = "Delhi"), also with a state or country ("औरंगाबाद, बिहार"). **Part of a name** asks for the first three cities it can be, and for the Hindi text: at most 4 requests.
+  A Hindi name that is not listed is searched as before. Text without Devanagari never reaches the list.
+- **Spellings** taken as one: मुम्बई/मुंबई, चण्डीगढ़/चंडीगढ, राँची/रांची, with or without a nukta, short and long vowels, single and double consonants, श/ष/स, with or without a space.
+- **Names from** Wikidata (Hindi labels and aliases, CC0) and GeoNames (names tagged Hindi, CC BY 4.0); a few common spellings were written by hand and are marked `added`. Nicknames, district names and wrong entries were left out by hand.
+- **Known limits:** मऊ (Mau) has two characters and a search needs three. Left out: Vijayapura (बीजापुर is also a town in Chhattisgarh), Hubballi, Bally (बाली is also Bali), Serampore.
+- **Tests:** `tests/test_locations_hindi.py`. The real Geoapify was not asked in this task; check "दिल्ली" on the live site after a deploy.
+
 ## Birthplace search (NEXT-PLACES, 2026-12-29)
 
 Branch `next-places`, **merged as `f44865b` and live** (2026-12-30; Render `/health` `f44865b`; Vercel production deployment 8947068526 at `f44865b`, success). The version stays 1.9.2. No Anthropic call. No calculation, rule or guard changed; no new service or key.
@@ -1720,7 +1734,7 @@ Branch `next-places`, **merged as `f44865b` and live** (2026-12-30; Render `/hea
 - **Order** (`locations/ranking.py`, no place is named in it): a place's `population` or `rank.importance` (a reply has one or the other) on one scale, plus fixed amounts for an exact name, a former name (Bombay, Madras), part of a name, a town, and India.
   The amount for India is too small to lift a village over a world city: London is in the UK. Records of one place are joined, and look-alike names are left out when others match (not always: on the live site "Delhi" still ends with Delingha City, China, in sixth place).
 - **Label:** city, state and country in full ("Delhi, Delhi, India"), in the list and for the picked place; the county too when two labels are the same.
-- **Hindi:** many names work (मुंबई, जयपुर; the live site gave nothing). **"दिल्ली" and "नई दिल्ली" find nothing: Geoapify has no match for them.** The form then says no place was found. Type "Delhi".
+- **Hindi:** many names work (मुंबई, जयपुर; the live site gave nothing). "दिल्ली" and "नई दिल्ली" found nothing, because Geoapify has no match for them: see "Hindi city names in the birthplace search (NEXT-HINDI-PLACES)".
 - **Known limits:** Geoapify's replies vary between identical calls ("Salem" gave 1 or 20 towns), so lower entries can change; adding a state or country ("Salem, Oregon") settles it. A misspelling ("Dehli") may not find the city.
 - **Tests:** `tests/test_locations_ranking.py`, mocked replies, no network. Backend **3,955 passed**, frontend **536 passed**; Ruff, format, mypy, lint (one earlier warning) and build clean. Real check with the key: two runs of nine places gave the same top three.
 

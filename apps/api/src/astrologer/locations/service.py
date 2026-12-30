@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from urllib.request import urlopen
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from astrologer.locations import hindi_names
 from astrologer.locations.models import LocationSuggestion
 from astrologer.locations.ranking import (
     HOME_COUNTRY,
@@ -35,6 +36,10 @@ _TOWN_SEARCHES: tuple[dict[str, str], ...] = (
     {"filter": f"countrycode:{HOME_COUNTRY}"},
 )
 _ANY_SEARCHES: tuple[dict[str, str], ...] = ({"bias": "countrycode:none"},)
+# NEXT-HINDI-PLACES: while a listed Hindi name is being typed, one request for each of the first
+# cities it can be, and one for the Hindi text itself: at most four.
+_HINDI_CITIES = 3
+_HOME_SEARCH = {"filter": f"countrycode:{HOME_COUNTRY}"}
 # With no "name:en", these languages usually keep the English spelling.
 _ENGLISH_NAME_KEYS = ("name:en", "int_name", "name:de", "name:fr", "name:es")
 _NAME_KEYS = frozenset({"name", "old_name", "alt_name", "short_name", "int_name", "official_name"})
@@ -63,17 +68,12 @@ class GeoapifyLocationService:
         if not self._api_key:
             raise LocationLookupError("Location search is not configured.")
         deadline = time.monotonic() + self._deadline_seconds
-        found = self._run(query, _TOWN_SEARCHES, deadline)
-        worldwide = found[0] or []
-        places = [place for candidates in found for place in candidates or ()]
-        if len(worldwide) < _MAX_RESULTS or not has_exact_name(query, places):
-            found += self._run(query, _ANY_SEARCHES, deadline)
-            places += found[-1] or []
-        if all(candidates is None for candidates in found):
-            raise LocationLookupError("Location search is temporarily unavailable.")
-        if any(candidates is None for candidates in found):
-            # Never the query: it is a birthplace.
-            _LOGGER.warning("location_search_partial")
+        hindi = hindi_names.match(query, _HINDI_CITIES)
+        places: list[PlaceCandidate] = []
+        if hindi and hindi.english:
+            places = self._places(hindi.english, deadline)
+        elif hindi:
+            places = self._listed_places(query, hindi.cities, deadline)
         return [
             LocationSuggestion(
                 display_name=place.formatted,
@@ -82,16 +82,47 @@ class GeoapifyLocationService:
                 timezone=place.timezone,
                 provider_id=place.provider_id,
             )
-            for place in rank(query, places, _MAX_RESULTS)
+            for place in places or self._places(query, deadline)
         ]
+
+    def _places(self, query: str, deadline: float) -> list[PlaceCandidate]:
+        """The places for a query in the words the provider is asked with."""
+        found = self._run(query, _TOWN_SEARCHES, deadline)
+        worldwide = found[0] or []
+        places = [place for candidates in found for place in candidates or ()]
+        if len(worldwide) < _MAX_RESULTS or not has_exact_name(query, places):
+            found += self._run(query, _ANY_SEARCHES, deadline)
+            places += found[-1] or []
+        _check(found)
+        return rank(query, places, _MAX_RESULTS)
+
+    def _listed_places(
+        self, query: str, cities: tuple[hindi_names.HindiCity, ...], deadline: float
+    ) -> list[PlaceCandidate]:
+        """Each listed city's own record, then what the provider finds for the Hindi text."""
+        futures = [
+            self._submit(text, _HOME_SEARCH) for text in (*(city.name for city in cities), query)
+        ]
+        found = [_candidates_before(deadline, future) for future in futures]
+        _check(found)
+        places: list[PlaceCandidate] = []
+        for city, candidates in zip(cities, found, strict=False):
+            ranked = rank(city.name, candidates or [], _MAX_RESULTS)
+            in_state = [place for place in ranked if place.state == city.state]
+            places += (in_state or ranked)[:1]
+        places += rank(query, found[-1] or [], _MAX_RESULTS)
+        once: dict[str, PlaceCandidate] = {}
+        for place in places:
+            once.setdefault(place.formatted, place)
+        return list(once.values())[:_MAX_RESULTS]
+
+    def _submit(self, query: str, extra: dict[str, str]) -> Future[object]:
+        return _POOL.submit(_fetch, f"{_ENDPOINT}?{urlencode(self._params(query, extra))}")
 
     def _run(
         self, query: str, searches: tuple[dict[str, str], ...], deadline: float
     ) -> list[list[PlaceCandidate] | None]:
-        futures = [
-            _POOL.submit(_fetch, f"{_ENDPOINT}?{urlencode(self._params(query, extra))}")
-            for extra in searches
-        ]
+        futures = [self._submit(query, extra) for extra in searches]
         return [_candidates_before(deadline, future) for future in futures]
 
     def _params(self, query: str, extra: dict[str, str]) -> dict[str, str]:
@@ -102,6 +133,15 @@ class GeoapifyLocationService:
             "apiKey": self._api_key or "",
             **extra,
         }
+
+
+def _check(found: list[list[PlaceCandidate] | None]) -> None:
+    """An error when every request failed, a log line when some did."""
+    if all(candidates is None for candidates in found):
+        raise LocationLookupError("Location search is temporarily unavailable.")
+    if any(candidates is None for candidates in found):
+        # Never the query: it is a birthplace.
+        _LOGGER.warning("location_search_partial")
 
 
 def _candidates_before(deadline: float, future: Future[object]) -> list[PlaceCandidate] | None:

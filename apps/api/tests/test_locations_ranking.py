@@ -131,8 +131,8 @@ _REPLIES: dict[str, tuple[list[dict[str, object]], list[dict[str, object]]]] = {
     ),
     # As the provider answers Hindi: English fields, the Hindi name among the others.
     "मुंबई": ([], [_MUMBAI]),
-    # A Hindi name the provider does not know: seen live, unrelated villages.
-    "दिल्ली": ([_place("Dalaba", "Kita Region", "ml", 0.15, (13.87, -9.88))], []),
+    # A Hindi name that neither the provider nor our list knows: unrelated villages, as seen live.
+    "अनजानपुर": ([_place("Dalaba", "Kita Region", "ml", 0.15, (13.87, -9.88))], []),
     "Salem": (
         [_place("Salem", "Tamil Nadu", "in", 0.51, (11.66, 78.16))],
         [_place("Salem", "Tamil Nadu", "in", 0.51, (11.66, 78.16))],
@@ -248,7 +248,7 @@ def test_names_that_only_look_alike_are_left_out() -> None:
     with patch.dict(_REPLIES, {"Delhi": ([look_alike, _DELHI_NY], [_DELHI])}):
         names = [place.display_name for place in _search("Delhi")]
     assert names == ["Delhi, Delhi, India", "Delhi, New York, United States of America"]
-    assert _search("दिल्ली") == []
+    assert _search("अनजानपुर") == []
     # A misspelt name still gets the nearest ones.
     with patch.dict(_REPLIES, {"Dehli": ([], [_DELHI])}):
         assert _search("Dehli")[0].display_name == "Delhi, Delhi, India"

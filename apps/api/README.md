@@ -143,3 +143,7 @@ the typed place query only, not the complete birth profile. Do not log location 
 One search sends two or three requests to Geoapify (towns worldwide, places in India, and everything
 when those are not enough). `locations/ranking.py` orders the results: exact name, how well known the
 place is, and a preference for India.
+
+A Hindi city name listed in `locations/data/hindi-city-names.json` is searched by its English name
+(`locations/hindi_names.py`); part of one sends up to four requests. The file names its sources:
+Wikidata (CC0) and GeoNames (CC BY 4.0).
