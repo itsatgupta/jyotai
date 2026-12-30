@@ -495,6 +495,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         NEW_IN_V190,
         NEW_IN_V192,
         NEW_IN_TAP,
+        NEW_IN_VISITS,
     ]
     total = sum(len(part.texts) for part in parts)
     fresh = {part.section_id: len(hindi_review.new_texts(part)) for part in parts}
@@ -529,7 +530,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         "H9": 7,
     }
     approved = total - sum(fresh.values())
-    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2388
+    assert approved == 1474 + sum(sum(b.values()) for b in added) - sum(gone.values()) == 2390
     given = hindi_review.approvals()
     for part in parts[:6]:
         approved_on = hindi_review.approved_on(part)
@@ -545,7 +546,7 @@ def test_the_hindi_sheet_is_current_and_lists_every_hindi_text() -> None:
         if part.section_id in NEW_IN_V125 | NEW_IN_V130 | NEW_IN_V184 | NEW_IN_V192:
             assert given[part.section_id][-1]["approved_on"] == (
                 "2026-12-30"
-                if part.section_id in NEW_IN_TAP
+                if part.section_id in NEW_IN_TAP | NEW_IN_VISITS
                 else "2026-12-29"
                 if part.section_id in NEW_IN_V170 | NEW_IN_V184 | NEW_IN_V192
                 else "2026-12-28"
@@ -658,8 +659,11 @@ NEW_IN_V192: dict[str, int] = {"H1": 29, "H2": 3, "H3": 29, "H9": 251, "H10": 13
 # NEXT-TAP, signed off on 2026-12-30: the heading and the line of the GeoNames credit on the About
 # page (H1).
 NEW_IN_TAP: dict[str, int] = {"H1": 2}
-# NEXT-VISITS: the footer's visit count, and the line of the privacy notice that names it (H1).
-WAITING: dict[str, int] = {"H1": 2}
+# NEXT-VISITS, signed off the same day: the footer's visit count, and the line of the privacy
+# notice that names it (H1).
+NEW_IN_VISITS: dict[str, int] = {"H1": 2}
+# No Hindi text waits for the owner.
+WAITING: dict[str, int] = {}
 
 
 def test_the_allowed_line_has_its_own_tick(tmp_path: Path) -> None:
